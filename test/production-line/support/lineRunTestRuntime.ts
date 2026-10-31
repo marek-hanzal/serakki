@@ -75,6 +75,71 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 			],
 		},
 	],
+	influences: [
+		{
+			uid: "influence:adjust",
+			title: "Fixed time",
+			conditionUid: "condition:always",
+			modifier: {
+				type: "duration-adjustment",
+				adjustMs: 101,
+			},
+		},
+		{
+			uid: "influence:half",
+			title: "Half time",
+			conditionUid: "condition:permit",
+			modifier: {
+				type: "duration-multiplier",
+				multiplier: 0.5,
+			},
+		},
+		{
+			uid: "influence:third",
+			title: "Further reduction",
+			conditionUid: "condition:permit",
+			modifier: {
+				type: "duration-multiplier",
+				multiplier: 0.333,
+			},
+		},
+		{
+			uid: "influence:inactive",
+			title: "Inactive change",
+			conditionUid: "condition:never",
+			modifier: {
+				type: "duration-multiplier",
+				multiplier: Number.MAX_VALUE,
+			},
+		},
+		{
+			uid: "influence:extreme-a",
+			title: "Extreme A",
+			conditionUid: "condition:always",
+			modifier: {
+				type: "duration-multiplier",
+				multiplier: Number.MAX_VALUE,
+			},
+		},
+		{
+			uid: "influence:extreme-b",
+			title: "Extreme B",
+			conditionUid: "condition:always",
+			modifier: {
+				type: "duration-multiplier",
+				multiplier: Number.MAX_VALUE,
+			},
+		},
+		{
+			uid: "influence:subtract",
+			title: "Shorten time",
+			conditionUid: "condition:always",
+			modifier: {
+				type: "duration-adjustment",
+				adjustMs: -2000,
+			},
+		},
+	],
 	materials: [
 		"workshop",
 		"water",
@@ -125,6 +190,12 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 					show: "condition:permit",
 					hide: "condition:blocker",
 					runtimeMs: 1000,
+					influences: [
+						"influence:adjust",
+						"influence:half",
+						"influence:third",
+						"influence:inactive",
+					],
 					input: [
 						{
 							type: "materials",

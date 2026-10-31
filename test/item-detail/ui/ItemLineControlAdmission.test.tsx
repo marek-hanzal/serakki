@@ -248,6 +248,72 @@ it("preserves exact accepted Job/material when connected Stop is superseded befo
 	}
 });
 
+it("keeps accepted Stop and Clear usable after a later Influence overflows new work duration", async () => {
+	const f = await setup({
+		blocker: "duration-overflow",
+	});
+	await Effect.runPromise(
+		f.game.runFx(
+			startLineFx({
+				ownerItemId: f.ownerId,
+				lineUid: "main",
+			}),
+		),
+	);
+	await Effect.runPromise(
+		f.game.runFx(
+			enqueueLineFx({
+				ownerItemId: f.ownerId,
+				lineUid: "main",
+			}),
+		),
+	);
+	const capturedJob = {
+		...f.game.getSnapshotFn().jobs[0]!,
+	};
+	const pendingRequest = f.game.getSnapshotFn().jobQueue[0]!;
+	expect(capturedJob).toMatchObject({
+		durationMs: 1000,
+		remainingMs: 1000,
+	});
+	await f.renderFn();
+	const row = f
+		.buttonFn('[data-ui="ItemLineAbort"]')
+		.closest<HTMLElement>('[data-ui="ItemProductionRow"]')!;
+	expect(row.getAttribute("data-ui-clickable")).toBe("true");
+	await act(async () => {
+		f.activateRuleFn();
+	});
+	const overflowed = f.game.getSnapshotFn();
+	expect(overflowed.jobs).toEqual([
+		capturedJob,
+	]);
+	expect(overflowed.jobQueue).toEqual([
+		pendingRequest,
+	]);
+	expect(row.getAttribute("data-ui-clickable")).toBe("false");
+	f.buttonFn('[data-ui="ItemLineAbort"]');
+	const clear = f.buttonFn('[data-ui="ItemLineClear"]');
+	await act(async () => {
+		row.click();
+		expect(f.game.getSnapshotFn()).toBe(overflowed);
+		clear.click();
+	});
+	expect(f.game.getSnapshotFn().jobQueue).toEqual([]);
+	expect(f.game.getSnapshotFn().jobs).toEqual([
+		capturedJob,
+	]);
+	expect(f.game.getSnapshotFn().items.find((item) => item.id === f.oreId)?.location.scope).toBe(
+		"job",
+	);
+	const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
+	await act(async () => {
+		stop.click();
+	});
+	expect(f.game.getSnapshotFn().jobs).toEqual([]);
+	expect(f.game.getSnapshotFn().items.some((item) => item.id === f.oreId)).toBe(false);
+});
+
 it("rejects connected Stop after a valid Space outcome closes Detail before React publication", async () => {
 	const f = await setup();
 	await Effect.runPromise(

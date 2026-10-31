@@ -39,7 +39,11 @@ export const compileGraphAuditFn = (
 			nonProducingCommands.add(edge.operationId);
 		connected.add(edge.from);
 		connected.add(edge.to);
-		if (edge.kind === "rule-reference" || edge.kind === "line-condition") {
+		if (
+			match(edge.kind)
+				.with("rule-reference", "line-condition", "line-influence", () => true)
+				.otherwise(() => false)
+		) {
 			if (edge.operationId !== undefined) {
 				addFn(edge.from, "reference", edge.operationId);
 				addFn(edge.to, "reference", edge.operationId);

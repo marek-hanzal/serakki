@@ -75,6 +75,18 @@ export const LineSchema = z
 		hide: IdSchema.describe("The Condition that vetoes visibility when it passes."),
 		enable: IdSchema.describe("The Condition that must pass to enable this line."),
 		disable: IdSchema.describe("The Condition that vetoes availability when it passes."),
+		influences: z
+			.array(IdSchema)
+			.refine((uids) => new Set(uids).size === uids.length, {
+				message: "Choose each Influence only once.",
+			})
+			.meta({
+				uniqueItems: true,
+			})
+			.optional()
+			.describe(
+				"Reusable duration Influences evaluated when this line starts; an absent or empty list uses the base duration.",
+			),
 		/**
 		 * Runtime of this product line in milliseconds.
 		 *

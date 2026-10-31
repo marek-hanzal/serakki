@@ -113,6 +113,9 @@ export const readGraphFlowEvidenceFn = (
 				...LineConditionFields.map(
 					(field) => `${field} Condition: ${labelFn(nodes, `condition:${data[field]}`)}`,
 				),
+				...(data.influences ?? []).map(
+					(uid, index) => `Influence ${index + 1}: ${labelFn(nodes, `influence:${uid}`)}`,
+				),
 				...data.input.map((input, index) => {
 					const requirement = match(input)
 						.with(

@@ -451,35 +451,71 @@ it("retains unresolved authoring references and self output without importing ru
 it("scopes punctuation-containing identities and keeps line relation identity across reorder", () => {
 	const a = 'A:line:["L"]';
 	const l = "L:outcome:[0]";
-	const config = configFn({
-		[a]: itemFn(a, {
-			lines: [
-				lineFn(l, {
-					outcome: outputFn("B"),
-				}),
-				lineFn("second", {
-					outcome: outputFn("B"),
-				}),
-			],
-		}),
-		B: itemFn("B", {
-			lines: [
-				lineFn(`B:${l}`, {
-					outcome: outputFn(a),
-				}),
-			],
-		}),
-	});
-	const before = compileGraphFactsFn(prepareGameConfigFn(config));
-	const reordered = configFn({
-		...config.items,
-		[a]: {
-			...config.items[a],
-			lines: [
-				...config.items[a]!.lines,
-			].reverse(),
+	const config = configFn(
+		{
+			[a]: itemFn(a, {
+				lines: [
+					lineFn(l, {
+						influences: [
+							"wind",
+							"rain",
+						],
+						outcome: outputFn("B"),
+					}),
+					lineFn("second", {
+						influences: [
+							"rain",
+						],
+						outcome: outputFn("B"),
+					}),
+				],
+			}),
+			B: itemFn("B", {
+				lines: [
+					lineFn(`B:${l}`, {
+						outcome: outputFn(a),
+					}),
+				],
+			}),
 		},
-	});
+		{
+			influences: [
+				{
+					uid: "wind",
+					title: "Wind",
+					conditionUid: "condition:always",
+					modifier: {
+						type: "duration-multiplier",
+						multiplier: 0.5,
+					},
+				},
+				{
+					uid: "rain",
+					title: "Rain",
+					conditionUid: "condition:always",
+					modifier: {
+						type: "duration-adjustment",
+						adjustMs: 500,
+					},
+				},
+			],
+		},
+	);
+	const before = compileGraphFactsFn(prepareGameConfigFn(config));
+	const reordered = configFn(
+		{
+			...config.items,
+			[a]: {
+				...config.items[a],
+				lines: [
+					...config.items[a]!.lines,
+				].reverse(),
+			},
+		},
+		{
+			influences: config.influences,
+		},
+	);
 	const after = compileGraphFactsFn(prepareGameConfigFn(reordered));
 	expect(new Set(before.operations.map((operation) => operation.id)).size).toBe(
 		before.operations.length,
@@ -504,6 +540,48 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"outcome",
 		0,
 		"itemUid",
+	]);
+	const influence = before.edges.find(
+		(edge) =>
+			edge.kind === "line-influence" &&
+			edge.operationId ===
+				JSON.stringify([
+					"line",
+					l,
+				]) &&
+			edge.annotations.influenceIndex === 1,
+	);
+	expect(influence).toMatchObject({
+		from: `item:${a}`,
+		to: "influence:rain",
+		source: [
+			"items",
+			a,
+			"lines",
+			0,
+			"influences",
+			1,
+		],
+	});
+	expect(after.edges.find((edge) => edge.id === influence?.id)).toMatchObject({
+		source: [
+			"items",
+			a,
+			"lines",
+			1,
+			"influences",
+			1,
+		],
+	});
+	expect(
+		compileGraphOperationIndexFn(before).participants.filter(
+			(entry) => entry.edgeId === influence?.id,
+		),
+	).toMatchObject([
+		{
+			nodeId: "influence:rain",
+			role: "reference",
+		},
 	]);
 });
 

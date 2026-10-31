@@ -8,6 +8,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 it("preserves named catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
 	const config = GameConfigSchema.parse({
@@ -63,6 +64,9 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 						disable: "has-water",
 						show: "has-water",
 						hide: "has-water",
+						influences: [
+							"water-speed",
+						],
 					},
 				],
 			},
@@ -117,6 +121,9 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			conditions: [],
 		},
 		{
+			influences: [],
+		},
+		{
 			ruleSets: [],
 			conditions: [],
 			influences: [],
@@ -141,12 +148,23 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			created,
 		);
 	}
-	for (const field of [
-		"enable",
-		"disable",
-		"show",
-		"hide",
-	] as const) {
+	for (const { linePatch, path } of [
+		...LineConditionFields.map((field) => ({
+			linePatch: {
+				[field]: "missing-condition",
+			},
+			path: field,
+		})),
+		{
+			linePatch: {
+				influences: [
+					"water-speed",
+					"missing-influence",
+				],
+			},
+			path: "influences.1",
+		},
+	]) {
 		await expect(
 			Effect.runPromise(
 				repository.upsertItemFx({
@@ -157,13 +175,13 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 						lines: [
 							{
 								...config.items.water.lines[0],
-								[field]: "missing-condition",
+								...linePatch,
 							},
 						],
 					},
 				}),
 			),
-		).rejects.toThrow(`items.water.lines.0.${field}`);
+		).rejects.toThrow(`items.water.lines.0.${path}`);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);

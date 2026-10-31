@@ -12,6 +12,7 @@ import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavaila
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 
 export namespace resolveLineRunFx {
 	export interface Props {
@@ -33,9 +34,10 @@ const planLineRunFn = ({
 	readonly input: readonly InputRun.Resolution[];
 	readonly lineUid: IdSchema.Type;
 	readonly ownerItemId: IdSchema.Type;
-	readonly runtimeMs: TimeSchema.Type;
+	readonly runtimeMs: TimeSchema.Type | undefined;
 }) => {
-	if (!enable || input.some(({ resolution }) => !resolution.ready)) return undefined;
+	if (runtimeMs === undefined || !enable || input.some(({ resolution }) => !resolution.ready))
+		return undefined;
 
 	const inputPlans: InputRun.Plan[] = [];
 	for (const { plan } of input) {
@@ -102,7 +104,13 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 	});
 	const show = visibility.active;
 	const enable = availability.active;
-	const runtimeMs = line.runtimeMs;
+	const runtimeMs = yield* resolveInfluencedDurationFx({
+		durationMs: line.runtimeMs,
+		influenceUids: line.influences ?? [],
+		runtime,
+		origin: owner.location,
+		subjectItemId: owner.id,
+	});
 	const resolvedInputs: InputRun.Resolution[] = [];
 	const reservedUnits = new Map<IdSchema.Type, number>();
 	for (const [inputIndex, configuredInput] of line.input.entries()) {

@@ -7,6 +7,7 @@ export const GraphEdgeKindSchema = z.enum([
 	"line-unit-cost",
 	"line-item-outcome",
 	"line-condition",
+	"line-influence",
 	"move-outcome",
 	"stack-outcome",
 	"restore-outcome",

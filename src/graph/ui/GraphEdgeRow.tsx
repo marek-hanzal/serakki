@@ -29,7 +29,7 @@ const GraphOperationDetails = ({
 			(operation) => (
 				<DetailFacts columns={3}>
 					<DetailFact
-						label="Line duration"
+						label="Base Line duration"
 						value={formatDurationFn(operation.data.runtimeMs)}
 					/>
 					<DetailFact
@@ -324,6 +324,9 @@ export const GraphEdgeRow = ({
 					{annotations.conditionField === undefined
 						? null
 						: ` · ${annotations.conditionField}`}
+					{annotations.influenceIndex === undefined
+						? null
+						: ` · ${annotations.influenceIndex + 1}`}
 				</span>
 			</div>
 			<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">

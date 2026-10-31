@@ -310,7 +310,7 @@ describe("completed config reference validation", () => {
 		);
 	});
 
-	it("preserves authored Line indices while validating Condition bindings", async () => {
+	it("preserves authored Line and binding indices while validating Condition and Influence references", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
@@ -322,6 +322,10 @@ describe("completed config reference validation", () => {
 						uid: "line:second",
 					}),
 					show: "condition:missing",
+					influences: [
+						"influence:first-missing",
+						"influence:second-missing",
+					],
 				},
 			],
 		});
@@ -338,6 +342,22 @@ describe("completed config reference validation", () => {
 					"show",
 				],
 				referenceId: "condition:missing",
+			}),
+		);
+		expect(result.diagnostics).toContainEqual(
+			expect.objectContaining({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
+				referenceId: "influence:second-missing",
+				source: "/game/game.json",
+				path: [
+					"items",
+					producer.uid,
+					"lines",
+					1,
+					"influences",
+					1,
+				],
 			}),
 		);
 	});

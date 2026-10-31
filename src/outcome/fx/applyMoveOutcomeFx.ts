@@ -1,4 +1,5 @@
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
+import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -45,6 +46,7 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
 	| ConditionEvaluationError
+	| InfluenceNotFoundError
 	| ItemJobScopedError
 	| ItemNotFoundError
 	| ItemNotOnBoardError

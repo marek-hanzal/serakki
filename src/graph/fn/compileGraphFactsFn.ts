@@ -623,6 +623,23 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					},
 				);
 			}
+			for (const [influenceIndex, influenceUid] of (line.influences ?? []).entries()) {
+				const influenceSource = [
+					...source,
+					"influences",
+					influenceIndex,
+				];
+				edgeFn(
+					owner,
+					nodeFn("influence", influenceUid, influenceSource),
+					"line-influence",
+					influenceSource,
+					id,
+					{
+						influenceIndex,
+					},
+				);
+			}
 			outcomeFn(
 				owner,
 				id,

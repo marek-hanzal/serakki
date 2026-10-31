@@ -15,6 +15,7 @@ export interface GraphEdge {
 	readonly source: readonly (string | number)[];
 	readonly annotations: {
 		readonly conditionField?: (typeof LineConditionFields)[number];
+		readonly influenceIndex?: number;
 		readonly not?: boolean;
 		readonly input?: InputSchema.Type;
 		readonly rule?: RuleSchema.Type;

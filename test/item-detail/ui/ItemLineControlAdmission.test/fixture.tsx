@@ -68,7 +68,7 @@ export const setup = async ({
 	lineUi = "default",
 	hint,
 }: {
-	readonly blocker?: "disable" | "hide";
+	readonly blocker?: "disable" | "hide" | "duration-overflow";
 	readonly ui?: "default" | "simple" | "direct";
 	readonly lineUi?: "default" | "simple";
 	readonly hint?: string;
@@ -104,6 +104,20 @@ export const setup = async ({
 					],
 				},
 			],
+			influences:
+				blocker === "duration-overflow"
+					? [
+							{
+								uid: "influence:overflow",
+								title: "Nearby flag duration",
+								conditionUid: "condition:nearby-flag",
+								modifier: {
+									type: "duration-multiplier",
+									multiplier: Number.MAX_VALUE,
+								},
+							},
+						]
+					: [],
 			materials: [
 				"owner",
 				"ore",
@@ -218,7 +232,20 @@ export const setup = async ({
 									},
 								},
 							],
-							[blocker]: "condition:nearby-flag",
+							disable:
+								blocker === "disable"
+									? "condition:nearby-flag"
+									: constantLineConditions.disable,
+							hide:
+								blocker === "hide"
+									? "condition:nearby-flag"
+									: constantLineConditions.hide,
+							influences:
+								blocker === "duration-overflow"
+									? [
+											"influence:overflow",
+										]
+									: undefined,
 						},
 						...(ui !== "default"
 							? [

@@ -10,7 +10,14 @@ export interface GraphDiscoveryEdge {
 	readonly operationId?: string;
 	readonly metadata: Pick<
 		GraphEdge["annotations"],
-		"alternative" | "chance" | "inputIndex" | "role" | "boardLocal" | "not" | "conditionField"
+		| "alternative"
+		| "chance"
+		| "inputIndex"
+		| "role"
+		| "boardLocal"
+		| "not"
+		| "conditionField"
+		| "influenceIndex"
 	> & {
 		readonly inputType?: "materials" | "units";
 		readonly mode?: "consume" | "reserve";

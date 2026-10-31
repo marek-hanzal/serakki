@@ -30,6 +30,16 @@ const readEnqueueRejectionBlockersFn = (
 		)
 		.with(
 			{
+				reason: "invalid-runtime",
+			},
+			() => [
+				{
+					type: "invalid-runtime",
+				},
+			],
+		)
+		.with(
+			{
 				reason: P.union("input-unavailable", "units-unavailable"),
 				inputIndex: P.number,
 			},

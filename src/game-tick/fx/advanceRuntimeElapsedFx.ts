@@ -1,4 +1,5 @@
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
+import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -32,6 +33,7 @@ interface AdvanceRuntimeElapsedProps {
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
 		| ConditionEvaluationError
+		| InfluenceNotFoundError
 		| SpaceNotFoundError
 		| RuntimeInvalidError
 		| ItemNotFoundError

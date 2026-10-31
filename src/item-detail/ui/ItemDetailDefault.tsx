@@ -63,6 +63,7 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 					lines={detail.lines}
 					allowDefaultSelection={detail.ui === "default"}
 					disabledLineUids={detail.disabledLineUids}
+					lineRuntimeMs={detail.lineRuntimeMs}
 					lineBlockingHints={detail.lineBlockingHints}
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
 					queueReadyLineUids={detail.queueReadyLineUids}

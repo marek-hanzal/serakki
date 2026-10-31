@@ -11,7 +11,7 @@ import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
-	readonly runtimeMs: LineSchema.Type["runtimeMs"];
+	readonly runtimeMs: LineSchema.Type["runtimeMs"] | undefined;
 	readonly canActivate: boolean;
 	readonly playReady: boolean;
 	readonly queued: number;
@@ -84,9 +84,10 @@ export const ItemLineWorkControls = ({
 	const controller = useItemLineWorkController(props);
 	const active = props.jobId !== undefined;
 	const startsImmediately = playReady && queued === 0 && !active;
-	const durationLabel = translate(
-		formatDurationFn(runtimeMs, runtimeMs === 0 ? "duration" : "countdown"),
-	);
+	const durationLabel =
+		runtimeMs === undefined
+			? "—"
+			: translate(formatDurationFn(runtimeMs, runtimeMs === 0 ? "duration" : "countdown"));
 	const timeWidthCh = Math.max(6, durationLabel.length);
 	return (
 		<div

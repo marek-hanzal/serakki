@@ -26,6 +26,8 @@ import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProd
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { TimeSchema } from "~/game-value/schema/TimeSchema";
+import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 
 export namespace useItemDetailSceneController {
 	export interface Props {
@@ -35,6 +37,7 @@ export namespace useItemDetailSceneController {
 		readonly itemUid: string;
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
+		readonly lineRuntimeMs: Readonly<Record<string, TimeSchema.Type | undefined>>;
 		readonly lineBlockingHints: Readonly<
 			Record<string, readLineBlockingHintFn.Result | undefined>
 		>;
@@ -85,6 +88,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	if (owner === undefined)
 		return {
 			line,
+			runtimeMs: line.runtimeMs,
 			visible: true,
 			enabled: false,
 			blockingHint: undefined,
@@ -107,6 +111,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	if (owner.location.scope !== "board")
 		return {
 			line,
+			runtimeMs: line.runtimeMs,
 			visible,
 			enabled: false,
 			blockingHint: undefined,
@@ -120,6 +125,13 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 		origin,
 		subjectItemId: owner.id,
 		runtime,
+	});
+	const runtimeMs = yield* resolveInfluencedDurationFx({
+		durationMs: line.runtimeMs,
+		influenceUids: line.influences ?? [],
+		runtime,
+		origin,
+		subjectItemId: owner.id,
 	});
 	const enabled = availability.active;
 	const hasMaterialInput = line.input.some((input) => input.type === "materials");
@@ -164,6 +176,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	}
 	return {
 		line,
+		runtimeMs,
 		blockingHint: readLineBlockingHintFn({
 			gate: availability,
 			visible,
@@ -266,6 +279,12 @@ export const useItemDetailSceneController = ({
 				defaultLineBlockingHint: defaultLineState?.blockingHint,
 				defaultLinePlayReady: defaultLineState?.playReady ?? false,
 				lines: displayedLines.map((state) => state.line),
+				lineRuntimeMs: Object.fromEntries(
+					displayedLines.map((state) => [
+						state.line.uid,
+						state.runtimeMs,
+					]),
+				),
 				lineBlockingHints: Object.fromEntries(
 					displayedLines.map((state) => [
 						state.line.uid,

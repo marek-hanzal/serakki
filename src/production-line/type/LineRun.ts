@@ -18,7 +18,7 @@ export namespace LineRun {
 		readonly show: boolean;
 		readonly enable: boolean;
 		readonly availability: evaluateLineGateFx.Result;
-		readonly runtimeMs: TimeSchema.Type;
+		readonly runtimeMs: TimeSchema.Type | undefined;
 		readonly input: readonly InputRun.Resolution[];
 		readonly ready: boolean;
 		readonly plan?: Plan;

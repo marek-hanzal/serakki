@@ -42,6 +42,7 @@ const linePresenceMotion = {
 
 interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly line: LineSchema.Type;
+	readonly runtimeMs: LineSchema.Type["runtimeMs"] | undefined;
 	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
 	readonly materialVisualAvailable: boolean;
@@ -83,6 +84,7 @@ const ItemLineProgressBackdrop = ({
 
 const ItemLine = ({
 	line,
+	runtimeMs,
 	allowDefaultSelection,
 	makeDisabled,
 	materialVisualAvailable,
@@ -178,7 +180,7 @@ const ItemLine = ({
 					<ItemLineWorkControls
 						canActivate={canActivate}
 						playReady={playReady && state === "idle"}
-						runtimeMs={line.runtimeMs}
+						runtimeMs={runtimeMs}
 						ownerItemId={props.ownerItemId}
 						lineUid={line.uid}
 						jobId={status?.jobId}
@@ -246,6 +248,7 @@ export const ItemLines = ({
 	lines,
 	allowDefaultSelection,
 	disabledLineUids,
+	lineRuntimeMs,
 	lineBlockingHints,
 	materialVisualAvailableLineUids,
 	queueReadyLineUids,
@@ -257,6 +260,7 @@ export const ItemLines = ({
 	readonly lines: readonly LineSchema.Type[];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
+	readonly lineRuntimeMs: Readonly<Record<string, LineSchema.Type["runtimeMs"] | undefined>>;
 	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
 	readonly queueReadyLineUids: readonly string[];
@@ -275,6 +279,7 @@ export const ItemLines = ({
 					<ItemLine
 						key={`line:${line.uid}`}
 						line={line}
+						runtimeMs={lineRuntimeMs[line.uid]}
 						allowDefaultSelection={allowDefaultSelection}
 						ruleDisabled={disabledLineUids.includes(line.uid)}
 						materialVisualAvailable={materialVisualAvailableLineUids.includes(line.uid)}

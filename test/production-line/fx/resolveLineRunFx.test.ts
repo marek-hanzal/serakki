@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 import {
 	lineRunRuntime,
 	lineRunTestConfig,
@@ -19,7 +20,7 @@ const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 };
 
 describe("resolveLineRunFx", () => {
-	it("applies explicit vetoes to ready work without changing its base duration or material", () => {
+	it("stacks active duration changes before fixed time while preserving rule vetoes and material ownership", () => {
 		const runtime = lineRunRuntime({
 			permit: true,
 			water: 3,
@@ -35,14 +36,14 @@ describe("resolveLineRunFx", () => {
 			show: true,
 			enable: true,
 			ready: true,
-			runtimeMs: 1000,
+			runtimeMs: 268,
 		});
-		expect(allowed.plan?.runtimeMs).toBe(1000);
+		expect(allowed.plan?.runtimeMs).toBe(268);
 		expect(blocked).toMatchObject({
 			show: false,
 			enable: false,
 			ready: false,
-			runtimeMs: 1000,
+			runtimeMs: 268,
 		});
 		expect(blocked.plan).toBeUndefined();
 		expect(blocked.availability.veto).toMatchObject({
@@ -53,6 +54,28 @@ describe("resolveLineRunFx", () => {
 		expect(
 			blockedRuntime.items.filter(({ location }) => location.scope === "input"),
 		).toHaveLength(3);
+		const durationFx = (durationMs: number, influenceUids: readonly string[]) =>
+			resolveInfluencedDurationFx({
+				durationMs,
+				influenceUids,
+				runtime,
+			}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)));
+		// Valid instant work stays instant even when a separate product of factors would overflow.
+		expect(
+			Effect.runSync(
+				durationFx(0, [
+					"influence:extreme-a",
+					"influence:extreme-b",
+				]),
+			),
+		).toBe(0);
+		expect(
+			Effect.runSync(
+				durationFx(1000, [
+					"influence:subtract",
+				]),
+			),
+		).toBe(0);
 	});
 
 	it("forces nested rule queries to use the explicit snapshot", () => {
@@ -75,6 +98,7 @@ describe("resolveLineRunFx", () => {
 			show: false,
 			enable: false,
 			ready: false,
+			runtimeMs: 1101,
 		});
 		expect(result.plan).toBeUndefined();
 	});

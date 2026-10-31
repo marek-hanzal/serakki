@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
@@ -17,13 +18,26 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 		provenance: {
 			itemSourceById: new Map(),
 		},
-	}).filter(
-		(issue) =>
-			issue.code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference &&
-			(issue.path[0] === "ruleSets" ||
-				issue.path[0] === "conditions" ||
-				issue.path[0] === "influences" ||
-				issue.reference === DiagnosticRecordEntityEnumSchema.enum.Condition),
+	}).filter((issue) =>
+		match(issue)
+			.with(
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: P.union(
+						DiagnosticRecordEntityEnumSchema.enum.Condition,
+						DiagnosticRecordEntityEnumSchema.enum.Influence,
+					),
+				},
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					path: [
+						P.union("ruleSets", "conditions", "influences"),
+						...P.array(),
+					],
+				},
+				() => true,
+			)
+			.otherwise(() => false),
 	);
 	const first = diagnostics[0];
 	if (first === undefined) return;

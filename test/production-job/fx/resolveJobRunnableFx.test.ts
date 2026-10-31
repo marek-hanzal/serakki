@@ -60,6 +60,17 @@ const config = GameConfigSchema.parse({
 			],
 		},
 	],
+	influences: [
+		{
+			uid: "influence:duration",
+			title: "Conditional duration",
+			conditionUid: "condition:visibility",
+			modifier: {
+				type: "duration-multiplier",
+				multiplier: 0.5,
+			},
+		},
+	],
 	materials: [
 		"owner-art",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -121,12 +132,15 @@ const config = GameConfigSchema.parse({
 					runtimeMs: 5000,
 					input: [],
 					show: "condition:visibility",
+					influences: [
+						"influence:duration",
+					],
 				},
 			],
 		},
 	},
 });
-it("keeps visibility queries outside active-job and trigger availability while retaining captured duration", () => {
+it("keeps visibility and Influence queries outside active-job and trigger availability while retaining captured duration", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -184,6 +198,6 @@ it("keeps visibility queries outside active-job and trigger availability while r
 		runnable: true,
 		batchRunnable: true,
 		conditionCalls: 0,
-		duration: 5000,
+		duration: 2500,
 	});
 });

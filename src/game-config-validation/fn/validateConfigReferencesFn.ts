@@ -195,6 +195,25 @@ const validateLineReferencesFn = ({
 						} satisfies GameDiagnosticSchema.Type,
 					],
 		),
+		...(line.influences ?? []).flatMap((influenceUid, influenceIndex) =>
+			config.influences.some(({ uid }) => uid === influenceUid)
+				? []
+				: [
+						{
+							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [
+								...path,
+								"influences",
+								influenceIndex,
+							],
+							source,
+							message: `Line ${line.title} references missing Influence ${influenceUid}.`,
+							reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
+							referenceId: influenceUid,
+						} satisfies GameDiagnosticSchema.Type,
+					],
+		),
 	];
 };
 

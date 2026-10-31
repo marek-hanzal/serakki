@@ -28,6 +28,12 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 	runtime,
 	snapshot,
 }: assertLineEnqueueConditionsFx.Props) {
+	if (resolution.run.runtimeMs === undefined)
+		return yield* new LineRunUnavailableError({
+			ownerItemId: resolution.ownerItemId,
+			lineUid: resolution.lineUid,
+			reason: "invalid-runtime",
+		});
 	const props = {
 		ownerItemId: resolution.ownerItemId,
 		lineUid: resolution.lineUid,

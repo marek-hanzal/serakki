@@ -16,6 +16,7 @@ const AdmissionBlockerSchema = z.union([
 			"pending-delivery",
 			"expired-input",
 			"enqueue-conditions",
+			"invalid-runtime",
 		]),
 	}),
 	z.strictObject({

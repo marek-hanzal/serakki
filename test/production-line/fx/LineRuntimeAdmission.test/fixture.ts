@@ -8,9 +8,10 @@ import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourc
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-/** Compile the real gate before proving queue recovery cannot spend units while vetoed. */
+/** Compile the real start boundary before proving blocked work preserves Units and material. */
 export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAdmissionConfigFx")(
-	function* () {
+	function* (mode: "disable" | "unsafe-duration" | "nonfinite-duration" = "disable") {
+		const modifiesDuration = mode !== "disable";
 		const owner = ItemSchema.parse({
 			...createSimpleItem("owner"),
 			maxQueueSize: 2,
@@ -23,7 +24,12 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 						uid: "line:bounded",
 					}),
 					runtimeMs: 1000,
-					disable: "condition:blocked",
+					disable: modifiesDuration ? "condition:never" : "condition:blocked",
+					influences: modifiesDuration
+						? [
+								"influence:bounded",
+							]
+						: undefined,
 					input: [
 						{
 							type: "units",
@@ -37,6 +43,21 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									type: "item",
 									itemUid: "owner",
 								},
+							},
+						},
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
+							},
+							quantity: {
+								min: 1,
+								max: 1,
 							},
 						},
 					],
@@ -53,6 +74,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			items: {
 				owner,
 				modifier,
+				water: ItemSchema.parse(createSimpleItem("water")),
 			},
 			spaces: [
 				{
@@ -109,6 +131,20 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									not: false,
 								},
 							],
+						},
+					],
+					influences: [
+						{
+							uid: "influence:bounded",
+							title: "Conditional duration",
+							conditionUid: "condition:blocked",
+							modifier: {
+								type: "duration-multiplier",
+								multiplier:
+									mode === "nonfinite-duration"
+										? Number.MAX_VALUE
+										: Number.MAX_SAFE_INTEGER,
+							},
 						},
 					],
 				},

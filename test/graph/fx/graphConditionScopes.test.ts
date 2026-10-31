@@ -20,6 +20,10 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 					lineFn("produce", {
 						enable: "global",
 						show: "local",
+						influences: [
+							"wind",
+						],
+						runtimeMs: 30000,
 						input: [
 							{
 								type: "materials",
@@ -38,6 +42,17 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 			result: itemFn("result"),
 		},
 		{
+			influences: [
+				{
+					uid: "wind",
+					title: "Wind",
+					conditionUid: "global",
+					modifier: {
+						type: "duration-adjustment",
+						adjustMs: 500,
+					},
+				},
+			],
 			ruleSets: [
 				...constantConditions.ruleSets,
 				{
@@ -172,4 +187,42 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
 		"enable Condition: Global marker [condition:global]",
 	);
+	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
+		"Influence 1: Wind [influence:wind]",
+	);
+	const bound = await Effect.runPromise(
+		published.discoveryFx({
+			kind: "operations",
+			participant: "influence:wind",
+			role: "reference",
+		}),
+	);
+	expect(bound.operations).toMatchObject([
+		{
+			kind: "line",
+			lineUid: "produce",
+			runtimeSeconds: 30,
+		},
+	]);
+	expect(bound.matches).toMatchObject([
+		{
+			nodeId: "influence:wind",
+			role: "reference",
+			edgeKind: "line-influence",
+			metadata: {
+				influenceIndex: 0,
+			},
+		},
+	]);
+	const influenceFlow = await Effect.runPromise(
+		published.discoveryFx({
+			kind: "flow",
+			from: "influence:wind",
+			to: "item:result",
+		}),
+	);
+	expect(influenceFlow).toMatchObject({
+		status: "no",
+		flows: [],
+	});
 });
