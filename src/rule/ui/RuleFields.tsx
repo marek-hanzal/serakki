@@ -6,6 +6,7 @@ import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeC
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
@@ -159,7 +160,13 @@ const RulePredicateFields = ({
 			{
 				type: "in-stack",
 			},
-			() => null,
+			() => (
+				<p className="text-sm leading-6 text-muted">
+					Passes when the Item is tucked away in a stack, held by a sleeping Item, or
+					inside one of its Inventories. The visible top does not count just because it
+					has older forms underneath.
+				</p>
+			),
 		)
 		.with(
 			{
@@ -370,7 +377,7 @@ export const RuleFields = ({
 					})
 				}
 			/>
-			<div className="grid grid-cols-2 gap-4 border-t border-line pt-4">
+			<div className="grid grid-cols-2 gap-4">
 				<StudioTextControl
 					label="Hint for true"
 					description="Shown when this check is true, before NOT is applied."
@@ -390,6 +397,10 @@ export const RuleFields = ({
 					onChangeFn={(text) => setHintFn("hintFalse", text)}
 				/>
 			</div>
+			<StudioFormSectionDivider
+				title={readRuleLabelFn(value)}
+				variant="secondary"
+			/>
 			<RulePredicateFields
 				value={value}
 				onChangeFn={onChangeFn}
