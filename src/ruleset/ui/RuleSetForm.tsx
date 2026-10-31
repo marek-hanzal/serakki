@@ -12,6 +12,8 @@ import { useRuleSetFormController } from "~/ruleset/ui/useRuleSetFormController"
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
 import { readRuleSentenceFn } from "~/rule/ui/RuleSummary";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -158,6 +160,10 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 							<StudioTextControl
 								name="ruleset-title"
 								label="Name"
+								error={readStudioFormValidationErrorFn(
+									draft.validationIssues,
+									"title",
+								)}
 								clearLabel="Clear"
 								description="Choose a name you will recognize when building Conditions."
 								value={draft.value.title}
@@ -170,6 +176,7 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 						</StudioFormCard>
 						<StudioCollectionSelector
 							label="Rules"
+							error={readStudioFormValidationErrorFn(draft.validationIssues, "rules")}
 							focusRequest={focusRequest}
 							dataUi="RuleSetRules"
 							count={rules.length}
@@ -250,6 +257,13 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 										/>
 										<RuleFields
 											value={rule}
+											validationIssues={readStudioFormValidationIssuesFn(
+												draft.validationIssues,
+												[
+													"rules",
+													index,
+												],
+											)}
 											onChangeFn={(replacement) =>
 												draft.editFn({
 													rules: rules.map((current, currentIndex) =>

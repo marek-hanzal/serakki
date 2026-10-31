@@ -8,6 +8,7 @@ import { ConditionHelp } from "~/condition/ui/ConditionHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useConditionFormController } from "~/condition/ui/useConditionFormController";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
@@ -175,6 +176,10 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 							<StudioTextControl
 								name="condition-title"
 								label="Name"
+								error={readStudioFormValidationErrorFn(
+									draft.validationIssues,
+									"title",
+								)}
 								clearLabel="Clear"
 								description="Name the requirement, such as Enough light or Ready to cook."
 								value={draft.value.title}
@@ -188,6 +193,10 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 						<RuleSummary condition={draft.value} />
 						<StudioCollectionSelector
 							label="RuleSet alternatives"
+							error={readStudioFormValidationErrorFn(
+								draft.validationIssues,
+								"ruleSets",
+							)}
 							focusRequest={focusRequest}
 							dataUi="ConditionRuleSets"
 							count={references.length}
@@ -265,6 +274,12 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 										/>
 										<StudioSearchCombobox
 											label="RuleSet"
+											error={readStudioFormValidationErrorFn(
+												draft.validationIssues,
+												"ruleSets",
+												index,
+												"ruleSetUid",
+											)}
 											clearLabel="Clear"
 											value={reference.ruleSetUid}
 											options={options}
@@ -289,6 +304,12 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 										/>
 										<StudioChoiceControl
 											label="This requirement…"
+											error={readStudioFormValidationErrorFn(
+												draft.validationIssues,
+												"ruleSets",
+												index,
+												"not",
+											)}
 											description="Applies to the whole group. The opposite means at least one of its Rules is not met."
 											value={reference.not ? "not" : "direct"}
 											options={[

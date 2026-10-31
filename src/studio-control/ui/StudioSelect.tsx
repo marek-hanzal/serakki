@@ -11,6 +11,7 @@ interface StudioSelectProps<Value extends string> extends useStudioSelectControl
 	readonly label: string;
 	readonly actionLabel?: string;
 	readonly disabled?: boolean;
+	readonly invalid?: boolean;
 	readonly size?: "compact" | "control" | "large";
 }
 
@@ -19,6 +20,7 @@ export const StudioSelect = <Value extends string>({
 	label,
 	actionLabel = label,
 	disabled = false,
+	invalid = false,
 	onChangeFn,
 	options,
 	size = "large",
@@ -47,13 +49,14 @@ export const StudioSelect = <Value extends string>({
 				disabled={disabled}
 				data-action={`choose ${actionLabel.toLowerCase()}`}
 				ref={referenceRefFn}
-				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-studio-background)] px-4 text-sm shadow-none data-[ui-size=compact]:h-9 data-[ui-size=compact]:min-h-9 data-[ui-size=compact]:py-1 data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
+				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-studio-background)] px-4 text-sm shadow-none data-[ui-invalid=true]:border-control-invalid data-[ui-size=compact]:h-9 data-[ui-size=compact]:min-h-9 data-[ui-size=compact]:py-1 data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
 				title={label}
 				{...getReferencePropsFn()}
 				{...readDataUiFn({
 					dataUi: "StudioSelectTrigger",
 					state: {
 						size,
+						invalid,
 					},
 				})}
 			>

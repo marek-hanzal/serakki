@@ -116,6 +116,7 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 		);
 		expect(readFn().canSave).toBe(true);
 		expect(readFn().error).toBeUndefined();
+		expect(readFn().validationIssues).toEqual([]);
 		await act(async () => {
 			expect(await readFn().saveFn()).toBe(false);
 		});
@@ -124,12 +125,18 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 		expect(readFn().value.title).toBeUndefined();
 		expect(readFn().dirty).toBe(true);
 		expect(readFn().error).toBeDefined();
+		expect(readFn().validationIssues.map(({ path }) => path)).toEqual([
+			[
+				"title",
+			],
+		]);
 		await act(async () =>
 			readFn().editFn({
 				title: "Local material",
 			}),
 		);
 		expect(readFn().error).toBeUndefined();
+		expect(readFn().validationIssues).toEqual([]);
 		const fresh = {
 			...current,
 			revision: 2,

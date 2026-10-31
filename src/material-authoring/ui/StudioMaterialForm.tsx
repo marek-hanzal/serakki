@@ -574,7 +574,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 					className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
 					data-ui="StudioMaterialForm"
 				>
-					{controller.dirty && controller.validationError !== undefined ? (
+					{controller.validationError !== undefined ? (
 						<p className="text-danger">{controller.validationError}</p>
 					) : null}
 					<MaterialPreview
@@ -606,6 +606,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 										<StudioTextControl
 											name="material-title"
 											label="Name"
+											error={controller.titleError}
 											value={material.title}
 											onChangeFn={(title) =>
 												controller.editFn({

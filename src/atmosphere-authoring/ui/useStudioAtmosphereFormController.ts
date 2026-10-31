@@ -11,6 +11,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 export namespace useStudioAtmosphereFormController {
@@ -21,6 +22,7 @@ export namespace useStudioAtmosphereFormController {
 	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly atmosphereUid: string;
 		readonly title: string;
+		readonly titleError?: string;
 		readonly setTitleFn: (title: string) => void;
 		readonly lighting: AtmosphereLightingSchema.Type;
 		readonly lightingError?: string;
@@ -160,11 +162,10 @@ export const useStudioAtmosphereFormController = ({
 	return {
 		atmosphereUid: identity.uid,
 		title: draft.value.title,
+		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
 		setTitleFn,
 		lighting: draft.value.lighting,
-		lightingError: draft.validation.success
-			? undefined
-			: draft.validation.error.issues.find((issue) => issue.path[0] === "lighting")?.message,
+		lightingError: readStudioFormValidationErrorFn(draft.validationIssues, "lighting"),
 		setLightingFn,
 		isNew: draft.isNew,
 		dirty: draft.dirty,

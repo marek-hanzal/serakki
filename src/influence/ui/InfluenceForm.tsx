@@ -9,6 +9,8 @@ import { InfluenceHelp } from "~/influence/ui/InfluenceHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useInfluenceFormController } from "~/influence/ui/useInfluenceFormController";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -160,6 +162,10 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 							<StudioTextControl
 								name="influence-title"
 								label="Name"
+								error={readStudioFormValidationErrorFn(
+									draft.validationIssues,
+									"title",
+								)}
 								clearLabel="Clear"
 								description="A recognizable name for this positive or negative influence."
 								value={draft.value.title}
@@ -171,6 +177,10 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 							/>
 							<StudioSearchCombobox
 								label="Condition"
+								error={readStudioFormValidationErrorFn(
+									draft.validationIssues,
+									"conditionUid",
+								)}
 								clearLabel="Clear"
 								description="Choose when this Influence should apply."
 								value={draft.value.conditionUid}
@@ -223,13 +233,23 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 							/>
 							{match(modifier)
 								.with(undefined, () => (
-									<Status
-										dataUi="InfluenceChangeEmpty"
-										icon={Sparkles}
-										size="large"
-										variant="flat"
-										title="Add a change"
-									/>
+									<StudioValueField
+										as="div"
+										label="Change"
+										labelVisible={false}
+										error={readStudioFormValidationErrorFn(
+											draft.validationIssues,
+											"modifier",
+										)}
+									>
+										<Status
+											dataUi="InfluenceChangeEmpty"
+											icon={Sparkles}
+											size="large"
+											variant="flat"
+											title="Add a change"
+										/>
+									</StudioValueField>
 								))
 								.with(
 									{
@@ -239,6 +259,11 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 										<StudioNumberControl
 											name="influence-multiplier"
 											label="Duration multiplier"
+											error={readStudioFormValidationErrorFn(
+												draft.validationIssues,
+												"modifier",
+												"multiplier",
+											)}
 											clearLabel="Clear"
 											description="A positive factor: 0.5 halves duration, 1 leaves it unchanged, and 2 doubles it."
 											min={0.001}
@@ -263,6 +288,11 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 										<StudioSecondsControl
 											name="influence-adjustment"
 											label="Time adjustment (seconds)"
+											error={readStudioFormValidationErrorFn(
+												draft.validationIssues,
+												"modifier",
+												"adjustMs",
+											)}
 											clearLabel="Clear"
 											description="A negative value shortens duration; a positive value lengthens it."
 											value={current.adjustMs / 1000}

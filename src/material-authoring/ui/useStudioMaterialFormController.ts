@@ -9,6 +9,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 export namespace useStudioMaterialFormController {
@@ -20,6 +21,7 @@ export namespace useStudioMaterialFormController {
 		readonly materialUid: string;
 		readonly material: MaterialSchema.Type;
 		readonly editFn: (change: Partial<Omit<MaterialSchema.Type, "uid">>) => void;
+		readonly titleError?: string;
 		readonly validationError?: string;
 	}
 }
@@ -136,9 +138,8 @@ export const useStudioMaterialFormController = ({
 		materialUid: identity.uid,
 		material: draft.value,
 		editFn: draft.editFn,
-		validationError: draft.validation.success
-			? undefined
-			: draft.validation.error.issues[0]?.message,
+		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
+		validationError: draft.validationIssues.find((issue) => issue.path[0] !== "title")?.message,
 		isNew: draft.isNew,
 		dirty: draft.dirty,
 		pending: draft.pending,

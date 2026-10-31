@@ -47,7 +47,7 @@ export const RuleSchema = z
 			})
 			.strict()
 			.refine((rule) => rule.min !== undefined || rule.max !== undefined, {
-				message: "Provide at least one illumination bound.",
+				message: "Enter a minimum or maximum illumination.",
 				path: [
 					"min",
 				],
@@ -55,8 +55,7 @@ export const RuleSchema = z
 			.refine(
 				(rule) => rule.min === undefined || rule.max === undefined || rule.max >= rule.min,
 				{
-					message:
-						"Maximum illumination must be greater than or equal to minimum illumination.",
+					message: "Maximum illumination must be at least the minimum illumination.",
 					path: [
 						"max",
 					],

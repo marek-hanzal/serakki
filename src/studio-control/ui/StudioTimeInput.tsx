@@ -10,6 +10,7 @@ type StudioTimeInputProps = {
 	readonly time: GameTimeSchema.Type;
 	readonly onBlurFn?: () => void;
 	readonly disabled?: boolean;
+	readonly invalid?: boolean;
 	readonly className?: string;
 	readonly name?: string;
 	readonly title?: string;
@@ -38,6 +39,7 @@ export const StudioTimeInput = ({
 	onCommitFn,
 	onBlurFn,
 	disabled = false,
+	invalid = false,
 	className = StudioInputClassName,
 	name,
 	title,
@@ -64,6 +66,7 @@ export const StudioTimeInput = ({
 				dataUi,
 				state: {
 					clearable: clearLabel !== undefined,
+					invalid,
 				},
 			})}
 			onChange={(event) => {

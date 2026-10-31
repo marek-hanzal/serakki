@@ -188,6 +188,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 								<StudioTextControl
 									name="atmosphere-title"
 									label="Name"
+									error={controller.titleError}
 									description="A name that helps you recognize this mood when choosing an Atmosphere for a Space."
 									value={controller.title}
 									readOnly={disabled}

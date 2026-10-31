@@ -5,6 +5,7 @@ export namespace readStudioFormValidationMessageFn {
 	export interface Issue extends StandardSchemaV1Issue {
 		readonly code?: string;
 		readonly expected?: string;
+		readonly inclusive?: boolean;
 		readonly maximum?: number | bigint;
 		readonly minimum?: number | bigint;
 		readonly origin?: string;
@@ -16,6 +17,13 @@ export const readStudioFormValidationMessageFn = (
 	issue: readStudioFormValidationMessageFn.Issue,
 ) => {
 	return match(issue)
+		.with(
+			{
+				code: "invalid_type",
+				expected: "int",
+			},
+			() => "Enter a whole number.",
+		)
 		.with(
 			{
 				code: "invalid_type",
@@ -43,7 +51,10 @@ export const readStudioFormValidationMessageFn = (
 				origin: "number",
 				minimum: P.nonNullable,
 			},
-			({ minimum }) => `Must be at least ${minimum}.`,
+			({ minimum, inclusive }) =>
+				inclusive === false
+					? `Must be greater than ${minimum}.`
+					: `Must be at least ${minimum}.`,
 		)
 		.with(
 			{
@@ -67,7 +78,10 @@ export const readStudioFormValidationMessageFn = (
 				origin: "number",
 				maximum: P.nonNullable,
 			},
-			({ maximum }) => `Must be at most ${maximum}.`,
+			({ maximum, inclusive }) =>
+				inclusive === false
+					? `Must be less than ${maximum}.`
+					: `Must be at most ${maximum}.`,
 		)
 		.with(
 			{

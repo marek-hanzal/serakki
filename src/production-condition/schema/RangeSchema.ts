@@ -33,7 +33,7 @@ export const RangeSchema = z
 	})
 	.strict()
 	.refine((value) => value.min !== undefined || value.max !== undefined, {
-		message: "Provide at least one count bound.",
+		message: "Enter a minimum or maximum count.",
 		path: [
 			"min",
 		],
@@ -41,7 +41,7 @@ export const RangeSchema = z
 	.refine(
 		(value) => value.min === undefined || value.max === undefined || value.max >= value.min,
 		{
-			message: "max must be greater than or equal to min",
+			message: "Maximum count must be at least the minimum count.",
 			path: [
 				"max",
 			],

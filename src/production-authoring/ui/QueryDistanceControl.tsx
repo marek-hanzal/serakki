@@ -69,6 +69,7 @@ export const QueryDistanceControl = (props: Props) => {
 		>
 			<StudioSelect
 				label="Search area"
+				invalid={props.error !== undefined}
 				size="control"
 				value={props.value.distance}
 				options={options}

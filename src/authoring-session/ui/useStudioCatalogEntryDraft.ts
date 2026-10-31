@@ -1,7 +1,7 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
-import type { z } from "zod";
+import { z } from "zod";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
@@ -14,6 +14,9 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
+import { readStudioFormValidationMessageFn } from "~/studio-control/fn/readStudioFormValidationMessageFn";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
@@ -57,6 +60,7 @@ export namespace useStudioCatalogEntryDraft {
 	> extends State {
 		readonly value: Draft;
 		readonly validation: z.ZodSafeParseResult<Draft>;
+		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 		readonly editFn: (change: Partial<Omit<Draft, "uid">>) => void;
 	}
 }
@@ -96,6 +100,16 @@ export const useStudioCatalogEntryDraft = <
 	}>();
 	const value = draft ?? action.active?.value ?? canonical;
 	const validation = schema.safeParse(value);
+	const validationIssues = readStudioFormIssuesFn({
+		errors:
+			error instanceof z.ZodError
+				? {
+						save: error.issues,
+					}
+				: undefined,
+		readMessageFn: (issue) =>
+			issue.origin === "array" ? issue.message : readStudioFormValidationMessageFn(issue),
+	});
 	const dirty = draft !== undefined;
 	const missing = !isNew && definition === undefined;
 	const pending = action.active !== null;
@@ -150,7 +164,7 @@ export const useStudioCatalogEntryDraft = <
 			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
 			const parsed = schema.safeParse(value);
 			if (kind === "save" && !parsed.success) {
-				setErrorFn(parsed.error.issues[0]?.message);
+				setErrorFn(parsed.error);
 				return false;
 			}
 			const replacement = kind === "save" && parsed.success ? parsed.data : undefined;
@@ -282,13 +296,14 @@ export const useStudioCatalogEntryDraft = <
 	return {
 		value,
 		validation,
+		validationIssues,
 		editFn,
 		isNew,
 		dirty,
 		pending,
 		missing: missing && action.active?.kind !== "delete",
 		canSave: session.canSave,
-		error,
+		error: error instanceof z.ZodError ? "Check the form before saving." : error,
 		confirmation: session.confirmation,
 		saveFn,
 		deleteFn,

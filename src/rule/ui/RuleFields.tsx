@@ -11,6 +11,8 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const ruleTypes = [
@@ -123,9 +125,11 @@ export const readRuleAddOptionsFn = (
 const RulePredicateFields = ({
 	value,
 	onChangeFn,
+	validationIssues,
 }: {
 	readonly value: RuleSchema.Type;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
+	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) =>
 	match(value)
 		.with(
@@ -135,6 +139,7 @@ const RulePredicateFields = ({
 			(rule) => (
 				<StudioChoiceControl
 					label="Constant value"
+					error={readStudioFormValidationErrorFn(validationIssues, "value")}
 					description="Use True to always pass, or False to never pass."
 					value={rule.value ? "true" : "false"}
 					options={[
@@ -176,6 +181,7 @@ const RulePredicateFields = ({
 				<div className="grid grid-cols-2 gap-3">
 					<StudioNumberControl
 						label="Minimum illumination"
+						error={readStudioFormValidationErrorFn(validationIssues, "min")}
 						description="Light reaching the starting cell from ambient light and nearby sources. Leave empty for no lower limit."
 						required={false}
 						min={0}
@@ -201,6 +207,7 @@ const RulePredicateFields = ({
 					/>
 					<StudioNumberControl
 						label="Maximum illumination"
+						error={readStudioFormValidationErrorFn(validationIssues, "max")}
 						description="Light reaching the starting cell from ambient light and nearby sources. Leave empty for no upper limit."
 						required={false}
 						min={0}
@@ -231,46 +238,56 @@ const RulePredicateFields = ({
 			{
 				type: "time",
 			},
-			(rule) => (
-				<div className="grid grid-cols-2 gap-4">
-					<StudioValueField
-						label="From"
-						description="The first included time of day. Enter 6 for 06:00, or 06:30."
-						required
-					>
-						<StudioTimeInput
-							clearLabel="Clear"
-							time={rule.min}
-							name="rule-time-from"
-							title="From"
-							onChangeFn={(min) =>
-								onChangeFn({
-									...rule,
-									min,
-								})
+			(rule) => {
+				const fromError = readStudioFormValidationErrorFn(validationIssues, "min");
+				const toError = readStudioFormValidationErrorFn(validationIssues, "max");
+				return (
+					<div className="grid grid-cols-2 gap-4">
+						<StudioValueField
+							label="From"
+							error={
+								fromError === undefined ? undefined : "Enter a valid time of day."
 							}
-						/>
-					</StudioValueField>
-					<StudioValueField
-						label="To"
-						description="The last included time of day. From 22:00 to 06:00 continues through midnight."
-						required
-					>
-						<StudioTimeInput
-							clearLabel="Clear"
-							time={rule.max}
-							name="rule-time-to"
-							title="To"
-							onChangeFn={(max) =>
-								onChangeFn({
-									...rule,
-									max,
-								})
-							}
-						/>
-					</StudioValueField>
-				</div>
-			),
+							description="The first included time of day. Enter 6 for 06:00, or 06:30."
+							required
+						>
+							<StudioTimeInput
+								clearLabel="Clear"
+								invalid={fromError !== undefined}
+								time={rule.min}
+								name="rule-time-from"
+								title="From"
+								onChangeFn={(min) =>
+									onChangeFn({
+										...rule,
+										min,
+									})
+								}
+							/>
+						</StudioValueField>
+						<StudioValueField
+							label="To"
+							error={toError === undefined ? undefined : "Enter a valid time of day."}
+							description="The last included time of day. From 22:00 to 06:00 continues through midnight."
+							required
+						>
+							<StudioTimeInput
+								clearLabel="Clear"
+								invalid={toError !== undefined}
+								time={rule.max}
+								name="rule-time-to"
+								title="To"
+								onChangeFn={(max) =>
+									onChangeFn({
+										...rule,
+										max,
+									})
+								}
+							/>
+						</StudioValueField>
+					</div>
+				);
+			},
 		)
 		.with(
 			{
@@ -281,6 +298,11 @@ const RulePredicateFields = ({
 					<div className="grid grid-cols-2 items-start gap-4">
 						<SelectorControl
 							label="Item"
+							error={readStudioFormValidationErrorFn(
+								validationIssues,
+								"query",
+								"selector",
+							)}
 							clearLabel="Clear"
 							value={rule.query.selector}
 							onChangeFn={(selector) =>
@@ -295,6 +317,11 @@ const RulePredicateFields = ({
 						/>
 						<QueryDistanceControl
 							allowSpaces
+							error={readStudioFormValidationErrorFn(
+								validationIssues,
+								"query",
+								"distance",
+							)}
 							value={rule.query}
 							onChangeFn={(query) =>
 								onChangeFn({
@@ -307,6 +334,7 @@ const RulePredicateFields = ({
 					{rule.type === "count" ? (
 						<StudioNumberControl
 							label="Exact count"
+							error={readStudioFormValidationErrorFn(validationIssues, "count")}
 							clearLabel="Clear"
 							min={0}
 							value={rule.count}
@@ -321,6 +349,8 @@ const RulePredicateFields = ({
 					{rule.type === "range" ? (
 						<ConditionRangeControl
 							value={rule}
+							minimumError={readStudioFormValidationErrorFn(validationIssues, "min")}
+							maximumError={readStudioFormValidationErrorFn(validationIssues, "max")}
 							onChangeFn={(range) =>
 								onChangeFn({
 									...rule,
@@ -339,9 +369,11 @@ const RulePredicateFields = ({
 export const RuleFields = ({
 	value,
 	onChangeFn,
+	validationIssues = [],
 }: {
 	readonly value: RuleSchema.Type;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
+	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
 	const setHintFn = (field: "hintTrue" | "hintFalse", text: string) => {
 		const next = {
@@ -358,6 +390,7 @@ export const RuleFields = ({
 		>
 			<StudioChoiceControl
 				label="This requirement…"
+				error={readStudioFormValidationErrorFn(validationIssues, "not")}
 				description="Choose whether this requirement must hold or whether you need the opposite. The description marks the opposite as NOT."
 				value={value.not ? "not" : "direct"}
 				options={[
@@ -380,6 +413,7 @@ export const RuleFields = ({
 			<div className="grid grid-cols-2 gap-4">
 				<StudioTextControl
 					label="Hint for true"
+					error={readStudioFormValidationErrorFn(validationIssues, "hintTrue")}
 					description="Shown when this check is true, before NOT is applied."
 					name="rule-hint-true"
 					clearLabel="Clear"
@@ -389,6 +423,7 @@ export const RuleFields = ({
 				/>
 				<StudioTextControl
 					label="Hint for false"
+					error={readStudioFormValidationErrorFn(validationIssues, "hintFalse")}
 					description="Shown when this check is false, before NOT is applied."
 					name="rule-hint-false"
 					clearLabel="Clear"
@@ -404,6 +439,7 @@ export const RuleFields = ({
 			<RulePredicateFields
 				value={value}
 				onChangeFn={onChangeFn}
+				validationIssues={validationIssues}
 			/>
 		</div>
 	);

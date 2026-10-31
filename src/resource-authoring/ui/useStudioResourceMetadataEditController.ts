@@ -15,6 +15,7 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { readStudioFormValidationMessageFn } from "~/studio-control/fn/readStudioFormValidationMessageFn";
 
 interface TitleDraft {
 	readonly source: ProjectResourceSchema.Type;
@@ -133,7 +134,10 @@ export const useStudioResourceMetadataEditController = ({
 				title,
 			});
 			if (!parsed.success) {
-				setTitleErrorFn(parsed.error.issues[0]?.message);
+				const issue = parsed.error.issues[0];
+				setTitleErrorFn(
+					issue === undefined ? undefined : readStudioFormValidationMessageFn(issue),
+				);
 				return false;
 			}
 			if (!claimFn("save")) return false;
