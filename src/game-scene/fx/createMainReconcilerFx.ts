@@ -76,11 +76,13 @@ const readContactPoseFn = ({
 	readonly moving: PixiTileActor | null;
 	readonly target: PixiTileActor | ActorPose;
 }): PresentationRuntime.Target => {
-	const scale = "container" in target ? target.container.scale.x : 1;
-	const targetX = "container" in target ? target.container.x : target.x;
-	const targetY = "container" in target ? target.container.y : target.y;
-	const targetPivotX = "container" in target ? target.container.pivot.x : 0;
-	const targetPivotY = "container" in target ? target.container.pivot.y : 0;
+	// Travel reads this every frame; a native guard avoids matcher allocations in the pose hot path.
+	const actorTarget = "container" in target;
+	const scale = actorTarget ? target.container.scale.x : 1;
+	const targetX = actorTarget ? target.container.x : target.x;
+	const targetY = actorTarget ? target.container.y : target.y;
+	const targetPivotX = actorTarget ? target.container.pivot.x : 0;
+	const targetPivotY = actorTarget ? target.container.pivot.y : 0;
 	const size = target.size * scale;
 
 	return {

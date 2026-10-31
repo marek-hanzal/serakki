@@ -1,6 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
+import { isMatching } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
@@ -111,10 +112,17 @@ export const useStudioMaterialFormController = ({
 					identity.isNew ? "./materials/new" : "./materials/$materialUid/detail",
 					"preserve",
 				) &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			(identity.isNew ||
-				("materialUid" in location.params && location.params.materialUid === identity.uid)),
+			isMatching(
+				identity.isNew
+					? {
+							projectId: project.projectId,
+						}
+					: {
+							projectId: project.projectId,
+							materialUid: identity.uid,
+						},
+				location.params,
+			),
 		[
 			studioEntry,
 			identity.isNew,

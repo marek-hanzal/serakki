@@ -1,6 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
+import { isMatching } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -117,11 +118,17 @@ export const useStudioAtmosphereFormController = ({
 					identity.isNew ? "./atmospheres/new" : "./atmospheres/$atmosphereUid/detail",
 					"preserve",
 				) &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			(identity.isNew ||
-				("atmosphereUid" in location.params &&
-					location.params.atmosphereUid === identity.uid)),
+			isMatching(
+				identity.isNew
+					? {
+							projectId: project.projectId,
+						}
+					: {
+							projectId: project.projectId,
+							atmosphereUid: identity.uid,
+						},
+				location.params,
+			),
 		[
 			studioEntry,
 			identity.isNew,
