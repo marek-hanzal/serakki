@@ -38,7 +38,7 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 		...entry.jobsRemoved.map((job) => job.owner),
 		...entry.queueAdded.map((request) => request.owner),
 		...entry.queueRemoved.map((request) => request.owner),
-		...entry.defaultLinesChanged.map((change) => change.owner),
+		...entry.defaultProductionsChanged.map((change) => change.owner),
 		...entry.deliveries.map((delivery) => delivery.item),
 	]);
 	const seenItemReferences = new Set<string>();
@@ -100,17 +100,17 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 			lines.push("", `${label}:`);
 			for (const request of requests) {
 				lines.push(
-					`- ${request.requestId} · line ${request.lineUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+					`- ${request.requestId} · line ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 				);
 			}
 		};
 		appendQueueFn("Queue added", entry.queueAdded);
 		appendQueueFn("Queue removed", entry.queueRemoved);
-		if (entry.defaultLinesChanged.length > 0) {
+		if (entry.defaultProductionsChanged.length > 0) {
 			lines.push("", "Default lines changed:");
-			for (const change of entry.defaultLinesChanged) {
+			for (const change of entry.defaultProductionsChanged) {
 				lines.push(
-					`- ${formatGameDiagnosticItemPointerTextFn(change.owner)} · ${change.previousLineUid ?? "none"} → ${change.lineUid ?? "none"}`,
+					`- ${formatGameDiagnosticItemPointerTextFn(change.owner)} · ${change.previousProductionUid ?? "none"} → ${change.productionUid ?? "none"}`,
 				);
 			}
 		}

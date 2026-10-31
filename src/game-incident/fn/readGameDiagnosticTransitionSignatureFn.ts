@@ -19,13 +19,14 @@ export const readGameDiagnosticTransitionSignatureFn = (
 					]
 				: [],
 		),
-		jobs: transition.runtime.jobs.map(({ id, lineUid, ownerItemId }) => ({
+		jobs: transition.runtime.jobs.map(({ id, lineUid, executionUid, ownerItemId }) => ({
 			id,
 			lineUid,
+			executionUid,
 			ownerItemId,
 		})),
 		queue: transition.runtime.jobQueue,
-		defaultLines: Object.entries(transition.runtime.defaultLineByOwnerItemId).sort(
+		defaultProductions: Object.entries(transition.runtime.defaultProductionByOwnerItemId).sort(
 			([left], [right]) => left.localeCompare(right),
 		),
 	});

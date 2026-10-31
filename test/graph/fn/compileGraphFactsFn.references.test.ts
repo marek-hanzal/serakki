@@ -1,3 +1,4 @@
+import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -224,11 +225,32 @@ it("retains independent current and assigned Start space provenance", () => {
 	]);
 });
 
-it("retains all four Line Condition occurrences and keeps Item queries under their RuleSets", () => {
+it("retains Line availability and Production visibility occurrences and keeps Item queries under their RuleSets", () => {
 	const config = adversarialConfigFn();
+	config.items.A!.production = {
+		maxQueueSize: 1,
+		lines: [
+			{
+				uid: "A-production",
+				lineUid: "A-L",
+				runtimeMs: 0,
+				default: false,
+				ui: "default",
+				show: "visible",
+				hide: "hidden",
+			},
+		],
+	};
+	const operationId = JSON.stringify([
+		"line-execution",
+		JSON.stringify([
+			"production",
+			"A-production",
+		]),
+	]);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const gates = facts.edges.filter(
-		(edge) => edge.kind === "line-condition" && edge.operationId === '["line","A-L"]',
+		(edge) => edge.kind === "line-condition" && edge.operationId === operationId,
 	);
 	expect(
 		gates.map(({ from, to, source, annotations }) => ({
@@ -268,6 +290,7 @@ it("retains all four Line Condition occurrences and keeps Item queries under the
 			source: [
 				"items",
 				"A",
+				"production",
 				"lines",
 				0,
 				"hide",
@@ -280,6 +303,7 @@ it("retains all four Line Condition occurrences and keeps Item queries under the
 			source: [
 				"items",
 				"A",
+				"production",
 				"lines",
 				0,
 				"show",
@@ -345,16 +369,16 @@ it("retains all four Line Condition occurrences and keeps Item queries under the
 		facts.edges.filter(
 			(edge) => edge.kind === "rule-reference" && edge.source[2] === "lifetime",
 		),
-	).toHaveLength(2);
+	).toHaveLength(0);
 	const shared = facts.edges.filter(
 		(edge) => edge.kind === "line-condition" && edge.operationId === '["line","A-expiry"]',
 	);
-	expect(shared).toHaveLength(4);
+	expect(shared).toHaveLength(2);
 	expect(new Set(shared.map(({ to }) => to)).size).toBe(2);
-	expect(new Set(shared.map(({ id }) => id)).size).toBe(4);
+	expect(new Set(shared.map(({ id }) => id)).size).toBe(2);
 	const outcomeGates = facts.edges.filter(
 		(edge) =>
-			edge.operationId === '["line","A-L"]' &&
+			edge.operationId === operationId &&
 			(edge.kind === "outcome-set-condition" || edge.kind === "outcome-condition"),
 	);
 	expect(outcomeGates).toHaveLength(16);
@@ -445,14 +469,11 @@ it("retains unresolved authoring references and self output without importing ru
 						lines: [
 							expiryLineFn("A-expiry", outputFn("missing")),
 							lineFn("L", {
-								trigger: "clock-interval",
 								enable: "missing-condition",
 								outcome: outputFn("A"),
 							}),
 						],
 						lifetime: {
-							enable: true,
-							rules: [],
 							durationMs: 100,
 						},
 						interval: {
@@ -534,16 +555,9 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			[a]: itemFn(a, {
 				lines: [
 					lineFn(l, {
-						influences: [
-							"wind",
-							"rain",
-						],
 						outcome: outputFn("B"),
 					}),
 					lineFn("second", {
-						influences: [
-							"rain",
-						],
 						outcome: outputFn("B"),
 					}),
 				],
@@ -579,6 +593,48 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			],
 		},
 	);
+	const boundUid = "P";
+	const collisionUid = JSON.stringify([
+		"production",
+		boundUid,
+	]);
+	config.items[a]!.lines.push({
+		...config.items[a]!.lines[0]!,
+		uid: collisionUid,
+	});
+	config.items[a]!.production = {
+		maxQueueSize: 2,
+		lines: [
+			{
+				...constantProductionConditions,
+				uid: boundUid,
+				lineUid: l,
+				runtimeMs: 1000,
+				default: true,
+				ui: "default",
+				influences: [
+					"wind",
+					"rain",
+				],
+			},
+			{
+				...constantProductionConditions,
+				uid: "P2",
+				lineUid: "second",
+				runtimeMs: 2000,
+				default: false,
+				ui: "default",
+			},
+		],
+	};
+	const boundOperationId = JSON.stringify([
+		"line-execution",
+		JSON.stringify([
+			"production",
+			boundUid,
+		]),
+	]);
+
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const reordered = configFn(
 		{
@@ -588,6 +644,12 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				lines: [
 					...config.items[a]!.lines,
 				].reverse(),
+				production: {
+					...config.items[a]!.production!,
+					lines: [
+						...config.items[a]!.production!.lines,
+					].reverse(),
+				},
 			},
 		},
 		{
@@ -598,6 +660,31 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	expect(new Set(before.operations.map((operation) => operation.id)).size).toBe(
 		before.operations.length,
 	);
+	expect(before.operations.find(({ id }) => id === boundOperationId)).toMatchObject({
+		kind: "line",
+		data: {
+			uid: l,
+		},
+		execution: {
+			sourceUid: boundUid,
+		},
+	});
+	expect(
+		before.operations.find(
+			({ id }) =>
+				id ===
+				JSON.stringify([
+					"line",
+					collisionUid,
+				]),
+		),
+	).toMatchObject({
+		kind: "line",
+		data: {
+			uid: collisionUid,
+		},
+	});
+
 	expect(new Set(before.edges.map((edge) => edge.id)).size).toBe(before.edges.length);
 	expect(after.edges.map((edge) => edge.id).sort()).toEqual(
 		before.edges.map((edge) => edge.id).sort(),
@@ -610,7 +697,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"items",
 		a,
 		"lines",
-		1,
+		2,
 		"outcome",
 		0,
 		"roll",
@@ -622,11 +709,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	const influence = before.edges.find(
 		(edge) =>
 			edge.kind === "line-influence" &&
-			edge.operationId ===
-				JSON.stringify([
-					"line",
-					l,
-				]) &&
+			edge.operationId === boundOperationId &&
 			edge.annotations.influenceIndex === 1,
 	);
 	expect(influence).toMatchObject({
@@ -635,6 +718,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		source: [
 			"items",
 			a,
+			"production",
 			"lines",
 			0,
 			"influences",
@@ -645,6 +729,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		source: [
 			"items",
 			a,
+			"production",
 			"lines",
 			1,
 			"influences",

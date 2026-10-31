@@ -84,8 +84,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		"owner:item:A",
 		"reference:condition:condition:always",
 		"reference:condition:condition:always",
-		"reference:condition:condition:always",
-		"reference:condition:condition:never",
 		"reference:condition:condition:never",
 		"reference:condition:condition:never",
 		"reference:condition:condition:never",
@@ -202,8 +200,6 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 		"reference",
 		"reference",
 		"reference",
-		"reference",
-		"reference",
 	]);
 	expect(
 		index.participants
@@ -212,8 +208,6 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 			.sort(),
 	).toEqual([
 		"owner",
-		"reference",
-		"reference",
 		"reference",
 		"reference",
 	]);

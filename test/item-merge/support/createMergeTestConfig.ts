@@ -9,6 +9,7 @@ import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { UnitsSchema } from "~/item-definition/schema/UnitsSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { isMatching, P } from "ts-pattern";
+import type { z } from "zod";
 
 const simpleItem = ({
 	units,
@@ -16,7 +17,7 @@ const simpleItem = ({
 	id,
 	merge,
 }: {
-	units?: UnitsSchema.Type;
+	units?: z.input<UnitsSchema>;
 	terminationOutcome?: OutcomeTableSchema.Type;
 	id: string;
 	merge?: readonly [
@@ -24,7 +25,6 @@ const simpleItem = ({
 		...MergeSchema.Type[],
 	];
 }) => ({
-	maxQueueSize: 1,
 	terminationMode: terminationOutcome === undefined ? undefined : "kill-switch",
 	lines:
 		terminationOutcome === undefined
@@ -34,13 +34,7 @@ const simpleItem = ({
 						...constantLineConditions,
 						uid: `termination:${id}`,
 						title: "Termination",
-						trigger: "item-termination" as const,
-						terminationCause: "depleted" as const,
 						weight: 1,
-						default: false,
-						show: "condition:never",
-						enable: "condition:always",
-						runtimeMs: 0,
 						input: [],
 						outcome: terminationOutcome,
 					},
@@ -50,7 +44,18 @@ const simpleItem = ({
 	progress: "default",
 	title: id,
 	description: id,
-	units,
+	units:
+		units === undefined
+			? undefined
+			: {
+					...units,
+					lines:
+						terminationOutcome === undefined
+							? units.lines
+							: [
+									`termination:${id}`,
+								],
+				},
 	artwork: {
 		scale: 0.8,
 		materialUid: `artwork:${id}`,
@@ -79,8 +84,8 @@ export const createMergeTestConfig = ({
 				MergeSchema.Type,
 				...MergeSchema.Type[],
 		  ];
-	sourceUnits?: UnitsSchema.Type;
-	targetUnits?: UnitsSchema.Type;
+	sourceUnits?: z.input<UnitsSchema>;
+	targetUnits?: z.input<UnitsSchema>;
 	sourceTerminationOutcome?: OutcomeTableSchema.Type;
 	targetTerminationOutcome?: OutcomeTableSchema.Type;
 }) =>

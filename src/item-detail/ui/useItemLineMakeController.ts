@@ -6,13 +6,13 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineMakeController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly disabled: boolean;
 	}
 	export interface Output {
@@ -24,7 +24,7 @@ export namespace useItemLineMakeController {
 /** Submits one exact line to the canonical queue; admission remains an engine decision. */
 export const useItemLineMakeController = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	disabled,
 }: useItemLineMakeController.Props): useItemLineMakeController.Output => {
 	const game = useGameEngine();
@@ -35,7 +35,7 @@ export const useItemLineMakeController = ({
 		[
 			game.committedTransitionAtom,
 			ownerItemId,
-			lineUid,
+			executionUid,
 		],
 	);
 	const [result, enqueueFn] = useAtom(commandAtom);
@@ -65,14 +65,14 @@ export const useItemLineMakeController = ({
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					lineUid,
+					executionUid,
 				})
 			)
 				return;
 			if (registry.get(commandAtom).waiting) return;
 			enqueueFn({
 				ownerItemId,
-				lineUid,
+				executionUid,
 			});
 		},
 		pending: result.waiting,

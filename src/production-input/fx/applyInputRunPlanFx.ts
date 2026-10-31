@@ -15,7 +15,7 @@ export namespace applyInputRunPlanFx {
 	export interface Props {
 		jobId: IdSchema.Type;
 		ownerItemId: IdSchema.Type;
-		lineUid: IdSchema.Type;
+		executionUid: IdSchema.Type;
 		inputIndex: NonNegativeIntegerSchema.Type;
 		plan: InputRun.Plan;
 		runtime: RuntimeSchema.Type;
@@ -31,7 +31,7 @@ export namespace applyInputRunPlanFx {
 export const applyInputRunPlanFx = Effect.fn("applyInputRunPlanFx")(function* ({
 	jobId,
 	ownerItemId,
-	lineUid,
+	executionUid,
 	inputIndex,
 	plan,
 	runtime,
@@ -46,7 +46,7 @@ export const applyInputRunPlanFx = Effect.fn("applyInputRunPlanFx")(function* ({
 				applyInputMaterialConsumeRunPlanFx({
 					jobId,
 					ownerItemId,
-					lineUid,
+					executionUid,
 					inputIndex,
 					plan,
 					runtime,
@@ -61,7 +61,7 @@ export const applyInputRunPlanFx = Effect.fn("applyInputRunPlanFx")(function* ({
 				applyInputMaterialReserveRunPlanFx({
 					jobId,
 					ownerItemId,
-					lineUid,
+					executionUid,
 					inputIndex,
 					plan,
 					runtime,

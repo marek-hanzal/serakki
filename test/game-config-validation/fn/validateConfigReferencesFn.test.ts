@@ -237,10 +237,8 @@ describe("completed config reference validation", () => {
 	it("reports unit selectors and leaf Outcome Condition references at their authored paths", async () => {
 		const portal = {
 			...createItemBase("item:portal"),
-
 			lines: [
 				createLine({
-					default: true,
 					input: [
 						unitsInput("item:missing-units"),
 					],
@@ -268,6 +266,20 @@ describe("completed config reference validation", () => {
 					],
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:test",
+						lineUid: "line:test",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		};
 		const result = await compileItems({
 			[portal.uid]: portal,
@@ -312,13 +324,35 @@ describe("completed config reference validation", () => {
 					...createLine({
 						uid: "line:second",
 					}),
-					show: "condition:missing",
-					influences: [
-						"influence:first-missing",
-						"influence:second-missing",
-					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:first",
+						lineUid: "line:first",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "line:second",
+						lineUid: "line:second",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:missing",
+						hide: "condition:never",
+						influences: [
+							"influence:first-missing",
+							"influence:second-missing",
+						],
+					},
+				],
+			},
 		});
 		const result = await compileItems({
 			[producer.uid]: producer,
@@ -328,6 +362,7 @@ describe("completed config reference validation", () => {
 				path: [
 					"items",
 					producer.uid,
+					"production",
 					"lines",
 					1,
 					"show",
@@ -344,6 +379,7 @@ describe("completed config reference validation", () => {
 				path: [
 					"items",
 					producer.uid,
+					"production",
 					"lines",
 					1,
 					"influences",
@@ -358,9 +394,7 @@ describe("completed config reference validation", () => {
 			id: "item:producer",
 			lines: [
 				{
-					...createLine({
-						trigger: "item-termination",
-					}),
+					...createLine({}),
 					outcome: [
 						{
 							weight: 1,

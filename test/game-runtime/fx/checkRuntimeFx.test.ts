@@ -46,7 +46,7 @@ const runtimeWithIdsFn = (ids: readonly string[]) =>
 		})),
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 	});
 
 it.each([

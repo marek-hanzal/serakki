@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
-import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import { JobOwnerBusyError } from "~/line-execution/error/JobOwnerBusyError";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { discardRuntimeItemIdentityStateFx } from "~/game-runtime/fx/discardRuntimeItemIdentityStateFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";

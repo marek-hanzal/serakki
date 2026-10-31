@@ -56,15 +56,15 @@ A Reset Space outcome can replace an instance's Board while the player is elsewh
 
 Hint: Line Trigger, Default Line, Job Queue
 
-An Item can own multiple Lines with separate inputs, runtime, rules, weight, and outcomes. Each Line has one `trigger`: `manual` accepts player requests, `clock-interval` joins selection at configured Interval pulses, and `item-termination` joins selection when finite Lifetime expires or Units deplete. Interval Lines need `interval.intervalMs`; termination Lines require `terminationCause: "expired"` for Lifetime or `"depleted"` for Units. These are separate weighted pools with one shared execution path. Only manual Lines can be `default`, at most one per Item. Visibility controls what players see; availability rules control what can run.
+An Item owns standalone Lines with availability Conditions, inputs, weight, Outcomes and presentation. Optional Production rows reference these definitions and own duration, Default, visibility, UI and Influences. Interval, Lifetime and existing Units depletion instead reference candidate Line UIDs. They select one eligible definition by weight and execute immediately once inputs are ready, with no additional work duration. Several independent uses can share one definition.
 
 For visible Lines on a `default` UI Item, actively choose fitting Artwork for `line.artwork` instead of leaving this optional field empty by default. It gives the Line a visual backdrop in Item Detail and makes its production row look substantially better in the game.
 
-Line `ui` is independent of Item `ui`. Its default value, `"default"`, shows inputs. Set `line.ui: "simple"` to hide its input panel in full and single-line Item Detail while retaining the Line, title, artwork and ordinary work controls. Requirements, Autofill, consumption, rules and engine admission still apply; the authoring tools always retain the complete inputs.
+Production `ui` is independent of Item `ui`. Default shows inputs; Simple hides that panel while retaining all requirements and normal work controls. The definition supplies its title, description, Artwork, inputs and Outcomes.
 
-Mark a manual Line `default` only when direct Board activation is intentional, such as an Item's sole or main action.
+Mark a Production row Default when it is the intended engine selection and direct Board action. At most one row is authored Default; a standalone Line has no Default flag.
 
-Manual requests can wait for missing materials and Autofill; no Units are spent until a Job starts. `maxQueueSize` includes the active Job and pending requests across all Lines. A Interval pulse with missing inputs is skipped, without a waiting request. On lifetime expiry or depletion, `loose-kill` lets accepted work finish before removal; `kill-switch` cancels it. Other removal, including Merge consumption, does not run a termination Line.
+Production requests can wait for missing materials and Autofill. Its `maxQueueSize` counts active and pending work across the owner. Timer-only consumers retain capacity one. Timer selection and admission retain their normal readiness policy; once material arrives, an atomic instant attempt settles without a timed Job. Blocked output keeps the attempt pending without partial input/Unit spending. On termination, loose-kill finishes accepted work while kill-switch cancels it. Other removal does not invoke ending Lines.
 
 Use `consume` for ingredients: completion or abort destroys them without triggering terminal Lines. Use `reserve` for tools: the same instance returns near the producer, so leave a free cell or completion waits.
 
@@ -86,7 +86,7 @@ Use `{ type: "stack", itemUid, enable: alwaysConditionUid, disable: neverConditi
 
 The sleeping root's own Lifetime, Interval, queued starts and Job progress/completion freeze, including a Job already ready for output. Held material keeps normal spoilage and can abort that preserved Job; accepted deliveries still reach the original input, but sleep admits no new demand. Restore never refunds consumed material, recreates spoiled material or resets preserved Units/timers. A restored exhausted form follows normal termination immediately. Each form owns separate Inventory rooms; sleeping owners' rooms remain alive with normal simulation. Permanent removal, consumption or Replace destroys the attached sleeping chain; use another Stack for a reversible transformation.
 
-Normal exists/count/range queries hide sleeping forms and their held production contents, even across Spaces. Live Board contents of their Inventory rooms remain queryable. The condition `{ type: "in-stack" }` has no query or comparison: it is true for a sleeping form, held material and live contents inside its Inventory ownership ancestry. An active top is not in-stack merely because it has predecessors. Use a named Condition in a Line’s Enable or Disable field to choose the desired behavior; immediate actions and Lifetime keep their inline Enable or Disable rules. For example, disable an interior workshop while its house sleeps, or enable a dream workshop only then. This fact cannot bypass a sleeping root's mandatory pause.
+Normal exists/count/range queries hide sleeping forms and their held production contents, even across Spaces. Live Board contents of their Inventory rooms remain queryable. An in-stack Rule has no query: it observes exact sleeping ancestry, including held material and its live Inventory rooms; an active top with predecessors is not itself sleeping. Use the Rule in a named Condition bound to Line Enable or Disable, for example an interior workshop disabled while its house sleeps. Lifetime has no separate inline rules. No Condition bypasses mandatory sleeping-root pause.
 
 Every Outcome retains its captured exact owner. Stack → Move does not move the new form; Restore → Move does not move the restored predecessor. Restore adds no generic death-output trigger, and aborted work has no successful output.
 
@@ -114,7 +114,7 @@ A named RuleSet combines anonymous Rules with **AND**. A named Condition combine
 
 For an ordinary recipe, choose an authored true constant Condition for Enable and Show and an authored false constant Condition for Disable and Hide. Discover exact UIDs with `condition_collection` and inspect their definitions with `condition_read`; a name such as Always is not a runtime keyword. Saving a Condition used by a Line changes that shared requirement.
 
-Optional Line `influences` assigns unique named Influence UIDs. A duration change applies only when that Influence's Condition passes at job start. Active multipliers combine first, then fixed adjustments are added to the authored base duration. The result is clamped to zero and rounded up to a whole millisecond; an unrepresentable duration admits no new Job. A Job keeps its captured duration even if those Conditions later change. Availability gates still decide whether that Job may run. Leaving `influences` absent or empty uses the base duration alone.
+Optional Production `influences` assigns ordered unique named Influence UIDs. Active duration multipliers combine first, then signed adjustments apply to that use’s base duration. The result rounds up and clamps at zero; an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts; live Line availability still controls current progress.
 
 To allow a Line when a bright **or** dim lamp exists, author two named RuleSets, one for each lamp, and one Condition that offers those RuleSets as alternatives. Bind the UIDs and queries to the current project:
 
@@ -154,7 +154,7 @@ Hint: Item Units, Units Input, Merge Spend, Item Termination
 
 Hint: Interval, Lifetime
 
-`interval.intervalMs` pulses select eligible `clock-interval` Lines by weight; `lifetime.durationMs` gives an Item a finite lifetime. Lifetime may pause through its own `enable` and rules; Interval always advances, while each interval line controls its own availability. Time continues even when the Item is normally stored or its Space is not visible, but interval pulses outside the Board cannot start production or queue catch-up work. An explicitly sleeping stack form freezes both of its own timers; its held material and live Inventory rooms retain their normal clock behavior. Lifetime expiry uses the shared termination behavior under Lines; Units depletion can trigger it without Lifetime configured.
+`interval` is duration plus a unique ordered `lines` UID list; `lifetime` is likewise finite duration plus its own candidate list. Both clocks continue in ordinary held storage, independently of Line availability, and freeze only for their exact sleeping form. An Interval pulse outside Board earns no catch-up work. Each consumer chooses one eligible Line by definition weight and adds no work duration. Lifetime expiry and existing Units depletion use the common terminal policy.
 
 ## Background playlists
 
@@ -184,7 +184,7 @@ const oneOrTwoHops = [{
 }];
 ```
 
-**Pitfall:** weighted sets choose one alternative; two rolls in one selected set execute sequentially. `close` means one Chebyshev step, `near` exactly two, `near-close` one or two, and `far` any positive distance including adjacent cells. Two hops may return to the original cell. A hop can invoke a directional Merge or receiver transport; the next roll observes its resulting identity/location. A Move with no eligible cell does nothing. These values replace a Line's `outcome`, while its trigger, inputs, four Condition references (`enable`, `disable`, `show`, `hide`) and other fields are preserved.
+**Pitfall:** weighted sets choose one alternative; ordered rolls coexist in that set. Close is one Chebyshev step, near exactly two, near-close one or two, and far any positive distance. A Move can invoke Merge or receiver transport; a Move with no eligible cell is a successful no-op. These values replace only the definition’s Outcome table. Retain its inputs and enable/disable pair; duration, Default and visibility remain on Production.
 
 ## Wash a tool while replacing its receiver
 
@@ -214,27 +214,25 @@ Schemas: `MergeSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `Complet
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };
 const bagTransport = { action: 'space', space: destination, effect: 'keep' };
 const enterBag = {
-  title: 'Open bag', trigger: 'manual', default: true,
+  uid: 'line:open-bag', title: 'Open bag',
   enable: alwaysConditionUid, disable: neverConditionUid,
-  show: alwaysConditionUid, hide: neverConditionUid,
-  runtimeMs: 0, input: [],
+  input: [],
   outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
     type: 'guaranteed', outcome: [{ type: 'space', space: destination, enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
 const windowTransport = { action: 'space', space: 'previous', effect: 'keep' };
 const leaveBag = {
-  title: 'Look outside', trigger: 'manual', default: true,
+  uid: 'line:look-outside', title: 'Look outside',
   enable: alwaysConditionUid, disable: neverConditionUid,
-  show: alwaysConditionUid, hide: neverConditionUid,
-  runtimeMs: 0, input: [],
+  input: [],
   outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
     type: 'guaranteed', outcome: [{ type: 'space', space: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
 ```
 
-Put `bagTransport` in the bag's Merge array and `enterBag` in its Lines; put the exit counterparts on a window Item placed in that Inventory Space. Check existing Default Lines before assigning a new one.
+Put `bagTransport` in the bag Merge array and `enterBag` in its Lines; add a Production row with its own UID, `lineUid: enterBag.uid`, runtime zero, intended Default and Show/Hide Conditions. Do the same for `leaveBag` on the Inventory window Item. Keep only one Default per Item Production.
 
 **Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.
 
@@ -254,15 +252,13 @@ const notifyHome = {
 
 ## An interval actor retires when that marker arrives
 
-Schemas: `CompleteItemLineSchema`, `InputSchema`, `RuleSetSchema`, `ConditionSchema`, `QuerySchema`. Give actor and marker `units: { amount: 1 }`; configure the actor's `interval.intervalMs` (at least 100 ms). Preserve its other fields. Here `actorUid` is that actor definition, and the marker must be on its Board at a positive distance.
+Schemas: `CompleteItemLineSchema`, `InputSchema`, `RuleSetSchema`, `ConditionSchema`, `QuerySchema`. Give actor and marker `units: { amount: 1 }`; configure the actor's `interval.intervalMs` (at least 100 ms) and `interval.lines` candidate list. Preserve its other fields. Here `actorUid` is that actor definition, and the marker must be on its Board at a positive distance.
 
 ```js
 const noticeQuery = { selector: { type: 'item', itemUid: noticeUid }, distance: 'far' };
 const retire = {
-  title: 'Task finished', trigger: 'clock-interval', default: false,
+  uid: 'line:task-finished', title: 'Task finished',
   enable: noticePresentConditionUid, disable: neverConditionUid,
-  show: alwaysConditionUid, hide: neverConditionUid,
-  runtimeMs: 0,
   input: [
     { type: 'units', units: { cost: 1, from: 'target' }, query: noticeQuery },
     { type: 'units', units: { cost: 1, from: 'self' },
@@ -271,6 +267,6 @@ const retire = {
 };
 ```
 
-First author the Condition `noticePresentConditionUid` with a reference to a RuleSet containing `{ type: 'exists', query: noticeQuery, not: false }`. For competing movement Lines, select that Condition as Disable; if a Line already has a veto, preserve it as another RuleSet alternative in its Disable Condition. The presence gate admits retirement, and the immediate Line spends the marker and owner's final Units together. Leave `outcome` omitted when there is no output.
+First author `noticePresentConditionUid` with an exists Rule over noticeQuery. Add retire to the actor’s definitions and its UID to `interval.lines`. For competing movement Lines use that Condition as Disable, preserving existing veto alternatives. The instant attempt spends marker and owner Units atomically; omit Outcome when nothing is produced.
 
-**Pitfall:** an interval pulse selects an eligible Line once; missing inputs consume the pulse instead of trying another Line. Gate input presence before selection. Dynamic Line enablement also affects running work: spending a marker at start can make its own positive-duration Job pause. Zero runtime fits this immediate retirement transaction; it is not a general fix for timed production. Query counts count instances rather than remaining Units. Depleted loose-kill owners may remain visible while accepted work settles; inspect runtime before claiming disappearance. `outcome: []` is invalid, so omit it.
+**Pitfall:** a pulse chooses one eligible Line, not a fallback sequence. Gate required facts before selection. Timers add no work duration; Production supplies duration separately. Query counts observe identities rather than remaining Units. A depleted loose-kill owner can remain while accepted work settles, so inspect Runtime before claiming disappearance. Omit an absent Outcome table instead of saving an empty array.

@@ -4,14 +4,14 @@ import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
 import { ItemSimpleDefaultControls } from "~/item-detail/ui/ItemSimpleDefaultControls";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
 
 interface ItemDetailSimpleDefaultLineProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly disabled: boolean;
 	readonly stale: boolean;
 	readonly target: ItemDetailControl.Target;
-	readonly line: LineSchema.Type;
+	readonly line: LineExecutionDefinition;
 }
 
 /** A detailed Line adds its cost and description to Simple facts, without full-view job controls. */
@@ -55,7 +55,7 @@ export const ItemDetailSimpleDefaultLine = ({
 							className="mt-4 text-sm leading-relaxed whitespace-pre-wrap text-muted first:mt-0"
 							data-ui="ItemSimpleLineDescription"
 						>
-							{translateLineFn(line.uid, "description", line.description)}
+							{translateLineFn(line.lineUid, "description", line.description)}
 						</p>
 					)
 				}

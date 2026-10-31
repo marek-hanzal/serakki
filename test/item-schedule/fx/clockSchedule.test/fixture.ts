@@ -122,45 +122,48 @@ export const createClockConfig = (
 		items: {
 			clock: {
 				...createSimpleItem("clock"),
-				lines: [
-					{
-						...createLine({
-							uid: "a",
-							default: false,
-							trigger: "clock-interval",
-							outcome: createOutput([
-								{
-									itemUid: "result",
-								},
-							]),
-						}),
-						runtimeMs: 400,
-					},
-					{
-						...createLine({
-							uid: "b",
-							default: true,
-							outcome: createOutput([
-								{
-									itemUid: "result",
-								},
-							]),
-						}),
-						runtimeMs: 100,
-					},
-				],
-
-				maxQueueSize: 3,
 				ui: "default",
+				lines: [
+					createLine({
+						uid: "a",
+						outcome: createOutput([
+							{
+								itemUid: "result",
+							},
+						]),
+					}),
+					createLine({
+						uid: "b",
+						outcome: createOutput([
+							{
+								itemUid: "result",
+							},
+						]),
+					}),
+				],
+				production: {
+					maxQueueSize: 3,
+					lines: [
+						{
+							uid: "b",
+							lineUid: "b",
+							runtimeMs: 100,
+							default: true,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 				...overrides,
 				interval:
-					Object.hasOwn(overrides, "interval") &&
-					(overrides.interval === undefined ||
-						(Object.hasOwn(overrides.interval, "intervalMs") &&
-							overrides.interval.intervalMs === undefined))
+					Object.hasOwn(overrides, "interval") && overrides.interval === undefined
 						? undefined
 						: {
 								intervalMs: 250,
+								lines: [
+									"a",
+								],
 								...overrides.interval,
 							},
 			},

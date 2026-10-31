@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
@@ -13,26 +14,14 @@ import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig } from "./clockSchedule.test/fixture";
 
 it("ages all eligible timers without mutating the input or replacing untouched identities", () => {
-	const base = createClockConfig({
-		lines: [],
-		interval: undefined,
-		lifetime: {
-			durationMs: 1000,
-			enable: true,
-			rules: [],
-		},
-	});
+	const base = createClockConfig({lines:[],interval: undefined,lifetime:{durationMs: 1000,lines:[]}});
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
 			result: {
 				...base.items.result,
-				lifetime: {
-					durationMs: 1000,
-					enable: false,
-					rules: [],
-				},
+				lifetime: {durationMs: 1000,lines:[]},
 			},
 		},
 	});
@@ -100,15 +89,7 @@ it("returns the exact runtime when every remaining schedule is paused", () => {
 			expect(advanced.dispatched).toBe(false);
 		}).pipe(
 			useGameFx({
-				config: createClockConfig({
-					lines: [],
-					interval: undefined,
-					lifetime: {
-						durationMs: 1000,
-						enable: false,
-						rules: [],
-					},
-				}),
+				config: createClockConfig({lines:[],interval: undefined,lifetime:{durationMs: 1000,lines:[]}}),
 			}),
 		),
 	);
@@ -125,11 +106,7 @@ it.each([
 	},
 ])("a pulse observes earlier aging, not the final batch ($sourceId)", ({ sourceId, queued }) => {
 	const config = createPulseConfigFn({
-		lifetime: {
-			durationMs: 100,
-			enable: true,
-			rules: [],
-		},
+		lifetime: {durationMs: 100,lines:[]},
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -148,7 +125,7 @@ it.each([
 			if (queued === 1) {
 				expect(advanced.runtime.jobQueue[0]).toMatchObject({
 					ownerItemId: "m-clock",
-					lineUid: "pulse",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"pulse"}),
 				});
 				expect(advanced.facts[0]).toMatchObject({
 					type: "job:queued",
@@ -183,17 +160,7 @@ it.each([
 });
 
 it("later pulses retain earlier accepted intent when deciding whether an owner can be material", () => {
-	const config = createPulseConfigFn({
-		interval: {
-			intervalMs: 100,
-		},
-		lines: [
-			createLine({
-				uid: "source-pulse",
-				trigger: "clock-interval",
-			}),
-		],
-	});
+	const config = createPulseConfigFn({lines:[createLine({uid: "source-pulse"})],production:{maxQueueSize:1,lines:[{uid:"source-pulse",lineUid:"source-pulse",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 100,lines:["source-pulse"]}});
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("z-consumer", "clock", 0);
@@ -206,7 +173,7 @@ it("later pulses retain earlier accepted intent when deciding whether an owner c
 			expect(advanced.runtime.jobQueue).toMatchObject([
 				{
 					ownerItemId: "a-source",
-					lineUid: "source-pulse",
+					executionUid:readLineExecutionUidFn({type:"interval",uid:"source-pulse"}),
 				},
 			]);
 			expect(advanced.facts).toMatchObject([
@@ -263,17 +230,7 @@ it("never mutates a Runtime snapshot already passed to an earlier pulse reader",
 				expect(advanced.runtime.jobQueue).toEqual([]);
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: [],
-						interval: {
-							intervalMs: 100,
-						},
-						lifetime: {
-							durationMs: 1000,
-							enable: true,
-							rules: [],
-						},
-					}),
+					config: createClockConfig({lines:[],interval:{intervalMs: 100,lines:[]},lifetime:{durationMs: 1000,lines:[]}}),
 				}),
 			),
 		);

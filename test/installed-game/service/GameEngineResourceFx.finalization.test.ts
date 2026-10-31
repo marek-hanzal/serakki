@@ -4,7 +4,7 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 

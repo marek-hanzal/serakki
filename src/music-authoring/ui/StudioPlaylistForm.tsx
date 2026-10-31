@@ -37,7 +37,7 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 	const item = typeof path[1] === "string" ? project.config.itemById.get(path[1]) : undefined;
 	if (item === undefined) return null;
 	const suffix = path.slice(2);
-	const sectionId = readSectionForPathFn(suffix, item.lines);
+	const sectionId = readSectionForPathFn(suffix);
 	const line =
 		suffix[0] === "lines" && typeof suffix[1] === "number" ? item.lines[suffix[1]] : undefined;
 	const outcomeSet = suffix[suffix.indexOf("outcome") + 1];

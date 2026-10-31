@@ -2,7 +2,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";

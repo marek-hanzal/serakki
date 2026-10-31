@@ -4,8 +4,8 @@ import type { DeliveryTargetIssueSchema } from "~/production-delivery/schema/Del
 import { DeliveryTargetIssueReasonEnumSchema } from "~/production-delivery/schema/DeliveryTargetIssueReasonEnumSchema";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
-import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
+import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { narrowDeliveryRuntimeItemFn } from "~/game-runtime/fn/narrowDeliveryRuntimeItemFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -30,11 +30,11 @@ interface ValidClaims {
 
 // Tuple encoding preserves exact IDs even when they contain separators.
 const readInputSlotKeyFn = (
-	target: Pick<LineInputDeliveryTargetSchema.Type, "ownerItemId" | "lineUid" | "inputIndex">,
+	target: Pick<LineInputDeliveryTargetSchema.Type, "ownerItemId" | "executionUid" | "inputIndex">,
 ) =>
 	JSON.stringify([
 		target.ownerItemId,
-		target.lineUid,
+		target.executionUid,
 		target.inputIndex,
 	]);
 
@@ -83,9 +83,9 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.OwnerNotOnBoard));
 			continue;
 		}
-		const line = readItemLineFn({
+		const line = readItemLineExecutionFn({
 			item: owner.item,
-			lineUid: target.lineUid,
+			executionUid: target.executionUid,
 		});
 		if (line === undefined) {
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.LineMissing));
@@ -110,7 +110,7 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 		if (
 			isLineInputClosedFn({
 				ownerItemId: owner.id,
-				lineUid: line.uid,
+				executionUid: line.uid,
 				runtime,
 			})
 		) {

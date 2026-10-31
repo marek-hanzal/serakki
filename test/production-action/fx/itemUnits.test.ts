@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { describe } from "vitest";
 import {
 	Effect,
@@ -24,7 +25,10 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: well.id,
-					lineUid: "line:self-well:water",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:self-well:water",
+					}),
 				});
 				const firstStart = yield* (yield* CommittedTransitionsFx).read;
 				expect(
@@ -36,7 +40,10 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: well.id,
-					lineUid: "line:self-well:water",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:self-well:water",
+					}),
 				});
 				const finalStart = yield* (yield* CommittedTransitionsFx).read;
 				const beforeCompletion = yield* readRuntimeFx();
@@ -101,7 +108,10 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: shrine.id,
-					lineUid: "line:shrine:pray",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:shrine:pray",
+					}),
 				});
 				const firstStart = yield* (yield* CommittedTransitionsFx).read;
 				let current = yield* readRuntimeFx();
@@ -111,7 +121,10 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: shrine.id,
-					lineUid: "line:shrine:pray",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:shrine:pray",
+					}),
 				});
 				const finalStart = yield* (yield* CommittedTransitionsFx).read;
 				current = yield* readRuntimeFx();
@@ -119,6 +132,7 @@ describe("item units / owner lifecycle", () => {
 				yield* runTickRuntimeByFx({
 					elapsedMs: 200,
 				});
+				const finalCompletion = yield* (yield* CommittedTransitionsFx).read;
 				yield* runTickRuntimeByFx({
 					elapsedMs: 50,
 				});
@@ -126,7 +140,7 @@ describe("item units / owner lifecycle", () => {
 					elapsedMs: 50,
 				});
 				return {
-					finalCompletion: yield* (yield* CommittedTransitionsFx).read,
+					finalCompletion,
 					finalStart,
 					firstStart,
 					runtime: yield* readRuntimeFx(),

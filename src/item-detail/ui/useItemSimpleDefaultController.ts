@@ -6,13 +6,13 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemSimpleDefaultController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly lineUid?: IdSchema.Type;
+		readonly executionUid?: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly ready: boolean;
 	}
@@ -26,7 +26,7 @@ export namespace useItemSimpleDefaultController {
 /** Submits the current effective Default line; engine admission resolves it again on click. */
 export const useItemSimpleDefaultController = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	disabled,
 	ready,
 }: useItemSimpleDefaultController.Props): useItemSimpleDefaultController.Output => {
@@ -50,7 +50,7 @@ export const useItemSimpleDefaultController = ({
 		}),
 		[
 			commandAtom,
-			lineUid,
+			executionUid,
 			disabled,
 			ready,
 		],
@@ -66,12 +66,12 @@ export const useItemSimpleDefaultController = ({
 	return {
 		startFn: () => {
 			if (!admission.active || disabled || !ready) return;
-			if (ownerItemId === undefined || lineUid === undefined) return;
+			if (ownerItemId === undefined || executionUid === undefined) return;
 			if (game.getSnapshotFn().jobs.some((job) => job.ownerItemId === ownerItemId)) return;
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					lineUid,
+					executionUid,
 					defaultOnly: true,
 				})
 			)

@@ -109,7 +109,10 @@ describe("Studio MCP authoring schema registry", () => {
 		const input = {
 			title: "Portal",
 			lines: [
-				readLineAuthoringFn(createLine({})),
+				{
+					...readLineAuthoringFn(createLine({})),
+					uid: "line:new-portal",
+				},
 			],
 		};
 		expect(validateCreate(input), JSON.stringify(validateCreate.errors)).toBe(true);

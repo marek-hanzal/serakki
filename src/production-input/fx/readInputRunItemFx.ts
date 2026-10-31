@@ -9,7 +9,7 @@ import { assertInputRunItemFx } from "~/production-input/fx/assertInputRunItemFx
 export namespace readInputRunItemFx {
 	export interface Props {
 		ownerItemId: IdSchema.Type;
-		lineUid: IdSchema.Type;
+		executionUid: IdSchema.Type;
 		inputIndex: NonNegativeIntegerSchema.Type;
 		itemId: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
@@ -19,7 +19,7 @@ export namespace readInputRunItemFx {
 /** Reads one exact buffered item allocation from a line-run plan. */
 export const readInputRunItemFx = Effect.fn("readInputRunItemFx")(function* ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	inputIndex,
 	itemId,
 	runtime,
@@ -30,7 +30,7 @@ export const readInputRunItemFx = Effect.fn("readInputRunItemFx")(function* ({
 	});
 	return yield* assertInputRunItemFx({
 		ownerItemId,
-		lineUid,
+		executionUid,
 		inputIndex,
 		item,
 	});

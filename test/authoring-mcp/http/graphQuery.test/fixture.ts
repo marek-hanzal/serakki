@@ -2,7 +2,7 @@ import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
 import { connectMcpClient, createMcpHarness } from "../support/createMcpHarness";
 
 export const toolJsonFn = <T>(result: { content?: unknown; isError?: unknown }): T => {
@@ -25,6 +25,25 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				uid: "puppy",
 				title: "Beagle Puppy",
 				description: "PRIVATE_ITEM_DOCUMENT",
+				merge: [
+					{
+						action: "consume",
+						effect: "replace",
+						target: {
+							type: "item",
+							itemUid: "fawn",
+						},
+						result: "paired",
+					},
+					{
+						action: "use",
+						effect: "keep",
+						target: {
+							type: "item",
+							itemUid: "paired",
+						},
+					},
+				],
 				lines: [
 					{
 						...base.items.forge!.lines[0],
@@ -50,25 +69,20 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						],
 					},
 				],
-				merge: [
-					{
-						action: "consume",
-						effect: "replace",
-						target: {
-							type: "item",
-							itemUid: "fawn",
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:puppy:feed",
+							lineUid: "line:puppy:feed",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
 						},
-						result: "paired",
-					},
-					{
-						action: "use",
-						effect: "keep",
-						target: {
-							type: "item",
-							itemUid: "paired",
-						},
-					},
-				],
+					],
+				},
 			},
 			fawn: {
 				...base.items.water,

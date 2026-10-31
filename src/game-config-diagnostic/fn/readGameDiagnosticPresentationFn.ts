@@ -19,8 +19,9 @@ const diagnosticTitles = {
 	"units:stochastic-renewal": "Finite item may become unavailable",
 	"source:schema-reference-conflict": "Conflicting schema references",
 	"config:schema": "Invalid project value",
-	"line:duplicate-uid": "Duplicate production line UID",
-	"line:multiple-selections": "Multiple selected production lines",
+	"line:duplicate-uid": "Duplicate Line UID",
+	"production:duplicate-uid": "Duplicate Production UID",
+	"production:multiple-selections": "Multiple Default Productions",
 	"config:key-uid-mismatch": "Item key and UID differ",
 	"units:missing-renewal": "Finite item cannot be recreated",
 } satisfies Record<DiagnosticCodeEnumSchema.Type, string>;
@@ -48,9 +49,15 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 		)
 		.with(
 			{
-				code: "line:multiple-selections",
+				code: "production:duplicate-uid",
 			},
-			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.lineUids.join(" / ")}`,
+			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.productionUid}`,
+		)
+		.with(
+			{
+				code: "production:multiple-selections",
+			},
+			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.productionUids.join(" / ")}`,
 		)
 		.with(
 			{

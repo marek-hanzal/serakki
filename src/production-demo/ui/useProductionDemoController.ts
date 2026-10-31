@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useState } from "react";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -124,7 +125,11 @@ export const useProductionDemoController = ({
 					(event) =>
 						event.type === "job:started" &&
 						event.ownerItemId === ownerItemId &&
-						event.lineUid === binding?.startLineUid,
+						event.executionUid ===
+							readLineExecutionUidFn({
+								type: "production",
+								uid: binding.startLineUid ?? "",
+							}),
 				)
 			)
 				onStartFn?.();

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -44,7 +45,10 @@ describe("settleItemDeliveryFx", () => {
 				yield* spawnOwnerAndWaterFx;
 				yield* autofillLineInputsFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 				});
 				const before = yield* readRuntimeFx();
 				yield* setCheatEnabledFx({
@@ -116,7 +120,10 @@ describe("settleItemDeliveryFx", () => {
 				yield* spawnOwnerAndWaterFx;
 				const admission = yield* autofillLineInputsFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 				});
 				const before = yield* readRuntimeFx();
 				const settled = yield* settleItemDeliveryFx({
@@ -158,7 +165,10 @@ describe("settleItemDeliveryFx", () => {
 		expect(item?.location).toMatchObject({
 			scope: "input",
 			ownerItemId,
-			lineUid,
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: lineUid,
+			}),
 			inputIndex: 0,
 		});
 		expect(result.hydrated.items.find((item) => item.id === "runtime:water")?.location).toEqual(
@@ -175,7 +185,10 @@ describe("settleItemDeliveryFx", () => {
 				yield* spawnOwnerAndWaterFx;
 				yield* autofillLineInputsFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 				});
 				const before = yield* readRuntimeFx();
 				const state = fromRuntimeFn({

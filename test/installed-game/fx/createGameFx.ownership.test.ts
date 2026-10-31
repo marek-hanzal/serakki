@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -8,7 +9,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -54,7 +55,10 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 					location: {
 						scope: "input",
 						ownerItemId: "runtime:cycle",
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 						inputIndex: 1,
 					},
 				},

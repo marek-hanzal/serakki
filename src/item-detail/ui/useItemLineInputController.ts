@@ -14,7 +14,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 export namespace useItemLineInputController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly defaultOnly?: boolean;
 	}
@@ -27,7 +27,7 @@ export namespace useItemLineInputController {
 /** Binds explicit fill/withdraw intent; the transaction rechecks the live slot before acting. */
 export const useItemLineInputController = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	disabled,
 	defaultOnly = false,
 }: useItemLineInputController.Props): useItemLineInputController.Output => {
@@ -57,7 +57,7 @@ export const useItemLineInputController = ({
 		[
 			game.committedTransitionAtom,
 			ownerItemId,
-			lineUid,
+			executionUid,
 		],
 	);
 	const [result, activateFn] = useAtom(commandAtom);
@@ -88,7 +88,7 @@ export const useItemLineInputController = ({
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					lineUid,
+					executionUid,
 					defaultOnly,
 				})
 			)
@@ -96,7 +96,7 @@ export const useItemLineInputController = ({
 			if (registry.get(commandAtom).waiting) return;
 			activateFn({
 				ownerItemId,
-				lineUid,
+				executionUid,
 				inputIndex,
 				action,
 			});

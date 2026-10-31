@@ -58,14 +58,14 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 	if (runtime.queue.length === 0) lines.push("No queued requests.");
 	for (const request of runtime.queue) {
 		lines.push(
-			`- ${request.requestId} · line ${request.lineUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+			`- ${request.requestId} · line ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 		);
 	}
 	lines.push("", "## Default lines", "");
-	if (runtime.defaultLines.length === 0) lines.push("No explicit default lines.");
-	for (const entry of runtime.defaultLines) {
+	if (runtime.defaultProductions.length === 0) lines.push("No explicit default lines.");
+	for (const entry of runtime.defaultProductions) {
 		lines.push(
-			`- ${formatGameDiagnosticItemPointerTextFn(entry.owner)} · ${entry.lineUid ?? "disabled"}`,
+			`- ${formatGameDiagnosticItemPointerTextFn(entry.owner)} · ${entry.productionUid ?? "disabled"}`,
 		);
 	}
 	return lines.join("\n");

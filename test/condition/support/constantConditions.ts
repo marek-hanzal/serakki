@@ -1,6 +1,7 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
+import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 
 /** Explicit authored facts for synthetic games; the production schema has no gate defaults. */
 export const constantConditions = {
@@ -55,9 +56,12 @@ export const constantConditions = {
 export const constantLineConditions = {
 	enable: "condition:always",
 	disable: "condition:never",
+} satisfies Pick<LineSchema.Type, "enable" | "disable">;
+
+export const constantProductionConditions = {
 	show: "condition:always",
 	hide: "condition:never",
-} satisfies Pick<LineSchema.Type, "enable" | "disable" | "show" | "hide">;
+} satisfies Pick<ProductionSchema.Type, "show" | "hide">;
 
 export const constantOutcomeConditions = {
 	enable: "condition:always",

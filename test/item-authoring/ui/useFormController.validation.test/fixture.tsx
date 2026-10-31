@@ -31,13 +31,11 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		...studioTestConfig.items.water,
 		lines: [
 			{
-				...constantLineConditions,
+				enable: constantLineConditions.enable,
+				disable: constantLineConditions.disable,
 				uid: "own-line",
 				title: "Produce",
-				runtimeMs: 100,
 				input: [],
-
-				default: true,
 			},
 		],
 	});

@@ -11,7 +11,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 
 const itemFn = (uid: string) => ({
@@ -24,7 +24,6 @@ const itemFn = (uid: string) => ({
 		materialUid: `artwork:${uid}`,
 	},
 	lines: [],
-	maxQueueSize: 1,
 });
 
 export const inventoryTestConfigFn = () =>
@@ -133,16 +132,23 @@ export const inventoryTestConfigFn = () =>
 			token: itemFn("token"),
 			warehouse: {
 				...itemFn("warehouse"),
+				merge: [
+					{
+						action: "space",
+						space: {
+							type: "inventory",
+							spaceUid: "room",
+						},
+						effect: "keep",
+					},
+				],
 				lines: [
 					{
 						...constantLineConditions,
 						uid: "enter",
-						default: true,
 						title: "Enter",
 						description: "Enter",
-						runtimeMs: 0,
 						input: [],
-
 						outcome: [
 							{
 								...constantOutcomeConditions,
@@ -165,16 +171,20 @@ export const inventoryTestConfigFn = () =>
 						],
 					},
 				],
-				merge: [
-					{
-						action: "space",
-						space: {
-							type: "inventory",
-							spaceUid: "room",
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "enter",
+							lineUid: "enter",
+							runtimeMs: 0,
+							default: true,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
 						},
-						effect: "keep",
-					},
-				],
+					],
+				},
 			},
 			upgrade: {
 				...itemFn("upgrade"),

@@ -18,7 +18,7 @@ export namespace autofillLineInputsRuntimeFx {
 	export interface Props {
 		readonly inputIndex?: number;
 		readonly ownerItemId: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 	}
 
@@ -35,14 +35,14 @@ export namespace autofillLineInputsRuntimeFx {
 /** Applies canonical delivery admission to an immutable runtime draft. */
 export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeFx")(function* ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	inputIndex,
 	runtime,
 }: autofillLineInputsRuntimeFx.Props) {
 	const plan = yield* planLineInputAutofillFx({
 		inputIndex,
 		ownerItemId,
-		lineUid,
+		executionUid,
 		runtime,
 	});
 	if (plan.entry.length === 0) {
@@ -95,7 +95,7 @@ export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeF
 					target: {
 						kind: "line-input",
 						ownerItemId,
-						lineUid,
+						executionUid,
 						inputIndex,
 					},
 				},
@@ -129,7 +129,7 @@ export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeF
 			})).origin.space,
 			ownerItemId,
 			itemUid: owner.item.uid,
-			lineUid,
+			executionUid,
 			deliveries: admittedDeliveries,
 		});
 	}

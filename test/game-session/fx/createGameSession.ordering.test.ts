@@ -1,14 +1,15 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 import { emitCompletedEventFx } from "./createGameSession.test/fixture";
@@ -63,7 +64,10 @@ describe("createGameSessionFx / callback ordering", () => {
 								itemUid: "owner",
 								jobId: "job:combined",
 								ownerItemId: "owner:combined",
-								lineUid: "line:combined",
+								executionUid: readLineExecutionUidFn({
+									type: "production",
+									uid: "line:combined",
+								}),
 							},
 						],
 					] as const),
@@ -136,7 +140,10 @@ describe("createGameSessionFx / callback ordering", () => {
 								itemUid: "owner",
 								jobId: "job:nested:current",
 								ownerItemId: "owner:nested",
-								lineUid: "line:nested",
+								executionUid: readLineExecutionUidFn({
+									type: "production",
+									uid: "line:nested",
+								}),
 							},
 						],
 					] as const),
@@ -190,13 +197,19 @@ describe("createGameSessionFx / callback ordering", () => {
 			await session.runFn(
 				startLineFx({
 					ownerItemId: owner.id,
-					lineUid: "line:forge:run",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:forge:run",
+					}),
 				}),
 			);
 			await session.runFn(
 				enqueueLineFx({
 					ownerItemId: owner.id,
-					lineUid: "line:forge:run",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:forge:run",
+					}),
 				}),
 			);
 			await session.runFn(

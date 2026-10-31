@@ -31,16 +31,10 @@ export const createSimpleItem = (id: string) =>
 	});
 
 export const createLine = ({
-	default: isDefault = false,
-	trigger = "manual",
-	terminationCause,
 	uid = "line:test",
 	input = [],
 	outcome,
 }: {
-	default?: boolean;
-	trigger?: LineSchema.Type["trigger"];
-	terminationCause?: LineSchema.Type["terminationCause"];
 	uid?: string;
 	input?: ReadonlyArray<InputSchema.Type>;
 	outcome?: OutcomeTableSchema.Type;
@@ -50,14 +44,6 @@ export const createLine = ({
 		uid,
 		title: uid,
 		description: uid,
-		default: isDefault,
-		trigger,
-		...(trigger === "item-termination"
-			? {
-					terminationCause: terminationCause ?? "expired",
-				}
-			: {}),
-		runtimeMs: 0,
 		input,
 		outcome,
 	});
@@ -65,7 +51,6 @@ export const createLine = ({
 export const createExpiryLine = (outcome: OutcomeTableSchema.Type, uid = "line:expiry") =>
 	createLine({
 		uid,
-		trigger: "item-termination",
 		input: [],
 		outcome,
 	});
@@ -75,6 +60,7 @@ export const createProducerItem = ({
 	input,
 	outcome,
 	lines,
+	production,
 	lifetime,
 	interval,
 }: {
@@ -82,6 +68,7 @@ export const createProducerItem = ({
 	input?: ReadonlyArray<InputSchema.Type>;
 	outcome?: OutcomeTableSchema.Type;
 	lines?: ReadonlyArray<LineSchema.Type>;
+	production?: ItemSchema.Type["production"];
 	lifetime?: ItemSchema.Type["lifetime"];
 	interval?: ItemSchema.Type["interval"];
 }) =>
@@ -90,13 +77,30 @@ export const createProducerItem = ({
 		ui: "default",
 		lifetime,
 		interval,
-
 		lines: lines ?? [
 			createLine({
 				input,
 				outcome,
 			}),
 		],
+		production:
+			production ??
+			(lines === undefined
+				? {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: "line:test",
+								lineUid: "line:test",
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					}
+				: undefined),
 	});
 
 export const createOutput = (

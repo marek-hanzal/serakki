@@ -39,7 +39,7 @@ it("rejects insufficient enabled-cell capacity before allocating identities, inc
 		},
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [
 			{
 				...item,
@@ -179,7 +179,7 @@ it("places one random spawn on enabled cells beyond occupants and leases with ex
 		},
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [
 			{
 				id: "origin",

@@ -44,6 +44,36 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	await act(async () => readFn().form.setFieldValue("lines[0].outcome", undefined));
 	expect(readFn().form.state.isValid).toBe(true);
 	expect(readFn().validationIssues).toEqual([]);
+	await act(async () =>
+		readFn().form.setFieldValue("production", {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "own-production",
+					lineUid: "missing-line",
+					runtimeMs: 100,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		}),
+	);
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
+	expect(readFn().validationIssues).toContainEqual(
+		expect.objectContaining({
+			path: [
+				"production",
+				"lines",
+				0,
+				"lineUid",
+			],
+		}),
+	);
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () => readFn().form.setFieldValue("production.lines[0].lineUid", "own-line"));
+	expect(readFn().validationIssues).toEqual([]);
 	await act(async () => readFn().form.setFieldValue("description", "   "));
 	await act(async () => expect(await readFn().saveFn()).toBe(true));
 	expect(fixture.writeFn).toHaveBeenCalledOnce();
@@ -52,6 +82,10 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	const saved = ItemSchema.parse(request?.item);
 	expect(saved.description).toBeUndefined();
 	expect(saved.lines[0]?.uid).toBe("own-line");
+	expect(saved.production?.lines[0]).toMatchObject({
+		uid: "own-production",
+		lineUid: "own-line",
+	});
 	expect(readFn().validationIssues).toEqual([]);
 	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(false);
 });

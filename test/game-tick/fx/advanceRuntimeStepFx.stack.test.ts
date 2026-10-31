@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -18,12 +19,31 @@ const config = GameConfigSchema.parse({
 	items: {
 		workshop: {
 			...baseConfig.items.workshop,
-			maxQueueSize: 8,
+			production: {
+				...baseConfig.items.workshop!.production,
+				maxQueueSize: 8,
+				lines: [
+					...baseConfig.items.workshop!.production!.lines,
+					{
+						uid: "line:buffer",
+						lineUid: "line:buffer",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 			lifetime: {
 				durationMs: 1000,
+				lines: [],
 			},
 			interval: {
 				intervalMs: 100,
+				lines: [
+					"line:pulse",
+				],
 			},
 			lines: [
 				...baseConfig.items.workshop!.lines,
@@ -31,16 +51,12 @@ const config = GameConfigSchema.parse({
 					...constantLineConditions,
 					uid: "line:buffer",
 					title: "Buffer",
-					runtimeMs: 1000,
-
 					input: inputRuntimeTestConfig.items.workshop!.lines[0]!.input,
 				},
 				{
 					...constantLineConditions,
 					uid: "line:pulse",
 					title: "Pulse",
-					trigger: "clock-interval",
-					runtimeMs: 0,
 					input: [],
 				},
 			],
@@ -49,9 +65,11 @@ const config = GameConfigSchema.parse({
 			...inputRuntimeTestConfig.items.water,
 			lifetime: {
 				durationMs: 300,
+				lines: [],
 			},
 			interval: {
 				intervalMs: 100,
+				lines: [],
 			},
 		},
 	},
@@ -107,7 +125,10 @@ it("freezes sleeping queues, running and ready Jobs and own clocks while tops, r
 				location: {
 					scope: "input" as const,
 					ownerItemId: "owner:0",
-					lineUid: "line:buffer",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:buffer",
+					}),
 					inputIndex: 0,
 				},
 				schedule: {
@@ -129,7 +150,10 @@ it("freezes sleeping queues, running and ready Jobs and own clocks while tops, r
 			{
 				id: "waiting",
 				ownerItemId: "owner:4",
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 			},
 		],
 	} satisfies RuntimeSchema.Type;
@@ -183,9 +207,11 @@ it("defers a form restored during completion until the next step for both ready 
 				...baseConfig.items.workshop,
 				lifetime: {
 					durationMs: 1000,
+					lines: [],
 				},
 				interval: {
 					intervalMs: 1000,
+					lines: [],
 				},
 			},
 			top: {

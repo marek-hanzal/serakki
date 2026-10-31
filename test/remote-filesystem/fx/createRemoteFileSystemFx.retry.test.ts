@@ -7,7 +7,7 @@ import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRe
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 const createFilesFx = (signingFetchFn: typeof fetch, dataFetchFn: typeof fetch) =>
 	Effect.gen(function* () {

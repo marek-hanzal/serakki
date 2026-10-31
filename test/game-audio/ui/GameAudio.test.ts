@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
@@ -90,7 +91,10 @@ const eventState = (() => {
 					itemUid: "producer",
 					jobId: "job:replayed",
 					ownerItemId: "runtime:producer",
-					lineUid: "line:1",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:1",
+					}),
 				},
 			],
 		});
@@ -176,7 +180,10 @@ const jobStartedBatch = {
 			itemUid: "producer",
 			jobId: "job:1",
 			ownerItemId: "runtime:producer",
-			lineUid: "line:1",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:1",
+			}),
 		},
 	],
 } satisfies GameEventBatchSchema.Type;
@@ -191,7 +198,10 @@ const jobCompletedBatch = {
 			itemUid: "producer",
 			jobId: "job:2",
 			ownerItemId: "runtime:producer",
-			lineUid: "line:1",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:1",
+			}),
 		},
 	],
 } satisfies GameEventBatchSchema.Type;

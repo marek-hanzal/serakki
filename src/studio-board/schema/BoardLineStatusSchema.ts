@@ -3,8 +3,8 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
-import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
+import { LineRuleBlockerSchema } from "~/line-execution/schema/LineRuleBlockerSchema";
+import { JobStatusEnumSchema } from "~/line-execution/schema/JobStatusEnumSchema";
 
 const AdmissionBlockerSchema = z.union([
 	LineRuleBlockerSchema,
@@ -44,7 +44,7 @@ export const BoardLineStatusSchema = z
 		itemUid: IdSchema,
 		title: z.string(),
 		location: BoardLocationSchema,
-		defaultLineUid: IdSchema.nullable(),
+		defaultProductionUid: IdSchema.nullable(),
 		queue: z
 			.strictObject({
 				used: NonNegativeIntegerSchema,
@@ -55,7 +55,7 @@ export const BoardLineStatusSchema = z
 		jobs: z.array(
 			z.strictObject({
 				jobId: IdSchema,
-				lineUid: IdSchema,
+				executionUid: IdSchema,
 				lineTitle: z.string().nullable(),
 				durationMs: TimeSchema,
 				remainingMs: TimeSchema,
@@ -82,13 +82,13 @@ export const BoardLineStatusSchema = z
 		requests: z.array(
 			z.strictObject({
 				requestId: IdSchema,
-				lineUid: IdSchema,
+				executionUid: IdSchema,
 				lineTitle: z.string().nullable(),
 			}),
 		),
 		lines: z.array(
 			z.strictObject({
-				lineUid: IdSchema,
+				executionUid: IdSchema,
 				title: z.string(),
 				shown: z.boolean(),
 				enabled: z.boolean(),

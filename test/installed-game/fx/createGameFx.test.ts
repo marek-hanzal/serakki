@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
@@ -28,8 +29,8 @@ import {
 	createJobTestConfig,
 	jobTestResources,
 	prepareJobLineFx,
-} from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+} from "~test/line-execution/support/jobTestConfig";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
@@ -194,7 +195,10 @@ describe("createGameFx", () => {
 						yield* prepareJobLineFx();
 						yield* startLineFx({
 							ownerItemId: "runtime:forge",
-							lineUid: "line:forge:run",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:forge:run",
+							}),
 						});
 					}),
 				);

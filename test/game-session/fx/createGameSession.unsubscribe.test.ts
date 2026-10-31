@@ -2,7 +2,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { Deferred, Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -5,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
 const config = createJobTestConfig();
@@ -13,6 +14,10 @@ const job = {
 	id: "job:outer",
 	ownerItemId: "runtime:owner",
 	lineUid: "line:forge:run",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "line:forge:run",
+	}),
 	durationMs: 1_000,
 	remainingMs: 500,
 };
@@ -106,7 +111,10 @@ describe("fromStateFx job material invariants", () => {
 					location: {
 						scope: "input" as const,
 						ownerItemId: consumedRoot.id,
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 						inputIndex: 1,
 					},
 				},
@@ -116,7 +124,10 @@ describe("fromStateFx job material invariants", () => {
 					location: {
 						scope: "input" as const,
 						ownerItemId: "runtime:nested-owner",
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 						inputIndex: 0,
 					},
 				},
@@ -163,6 +174,10 @@ describe("fromStateFx job material invariants", () => {
 			id: "job:nested",
 			ownerItemId: "runtime:nested-owner",
 			lineUid: "line:forge:run",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:forge:run",
+			}),
 			durationMs: 1_000,
 			remainingMs: 500,
 		};
@@ -190,7 +205,10 @@ describe("fromStateFx job material invariants", () => {
 					location: {
 						scope: "input" as const,
 						ownerItemId: consumedRoot.id,
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 						inputIndex: 1,
 					},
 				},
@@ -253,6 +271,7 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 	};
 	worker.units = {
 		amount: 2,
+		lines: [],
 	};
 	const state = {
 		cheats: {
@@ -287,7 +306,10 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 				location: {
 					scope: "input" as const,
 					ownerItemId: "runtime:reserved-worker",
-					lineUid: "line:forge:run",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:forge:run",
+					}),
 					inputIndex: 0,
 				},
 			},

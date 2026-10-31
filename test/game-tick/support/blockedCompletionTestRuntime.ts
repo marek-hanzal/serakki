@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantOutcomeConditions,
@@ -6,10 +7,10 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 export const blockedCompletionOwnerId = "runtime:blocked-forge";
 export const freeCompletionOwnerId = "runtime:free-forge";
@@ -45,6 +46,16 @@ export const createBlockedCompletionTestConfig = () => {
 				uid: "blockedForge",
 				title: "Blocked forge",
 				description: "Cannot deliver while capacity is full.",
+				production: {
+					...forge.production,
+					lines: [
+						{
+							...forge.production!.lines[0],
+							uid: "line:blocked-forge:run",
+							lineUid: "line:blocked-forge:run",
+						},
+					],
+				},
 				lines: [
 					{
 						...line,
@@ -87,6 +98,16 @@ export const createBlockedCompletionTestConfig = () => {
 						outcome: undefined,
 					},
 				],
+				production: {
+					...forge.production,
+					lines: [
+						{
+							...forge.production!.lines[0],
+							uid: "line:free-forge:run",
+							lineUid: "line:free-forge:run",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -139,7 +160,10 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 			});
 			yield* bufferInputMaterialForTestFx({
 				ownerItemId: blockedOwner.id,
-				lineUid: "line:blocked-forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:blocked-forge:run",
+				}),
 				inputIndex: 0,
 				sourceItemId: water.id,
 				sourceItemRevision: water.revision,
@@ -162,18 +186,27 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 
 		yield* bufferInputMaterialForTestFx({
 			ownerItemId: blockedOwner.id,
-			lineUid: "line:blocked-forge:run",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:blocked-forge:run",
+			}),
 			inputIndex: 1,
 			sourceItemId: tool.id,
 			sourceItemRevision: tool.revision,
 		});
 		yield* startLineFx({
 			ownerItemId: blockedOwner.id,
-			lineUid: "line:blocked-forge:run",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:blocked-forge:run",
+			}),
 		});
 		yield* startLineFx({
 			ownerItemId: freeOwner.id,
-			lineUid: "line:free-forge:run",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:free-forge:run",
+			}),
 		});
 
 		let blockerIndex = 0;

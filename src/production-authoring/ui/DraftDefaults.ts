@@ -1,4 +1,3 @@
-import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
@@ -31,20 +30,6 @@ const rolls = {
 		outcome: drops,
 	},
 } satisfies Record<RollSchema.Type["type"], ProductionDraft.Roll>;
-
-/** Exact variant keys let a rule control keep its allowed subset through draft creation. */
-const rules: {
-	[Type in RuleSchema.Type["type"]]: ProductionDraft.Rule<Type>;
-} = {
-	enable: {
-		type: "enable",
-		when: [],
-	},
-	disable: {
-		type: "disable",
-		when: [],
-	},
-};
 
 const query = {
 	distance: "far",
@@ -83,7 +68,6 @@ export const DraftDefaults = {
 	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
 	itemOutcome,
 	rolls,
-	rules,
 	outcome: [
 		{
 			weight: 1,
@@ -92,5 +76,4 @@ export const DraftDefaults = {
 			roll: [],
 		},
 	] satisfies ProductionDraft.OutcomeTable,
-	conditionQuery: query,
 } as const;

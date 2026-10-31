@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit, Random } from "effect";
@@ -10,7 +11,7 @@ import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import {
 	createConfigFn,
 	spawnFx,
@@ -42,8 +43,7 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 		uid: "blocker",
 		lifetime: {
 			durationMs: 300,
-			enable: true,
-			rules: [],
+			lines: [],
 		},
 	};
 	const result = Effect.runSync(
@@ -54,7 +54,10 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 			yield* spawnFx("blocker", "blocker", 2);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				lineUid: "run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "run",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

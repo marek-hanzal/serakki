@@ -57,7 +57,6 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 					},
 					lines: [
 						lineFn("wander", {
-							trigger: "clock-interval",
 							outcome: move,
 						}),
 					],

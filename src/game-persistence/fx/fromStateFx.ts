@@ -65,8 +65,8 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromSt
 			items,
 			jobs: state.jobs,
 			jobQueue: state.jobQueue,
-			defaultLineByOwnerItemId: {
-				...(state.defaultLineByOwnerItemId ?? {}),
+			defaultProductionByOwnerItemId: {
+				...(state.defaultProductionByOwnerItemId ?? {}),
 			},
 		} satisfies RuntimeSchema.Type,
 	});

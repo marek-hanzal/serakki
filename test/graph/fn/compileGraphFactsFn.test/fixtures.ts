@@ -28,15 +28,12 @@ export const lineFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	uid,
 	title: uid,
 	description: uid,
-	runtimeMs: 0,
+
 	input: [],
 	...fields,
 });
 export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) =>
 	lineFn(uid, {
-		trigger: "item-termination",
-		terminationCause: "expired" as const,
-		runtimeMs: 0,
 		input: [],
 		outcome,
 	});
@@ -230,20 +227,15 @@ export const adversarialConfigFn = () => {
 				},
 				terminationMode: "kill-switch",
 				lifetime: {
-					enable: true,
 					durationMs: 500,
-					rules: enable,
 				},
 				interval: {
 					intervalMs: 100,
 				},
 				lines: [
 					lineFn("A-L", {
-						trigger: "clock-interval",
 						weight: 999,
-						default: false,
-						show: "visible",
-						hide: "hidden",
+
 						enable: "available",
 						disable: "blocked",
 						input: [

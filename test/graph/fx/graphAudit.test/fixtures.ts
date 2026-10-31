@@ -171,8 +171,6 @@ export const factualAuditProjectFn = () => ({
 						expiryLineFn("activeClock-expiry", outputFn("product")),
 					],
 					lifetime: {
-						enable: true,
-						rules: [],
 						durationMs: 100,
 					},
 				}),

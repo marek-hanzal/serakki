@@ -8,10 +8,10 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
 
 interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
-	readonly runtimeMs: LineSchema.Type["runtimeMs"] | undefined;
+	readonly runtimeMs: LineExecutionDefinition["runtimeMs"] | undefined;
 	readonly canActivate: boolean;
 	readonly playReady: boolean;
 	readonly queued: number;

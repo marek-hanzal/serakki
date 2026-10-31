@@ -168,7 +168,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					...constantLineConditions,
 					uid: "line",
 					title: "Recipe",
-					runtimeMs: 0,
 					input: [],
 				}),
 			},

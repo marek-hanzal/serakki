@@ -1,6 +1,6 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 
 /** Follows dormant predecessors, inputs and jobs, then each job's committed material. */
 export const readRuntimeOwnershipClosureFn = ({

@@ -392,7 +392,7 @@ describe("diagnostic history delta boundaries", () => {
 			historyPropsFn(
 				runtimeFn({
 					items,
-					defaultLineByOwnerItemId: Object.fromEntries(
+					defaultProductionByOwnerItemId: Object.fromEntries(
 						ids
 							.slice()
 							.reverse()
@@ -404,7 +404,7 @@ describe("diagnostic history delta boundaries", () => {
 				}),
 			),
 		);
-		expect(entry.defaultLinesChanged.map(({ owner }) => owner.runtimeItemId)).toEqual(
+		expect(entry.defaultProductionsChanged.map(({ owner }) => owner.runtimeItemId)).toEqual(
 			ids.slice(0, 100),
 		);
 		expect(entry.deliveries.map(({ item }) => item.runtimeItemId)).toEqual(ids.slice(0, 100));

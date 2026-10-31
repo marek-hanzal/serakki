@@ -43,7 +43,6 @@ const items = {
 			scale: 1,
 			materialUid: "axe-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 		merge: [
 			{
@@ -67,7 +66,6 @@ const items = {
 			scale: 1,
 			materialUid: "log-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 	},
 	[ItemUid.wood]: {
@@ -80,7 +78,6 @@ const items = {
 			scale: 1,
 			materialUid: "wood-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 	},
 	[ItemUid.flint]: {
@@ -93,7 +90,6 @@ const items = {
 			scale: 1,
 			materialUid: "flint-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 		merge: [
 			{
@@ -117,7 +113,6 @@ const items = {
 			scale: 1,
 			materialUid: "camp-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 	},
 	[ItemUid.fire]: {
@@ -130,7 +125,6 @@ const items = {
 			scale: 1,
 			materialUid: "fire-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 	},
 	[ItemUid.puppy]: {
@@ -143,23 +137,19 @@ const items = {
 			scale: 1,
 			materialUid: "puppy-art",
 		},
-		maxQueueSize: 1,
 		interval: {
 			intervalMs: 2800,
+			lines: [
+				"puppy-wander",
+			],
 		},
 		lines: [
 			{
 				uid: "puppy-wander",
-				ui: "default",
 				title: "Explore the surroundings",
-				trigger: "clock-interval",
 				weight: 1,
-				default: false,
-				show: ConditionUid.never,
-				hide: ConditionUid.never,
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
-				runtimeMs: 0,
 				input: [],
 				outcome: [
 					{
@@ -194,7 +184,6 @@ const items = {
 			scale: 1,
 			materialUid: "pillow-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 		merge: [
 			{
@@ -218,26 +207,19 @@ const items = {
 			scale: 1,
 			materialUid: "playful-puppy-art",
 		},
-		maxQueueSize: 1,
 		lifetime: {
 			durationMs: 2000,
-			enable: true,
-			rules: [],
+			lines: [
+				"puppy-finish-playing",
+			],
 		},
 		lines: [
 			{
 				uid: "puppy-finish-playing",
-				ui: "default",
 				title: "Finish the masterpiece",
-				trigger: "item-termination",
-				terminationCause: "expired",
 				weight: 1,
-				default: false,
-				show: ConditionUid.never,
-				hide: ConditionUid.never,
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
-				runtimeMs: 0,
 				input: [],
 				outcome: [
 					{
@@ -288,7 +270,6 @@ const items = {
 			scale: 1,
 			materialUid: "fluff-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 	},
 	[ItemUid.stone]: {
@@ -301,7 +282,6 @@ const items = {
 			scale: 1,
 			materialUid: "stone-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 	},
 	[ItemUid.workshop]: {
@@ -314,21 +294,28 @@ const items = {
 			scale: 1,
 			materialUid: "workshop-art",
 		},
-		maxQueueSize: 1,
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "production:prepare-campfire",
+					lineUid: "prepare-campfire",
+					runtimeMs: 5000,
+					default: false,
+					ui: "default",
+					show: ConditionUid.always,
+					hide: ConditionUid.never,
+				},
+			],
+		},
 		lines: [
 			{
 				uid: "prepare-campfire",
-				ui: "default",
 				title: "Make a campfire",
 				artwork: "fire-art",
-				trigger: "manual",
 				weight: 1,
-				default: false,
-				show: ConditionUid.always,
-				hide: ConditionUid.never,
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
-				runtimeMs: 5000,
 				input: [
 					{
 						type: "materials",
@@ -399,20 +386,27 @@ const items = {
 			scale: 1,
 			materialUid: "woodland-portal-art",
 		},
-		maxQueueSize: 1,
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "production:visit-woodland",
+					lineUid: "visit-woodland",
+					runtimeMs: 0,
+					default: true,
+					ui: "default",
+					show: ConditionUid.always,
+					hide: ConditionUid.never,
+				},
+			],
+		},
 		lines: [
 			{
 				uid: "visit-woodland",
-				ui: "default",
 				title: "Go to the clearing",
-				trigger: "manual",
 				weight: 1,
-				default: true,
-				show: ConditionUid.always,
-				hide: ConditionUid.never,
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
-				runtimeMs: 0,
 				input: [],
 				outcome: [
 					{
@@ -450,20 +444,27 @@ const items = {
 			scale: 1,
 			materialUid: "return-portal-art",
 		},
-		maxQueueSize: 1,
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "production:return-to-campfire",
+					lineUid: "return-to-campfire",
+					runtimeMs: 0,
+					default: true,
+					ui: "default",
+					show: ConditionUid.always,
+					hide: ConditionUid.never,
+				},
+			],
+		},
 		lines: [
 			{
 				uid: "return-to-campfire",
-				ui: "default",
 				title: "Return to the campfire",
-				trigger: "manual",
 				weight: 1,
-				default: true,
-				show: ConditionUid.always,
-				hide: ConditionUid.never,
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
-				runtimeMs: 0,
 				input: [],
 				outcome: [
 					{
@@ -501,7 +502,6 @@ const items = {
 			scale: 1,
 			materialUid: "fawn-art",
 		},
-		maxQueueSize: 1,
 		lines: [],
 	},
 } satisfies Record<(typeof ItemUid)[keyof typeof ItemUid], ItemSchema.Type>;

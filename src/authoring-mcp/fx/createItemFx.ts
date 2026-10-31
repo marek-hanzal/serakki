@@ -28,11 +28,7 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		item: {
 			...draft,
 			...input,
-			lines:
-				input.lines?.map((line) => ({
-					...line,
-					uid: createId(),
-				})) ?? [],
+			lines: input.lines ?? [],
 		},
 		projectId: project.projectId,
 	});

@@ -96,6 +96,29 @@ export const createConfigFn = () => {
 						uid: "line:second",
 					}),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:first",
+							lineUid: "line:first",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "line:second",
+							lineUid: "line:second",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			second: {
 				...createSimpleItem("second"),

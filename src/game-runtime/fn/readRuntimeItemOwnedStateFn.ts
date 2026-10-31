@@ -1,6 +1,6 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import type { JobQueueRequestSchema } from "~/line-execution/schema/JobQueueRequestSchema";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readRuntimeOwnershipClosureFn } from "~/game-runtime/fn/readRuntimeOwnershipClosureFn";

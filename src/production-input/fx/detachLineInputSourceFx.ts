@@ -4,7 +4,7 @@ import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/r
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
+import { assertOwnerIdleFx } from "~/line-execution/fx/assertOwnerIdleFx";
 import { readRuntimeStackFn } from "~/game-runtime/fn/readRuntimeStackFn";
 
 export namespace detachLineInputSourceFx {

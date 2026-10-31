@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -17,7 +18,10 @@ export const targetFn = (
 ): LineInputDeliveryTargetSchema.Type => ({
 	kind: "line-input",
 	ownerItemId,
-	lineUid,
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: lineUid,
+	}),
 	inputIndex,
 });
 
@@ -53,6 +57,20 @@ export const ownerFn = (id = "owner", lineUid = "line", max = 2): RuntimeItemSch
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: lineUid,
+						lineUid: lineUid,
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 	};
 };
@@ -79,7 +97,7 @@ export const storedFn = (id: string, target = targetFn()): InputRuntimeItemSchem
 	location: {
 		scope: "input",
 		ownerItemId: target.ownerItemId,
-		lineUid: target.lineUid,
+		executionUid: target.executionUid,
 		inputIndex: target.inputIndex,
 	},
 });
@@ -99,7 +117,7 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 			spaceUid: "home",
 		})]: "home",
 	},
-	defaultLineByOwnerItemId: {},
+	defaultProductionByOwnerItemId: {},
 	items,
 	jobs: [],
 	jobQueue: [],

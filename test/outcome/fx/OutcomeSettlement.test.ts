@@ -10,14 +10,14 @@ import {
 	spawnOwnerFx,
 	settleFx,
 } from "./OutcomeSettlement.test/fixture";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalItemRuntimeFx";
 
@@ -57,7 +57,7 @@ describe("Outcome settlement", () => {
 				});
 				yield* settleFx(outcome);
 				const transition = yield* (yield* CommittedTransitionsFx).read;
-				yield* settleFx(
+				const repeatedOutcome = yield* settleFx(
 					tableFn([
 						{
 							type: "playlist",
@@ -67,7 +67,7 @@ describe("Outcome settlement", () => {
 					]),
 				);
 				const repeated = yield* (yield* CommittedTransitionsFx).read;
-				yield* settleFx(
+				const playlistOnly = yield* settleFx(
 					tableFn([
 						{
 							type: "playlist",
@@ -75,10 +75,21 @@ describe("Outcome settlement", () => {
 						},
 					]),
 				);
+				const navigationOnly = yield* settleFx(
+					tableFn([
+						spaceFn({
+							type: "space",
+							spaceUid: "remote",
+						}),
+					]),
+				);
 				return {
 					resolved,
 					transition,
 					repeated,
+					repeatedOutcome,
+					playlistOnly,
+					navigationOnly,
 					global: yield* readRuntimeFx(),
 				};
 			}).pipe(
@@ -129,6 +140,15 @@ describe("Outcome settlement", () => {
 		);
 		expect(result.transition.runtime.currentPlaylistUid).toBe("night");
 		expect(result.repeated).toBe(result.transition);
+		expect(result.repeatedOutcome.type).toBe("noop");
+		expect(result.playlistOnly).toMatchObject({
+			type: "success",
+			effects: [],
+		});
+		expect(result.navigationOnly).toMatchObject({
+			type: "success",
+			effects: [],
+		});
 		expect(result.global).not.toHaveProperty("currentPlaylistUid");
 		expect(result.transition.runtime.previousSpace).toBe(
 			readSpaceInstanceIdFn({
@@ -167,21 +187,26 @@ describe("Outcome settlement", () => {
 				type: "space",
 				spaceUid: "remote",
 			}),
-			{
-				...itemOutcome,
-				...constantOutcomeConditions,
-			},
-			spaceFn({
-				type: "space",
-				spaceUid: "room-2",
-			}),
 		]);
+		outcome[0].roll.push({
+			type: "guaranteed",
+			outcome: [
+				{
+					...itemOutcome,
+					...constantOutcomeConditions,
+				},
+				spaceFn({
+					type: "space",
+					spaceUid: "room-2",
+				}),
+			],
+		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
 				const before = yield* readRuntimeFx();
-				const first = yield* settleFx(outcome).pipe(Effect.result);
-				const second = yield* settleFx(outcome).pipe(Effect.result);
+				const first = yield* settleFx(outcome);
+				const second = yield* settleFx(outcome);
 				return {
 					before,
 					after: yield* readRuntimeFx(),
@@ -194,8 +219,19 @@ describe("Outcome settlement", () => {
 				}),
 			),
 		);
-		expect(Result.isFailure(result.first)).toBe(true);
-		expect(Result.isFailure(result.second)).toBe(true);
+		for (const attempt of [
+			result.first,
+			result.second,
+		]) {
+			expect(attempt).toMatchObject({
+				type: "block",
+				error: {
+					_tag: "PlacementUnavailableError",
+				},
+			});
+			expect(attempt).not.toHaveProperty("runtime");
+			expect(attempt).not.toHaveProperty("effects");
+		}
 		expect(result.after).toEqual(result.before);
 	});
 
@@ -421,6 +457,22 @@ describe("Outcome settlement", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
+				const rejected = yield* settleFx(
+					tableFn([
+						{
+							...spaceFn({
+								type: "space",
+								spaceUid: "room-3",
+							}),
+							enable: "condition:never",
+						},
+					]),
+				);
+				expect(rejected).toMatchObject({
+					type: "noop",
+					effects: [],
+					discarded: [],
+				});
 				yield* settleFx(outcome);
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(

@@ -1,3 +1,5 @@
+import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -16,11 +18,14 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
-import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
+import { resolveLineRunFx } from "~/line-execution/fx/resolveLineRunFx";
 
 const target = {
 	ownerItemId: "owner",
-	lineUid: "build",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "build",
+	}),
 };
 const selector = {
 	type: "item",
@@ -36,7 +41,7 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 				lines: [
 					{
 						...inputRuntimeTestConfig.items.workshop.lines[0],
-						uid: target.lineUid,
+						uid: "build",
 						input: queries.map((query) => ({
 							type: "materials",
 							mode: "consume",
@@ -48,6 +53,20 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 						})),
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "build",
+							lineUid: "build",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -332,7 +351,9 @@ it.each([
 			const detail = yield* readItemLineInputsFx({
 				ownerItemId: "owner",
 				runtime,
-				line,
+				line: readItemLineExecutionsFn({
+					item: config.items.workshop!,
+				})[0]!,
 			});
 			expect(detail[0]).toMatchObject({
 				availableQuantity: expected.length,
@@ -430,7 +451,9 @@ it("excludes an in-flight identity from sibling input availability", () => {
 			const details = yield* readItemLineInputsFx({
 				ownerItemId: owner.id,
 				runtime,
-				line: owner.item.lines[0]!,
+				line: readItemLineExecutionsFn({
+					item: owner.item,
+				})[0]!,
 			});
 			expect(details[1]).toMatchObject({
 				availableQuantity: 0,

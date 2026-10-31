@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -9,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
@@ -73,7 +74,6 @@ const config = GameConfigSchema.parse({
 	items: {
 		producer: {
 			uid: "producer",
-
 			title: "Producer",
 			ui: "direct",
 			progress: "default",
@@ -82,33 +82,40 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:producer",
 			},
-
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:produce",
 					title: "Produce",
 					description: "Produce one resource.",
-					default: true,
-					runtimeMs: 1_000,
 					input: [],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:produce",
+						lineUid: "line:produce",
+						runtimeMs: 1_000,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		resource: {
-			maxQueueSize: 1,
-			lines: [],
-
 			uid: "resource",
 			progress: "default",
-
 			title: "Resource",
 			description: "One resource.",
 			artwork: {
 				scale: 0.8,
 				materialUid: "artwork:resource",
 			},
+			lines: [],
 		},
 	},
 });
@@ -159,7 +166,10 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 			if (active) {
 				expect(result.action).toEqual({
 					kind: "enqueue-default-line",
-					lineUid: "line:produce",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:produce",
+					}),
 					canEnqueue: true,
 					queue: {
 						available: true,

@@ -12,6 +12,8 @@ import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameD
 import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
 import { TypeSchema as InputTypeSchema } from "~/production-input/schema/TypeSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -194,25 +196,6 @@ const validateLineReferencesFn = ({
 							message: `Line ${line.title} ${field} references missing Condition ${line[field]}.`,
 							reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 							referenceId: line[field],
-						} satisfies GameDiagnosticSchema.Type,
-					],
-		),
-		...(line.influences ?? []).flatMap((influenceUid, influenceIndex) =>
-			config.influences.some(({ uid }) => uid === influenceUid)
-				? []
-				: [
-						{
-							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-							severity: DiagnosticSeverityEnumSchema.enum.Error,
-							path: [
-								...path,
-								"influences",
-								influenceIndex,
-							],
-							source,
-							message: `Line ${line.title} references missing Influence ${influenceUid}.`,
-							reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
-							referenceId: influenceUid,
 						} satisfies GameDiagnosticSchema.Type,
 					],
 		),
@@ -432,6 +415,107 @@ const validateConditionCatalogReferencesFn = ({
 	return diagnostics;
 };
 
+const validateItemLineUsesFn = ({
+	config,
+	item,
+	itemUid,
+	source,
+}: {
+	config: GameConfig;
+	item: ItemSchema.Type;
+	itemUid: string;
+	source?: string;
+}): GameDiagnosticsSchema.Type => {
+	const diagnostics: GameDiagnosticsSchema.Type = [];
+	const definitionUids = new Set(item.lines.map(({ uid }) => uid));
+	const references = [
+		...(item.production?.lines ?? []).map((production, index) => ({
+			lineUid: production.lineUid,
+			path: [
+				"items",
+				itemUid,
+				"production",
+				"lines",
+				index,
+				"lineUid",
+			] satisfies DiagnosticPathSchema.Type,
+		})),
+		...(
+			[
+				"interval",
+				"lifetime",
+				"units",
+			] as const
+		).flatMap((field) =>
+			(item[field]?.lines ?? []).map((lineUid, index) => ({
+				lineUid,
+				path: [
+					"items",
+					itemUid,
+					field,
+					"lines",
+					index,
+				] satisfies DiagnosticPathSchema.Type,
+			})),
+		),
+	];
+	for (const reference of references) {
+		if (definitionUids.has(reference.lineUid)) continue;
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: reference.path,
+			source,
+			message: `Item ${item.title} references missing local Line ${reference.lineUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Line,
+			referenceId: reference.lineUid,
+		});
+	}
+	for (const [index, production] of (item.production?.lines ?? []).entries()) {
+		for (const field of ProductionConditionFields) {
+			if (config.conditions.some(({ uid }) => uid === production[field])) continue;
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path: [
+					"items",
+					itemUid,
+					"production",
+					"lines",
+					index,
+					field,
+				],
+				source,
+				message: `Production ${production.uid} ${field} references missing Condition ${production[field]}.`,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+				referenceId: production[field],
+			});
+		}
+		for (const [influenceIndex, influenceUid] of (production.influences ?? []).entries()) {
+			if (config.influences.some(({ uid }) => uid === influenceUid)) continue;
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path: [
+					"items",
+					itemUid,
+					"production",
+					"lines",
+					index,
+					"influences",
+					influenceIndex,
+				],
+				source,
+				message: `Production ${production.uid} references missing Influence ${influenceUid}.`,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
+				referenceId: influenceUid,
+			});
+		}
+	}
+
+	return diagnostics;
+};
+
 export namespace validateConfigReferencesFn {
 	export interface Props {
 		config: GameConfig;
@@ -545,24 +629,14 @@ export const validateConfigReferencesFn = ({
 				referenceId: materialUid,
 			});
 		}
-		if (item.lifetime !== undefined) {
-			diagnostics.push(
-				...validateActionReferencesFn({
-					config,
-					inputs: [],
-					path: [
-						"items",
-						itemUid,
-						"lifetime",
-					],
-					rules: item.lifetime.rules.map((rule, index) => ({
-						rule,
-						index,
-					})),
-					source,
-				}),
-			);
-		}
+		diagnostics.push(
+			...validateItemLineUsesFn({
+				config,
+				item,
+				itemUid,
+				source,
+			}),
+		);
 		for (const reference of readItemSpaceReferencesFn(item)) {
 			if (config.spaces?.some(({ uid }) => uid === reference.spaceUid)) continue;
 			diagnostics.push({

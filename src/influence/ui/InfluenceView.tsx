@@ -24,7 +24,6 @@ import { FactList } from "~/ui/ui/FactList";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { readInfluenceUsesFn } from "~/influence/fn/readInfluenceUsesFn";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
-import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 
 const DeleteSection = ({ influence }: { readonly influence: InfluenceSchema.Type }) => {
@@ -51,7 +50,7 @@ const DeleteSection = ({ influence }: { readonly influence: InfluenceSchema.Type
 						}
 						description={
 							consumers.length > 0
-								? "Remove its references from these Lines first."
+								? "Remove its references from these Production bindings first."
 								: "This Influence will be permanently removed from the project."
 						}
 						action={
@@ -66,18 +65,21 @@ const DeleteSection = ({ influence }: { readonly influence: InfluenceSchema.Type
 							)
 						}
 					/>
-					{consumers.map(({ item, line }) => (
+					{consumers.map(({ item, production }) => (
 						<div
-							key={line.uid}
+							key={production.uid}
 							className="ak-list-row flex items-center gap-3 p-4"
 						>
 							<Workflow className="size-5 shrink-0 text-accent" />
 							<LineEditLink
 								itemUid={item.uid}
-								lineUid={line.uid}
-								sectionId={readLineSectionFn(line)}
+								lineUid={production.lineUid}
+								productionUid={production.uid}
+								sectionId="production"
 							>
-								{item.title} · {line.title}
+								{item.title} ·{" "}
+								{item.lines.find(({ uid }) => uid === production.lineUid)?.title ??
+									"Line not found."}
 							</LineEditLink>
 						</div>
 					))}

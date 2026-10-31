@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { JobSchema } from "~/production-job/schema/JobSchema";
+import { JobSchema } from "~/line-execution/schema/JobSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const RuntimeSnapshotSchema = z
@@ -28,7 +28,7 @@ export const RuntimeSnapshotSchema = z
 						})
 						.strict(),
 				),
-				defaultLineByOwnerItemId: RuntimeSchema.shape.defaultLineByOwnerItemId,
+				defaultProductionByOwnerItemId: RuntimeSchema.shape.defaultProductionByOwnerItemId,
 			})
 			.strict(),
 	])

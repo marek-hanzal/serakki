@@ -1,9 +1,10 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -25,7 +26,10 @@ describe("multi-space simulation", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: worker.id,
-					lineUid: "line:worker:run",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:worker:run",
+					}),
 				});
 				yield* runTickRuntimeByFx({
 					elapsedMs: 200,

@@ -15,7 +15,7 @@ export namespace applyInputMaterialReserveRunPlanFx {
 	export interface Props {
 		jobId: IdSchema.Type;
 		ownerItemId: IdSchema.Type;
-		lineUid: IdSchema.Type;
+		executionUid: IdSchema.Type;
 		inputIndex: NonNegativeIntegerSchema.Type;
 		plan: InputRun.MaterialPlan;
 		runtime: RuntimeSchema.Type;
@@ -27,7 +27,7 @@ export const applyInputMaterialReserveRunPlanFx = Effect.fn("applyInputMaterialR
 	function* ({
 		jobId,
 		ownerItemId,
-		lineUid,
+		executionUid,
 		inputIndex,
 		plan,
 		runtime,
@@ -57,14 +57,14 @@ export const applyInputMaterialReserveRunPlanFx = Effect.fn("applyInputMaterialR
 			const item = yield* selected === undefined
 				? readInputRunItemFx({
 						ownerItemId,
-						lineUid,
+						executionUid,
 						inputIndex,
 						itemId: allocation.itemId,
 						runtime: draft,
 					})
 				: assertInputRunItemFx({
 						ownerItemId,
-						lineUid,
+						executionUid,
 						inputIndex,
 						item: selected,
 					});

@@ -127,12 +127,12 @@ export const formatGameRuntimeDiffTextFn = ({
 		latest: latest.queue,
 		readIdFn: (request) => request.requestId,
 		formatFn: (request) =>
-			`${request.requestId} · line ${request.lineUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+			`${request.requestId} · line ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 		formatChangeFn: (previous, request) =>
 			formatChangesFn([
-				previous.lineUid === request.lineUid
+				previous.executionUid === request.executionUid
 					? null
-					: `line ${previous.lineUid} → ${request.lineUid}`,
+					: `line ${previous.executionUid} → ${request.executionUid}`,
 				readItemReferenceIdFn(previous.owner) === readItemReferenceIdFn(request.owner)
 					? null
 					: `owner ${formatGameDiagnosticItemPointerTextFn(previous.owner)} → ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
@@ -150,15 +150,15 @@ export const formatGameRuntimeDiffTextFn = ({
 		queueLines.push(`- Order: ${initialQueueIds.join(", ")} → ${latestQueueIds.join(", ")}`);
 	}
 	const defaultLineLines = formatCollectionDiffFn({
-		initial: initial.defaultLines,
-		latest: latest.defaultLines,
+		initial: initial.defaultProductions,
+		latest: latest.defaultProductions,
 		readIdFn: (entry) => readItemReferenceIdFn(entry.owner),
 		formatFn: (entry) =>
-			`${formatGameDiagnosticItemPointerTextFn(entry.owner)} · ${entry.lineUid ?? "disabled"}`,
+			`${formatGameDiagnosticItemPointerTextFn(entry.owner)} · ${entry.productionUid ?? "disabled"}`,
 		formatChangeFn: (previous, entry) =>
-			previous.lineUid === entry.lineUid
+			previous.productionUid === entry.productionUid
 				? null
-				: `line ${previous.lineUid ?? "disabled"} → ${entry.lineUid ?? "disabled"}`,
+				: `line ${previous.productionUid ?? "disabled"} → ${entry.productionUid ?? "disabled"}`,
 	});
 	const sections = [
 		{
@@ -188,7 +188,7 @@ export const formatGameRuntimeDiffTextFn = ({
 		`- Items: ${initial.items.length} → ${latest.items.length}`,
 		`- Jobs: ${initial.jobs.length} → ${latest.jobs.length}`,
 		`- Queued requests: ${initial.queue.length} → ${latest.queue.length}`,
-		`- Default lines: ${initial.defaultLines.length} → ${latest.defaultLines.length}`,
+		`- Default lines: ${initial.defaultProductions.length} → ${latest.defaultProductions.length}`,
 		`- Current space: ${initial.currentSpace} → ${latest.currentSpace}`,
 		`- Previous space: ${initial.previousSpace ?? "none"} → ${latest.previousSpace ?? "none"}`,
 	];

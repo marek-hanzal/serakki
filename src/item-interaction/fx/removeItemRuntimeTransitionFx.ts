@@ -5,7 +5,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
+import { assertOwnerIdleFx } from "~/line-execution/fx/assertOwnerIdleFx";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";

@@ -19,29 +19,12 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: ProjectPayloadSchema.Type;
 }) {
-	const previousDefaults =
-		input.operation === "create" && input.line.default
-			? (project.config.itemById.get(input.itemUid)?.lines ?? []).filter(
-					(line) => line.default,
-				)
-			: [];
-	const operations: editLinesFx.Operation[] = previousDefaults.map((line) => {
-		const { uid, ...authoringLine } = line;
-		return {
-			operation: "replace",
-			itemUid: input.itemUid,
-			lineUid: uid,
-			line: {
-				...authoringLine,
-				default: false,
-			},
-		};
-	});
-	operations.push(input);
 	const { commit, operations: applied } = yield* editLinesFx({
 		project,
 		revision: input.revision,
-		operations,
+		operations: [
+			input,
+		],
 	});
 
 	const operation = applied.at(-1)!;
@@ -66,11 +49,6 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 				.exhaustive()} item line.`,
 			`Item UID: ${input.itemUid}`,
 			`Line UID: ${lineUid}`,
-			...(previousDefaults.length > 0
-				? [
-						`Disabled previous Default Line UID${previousDefaults.length === 1 ? "" : "s"}: ${previousDefaults.map((line) => line.uid).join(", ")}`,
-					]
-				: []),
 			`Revision: ${commit.revision}`,
 		].join("\n"),
 	});

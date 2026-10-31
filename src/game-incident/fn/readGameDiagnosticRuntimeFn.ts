@@ -41,20 +41,21 @@ export const readGameDiagnosticRuntimeFn = ({
 		jobs: runtime.jobs.map((job) => ({
 			jobId: job.id,
 			lineUid: job.lineUid,
+			executionUid: job.executionUid,
 			owner: readOwnerFn(job.ownerItemId),
 			durationMs: job.durationMs,
 			remainingMs: job.remainingMs,
 		})),
 		queue: runtime.jobQueue.map((request) => ({
 			requestId: request.id,
-			lineUid: request.lineUid,
+			executionUid: request.executionUid,
 			owner: readOwnerFn(request.ownerItemId),
 		})),
-		defaultLines: Object.entries(runtime.defaultLineByOwnerItemId)
+		defaultProductions: Object.entries(runtime.defaultProductionByOwnerItemId)
 			.sort(([left], [right]) => left.localeCompare(right))
-			.map(([runtimeItemId, lineUid]) => ({
+			.map(([runtimeItemId, productionUid]) => ({
 				owner: readOwnerFn(runtimeItemId),
-				lineUid,
+				productionUid,
 			})),
 	};
 };

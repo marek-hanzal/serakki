@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -6,7 +7,7 @@ import { expect, it } from "vitest";
 
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const config = createJobTestConfig();
@@ -35,7 +36,10 @@ const passiveChild = {
 	location: {
 		scope: "input" as const,
 		ownerItemId: root.id,
-		lineUid: "line:forge:run",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:forge:run",
+		}),
 		inputIndex: 0,
 	},
 
@@ -64,7 +68,7 @@ it("discards passive input descendants and default-line intent while preserving 
 		],
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {
+		defaultProductionByOwnerItemId: {
 			[root.id]: "line:forge:run",
 			[passiveChild.id]: "line:missing",
 			"runtime:unrelated": "line:unrelated",
@@ -87,7 +91,7 @@ it("discards passive input descendants and default-line intent while preserving 
 		root,
 	]);
 	expect(result.runtime.jobQueue).toEqual([]);
-	expect(result.runtime.defaultLineByOwnerItemId).toEqual({
+	expect(result.runtime.defaultProductionByOwnerItemId).toEqual({
 		"runtime:unrelated": "line:unrelated",
 	});
 });
@@ -112,7 +116,10 @@ it("clears a leaf's explicit-null Default and still reconciles an unrelated outb
 			target: {
 				kind: "line-input" as const,
 				ownerItemId: "departed-owner",
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 				inputIndex: 0,
 			},
 		},
@@ -139,7 +146,7 @@ it("clears a leaf's explicit-null Default and still reconciles an unrelated outb
 		],
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {
+		defaultProductionByOwnerItemId: {
 			[root.id]: null,
 		},
 	} satisfies RuntimeSchema.Type;
@@ -161,7 +168,7 @@ it("clears a leaf's explicit-null Default and still reconciles an unrelated outb
 		events: [],
 		runtime: {
 			...runtime,
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 			items: [
 				root,
 				{
@@ -193,7 +200,10 @@ it("rejects active or queued work anywhere beneath the discarded ownership tree"
 		const busyEntry = {
 			id: busyId,
 			ownerItemId: passiveChild.id,
-			lineUid: "line:missing",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:missing",
+			}),
 		};
 		const runtime = {
 			cheats: {
@@ -233,6 +243,7 @@ it("rejects active or queued work anywhere beneath the discarded ownership tree"
 				mode === "active"
 					? [
 							{
+								lineUid: "line:missing",
 								...busyEntry,
 								durationMs: 200,
 								remainingMs: 200,
@@ -245,7 +256,7 @@ it("rejects active or queued work anywhere beneath the discarded ownership tree"
 							busyEntry,
 						]
 					: [],
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 		} satisfies RuntimeSchema.Type;
 		const result = Effect.runSync(
 			Effect.result(

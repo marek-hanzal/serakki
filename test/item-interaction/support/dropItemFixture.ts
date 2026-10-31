@@ -46,32 +46,26 @@ export const configInput = {
 	},
 	items: {
 		water: {
-			maxQueueSize: 1,
-			lines: [],
-
 			uid: "water",
 			progress: "default",
-
 			title: "Water",
 			description: "Water",
 			artwork: {
 				scale: 0.8,
 				materialUid: "artwork:water",
 			},
+			lines: [],
 		},
 		stone: {
-			maxQueueSize: 1,
-			lines: [],
-
 			uid: "stone",
 			progress: "default",
-
 			title: "Stone",
 			description: "Stone",
 			artwork: {
 				scale: 0.8,
 				materialUid: "artwork:stone",
 			},
+			lines: [],
 		},
 	},
 	spaces: [

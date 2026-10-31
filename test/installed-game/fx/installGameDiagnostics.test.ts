@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -16,7 +17,7 @@ import type { GameSession } from "~/game-session/type/GameSession";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 const originalWindow = globalThis.window;
 const runRendererEffectFn = <Value>(effect: Effect.Effect<Value>) => Effect.runSync(effect);
@@ -61,7 +62,7 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 			items: [],
 			jobs: [],
 			jobQueue: [],
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 		},
 	}) satisfies CommittedTransitionSchema.Type;
 
@@ -183,7 +184,10 @@ describe("Game diagnostics", () => {
 					{
 						id: "request:water:1",
 						ownerItemId: "runtime:item:well",
-						lineUid: "line:water",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:water",
+						}),
 					},
 				],
 			},
@@ -197,7 +201,10 @@ describe("Game diagnostics", () => {
 					queueAdded: [
 						{
 							requestId: "request:water:1",
-							lineUid: "line:water",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:water",
+							}),
 							owner: {
 								runtimeItemId: "runtime:item:well",
 							},
@@ -207,42 +214,42 @@ describe("Game diagnostics", () => {
 			},
 		});
 
-		const defaultLineTransition = {
+		const defaultProductionTransition = {
 			...queuedTransition,
 			sequence: 3,
 			previousRuntime: queuedTransition.runtime,
 			runtime: {
 				...queuedTransition.runtime,
-				defaultLineByOwnerItemId: {
+				defaultProductionByOwnerItemId: {
 					"runtime:item:well": "line:water",
 				},
 			},
 		} satisfies CommittedTransitionSchema.Type;
-		transitionListener?.(defaultLineTransition);
+		transitionListener?.(defaultProductionTransition);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
 			event: "runtime-committed",
 			data: {
 				sequence: 3,
 				history: {
-					defaultLinesChanged: [
+					defaultProductionsChanged: [
 						{
 							owner: {
 								runtimeItemId: "runtime:item:well",
 							},
-							lineUid: "line:water",
+							productionUid: "line:water",
 						},
 					],
 				},
 			},
 		});
 		transitionListener?.({
-			...defaultLineTransition,
+			...defaultProductionTransition,
 			sequence: 4,
 		});
 		expect(write).toHaveBeenCalledTimes(4);
 
 		transitionListener?.({
-			...defaultLineTransition,
+			...defaultProductionTransition,
 			sequence: 5,
 			events: [
 				{
@@ -294,7 +301,10 @@ describe("Game diagnostics", () => {
 									target: {
 										kind: "line-input",
 										ownerItemId: "runtime:item:upgrade",
-										lineUid: "line:upgrade",
+										executionUid: readLineExecutionUidFn({
+											type: "production",
+											uid: "line:upgrade",
+										}),
 										inputIndex: 0,
 									},
 								},

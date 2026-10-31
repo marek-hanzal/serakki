@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -10,8 +11,8 @@ import { describe, expect, it } from "vitest";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { autofillLineInputsFx } from "~test/support/autofillLineInputsFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -83,15 +84,12 @@ const config = GameConfigSchema.parse({
 	items: {
 		[workerItemId]: {
 			...baseItem(workerItemId),
-			maxQueueSize: 2,
-
 			lines: [
 				{
 					...constantLineConditions,
 					uid: workerRunLineUid,
 					title: "Run",
 					description: "Run without material.",
-					runtimeMs: 1_000,
 					input: [],
 				},
 				{
@@ -99,7 +97,6 @@ const config = GameConfigSchema.parse({
 					uid: workerFuelLineUid,
 					title: "Fuel",
 					description: "Wait for fuel.",
-					runtimeMs: 1_000,
 					input: [
 						{
 							type: "materials",
@@ -118,18 +115,38 @@ const config = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 2,
+				lines: [
+					{
+						uid: workerRunLineUid,
+						lineUid: workerRunLineUid,
+						runtimeMs: 1_000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: workerFuelLineUid,
+						lineUid: workerFuelLineUid,
+						runtimeMs: 1_000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		[upgradeItemId]: {
 			...baseItem(upgradeItemId),
-			maxQueueSize: 1,
-
 			lines: [
 				{
 					...constantLineConditions,
 					uid: upgradeLineUid,
 					title: "Construct",
 					description: "Consume one idle worker.",
-					runtimeMs: 1_000,
 					input: [
 						{
 							type: "materials",
@@ -148,12 +165,24 @@ const config = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: upgradeLineUid,
+						lineUid: upgradeLineUid,
+						runtimeMs: 1_000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		[fuelItemId]: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem(fuelItemId),
+			lines: [],
 		},
 	},
 	spaces: [
@@ -223,7 +252,10 @@ const state = ({
 const queueRequest = (id: string, ownerItemId: string, lineUid: string) => ({
 	id,
 	ownerItemId,
-	lineUid,
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: lineUid,
+	}),
 });
 
 describe("line input source ownership", () => {
@@ -237,6 +269,10 @@ describe("line input source ownership", () => {
 					id: workerRunRequestId,
 					ownerItemId: workerOwnerItemId,
 					lineUid: workerRunLineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: workerRunLineUid,
+					}),
 					durationMs: 1_000,
 					remainingMs: 900,
 				},
@@ -247,12 +283,15 @@ describe("line input source ownership", () => {
 				yield* setLineSelectionFx({
 					ownerItemId: workerOwnerItemId,
 					selection: "default",
-					lineUid: null,
+					productionUid: null,
 				});
 				const before = yield* readRuntimeFx();
 				const autofill = yield* autofillLineInputsFx({
 					ownerItemId: upgradeOwnerItemId,
-					lineUid: upgradeLineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: upgradeLineUid,
+					}),
 				});
 				return {
 					after: yield* readRuntimeFx(),
@@ -306,7 +345,10 @@ describe("line input source ownership", () => {
 		expect(issues.issues).toEqual([]);
 		expect(runtime.jobs).toEqual([
 			expect.objectContaining({
-				lineUid: workerRunLineUid,
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: workerRunLineUid,
+				}),
 				ownerItemId: workerOwnerItemId,
 			}),
 		]);
@@ -323,13 +365,19 @@ describe("line input source ownership", () => {
 			Effect.gen(function* () {
 				yield* autofillLineInputsFx({
 					ownerItemId: upgradeOwnerItemId,
-					lineUid: upgradeLineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: upgradeLineUid,
+					}),
 				});
 				const beforeEnqueue = yield* readRuntimeFx();
 				const enqueue = yield* Effect.result(
 					enqueueLineFx({
 						ownerItemId: workerOwnerItemId,
-						lineUid: workerRunLineUid,
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: workerRunLineUid,
+						}),
 					}),
 				);
 				return {

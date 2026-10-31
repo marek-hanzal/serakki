@@ -12,7 +12,7 @@ import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContex
 import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
 import type { GameSession } from "~/game-session/type/GameSession";
 import type { Game } from "~/installed-game/type/Game";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

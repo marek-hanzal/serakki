@@ -1,3 +1,4 @@
+import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match, P } from "ts-pattern";
@@ -9,7 +10,6 @@ import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
 import { GraphOriginLink } from "~/graph/ui/GraphOriginLink";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
-import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
@@ -27,49 +27,116 @@ const GraphOperationDetails = ({
 			{
 				kind: "line",
 			},
-			(operation) => (
+			({ data, execution }) => (
 				<DetailFacts columns={3}>
 					<DetailFact
-						label="Base Line duration"
-						value={formatDurationFn(operation.data.runtimeMs)}
+						label="Weight"
+						value={data.weight}
 					/>
-					<DetailFact
-						label="When it runs"
-						value={match(operation.data.trigger)
-							.with("manual", () => "Manually")
-							.with("clock-interval", () => "On each Interval")
-							.with("item-termination", () => "When the Item ends")
-							.exhaustive()}
-					/>
-					{operation.data.terminationCause === undefined ? null : (
-						<DetailFact
-							label="Item ending"
-							value={match(operation.data.terminationCause)
-								.with("expired", () => "Lifetime ran out")
-								.with("depleted", () => "Units ran out")
-								.exhaustive()}
-						/>
-					)}
-					{operation.data.trigger !== "manual" ? (
-						<DetailFact
-							label="Weight"
-							value={operation.data.weight}
-						/>
-					) : null}
-					<DetailFact
-						label="Default"
-						value={operation.data.default ? "Yes" : "No"}
-					/>
+					{match(execution)
+						.with(
+							{
+								type: "production",
+							},
+							(production) => (
+								<>
+									<DetailFact
+										label="Base duration"
+										value={formatDurationFn(production.runtimeMs)}
+									/>
+									<DetailFact
+										label="When it runs"
+										value="Manually"
+									/>
+									<DetailFact
+										label="Default"
+										value={production.default ? "Yes" : "No"}
+									/>
+									{ProductionConditionFields.map((field) => (
+										<DetailFact
+											key={field}
+											label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
+											value={
+												<GraphNodeReference
+													id={`condition:${production[field]}`}
+													node={nodes.find(
+														({ id }) =>
+															id === `condition:${production[field]}`,
+													)}
+												/>
+											}
+										/>
+									))}
+									{(production.influences?.length ?? 0) === 0 ? null : (
+										<DetailFact
+											label="Influences"
+											value={
+												<span className="flex flex-wrap gap-2">
+													{production.influences?.map((uid) => (
+														<GraphNodeReference
+															key={uid}
+															id={`influence:${uid}`}
+															node={nodes.find(
+																({ id }) =>
+																	id === `influence:${uid}`,
+															)}
+														/>
+													))}
+												</span>
+											}
+										/>
+									)}
+								</>
+							),
+						)
+						.with(
+							{
+								type: "interval",
+							},
+							() => (
+								<DetailFact
+									label="When it runs"
+									value="On each Interval"
+								/>
+							),
+						)
+						.with(
+							{
+								type: "lifetime",
+							},
+							() => (
+								<DetailFact
+									label="When it runs"
+									value="When Lifetime ends"
+								/>
+							),
+						)
+						.with(
+							{
+								type: "units",
+							},
+							() => (
+								<DetailFact
+									label="When it runs"
+									value="When Units run out"
+								/>
+							),
+						)
+						.with(P.nullish, () => (
+							<DetailFact
+								label="Use"
+								value="Unbound Line definition"
+							/>
+						))
+						.exhaustive()}
 					{LineConditionFields.map((field) => (
 						<DetailFact
 							key={field}
-							label={`${field[0]?.toUpperCase()}${field.slice(1)} Condition`}
+							label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
 							value={
 								<GraphNodeReference
-									id={`condition:${operation.data[field]}`}
-									node={nodes.find(
-										(node) => node.id === `condition:${operation.data[field]}`,
-									)}
+									id={`condition:${data[field]}`}
+									node={nodes.find(({ id }) => id === `condition:${data[field]}`)}
 								/>
 							}
 						/>
@@ -214,10 +281,6 @@ const GraphOperationDetails = ({
 						label="Lifetime"
 						value={formatDurationFn(operation.data.durationMs)}
 					/>
-					<DetailFact
-						label="Timer"
-						value={operation.data.enable ? "Enabled" : "Disabled"}
-					/>
 				</DetailFacts>
 			),
 		)
@@ -261,34 +324,49 @@ export const GraphEdgeRow = ({
 	readonly operation?: GraphOperation;
 }) => {
 	const annotations = edge.annotations;
-	const table =
-		operation?.kind === "line" || operation?.kind === "merge"
-			? operation.data.outcome
-			: undefined;
+	const table = match(operation)
+		.with(
+			{
+				kind: P.union("line", "merge"),
+			},
+			({ data }) => data.outcome,
+		)
+		.otherwise(() => undefined);
 	const set = annotations.setIndex === undefined ? undefined : table?.[annotations.setIndex];
-	const selectedOutcome =
-		annotations.rollIndex === undefined || annotations.outcomeIndex === undefined
-			? undefined
-			: set?.roll[annotations.rollIndex]?.outcome[annotations.outcomeIndex];
-	const unitPayer =
-		annotations.input?.units === undefined || operation === undefined
-			? undefined
-			: match(annotations.input)
-					.with(
-						{
-							units: {
-								from: "self",
-							},
-						},
-						() => operation.owner,
-					)
-					.with(
-						{
-							type: P.union("materials", "units"),
-						},
-						({ query }) => `item:${query.selector.itemUid}`,
-					)
-					.exhaustive();
+	const selectedOutcome = match(annotations)
+		.with(
+			{
+				rollIndex: P.number,
+				outcomeIndex: P.number,
+			},
+			({ rollIndex, outcomeIndex }) => set?.roll[rollIndex]?.outcome[outcomeIndex],
+		)
+		.otherwise(() => undefined);
+	const unitPayer = match({
+		input: annotations.input,
+		operation,
+	})
+		.with(
+			{
+				input: {
+					units: {
+						from: "self",
+					},
+				},
+				operation: P.nonNullable,
+			},
+			({ operation }) => operation.owner,
+		)
+		.with(
+			{
+				input: {
+					units: P.nonNullable,
+				},
+				operation: P.nonNullable,
+			},
+			({ input }) => `item:${input.query.selector.itemUid}`,
+		)
+		.otherwise(() => undefined);
 	const quantity = match(annotations)
 		.with(
 			{
@@ -435,9 +513,6 @@ export const GraphEdgeRow = ({
 									}
 								/>
 							</DetailFacts>
-						) : null}
-						{operation.kind === "lifetime" && operation.data.rules.length > 0 ? (
-							<RulesDetail rules={operation.data.rules} />
 						) : null}
 						{[
 							{

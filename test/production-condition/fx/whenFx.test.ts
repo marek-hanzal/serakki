@@ -49,9 +49,6 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		source: {
-			maxQueueSize: 1,
-			lines: [],
-
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -60,11 +57,9 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:source",
 			},
+			lines: [],
 		},
 		tree: {
-			maxQueueSize: 1,
-			lines: [],
-
 			uid: "tree",
 			progress: "default",
 			title: "Tree",
@@ -73,6 +68,7 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:tree",
 			},
+			lines: [],
 		},
 	},
 	spaces: [

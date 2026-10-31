@@ -75,14 +75,26 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 						...constantLineConditions,
 						uid: "wander",
 						title: "Wander",
-						runtimeMs: 0,
 						input: [],
-
 						outcome: tableFn([
 							move,
 						]),
 					}),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "wander",
+							lineUid: "wander",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -136,10 +148,12 @@ export const applyFx = (
 				},
 				outcome: tableFn(outcomes),
 			});
-			const [applied, next] = yield* applyOutcomeTableFx({
+			const applied = yield* applyOutcomeTableFx({
 				outcome: resolved,
 				runtime,
 			});
+			if (applied.type === "block") return yield* applied.error;
+			const next = applied.runtime;
 			return [
 				next,
 				next,

@@ -14,18 +14,18 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
-import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
+import { resolveJobQueueFx } from "~/line-execution/fx/resolveJobQueueFx";
+import { resolveLineStartFx } from "~/line-execution/fx/resolveLineStartFx";
+import { assertLineEnqueueConditionsFx } from "~/line-execution/fx/assertLineEnqueueConditionsFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
-import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProductionAdmissionOpenFn";
-import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
-import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { isItemProductionAdmissionOpenFn } from "~/line-execution/fn/isItemProductionAdmissionOpenFn";
+import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
+import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 
@@ -33,8 +33,9 @@ export namespace useItemDetailSceneController {
 	export interface Props {
 		readonly target: ItemDetailControl.Target;
 	}
-	export interface Detail extends Pick<ItemSchema.Type, "description" | "lines" | "ui"> {
+	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
 		readonly itemUid: string;
+		readonly lines: readonly LineExecutionDefinition[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
 		readonly lineRuntimeMs: Readonly<Record<string, TimeSchema.Type | undefined>>;
@@ -44,7 +45,7 @@ export namespace useItemDetailSceneController {
 		readonly materialVisualAvailableLineUids: readonly string[];
 		readonly queueReadyLineUids: readonly string[];
 		readonly playReadyLineUids: readonly string[];
-		readonly defaultLine?: LineSchema.Type;
+		readonly defaultLine?: LineExecutionDefinition;
 		readonly defaultLineDisabled: boolean;
 		readonly defaultLineBlockingHint?: readLineBlockingHintFn.Result;
 		readonly defaultLinePlayReady: boolean;
@@ -80,7 +81,12 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	runtime,
 	owner,
 }: {
-	readonly line: LineSchema.Type;
+	readonly line: Extract<
+		LineExecutionDefinition,
+		{
+			type: "production";
+		}
+	>;
 	readonly runtime: RuntimeSchema.Type;
 	readonly owner?: RuntimeItemSchema.Type;
 }) {
@@ -139,7 +145,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	const materialsAvailable = inspectMaterials
 		? (yield* readLineInputAutofillCoverageFx({
 				ownerItemId: owner.id,
-				lineUid: line.uid,
+				executionUid: line.uid,
 				runtime,
 			})).type === "complete"
 		: false;
@@ -149,7 +155,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 		(inspectMaterials
 			? (yield* planLineInputAutofillFx({
 					ownerItemId: owner.id,
-					lineUid: line.uid,
+					executionUid: line.uid,
 					runtime,
 				})).remainingMissingQuantity === 0
 			: false);
@@ -159,7 +165,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	if (productionAdmissionOpen) {
 		const start = yield* resolveLineStartFx({
 			ownerItemId: owner.id,
-			lineUid: line.uid,
+			executionUid: line.uid,
 			runtime,
 		});
 		if (start.queue.available) {
@@ -217,9 +223,9 @@ export const useItemDetailSceneController = ({
 					materialUid: item.artwork.materialUid,
 				});
 
-			const productionLines = item.lines.filter(
-				(line) => line.trigger === LineTriggerEnumSchema.enum.manual,
-			);
+			const productionLines = readItemLineExecutionsFn({
+				item,
+			}).filter((line) => line.type === "production");
 			const lineStates = game.readFn(
 				Effect.forEach(productionLines, (line) =>
 					readDetailLineStateFx({
@@ -239,7 +245,7 @@ export const useItemDetailSceneController = ({
 				.sort((a, b) => Number(b.enabled) - Number(a.enabled));
 			const defaultLine =
 				runtimeItem === undefined
-					? item.lines.find((line) => line.default)
+					? productionLines.find((line) => line.default)
 					: readEffectiveLineFn({
 							ownerItemId: runtimeItem.id,
 							ownerItem: item,

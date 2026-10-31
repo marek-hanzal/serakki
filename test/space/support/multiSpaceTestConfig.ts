@@ -87,37 +87,27 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		origin: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "origin",
 			}),
+			lines: [],
 		},
 		log: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "log",
 			}),
+			lines: [],
 		},
 		blocker: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "blocker",
 			}),
+			lines: [],
 		},
 		mergeSource: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "mergeSource",
 			}),
-
 			merge: [
 				{
 					target: {
@@ -128,40 +118,34 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					effect: "keep",
 				},
 			],
+			lines: [],
 		},
 		mergeTarget: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "mergeTarget",
 			}),
+			lines: [],
 		},
 		payer: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "payer",
 			}),
-
+			lines: [],
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		},
 		workshop: {
 			...baseItem({
 				id: "workshop",
 			}),
-
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:workshop:material",
 					title: "Material",
 					description: "Stores one log.",
-					runtimeMs: 200,
 					input: [
 						{
 							type: "materials",
@@ -181,20 +165,31 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:workshop:material",
+						lineUid: "line:workshop:material",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		unitsProducer: {
 			...baseItem({
 				id: "unitsProducer",
 			}),
-
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:units:run",
 					title: "Units",
 					description: "Uses one nearby payer unit.",
-					runtimeMs: 200,
 					input: [
 						{
 							type: "units",
@@ -213,48 +208,69 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:units:run",
+						lineUid: "line:units:run",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		worker: {
 			...baseItem({
 				id: "worker",
 			}),
-
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:worker:run",
 					title: "Run",
 					description: "Produces one log.",
-					runtimeMs: 200,
 					input: [],
 					outcome: guaranteedOutput("log"),
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:worker:run",
+						lineUid: "line:worker:run",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		temporary: {
 			...baseItem({
 				id: "temporary",
 			}),
-
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "expiry:temporary",
 					title: "Expiry",
 					description: "Expiry",
-					trigger: "item-termination",
-					terminationCause: "expired" as const,
-					runtimeMs: 0,
 					input: [],
 					outcome: guaranteedOutput("log"),
 				},
 			],
-			maxQueueSize: 1,
 			lifetime: {
 				durationMs: 600,
-				enable: true,
-				rules: [],
+				lines: [
+					"expiry:temporary",
+				],
 			},
 		},
 	},

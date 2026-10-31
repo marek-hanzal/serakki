@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -38,7 +39,10 @@ const inputItem = ({
 		location: {
 			scope: "input" as const,
 			ownerItemId,
-			lineUid,
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: lineUid,
+			}),
 			inputIndex,
 		},
 
@@ -108,7 +112,7 @@ describe("checkRuntimeInputLocationsFn", () => {
 				jobs: [],
 
 				jobQueue: [],
-				defaultLineByOwnerItemId: {},
+				defaultProductionByOwnerItemId: {},
 			}),
 		);
 

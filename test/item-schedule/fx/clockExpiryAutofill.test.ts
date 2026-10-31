@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -16,7 +17,7 @@ const runRangePulseFx = (durationMs: number) =>
 		const material = yield* spawnClockItemFx("permit", 1);
 		yield* bufferInputMaterialForTestFx({
 			ownerItemId: "runtime:clock",
-			lineUid: "range",
+			executionUid:readLineExecutionUidFn({type:"interval",uid:"range"}),
 			inputIndex: 0,
 			sourceItemId: material.id,
 			sourceItemRevision: material.revision,
@@ -45,13 +46,7 @@ const runRangePulseFx = (durationMs: number) =>
 		};
 	}).pipe(
 		useGameFx({
-			config: createClockConfig({
-				lines: [
-					{
-						...createLine({
-							uid: "range",
-							trigger: "clock-interval",
-							input: [
+			config: createClockConfig({lines:[{...createLine({uid: "range",input: [
 								{
 									type: "materials",
 									query: {
@@ -67,32 +62,13 @@ const runRangePulseFx = (durationMs: number) =>
 										max: 2,
 									},
 								},
-							],
-						}),
-						runtimeMs: 500,
-					},
-				],
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs,
-				},
-				interval: {
-					intervalMs: 100,
-				},
-			}),
+							]})}],interval:{intervalMs: 100,lines:["range"]},lifetime:{durationMs,lines:[]}}),
 		}),
 	);
 
 describe("Clock expiry and optional Autofill", () => {
 	it("does not enqueue an expiry line against material expiring in the same pass", () => {
-		const base = createClockConfig({
-			lines: [
-				createLine({
-					uid: "expiry",
-					trigger: "item-termination",
-					terminationCause: "expired" as const,
-					input: [
+		const base = createClockConfig({lines:[createLine({uid: "expiry",input: [
 						{
 							type: "materials",
 							query: {
@@ -108,29 +84,14 @@ describe("Clock expiry and optional Autofill", () => {
 								max: 1,
 							},
 						},
-					],
-				}),
-			],
-			lifetime: {
-				enable: true,
-				rules: [],
-				durationMs: 100,
-			},
-			interval: {
-				intervalMs: undefined,
-			},
-		});
+					]})],production:{maxQueueSize:1,lines:[{uid:"expiry",lineUid:"expiry",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: undefined,lines:[]},lifetime:{durationMs: 100,lines:["expiry"]}});
 		const config = GameConfigSchema.parse({
 			...base,
 			items: {
 				...base.items,
 				permit: {
 					...base.items.permit,
-					lifetime: {
-						enable: true,
-						rules: [],
-						durationMs: 100,
-					},
+					lifetime: {durationMs: 100,lines:[]},
 				},
 			},
 		});
@@ -156,13 +117,7 @@ describe("Clock expiry and optional Autofill", () => {
 	});
 
 	it("does not queue two expiring owners against one Board material", () => {
-		const config = createClockConfig({
-			lines: [
-				createLine({
-					uid: "expiry",
-					trigger: "item-termination",
-					terminationCause: "expired" as const,
-					input: [
+		const config = createClockConfig({lines:[createLine({uid: "expiry",input: [
 						{
 							type: "materials",
 							query: {
@@ -178,18 +133,7 @@ describe("Clock expiry and optional Autofill", () => {
 								max: 1,
 							},
 						},
-					],
-				}),
-			],
-			lifetime: {
-				enable: true,
-				rules: [],
-				durationMs: 100,
-			},
-			interval: {
-				intervalMs: undefined,
-			},
-		});
+					]})],production:{maxQueueSize:1,lines:[{uid:"expiry",lineUid:"expiry",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: undefined,lines:[]},lifetime:{durationMs: 100,lines:["expiry"]}});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnClockItemFx("clock", 0);
@@ -227,12 +171,7 @@ describe("Clock expiry and optional Autofill", () => {
 	});
 
 	it("does not count expired stored material when admitting a Clock pulse", () => {
-		const config = createClockConfig({
-			lines: [
-				createLine({
-					uid: "material",
-					trigger: "clock-interval",
-					input: [
+		const config = createClockConfig({lines:[createLine({uid: "material",input: [
 						{
 							type: "materials",
 							query: {
@@ -248,20 +187,14 @@ describe("Clock expiry and optional Autofill", () => {
 								max: 1,
 							},
 						},
-					],
-				}),
-			],
-			interval: {
-				intervalMs: 100,
-			},
-		});
+					]})],production:{maxQueueSize:1,lines:[{uid:"material",lineUid:"material",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 100,lines:["material"]}});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnClockItemFx();
 				const material = yield* spawnClockItemFx("permit", 1);
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: "runtime:clock",
-					lineUid: "material",
+					executionUid:readLineExecutionUidFn({type:"interval",uid:"material"}),
 					inputIndex: 0,
 					sourceItemId: material.id,
 					sourceItemRevision: material.revision,
@@ -293,12 +226,7 @@ describe("Clock expiry and optional Autofill", () => {
 		expect(result.runtime.jobQueue).toEqual([]);
 	});
 	it("claims a Board source for one Clock owner when two pulse together", () => {
-		const config = createClockConfig({
-			lines: [
-				createLine({
-					uid: "material",
-					trigger: "clock-interval",
-					input: [
+		const config = createClockConfig({lines:[createLine({uid: "material",input: [
 						{
 							type: "materials",
 							query: {
@@ -314,13 +242,7 @@ describe("Clock expiry and optional Autofill", () => {
 								max: 1,
 							},
 						},
-					],
-				}),
-			],
-			interval: {
-				intervalMs: 100,
-			},
-		});
+					]})],production:{maxQueueSize:1,lines:[{uid:"material",lineUid:"material",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 100,lines:["material"]}});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnClockItemFx("clock", 0);
@@ -350,12 +272,7 @@ describe("Clock expiry and optional Autofill", () => {
 		expect(result.items.filter((item) => item.location.scope === "delivery")).toHaveLength(1);
 	});
 	it("skips a pulse without material instead of leaving a waiting job in the queue", () => {
-		const config = createClockConfig({
-			lines: [
-				createLine({
-					uid: "material",
-					trigger: "clock-interval",
-					input: [
+		const config = createClockConfig({lines:[createLine({uid: "material",input: [
 						{
 							type: "materials",
 							query: {
@@ -371,13 +288,7 @@ describe("Clock expiry and optional Autofill", () => {
 								max: 1,
 							},
 						},
-					],
-				}),
-			],
-			interval: {
-				intervalMs: 100,
-			},
-		});
+					]})],production:{maxQueueSize:1,lines:[{uid:"material",lineUid:"material",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 100,lines:["material"]}});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnClockItemFx();
@@ -404,7 +315,7 @@ describe("Clock expiry and optional Autofill", () => {
 		expect(pulsed.jobs).toMatchObject([
 			{
 				ownerItemId: "runtime:clock",
-				lineUid: "range",
+				lineUid: "range",executionUid:readLineExecutionUidFn({type:"interval",uid:"range"}),
 				remainingMs: 500,
 			},
 		]);
@@ -426,7 +337,7 @@ describe("Clock expiry and optional Autofill", () => {
 		expect(pulsed.jobQueue).toMatchObject([
 			{
 				ownerItemId: "runtime:clock",
-				lineUid: "range",
+				executionUid:readLineExecutionUidFn({type:"interval",uid:"range"}),
 			},
 		]);
 		expect(pulsed.items.find((item) => item.id === "spare")?.location).toMatchObject({

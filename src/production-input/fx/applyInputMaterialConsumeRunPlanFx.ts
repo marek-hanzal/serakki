@@ -20,7 +20,7 @@ export namespace applyInputMaterialConsumeRunPlanFx {
 	export interface Props {
 		jobId: IdSchema.Type;
 		ownerItemId: IdSchema.Type;
-		lineUid: IdSchema.Type;
+		executionUid: IdSchema.Type;
 		inputIndex: NonNegativeIntegerSchema.Type;
 		plan: InputRun.MaterialPlan;
 		runtime: RuntimeSchema.Type;
@@ -32,7 +32,7 @@ export const applyInputMaterialConsumeRunPlanFx = Effect.fn("applyInputMaterialC
 	function* ({
 		jobId,
 		ownerItemId,
-		lineUid,
+		executionUid,
 		inputIndex,
 		plan,
 		runtime,
@@ -48,7 +48,7 @@ export const applyInputMaterialConsumeRunPlanFx = Effect.fn("applyInputMaterialC
 					if (!state.runtime.jobs.some((job) => job.id === jobId)) return state;
 					const item = yield* readInputRunItemFx({
 						ownerItemId,
-						lineUid,
+						executionUid,
 						inputIndex,
 						itemId: allocation.itemId,
 						runtime: state.runtime,

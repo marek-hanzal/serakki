@@ -103,15 +103,27 @@ export const config = GameConfigSchema.parse({
 					...constantLineConditions,
 					uid: "walk",
 					title: "Walk",
-					runtimeMs: 0,
 					input: [],
-
 					outcome: tableFn([
 						move,
 						move,
 					]),
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "walk",
+						lineUid: "walk",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		blocker: {
 			...base.items.blocker,

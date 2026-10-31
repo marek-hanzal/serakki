@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -17,11 +18,11 @@ const definitionFn = (uid: string) =>
 		progress: "default",
 		title: uid,
 		description: uid,
-		lines: [],
 		artwork: {
 			scale: 1,
 			materialUid: `artwork:${uid}`,
 		},
+		lines: [],
 	});
 export const water = definitionFn("water");
 export const ownerDefinition = definitionFn("owner");
@@ -38,7 +39,10 @@ export const boardFn = (x = 0): BoardLocationSchema.Type => ({
 export const inputFn = (ownerItemId: string): LocationSchema.Type => ({
 	scope: "input",
 	ownerItemId,
-	lineUid: "line",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "line",
+	}),
 	inputIndex: 0,
 });
 export const itemFn = (
@@ -55,6 +59,10 @@ export const jobFn = (id: string, ownerItemId: string) => ({
 	id,
 	ownerItemId,
 	lineUid: "line",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "line",
+	}),
 	durationMs: 100,
 	remainingMs: 100,
 });
@@ -79,7 +87,7 @@ export const runtimeFn = (
 	items,
 	jobs,
 	jobQueue: [],
-	defaultLineByOwnerItemId: {},
+	defaultProductionByOwnerItemId: {},
 });
 export const query = {
 	distance: "any",

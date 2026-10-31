@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -5,8 +6,8 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { cancelItemJobFx } from "~/line-execution/fx/cancelItemJobFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
@@ -24,9 +25,7 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 		...constantLineConditions,
 		uid: "send",
 		title: "Send",
-		runtimeMs: 0,
 		input: [],
-
 		outcome: tableFn([
 			dropFn(),
 		]),
@@ -35,7 +34,6 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 		...constantLineConditions,
 		uid: "work",
 		title: "Work",
-		runtimeMs: 1000,
 		input: [],
 	});
 	const independent = LineSchema.parse({
@@ -60,18 +58,60 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 				lines: [
 					send,
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "send",
+							lineUid: "send",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			target: {
 				...base.items.target,
 				lines: [
 					work,
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "work",
+							lineUid: "work",
+							runtimeMs: 1000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			blocker: {
 				...base.items.blocker,
 				lines: [
 					independent,
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "independent",
+							lineUid: "independent",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -110,7 +150,10 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 			])
 				yield* enqueueLineFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 				});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -279,6 +322,7 @@ it.each([
 				...base.items.source,
 				units: {
 					amount: 3,
+					lines: [],
 				},
 			},
 		},

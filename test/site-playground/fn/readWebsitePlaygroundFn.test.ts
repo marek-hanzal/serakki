@@ -35,10 +35,22 @@ it("publishes resolved Artwork for discovery and production without leaking Mate
 							uid: "line-start",
 							title: "Produce",
 							input: [],
-
-							runtimeMs: 0,
 						},
 					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: "line-start",
+								lineUid: "line-start",
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					},
 				},
 			},
 			spaces: [

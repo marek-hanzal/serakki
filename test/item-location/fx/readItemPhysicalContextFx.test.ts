@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -8,7 +9,7 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createTemporaryMaterialLifecycleTestConfig } from "~test/item-schedule/fx/temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
@@ -68,6 +69,20 @@ describe("readItemPhysicalContextFx", () => {
 							],
 						}),
 					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: "buffer",
+								lineUid: "buffer",
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					},
 				},
 			},
 		});
@@ -93,7 +108,10 @@ describe("readItemPhysicalContextFx", () => {
 				});
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: material.id,
-					lineUid: "buffer",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "buffer",
+					}),
 					inputIndex: 0,
 					sourceItemId: child.id,
 					sourceItemRevision: child.revision,
@@ -105,14 +123,20 @@ describe("readItemPhysicalContextFx", () => {
 					return yield* Effect.die(new Error("Missing material."));
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: "owner",
-					lineUid: "line:owner",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:owner",
+					}),
 					inputIndex: 0,
 					sourceItemId: storedMaterial.id,
 					sourceItemRevision: storedMaterial.revision,
 				});
 				yield* startLineFx({
 					ownerItemId: "owner",
-					lineUid: "line:owner",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:owner",
+					}),
 				});
 				const runtime = yield* readRuntimeFx();
 				const nestedChild = runtime.items.find((item) => item.id === child.id);

@@ -25,7 +25,7 @@ it("discovers indexed operations without a root, including owners with no relati
 			uid: "idle",
 			title: "Idle",
 			description: "Idle operation",
-			runtimeMs: 0,
+
 			input: [],
 		}),
 	];
@@ -34,6 +34,7 @@ it("discovers indexed operations without a root, including owners with no relati
 	});
 	requireConfigItem(project.config, "A").units = {
 		amount: 3,
+		lines: [],
 	};
 	const operations = await Effect.runPromise(
 		graph.publishFx(project).pipe(

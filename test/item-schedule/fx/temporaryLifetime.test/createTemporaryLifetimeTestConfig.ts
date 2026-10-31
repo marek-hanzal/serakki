@@ -42,17 +42,7 @@ const guaranteedOutput = ({ itemId }: { itemId: string }) => [
 	},
 ];
 
-const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({
-	...constantLineConditions,
-	uid,
-	title: "Expiry",
-	description: "Expiry",
-	trigger: "item-termination",
-	terminationCause: "expired" as const,
-	runtimeMs: 0,
-	input: [],
-	outcome,
-});
+const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({...constantLineConditions,uid,title: "Expiry",description: "Expiry",input: [],outcome});
 
 export const createTemporaryLifetimeTestConfig = () =>
 	GameConfigSchema.parse({
@@ -95,75 +85,28 @@ export const createTemporaryLifetimeTestConfig = () =>
 			],
 		},
 		items: {
-			blocker: {
-				maxQueueSize: 1,
-				lines: [],
-
-				...baseItem({
+			blocker: {...baseItem({
 					id: "blocker",
-				}),
-			},
-			result: {
-				maxQueueSize: 1,
-				lines: [],
-
-				...baseItem({
+				}),lines:[]},
+			result: {...baseItem({
 					id: "result",
-				}),
-			},
-			temporaryPlain: {
-				...baseItem({
+				}),lines:[]},
+			temporaryPlain: {...baseItem({
 					id: "temporaryPlain",
-				}),
-
-				lines: [],
-				maxQueueSize: 1,
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 600,
-				},
-			},
-			temporaryOutput: {
-				...baseItem({
+				}),lines:[],lifetime:{durationMs: 600,lines:[]}},
+			temporaryOutput: {...baseItem({
 					id: "temporaryOutput",
-				}),
-
-				lines: [
-					expiryLineFn(
+				}),lines:[expiryLineFn(
 						"expiry:temporaryOutput",
 						guaranteedOutput({
 							itemId: "result",
 						}),
-					),
-				],
-				maxQueueSize: 1,
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 600,
-				},
-			},
-			producer: {
-				...baseItem({
+					)],lifetime:{durationMs: 600,lines:["expiry:temporaryOutput"]}},
+			producer: {...baseItem({
 					id: "producer",
-				}),
-
-				maxQueueSize: 1,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "line:producer:temporary",
-						title: "Temporary",
-						description: "Produces one temporary item.",
-						runtimeMs: 200,
-						input: [],
-						outcome: guaranteedOutput({
+				}),lines:[{...constantLineConditions,uid: "line:producer:temporary",title: "Temporary",description: "Produces one temporary item.",input: [],outcome: guaranteedOutput({
 							itemId: "temporaryPlain",
-						}),
-					},
-				],
-			},
+						})}],production:{maxQueueSize:1,lines:[{uid:"line:producer:temporary",lineUid:"line:producer:temporary",runtimeMs:200,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]}},
 		},
 		spaces: [
 			{

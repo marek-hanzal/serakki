@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { Effect } from "effect";
@@ -6,7 +7,7 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createTemporaryMaterialLifecycleTestConfig } from "./temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
@@ -56,10 +57,7 @@ const configFn = () => {
 			},
 			temporary: {
 				...temporary,
-				lifetime: {
-					...temporary.lifetime!,
-					durationMs: 100,
-				},
+				lifetime: {...temporary.lifetime!,durationMs: 100,lines:[]},
 				terminationMode: "kill-switch" as const,
 			},
 		},
@@ -97,7 +95,7 @@ describe("kill-switch material expiry", () => {
 				] as const) {
 					yield* bufferInputMaterialForTestFx({
 						ownerItemId: "owner",
-						lineUid: "line:owner",
+						executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 						inputIndex,
 						sourceItemId: source.id,
 						sourceItemRevision: source.revision,
@@ -105,7 +103,7 @@ describe("kill-switch material expiry", () => {
 				}
 				yield* startLineFx({
 					ownerItemId: "owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 				});
 				const before = yield* readRuntimeFx();
 				const committed = yield* modifyRuntimeWithTransitionFx((runtime) =>

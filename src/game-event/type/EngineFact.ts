@@ -68,7 +68,7 @@ export type EngineFact =
 			readonly space: string;
 			readonly ownerItemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;
-			readonly lineUid: IdSchema.Type;
+			readonly executionUid: IdSchema.Type;
 			readonly deliveries: readonly {
 				readonly id: IdSchema.Type;
 				readonly revision: RevisionSchema.Type;
@@ -80,5 +80,5 @@ export type EngineFact =
 			readonly jobId: IdSchema.Type;
 			readonly ownerItemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;
-			readonly lineUid: IdSchema.Type;
+			readonly executionUid: IdSchema.Type;
 	  };

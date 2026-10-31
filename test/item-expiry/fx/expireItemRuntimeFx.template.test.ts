@@ -2,7 +2,7 @@ import { constantOutcomeConditions } from "~test/condition/support/constantCondi
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";

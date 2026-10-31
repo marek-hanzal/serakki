@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { describe, expect, it } from "vitest";
 
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
@@ -58,6 +59,10 @@ describe("delivery invariant snapshot indexes", () => {
 				id: "job",
 				ownerItemId: closed.id,
 				lineUid: "line",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line",
+				}),
 				durationMs: 1000,
 				remainingMs: 500,
 			},
@@ -125,24 +130,29 @@ describe("delivery invariant snapshot indexes", () => {
 		const b = targetFn("a", "b|c");
 		const slot = targetFn("a|b", "c", 1);
 		const other = targetFn("a|b", "other");
-		const owner = ownerFn(a.ownerItemId, a.lineUid);
+		const owner = ownerFn(a.ownerItemId, "c");
 		owner.item = {
 			...owner.item,
 			lines: [
 				...owner.item.lines,
 				{
 					...owner.item.lines[0]!,
-					uid: other.lineUid,
+					uid: "other",
 				},
 			],
 		};
+		owner.item.production!.lines.push({
+			...owner.item.production!.lines[0]!,
+			uid: "other",
+			lineUid: "other",
+		});
 		const storedStone = {
 			...storedFn("stored:a", a),
 			item: inputRuntimeTestConfig.items.stone!,
 		};
 		const runtime = runtimeFn([
 			owner,
-			ownerFn(b.ownerItemId, b.lineUid),
+			ownerFn(b.ownerItemId, "b|c"),
 			{
 				...owner,
 				item: {

@@ -1,13 +1,14 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
-import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
+import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
+import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
 import {
 	configFn,
 	originFn,
@@ -19,12 +20,15 @@ const dispatchFx = Effect.fn("dispatchFx")(function* (lineUid: string | null = n
 	yield* setLineSelectionFx({
 		ownerItemId: "source",
 		selection: "default",
-		lineUid,
+		productionUid: lineUid,
 	});
 	const before = yield* readRuntimeFx();
 	yield* enqueueLineFx({
 		ownerItemId: "receiver",
-		lineUid: "recycle",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "recycle",
+		}),
 	});
 	yield* advanceRuntimeElapsedFx({
 		elapsedMs: 100,
@@ -38,7 +42,7 @@ const dispatchFx = Effect.fn("dispatchFx")(function* (lineUid: string | null = n
 		before.items.find(({ id }) => id === "water"),
 	);
 	expect(outbound.items).toHaveLength(before.items.length);
-	expect(outbound.defaultLineByOwnerItemId).toEqual(before.defaultLineByOwnerItemId);
+	expect(outbound.defaultProductionByOwnerItemId).toEqual(before.defaultProductionByOwnerItemId);
 	return {
 		before,
 		location: source.location,
@@ -55,12 +59,17 @@ const settleDeliveryFx = Effect.fn("settleDeliveryFx")(function* (lineUid: strin
 	expect(stored.items.find(({ id }) => id === "source")?.location).toMatchObject({
 		scope: "input",
 		ownerItemId: "receiver",
-		lineUid: "recycle",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "recycle",
+		}),
 	});
 	expect(stored.items.find(({ id }) => id === "water")).toEqual(
 		dispatched.before.items.find(({ id }) => id === "water"),
 	);
-	expect(stored.defaultLineByOwnerItemId).toEqual(dispatched.before.defaultLineByOwnerItemId);
+	expect(stored.defaultProductionByOwnerItemId).toEqual(
+		dispatched.before.defaultProductionByOwnerItemId,
+	);
 	return dispatched;
 });
 
@@ -82,7 +91,9 @@ describe("Autofill material subtree ownership", () => {
 						"job",
 					);
 					expect(started.items.some(({ id }) => id === "water")).toBe(false);
-					expect(Object.hasOwn(started.defaultLineByOwnerItemId, "source")).toBe(false);
+					expect(Object.hasOwn(started.defaultProductionByOwnerItemId, "source")).toBe(
+						false,
+					);
 					yield* advanceRuntimeElapsedFx({
 						elapsedMs: 1_000,
 					});
@@ -124,8 +135,8 @@ it.each([
 				expect(started.items.find(({ id }) => id === "water")).toEqual(
 					dispatched.before.items.find(({ id }) => id === "water"),
 				);
-				expect(started.defaultLineByOwnerItemId).toEqual(
-					dispatched.before.defaultLineByOwnerItemId,
+				expect(started.defaultProductionByOwnerItemId).toEqual(
+					dispatched.before.defaultProductionByOwnerItemId,
 				);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
@@ -140,15 +151,15 @@ it.each([
 				expect(completed.items.find(({ id }) => id === "water")).toEqual(
 					dispatched.before.items.find(({ id }) => id === "water"),
 				);
-				expect(completed.defaultLineByOwnerItemId).toEqual(
-					dispatched.before.defaultLineByOwnerItemId,
+				expect(completed.defaultProductionByOwnerItemId).toEqual(
+					dispatched.before.defaultProductionByOwnerItemId,
 				);
 				expect(
 					readEffectiveLineFn({
 						ownerItemId: "source",
 						ownerItem: config.items.workshop,
 						runtime: completed,
-					})?.uid,
+					})?.sourceUid,
 				).toBe(lineUid ?? undefined);
 			}).pipe(
 				useGameFx({
@@ -173,8 +184,8 @@ it("returns the same producer and buffer to its Board lease when the queue is cl
 				phase: "returning",
 				origin,
 			});
-			expect(canceled.defaultLineByOwnerItemId).toEqual(
-				dispatched.before.defaultLineByOwnerItemId,
+			expect(canceled.defaultProductionByOwnerItemId).toEqual(
+				dispatched.before.defaultProductionByOwnerItemId,
 			);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 1_000,
@@ -189,8 +200,8 @@ it("returns the same producer and buffer to its Board lease when the queue is cl
 				dispatched.before.items.find(({ id }) => id === "water"),
 			);
 			expect(returned.items).toHaveLength(dispatched.before.items.length);
-			expect(returned.defaultLineByOwnerItemId).toEqual(
-				dispatched.before.defaultLineByOwnerItemId,
+			expect(returned.defaultProductionByOwnerItemId).toEqual(
+				dispatched.before.defaultProductionByOwnerItemId,
 			);
 		}).pipe(
 			useGameFx({
@@ -211,7 +222,10 @@ it.each([
 			expect(
 				yield* withdrawLineInputFx({
 					ownerItemId: "receiver",
-					lineUid: "recycle",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "recycle",
+					}),
 					inputIndex: 0,
 				}),
 			).toEqual({
@@ -222,8 +236,8 @@ it.each([
 			expect(returned.items.find(({ id }) => id === "water")).toEqual(
 				dispatched.before.items.find(({ id }) => id === "water"),
 			);
-			expect(returned.defaultLineByOwnerItemId).toEqual(
-				dispatched.before.defaultLineByOwnerItemId,
+			expect(returned.defaultProductionByOwnerItemId).toEqual(
+				dispatched.before.defaultProductionByOwnerItemId,
 			);
 			expect(returned.jobQueue).toEqual([]);
 			expect(returned.jobs).toEqual([]);

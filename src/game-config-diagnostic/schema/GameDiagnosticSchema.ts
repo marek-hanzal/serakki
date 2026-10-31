@@ -1,11 +1,12 @@
 import { z } from "zod";
 
 import { ConfigSchemaDiagnosticSchema } from "./ConfigSchemaDiagnosticSchema";
+import { DuplicateProductionUidDiagnosticSchema } from "./DuplicateProductionUidDiagnosticSchema";
 import { DuplicateLineUidDiagnosticSchema } from "./DuplicateLineUidDiagnosticSchema";
 import { DuplicateProviderDiagnosticSchema } from "./DuplicateProviderDiagnosticSchema";
 import { UnusedResourceDiagnosticSchema } from "./UnusedResourceDiagnosticSchema";
 import { MissingResourceDiagnosticSchema } from "./MissingResourceDiagnosticSchema";
-import { MultipleLineSelectionsDiagnosticSchema } from "./MultipleLineSelectionsDiagnosticSchema";
+import { MultipleProductionSelectionsDiagnosticSchema } from "./MultipleProductionSelectionsDiagnosticSchema";
 import { DuplicateResourceDiagnosticSchema } from "./DuplicateResourceDiagnosticSchema";
 import { DuplicateRecordDiagnosticSchema } from "./DuplicateRecordDiagnosticSchema";
 import { InvalidInputUnitsDiagnosticSchema } from "./InvalidInputUnitsDiagnosticSchema";
@@ -42,7 +43,8 @@ export const GameDiagnosticSchema = z
 		SourceJsonDiagnosticSchema,
 		SourceSchemaDiagnosticSchema,
 		DuplicateLineUidDiagnosticSchema,
-		MultipleLineSelectionsDiagnosticSchema,
+		DuplicateProductionUidDiagnosticSchema,
+		MultipleProductionSelectionsDiagnosticSchema,
 	])
 	.meta({
 		id: "GameDiagnosticSchema",

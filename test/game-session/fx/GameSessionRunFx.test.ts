@@ -5,7 +5,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 describe("GameSession.runFx", () => {
 	it.effect("preserves a command's exact typed failure", () =>

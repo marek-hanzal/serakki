@@ -6,7 +6,7 @@ import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { Info, Star } from "lucide-react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
@@ -41,8 +41,8 @@ const linePresenceMotion = {
 };
 
 interface ItemLineProps extends useItemLineMakeController.Props {
-	readonly line: LineSchema.Type;
-	readonly runtimeMs: LineSchema.Type["runtimeMs"] | undefined;
+	readonly line: LineExecutionDefinition;
+	readonly runtimeMs: LineExecutionDefinition["runtimeMs"] | undefined;
 	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
 	readonly materialVisualAvailable: boolean;
@@ -62,7 +62,7 @@ interface ItemLineProgressBackdropProps extends useItemLineProgress.Props {
 /** Keeps ticking progress separate from the line's work identity and availability. */
 const ItemLineProgressBackdrop = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	artworkId,
 	colorAvailable,
 	ruleDisabled,
@@ -70,7 +70,7 @@ const ItemLineProgressBackdrop = ({
 	const game = useGameEngine();
 	const { progress } = useItemLineProgress({
 		ownerItemId,
-		lineUid,
+		executionUid,
 	});
 	return (
 		<ItemLineBackdrop
@@ -102,12 +102,13 @@ const ItemLine = ({
 	const disabled = props.disabled || !present || ruleDisabled;
 	const controller = useItemLineMakeController({
 		ownerItemId: props.ownerItemId,
-		lineUid: props.lineUid,
+		executionUid: props.executionUid,
 		disabled: disabled || makeDisabled,
 	});
 	const defaultController = useItemLineDefaultController({
 		ownerItemId: props.ownerItemId,
-		lineUid: props.lineUid,
+		productionUid: line.sourceUid,
+		executionUid: props.executionUid,
 		authoredDefault: line.default,
 		disabled,
 	});
@@ -141,7 +142,7 @@ const ItemLine = ({
 					line.artwork === undefined ? null : (
 						<ItemLineProgressBackdrop
 							ownerItemId={props.ownerItemId}
-							lineUid={line.uid}
+							executionUid={line.uid}
 							artworkId={line.artwork}
 							colorAvailable={colorAvailable}
 							ruleDisabled={ruleDisabled}
@@ -182,7 +183,7 @@ const ItemLine = ({
 						playReady={playReady && state === "idle"}
 						runtimeMs={runtimeMs}
 						ownerItemId={props.ownerItemId}
-						lineUid={line.uid}
+						executionUid={line.uid}
 						jobId={status?.jobId}
 						queued={status?.queued ?? 0}
 						running={state === "running"}
@@ -257,10 +258,12 @@ export const ItemLines = ({
 	disabled,
 	makeDisabled,
 }: {
-	readonly lines: readonly LineSchema.Type[];
+	readonly lines: readonly LineExecutionDefinition[];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
-	readonly lineRuntimeMs: Readonly<Record<string, LineSchema.Type["runtimeMs"] | undefined>>;
+	readonly lineRuntimeMs: Readonly<
+		Record<string, LineExecutionDefinition["runtimeMs"] | undefined>
+	>;
 	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
 	readonly queueReadyLineUids: readonly string[];
@@ -286,11 +289,11 @@ export const ItemLines = ({
 						queueReady={queueReadyLineUids.includes(line.uid)}
 						playReady={playReadyLineUids.includes(line.uid)}
 						blockingHint={lineBlockingHints[line.uid]}
-						lineUid={line.uid}
+						executionUid={line.uid}
 						ownerItemId={ownerItemId}
 						disabled={disabled}
 						makeDisabled={makeDisabled}
-						status={statuses.find((status) => status.lineUid === line.uid)}
+						status={statuses.find((status) => status.executionUid === line.uid)}
 					/>
 				))}
 				{lines.length > 0 ? (

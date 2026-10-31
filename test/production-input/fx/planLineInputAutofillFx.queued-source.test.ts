@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -10,9 +11,9 @@ import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
+import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
 
 it("keeps queued material identities intact, uses idle alternatives, and retries after clearing their queue", () => {
 	const workshop = inputRuntimeTestConfig.items.workshop;
@@ -45,6 +46,20 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "recycle",
+							lineUid: "recycle",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -63,15 +78,21 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 			yield* setLineSelectionFx({
 				ownerItemId: "queued",
 				selection: "default",
-				lineUid: null,
+				productionUid: null,
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "receiver",
-				lineUid: "recycle",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "recycle",
+				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "queued",
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 			});
 			const before = yield* readRuntimeFx();
 
@@ -106,7 +127,9 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 				before.items.find(({ id }) => id === "queued"),
 			);
 			expect(alternate.jobQueue).toEqual(before.jobQueue);
-			expect(alternate.defaultLineByOwnerItemId).toEqual(before.defaultLineByOwnerItemId);
+			expect(alternate.defaultProductionByOwnerItemId).toEqual(
+				before.defaultProductionByOwnerItemId,
+			);
 
 			yield* clearItemJobQueueFx({
 				ownerItemId: "queued",

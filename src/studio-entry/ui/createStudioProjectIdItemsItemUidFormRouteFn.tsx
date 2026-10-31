@@ -1,5 +1,12 @@
+import { match, P } from "ts-pattern";
 import { createFileRoute } from "@tanstack/react-router";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
+
+const readIndexFn = (value: unknown): number | undefined =>
+	typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : undefined;
+
+const readTextFn = (value: unknown): string | undefined =>
+	typeof value === "string" && value.length > 0 ? value : undefined;
 
 export const createStudioProjectIdItemsItemUidFormRouteFn = (
 	routeId:
@@ -12,6 +19,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly enable?: OptionalCapability;
 		readonly create?: boolean;
 		readonly lineUid?: string;
+		readonly productionUid?: string;
 		readonly input?: number;
 		readonly rule?: number;
 		readonly when?: number;
@@ -22,83 +30,26 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly resourceUid?: string;
 	}
 	return createFileRoute(routeId)({
-		validateSearch: (search): StudioItemFormSearch => {
-			const input = typeof search.input === "number" ? search.input : Number.NaN;
-			const rule = typeof search.rule === "number" ? search.rule : Number.NaN;
-			const when = typeof search.when === "number" ? search.when : Number.NaN;
-			const merge = typeof search.merge === "number" ? search.merge : Number.NaN;
-			const outcomeSet =
-				typeof search.outcomeSet === "number" ? search.outcomeSet : Number.NaN;
-			const outcomeRoll =
-				typeof search.outcomeRoll === "number" ? search.outcomeRoll : Number.NaN;
-			const outcomeIndex =
-				typeof search.outcomeIndex === "number" ? search.outcomeIndex : Number.NaN;
-			return {
-				...(Number.isInteger(when) && when >= 0
-					? {
-							when,
-						}
-					: {}),
-				...(Number.isInteger(rule) && rule >= 0
-					? {
-							rule,
-						}
-					: {}),
-				...(Number.isInteger(input) && input >= 0
-					? {
-							input,
-						}
-					: {}),
-				...(Number.isInteger(outcomeIndex) && outcomeIndex >= 0
-					? {
-							outcomeIndex,
-						}
-					: {}),
-				...(Number.isInteger(outcomeSet) && outcomeSet >= 0
-					? {
-							outcomeSet,
-						}
-					: {}),
-				...(Number.isInteger(outcomeRoll) && outcomeRoll >= 0
-					? {
-							outcomeRoll,
-						}
-					: {}),
-				...(typeof search.defaultTitle === "string" && search.defaultTitle.length > 0
-					? {
-							defaultTitle: search.defaultTitle,
-						}
-					: {}),
-				...(search.enable === "units" ||
-				search.enable === "merges" ||
-				search.enable === "lifetime" ||
-				search.enable === "interval" ||
-				search.enable === "production"
-					? {
-							enable: search.enable,
-						}
-					: {}),
-				...(search.create === true
-					? {
-							create: true as const,
-						}
-					: {}),
-				...(typeof search.lineUid === "string" && search.lineUid.length > 0
-					? {
-							lineUid: search.lineUid,
-						}
-					: {}),
-				...(Number.isInteger(merge) && merge >= 0
-					? {
-							merge,
-						}
-					: {}),
-				...(typeof search.resourceUid === "string" && search.resourceUid.length > 0
-					? {
-							resourceUid: search.resourceUid,
-						}
-					: {}),
-			};
-		},
+		validateSearch: (search): StudioItemFormSearch => ({
+			defaultTitle: readTextFn(search.defaultTitle),
+			enable: match(search.enable)
+				.returnType<OptionalCapability | undefined>()
+				.with(
+					P.union("units", "merges", "lifetime", "interval", "production"),
+					(value) => value,
+				)
+				.otherwise(() => undefined),
+			create: search.create === true ? true : undefined,
+			lineUid: readTextFn(search.lineUid),
+			productionUid: readTextFn(search.productionUid),
+			input: readIndexFn(search.input),
+			rule: readIndexFn(search.rule),
+			when: readIndexFn(search.when),
+			merge: readIndexFn(search.merge),
+			outcomeSet: readIndexFn(search.outcomeSet),
+			outcomeRoll: readIndexFn(search.outcomeRoll),
+			outcomeIndex: readIndexFn(search.outcomeIndex),
+			resourceUid: readTextFn(search.resourceUid),
+		}),
 	});
 };

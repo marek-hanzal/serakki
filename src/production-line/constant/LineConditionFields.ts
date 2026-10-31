@@ -1,7 +1,5 @@
-/** Each Line binds the same explicit permission/veto pairs by named Condition identity. */
+/** Line admission is independent of the caller presentation. */
 export const LineConditionFields = [
 	"enable",
 	"disable",
-	"show",
-	"hide",
 ] as const;

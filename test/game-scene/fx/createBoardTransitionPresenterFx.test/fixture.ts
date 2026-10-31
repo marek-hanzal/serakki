@@ -28,7 +28,7 @@ export const transition = (
 		},
 		time: 720,
 		currentSpace,
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [],
 		jobs: [],
 		jobQueue: [],

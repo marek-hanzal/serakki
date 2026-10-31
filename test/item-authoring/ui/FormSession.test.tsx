@@ -21,12 +21,9 @@ import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
 
 import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
+import { LinesSection } from "~/item-authoring/ui/LinesSection";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
-import {
-	createLine,
-	createProducerItem,
-} from "~test/game-config-validation/support/gameValidationTestSource";
 
 type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
@@ -261,7 +258,6 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
-	maxQueueSize: 1,
 	ui: "default",
 	progress: "default",
 	lines: [],
@@ -396,7 +392,7 @@ const render = async (
 						: {})}
 					sectionId={sectionId}
 					enableCapability={enableCapability}
-					productionLineUid={productionLine?.uid}
+					lineUid={productionLine?.uid}
 					uid={item.uid}
 				>
 					{section}
@@ -429,7 +425,7 @@ describe("item section form session", () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
-			return <ProductionSection />;
+			return <LinesSection />;
 		};
 		const configured = ItemSchema.parse({
 			...item,
@@ -438,10 +434,10 @@ describe("item section form session", () => {
 			},
 			lines: [
 				{
-					...constantLineConditions,
+					enable: constantLineConditions.enable,
+					disable: constantLineConditions.disable,
 					uid: "line",
 					title: "Existing",
-					runtimeMs: 0,
 					input: [],
 				},
 			],
@@ -566,40 +562,88 @@ describe("item section form session", () => {
 	});
 });
 
-it("generates a fresh UID when duplicating a production line", async () => {
+it("keeps duplicated Line and Production identities independent through Save", async () => {
 	let session: ReturnType<typeof useFormSession> | undefined;
-	const Probe = () => {
+	const Probe = ({ production = false }: { readonly production?: boolean }) => {
 		session = useFormSession();
-		return <ProductionSection />;
+		return production ? <ProductionSection /> : <LinesSection />;
 	};
-	const configured = createProducerItem({
-		id: item.uid,
+	const configured = ItemSchema.parse({
+		...item,
 		lines: [
-			createLine({
+			{
 				uid: "line:original",
-				default: true,
-			}),
+				title: "Original",
+				enable: constantLineConditions.enable,
+				disable: constantLineConditions.disable,
+				input: [],
+			},
 		],
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "production:original",
+					lineUid: "line:original",
+					runtimeMs: 1_000,
+					default: true,
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		},
 	});
 	state.persisted = configured;
 	setFixtureItem(configured);
-	const { container } = await render(<Probe />);
+	state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+	const { container, renderSection } = await render(<Probe />);
 	const duplicate = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioProductionLinesCollection"] [data-ui="StudioCollectionDuplicate"]',
+		'[data-ui="StudioLinesCollection"] [data-ui="StudioCollectionDuplicate"]',
 	);
-	if (duplicate === null) throw new Error("Missing duplicate line control.");
+	if (duplicate === null) throw new Error("Missing duplicate Line control.");
 	await act(async () => duplicate.click());
 	const duplicateUid = session?.form.state.values.lines?.[1].uid;
 	expect(duplicateUid).toBeTruthy();
-	expect(session?.form.state.values.lines?.[0].default).toBe(true);
-	expect(session?.form.state.values.lines?.[1].default).toBe(false);
 	expect(duplicateUid).not.toBe("line:original");
-	expect(session?.form.state.values.lines?.[0].uid).toBe("line:original");
-	const savedUid = session?.form.state.values.lines?.[1].uid;
+	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
+
+	await renderSection(<Probe production />, "production");
+	const duplicateProduction = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioProductionBindingsCollection"] [data-ui="StudioCollectionDuplicate"]',
+	);
+	if (duplicateProduction === null) throw new Error("Missing duplicate Production control.");
+	await act(async () => duplicateProduction.click());
+	const productionUid = session?.form.state.values.production?.lines[1].uid;
+	expect(productionUid).toBeTruthy();
+	expect(productionUid).not.toBe("production:original");
+	expect(productionUid).not.toBe(duplicateUid);
+	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
+		lineUid: "line:original",
+		default: false,
+	});
+	const setDefault = container.querySelector<HTMLButtonElement>(
+		'button[data-action="toggle default"]',
+	);
+	if (setDefault === null) throw new Error("Missing Production Default control.");
+	await act(async () => setDefault.click());
+	expect(
+		session?.form.state.values.production?.lines.map(({ default: selected }) => selected),
+	).toEqual([
+		false,
+		true,
+	]);
 	await act(async () => {
 		expect(await session?.saveFn()).toBe(true);
 	});
-	expect(state.saveItem.mock.lastCall?.[0].item.lines[1].uid).toBe(savedUid);
+	const saved = state.saveItem.mock.lastCall?.[0].item;
+	expect(saved.lines[1].uid).toBe(duplicateUid);
+	expect(saved.production.lines[1]).toMatchObject({
+		uid: productionUid,
+		lineUid: "line:original",
+		default: true,
+		runtimeMs: 1_000,
+	});
+	expect(saved.production.lines[0].default).toBe(false);
 });
 
 beforeAll(() => {

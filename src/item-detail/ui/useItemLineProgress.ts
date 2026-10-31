@@ -9,17 +9,17 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export namespace useItemLineProgress {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 	}
 }
 
 /** Projects current work for one owner's line independently of its command receipts. */
-export const useItemLineProgress = ({ ownerItemId, lineUid }: useItemLineProgress.Props) => {
+export const useItemLineProgress = ({ ownerItemId, executionUid }: useItemLineProgress.Props) => {
 	const game = useGameEngine();
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type) => {
 			const job = runtime.jobs.find(
-				(job) => job.ownerItemId === ownerItemId && job.lineUid === lineUid,
+				(job) => job.ownerItemId === ownerItemId && job.executionUid === executionUid,
 			);
 			let progress: number | undefined;
 			if (job !== undefined)
@@ -27,13 +27,15 @@ export const useItemLineProgress = ({ ownerItemId, lineUid }: useItemLineProgres
 			return {
 				progress,
 				queued: runtime.jobQueue.some(
-					(request) => request.ownerItemId === ownerItemId && request.lineUid === lineUid,
+					(request) =>
+						request.ownerItemId === ownerItemId &&
+						request.executionUid === executionUid,
 				),
 			};
 		},
 		[
 			ownerItemId,
-			lineUid,
+			executionUid,
 		],
 	);
 	return useRuntimeSelector(game, selectorFn, Equal.equals);

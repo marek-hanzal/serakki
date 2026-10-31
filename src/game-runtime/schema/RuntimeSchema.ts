@@ -5,9 +5,9 @@ import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
-import { JobSchema } from "~/production-job/schema/JobSchema";
-import { DefaultLineByOwnerItemIdSchema } from "~/production-line/schema/DefaultLineByOwnerItemIdSchema";
+import { JobQueueRequestSchema } from "~/line-execution/schema/JobQueueRequestSchema";
+import { JobSchema } from "~/line-execution/schema/JobSchema";
+import { DefaultProductionByOwnerItemIdSchema } from "~/line-execution/schema/DefaultProductionByOwnerItemIdSchema";
 import { RuntimeItemSchema } from "./RuntimeItemSchema";
 
 /** Canonical loaded gameplay state for one exact persisted Game. */
@@ -47,7 +47,7 @@ export const RuntimeSchema = z
 		jobQueue: z
 			.array(JobQueueRequestSchema)
 			.describe("Pending line-start requests in accepted intent order."),
-		defaultLineByOwnerItemId: DefaultLineByOwnerItemIdSchema.describe(
+		defaultProductionByOwnerItemId: DefaultProductionByOwnerItemIdSchema.describe(
 			"Save-backed default product line selected for exact live owner identities.",
 		),
 	})

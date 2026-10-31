@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 import { it } from "@effect/vitest";
@@ -12,7 +13,7 @@ import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 
 it.effect(
 	"retains a running production and saves while narrow, then continues without replaying the covered time",
@@ -54,7 +55,10 @@ it.effect(
 				yield* game.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 					}),
 				);
 				yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));

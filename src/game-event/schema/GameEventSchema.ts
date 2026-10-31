@@ -42,7 +42,7 @@ const lineInputAutofillStartedEventSchema = z
 		space: IdSchema.describe("The physical Space where this event occurred."),
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		lineUid: IdSchema,
+		executionUid: IdSchema,
 		scheduledQuantity: PositiveIntegerSchema,
 	})
 	.strict();
@@ -56,7 +56,7 @@ const jobQueuedEventSchema = z
 		requestId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		lineUid: IdSchema,
+		executionUid: IdSchema,
 	})
 	.strict();
 
@@ -81,7 +81,7 @@ const jobStartedEventSchema = z
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		lineUid: IdSchema,
+		executionUid: IdSchema,
 	})
 	.strict();
 
@@ -94,7 +94,7 @@ const jobCompletedEventSchema = z
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		lineUid: IdSchema,
+		executionUid: IdSchema,
 	})
 	.strict();
 
@@ -107,7 +107,7 @@ const jobAbortedEventSchema = z
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		lineUid: IdSchema,
+		executionUid: IdSchema,
 		reason: z.enum([
 			"owner-removed",
 			"material-expired",
@@ -252,7 +252,7 @@ const itemInputStoredEventSchema = z
 		itemUid: IdSchema,
 		previousSourceLocation: BoardLocationSchema,
 		ownerItemId: IdSchema,
-		lineUid: IdSchema,
+		executionUid: IdSchema,
 		inputIndex: z.number().int().nonnegative(),
 	})
 	.strict();

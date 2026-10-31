@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { sourceLocation } from "~test/production-input/support/inputRuntimeTestConfig";
 import { Effect } from "effect";
@@ -209,7 +210,10 @@ it("returns multiple claims in runtime order from current owners or exact fallba
 				[
 					producer.id,
 					new Set([
-						lineUid,
+						readLineExecutionUidFn({
+							type: "production",
+							uid: lineUid,
+						}),
 					]),
 				],
 			]),

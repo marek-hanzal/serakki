@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -5,7 +6,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { guaranteedMergeOutput } from "~test/item-merge/support/createMergeTestConfig";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -54,12 +55,10 @@ it.each([
 				...constantLineConditions,
 				uid: "work:result",
 				title: "Work",
-				runtimeMs: 1_000,
 				input: [
 					materialFn("output:a", "consume"),
 					materialFn("output:b", "reserve"),
 				],
-
 				outcome: guaranteedMergeOutput({
 					itemUid: "output:b",
 				}),
@@ -68,18 +67,44 @@ it.each([
 				...constantLineConditions,
 				uid: "buffer:result",
 				title: "Buffer",
-				runtimeMs: 1_000,
 				input: [
 					materialFn("output", "consume"),
 				],
 			}),
 		];
+		config.items.result.production = {
+			maxQueueSize: config.items.result.production?.maxQueueSize ?? 1,
+			lines: [
+				{
+					uid: "work:result",
+					lineUid: "work:result",
+					runtimeMs: 1_000,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+				{
+					uid: "buffer:result",
+					lineUid: "buffer:result",
+					runtimeMs: 1_000,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		};
 		const state = originalStateFn();
 		state.jobs = [
 			{
 				id: "job:original",
 				ownerItemId: "original",
 				lineUid: "work:target",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work:target",
+				}),
 				durationMs: 1_000,
 				remainingMs: 500,
 			},
@@ -131,7 +156,10 @@ it.each([
 					});
 					yield* bufferInputMaterialForTestFx({
 						ownerItemId: top.id,
-						lineUid,
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: lineUid,
+						}),
 						inputIndex,
 						sourceItemId: source.id,
 						sourceItemRevision: source.revision,
@@ -139,7 +167,10 @@ it.each([
 				}
 				const started = yield* startLineFx({
 					ownerItemId: top.id,
-					lineUid: "work:result",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "work:result",
+					}),
 				});
 				const temporaryRoom = yield* modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
@@ -215,7 +246,7 @@ it.each([
 		expect(runtime.spaceUidByInstance[originalRoom]).toBe("room-7");
 		expect(runtime.spaceUidByInstance[result.temporaryRoom]).toBeUndefined();
 		expect(runtime.items.some(({ id }) => id === "original-room-content")).toBe(true);
-		expect(runtime.defaultLineByOwnerItemId).toEqual({
+		expect(runtime.defaultProductionByOwnerItemId).toEqual({
 			original: null,
 		});
 		expect(result.transition.events).toContainEqual(
@@ -243,12 +274,25 @@ it.each([
 				...constantLineConditions,
 				uid: "buffer:top",
 				title: "Buffer",
-				runtimeMs: 1_000,
 				input: [
 					materialFn("output", "consume"),
 				],
 			}),
 		];
+		config.items.output.production = {
+			maxQueueSize: config.items.output.production?.maxQueueSize ?? 1,
+			lines: [
+				{
+					uid: "buffer:top",
+					lineUid: "buffer:top",
+					runtimeMs: 1_000,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		};
 		const state = originalStateFn();
 		state.items = state.items.filter(({ id }) => id !== "food");
 		state.items[0].location = {
@@ -260,6 +304,10 @@ it.each([
 				id: "job:original",
 				ownerItemId: "original",
 				lineUid: "work:target",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work:target",
+				}),
 				durationMs: 1_000,
 				remainingMs: 500,
 			},
@@ -322,7 +370,10 @@ it.each([
 					});
 					yield* bufferInputMaterialForTestFx({
 						ownerItemId: "top",
-						lineUid: "buffer:top",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "buffer:top",
+						}),
 						inputIndex: 0,
 						sourceItemId: buffered.id,
 						sourceItemRevision: buffered.revision,
@@ -349,7 +400,7 @@ it.each([
 			),
 		);
 		expect(result.jobs).toEqual([]);
-		expect(result.defaultLineByOwnerItemId).toEqual({});
+		expect(result.defaultProductionByOwnerItemId).toEqual({});
 		expect(result.items.some(({ id }) => id === "original" || id === "original-content")).toBe(
 			false,
 		);

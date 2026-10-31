@@ -22,7 +22,7 @@ export const ItemPatchSchema = z
 		lifetime: editableFields.lifetime.nullable(),
 		interval: editableFields.interval.nullable(),
 		terminationMode: editableFields.terminationMode.nullable(),
-		maxQueueSize: editableFields.maxQueueSize.removeDefault().optional(),
+		production: editableFields.production.nullable(),
 		lines: editableFields.lines.removeDefault().optional(),
 	} satisfies Record<keyof typeof editableFields, z.ZodType>)
 	.strict()

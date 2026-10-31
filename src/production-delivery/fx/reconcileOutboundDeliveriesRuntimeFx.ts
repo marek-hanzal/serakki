@@ -4,8 +4,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readDeliveryTravelDurationMsFn } from "~/production-delivery/fn/readDeliveryTravelDurationMsFn";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
-import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
+import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -36,7 +36,7 @@ const countStoredSlotRootsFn = (
 		(total, item) =>
 			item.location.scope === LocationScopeEnumSchema.enum.Input &&
 			item.location.ownerItemId === target.ownerItemId &&
-			item.location.lineUid === target.lineUid &&
+			item.location.executionUid === target.executionUid &&
 			item.location.inputIndex === target.inputIndex
 				? total + 1
 				: total,
@@ -54,14 +54,14 @@ const readReconciliationLookupsFn = (runtime: RuntimeSchema.Type) => {
 		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
 		const key = JSON.stringify([
 			item.location.ownerItemId,
-			item.location.lineUid,
+			item.location.executionUid,
 			item.location.inputIndex,
 		]);
 		storedQuantityBySlot.set(key, (storedQuantityBySlot.get(key) ?? 0) + 1);
 	}
 	for (const job of runtime.jobs) {
 		const lines = closedLineUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
-		lines.add(job.lineUid);
+		lines.add(job.executionUid);
 		closedLineUidsByOwnerItemId.set(job.ownerItemId, lines);
 	}
 	return {
@@ -112,13 +112,13 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		const line =
 			owner === undefined
 				? undefined
-				: readItemLineFn({
+				: readItemLineExecutionFn({
 						item: owner.item,
-						lineUid: target.lineUid,
+						executionUid: target.executionUid,
 					});
 		let retained = false;
 		const returnRequested =
-			returnLineUidsByOwnerItemId?.get(target.ownerItemId)?.has(target.lineUid) === true;
+			returnLineUidsByOwnerItemId?.get(target.ownerItemId)?.has(target.executionUid) === true;
 		const ownerAcceptsInput =
 			owner?.location.scope === LocationScopeEnumSchema.enum.Board ||
 			owner?.location.scope === "stack";
@@ -135,7 +135,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 				!(indexed === undefined
 					? isLineInputClosedFn({
 							ownerItemId: owner.id,
-							lineUid: line.uid,
+							executionUid: line.uid,
 							runtime: nextRuntime,
 						})
 					: indexed.closedLineUidsByOwnerItemId.get(owner.id)?.has(line.uid) === true)

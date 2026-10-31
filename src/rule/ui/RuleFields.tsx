@@ -1,7 +1,7 @@
 import { match, P } from "ts-pattern";
 import { CircleCheck, Clock, Hash, Layers, MoveHorizontal, SearchCheck, Sun } from "lucide-react";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
-import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
+import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
@@ -64,7 +64,13 @@ const createRuleFn = (type: RuleSchema.Type["type"]): RuleSchema.Type => {
 	const common = {
 		not: false,
 	};
-	const query = structuredClone(DraftDefaults.conditionQuery);
+	const query: ConditionQuerySchema.Type = {
+		distance: "far",
+		selector: {
+			type: "item",
+			itemUid: "",
+		},
+	};
 	return match(type)
 		.returnType<RuleSchema.Type>()
 		.with("constant", () => ({

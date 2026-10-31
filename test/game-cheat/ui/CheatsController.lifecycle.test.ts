@@ -19,7 +19,7 @@ import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 import { useCheatsController } from "~/game-cheat/ui/useCheatsController";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

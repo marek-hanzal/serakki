@@ -50,9 +50,22 @@ export const createConfigFn = (
 				lines: [
 					{
 						...base.items.owner.lines[0],
-						runtimeMs: 100,
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: base.items.owner.lines[0].uid,
+							lineUid: base.items.owner.lines[0].uid,
+							runtimeMs: 100,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			portal: {
 				...base.items.reward,

@@ -1,6 +1,7 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { sourceLocation } from "~test/production-input/support/inputRuntimeTestConfig";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 import { outboundFn, owner } from "../advanceDeliveriesRuntimeFx.test/fixtures";
 
 export const lineUid = "line:workshop:build";
@@ -10,6 +11,17 @@ export const producer = {
 	location: sourceLocation(0),
 	item: {
 		...owner.item,
+		production: {
+			...owner.item.production!,
+			lines: [
+				...owner.item.production!.lines,
+				{
+					...owner.item.production!.lines[0],
+					uid: otherLineUid,
+					lineUid: otherLineUid,
+				},
+			],
+		},
 		lines: [
 			...owner.item.lines,
 			{
@@ -24,8 +36,7 @@ const material = {
 	...outboundFn("definition", 1).item,
 	lifetime: {
 		durationMs: 1000,
-		enable: true,
-		rules: [],
+		lines: [],
 	},
 };
 
@@ -52,7 +63,10 @@ export const storedFn = (id: string, expired = false) =>
 		location: {
 			scope: "input",
 			ownerItemId: producer.id,
-			lineUid,
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: lineUid,
+			}),
 			inputIndex: 0,
 		},
 	}) satisfies RuntimeItemSchema.Type;
@@ -61,6 +75,10 @@ export const jobFn = (ownerItemId: string, lineUid: string): JobSchema.Type => (
 	id: `job:${ownerItemId}:${lineUid}`,
 	ownerItemId,
 	lineUid,
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: lineUid,
+	}),
 	durationMs: 1000,
 	remainingMs: 1000,
 });

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -12,7 +13,7 @@ import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -28,13 +29,11 @@ const base = (uid: string) => ({
 		materialUid: `artwork:${uid}`,
 	},
 });
-const line = (uid: string, runtimeMs: number, space: SpaceDestinationSchema.Type) => ({
+const line = (uid: string, _runtimeMs: number, space: SpaceDestinationSchema.Type) => ({
 	...constantLineConditions,
 	uid,
 	title: uid,
-	runtimeMs,
 	input: [],
-
 	outcome: [
 		{
 			...constantOutcomeConditions,
@@ -125,12 +124,40 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 						spaceUid: "remote",
 					}),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "outward-line",
+							lineUid: "outward-line",
+							runtimeMs: 100,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			inward: {
 				...base("inward"),
 				lines: [
 					line("inward-line", 200, destination),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "inward-line",
+							lineUid: "inward-line",
+							runtimeMs: 200,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -166,7 +193,10 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 				});
 				yield* enqueueLineFx({
 					ownerItemId: id,
-					lineUid: `${id}-line`,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: `${id}-line`,
+					}),
 				});
 			}
 			for (const elapsedMs of steps) {

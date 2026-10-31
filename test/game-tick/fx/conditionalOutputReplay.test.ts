@@ -1,12 +1,13 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createConfig, type OutputPath } from "./conditionalOutputReplay.test/fixture";
@@ -47,12 +48,18 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 			if (path !== "expiry")
 				yield* startLineFx({
 					ownerItemId: "runtime:1",
-					lineUid: "line:producer:temporary",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:producer:temporary",
+					}),
 				});
 			if (path === "immediate-depletion")
 				yield* enqueueLineFx({
 					ownerItemId: "runtime:1",
-					lineUid: "spend",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "spend",
+					}),
 				});
 			for (const elapsedMs of steps)
 				yield* runTickRuntimeByFx({

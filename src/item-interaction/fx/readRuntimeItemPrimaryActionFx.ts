@@ -1,13 +1,13 @@
-import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/createLineAdmissionSnapshotFx";
-import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
+import type { createLineAdmissionSnapshotFx } from "~/line-execution/fx/createLineAdmissionSnapshotFx";
+import type { readJobQueueIndexFn } from "~/line-execution/fn/readJobQueueIndexFn";
 import { Effect, Option, Result } from "effect";
 
-import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
-import { narrowLineOwnerItemFn } from "~/production-line/fn/narrowLineOwnerItemFn";
-import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
-import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
+import { resolveJobQueueFx } from "~/line-execution/fx/resolveJobQueueFx";
+import { narrowLineOwnerItemFn } from "~/line-execution/fn/narrowLineOwnerItemFn";
+import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
+import { isLineAdmissionOpenFn } from "~/line-execution/fn/isLineAdmissionOpenFn";
+import { resolveLineStartFx } from "~/line-execution/fx/resolveLineStartFx";
+import { assertLineEnqueueConditionsFx } from "~/line-execution/fx/assertLineEnqueueConditionsFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -18,7 +18,7 @@ export namespace readRuntimeItemPrimaryActionFx {
 		  }
 		| {
 				readonly kind: "enqueue-default-line";
-				readonly lineUid: string;
+				readonly executionUid: string;
 				readonly canEnqueue: boolean;
 				readonly queue: {
 					readonly available: boolean;
@@ -64,14 +64,14 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 			queue.available &&
 			isLineAdmissionOpenFn({
 				owner: item,
-				lineUid: defaultLine.uid,
+				executionUid: defaultLine.uid,
 			})
 		) {
 			const resolution = yield* resolveLineStartFx({
 				snapshot,
 				queueIndex,
 				ownerItemId: item.id,
-				lineUid: defaultLine.uid,
+				executionUid: defaultLine.uid,
 				runtime,
 			});
 			const conditions = yield* Effect.result(
@@ -85,7 +85,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 		}
 		return {
 			kind: "enqueue-default-line" as const,
-			lineUid: defaultLine.uid,
+			executionUid: defaultLine.uid,
 			canEnqueue,
 			queue: {
 				available: queue.available,

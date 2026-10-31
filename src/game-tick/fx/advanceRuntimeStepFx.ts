@@ -2,7 +2,7 @@ import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmospher
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
-import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
+import { isLineAdmissionOpenFn } from "~/line-execution/fn/isLineAdmissionOpenFn";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { settleTerminalItemsFx } from "~/item-terminal/fx/settleTerminalItemsFx";
 import { Effect } from "effect";
@@ -12,10 +12,10 @@ import { advanceDeliveriesRuntimeFx } from "~/production-delivery/fx/advanceDeli
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
-import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
-import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import { attemptJobCompletionFx } from "~/line-execution/fx/attemptJobCompletionFx";
+import { attemptQueuedLineStartFx } from "~/line-execution/fx/attemptQueuedLineStartFx";
+import { resolveJobsStepRunnableFx } from "~/line-execution/fx/resolveJobsStepRunnableFx";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
@@ -79,7 +79,7 @@ const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 				jobId: attempt.job.id,
 				ownerItemId: attempt.job.ownerItemId,
 				itemUid: owner.item.uid,
-				lineUid: attempt.job.lineUid,
+				executionUid: attempt.job.executionUid,
 			} satisfies EngineFact,
 			...attempt.facts,
 		],
@@ -105,7 +105,7 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 			owner.item.terminationMode === "kill-switch" &&
 			!isLineAdmissionOpenFn({
 				owner,
-				lineUid: request.lineUid,
+				executionUid: request.executionUid,
 			})
 		)
 			continue;
@@ -215,7 +215,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 			jobId: liveJob.id,
 			ownerItemId: liveJob.ownerItemId,
 			itemUid: completedOwner.item.uid,
-			lineUid: liveJob.lineUid,
+			executionUid: liveJob.executionUid,
 		});
 		facts.push(...completion.facts);
 		completedOwnerItemIds.push(liveJob.ownerItemId);

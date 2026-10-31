@@ -11,12 +11,14 @@ export const LineEditLink = ({
 	disabled = false,
 	itemUid,
 	lineUid,
+	productionUid,
 	sectionId,
 }: PropsWithChildren<{
 	readonly dataUi?: string;
 	readonly disabled?: boolean;
 	readonly itemUid: string;
 	readonly lineUid: string;
+	readonly productionUid?: string;
 	readonly sectionId: SectionId;
 }>) => {
 	const studioEntry = useStudioEntry();
@@ -24,7 +26,7 @@ export const LineEditLink = ({
 	const project = useStudioProject();
 	return (
 		<ButtonLink
-			data-action={`edit item ${itemUid} line ${lineUid ?? sectionId}`}
+			data-action={`edit item ${itemUid} line ${productionUid ?? lineUid}`}
 			from={studioEntry}
 			disabled={disabled}
 			to="./items/$itemUid/form/$sectionId"
@@ -35,6 +37,7 @@ export const LineEditLink = ({
 			}}
 			search={{
 				lineUid,
+				productionUid,
 			}}
 			className="group inline-flex min-h-0 w-fit max-w-full flex-none items-center justify-start rounded-none border-0 bg-transparent p-0 text-left text-[inherit] font-[inherit] decoration-accent/55 underline-offset-4 shadow-none hover:border-transparent hover:bg-transparent hover:text-accent hover:underline active:bg-transparent"
 			data-ui={dataUi}

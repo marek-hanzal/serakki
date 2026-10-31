@@ -5,7 +5,7 @@ import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
-import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
+import { LineReferencesDetail } from "~/item-authoring/ui/LineReferencesDetail";
 
 /** Shows the authored unit supply and its own depletion lines. */
 export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
@@ -43,9 +43,9 @@ export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 							/>
 						</DetailFacts>
 					</StudioRootCard>
-					<ProductionDetail
+					<LineReferencesDetail
 						item={item}
-						kind="units"
+						value={item.units?.lines ?? []}
 					/>
 				</>
 			)}

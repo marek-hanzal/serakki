@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 // @vitest-environment jsdom
 
@@ -99,7 +100,10 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		running: false,
 		primaryAction: {
 			kind: "enqueue-default-line" as const,
-			lineUid: "line:enter",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:enter",
+			}),
 			canEnqueue: true,
 			queue: {
 				available: true,

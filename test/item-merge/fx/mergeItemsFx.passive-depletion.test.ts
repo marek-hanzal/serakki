@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -60,7 +61,6 @@ const runDepletion = (blockReturn = false) => {
 						uid: "line",
 						title: "Line",
 						description: "Buffered material",
-						runtimeMs: 1000,
 						input: [
 							{
 								type: "materials",
@@ -80,6 +80,20 @@ const runDepletion = (blockReturn = false) => {
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line",
+							lineUid: "line",
+							runtimeMs: 1000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -124,7 +138,10 @@ const runDepletion = (blockReturn = false) => {
 				location: {
 					scope: "input",
 					ownerItemId: "source",
-					lineUid: "line",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line",
+					}),
 					inputIndex: 0,
 				},
 			},
@@ -140,7 +157,10 @@ const runDepletion = (blockReturn = false) => {
 			location: {
 				scope: "input",
 				ownerItemId: "source",
-				lineUid: "line",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line",
+				}),
 				inputIndex: 1,
 			},
 		});

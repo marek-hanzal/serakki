@@ -44,7 +44,7 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 				items: [],
 				jobs: [],
 				jobQueue: [],
-				defaultLineByOwnerItemId: {},
+				defaultProductionByOwnerItemId: {},
 			},
 			start: config.start,
 		}).pipe(Effect.provideService(GameConfigFx, config)),

@@ -150,7 +150,7 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						trigger: "clock-interval",
+						trigger: "manual",
 						showConditionUid: "condition:never",
 						enableConditionUid: "condition:always",
 						hideConditionUid: "condition:never",
@@ -212,7 +212,6 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						enable: false,
 						durationSeconds: {
 							gt: 4.999,
 							lt: 5.001,
@@ -231,6 +230,7 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
+						trigger: "manual",
 						runtimeSeconds: {
 							lt: 1,
 						},
@@ -282,7 +282,7 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						trigger: "clock-interval",
+						trigger: "manual",
 					},
 					limit: 1,
 				}),
@@ -299,7 +299,7 @@ it("combines scalar filters without treating missing fields as false and applies
 							publishedGraph.discoveryFx({
 								kind: "operations",
 								filter: {
-									trigger: "clock-interval",
+									trigger: "manual",
 									showConditionUid: "condition:never",
 								},
 								cursor: page.nextCursor,

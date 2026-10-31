@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import { JobOwnerBusyError } from "~/line-execution/error/JobOwnerBusyError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 interface DiscardRuntimeItemIdentityStateProps {
@@ -26,15 +26,15 @@ export const discardRuntimeItemIdentityStateFx = Effect.fn("discardRuntimeItemId
 			);
 		}
 
-		const defaultLineByOwnerItemId = {
-			...runtime.defaultLineByOwnerItemId,
+		const defaultProductionByOwnerItemId = {
+			...runtime.defaultProductionByOwnerItemId,
 		};
 		for (const ownerItemId of ownerItemIds) {
-			delete defaultLineByOwnerItemId[ownerItemId];
+			delete defaultProductionByOwnerItemId[ownerItemId];
 		}
 		return {
 			...runtime,
-			defaultLineByOwnerItemId,
+			defaultProductionByOwnerItemId,
 		} satisfies RuntimeSchema.Type;
 	},
 );

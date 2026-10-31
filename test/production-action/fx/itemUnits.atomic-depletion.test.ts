@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	Effect,
 	board,
@@ -56,7 +57,10 @@ it("resolves idle depletion while preserving the exact owner with remaining unit
 			}
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				lineUid: "line:mixed-unit:work",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:mixed-unit:work",
+				}),
 			});
 			return {
 				owner,

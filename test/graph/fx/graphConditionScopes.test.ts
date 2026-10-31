@@ -1,3 +1,4 @@
+import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -16,14 +17,25 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const config = configFn(
 		{
 			owner: itemFn("owner", {
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							...constantProductionConditions,
+							uid: "production:produce",
+							lineUid: "produce",
+							runtimeMs: 30000,
+							show: "local",
+							influences: [
+								"wind",
+							],
+						},
+					],
+				},
 				lines: [
 					lineFn("produce", {
 						enable: "global",
-						show: "local",
-						influences: [
-							"wind",
-						],
-						runtimeMs: 30000,
+
 						input: [
 							{
 								type: "materials",

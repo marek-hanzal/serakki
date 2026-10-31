@@ -1,10 +1,11 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { expect, it } from "vitest";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { autofillLineInputsFx } from "~test/support/autofillLineInputsFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
@@ -17,7 +18,10 @@ import {
 
 const target = {
 	ownerItemId: "runtime:workshop",
-	lineUid: "line:workshop:build",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "line:workshop:build",
+	}),
 	inputIndex: 1,
 };
 const workshop = inputRuntimeTestConfig.items.workshop;
@@ -90,7 +94,7 @@ it("targets only the clicked reserve slot, accounts for incoming stock and settl
 					target: {
 						kind: "line-input",
 						ownerItemId: target.ownerItemId,
-						lineUid: target.lineUid,
+						executionUid: target.executionUid,
 						inputIndex: 1,
 					},
 				},
@@ -122,7 +126,7 @@ it("targets only the clicked reserve slot, accounts for incoming stock and settl
 			for (const item of buffered)
 				expect(item.location).toMatchObject({
 					ownerItemId: target.ownerItemId,
-					lineUid: target.lineUid,
+					executionUid: target.executionUid,
 					inputIndex: 1,
 				});
 			expect(settled.jobs).toEqual([]);

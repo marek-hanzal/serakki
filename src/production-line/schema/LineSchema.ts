@@ -3,54 +3,22 @@ import { InputSchema } from "~/production-input/schema/InputSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
-import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
-import { LineTriggerEnumSchema } from "./LineTriggerEnumSchema";
 
-import { addLineConstraintIssuesFn } from "~/production-line/refinement/addLineConstraintIssuesFn";
-
-/**
- * A single product line with its accepted inputs and produced outcome.
- *
- * Items that own lines may compose this schema into one or more product-line
- * capabilities without duplicating the input and outcome contract.
- */
+/** An atemporal action definition. Its caller owns admission, time and execution state. */
 export const LineSchema = z
 	.object({
-		/**
-		 * Immutable generated identity, unique among all product lines in the project.
-		 */
 		uid: IdSchema.describe(
-			"The immutable generated UID of this product line, unique across the project.",
+			"The immutable UID of this Line definition, unique across the project.",
 		),
-		/**
-		 * Human-readable title of this product line.
-		 */
-		title: TitleSchema.describe("The human-readable title of this product line."),
-		ui: z
-			.enum([
-				"default",
-				"simple",
-			])
-			.default("default")
-			.describe(
-				"Player presentation: default shows the line's inputs; simple hides them while keeping the line and its work controls visible. Input requirements and engine admission are unchanged.",
-			),
-		artwork: IdSchema.optional().describe(
-			"Optional Artwork resource ID shown beside the production line title.",
+		title: TitleSchema.describe("The human-readable name of this Line."),
+		artwork: IdSchema.optional().describe("Optional Artwork shown for this Line."),
+		description: DescriptionSchema.optional().describe("Optional explanation of this Line."),
+		enable: IdSchema.describe(
+			"The Condition required when the caller admits or continues this Line.",
 		),
-		/**
-		 * Human-readable explanation of this product line's purpose.
-		 */
-		description: DescriptionSchema.optional().describe(
-			"Optional human-readable explanation of this product line's purpose.",
-		),
-		trigger: LineTriggerEnumSchema.default("manual").describe(
-			"The event that admits this line: manual action, Interval pulse, or item termination.",
-		),
-		terminationCause: TerminationCauseSchema.optional().describe(
-			"The item-ending reason selecting this termination line.",
+		disable: IdSchema.describe(
+			"The Condition that vetoes admission or continuation when it passes.",
 		),
 		weight: z
 			.number()
@@ -59,106 +27,22 @@ export const LineSchema = z
 			.max(999)
 			.default(1)
 			.describe(
-				"Relative selection weight among triggered lines allowed by their evaluated rules.",
+				"Relative selection weight when a caller chooses one eligible Line from a list.",
 			),
-		/**
-		 * Whether this line is the authored fallback default for its owning item.
-		 *
-		 * The preset is resolved from immutable config and does not create runtime
-		 * owner state until the player explicitly overrides or uses the line.
-		 */
-		default: z
-			.boolean()
-			.default(false)
-			.describe("Whether this line is the authored fallback default for its owning item."),
-		show: IdSchema.describe("The Condition that must pass to show this line."),
-		hide: IdSchema.describe("The Condition that vetoes visibility when it passes."),
-		enable: IdSchema.describe("The Condition that must pass to enable this line."),
-		disable: IdSchema.describe("The Condition that vetoes availability when it passes."),
-		influences: z
-			.array(IdSchema)
-			.refine((uids) => new Set(uids).size === uids.length, {
-				message: "Choose each Influence only once.",
-			})
-			.meta({
-				uniqueItems: true,
-			})
-			.optional()
-			.describe(
-				"Reusable duration Influences evaluated when this line starts; an absent or empty list uses the base duration.",
-			),
-		/**
-		 * Runtime of this product line in milliseconds.
-		 *
-		 * Zero means that the line completes immediately.
-		 */
-		runtimeMs: TimeSchema.describe(
-			"The runtime of this product line in milliseconds; zero completes immediately.",
-		),
-		/** Input requirements for this product line; an empty list starts without material. */
-		input: z.array(InputSchema).describe("Input requirements for this product line."),
-		/**
-		 * Optional result produced when this product line completes.
-		 *
-		 * A line may consume its input without producing an outcome, for example
-		 * when a purifier removes pollution.
-		 */
+		input: z
+			.array(InputSchema)
+			.describe("The inputs the caller validates and commits before executing this Line."),
 		outcome: OutcomeTableSchema.optional().describe(
-			"The optional result produced when this product line completes.",
+			"The optional result. A Line may consume its inputs without producing an outcome.",
 		),
 	})
 	.strict()
-	.superRefine(addLineConstraintIssuesFn)
 	.meta({
 		id: "LineSchema",
-		description: "A single product line with its accepted inputs and produced outcome.",
-		allOf: [
-			{
-				if: {
-					properties: {
-						default: {
-							const: true,
-						},
-					},
-					required: [
-						"default",
-					],
-				},
-				then: {
-					properties: {
-						trigger: {
-							const: LineTriggerEnumSchema.enum.manual,
-						},
-					},
-				},
-			},
-		],
-		if: {
-			properties: {
-				trigger: {
-					const: LineTriggerEnumSchema.enum["item-termination"],
-				},
-			},
-			required: [
-				"trigger",
-			],
-		},
-		then: {
-			required: [
-				"terminationCause",
-			],
-		},
-		else: {
-			not: {
-				required: [
-					"terminationCause",
-				],
-			},
-		},
+		description:
+			"An atemporal Line definition with inputs, availability Conditions and Outcomes.",
 	});
-
 export type LineSchema = typeof LineSchema;
-
 export namespace LineSchema {
 	export type Type = z.infer<LineSchema>;
 }

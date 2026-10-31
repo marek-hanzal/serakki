@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -8,23 +9,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
 
 it("a claimed material source ages but cannot pulse its own replacement before delivery", () => {
-	const config = createPulseConfigFn({
-		units: {
-			amount: 1,
-		},
-		interval: {
-			intervalMs: 100,
-		},
-		lifetime: {
-			durationMs: 1000,
-			enable: true,
-			rules: [],
-		},
-		lines: [
-			createLine({
-				uid: "replace-source",
-				trigger: "clock-interval",
-				input: [
+	const config = createPulseConfigFn({lines:[createLine({uid: "replace-source",input: [
 					{
 						type: "units",
 						query: {
@@ -39,10 +24,7 @@ it("a claimed material source ages but cannot pulse its own replacement before d
 							from: "self",
 						},
 					},
-				],
-			}),
-		],
-	});
+				]})],production:{maxQueueSize:1,lines:[{uid:"replace-source",lineUid:"replace-source",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 100,lines:["replace-source"]},lifetime:{durationMs: 1000,lines:[]},units:{amount: 1,lines:[]}});
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("a-consumer", "clock", 0);
@@ -55,7 +37,7 @@ it("a claimed material source ages but cannot pulse its own replacement before d
 			expect(advanced.runtime.jobQueue).toMatchObject([
 				{
 					ownerItemId: "a-consumer",
-					lineUid: "pulse",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"pulse"}),
 				},
 			]);
 			expect(advanced.facts).toMatchObject([

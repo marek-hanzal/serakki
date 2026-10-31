@@ -60,7 +60,7 @@ Query hiding follows physical material ancestry only. The authored in-stack fact
 | `simulation-time` | Fixed simulation quantum | [`../simulation-time/constant/SimulationStepMs.ts`](../simulation-time/constant/SimulationStepMs.ts) |
 | `game-time` | Game-minute scalar, fixed-step clock calculation and derived period/phase enums | [`../game-time/fn/readGameTimeFn.ts`](../game-time/fn/readGameTimeFn.ts), [`../game-time/fn/advanceGameTimeFn.ts`](../game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | Elapsed budget, fixed-step replay, lifecycle order and loop | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
-| `item-schedule` | Optional periodic admission, lifetime across storage, enable evaluation and atomic owner/material expiry | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
+| `item-schedule` | Optional periodic admission, lifetime across storage and atomic owner/material expiry | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `item-terminal` | Shared atomic identity removal and terminal Output | [`../item-terminal/fx/settleTerminalItemRuntimeFx.ts`](../item-terminal/fx/settleTerminalItemRuntimeFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
@@ -71,12 +71,12 @@ Query hiding follows physical material ancestry only. The authored in-stack fact
 
 The module graph is acyclic; this domain-level island is not.
 
-- `game-runtime ↔ production-{line,input,job,delivery}` is real behavior coupling. Runtime validation and identity cleanup call exact production operations; production resolves and mutates the canonical Runtime. Do not describe either side as globally upstream.
+- `game-runtime ↔ production-input + production-delivery + line-execution` is real behavior coupling. Runtime validation and identity cleanup call exact production operations; production resolves and mutates the canonical Runtime. Do not describe either side as globally upstream.
 - `game-runtime → item-location` includes behavior for aggregate location checks. Physical ancestry reads import Runtime's exact Item reader in the reverse behavior direction; pure location calculations also accept `RuntimeSchema` through type-only edges.
 - `game-runtime ↔ game-event` crosses at different layers. Runtime owns publication and imports event contracts; event projection may read already-committed Runtime facts. Events stay downstream truth.
 - `game-session → game-runtime + game-tick + game-persistence` is lifecycle composition. Those owners do not import Game Session.
 - `installed-game → playable-game → game-session` is the live capability direction. Package identity never enters Game Session.
-- `game-tick → production-delivery + production-job + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop.
+- `game-tick → production-delivery + line-execution + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop.
 
 See [`../production-line/README.md`](../production-line/README.md) for the production half of the behavior cluster.
 

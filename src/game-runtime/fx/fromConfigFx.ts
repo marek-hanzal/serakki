@@ -24,7 +24,7 @@ export const fromConfigFx = Effect.fn("fromConfigFx")(function* () {
 		items: [],
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 	};
 	return runtime;
 });

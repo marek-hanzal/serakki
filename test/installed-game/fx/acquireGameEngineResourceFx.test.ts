@@ -59,7 +59,7 @@ const createGame = ({
 				items: [],
 				jobs: [],
 				jobQueue: [],
-				defaultLineByOwnerItemId: {},
+				defaultProductionByOwnerItemId: {},
 			}),
 		),
 	),

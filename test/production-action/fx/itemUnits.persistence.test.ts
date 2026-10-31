@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe } from "vitest";
 import {
@@ -27,7 +28,10 @@ describe("item units / persistence", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: shrine.id,
-					lineUid: "line:shrine:pray",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:shrine:pray",
+					}),
 				});
 				const runtime = yield* readRuntimeFx();
 				const state = fromRuntimeFn({
@@ -107,7 +111,7 @@ describe("item units / persistence", () => {
 			jobs: [],
 
 			jobQueue: [],
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 		};
 		const result = run(
 			checkRuntimeFx({

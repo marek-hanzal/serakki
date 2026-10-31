@@ -3,6 +3,7 @@ import type { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
 import { applyOutcomeRollFx } from "./applyOutcomeRollFx";
+import type { applyOutcomeFx } from "./applyOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 
 export namespace applyOutcomeTableFx {
@@ -13,10 +14,6 @@ export namespace applyOutcomeTableFx {
 		readonly ownershipRuntime?: RuntimeSchema.Type;
 		readonly overflow?: "discard";
 		readonly visitedMerges?: ReadonlySet<string>;
-	}
-	export interface Result {
-		readonly effects: readonly EngineFact.AppliedOutcome[];
-		readonly discarded: readonly planBestEffortDropPlacementFx.Discarded[];
 	}
 }
 
@@ -31,6 +28,7 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 	let draft = runtime;
 	const effects: EngineFact.AppliedOutcome[] = [];
 	const discarded: planBestEffortDropPlacementFx.Discarded[] = [];
+	let type: "success" | "noop" = "noop";
 	for (const roll of outcome.roll) {
 		const result = yield* applyOutcomeRollFx({
 			roll,
@@ -39,15 +37,16 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 			overflow,
 			visitedMerges,
 		});
+		if (result.type === "block") return result;
+		if (result.type === "success") type = "success";
 		draft = result.runtime;
 		effects.push(...result.effects);
 		discarded.push(...result.discarded);
 	}
-	return [
-		{
-			effects,
-			discarded,
-		} satisfies applyOutcomeTableFx.Result,
-		draft,
-	] as const;
+	return {
+		type,
+		runtime: draft,
+		effects,
+		discarded,
+	} satisfies applyOutcomeFx.Result;
 });

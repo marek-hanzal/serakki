@@ -213,8 +213,10 @@ export const readGraphDiscoveryFn = (
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
 		if (operation.kind === "line") {
-			nodeIds.add(`condition:${operation.showConditionUid}`);
-			nodeIds.add(`condition:${operation.hideConditionUid}`);
+			if (operation.showConditionUid !== undefined)
+				nodeIds.add(`condition:${operation.showConditionUid}`);
+			if (operation.hideConditionUid !== undefined)
+				nodeIds.add(`condition:${operation.hideConditionUid}`);
 			nodeIds.add(`condition:${operation.enableConditionUid}`);
 			nodeIds.add(`condition:${operation.disableConditionUid}`);
 		}

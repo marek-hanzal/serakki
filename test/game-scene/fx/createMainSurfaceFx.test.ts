@@ -222,7 +222,7 @@ const transition = (
 		},
 		time: 720,
 		currentSpace: space,
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [],
 		jobs: [],
 		jobQueue: [],

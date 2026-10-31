@@ -1,9 +1,10 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { useGameFx } from "~test/support/useGameFx";
 import {
@@ -20,7 +21,10 @@ it("keeps a loaded session alive while a queued input's terminal output is block
 			yield* replaceBlockerWithFreshMaterialFx;
 			yield* enqueueLineFx({
 				ownerItemId: "owner",
-				lineUid: "work",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work",
+				}),
 			});
 			return fromRuntimeFn({
 				runtime: yield* readRuntimeFx(),

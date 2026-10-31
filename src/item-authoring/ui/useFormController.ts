@@ -7,8 +7,6 @@ import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProj
 import { isStudioWriteConflictFn } from "~/authoring-session/fn/isStudioWriteConflictFn";
 import { isMatching, match } from "ts-pattern";
 import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
-import { createId } from "@paralleldrive/cuid2";
-import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
@@ -78,6 +76,7 @@ const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue)
 	const last = issue.path?.at(-1);
 	const field = typeof last === "object" ? last.key : last;
 	if (field === "itemUid" && issue.code === "too_small") return "Select an item.";
+	if (field === "lineUid" && issue.code === "too_small") return "Select a Line.";
 	return match(issue.message)
 		.with("Enable Units on this item before selecting Spend.", () => {
 			return "Enable Units on this item before selecting Spend.";
@@ -272,8 +271,7 @@ export const useFormController = ({
 		if (form.state.values.lifetime !== undefined) return;
 		form.setFieldValue("lifetime", {
 			durationMs: 900_000,
-			enable: true,
-			rules: [],
+			lines: [],
 		});
 	}, [
 		form,
@@ -282,23 +280,19 @@ export const useFormController = ({
 		if (form.state.values.interval !== undefined) return;
 		form.setFieldValue("interval", {
 			intervalMs: 5_000,
+			lines: [],
 		});
 	}, [
 		form,
 	]);
 	const enableProductionFn = useCallback(() => {
-		const lines = form.state.values.lines ?? [];
-		if (lines.some((line) => line.trigger === "manual")) return;
-		form.setFieldValue("lines", [
-			...lines,
-			{
-				...createLineFn(lines, "", "", createId(), project.config),
-				default: !lines.some((line) => line.default),
-			},
-		]);
+		if (form.state.values.production !== undefined) return;
+		form.setFieldValue("production", {
+			maxQueueSize: 1,
+			lines: [],
+		});
 	}, [
 		form,
-		project.config,
 	]);
 	const initializedCapability = useRef(false);
 	useLayoutEffect(() => {
@@ -318,6 +312,7 @@ export const useFormController = ({
 				if (form.state.values.units === undefined) {
 					form.setFieldValue("units", {
 						amount: 1,
+						lines: [],
 					});
 				}
 			})
@@ -392,7 +387,7 @@ export const useFormController = ({
 			})[0];
 			if (issue === undefined) return false;
 
-			const section = readSectionForPathFn(issue.path, values.lines);
+			const section = readSectionForPathFn(issue.path);
 			await onInvalidSectionFn(section, issue.path);
 			if (!isValidationCurrentFn()) return false;
 			const root = rootRef.current;

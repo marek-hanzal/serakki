@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -264,11 +265,11 @@ describe("receiver-owned Space merge", () => {
 		for (const space of config.spaces) Object.assign(space, config.meta.board);
 		config.items.source.units = {
 			amount: 10,
+			lines: [],
 		};
 		config.items.source.lifetime = {
 			durationMs: 100_000,
-			enable: true,
-			rules: [],
+			lines: [],
 		};
 		const state = makeState();
 		state.previousSpace = readSpaceInstanceIdFn({
@@ -443,6 +444,7 @@ describe("receiver-owned Space merge", () => {
 		});
 		config.items.target.units = {
 			amount: 3,
+			lines: [],
 		};
 		const result = Effect.runSync(
 			attemptFx().pipe(
@@ -476,16 +478,10 @@ describe("receiver-owned Space merge", () => {
 			{
 				...constantLineConditions,
 				uid: "line",
-				ui: "default",
 				title: "line",
-				trigger: "manual",
 				description: "line",
-				default: false,
 				enable: "condition:always",
-				show: "condition:always",
 				weight: 1,
-				runtimeMs: 1_000,
-
 				input: [
 					{
 						type: "materials",
@@ -505,6 +501,20 @@ describe("receiver-owned Space merge", () => {
 				],
 			},
 		];
+		config.items.source.production = {
+			maxQueueSize: config.items.source.production?.maxQueueSize ?? 1,
+			lines: [
+				{
+					uid: "line",
+					lineUid: "line",
+					runtimeMs: 1_000,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		};
 		const state = makeState();
 		state.items.push({
 			id: "buffer",
@@ -512,14 +522,20 @@ describe("receiver-owned Space merge", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "runtime:source",
-				lineUid: "line",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line",
+				}),
 				inputIndex: 0,
 			},
 		});
 		state.jobQueue.push({
 			id: "request",
 			ownerItemId: "runtime:source",
-			lineUid: "line",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line",
+			}),
 		});
 		const result = Effect.runSync(
 			attemptFx().pipe(

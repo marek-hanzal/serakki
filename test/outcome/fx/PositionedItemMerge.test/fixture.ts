@@ -102,10 +102,12 @@ export const applyFx = (
 					),
 					outcome: tableFn(outcomes),
 				});
-				const [applied, next] = yield* applyOutcomeTableFx({
+				const applied = yield* applyOutcomeTableFx({
 					outcome: resolved,
 					runtime,
 				});
+				if (applied.type === "block") return yield* applied.error;
+				const next = applied.runtime;
 				return [
 					next,
 					next,

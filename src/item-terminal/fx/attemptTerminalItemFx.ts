@@ -10,11 +10,11 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readItemTerminalStateFn } from "~/item-terminal/fn/readItemTerminalStateFn";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
-import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { LineTriggerEnumSchema } from "~/line-execution/schema/LineTriggerEnumSchema";
 import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
-import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
-import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
+import { enqueueLineRuntimeFx } from "~/line-execution/fx/enqueueLineRuntimeFx";
+import { abortJobRuntimeFx } from "~/line-execution/fx/abortJobRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -80,14 +80,14 @@ const releaseTerminatedOwnerInputsFx = Effect.fn("releaseTerminatedOwnerInputsFx
 /** Only an accepted termination request retains its owner for termination work. */
 const enqueueSelectedTerminalLineFx = Effect.fn("enqueueSelectedTerminalLineFx")(function* ({
 	itemId,
-	lineUid,
+	executionUid,
 	terminationCause,
 	runtime,
 	excludedSourceItemIds,
 	allowOccupiedTerminalSlot = false,
 }: {
 	readonly itemId: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
+	readonly executionUid: IdSchema.Type;
 	readonly terminationCause: "expired" | "depleted";
 	readonly runtime: RuntimeSchema.Type;
 	readonly excludedSourceItemIds?: ReadonlySet<IdSchema.Type>;
@@ -96,14 +96,14 @@ const enqueueSelectedTerminalLineFx = Effect.fn("enqueueSelectedTerminalLineFx")
 	return yield* Effect.gen(function* () {
 		const coverage = yield* readLineInputAutofillCoverageFx({
 			ownerItemId: itemId,
-			lineUid,
+			executionUid,
 			runtime,
 			excludedSourceItemIds,
 		});
 		if (coverage.type === "incomplete") return undefined;
 		const request = yield* enqueueLineRuntimeFx({
 			ownerItemId: itemId,
-			lineUid,
+			executionUid,
 			runtime,
 			trigger: LineTriggerEnumSchema.enum["item-termination"],
 			terminationCause,
@@ -180,7 +180,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 			item,
 			origin: context.origin,
 			outcome: selectedLine?.outcome,
-			lineUid: selectedLine?.uid,
+			lineUid: selectedLine?.lineUid,
 			randomSeed: [
 				`serakki:terminal:${terminal.cause}`,
 				"v1",
@@ -208,7 +208,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 		if (selectedLine !== undefined) {
 			const queued = yield* enqueueSelectedTerminalLineFx({
 				itemId: item.id,
-				lineUid: selectedLine.uid,
+				executionUid: selectedLine.uid,
 				terminationCause: terminal.cause,
 				runtime,
 				excludedSourceItemIds,
@@ -324,7 +324,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 	if (selectedLine !== undefined) {
 		const queued = yield* enqueueSelectedTerminalLineFx({
 			itemId: item.id,
-			lineUid: selectedLine.uid,
+			executionUid: selectedLine.uid,
 			terminationCause: terminal.cause,
 			runtime: draft,
 			excludedSourceItemIds,

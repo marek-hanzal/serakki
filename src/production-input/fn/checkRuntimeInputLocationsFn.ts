@@ -7,9 +7,9 @@ import type { InputOwnerMissingIssueSchema } from "~/production-input/schema/Inp
 import type { InputSelectorMismatchIssueSchema } from "~/production-input/schema/InputSelectorMismatchIssueSchema";
 import type { InputSlotInvalidIssueSchema } from "~/production-input/schema/InputSlotInvalidIssueSchema";
 import type { InputLocationSchema } from "~/item-location/schema/InputLocationSchema";
-import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import type { LineInputClosedIssueSchema } from "~/production-line/schema/LineInputClosedIssueSchema";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
+import type { LineInputClosedIssueSchema } from "~/line-execution/schema/LineInputClosedIssueSchema";
+import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -76,9 +76,9 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 			continue;
 		}
 
-		const line = readItemLineFn({
+		const line = readItemLineExecutionFn({
 			item: owner.item,
-			lineUid: location.lineUid,
+			executionUid: location.executionUid,
 		});
 		if (line === undefined) {
 			lineIssues.push({
@@ -120,7 +120,7 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 		// Tuple encoding keeps exact IDs distinct even when they contain separators.
 		const key = JSON.stringify([
 			location.ownerItemId,
-			location.lineUid,
+			location.executionUid,
 			location.inputIndex,
 		]);
 		const items = itemsByLocation.get(key);
@@ -137,13 +137,13 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 		const storedQuantity = items.length;
 		const closed = isLineInputClosedFn({
 			ownerItemId: current.location.ownerItemId,
-			lineUid: current.location.lineUid,
+			executionUid: current.location.executionUid,
 			runtime,
 		});
 		if (closed) {
 			closedIssues.push({
 				ownerItemId: current.location.ownerItemId,
-				lineUid: current.location.lineUid,
+				executionUid: current.location.executionUid,
 				inputIndex: current.location.inputIndex,
 				itemIds: items.map((candidate) => candidate.item.id),
 				type: RuntimeCheckIssueEnumSchema.enum.LineInputClosed,
@@ -159,7 +159,7 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 		) {
 			capacityIssues.push({
 				ownerItemId: current.location.ownerItemId,
-				lineUid: current.location.lineUid,
+				executionUid: current.location.executionUid,
 				inputIndex: current.location.inputIndex,
 				itemIds: items.map((candidate) => candidate.item.id),
 				storedQuantity,

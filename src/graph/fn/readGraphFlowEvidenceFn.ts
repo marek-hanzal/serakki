@@ -6,7 +6,6 @@ import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphFlowStep } from "~/graph/type/GraphFlowStep";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
-import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
@@ -20,44 +19,6 @@ const labelFn = (nodes: ReadonlyMap<string, GraphNode>, id: string): string => {
 };
 const queryFn = (query: ConditionQuerySchema.Type, nodes: ReadonlyMap<string, GraphNode>): string =>
 	`${labelFn(nodes, `item:${query.selector.itemUid}`)}; distance=${query.distance}`;
-const rulesFn = (
-	scope: string,
-	rules: readonly RuleSchema.Type[],
-	nodes: ReadonlyMap<string, GraphNode>,
-): readonly string[] =>
-	rules.map((rule, index) => {
-		const action = rule.type;
-		const conditions = rule.when.map((condition) => {
-			if (condition.type === "in-stack") return "(exact subject belongs to a sleeping form)";
-			const comparison = match(condition)
-				.with(
-					{
-						type: "exists",
-					},
-					() => "quantity > 0",
-				)
-				.with(
-					{
-						type: "count",
-					},
-					({ count }) => `quantity = ${count}`,
-				)
-				.with(
-					{
-						type: "range",
-					},
-					({ min, max }) => {
-						if (min === undefined) return `quantity ≤ ${max}`;
-						if (max === undefined) return `quantity ≥ ${min}`;
-						return `quantity in ${min}–${max} inclusive`;
-					},
-				)
-				.exhaustive();
-			return `(${queryFn(condition.query, nodes)}; ${comparison})`;
-		});
-		return `${scope} rule ${index + 1}: ${action} when ALL ${conditions.join(" AND ")}${rule.hint === undefined ? "" : `; hint=${textFn(rule.hint)}`}`;
-	});
-
 /** Projects authored facts for one selected output occurrence, without evaluating availability. */
 export const readGraphFlowEvidenceFn = (
 	operation: GraphOperation,
@@ -68,7 +29,9 @@ export const readGraphFlowEvidenceFn = (
 	scheduler?: GraphOperation,
 ): GraphFlowStep["evidence"] => {
 	const scheduling =
-		operation.kind !== "line" || operation.data.trigger === "manual" || scheduler === undefined
+		operation.kind !== "line" ||
+		operation.execution?.trigger === "manual" ||
+		scheduler === undefined
 			? undefined
 			: match(scheduler)
 					.with(
@@ -89,7 +52,6 @@ export const readGraphFlowEvidenceFn = (
 							kind: "lifetime" as const,
 							operationId: id,
 							durationSeconds: data.durationMs / 1000,
-							enable: data.enable,
 						}),
 					)
 					.with(
@@ -109,12 +71,19 @@ export const readGraphFlowEvidenceFn = (
 			{
 				kind: "line",
 			},
-			({ data }) => [
-				`Line ${textFn(data.title)}; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}; default=${data.default}; trigger=${data.trigger}; terminationCause=${data.terminationCause ?? "none"}; weight=${data.weight}`,
+			({ data, execution }) => [
+				`Line ${textFn(data.title)}; uid=${data.uid}; weight=${data.weight}`,
+				...(execution === undefined
+					? [
+							"Standalone definition; no execution binding",
+						]
+					: [
+							`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${execution.runtimeMs / 1000}; default=${execution.default}`,
+						]),
 				...LineConditionFields.map(
 					(field) => `${field} Condition: ${labelFn(nodes, `condition:${data[field]}`)}`,
 				),
-				...(data.influences ?? []).map(
+				...(execution?.influences ?? []).map(
 					(uid, index) => `Influence ${index + 1}: ${labelFn(nodes, `influence:${uid}`)}`,
 				),
 				...data.input.map((input, index) => {
@@ -178,8 +147,7 @@ export const readGraphFlowEvidenceFn = (
 				kind: "lifetime",
 			},
 			({ data }) => [
-				`Lifetime timing; enable=${data.enable}; durationSeconds=${data.durationMs / 1000}`,
-				...rulesFn("Operation", data.rules, nodes),
+				`Lifetime timing; durationSeconds=${data.durationMs / 1000}`,
 			],
 		)
 		.with(

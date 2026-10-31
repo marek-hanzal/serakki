@@ -15,9 +15,22 @@ const config = prepareGameConfigFn({
 			lines: [
 				createLine({
 					uid: "line:expired",
-					trigger: "item-termination",
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:expired",
+						lineUid: "line:expired",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 	},
 });
@@ -72,7 +85,7 @@ it.each([
 		});
 		expect(target).toMatchObject({
 			kind: "item",
-			sectionId: "lifetime",
+			sectionId: "lines",
 			search: {
 				lineUid: "line:expired",
 				merge: undefined,

@@ -22,6 +22,7 @@ it.each([
 		const current = structuredClone(config);
 		current.items.source.units = {
 			amount: 1,
+			lines: [],
 		};
 		current.items.source.merge = [
 			{

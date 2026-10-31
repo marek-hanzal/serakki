@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -20,6 +21,17 @@ const config = GameConfigSchema.parse({
 		...inputRuntimeTestConfig.items,
 		workshop: {
 			...workshop,
+			production: {
+				...workshop.production,
+				lines: [
+					"b:c",
+					"c",
+				].map((uid) => ({
+					...workshop.production!.lines[0],
+					uid,
+					lineUid: uid,
+				})),
+			},
 			lines: [
 				"b:c",
 				"c",
@@ -88,7 +100,10 @@ const createDeliveriesFx = Effect.gen(function* () {
 					target: {
 						kind: "line-input" as const,
 						ownerItemId: first ? "runtime:a" : "runtime:a:b",
-						lineUid: first ? "b:c" : "c",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: first ? "b:c" : "c",
+						}),
 						inputIndex: 0,
 					},
 				},

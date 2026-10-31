@@ -24,22 +24,24 @@ export const readGraphOperationSummaryFn = (
 			{
 				kind: "line",
 			},
-			({ data }) => ({
+			({ data, execution }) => ({
 				...base,
 				kind: "line",
 				title: data.title,
 				lineUid: data.uid,
-				runtimeSeconds: data.runtimeMs / 1000,
-				default: data.default,
-				trigger: data.trigger,
-				...(data.terminationCause === undefined
+				runtimeSeconds: execution === undefined ? undefined : execution.runtimeMs / 1000,
+				executionUid: execution?.uid,
+				consumer: execution?.type,
+				default: execution?.default,
+				trigger: execution?.trigger,
+				...(execution?.terminationCause === undefined
 					? {}
 					: {
-							terminationCause: data.terminationCause,
+							terminationCause: execution?.terminationCause,
 						}),
 				weight: data.weight,
-				showConditionUid: data.show,
-				hideConditionUid: data.hide,
+				showConditionUid: execution?.show,
+				hideConditionUid: execution?.hide,
 				enableConditionUid: data.enable,
 				disableConditionUid: data.disable,
 			}),
@@ -82,7 +84,6 @@ export const readGraphOperationSummaryFn = (
 				...base,
 				kind: "lifetime",
 				title: `${ownerTitle} · Lifetime`,
-				enable: data.enable,
 				durationSeconds: data.durationMs / 1000,
 			}),
 		)

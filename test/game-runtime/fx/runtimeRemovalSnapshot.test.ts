@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -16,14 +17,6 @@ import { useGameFx } from "~test/support/useGameFx";
 
 const configFn = (runtimeMs = 1000) =>
 	createClockConfig({
-		units: {
-			amount: 1,
-		},
-		lifetime: {
-			enable: true,
-			rules: [],
-			durationMs: 100,
-		},
 		terminationMode: "kill-switch",
 		lines: [
 			{
@@ -46,9 +39,30 @@ const configFn = (runtimeMs = 1000) =>
 						},
 					],
 				}),
-				runtimeMs,
 			},
 		],
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "work",
+					lineUid: "work",
+					runtimeMs: runtimeMs,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		},
+		lifetime: {
+			durationMs: 100,
+			lines: [],
+		},
+		units: {
+			amount: 1,
+			lines: [],
+		},
 	});
 
 describe("committed runtime removal snapshots", () => {
@@ -136,7 +150,10 @@ describe("committed runtime removal snapshots", () => {
 								{
 									id: "queued:work",
 									ownerItemId: initial.id,
-									lineUid: "work",
+									executionUid: readLineExecutionUidFn({
+										type: "production",
+										uid: "work",
+									}),
 								},
 							],
 						},
@@ -212,7 +229,10 @@ describe("committed runtime removal snapshots", () => {
 						{
 							id: "queued:work",
 							ownerItemId: owner.id,
-							lineUid: "work",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "work",
+							}),
 						},
 					],
 				});

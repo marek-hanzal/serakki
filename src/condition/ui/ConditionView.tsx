@@ -26,7 +26,6 @@ import { FactList } from "~/ui/ui/FactList";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { readConditionUsesFn } from "~/condition/fn/readConditionUsesFn";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
-import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 const DeleteSection = ({ condition }: { readonly condition: ConditionSchema.Type }) => {
 	const project = useStudioProject();
@@ -53,7 +52,7 @@ const DeleteSection = ({ condition }: { readonly condition: ConditionSchema.Type
 						}
 						description={
 							consumers.length > 0
-								? "Remove its references from these Lines, Outcomes or Influences first."
+								? "Remove its references from these Lines, Production bindings, Outcomes or Influences first."
 								: "This Condition will be permanently removed from the project."
 						}
 						action={
@@ -84,9 +83,43 @@ const DeleteSection = ({ condition }: { readonly condition: ConditionSchema.Type
 											<LineEditLink
 												itemUid={item.uid}
 												lineUid={line.uid}
-												sectionId={readLineSectionFn(line)}
+												sectionId="lines"
 											>
 												{item.title} · {line.title}
+											</LineEditLink>
+											<span className="text-sm text-muted">
+												{fields
+													.map(
+														(field) =>
+															field[0].toUpperCase() + field.slice(1),
+													)
+													.join(", ")}
+											</span>
+										</div>
+									</div>
+								),
+							)
+							.with(
+								{
+									type: "production",
+								},
+								({ item, production, fields }) => (
+									<div
+										key={`production:${production.uid}`}
+										className="ak-list-row flex items-center gap-3 p-4"
+									>
+										<Workflow className="size-5 shrink-0 text-accent" />
+										<div className="grid min-w-0 gap-1">
+											<LineEditLink
+												itemUid={item.uid}
+												lineUid={production.lineUid}
+												productionUid={production.uid}
+												sectionId="production"
+											>
+												{item.title} ·{" "}
+												{item.lines.find(
+													({ uid }) => uid === production.lineUid,
+												)?.title ?? "Line not found."}
 											</LineEditLink>
 											<span className="text-sm text-muted">
 												{fields
@@ -116,7 +149,7 @@ const DeleteSection = ({ condition }: { readonly condition: ConditionSchema.Type
 													<LineEditLink
 														itemUid={item.uid}
 														lineUid={line.uid}
-														sectionId={readLineSectionFn(line)}
+														sectionId="lines"
 													>
 														{item.title} · {line.title}
 													</LineEditLink>

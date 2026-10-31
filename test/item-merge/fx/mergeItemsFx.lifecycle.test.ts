@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -45,8 +46,6 @@ const producerItem = ({
 	...baseItem({
 		id,
 	}),
-
-	maxQueueSize: 2,
 	merge,
 	lines: [
 		{
@@ -54,7 +53,6 @@ const producerItem = ({
 			uid: `line:${id}`,
 			title: `line:${id}`,
 			description: `line:${id}`,
-			runtimeMs: 1_000,
 			input: [
 				{
 					type: "materials" as const,
@@ -74,6 +72,20 @@ const producerItem = ({
 			],
 		},
 	],
+	production: {
+		maxQueueSize: 2,
+		lines: [
+			{
+				uid: `line:${id}`,
+				lineUid: `line:${id}`,
+				runtimeMs: 1_000,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	},
 });
 
 const createLifecycleConfig = ({
@@ -125,16 +137,13 @@ const createLifecycleConfig = ({
 				selectorItemId: sourceInputItemId,
 			})
 		: {
-				maxQueueSize: 1,
-				lines: [],
-
 				...baseItem({
 					id: "source",
 				}),
-
 				merge: [
 					merge,
 				],
+				lines: [],
 			};
 	const target = match({
 		targetProducer,
@@ -154,12 +163,10 @@ const createLifecycleConfig = ({
 				targetDurationMs: undefined,
 			},
 			() => ({
-				maxQueueSize: 1,
-				lines: [],
-
 				...baseItem({
 					id: "target",
 				}),
+				lines: [],
 				units:
 					targetUnits === undefined
 						? undefined
@@ -173,9 +180,8 @@ const createLifecycleConfig = ({
 				id: "target",
 			}),
 			lifetime: {
-				enable: true,
-				rules: [],
 				durationMs,
+				lines: [],
 			},
 		}));
 
@@ -228,12 +234,10 @@ const createLifecycleConfig = ({
 			result:
 				resultDurationMs === undefined
 					? {
-							maxQueueSize: 1,
-							lines: [],
-
 							...baseItem({
 								id: "result",
 							}),
+							lines: [],
 							units:
 								resultUnits === undefined
 									? undefined
@@ -246,20 +250,18 @@ const createLifecycleConfig = ({
 								id: "result",
 							}),
 							lifetime: {
-								enable: true,
-								rules: [],
 								durationMs: resultDurationMs,
+								lines: [],
 							},
 						},
 			material: {
-				maxQueueSize: 1,
-				lines: [],
-
 				...baseItem({
 					id: "material",
 				}),
+				lines: [],
 				units: {
 					amount: 2,
+					lines: [],
 				},
 			},
 			owner: producerItem({
@@ -334,7 +336,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 						? {
 								scope: "input" as const,
 								ownerItemId: "runtime:owner",
-								lineUid: "line:owner",
+								executionUid: readLineExecutionUidFn({
+									type: "production",
+									uid: "line:owner",
+								}),
 								inputIndex: 0,
 							}
 						: {
@@ -380,6 +385,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 										id: "job:owner",
 										ownerItemId: "runtime:owner",
 										lineUid: "line:owner",
+										executionUid: readLineExecutionUidFn({
+											type: "production",
+											uid: "line:owner",
+										}),
 										durationMs: 1_000,
 										remainingMs: 1_000,
 									},
@@ -439,6 +448,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 									id: "job:source",
 									ownerItemId: "runtime:source",
 									lineUid: "line:source",
+									executionUid: readLineExecutionUidFn({
+										type: "production",
+										uid: "line:source",
+									}),
 									durationMs: 1_000,
 									remainingMs: 1_000,
 								},
@@ -450,7 +463,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 								{
 									id: "request:source",
 									ownerItemId: "runtime:source",
-									lineUid: "line:source",
+									executionUid: readLineExecutionUidFn({
+										type: "production",
+										uid: "line:source",
+									}),
 								},
 							]
 						: [],
@@ -524,7 +540,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 					itemUid: "child",
 					location: {
 						inputIndex: 0,
-						lineUid: "line:source",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:source",
+						}),
 						ownerItemId: "runtime:source",
 						scope: "input",
 					},
@@ -552,12 +571,18 @@ describe("mergeItemsFx participant lifecycle", () => {
 					jobQueue: [
 						{
 							id: "request:unrelated",
-							lineUid: "line:child",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:child",
+							}),
 							ownerItemId: "runtime:unrelated",
 						},
 						{
 							id: "request:child",
-							lineUid: "line:child",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:child",
+							}),
 							ownerItemId: "runtime:child",
 						},
 					],
@@ -633,6 +658,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 						id: "job:target",
 						ownerItemId: "runtime:target",
 						lineUid: "line:target",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:target",
+						}),
 						durationMs: 1_000,
 						remainingMs: 1_000,
 					},
@@ -680,14 +709,15 @@ describe("mergeItemsFx participant lifecycle", () => {
 						...base.items.source,
 						interval: {
 							intervalMs: 5_000,
+							lines: [],
 						},
 						lifetime: {
-							enable: true,
-							rules: [],
 							durationMs: 10_000,
+							lines: [],
 						},
 						units: {
 							amount: 5,
+							lines: [],
 						},
 					},
 				},
@@ -724,14 +754,17 @@ describe("mergeItemsFx participant lifecycle", () => {
 						location: {
 							scope: "input",
 							ownerItemId: "runtime:source",
-							lineUid: "line:source",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:source",
+							}),
 							inputIndex: 0,
 						},
 					},
 				],
 				jobQueue: [],
 				jobs: [],
-				defaultLineByOwnerItemId: {
+				defaultProductionByOwnerItemId: {
 					"runtime:source": "line:source",
 				},
 			} satisfies StateSchema.Type;
@@ -766,10 +799,13 @@ describe("mergeItemsFx participant lifecycle", () => {
 				).toEqual({
 					scope: "input",
 					ownerItemId: "runtime:source",
-					lineUid: "line:source",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:source",
+					}),
 					inputIndex: 0,
 				});
-				expect(result.after.defaultLineByOwnerItemId).toEqual({
+				expect(result.after.defaultProductionByOwnerItemId).toEqual({
 					"runtime:source": "line:source",
 				});
 			} else {
@@ -778,7 +814,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 				expect(
 					result.after.items.some((item) => item.id === "runtime:source:material"),
 				).toBe(false);
-				expect(result.after.defaultLineByOwnerItemId).toEqual({});
+				expect(result.after.defaultProductionByOwnerItemId).toEqual({});
 			}
 		}
 	});
@@ -814,7 +850,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 						target: {
 							kind: "line-input" as const,
 							ownerItemId: "runtime:source",
-							lineUid: "line:source",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:source",
+							}),
 							inputIndex: 0,
 						},
 					},
@@ -868,7 +907,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 		).toEqual({
 			scope: "input",
 			ownerItemId: "runtime:source",
-			lineUid: "line:source",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:source",
+			}),
 			inputIndex: 0,
 		});
 	});
@@ -918,6 +960,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 				uid: "result",
 				units: {
 					amount: 2,
+					lines: [],
 				},
 			},
 			location: beforeTarget?.location,
@@ -1026,6 +1069,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 				uid: "result",
 				units: {
 					amount: 36,
+					lines: [],
 				},
 			},
 			remainingUnits: 23,
@@ -1143,7 +1187,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 						location: {
 							scope: "input",
 							ownerItemId: "runtime:target",
-							lineUid: "line:target",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:target",
+							}),
 							inputIndex: 0,
 						},
 

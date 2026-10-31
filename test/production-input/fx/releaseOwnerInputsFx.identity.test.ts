@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -87,15 +88,12 @@ const config = GameConfigSchema.parse({
 			...baseItem({
 				id: "outer",
 			}),
-
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:outer",
 					title: "Outer",
 					description: "Outer",
-					runtimeMs: 1_000,
 					input: [
 						materialInput("worker"),
 						materialInput("worker"),
@@ -109,52 +107,72 @@ const config = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:outer",
+						lineUid: "line:outer",
+						runtimeMs: 1_000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		worker: {
 			...baseItem({
 				id: "worker",
 			}),
-
-			units: {
-				amount: 2,
-			},
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:worker",
 					title: "Worker",
 					description: "Worker",
-					runtimeMs: 1_000,
 					input: [
 						materialInput("payload"),
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:worker",
+						lineUid: "line:worker",
+						runtimeMs: 1_000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
+			units: {
+				amount: 2,
+				lines: [],
+			},
 		},
 		payload: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "payload",
 			}),
+			lines: [],
 		},
 		material: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "material",
 			}),
+			lines: [],
 		},
 		blocker: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "blocker",
 			}),
+			lines: [],
 		},
 	},
 	spaces: [
@@ -210,7 +228,10 @@ const inputItem = ({
 	location: {
 		scope: "input" as const,
 		ownerItemId,
-		lineUid: ownerItemId === boardOwner.id ? "line:outer" : "line:worker",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: ownerItemId === boardOwner.id ? "line:outer" : "line:worker",
+		}),
 		inputIndex,
 	},
 
@@ -396,7 +417,10 @@ it("preserves one impure buffered root and its passive subtree", () => {
 			previousLocation: {
 				scope: "input",
 				ownerItemId: boardOwner.id,
-				lineUid: "line:outer",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:outer",
+				}),
 				inputIndex: 0,
 			},
 			location: {

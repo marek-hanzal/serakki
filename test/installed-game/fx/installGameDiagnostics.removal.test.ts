@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -11,7 +12,7 @@ import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 const originalWindow = globalThis.window;
 afterEach(() =>
 	Object.defineProperty(globalThis, "window", {
@@ -46,7 +47,10 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			itemUid: "forge",
 			jobId: "job:work",
 			ownerItemId: "runtime:forge",
-			lineUid: "line:work",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:work",
+			}),
 			reason: "owner-removed",
 		},
 		...Array.from(
@@ -90,7 +94,7 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			items: [],
 			jobs: [],
 			jobQueue: [],
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 		},
 	} satisfies CommittedTransitionSchema.Type;
 	let listenerFn: ((value: CommittedTransitionSchema.Type) => void) | undefined;
@@ -135,7 +139,10 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			sequence: 7,
 			jobId: "job:work",
 			ownerItemId: "runtime:forge",
-			lineUid: "line:work",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:work",
+			}),
 			reason: "owner-removed",
 		},
 	});

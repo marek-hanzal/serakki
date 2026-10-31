@@ -39,11 +39,6 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 				...createProducerItem({
 					id: "A",
 				}),
-				lines: [
-					createLine({
-						outcome,
-					}),
-				],
 				merge: [
 					{
 						action: "space",
@@ -52,6 +47,25 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 						outcome,
 					},
 				],
+				lines: [
+					createLine({
+						outcome,
+					}),
+				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:test",
+							lineUid: "line:test",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 		spaces: [

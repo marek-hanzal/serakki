@@ -48,13 +48,14 @@ const applyInventoryOutcomeFx = (
 				},
 				outcome: table,
 			});
-			const [, next] = yield* applyOutcomeTableFx({
+			const applied = yield* applyOutcomeTableFx({
 				outcome,
 				runtime,
 			});
+			if (applied.type === "block") return yield* applied.error;
 			return [
 				undefined,
-				next,
+				applied.runtime,
 			] as const;
 		}),
 	);

@@ -1,10 +1,11 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import {
 	createConfigFn,
 	spawnFx,
@@ -112,7 +113,10 @@ it("completes a queued Move as a no-op when its only receiver destination is ful
 				);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				lineUid: "run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "run",
+				}),
 			});
 			const before = yield* readFx;
 			yield* advanceRuntimeElapsedFx({

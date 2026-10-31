@@ -10,7 +10,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 export namespace assertInputRunItemFx {
 	export interface Props {
 		ownerItemId: IdSchema.Type;
-		lineUid: IdSchema.Type;
+		executionUid: IdSchema.Type;
 		inputIndex: NonNegativeIntegerSchema.Type;
 		item: RuntimeItemSchema.Type;
 	}
@@ -19,7 +19,7 @@ export namespace assertInputRunItemFx {
 /** Validates the current selected identity against one exact line-input slot. */
 export const assertInputRunItemFx = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	inputIndex,
 	item: runtimeItem,
 }: assertInputRunItemFx.Props): Effect.Effect<
@@ -30,13 +30,13 @@ export const assertInputRunItemFx = ({
 	const validLocation =
 		item !== undefined &&
 		item.location.ownerItemId === ownerItemId &&
-		item.location.lineUid === lineUid &&
+		item.location.executionUid === executionUid &&
 		item.location.inputIndex === inputIndex;
 	if (!validLocation || item === undefined) {
 		return Effect.fail(
 			new InputRunPlanInvalidError({
 				ownerItemId,
-				lineUid,
+				executionUid,
 				inputIndex,
 				itemId: runtimeItem.id,
 			}),

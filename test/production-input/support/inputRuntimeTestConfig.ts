@@ -60,19 +60,15 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		workshop: {
-			maxQueueSize: 1,
-
 			...baseItem({
 				id: "workshop",
 			}),
-
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:workshop:build",
 					title: "Build",
 					description: "Build something.",
-					runtimeMs: 1_000,
 					input: [
 						{
 							type: "materials",
@@ -91,25 +87,35 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:workshop:build",
+						lineUid: "line:workshop:build",
+						runtimeMs: 1_000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		water: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "water",
 			}),
+			lines: [],
 		},
 		stone: {
-			maxQueueSize: 1,
-			lines: [],
-
 			...baseItem({
 				id: "stone",
 			}),
-
+			lines: [],
 			units: {
 				amount: 2,
+				lines: [],
 			},
 		},
 	},

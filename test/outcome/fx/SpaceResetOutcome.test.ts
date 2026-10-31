@@ -93,10 +93,12 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 					},
 				]),
 			});
-			const [placement, next] = yield* applyOutcomeTableFx({
+			const placement = yield* applyOutcomeTableFx({
 				outcome: resolved,
 				runtime,
 			});
+			if (placement.type === "block") return yield* placement.error;
+			const next = placement.runtime;
 			return [
 				next,
 				next,

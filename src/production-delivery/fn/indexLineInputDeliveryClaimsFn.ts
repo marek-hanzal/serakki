@@ -28,10 +28,10 @@ export const indexLineInputDeliveryClaimsFn = (
 			byLine = new Map();
 			byOwner.set(target.ownerItemId, byLine);
 		}
-		let claims = byLine.get(target.lineUid);
+		let claims = byLine.get(target.executionUid);
 		if (claims === undefined) {
 			claims = [];
-			byLine.set(target.lineUid, claims);
+			byLine.set(target.executionUid, claims);
 		}
 		claims.push({
 			delivery,

@@ -6,14 +6,14 @@ import { LineInputEmptyError } from "~/production-input/error/LineInputEmptyErro
 import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { readItemMaterialInputFx } from "~/production-input/fx/readItemMaterialInputFx";
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
-import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
+import { readBoardItemLineFx } from "~/line-execution/fx/readBoardItemLineFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { returnBufferedLineItemsFx } from "./returnBufferedLineItemsFx";
 
 export namespace withdrawLineInputFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly inputIndex: NonNegativeIntegerSchema.Type;
 		readonly amount?: "one" | "all";
 	}
@@ -26,7 +26,7 @@ export namespace withdrawLineInputFx {
 /** Returns buffered material and cancels pending work that would refill its line. */
 export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	inputIndex,
 	amount = "all",
 }: withdrawLineInputFx.Props) {
@@ -34,26 +34,26 @@ export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
 		Effect.gen(function* () {
 			const { owner } = yield* readBoardItemLineFx({
 				ownerItemId,
-				lineUid,
+				executionUid,
 				runtime,
 			});
 			yield* readItemMaterialInputFx({
 				inputIndex,
 				item: owner.item,
-				lineUid,
+				executionUid,
 				ownerItemId,
 			});
 			const bufferedItems = filterInputSlotItemsFn({
 				inputIndex,
 				items: runtime.items,
-				lineUid,
+				executionUid,
 				ownerItemId,
 			});
 			if (bufferedItems.length === 0) {
 				return yield* Effect.fail(
 					new LineInputEmptyError({
 						ownerItemId,
-						lineUid,
+						executionUid,
 						inputIndex,
 					}),
 				);
@@ -72,7 +72,8 @@ export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
 				runtime,
 			});
 			const remainingRequests = runtime.jobQueue.filter(
-				(request) => request.ownerItemId !== ownerItemId || request.lineUid !== lineUid,
+				(request) =>
+					request.ownerItemId !== ownerItemId || request.executionUid !== executionUid,
 			);
 			const clearedRequestCount = runtime.jobQueue.length - remainingRequests.length;
 			// Targeted Autofill owns pending deliveries without creating queue intent.
@@ -81,7 +82,7 @@ export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
 					[
 						ownerItemId,
 						new Set([
-							lineUid,
+							executionUid,
 						]),
 					],
 				]),

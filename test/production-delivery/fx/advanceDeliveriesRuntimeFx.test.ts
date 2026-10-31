@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -105,7 +106,10 @@ describe("fixed-step delivery advancement", () => {
 		const storedLocation = {
 			scope: "input",
 			ownerItemId: owner.id,
-			lineUid: "line:workshop:build",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:workshop:build",
+			}),
 			inputIndex: 0,
 		};
 		expect(result.runtime.items.slice(1)).toEqual([

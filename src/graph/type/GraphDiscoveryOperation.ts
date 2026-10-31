@@ -1,5 +1,5 @@
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import type { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import type { LineTriggerEnumSchema } from "~/line-execution/schema/LineTriggerEnumSchema";
 import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 export type GraphDiscoveryOperation = {
@@ -11,13 +11,15 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "line";
 			readonly lineUid: string;
-			readonly runtimeSeconds: number;
-			readonly default: boolean;
-			readonly trigger: LineTriggerEnumSchema.Type;
+			readonly executionUid?: string;
+			readonly consumer?: "production" | "interval" | "lifetime" | "units";
+			readonly runtimeSeconds?: number;
+			readonly default?: boolean;
+			readonly trigger?: LineTriggerEnumSchema.Type;
 			readonly terminationCause?: TerminationCauseSchema.Type;
 			readonly weight: number;
-			readonly showConditionUid: string;
-			readonly hideConditionUid: string;
+			readonly showConditionUid?: string;
+			readonly hideConditionUid?: string;
 			readonly enableConditionUid: string;
 			readonly disableConditionUid: string;
 	  }
@@ -34,7 +36,6 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "lifetime";
 			readonly durationSeconds: number;
-			readonly enable: boolean;
 	  }
 	| {
 			readonly kind: "interval";

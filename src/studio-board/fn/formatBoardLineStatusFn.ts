@@ -1,12 +1,21 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 
 /** Human and machine status share one projection; text adds no admission decisions. */
 export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): string => {
-	const selected = status.lines.find((line) => line.lineUid === status.defaultLineUid);
+	const selected = status.lines.find(
+		(line) =>
+			status.defaultProductionUid !== null &&
+			line.executionUid ===
+				readLineExecutionUidFn({
+					type: "production",
+					uid: status.defaultProductionUid,
+				}),
+	);
 	const output = [
 		`Item: ${status.title} [definition:${status.itemUid}; instance:${status.ownerItemId}]`,
 		`Board: Space ${status.location.space} (${status.location.position.x}, ${status.location.position.y})`,
-		`Default manual line: ${selected === undefined ? "none" : `${selected.title} [${selected.lineUid}]`}`,
+		`Default manual line: ${selected === undefined ? "none" : `${selected.title} [${selected.executionUid}]`}`,
 	];
 	if (status.queue === null)
 		return [
@@ -20,7 +29,7 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 	if (status.jobs.length === 0) output.push("  none.");
 	for (const job of status.jobs)
 		output.push(
-			`  - Job ${job.jobId}; owner: ${status.ownerItemId}; line: ${job.lineTitle ?? "title unavailable"} [${job.lineUid}].`,
+			`  - Job ${job.jobId}; owner: ${status.ownerItemId}; line: ${job.lineTitle ?? "title unavailable"} [${job.executionUid}].`,
 			`    Work duration: ${job.durationMs} ms; work remaining: ${job.remainingMs} ms${job.remainingMs === 0 ? " (job still active; settlement not confirmed)" : ""}.`,
 			`    State: ${job.status}; can continue: ${job.canContinue}; blockers: ${JSON.stringify(job.blockers)}.`,
 			`    Committed material roots: ${job.materials.consumed + job.materials.reserved} (${job.materials.consumed} consumed, ${job.materials.reserved} reserved).`,
@@ -33,13 +42,13 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 	if (status.requests.length === 0) output.push("  none.");
 	for (const request of status.requests)
 		output.push(
-			`  - Request ${request.requestId}; owner: ${status.ownerItemId}; line: ${request.lineTitle ?? "title unavailable"} [${request.lineUid}].`,
+			`  - Request ${request.requestId}; owner: ${status.ownerItemId}; line: ${request.lineTitle ?? "title unavailable"} [${request.executionUid}].`,
 		);
 	output.push("Inputs for a new start (not the committed inputs of active jobs):");
 	if (status.lines.length === 0) output.push("  No manual production lines.");
 	for (const line of status.lines) {
 		output.push(
-			`  - ${line.title} [${line.lineUid}]${selected?.lineUid === line.lineUid ? " (Default)" : ""}`,
+			`  - ${line.title} [${line.executionUid}]${selected?.executionUid === line.executionUid ? " (Default)" : ""}`,
 			`    Shown: ${line.shown}; enabled: ${line.enabled}; inputs ready for a new start: ${line.inputsReady}; queue slot available: ${status.queue.available}.`,
 			`    Enqueue allowed: ${line.enqueue.allowed}; blockers: ${JSON.stringify(line.enqueue.blockers)}.`,
 			`    New start allowed: ${line.start.allowed}; blockers: ${JSON.stringify(line.start.blockers)}.`,

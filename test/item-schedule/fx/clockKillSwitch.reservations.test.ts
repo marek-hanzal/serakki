@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -11,7 +12,7 @@ import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -79,25 +80,13 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 		items: {
 			owner: {
 				...base("owner"),
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 100,
-				},
+				lifetime: {durationMs: 100,lines:[]},
 				terminationMode: "kill-switch",
 				lines: [
 					...(terminalLine === "absent"
 						? []
 						: [
-								{
-									...constantLineConditions,
-									uid: "exit",
-									title: "Exit",
-									trigger: "item-termination",
-									terminationCause: "expired" as const,
-									runtimeMs: 300,
-
-									input:
+								{...constantLineConditions,uid: "exit",title: "Exit",input:
 										terminalLine === "blocked"
 											? [
 													{
@@ -116,16 +105,9 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 														},
 													},
 												]
-											: [],
-								},
+											: []},
 							]),
-					{
-						...constantLineConditions,
-						uid: "work",
-						title: "Work",
-						runtimeMs: 1000,
-
-						input: [
+					{...constantLineConditions,uid: "work",title: "Work",input: [
 							{
 								type: "materials",
 								mode: "reserve",
@@ -141,8 +123,7 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 									max: 1,
 								},
 							},
-						],
-					},
+						]},
 				],
 			},
 			tool: base("tool"),
@@ -181,7 +162,7 @@ const runFn = (terminalLine: "absent" | "blocked" | "retained") => {
 				location: {
 					scope: "input",
 					ownerItemId: "owner",
-					lineUid: "work",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"work"}),
 					inputIndex: 0,
 				},
 			});
@@ -199,7 +180,7 @@ const runFn = (terminalLine: "absent" | "blocked" | "retained") => {
 			);
 			yield* enqueueLineFx({
 				ownerItemId: "owner",
-				lineUid: "work",
+				executionUid:readLineExecutionUidFn({type:"production",uid:"work"}),
 			});
 			expect(
 				(yield* checkRuntimeFx({
@@ -264,7 +245,7 @@ it("does not borrow the owner cell when accepted terminal work still occupies it
 	expect(runtime.jobs).toMatchObject([
 		{
 			ownerItemId: "owner",
-			lineUid: "exit",
+			lineUid: "exit",executionUid:readLineExecutionUidFn({type:"production",uid:"exit"}),
 			remainingMs: 300,
 		},
 	]);

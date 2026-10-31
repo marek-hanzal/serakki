@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { EventEmitter } from "node:events";
 import { Effect } from "effect";
@@ -11,7 +12,7 @@ import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 
 it.effect("excludes repeated system suspension from Tick time and releases native listeners", () =>
 	Effect.gen(function* () {
@@ -106,7 +107,10 @@ it.effect(
 				yield* session.runFx(
 					startLineFx({
 						ownerItemId: "forge",
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 					}),
 				);
 				const advanceFx = session.runFx(

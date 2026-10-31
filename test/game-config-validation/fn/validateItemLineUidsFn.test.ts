@@ -30,7 +30,7 @@ const selectionDiagnostics = async (items: Record<string, unknown>) =>
 			]),
 		)
 	).diagnostics.filter(
-		({ code }) => code === DiagnosticCodeEnumSchema.enum.LineMultipleSelections,
+		({ code }) => code === DiagnosticCodeEnumSchema.enum.ProductionMultipleSelections,
 	);
 
 describe("validateItemLineUidsFn", () => {
@@ -45,6 +45,29 @@ describe("validateItemLineUidsFn", () => {
 					uid: "line:plank",
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:plank",
+						lineUid: "line:plank",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "line:plank",
+						lineUid: "line:plank",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		});
 
 		expect(
@@ -83,6 +106,20 @@ describe("validateItemLineUidsFn", () => {
 					uid: "line:plank",
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:plank",
+						lineUid: "line:plank",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		});
 		const second = createProducerItem({
 			id: "producer:advanced-sawmill",
@@ -91,6 +128,20 @@ describe("validateItemLineUidsFn", () => {
 					uid: "line:plank",
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:plank",
+						lineUid: "line:plank",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		});
 
 		expect(
@@ -131,75 +182,94 @@ describe("validateItemLineUidsFn", () => {
 		]);
 	});
 
-	it.each([
-		"default",
-	] as const)(
-		"rejects two authored %s selections with both line identities",
-		async (selection) => {
-			const owner = createProducerItem({
-				id: "producer:sawmill",
+	it("rejects two authored Default Productions with both use identities", async () => {
+		const owner = createProducerItem({
+			id: "producer:sawmill",
+			lines: [
+				createLine({
+					uid: "line:plank",
+				}),
+				createLine({
+					uid: "line:beam",
+				}),
+			],
+			production: {
+				maxQueueSize: 1,
 				lines: [
-					createLine({
-						[selection]: true,
-						uid: "line:plank",
-					}),
-					createLine({
-						[selection]: true,
-						uid: "line:beam",
-					}),
+					{
+						uid: "production:plank",
+						lineUid: "line:plank",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "production:beam",
+						lineUid: "line:beam",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
 				],
-			});
-
-			expect(
-				await selectionDiagnostics({
-					[owner.uid]: owner,
-				}),
-			).toEqual([
-				expect.objectContaining({
-					ownerItemUid: owner.uid,
-					lineUids: [
-						"line:plank",
-						"line:beam",
+			},
+		});
+		expect(
+			await selectionDiagnostics({
+				[owner.uid]: owner,
+			}),
+		).toEqual([
+			expect.objectContaining({
+				ownerItemUid: owner.uid,
+				productionUids: [
+					"production:plank",
+					"production:beam",
+				],
+				paths: [
+					[
+						"items",
+						owner.uid,
+						"production",
+						"lines",
+						0,
+						"default",
 					],
-					paths: [
-						[
-							"items",
-							owner.uid,
-							"lines",
-							0,
-							selection,
-						],
-						[
-							"items",
-							owner.uid,
-							"lines",
-							1,
-							selection,
-						],
+					[
+						"items",
+						owner.uid,
+						"production",
+						"lines",
+						1,
+						"default",
 					],
-				}),
-			]);
-		},
-	);
+				],
+			}),
+		]);
+	});
 
 	it("accepts multiple weighted Clock lines", async () => {
 		const owner = createProducerItem({
 			id: "producer:sawmill",
 			interval: {
 				intervalMs: 1000,
+				lines: [
+					"line:plank",
+					"line:beam",
+				],
 			},
 			lines: [
 				{
 					...createLine({
 						uid: "line:plank",
-						trigger: "clock-interval",
 					}),
 					weight: 1,
 				},
 				{
 					...createLine({
 						uid: "line:beam",
-						trigger: "clock-interval",
 					}),
 					weight: 3,
 				},
@@ -217,14 +287,35 @@ describe("validateItemLineUidsFn", () => {
 			id: "producer:sawmill",
 			lines: [
 				createLine({
-					default: true,
 					uid: "line:plank",
 				}),
 				createLine({
-					default: true,
 					uid: "line:plank",
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:plank",
+						lineUid: "line:plank",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "line:plank",
+						lineUid: "line:plank",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		});
 
 		expect(
@@ -234,7 +325,7 @@ describe("validateItemLineUidsFn", () => {
 		).toEqual([
 			expect.objectContaining({
 				ownerItemUid: owner.uid,
-				lineUids: [
+				productionUids: [
 					"line:plank",
 					"line:plank",
 				],
@@ -242,6 +333,7 @@ describe("validateItemLineUidsFn", () => {
 					[
 						"items",
 						owner.uid,
+						"production",
 						"lines",
 						0,
 						"default",
@@ -249,6 +341,7 @@ describe("validateItemLineUidsFn", () => {
 					[
 						"items",
 						owner.uid,
+						"production",
 						"lines",
 						1,
 						"default",

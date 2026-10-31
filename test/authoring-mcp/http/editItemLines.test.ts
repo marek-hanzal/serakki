@@ -6,7 +6,7 @@ import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -25,7 +25,6 @@ const setupFn = async () => {
 	const config = createJobTestConfig();
 	const first = {
 		...config.items.forge.lines[0]!,
-		default: true,
 	};
 	const projectId = "batch-lines";
 	await Effect.runPromise(
@@ -53,6 +52,7 @@ const setupFn = async () => {
 					other: {
 						...config.items.forge,
 						uid: "other",
+						production: undefined,
 						lines: [
 							{
 								...first,
@@ -98,7 +98,6 @@ it("rejects an entire batch before writing when a later operation or resulting i
 		itemUid: "forge",
 		line: {
 			...readLineAuthoringFn(first),
-			default: false,
 		},
 	};
 	for (const invalid of [
@@ -167,7 +166,6 @@ it("rejects all batch edits when a concurrent save overtakes its snapshot", asyn
 			itemUid: "forge",
 			line: {
 				...readLineAuthoringFn(first),
-				default: false,
 			},
 		},
 		{

@@ -27,6 +27,5 @@ export const createDraftFn = ({
 			materialUid: material?.uid ?? "",
 		},
 		lines: [],
-		maxQueueSize: 1,
 	};
 };

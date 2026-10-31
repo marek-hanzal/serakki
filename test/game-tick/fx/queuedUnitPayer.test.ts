@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -12,8 +13,8 @@ import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameCo
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 
 it("keeps a queued final-unit payer intact without freezing the session, then retries after queue clearing", async () => {
 	const config = createConfig();
@@ -48,15 +49,24 @@ it("keeps a queued final-unit payer intact without freezing the session, then re
 			}
 			yield* enqueueLineFx({
 				ownerItemId: "consumer",
-				lineUid: "work",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work",
+				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				lineUid: "wait",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "wait",
+				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "independent",
-				lineUid: "independent-free",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "independent-free",
+				}),
 			});
 			return fromRuntimeFn({
 				runtime: yield* readRuntimeFx(),
@@ -143,11 +153,17 @@ it("counts earlier target costs and uses an alternate payer before depleting a q
 			}
 			yield* enqueueLineFx({
 				ownerItemId: "consumer",
-				lineUid: "work",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work",
+				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "queued",
-				lineUid: "wait",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "wait",
+				}),
 			});
 			const before = yield* readRuntimeFx();
 			yield* advanceRuntimeElapsedFx({
@@ -184,11 +200,17 @@ it("lets a self-targeted final unit start, holds its cell, and clears its queue"
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				lineUid: "self",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "self",
+				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				lineUid: "wait",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "wait",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -201,7 +223,10 @@ it("lets a self-targeted final unit start, holds its cell, and clears its queue"
 			});
 			expect(runtime.jobs[0]).toMatchObject({
 				ownerItemId: "payer",
-				lineUid: "self",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "self",
+				}),
 			});
 			expect(runtime.jobQueue).toEqual([]);
 		}).pipe(
@@ -227,18 +252,27 @@ it("detaches an active external payer at zero units while its job continues", ()
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				lineUid: "free",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "free",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				lineUid: "wait",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "wait",
+				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "consumer",
-				lineUid: "work",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

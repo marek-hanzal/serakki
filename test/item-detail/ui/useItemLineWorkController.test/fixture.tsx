@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
@@ -22,10 +23,10 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 vi.mock("~/item-detail/fx/readItemLineControlEnabledFx", () => ({
 	readItemLineControlEnabledFx: () => Effect.succeed(true),
 }));
-vi.mock("~/production-job/fx/clearItemJobQueueFx", () => ({
+vi.mock("~/line-execution/fx/clearItemJobQueueFx", () => ({
 	clearItemJobQueueFx: mocks.clearFx,
 }));
-vi.mock("~/production-job/fx/cancelItemJobFx", () => ({
+vi.mock("~/line-execution/fx/cancelItemJobFx", () => ({
 	cancelItemJobFx: mocks.cancelFx,
 }));
 beforeEach(() => {
@@ -38,7 +39,10 @@ afterEach(async () => {
 });
 export const base: useItemLineWorkController.Props = {
 	ownerItemId: "owner:a",
-	lineUid: "line:a",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "production:a",
+	}),
 	jobId: "first",
 	disabled: false,
 };
@@ -55,14 +59,20 @@ export const runtime = {
 		{
 			id: "first",
 			ownerItemId: "owner:a",
-			lineUid: "line:a",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:a",
+			}),
 		},
 	],
 	jobQueue: [
 		{
 			id: "pending",
 			ownerItemId: "owner:a",
-			lineUid: "line:a",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:a",
+			}),
 		},
 	],
 };

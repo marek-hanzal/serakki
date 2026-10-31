@@ -58,7 +58,6 @@ export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type 
 const definitionFn = (id: string) => ({
 	uid: id,
 	progress: "default",
-
 	title: id,
 	artwork: {
 		scale: 1,
@@ -158,15 +157,25 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 						uid: "run",
 						title: "Run",
 						description: "Run",
-						default: true,
-						show: "condition:always",
 						enable: "condition:always",
-						runtimeMs: 0,
 						input: [],
-
 						outcome,
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "run",
+							lineUid: "run",
+							runtimeMs: 0,
+							default: true,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			reward: definitionFn("reward"),
 		},
@@ -255,13 +264,13 @@ export const settleFx = (outcome: OutcomeTableSchema.Type) =>
 					origin,
 					outcome,
 				});
-				const [placement, next] = yield* applyOutcomeTableFx({
+				const placement = yield* applyOutcomeTableFx({
 					outcome: resolved,
 					runtime,
 				});
 				return [
 					placement,
-					next,
+					placement.type === "block" ? runtime : placement.runtime,
 				] as const;
 			}),
 		);

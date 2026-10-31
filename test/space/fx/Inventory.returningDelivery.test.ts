@@ -98,7 +98,7 @@ describe("Inventory destruction during material return", () => {
 				expect(result.after.items.find((item) => item.id === id)).toBe(
 					result.before.items.find((item) => item.id === id),
 				);
-			expect(result.after.defaultLineByOwnerItemId).toEqual({
+			expect(result.after.defaultProductionByOwnerItemId).toEqual({
 				material: "hold",
 			});
 			expect(result.after.spaceUidByInstance).toEqual({
@@ -223,7 +223,7 @@ describe("Inventory destruction during material return", () => {
 				spaceUid: "home",
 			})]: "home",
 		});
-		expect(result.after.defaultLineByOwnerItemId).toEqual({});
+		expect(result.after.defaultProductionByOwnerItemId).toEqual({});
 		expect(result.after.jobs).toEqual([]);
 		expect(result.after.jobQueue).toEqual([]);
 		expect(result.transition.events).toContainEqual({

@@ -83,18 +83,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 			],
 		},
 		items: {
-			owner: {
-				...baseItem("owner"),
-
-				maxQueueSize: 2,
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "line:owner",
-						title: "Temporary material",
-						description: "Consumes one or two temporary materials.",
-						runtimeMs,
-						input: [
+			owner: {...baseItem("owner"),lines:[{...constantLineConditions,uid: "line:owner",title: "Temporary material",description: "Consumes one or two temporary materials.",input: [
 							{
 								type: "materials",
 								query: {
@@ -110,52 +99,11 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 								},
 								mode: "consume",
 							},
-						],
-						outcome: guaranteedOutput("product"),
-					},
-				],
-			},
-			temporary: {
-				...baseItem("temporary"),
-
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "expiry:temporary",
-						title: "Expiry",
-						description: "Expiry",
-						trigger: "item-termination",
-						terminationCause: "expired" as const,
-						runtimeMs: 0,
-						input: [],
-						outcome: guaranteedOutput("residue"),
-					},
-				],
-				maxQueueSize: 1,
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 600,
-				},
-			},
-			residue: {
-				maxQueueSize: 1,
-				lines: [],
-
-				...baseItem("residue"),
-			},
-			product: {
-				maxQueueSize: 1,
-				lines: [],
-
-				...baseItem("product"),
-			},
-			blocker: {
-				maxQueueSize: 1,
-				lines: [],
-
-				...baseItem("blocker"),
-			},
+						],outcome: guaranteedOutput("product")}],production:{maxQueueSize:2,lines:[{uid:"line:owner",lineUid:"line:owner",runtimeMs:runtimeMs,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]}},
+			temporary: {...baseItem("temporary"),lines:[{...constantLineConditions,uid: "expiry:temporary",title: "Expiry",description: "Expiry",input: [],outcome: guaranteedOutput("residue")}],lifetime:{durationMs: 600,lines:["expiry:temporary"]}},
+			residue: {...baseItem("residue"),lines:[]},
+			product: {...baseItem("product"),lines:[]},
+			blocker: {...baseItem("blocker"),lines:[]},
 		},
 		spaces: [
 			{

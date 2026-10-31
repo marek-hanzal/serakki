@@ -3,7 +3,7 @@ import {
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 /** Creates one line whose outcome item can be removed after start to force a Tick failure. */
 export const createTickFailureTestConfig = () => {
@@ -28,7 +28,6 @@ export const createTickFailureTestConfig = () => {
 					{
 						...constantLineConditions,
 						...line,
-						runtimeMs: 200,
 						input: [],
 						outcome: [
 							{
@@ -54,6 +53,20 @@ export const createTickFailureTestConfig = () => {
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: line.uid,
+							lineUid: line.uid,
+							runtimeMs: 200,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});

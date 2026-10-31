@@ -93,7 +93,7 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 		remainingDurationMs: 20_000,
 		remainingIntervalMs: 2_000,
 	});
-	expect(result.pushed.defaultLineByOwnerItemId).toEqual({
+	expect(result.pushed.defaultProductionByOwnerItemId).toEqual({
 		original: null,
 	});
 	expect(result.pushed.items.find(({ id }) => id === "original")).toMatchObject({

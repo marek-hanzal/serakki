@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { TickFx } from "~/game-tick/service/TickFx";
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
@@ -7,15 +8,18 @@ import { describe, expect, it } from "vitest";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
 
 const startProps = {
 	ownerItemId: "runtime:forge",
-	lineUid: "line:forge:run",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "line:forge:run",
+	}),
 } as const;
 
 describe("Speed up", () => {

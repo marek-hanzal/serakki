@@ -1,7 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { hasOwnerStackOutcomeFn } from "~/outcome/fn/hasOwnerStackOutcomeFn";
 import { MergeRandomSeedFx } from "~/item-merge/context/MergeRandomSeedFx";
-import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
+import { abortJobRuntimeFx } from "~/line-execution/fx/abortJobRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { Effect, Random } from "effect";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -111,14 +111,15 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 			draft = aborted.runtime;
 			abortedFacts = aborted.facts;
 		}
-		const [placement, withOutcome] = yield* applyOutcomeTableFx({
+		const placement = yield* applyOutcomeTableFx({
 			ownershipRuntime: runtime,
 			overflow: removalMode === "kill-switch" ? "discard" : undefined,
 			outcome: resolved,
 			runtime: draft,
 		});
+		if (placement.type === "block") return yield* Effect.fail(placement.error);
 		return {
-			runtime: withOutcome,
+			runtime: placement.runtime,
 			removalFacts,
 			abortedFacts,
 			outcomeEffects: placement.effects,

@@ -173,8 +173,8 @@ export const resetSpaceRuntimeFx = Effect.fn("resetSpaceRuntimeFx")(function* ({
 			jobQueue: runtime.jobQueue.filter(
 				(request) => !discarded.itemIds.has(request.ownerItemId),
 			),
-			defaultLineByOwnerItemId: Object.fromEntries(
-				Object.entries(runtime.defaultLineByOwnerItemId).filter(
+			defaultProductionByOwnerItemId: Object.fromEntries(
+				Object.entries(runtime.defaultProductionByOwnerItemId).filter(
 					([id]) => !discarded.itemIds.has(id),
 				),
 			),

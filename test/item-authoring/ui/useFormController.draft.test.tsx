@@ -107,6 +107,7 @@ it("pins initial capability edits before publication can replace their native Fo
 	const readFn = fixture.readControllerFn;
 	expect(readFn().form.state.values.units).toEqual({
 		amount: 1,
+		lines: [],
 	});
 	const canonical = {
 		...fixture.item,
@@ -128,6 +129,7 @@ it("pins initial capability edits before publication can replace their native Fo
 	expect(readFn().form.state.values.title).toBe(fixture.item.title);
 	expect(readFn().form.state.values.units).toEqual({
 		amount: 1,
+		lines: [],
 	});
 	let saving!: Promise<boolean>;
 	await act(async () => {

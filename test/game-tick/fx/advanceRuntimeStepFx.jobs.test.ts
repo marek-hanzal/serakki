@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -78,7 +79,10 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 	].map((index) => ({
 		id: `request:${index}`,
 		ownerItemId: `owner:${index}`,
-		lineUid: "line:workshop:build",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:workshop:build",
+		}),
 	}));
 	let identity = 0;
 	const result = Effect.runSync(
@@ -119,7 +123,10 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 		jobId: `job:${index}`,
 		ownerItemId: `owner:${index}`,
 		itemUid: "workshop",
-		lineUid: "line:workshop:build",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:workshop:build",
+		}),
 	}));
 	const admitted = result.runtime.jobs.map((job) => ({
 		type: "job:admitted",
@@ -129,7 +136,10 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 		jobId: job.id,
 		ownerItemId: job.ownerItemId,
 		itemUid: "workshop",
-		lineUid: job.lineUid,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: job.lineUid,
+		}),
 	}));
 	expect(result.facts).toEqual([
 		...completed,

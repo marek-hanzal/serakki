@@ -1,21 +1,20 @@
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 import { readItemTerminalStateFn } from "~/item-terminal/fn/readItemTerminalStateFn";
+import { isTerminalJobFn } from "~/line-execution/fn/isTerminalJobFn";
 
 /** A terminal line or self-depleting job removes its visible owner at completion. */
 export const readJobOwnerExitFn = ({
 	owner,
-	line,
 	job,
 }: {
 	readonly owner: BoardRuntimeItemSchema.Type;
-	readonly line: LineSchema.Type;
 	readonly job: JobSchema.Type;
 }) => {
-	if (line.trigger !== "item-termination" && job.terminalCause === undefined) return undefined;
+	const terminalJob = isTerminalJobFn(job);
+	if (!terminalJob && job.terminalCause === undefined) return undefined;
 	const terminal = readItemTerminalStateFn(owner);
-	const cause = line.trigger === "item-termination" ? job.terminalCause : terminal?.cause;
+	const cause = terminalJob ? job.terminalCause : terminal?.cause;
 	return cause !== undefined
 		? {
 				cause,

@@ -39,14 +39,7 @@ describe("committed material expiry settlement", () => {
 			...base,
 			items: {
 				...base.items,
-				temporary: {
-					...base.items.temporary,
-					lines: [
-						{
-							...constantLineConditions,
-							...base.items.temporary!.lines[0]!,
-							runtimeMs: 1_000,
-							input: [
+				temporary: {...base.items.temporary,lines:[{...constantLineConditions,...base.items.temporary!.lines[0]!,input: [
 								{
 									type: "materials",
 									query: {
@@ -62,11 +55,39 @@ describe("committed material expiry settlement", () => {
 									},
 									mode: "consume",
 								},
-							],
-							outcome: base.items.owner!.lines[0]!.outcome,
-						},
-					],
-				},
+							],outcome: base.items.owner!.lines[0]!.outcome}],production:{maxQueueSize:1,lines:[{uid:({...constantLineConditions,...base.items.temporary!.lines[0]!,input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "blocker",
+										},
+									},
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									mode: "consume",
+								},
+							],outcome: base.items.owner!.lines[0]!.outcome}).uid,lineUid:({...constantLineConditions,...base.items.temporary!.lines[0]!,input: [
+								{
+									type: "materials",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "blocker",
+										},
+									},
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									mode: "consume",
+								},
+							],outcome: base.items.owner!.lines[0]!.outcome}).uid,runtimeMs:1_000,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]}},
 			},
 		});
 		const result = runFn(config);

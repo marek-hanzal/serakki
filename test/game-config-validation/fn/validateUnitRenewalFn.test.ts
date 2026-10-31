@@ -21,6 +21,7 @@ const createFiniteItem = (id: string) =>
 
 		units: {
 			amount: 10,
+			lines: [],
 		},
 	});
 

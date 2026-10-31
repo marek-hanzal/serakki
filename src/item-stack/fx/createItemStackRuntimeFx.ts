@@ -22,7 +22,7 @@ import { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthEx
 import { attemptTerminalItemFx } from "~/item-terminal/fx/attemptTerminalItemFx";
 import { readItemTerminalStateFn } from "~/item-terminal/fn/readItemTerminalStateFn";
 import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
-import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
+import { abortJobRuntimeFx } from "~/line-execution/fx/abortJobRuntimeFx";
 
 /** Board transformations keep their cell; terminal material uses the ordinary nearest-free drop. */
 const readActivationLocationFx = Effect.fn("readActivationLocationFx")(function* ({

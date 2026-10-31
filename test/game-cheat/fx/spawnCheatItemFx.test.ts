@@ -9,7 +9,7 @@ import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 describe("Cheat item spawning", () => {
 	it("places an explicit item only at its requested free cell and leaves rejected cells unchanged", () => {

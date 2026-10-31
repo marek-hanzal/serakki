@@ -81,7 +81,7 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									ownerItemId: IdSchema,
-									lineUid: IdSchema.optional(),
+									executionUid: IdSchema.optional(),
 								})
 								.strict(),
 						})
@@ -93,7 +93,7 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									ownerItemId: IdSchema,
-									lineUid: IdSchema,
+									executionUid: IdSchema,
 									inputIndex: NonNegativeIntegerSchema,
 								})
 								.strict(),
@@ -106,7 +106,7 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									ownerItemId: IdSchema,
-									lineUid: IdSchema,
+									executionUid: IdSchema,
 									inputIndex: NonNegativeIntegerSchema,
 									amount: z
 										.enum([
@@ -125,7 +125,7 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									ownerItemId: IdSchema,
-									lineUid: IdSchema.optional(),
+									executionUid: IdSchema.optional(),
 									requestId: IdSchema.optional(),
 								})
 								.strict(),

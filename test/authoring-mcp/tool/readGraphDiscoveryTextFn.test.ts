@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { expect, it } from "vitest";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import type { GraphDiscoveryMatch } from "~/graph/type/GraphDiscoveryMatch";
@@ -202,6 +203,10 @@ it("retains line hydration identity without replaying operation details for ever
 					title: "Craft",
 					owner,
 					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					runtimeSeconds: 0.005,
 					default: true,
 					trigger: "manual",

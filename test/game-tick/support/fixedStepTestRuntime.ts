@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -5,14 +6,14 @@ import {
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { existsWhen } from "~test/production-line/support/lineTestRuntime";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { existsWhen } from "~test/line-execution/support/lineTestRuntime";
 
 export const createFixedStepTestConfig = () => {
 	const base = createJobTestConfig();
@@ -38,7 +39,6 @@ export const createFixedStepTestConfig = () => {
 						uid: "line:enabler:run",
 						title: "Enable",
 						description: "Produce one permit.",
-						runtimeMs: 200,
 						input: [],
 						outcome: [
 							{
@@ -64,6 +64,20 @@ export const createFixedStepTestConfig = () => {
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:enabler:run",
+							lineUid: "line:enabler:run",
+							runtimeMs: 200,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			dependent: {
 				...forge,
@@ -76,11 +90,24 @@ export const createFixedStepTestConfig = () => {
 						uid: "line:dependent:run",
 						title: "Depend",
 						description: "Wait for the permit.",
-						runtimeMs: 400,
 						input: [],
 						enable: "condition:fixture:fixedStepTestRuntime:0:enable",
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:dependent:run",
+							lineUid: "line:dependent:run",
+							runtimeMs: 400,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 		ruleSets: [
@@ -157,11 +184,17 @@ export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(
 	});
 	yield* startLineFx({
 		ownerItemId: dependent.id,
-		lineUid: "line:dependent:run",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:dependent:run",
+		}),
 	});
 	yield* startLineFx({
 		ownerItemId: enabler.id,
-		lineUid: "line:enabler:run",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:enabler:run",
+		}),
 	});
 	yield* removeRuntimeItemForTestFx({
 		itemId: permit.id,

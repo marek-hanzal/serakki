@@ -1,3 +1,5 @@
+import { constantProductionConditions } from "~test/condition/support/constantConditions";
+import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -17,19 +19,16 @@ export const searchProjectFn = () => {
 		LineSchema.parse(
 			lineFn("a", {
 				title: "Digest Food",
-				trigger: "clock-interval",
+
 				weight: 15,
-				show: "condition:never",
-				runtimeMs: 1000,
 			}),
 		),
 		LineSchema.parse(
 			lineFn("b", {
 				title: "Digest",
-				trigger: "clock-interval",
+
 				weight: 16,
-				show: "condition:never",
-				runtimeMs: 2000,
+
 				outcome: outputFn("B"),
 			}),
 		),
@@ -37,7 +36,7 @@ export const searchProjectFn = () => {
 			lineFn("c", {
 				title: "Plague Exposure",
 				enable: "condition:never",
-				runtimeMs: 3000,
+
 				input: [
 					{
 						type: "materials",
@@ -52,13 +51,34 @@ export const searchProjectFn = () => {
 			}),
 		),
 	];
+	requireConfigItem(project.config, "A").production = {
+		maxQueueSize: 1,
+		lines: [
+			ProductionSchema.parse({
+				...constantProductionConditions,
+				uid: "production:b",
+				lineUid: "b",
+				runtimeMs: 2000,
+				show: "condition:never",
+			}),
+			ProductionSchema.parse({
+				...constantProductionConditions,
+				uid: "production:c",
+				lineUid: "c",
+				runtimeMs: 3000,
+			}),
+		],
+	};
+
 	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
 		intervalMs: 1000,
+		lines: [
+			"a",
+		],
 	});
 	requireConfigItem(project.config, "A").lifetime = {
 		durationMs: 5000,
-		enable: false,
-		rules: [],
+		lines: [],
 	};
 	requireConfigItem(project.config, "A").merge![0].action = "spend";
 	return project;

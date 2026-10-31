@@ -98,8 +98,8 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 		items: runtime.items.filter(({ id }) => !discardedIds.has(id)),
 		jobs: runtime.jobs.filter(({ id }) => !discardedJobs.has(id)),
 		jobQueue: runtime.jobQueue.filter(({ ownerItemId }) => !discardedIds.has(ownerItemId)),
-		defaultLineByOwnerItemId: Object.fromEntries(
-			Object.entries(runtime.defaultLineByOwnerItemId).filter(
+		defaultProductionByOwnerItemId: Object.fromEntries(
+			Object.entries(runtime.defaultProductionByOwnerItemId).filter(
 				([id]) => !discardedIds.has(id),
 			),
 		),

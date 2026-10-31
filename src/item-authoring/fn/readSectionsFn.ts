@@ -22,6 +22,11 @@ const FormSections = [
 		shortcut: "m",
 	},
 	{
+		id: "lines",
+		label: "Lines",
+		shortcut: "r",
+	},
+	{
 		id: "production",
 		label: "Production",
 		shortcut: "p",

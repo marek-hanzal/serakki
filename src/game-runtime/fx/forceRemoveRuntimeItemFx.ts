@@ -8,7 +8,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { placeRuntimeItemBestEffortFx } from "~/item-placement/fx/placeRuntimeItemBestEffortFx";
-import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
+import { abortJobRuntimeFx } from "~/line-execution/fx/abortJobRuntimeFx";
 
 export namespace forceRemoveRuntimeItemFx {
 	export interface Props {
@@ -49,7 +49,7 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 		jobId: job.id,
 		ownerItemId: item.id,
 		itemUid: item.item.uid,
-		lineUid: job.lineUid,
+		executionUid: job.executionUid,
 		reason: "owner-removed",
 	}));
 	let draft: RuntimeSchema.Type = {

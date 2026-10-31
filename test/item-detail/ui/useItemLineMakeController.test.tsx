@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 // @vitest-environment jsdom
 
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
@@ -22,7 +23,7 @@ const state = vi.hoisted(() => ({
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
-vi.mock("~/production-job/fx/enqueueLineFx", () => ({
+vi.mock("~/line-execution/fx/enqueueLineFx", () => ({
 	enqueueLineFx: state.enqueueFx,
 }));
 
@@ -39,7 +40,10 @@ afterEach(async () => {
 });
 const base: useItemLineMakeController.Props = {
 	ownerItemId: "owner:a",
-	lineUid: "line:a",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "production:a",
+	}),
 	disabled: false,
 };
 const renderController = async (initial = base) => {
@@ -108,7 +112,10 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	for (const props of [
 		{
 			...base,
-			lineUid: "line:b",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:b",
+			}),
 		},
 		{
 			...base,
@@ -143,7 +150,10 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	await act(async () => readFn().makeFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		lineUid: "line:a",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:a",
+		}),
 	});
 	const lastFn = readFn().makeFn;
 	await unmountFn();
@@ -193,7 +203,10 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	await act(async () => readFn().makeFn());
 	await renderFn({
 		...base,
-		lineUid: "line:b",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:b",
+		}),
 	});
 	expect(readFn().pending).toBe(false);
 	await act(async () => readFn().makeFn());
@@ -209,6 +222,9 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	expect(readFn().pending).toBe(false);
 	expect(state.enqueueFx).toHaveBeenLastCalledWith({
 		ownerItemId: "owner:a",
-		lineUid: "line:b",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:b",
+		}),
 	});
 });

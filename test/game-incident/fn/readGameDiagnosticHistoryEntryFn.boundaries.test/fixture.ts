@@ -1,10 +1,11 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 export const sourceConfig = createJobTestConfig();
 export const config = prepareGameConfigFn(sourceConfig);
@@ -47,7 +48,7 @@ export const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchem
 	],
 	jobs: [],
 	jobQueue: [],
-	defaultLineByOwnerItemId: {},
+	defaultProductionByOwnerItemId: {},
 	...patch,
 });
 
@@ -76,6 +77,10 @@ export const jobsFn = (ids: readonly string[]) =>
 		id,
 		ownerItemId: "owner",
 		lineUid: `line:${id}`,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: `line:${id}`,
+		}),
 		durationMs: 1_000,
 		remainingMs: 500,
 	}));
@@ -84,7 +89,10 @@ export const queueFn = (ids: readonly string[]) =>
 	ids.map((id) => ({
 		id,
 		ownerItemId: "owner",
-		lineUid: `line:${id}`,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: `line:${id}`,
+		}),
 	}));
 
 export const idsFn = (count: number, prefix = "entry") =>

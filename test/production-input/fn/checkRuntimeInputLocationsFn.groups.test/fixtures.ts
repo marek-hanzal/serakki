@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -19,7 +20,10 @@ export const materialFn = (
 	location: {
 		scope: "input",
 		ownerItemId,
-		lineUid,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: lineUid,
+		}),
 		inputIndex,
 	},
 });
@@ -57,6 +61,29 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "c",
+						lineUid: "c",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "other",
+						lineUid: "other",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 	};
 	const secondOwner: RuntimeItemSchema.Type = {
@@ -74,6 +101,20 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "b|c",
+						lineUid: "b|c",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 	};
 	return {
@@ -91,7 +132,7 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 				spaceUid: "home",
 			})]: "home",
 		},
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [
 			firstOwner,
 			secondOwner,
@@ -115,6 +156,10 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 				id: "active",
 				ownerItemId: firstOwner.id,
 				lineUid: "c",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "c",
+				}),
 				durationMs: 1000,
 				remainingMs: 500,
 			},
@@ -139,7 +184,7 @@ export const validRuntimeFn = (count: number): RuntimeSchema.Type => {
 				spaceUid: "home",
 			})]: "home",
 		},
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [],
 		jobs: [],
 		jobQueue: [],

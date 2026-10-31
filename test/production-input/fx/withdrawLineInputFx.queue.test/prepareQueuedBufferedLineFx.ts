@@ -1,7 +1,8 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { getItemFx } from "~test/support/getItemFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -23,7 +24,10 @@ export const queuedInputTestConfig = GameConfigSchema.parse({
 		...inputRuntimeTestConfig.items,
 		workshop: {
 			...workshop,
-			maxQueueSize: 3,
+			production: {
+				...workshop.production,
+				maxQueueSize: 3,
+			},
 		},
 	},
 });
@@ -51,7 +55,10 @@ export const prepareQueuedBufferedLineFx = Effect.fn("prepareQueuedBufferedLineF
 		});
 		yield* bufferInputMaterialForTestFx({
 			ownerItemId,
-			lineUid,
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: lineUid,
+			}),
 			inputIndex: 0,
 			sourceItemId: water.id,
 			sourceItemRevision: water.revision,
@@ -60,15 +67,24 @@ export const prepareQueuedBufferedLineFx = Effect.fn("prepareQueuedBufferedLineF
 
 	const first = yield* enqueueLineFx({
 		ownerItemId,
-		lineUid,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: lineUid,
+		}),
 	});
 	const other = yield* enqueueLineFx({
 		ownerItemId: otherOwnerItemId,
-		lineUid,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: lineUid,
+		}),
 	});
 	const second = yield* enqueueLineFx({
 		ownerItemId,
-		lineUid,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: lineUid,
+		}),
 	});
 	return {
 		firstRequestId: first.id,

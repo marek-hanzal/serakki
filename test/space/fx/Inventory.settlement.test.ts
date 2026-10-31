@@ -15,7 +15,7 @@ import {
 	removeInventoryItemFx,
 } from "~test/space/support/inventoryTestConfig";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 describe("Inventory settlement", () => {
@@ -26,12 +26,9 @@ describe("Inventory settlement", () => {
 				...constantLineConditions,
 				...config.items.warehouse!.lines[0]!,
 				uid: "work",
-				default: true,
 				title: "Work",
 				description: "Work",
-				runtimeMs: 1000,
 				input: [],
-
 				outcome: [
 					{
 						...constantOutcomeConditions,
@@ -56,6 +53,20 @@ describe("Inventory settlement", () => {
 				],
 			}),
 		];
+		config.items.token!.production = {
+			maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+			lines: [
+				{
+					uid: "work",
+					lineUid: "work",
+					runtimeMs: 1000,
+					default: true,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		};
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const entered = yield* enterInventoryFx("first");
@@ -106,8 +117,7 @@ describe("Inventory settlement", () => {
 		const config = inventoryTestConfigFn();
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
-			enable: true,
-			rules: [],
+			lines: [],
 		};
 		config.items.warehouse!.lines.push(
 			createExpiryLine(config.items.warehouse!.lines[0]!.outcome!, "expiry:warehouse"),

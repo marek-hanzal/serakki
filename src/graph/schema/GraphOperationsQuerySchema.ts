@@ -3,7 +3,7 @@ import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsS
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
-import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { LineTriggerEnumSchema } from "~/line-execution/schema/LineTriggerEnumSchema";
 import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 import { OutcomeEnumSchema } from "~/outcome/schema/OutcomeEnumSchema";
 const NumericRangeSchema = z
@@ -131,10 +131,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			hideConditionUid: IdSchema.optional(),
 			enableConditionUid: IdSchema.optional(),
 			disableConditionUid: IdSchema.optional(),
-			enable: z
-				.boolean()
-				.optional()
-				.describe("Authored Lifetime enable flag; Lines use Condition UID filters."),
 			runtimeSeconds: NumericRangeSchema.optional(),
 			weight: NumericRangeSchema.optional(),
 			durationSeconds: NumericRangeSchema.optional(),

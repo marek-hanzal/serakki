@@ -1,15 +1,14 @@
 import { Markdown } from "~/ui/ui/Markdown";
-import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { Hourglass } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
-import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
+import { LineReferencesDetail } from "~/item-authoring/ui/LineReferencesDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 
-/** Presents authored lifetime timing, rules and owned lines. */
+/** Presents the finite timer and its references to local Line definitions. */
 export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const timer = item.lifetime;
 	return (
@@ -36,30 +35,18 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							label="Lifetime"
 							description={
 								<Markdown>
-									Time before this item ends. Its rules can pause the countdown
-									independently of Interval.
+									Time before this Item ends. The countdown continues in storage.
 								</Markdown>
 							}
 							value={formatDurationFn(timer.durationMs)}
 						/>
-						<DetailFact
-							label="Timer"
-							description={
-								<Markdown>
-									Initial Lifetime status. Its own rules can enable or disable it
-									during play.
-								</Markdown>
-							}
-							value={timer.enable ? "Enabled" : "Disabled"}
-						/>
 					</DetailFacts>
-					<RulesDetail rules={timer.rules} />
 				</StudioRootCard>
 			)}
 			{timer === undefined ? null : (
-				<ProductionDetail
+				<LineReferencesDetail
 					item={item}
-					kind="lifetime"
+					value={item.lifetime?.lines ?? []}
 				/>
 			)}
 		</div>

@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793453901260,
+	"revision": 1793458703247,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1801,7 +1801,6 @@
 						"effect": "remove"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ash": {
@@ -1814,7 +1813,6 @@
 					"scale": 1,
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"bkfdzuejije3s3w2zebli81g": {
@@ -1828,7 +1826,6 @@
 					"scale": 1,
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"bristles": {
@@ -1852,7 +1849,6 @@
 						"result": "brush"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"brush": {
@@ -1865,7 +1861,6 @@
 					"scale": 1,
 					"materialUid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"burning-campfire": {
@@ -1898,25 +1893,18 @@
 				},
 				"lifetime": {
 					"durationMs": 3000,
-					"enable": true,
-					"rules": []
+					"lines": [
+						"expiry-nq73xqq5xq0o2kusvgo6hek9"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
 						"title": "Expiry",
-						"ui": "default",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
-						"trigger": "item-termination",
-						"terminationCause": "expired",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -1957,25 +1945,18 @@
 				},
 				"lifetime": {
 					"durationMs": 3000,
-					"enable": true,
-					"rules": []
+					"lines": [
+						"expiry-ujbr1vgj1ymehr3gedjdajug"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
 						"title": "Expiry",
-						"ui": "default",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
-						"trigger": "item-termination",
-						"terminationCause": "expired",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -2015,7 +1996,6 @@
 					"scale": 1,
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"cfznq7k62gylkkvmiwt66jt3": {
@@ -2031,25 +2011,18 @@
 				},
 				"lifetime": {
 					"durationMs": 12000,
-					"enable": true,
-					"rules": []
+					"lines": [
+						"z3p8ey74dup9wrxxs76khaao"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "z3p8ey74dup9wrxxs76khaao",
 						"title": "Regrow fleece",
-						"ui": "default",
 						"artwork": "ygse9kz3jsph51dbw7m8lgz1",
-						"trigger": "item-termination",
-						"terminationCause": "expired",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -2101,7 +2074,6 @@
 						"result": "xsble6k1kybumex6ffmtmowu"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"cmuyqd2cceboajekqutu9t2c": {
@@ -2115,7 +2087,6 @@
 					"scale": 1,
 					"materialUid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"cotton-fabric": {
@@ -2127,7 +2098,6 @@
 					"scale": 1,
 					"materialUid": "b0899056-8d46-4758-a369-d2d540204d92"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"cxr5908p5glxohe514ftoloo": {
@@ -2141,21 +2111,14 @@
 					"scale": 1,
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
 				},
-				"maxQueueSize": 2,
 				"lines": [
 					{
 						"uid": "noz4jbvwhwqtvseuep4gm23z",
 						"title": "Saw two planks",
-						"ui": "default",
 						"artwork": "qud54xyf49cxjosjci8qos91",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b5f4b188-81b4-5901-9227-18bcfac64390",
-						"runtimeMs": 4000,
 						"input": [
 							{
 								"type": "materials",
@@ -2199,7 +2162,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 2,
+					"lines": [
+						{
+							"uid": "f7b46c60-f586-45de-8ae1-0521b0cb3470",
+							"lineUid": "noz4jbvwhwqtvseuep4gm23z",
+							"runtimeMs": 4000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"cxvzsexaaa0ahkabm9xtmjti": {
 				"uid": "cxvzsexaaa0ahkabm9xtmjti",
@@ -2223,7 +2200,6 @@
 						"result": "vn0zx5ux88l44xfrn0wab4zj"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"dirty-brush": {
@@ -2236,7 +2212,6 @@
 					"scale": 1,
 					"materialUid": "f911bddd-593c-488f-b6c7-374b8b566869"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"dirty-scissors": {
@@ -2248,7 +2223,6 @@
 					"scale": 1,
 					"materialUid": "417bdb43-7e0b-4714-a2ff-445e1648cb90"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"discovery-grow": {
@@ -2261,7 +2235,6 @@
 					"scale": 1,
 					"materialUid": "202a3657-8903-46c6-be09-a6b51c28d4ad"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"discovery-magic": {
@@ -2274,7 +2247,6 @@
 					"scale": 1,
 					"materialUid": "18387adc-0778-4516-81f3-b4c4f829841b"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"discovery-meal": {
@@ -2287,7 +2259,6 @@
 					"scale": 1,
 					"materialUid": "0ae19945-be05-41a0-9afe-bce1a045846d"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"discovery-trade": {
@@ -2300,7 +2271,6 @@
 					"scale": 1,
 					"materialUid": "24c9f038-26c2-4d73-be81-e0d15672e87d"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"e16c9tz8ts5v9ccz5gwwzx77": {
@@ -2314,7 +2284,6 @@
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"studio-workshop": {
@@ -2327,22 +2296,15 @@
 					"scale": 1,
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
 				},
-				"maxQueueSize": 3,
 				"lines": [
 					{
 						"uid": "studio-production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
-						"ui": "default",
 						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 3000,
 						"input": [
 							{
 								"type": "materials",
@@ -2404,17 +2366,11 @@
 					{
 						"uid": "studio-production-stone-plan",
 						"title": "Give that rock a day job",
-						"ui": "default",
 						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": false,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 4000,
 						"input": [
 							{
 								"type": "materials",
@@ -2473,7 +2429,30 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 3,
+					"lines": [
+						{
+							"uid": "6dfebcad-7ddf-4784-8f61-e8df4f78fd63",
+							"lineUid": "studio-production-lumber-plan",
+							"runtimeMs": 3000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						},
+						{
+							"uid": "6b585b0a-4293-4711-92b0-f34c822cd087",
+							"lineUid": "studio-production-stone-plan",
+							"runtimeMs": 4000,
+							"default": false,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"embers": {
 				"uid": "embers",
@@ -2485,7 +2464,6 @@
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"empty-bucket": {
@@ -2498,7 +2476,6 @@
 					"scale": 1,
 					"materialUid": "803ad930-e3da-4f6b-9777-d010428315af"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"empty-well": {
@@ -2512,9 +2489,9 @@
 					"materialUid": "1496c58e-c5fb-414c-a047-204df0ef93df"
 				},
 				"units": {
-					"amount": 1
+					"amount": 1,
+					"lines": []
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"emr4t30fqrib8lmjcwuuuind": {
@@ -2539,7 +2516,6 @@
 						"result": "zdiftp3pubszy1653s4uw15u"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"f1rloiyod1fsbztwu7bbcslr": {
@@ -2610,7 +2586,6 @@
 						"effect": "remove"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"fawn": {
@@ -2623,7 +2598,6 @@
 					"scale": 1,
 					"materialUid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"firewood": {
@@ -2672,7 +2646,6 @@
 						"result": "campfire"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"flint-and-steel": {
@@ -2686,7 +2659,8 @@
 					"materialUid": "b68a994c-4b30-4d45-84b1-f6a486b30df0"
 				},
 				"units": {
-					"amount": 24
+					"amount": 24,
+					"lines": []
 				},
 				"merge": [
 					{
@@ -2708,7 +2682,6 @@
 						"result": "burning-paper"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ft14zypl6q6f7j8knx9hdwel": {
@@ -2722,7 +2695,6 @@
 					"scale": 1,
 					"materialUid": "19a50627-e008-4ebe-9f91-375d270ef04e"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"fwb895oqulkvjbycykgfyfmi": {
@@ -2737,23 +2709,17 @@
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
 				},
 				"units": {
-					"amount": 1
+					"amount": 1,
+					"lines": []
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "ucr2ekuu2rb995p2bvu4lf4g",
 						"title": "Build the Carpenter",
-						"ui": "default",
 						"artwork": "iba83i07gzmwm0f2bow4tqj5",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 4000,
 						"input": [
 							{
 								"type": "materials",
@@ -2811,7 +2777,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "8dd19f40-fa42-43a2-bed5-376fb0613cb9",
+							"lineUid": "ucr2ekuu2rb995p2bvu4lf4g",
+							"runtimeMs": 4000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"g3gsuf9jvzrnqjclhydy4buv": {
 				"uid": "g3gsuf9jvzrnqjclhydy4buv",
@@ -2834,21 +2814,14 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "do6bjv61e5pdee9or5v7eh32",
 						"title": "Enter woodland",
-						"ui": "default",
 						"artwork": "uxaz9eg7nvckhiyqmwbip29g",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -2874,7 +2847,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "68ed17b7-e348-4da1-aaeb-f8948da5f988",
+							"lineUid": "do6bjv61e5pdee9or5v7eh32",
+							"runtimeMs": 0,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"h2w7v58h7se2hpylq9k8jfm3": {
 				"uid": "h2w7v58h7se2hpylq9k8jfm3",
@@ -2887,7 +2874,6 @@
 					"scale": 1,
 					"materialUid": "cd4f9d84-d506-40e0-adab-dd114116124c"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"healing-complete": {
@@ -2899,7 +2885,6 @@
 					"scale": 1,
 					"materialUid": "ab321d24-a103-4518-854c-f8d4e77a6998"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"healing-kit": {
@@ -2911,7 +2896,6 @@
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"healing-unlocked": {
@@ -2923,7 +2907,6 @@
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"house-plan": {
@@ -2936,7 +2919,6 @@
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"house": {
@@ -2949,22 +2931,15 @@
 					"scale": 1,
 					"materialUid": "5bfe7461-9871-432e-9900-68276f8458c8"
 				},
-				"maxQueueSize": 3,
 				"lines": [
 					{
 						"uid": "demo-paper-supply",
 						"title": "Put another idea on paper",
-						"ui": "default",
 						"artwork": "paper",
 						"description": "There is always room for one more questionable plan.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 5000,
 						"input": [],
 						"outcome": [
 							{
@@ -2992,7 +2967,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 3,
+					"lines": [
+						{
+							"uid": "a809fe5e-b436-45fa-8244-acd5fd7e272a",
+							"lineUid": "demo-paper-supply",
+							"runtimeMs": 5000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"if1zsw3gjjyoow6ke163gtm9": {
 				"uid": "if1zsw3gjjyoow6ke163gtm9",
@@ -3016,7 +3005,6 @@
 						"result": "kmptk68shmkkgcm0f05jblls"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"itpbnm1c824tgpx452j5stoo": {
@@ -3041,7 +3029,6 @@
 						"result": "nmti3cz4jf1q6p25qg5tjmt6"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"iz7ee22yfrvuv7r4eaay4p6r": {
@@ -3066,7 +3053,6 @@
 						"result": "f1rloiyod1fsbztwu7bbcslr"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"j0f291au5ov99xaaxuytng9s": {
@@ -3090,21 +3076,14 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "ivix8p26gkmr10409mce6m5o",
 						"title": "Visit the Ghost Inn",
-						"ui": "default",
 						"artwork": "svdp9jh1bebxypwt1zty9447",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -3130,7 +3109,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "ef8fa508-8d73-4c9b-84ee-a6687bda26d3",
+							"lineUid": "ivix8p26gkmr10409mce6m5o",
+							"runtimeMs": 0,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"jgnr3oehp7p82cgl1c6xu6s0": {
 				"uid": "jgnr3oehp7p82cgl1c6xu6s0",
@@ -3153,21 +3146,14 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "cj0t9qe7npl4x4g3rijz2j7w",
 						"title": "Return home",
-						"ui": "default",
 						"artwork": "f6we97er19p92doqfom7j3ao",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -3193,7 +3179,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "7ef5626c-476c-4696-96ed-28a649911a2e",
+							"lineUid": "cj0t9qe7npl4x4g3rijz2j7w",
+							"runtimeMs": 0,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"ke9qh1rhgt7s87vu5t6d6w7h": {
 				"uid": "ke9qh1rhgt7s87vu5t6d6w7h",
@@ -3217,7 +3217,6 @@
 						"result": "yeiapq3xzvi13mid2c1tl0ce"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"kmptk68shmkkgcm0f05jblls": {
@@ -3231,7 +3230,6 @@
 					"scale": 1,
 					"materialUid": "35d4b707-9575-4751-a782-c34bfb852ffa"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ld9hkys2vkv0ahyqm32t1ytt": {
@@ -3325,7 +3323,6 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ldepd31bi8694p7z05oawntb": {
@@ -3350,7 +3347,6 @@
 						"result": "lypnthu2englrpiffxrq97zw"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"line": {
@@ -3363,25 +3359,15 @@
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
-				"maxQueueSize": 3,
 				"lines": [
 					{
 						"uid": "healing-pack-kit",
 						"title": "Prepare a Healing Kit",
-						"ui": "default",
 						"artwork": "healing-kit",
 						"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": false,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "be21a4ae-2d75-5839-a62e-25641609e40b",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "f51959d3-0369-55dc-a77f-8b22fcd65d11",
-						"runtimeMs": 3000,
-						"influences": [
-							"5f43cd90-324c-43f4-bee0-7bf80ee6fb34"
-						],
 						"input": [
 							{
 								"type": "materials",
@@ -3454,17 +3440,11 @@
 					{
 						"uid": "line-start",
 						"title": "Cure the bear",
-						"ui": "default",
 						"artwork": "teddy-bear",
 						"description": "Patch him up. Those stitches have seen enough.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": false,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "76797749-1428-5834-b674-5141cc253320",
 						"disable": "94577ad2-1657-5c9b-b65e-545ab50f6da0",
-						"runtimeMs": 1000,
 						"input": [
 							{
 								"type": "materials",
@@ -3508,7 +3488,33 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 3,
+					"lines": [
+						{
+							"uid": "b80e8947-e692-41d8-a541-fdda380dc61a",
+							"lineUid": "healing-pack-kit",
+							"runtimeMs": 3000,
+							"default": false,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "be21a4ae-2d75-5839-a62e-25641609e40b",
+							"influences": [
+								"5f43cd90-324c-43f4-bee0-7bf80ee6fb34"
+							]
+						},
+						{
+							"uid": "11eaf4bb-8ce1-47b1-8a21-96759a429933",
+							"lineUid": "line-start",
+							"runtimeMs": 1000,
+							"default": false,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"lsmmu2z0mjxy0fennzfk2p27": {
 				"uid": "lsmmu2z0mjxy0fennzfk2p27",
@@ -3532,7 +3538,6 @@
 						"result": "qnq9ozf02kcos7yx12kuue6z"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"lumber-camp": {
@@ -3545,22 +3550,15 @@
 					"scale": 1,
 					"materialUid": "0e85e639-8f25-4ed0-9528-b87b5b72d744"
 				},
-				"maxQueueSize": 3,
 				"lines": [
 					{
 						"uid": "demo-lumber-supply",
 						"title": "Politely ask a tree for wood",
-						"ui": "default",
 						"artwork": "wood",
 						"description": "Three seconds of forestry. The tree would like a word.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 3000,
 						"input": [],
 						"outcome": [
 							{
@@ -3588,7 +3586,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 3,
+					"lines": [
+						{
+							"uid": "1e1d61d8-6cc8-4511-b6ed-aabab6818331",
+							"lineUid": "demo-lumber-supply",
+							"runtimeMs": 3000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"lumber-plan": {
 				"uid": "lumber-plan",
@@ -3600,7 +3612,6 @@
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"lypnthu2englrpiffxrq97zw": {
@@ -3614,7 +3625,6 @@
 					"scale": 1,
 					"materialUid": "8722755e-12dd-4ad8-9a61-fe44665e651e"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"m1giwc789m5v627nmzvkpbiu": {
@@ -3628,21 +3638,14 @@
 					"scale": 1,
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "d083mnds79opl7qxf3jb92z5",
 						"title": "Gather two logs",
-						"ui": "default",
 						"artwork": "hzgy418nxmqmapwtgw8yfit9",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
-						"runtimeMs": 2500,
 						"input": [],
 						"outcome": [
 							{
@@ -3670,7 +3673,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "47b3f60a-2ff4-4c8a-aed8-9339ab064cd7",
+							"lineUid": "d083mnds79opl7qxf3jb92z5",
+							"runtimeMs": 2500,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"m2vyde4ms688cb0nht5fse6p": {
 				"uid": "m2vyde4ms688cb0nht5fse6p",
@@ -3683,7 +3700,6 @@
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"medicine-jar": {
@@ -3695,7 +3711,6 @@
 					"scale": 1,
 					"materialUid": "23041a0b-9d6d-4ae4-9cef-267f689de104"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"n31j5lvwmiwct63x5ce2c54n": {
@@ -3709,7 +3724,6 @@
 					"scale": 1,
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"nmti3cz4jf1q6p25qg5tjmt6": {
@@ -3734,7 +3748,6 @@
 						"result": "tep897ki7dxw393zs4ad55f2"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ow8akld4d75sswi5wgkbcl25": {
@@ -3748,7 +3761,6 @@
 					"scale": 1,
 					"materialUid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"paper": {
@@ -3796,7 +3808,6 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"prcez577by3m5hi6u4v7pe4m": {
@@ -3810,21 +3821,14 @@
 					"scale": 1,
 					"materialUid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb"
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "ixkoll4gvdwmccpilib69hkz",
 						"title": "Collect beeswax",
-						"ui": "default",
 						"artwork": "z1pya02t17lubxl4q8uvdjca",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
-						"runtimeMs": 3000,
 						"input": [],
 						"outcome": [
 							{
@@ -3852,7 +3856,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "414db96f-d5df-4832-bbbb-ce858683a131",
+							"lineUid": "ixkoll4gvdwmccpilib69hkz",
+							"runtimeMs": 3000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"puppy-with-fawn": {
 				"uid": "puppy-with-fawn",
@@ -3863,7 +3881,6 @@
 					"scale": 1,
 					"materialUid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"puppy": {
@@ -3876,7 +3893,8 @@
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 				},
 				"units": {
-					"amount": 1
+					"amount": 1,
+					"lines": []
 				},
 				"merge": [
 					{
@@ -3889,7 +3907,6 @@
 						"result": "puppy-with-fawn"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"q9p2cb9pczxujhrm7vmjan4o": {
@@ -3949,23 +3966,19 @@
 					}
 				],
 				"interval": {
-					"intervalMs": 8000
+					"intervalMs": 8000,
+					"lines": [
+						"t8lp4q6baa1lwv963wkrf2rg"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "t8lp4q6baa1lwv963wkrf2rg",
 						"title": "Look for a comfortable bed",
-						"ui": "default",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
-						"trigger": "clock-interval",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -4001,7 +4014,6 @@
 					"scale": 1,
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"qnq9ozf02kcos7yx12kuue6z": {
@@ -4015,7 +4027,6 @@
 					"scale": 1,
 					"materialUid": "86bb0192-3012-41be-b184-212ac6701936"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"qo5hsoqmfmud38gjgqnproro": {
@@ -4040,7 +4051,6 @@
 						"result": "sn4ym5arwf19ujn6vm2bv842"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"r71h9hunog2bxw9yh1frfmcd": {
@@ -4074,24 +4084,17 @@
 				},
 				"lifetime": {
 					"durationMs": 3000,
-					"enable": true,
-					"rules": []
+					"lines": [
+						"fm7nh3vi6p8cxuw52mxwzftm"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "fm7nh3vi6p8cxuw52mxwzftm",
 						"title": "Burn out",
-						"ui": "default",
-						"trigger": "item-termination",
-						"terminationCause": "expired",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -4145,25 +4148,18 @@
 				},
 				"lifetime": {
 					"durationMs": 18000,
-					"enable": true,
-					"rules": []
+					"lines": [
+						"b83f32b9pa1e90lwmrgvrdin"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "b83f32b9pa1e90lwmrgvrdin",
 						"title": "Escape the lonely bed",
-						"ui": "default",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
-						"trigger": "item-termination",
-						"terminationCause": "expired",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -4250,7 +4246,6 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"scissors": {
@@ -4299,7 +4294,6 @@
 						"result": "trimmed-dirty-brush"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"sn4ym5arwf19ujn6vm2bv842": {
@@ -4313,7 +4307,6 @@
 					"scale": 1,
 					"materialUid": "593fd902-0831-4191-b440-77927f6317bb"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"stone-plan": {
@@ -4326,7 +4319,6 @@
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"stone": {
@@ -4339,7 +4331,6 @@
 					"scale": 1,
 					"materialUid": "e679bab3-e537-4d50-9981-c4d3a5d5c017"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"stonemason-camp": {
@@ -4352,22 +4343,15 @@
 					"scale": 1,
 					"materialUid": "6cd982ec-f536-4867-abbf-adb8db07ee2a"
 				},
-				"maxQueueSize": 3,
 				"lines": [
 					{
 						"uid": "demo-stone-supply",
 						"title": "Find a rock with ambition",
-						"ui": "default",
 						"artwork": "stone",
 						"description": "A determined stone. Ready for its next career.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 4000,
 						"input": [],
 						"outcome": [
 							{
@@ -4395,7 +4379,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 3,
+					"lines": [
+						{
+							"uid": "4e904418-b1c7-476e-845f-529c8c4ead68",
+							"lineUid": "demo-stone-supply",
+							"runtimeMs": 4000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"tep897ki7dxw393zs4ad55f2": {
 				"uid": "tep897ki7dxw393zs4ad55f2",
@@ -4410,25 +4408,18 @@
 				},
 				"lifetime": {
 					"durationMs": 2000,
-					"enable": true,
-					"rules": []
+					"lines": [
+						"vmfd704jvuyc8opclp9sauvg"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "vmfd704jvuyc8opclp9sauvg",
 						"title": "Finish tearing the pillow",
-						"ui": "default",
 						"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
-						"trigger": "item-termination",
-						"terminationCause": "expired",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -4491,7 +4482,6 @@
 					"scale": 1,
 					"materialUid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"trimmed-dirty-brush": {
@@ -4503,7 +4493,6 @@
 					"scale": 1,
 					"materialUid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"u5ahvw3eiii0svsotol76vlm": {
@@ -4518,23 +4507,17 @@
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 				},
 				"units": {
-					"amount": 1
+					"amount": 1,
+					"lines": []
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "mty2jjz9aqswrkgalwuoygmx",
 						"title": "Build the Loom",
-						"ui": "default",
 						"artwork": "tk77kp9805k5qpy3ndx3e4n0",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 5000,
 						"input": [
 							{
 								"type": "materials",
@@ -4592,7 +4575,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "63ac5ecb-eb54-4765-9072-705c486f153f",
+							"lineUid": "mty2jjz9aqswrkgalwuoygmx",
+							"runtimeMs": 5000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"ud0z5g5c8cda6wsl9tk9o9mk": {
 				"uid": "ud0z5g5c8cda6wsl9tk9o9mk",
@@ -4605,7 +4602,6 @@
 					"scale": 1,
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ur4yte8at9kw8gvn6mnl7yvw": {
@@ -4630,7 +4626,6 @@
 						"result": "bkfdzuejije3s3w2zebli81g"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"vn0zx5ux88l44xfrn0wab4zj": {
@@ -4644,21 +4639,14 @@
 					"scale": 1,
 					"materialUid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
 				},
-				"maxQueueSize": 2,
 				"lines": [
 					{
 						"uid": "wbjdy44vmzpsghs5dcm7u5i9",
 						"title": "Spin four balls of yarn",
-						"ui": "default",
 						"artwork": "lve385wg0a74ayd5278jlwre",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "6905343f-d863-5b71-83ca-649abf80b54c",
-						"runtimeMs": 3000,
 						"input": [
 							{
 								"type": "materials",
@@ -4702,7 +4690,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 2,
+					"lines": [
+						{
+							"uid": "16daaf17-c3c1-445b-bc13-b5e8026a1322",
+							"lineUid": "wbjdy44vmzpsghs5dcm7u5i9",
+							"runtimeMs": 3000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"water-bucket": {
 				"uid": "water-bucket",
@@ -4750,7 +4752,6 @@
 						"result": "well-with-water-bucket"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"wcvyartk4ovnb7jnle6mr76h": {
@@ -4764,21 +4765,14 @@
 					"scale": 1,
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 				},
-				"maxQueueSize": 2,
 				"lines": [
 					{
 						"uid": "x088ju52r0yxtwaii8xb060o",
 						"title": "Spin two balls of yarn",
-						"ui": "default",
 						"artwork": "lve385wg0a74ayd5278jlwre",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "75e971ff-f788-5c9c-9634-bb4cc4a17e74",
-						"runtimeMs": 5000,
 						"input": [
 							{
 								"type": "materials",
@@ -4822,7 +4816,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 2,
+					"lines": [
+						{
+							"uid": "1b233525-3ff2-441c-ba07-2efef347662e",
+							"lineUid": "x088ju52r0yxtwaii8xb060o",
+							"runtimeMs": 5000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"well-with-water-bucket": {
 				"uid": "well-with-water-bucket",
@@ -4833,7 +4841,6 @@
 					"scale": 1,
 					"materialUid": "a53d92b7-d965-4b45-ad50-b9546cddb631"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"wood": {
@@ -4846,7 +4853,6 @@
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"workshop": {
@@ -4859,22 +4865,15 @@
 					"scale": 1,
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
 				},
-				"maxQueueSize": 3,
 				"lines": [
 					{
 						"uid": "production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
-						"ui": "default",
 						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 3000,
 						"input": [
 							{
 								"type": "materials",
@@ -4936,17 +4935,11 @@
 					{
 						"uid": "production-stone-plan",
 						"title": "Give that rock a day job",
-						"ui": "default",
 						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-						"trigger": "manual",
 						"weight": 1,
-						"default": false,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 4000,
 						"input": [
 							{
 								"type": "materials",
@@ -5005,7 +4998,30 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 3,
+					"lines": [
+						{
+							"uid": "864e162a-687c-41b3-b48c-9fbf084e942a",
+							"lineUid": "production-lumber-plan",
+							"runtimeMs": 3000,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						},
+						{
+							"uid": "17766481-6acb-4fda-bfa0-28d71affe8a1",
+							"lineUid": "production-stone-plan",
+							"runtimeMs": 4000,
+							"default": false,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"x6eunzy161cvuvpfgzlyigku": {
 				"uid": "x6eunzy161cvuvpfgzlyigku",
@@ -5018,7 +5034,6 @@
 					"scale": 1,
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"x6imb22ns8s9hz6w0j15ffjp": {
@@ -5032,7 +5047,6 @@
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"xsble6k1kybumex6ffmtmowu": {
@@ -5091,7 +5105,6 @@
 						"result": "zqo0xkeplk09t3q0d9t9wy2p"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"yeiapq3xzvi13mid2c1tl0ce": {
@@ -5134,7 +5147,6 @@
 						"result": "ur4yte8at9kw8gvn6mnl7yvw"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ywkzczx3u03bbd0epskakt1n": {
@@ -5148,7 +5160,6 @@
 					"scale": 1,
 					"materialUid": "e23da798-a2dc-4e90-aba7-bfaec039484f"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"zbbqibkd1lwabrdebjlfl194": {
@@ -5173,7 +5184,6 @@
 						"result": "r71h9hunog2bxw9yh1frfmcd"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"zdiftp3pubszy1653s4uw15u": {
@@ -5198,7 +5208,6 @@
 						"result": "n31j5lvwmiwct63x5ce2c54n"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"zoc0wtgn18a9cvfeky41caz0": {
@@ -5212,7 +5221,6 @@
 					"scale": 1,
 					"materialUid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"zqo0xkeplk09t3q0d9t9wy2p": {
@@ -5226,7 +5234,6 @@
 					"scale": 1,
 					"materialUid": "95406043-3e58-4022-a170-741b903c8259"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"evspala2zraae3pkvcxyxg49": {
@@ -5239,20 +5246,13 @@
 					"scale": 1,
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "llk2h1knmv8odxp90rps73v8",
 						"title": "Gather wood",
-						"ui": "default",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 700,
 						"input": [],
 						"outcome": [
 							{
@@ -5280,7 +5280,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "932c6cbf-076d-4138-b640-05cd41bb317c",
+							"lineUid": "llk2h1knmv8odxp90rps73v8",
+							"runtimeMs": 700,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"vx30zo9tn3xq258f2ota02m2": {
 				"uid": "vx30zo9tn3xq258f2ota02m2",
@@ -5312,7 +5326,6 @@
 						"result": "g18kbci7lcixpzoe42rmczxf"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"kjtc423gk7luxgj3vj19n25j": {
@@ -5325,20 +5338,13 @@
 					"scale": 1,
 					"materialUid": "2fe612b4-9510-4892-839c-406d953982f8"
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "f67reaqqidieoo462ky5iemd",
 						"title": "Gather stone",
-						"ui": "default",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "f22172f1-e6ba-5855-86e8-72ab0869c549",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 700,
 						"input": [],
 						"outcome": [
 							{
@@ -5366,7 +5372,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "fe06032b-f032-4af6-9589-4462a972fd5a",
+							"lineUid": "f67reaqqidieoo462ky5iemd",
+							"runtimeMs": 700,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"hw8np1ssdcbeotg4d2adm06a": {
 				"uid": "hw8np1ssdcbeotg4d2adm06a",
@@ -5389,7 +5409,6 @@
 						"result": "ycl5tl7hroo0nqmyy5owevsz"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"rhgop3z9we0xkflhclq9jmig": {
@@ -5402,20 +5421,13 @@
 					"scale": 1,
 					"materialUid": "4112a66e-84e4-447c-83d7-4cebf103275f"
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "oss1d6ya6hp0guxvox7nxlth",
 						"title": "Explore the silver seam",
-						"ui": "default",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "834d9956-68ce-5021-b734-b28ce04586d0",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 1200,
 						"input": [],
 						"outcome": [
 							{
@@ -5454,7 +5466,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "178bfe48-2683-44ef-a8c8-145e519d9b01",
+							"lineUid": "oss1d6ya6hp0guxvox7nxlth",
+							"runtimeMs": 1200,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"bicib6p7s0zeovwyp5ogmqtb": {
 				"uid": "bicib6p7s0zeovwyp5ogmqtb",
@@ -5466,7 +5492,6 @@
 					"scale": 1,
 					"materialUid": "d893c245-abdd-4ce4-abe3-4df441c269b0"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"hj6quq65z4hqngyciqowyt7g": {
@@ -5490,7 +5515,6 @@
 						"result": "sr2x2xttp2e9wbxkodwsn957"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"sr2x2xttp2e9wbxkodwsn957": {
@@ -5544,7 +5568,6 @@
 						"result": "vuwo8nhlf0z53nofbd8usxmi"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"vuwo8nhlf0z53nofbd8usxmi": {
@@ -5557,20 +5580,13 @@
 					"scale": 1,
 					"materialUid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75"
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "ju80c5zcsfl2ojfa67li8pwb",
 						"title": "Mine silver ore",
-						"ui": "default",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 1500,
 						"input": [],
 						"outcome": [
 							{
@@ -5598,7 +5614,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "61bbceda-98c2-461c-a84b-31e97222aaaa",
+							"lineUid": "ju80c5zcsfl2ojfa67li8pwb",
+							"runtimeMs": 1500,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"dsxhi03t9worja0cneczpf29": {
 				"uid": "dsxhi03t9worja0cneczpf29",
@@ -5610,7 +5640,6 @@
 					"scale": 1,
 					"materialUid": "fbce9855-934c-4579-9f9b-1d6d3fad351b"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"inid28dy9jvxhabt910clc03": {
@@ -5679,7 +5708,6 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"tmh5e9x414mts48wb9xbt29u": {
@@ -5692,7 +5720,6 @@
 					"scale": 1,
 					"materialUid": "e453da27-b899-4501-8087-9d891cb0657d"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"aegjbjttr0h2gylp6l52lowu": {
@@ -5705,7 +5732,6 @@
 					"scale": 1,
 					"materialUid": "b549cec8-d394-484b-af06-ebf00281bac9"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"ycl5tl7hroo0nqmyy5owevsz": {
@@ -5718,20 +5744,13 @@
 					"scale": 1,
 					"materialUid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903"
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "aet9s4v98ikifb5nw5iox2i0",
 						"title": "Smelt silver",
-						"ui": "default",
-						"trigger": "manual",
 						"weight": 1,
-						"default": true,
-						"show": "25087924-443a-4c8d-9144-d67404a945e6",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "e7efa191-a2be-5133-85db-789386b071ef",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 1600,
 						"input": [
 							{
 								"type": "materials",
@@ -5775,7 +5794,21 @@
 							}
 						]
 					}
-				]
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "c3d536d9-ddaf-4032-a0d4-11786727df04",
+							"lineUid": "aet9s4v98ikifb5nw5iox2i0",
+							"runtimeMs": 1600,
+							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						}
+					]
+				}
 			},
 			"b3jjfitl405m7l1wtwoxju4t": {
 				"uid": "b3jjfitl405m7l1wtwoxju4t",
@@ -5798,7 +5831,6 @@
 						"result": "y7ewsb47rx0i4xjqd826oocw"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"tqpznayz7wxhikc5ktn3woj8": {
@@ -5811,7 +5843,6 @@
 					"scale": 1,
 					"materialUid": "2d0ead49-8d7d-4385-9885-964287da5838"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"vv8x88ahiux2uq0mvkhd1chz": {
@@ -5824,7 +5855,6 @@
 					"scale": 1,
 					"materialUid": "2d87bdc1-74a0-407c-a333-dc158469015a"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"g18kbci7lcixpzoe42rmczxf": {
@@ -5837,7 +5867,6 @@
 					"scale": 0.9,
 					"materialUid": "a7b65318-da85-41af-b45b-a6c460698230"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"y7ewsb47rx0i4xjqd826oocw": {
@@ -5861,7 +5890,6 @@
 						"result": "d0r61m5nhqt4g4zgna2xww18"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"hcv9m0kr675npgyrtoi71yl0": {
@@ -5874,7 +5902,6 @@
 					"scale": 1,
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"d0r61m5nhqt4g4zgna2xww18": {
@@ -5889,24 +5916,17 @@
 				},
 				"lifetime": {
 					"durationMs": 4500,
-					"enable": true,
-					"rules": []
+					"lines": [
+						"vzyc7mphzup1bl84r3u999qh"
+					]
 				},
-				"maxQueueSize": 1,
 				"lines": [
 					{
 						"uid": "vzyc7mphzup1bl84r3u999qh",
 						"title": "Land on the far shore",
-						"ui": "default",
-						"trigger": "item-termination",
-						"terminationCause": "expired",
 						"weight": 1,
-						"default": false,
-						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
 							{
@@ -5983,7 +6003,6 @@
 					"scale": 1,
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"p33k2uyh7x18nnc9z876ofys": {
@@ -5996,7 +6015,6 @@
 					"scale": 1,
 					"materialUid": "347d27bd-c356-4b90-a148-2e94237e4557"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"qvshp0ar5y9jfqw6rgosvftb": {
@@ -6040,7 +6058,6 @@
 						"effect": "keep"
 					}
 				],
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"lteeqsxh4ner37d6wu10hj1g": {
@@ -6053,7 +6070,6 @@
 					"scale": 1,
 					"materialUid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"pau2i4qsecpourc1e1n01j6k": {
@@ -6066,7 +6082,6 @@
 					"scale": 1,
 					"materialUid": "488685a3-9482-47c7-a0ea-f7cfcdeba202"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"kt68v6q4t3a8ovu0esges43f": {
@@ -6079,7 +6094,6 @@
 					"scale": 1,
 					"materialUid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"g88enaubut44rnb5tjg0pikw": {
@@ -6092,7 +6106,6 @@
 					"scale": 1,
 					"materialUid": "67c6b3a4-b6b0-4de7-9061-9eac10383234"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			},
 			"fumg6x0z163qut7oi67n8f0n": {
@@ -6105,7 +6118,6 @@
 					"scale": 1,
 					"materialUid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0"
 				},
-				"maxQueueSize": 1,
 				"lines": []
 			}
 		}

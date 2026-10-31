@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -5,7 +6,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -29,6 +30,17 @@ const config = GameConfigSchema.parse({
 		...queuedInputTestConfig.items,
 		workshop: {
 			...queuedInputTestConfig.items.workshop,
+			production: {
+				...queuedInputTestConfig.items.workshop.production,
+				lines: [
+					...queuedInputTestConfig.items.workshop.production!.lines,
+					{
+						...queuedInputTestConfig.items.workshop.production!.lines[0],
+						uid: otherLineUid,
+						lineUid: otherLineUid,
+					},
+				],
+			},
 			lines: [
 				...queuedInputTestConfig.items.workshop.lines,
 				{
@@ -47,12 +59,18 @@ describe("line input withdrawal queue contract", () => {
 				const requests = yield* prepareQueuedBufferedLineFx();
 				const otherLineRequest = yield* enqueueLineFx({
 					ownerItemId,
-					lineUid: otherLineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: otherLineUid,
+					}),
 				});
 				const before = yield* readRuntimeFx();
 				const withdrawal = yield* withdrawLineInputFx({
 					inputIndex: 0,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					ownerItemId,
 					amount: "one",
 				});
@@ -82,7 +100,13 @@ describe("line input withdrawal queue contract", () => {
 		expect(result.withdrawal.withdrawnItemCount).toBe(1);
 		expect(result.after.jobQueue).toEqual(
 			result.before.jobQueue.filter(
-				(request) => request.ownerItemId !== ownerItemId || request.lineUid !== lineUid,
+				(request) =>
+					request.ownerItemId !== ownerItemId ||
+					request.executionUid !==
+						readLineExecutionUidFn({
+							type: "production",
+							uid: lineUid,
+						}),
 			),
 		);
 		expect(result.after.jobQueue.map(({ id }) => id)).toEqual([
@@ -121,7 +145,10 @@ describe("line input withdrawal queue contract", () => {
 			Effect.gen(function* () {
 				const target = {
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					inputIndex: 0,
 				};
 				yield* spawnItemFx({

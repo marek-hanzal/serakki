@@ -86,8 +86,8 @@ export const readRuntimeSnapshotFn = (
 					activeSpaceUid: runtime.spaceUidByInstance[space] ?? null,
 				})),
 			),
-		defaultLineByOwnerItemId: Object.fromEntries(
-			Object.entries(runtime.defaultLineByOwnerItemId).filter(([ownerItemId]) =>
+		defaultProductionByOwnerItemId: Object.fromEntries(
+			Object.entries(runtime.defaultProductionByOwnerItemId).filter(([ownerItemId]) =>
 				closure.ownerItemIds.has(ownerItemId),
 			),
 		),

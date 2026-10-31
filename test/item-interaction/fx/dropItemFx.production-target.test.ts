@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import type { GameLayerFx } from "~test/support/GameLayerFx";
-import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
+import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
@@ -60,10 +60,13 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 		...inputRuntimeTestConfig.items,
 		workshop: {
 			...workshopDefinition,
-			lines: workshopDefinition.lines.map((line) => ({
-				...line,
-				default: true,
-			})),
+			production: {
+				...workshopDefinition.production,
+				lines: workshopDefinition.production!.lines.map((line) => ({
+					...line,
+					default: true,
+				})),
+			},
 		},
 	},
 });
@@ -95,7 +98,7 @@ const setupFx = () =>
 		yield* setLineSelectionFx({
 			selection: "default",
 			ownerItemId: "runtime:workshop",
-			lineUid,
+			productionUid: lineUid,
 		});
 		const runtime = yield* readRuntimeFx();
 		const owner = runtime.items.find((item) => item.id === "runtime:workshop");
@@ -182,8 +185,8 @@ describe("dropItemFx production targets", () => {
 			result.runtime.items.find((item) => item.id === "runtime:workshop")?.location,
 		).toEqual(sourceLocation(1));
 		expect(result.runtime.items).toHaveLength(2);
-		expect(result.runtime.defaultLineByOwnerItemId).toEqual(
-			result.before.defaultLineByOwnerItemId,
+		expect(result.runtime.defaultProductionByOwnerItemId).toEqual(
+			result.before.defaultProductionByOwnerItemId,
 		);
 	});
 	it("keeps an explicit source merge ahead of swap on a compatible producer", () => {

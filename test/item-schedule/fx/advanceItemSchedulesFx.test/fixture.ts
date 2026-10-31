@@ -26,10 +26,7 @@ export const spawnFx = (
 		},
 	});
 
-const materialLine = createLine({
-	uid: "pulse",
-	trigger: "clock-interval",
-	input: [
+const materialLine = createLine({uid: "pulse",input: [
 		{
 			type: "materials",
 			mode: "consume",
@@ -45,18 +42,10 @@ const materialLine = createLine({
 				},
 			},
 		},
-	],
-});
+	]});
 
 export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
-	const base = createClockConfig({
-		lines: [
-			materialLine,
-		],
-		interval: {
-			intervalMs: 100,
-		},
-	});
+	const base = createClockConfig({lines:[materialLine],interval:{intervalMs: 100,lines:["pulse"]}});
 	return GameConfigSchema.parse({
 		...base,
 		items: {
@@ -67,11 +56,7 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 			},
 			result: {
 				...base.items.result,
-				lifetime: {
-					durationMs: 1000,
-					enable: true,
-					rules: [],
-				},
+				lifetime: {durationMs: 1000,lines:[]},
 			},
 		},
 	});

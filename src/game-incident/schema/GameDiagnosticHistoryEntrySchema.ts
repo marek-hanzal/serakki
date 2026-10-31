@@ -5,11 +5,11 @@ import { GameDiagnosticEventSchema } from "~/game-incident/schema/GameDiagnostic
 import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
 import { GameDiagnosticJobReferenceSchema } from "~/game-incident/schema/GameDiagnosticJobReferenceSchema";
 import { GameDiagnosticQueueReferenceSchema } from "~/game-incident/schema/GameDiagnosticQueueReferenceSchema";
-const GameDiagnosticDefaultLineChangeSchema = z
+const GameDiagnosticDefaultProductionChangeSchema = z
 	.object({
 		owner: GameDiagnosticItemReferenceSchema,
-		previousLineUid: IdSchema.nullable(),
-		lineUid: IdSchema.nullable(),
+		previousProductionUid: IdSchema.nullable(),
+		productionUid: IdSchema.nullable(),
 	})
 	.strict();
 
@@ -40,7 +40,7 @@ export const GameDiagnosticHistoryEntrySchema = z
 		jobsRemoved: z.array(GameDiagnosticJobReferenceSchema).max(100),
 		queueAdded: z.array(GameDiagnosticQueueReferenceSchema).max(100),
 		queueRemoved: z.array(GameDiagnosticQueueReferenceSchema).max(100),
-		defaultLinesChanged: z.array(GameDiagnosticDefaultLineChangeSchema).max(100),
+		defaultProductionsChanged: z.array(GameDiagnosticDefaultProductionChangeSchema).max(100),
 		deliveries: z.array(GameDiagnosticDeliverySchema).max(100),
 		truncated: z.boolean(),
 	})

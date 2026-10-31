@@ -20,7 +20,8 @@ export const DiagnosticCodeEnumSchema = z
 		SourceSchemaReferenceConflict: "source:schema-reference-conflict",
 		ConfigSchema: "config:schema",
 		LineDuplicateUid: "line:duplicate-uid",
-		LineMultipleSelections: "line:multiple-selections",
+		ProductionDuplicateUid: "production:duplicate-uid",
+		ProductionMultipleSelections: "production:multiple-selections",
 		ConfigKeyUidMismatch: "config:key-uid-mismatch",
 		UnitRenewalMissing: "units:missing-renewal",
 	})

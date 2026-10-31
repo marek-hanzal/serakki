@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -6,7 +7,7 @@ import { expect, it } from "vitest";
 import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import {
 	createConfigFn,
 	readFx,
@@ -33,17 +34,12 @@ it("keeps each completion at its event-time Space after portal transport and own
 			owner: {
 				...base.items.owner,
 				ui: "default",
-				units: {
-					amount: 1,
-				},
-				maxQueueSize: 2,
 				lines: [
 					base.items.owner.lines[0],
 					{
 						...constantLineConditions,
 						uid: "work",
 						title: "Work",
-						runtimeMs: 100,
 						input: [
 							{
 								type: "units",
@@ -62,6 +58,33 @@ it("keeps each completion at its event-time Space after portal transport and own
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 2,
+					lines: [
+						{
+							uid: base.items.owner.lines[0].uid,
+							lineUid: base.items.owner.lines[0].uid,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "work",
+							lineUid: "work",
+							runtimeMs: 100,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
+				units: {
+					amount: 1,
+					lines: [],
+				},
 			},
 		},
 	});
@@ -71,11 +94,17 @@ it("keeps each completion at its event-time Space after portal transport and own
 			yield* spawnFx("receiver", "portal", 1);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				lineUid: "run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "run",
+				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				lineUid: "work",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work",
+				}),
 			});
 			const before = yield* readFx;
 			// One published transition deliberately spans both fixed steps.
@@ -101,19 +130,25 @@ it("keeps each completion at its event-time Space after portal transport and own
 	expect(result.after.runtime.items.some((item) => item.id === "moving")).toBe(false);
 	const completions = result.after.events.filter((event) => event.type === "job:completed");
 	expect(
-		completions.map(({ lineUid, space }) => ({
-			lineUid,
+		completions.map(({ executionUid, space }) => ({
+			executionUid,
 			space,
 		})),
 	).toEqual([
 		{
-			lineUid: "run",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "run",
+			}),
 			space: readSpaceInstanceIdFn({
 				spaceUid: "initial",
 			}),
 		},
 		{
-			lineUid: "work",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "work",
+			}),
 			space: readSpaceInstanceIdFn({
 				spaceUid: "remote",
 			}),

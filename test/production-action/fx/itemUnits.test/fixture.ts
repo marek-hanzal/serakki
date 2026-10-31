@@ -9,9 +9,9 @@ import { Effect, type Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import type { GameLayerFx } from "~test/support/GameLayerFx";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
+import { startLineRuntimeFx } from "~/line-execution/fx/startLineRuntimeFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { resolveLineRunFx } from "~/line-execution/fx/resolveLineRunFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -52,15 +52,15 @@ export {
 export type { RuntimeSchema };
 
 export const readLineRunFx = ({
-	lineUid,
+	executionUid,
 	ownerItemId,
 }: {
-	readonly lineUid: string;
+	readonly executionUid: string;
 	readonly ownerItemId: string;
 }) =>
 	Effect.gen(function* () {
 		return yield* resolveLineRunFx({
-			lineUid,
+			executionUid,
 			ownerItemId,
 			runtime: yield* readRuntimeFx(),
 		});
@@ -123,9 +123,6 @@ const terminationLineFn = (uid: string, result: ReturnType<typeof outcome>) => (
 	...constantLineConditions,
 	uid,
 	title: "Depletion",
-	trigger: "item-termination" as const,
-	terminationCause: "depleted" as const,
-	runtimeMs: 0,
 	input: [],
 	outcome: result,
 });
@@ -183,11 +180,6 @@ export const unitsConfig = GameConfigSchema.parse({
 			...base({
 				id: "producer:shrine",
 			}),
-
-			units: {
-				amount: 2,
-			},
-			maxQueueSize: 2,
 			lines: [
 				terminationLineFn("line:shrine:depletion", outcome("item:dust")),
 				{
@@ -195,7 +187,6 @@ export const unitsConfig = GameConfigSchema.parse({
 					uid: "line:shrine:pray",
 					title: "Pray",
 					description: "Use one shrine unit.",
-					runtimeMs: 200,
 					input: [
 						{
 							type: "units" as const,
@@ -215,20 +206,37 @@ export const unitsConfig = GameConfigSchema.parse({
 					outcome: outcome("item:gift"),
 				},
 			],
+			production: {
+				maxQueueSize: 2,
+				lines: [
+					{
+						uid: "line:shrine:pray",
+						lineUid: "line:shrine:pray",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
+			units: {
+				amount: 2,
+				lines: [
+					"line:shrine:depletion",
+				],
+			},
 		},
 		"producer:double-target": {
 			...base({
 				id: "producer:double-target",
 			}),
-
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:double-target:work",
 					title: "Double work",
 					description: "Spend two target costs.",
-					runtimeMs: 200,
 					input: [
 						targetUnitInput("units:tree"),
 						targetUnitInput("units:tree"),
@@ -239,30 +247,46 @@ export const unitsConfig = GameConfigSchema.parse({
 					uid: "line:double-target:saplings",
 					title: "Double sapling work",
 					description: "Spend two sapling target costs.",
-					runtimeMs: 200,
 					input: [
 						targetUnitInput("units:sapling"),
 						targetUnitInput("units:sapling"),
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:double-target:work",
+						lineUid: "line:double-target:work",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "line:double-target:saplings",
+						lineUid: "line:double-target:saplings",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		"producer:mixed-unit": {
 			...base({
 				id: "producer:mixed-unit",
 			}),
-
-			units: {
-				amount: 2,
-			},
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:mixed-unit:work",
 					title: "Mixed unit",
 					description: "Spend self and target units.",
-					runtimeMs: 200,
 					input: [
 						{
 							type: "units" as const,
@@ -295,23 +319,35 @@ export const unitsConfig = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:mixed-unit:work",
+						lineUid: "line:mixed-unit:work",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
+			units: {
+				amount: 2,
+				lines: [],
+			},
 		},
 		"producer:overdrawn": {
 			...base({
 				id: "producer:overdrawn",
 			}),
-
-			units: {
-				amount: 1,
-			},
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:overdrawn:work",
 					title: "Overdrawn",
 					description: "Costs two units but owns one.",
-					runtimeMs: 200,
 					input: [
 						{
 							type: "units" as const,
@@ -344,20 +380,35 @@ export const unitsConfig = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:overdrawn:work",
+						lineUid: "line:overdrawn:work",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
+			units: {
+				amount: 1,
+				lines: [],
+			},
 		},
 		"producer:lumberjack": {
 			...base({
 				id: "producer:lumberjack",
 			}),
-
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:lumberjack:work",
 					title: "Work",
 					description: "Spend one nearby target unit.",
-					runtimeMs: 200,
 					input: [
 						targetUnitInput("units:tree"),
 					],
@@ -368,7 +419,6 @@ export const unitsConfig = GameConfigSchema.parse({
 					uid: "line:lumberjack:sapling",
 					title: "Sapling work",
 					description: "Spend one nearby sapling unit.",
-					runtimeMs: 200,
 					input: [
 						targetUnitInput("units:sapling"),
 					],
@@ -379,30 +429,55 @@ export const unitsConfig = GameConfigSchema.parse({
 					uid: "line:lumberjack:messy",
 					title: "Messy work",
 					description: "Spend one nearby messy units unit.",
-					runtimeMs: 200,
 					input: [
 						targetUnitInput("units:messy"),
 					],
 					outcome: outcome("item:log"),
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:lumberjack:work",
+						lineUid: "line:lumberjack:work",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "line:lumberjack:sapling",
+						lineUid: "line:lumberjack:sapling",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "line:lumberjack:messy",
+						lineUid: "line:lumberjack:messy",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		"units:self-well": {
 			...base({
 				id: "units:self-well",
 			}),
-
-			units: {
-				amount: 2,
-			},
-			maxQueueSize: 1,
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "line:self-well:water",
 					title: "Water",
 					description: "Spend one unit from this well.",
-					runtimeMs: 200,
 					input: [
 						{
 							type: "units",
@@ -422,84 +497,88 @@ export const unitsConfig = GameConfigSchema.parse({
 					outcome: outcome("item:gift"),
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:self-well:water",
+						lineUid: "line:self-well:water",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
+			units: {
+				amount: 2,
+				lines: [],
+			},
 		},
 		"units:tree": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base({
 				id: "units:tree",
 			}),
-
+			lines: [],
 			units: {
 				amount: 2,
+				lines: [],
 			},
 		},
 		"units:sapling": {
-			maxQueueSize: 1,
-			lines: [
-				terminationLineFn("line:sapling:depletion", outcome("item:seed")),
-			],
-
 			...base({
 				id: "units:sapling",
 			}),
-
+			lines: [
+				terminationLineFn("line:sapling:depletion", outcome("item:seed")),
+			],
 			units: {
 				amount: 1,
+				lines: [
+					"line:sapling:depletion",
+				],
 			},
 		},
 		"units:empty": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base({
 				id: "units:empty",
 			}),
-
+			lines: [],
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		},
 		"item:gift": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base({
 				id: "item:gift",
 			}),
+			lines: [],
 		},
 		"item:dust": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base({
 				id: "item:dust",
 			}),
+			lines: [],
 		},
 		"item:log": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base({
 				id: "item:log",
 			}),
+			lines: [],
 		},
 		"item:seed": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base({
 				id: "item:seed",
 			}),
+			lines: [],
 		},
 		"item:blocker": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base({
 				id: "item:blocker",
 			}),
+			lines: [],
 		},
 	},
 	spaces: [

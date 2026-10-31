@@ -68,7 +68,7 @@ export const makeResource = ({
 						items: [],
 						jobs: [],
 						jobQueue: [],
-						defaultLineByOwnerItemId: {},
+						defaultProductionByOwnerItemId: {},
 					}),
 				),
 			),

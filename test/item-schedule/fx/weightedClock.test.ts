@@ -13,18 +13,12 @@ import { createClockConfig, spawnClockItemFx } from "./clockSchedule.test/fixtur
 
 const weightedLines = [
 	{
-		...createLine({
-			uid: "light",
-			trigger: "clock-interval",
-		}),
+		...createLine({uid: "light"}),
 		weight: 1,
 		runtimeMs: 100_000,
 	},
 	{
-		...createLine({
-			uid: "heavy",
-			trigger: "clock-interval",
-		}),
+		...createLine({uid: "heavy"}),
 		weight: 9,
 		runtimeMs: 100_000,
 	},
@@ -118,21 +112,15 @@ describe("weighted Clock admission", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: weightedLines,
-						maxQueueSize: 100,
-						interval: {
-							intervalMs: 100,
-						},
-					}),
+					config: createClockConfig({lines:[{...createLine({uid: "light"}),weight: 1},{...createLine({uid: "heavy"}),weight: 9}],interval:{intervalMs: 100,lines:["light","heavy"]}}),
 				}),
 			),
 		);
 		// Fixed owner/cursor seeds make this a repeatable distribution regression, not a probabilistic test.
 		expect(result.draws.filter((id) => id === "heavy").length).toBeGreaterThan(240);
 		expect(result.draws).toContain("light");
-		expect(result.resumed.jobQueue.map((request) => request.lineUid)).toEqual(
-			result.uninterrupted.jobQueue.map((request) => request.lineUid),
+		expect(result.resumed.jobQueue.map((request) => request.executionUid)).toEqual(
+			result.uninterrupted.jobQueue.map((request) => request.executionUid),
 		);
 		expect(result.resumed.items[0].schedule).toEqual(result.uninterrupted.items[0].schedule);
 		expect(result.resumed.items[0].schedule?.pulseSequence).toBe(20);
@@ -214,15 +202,7 @@ describe("weighted Clock admission", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: weightedLines,
-						units: {
-							amount: 1,
-						},
-						interval: {
-							intervalMs: 100,
-						},
-					}),
+					config: createClockConfig({lines:[{...createLine({uid: "light"}),weight: 1},{...createLine({uid: "heavy"}),weight: 9}],interval:{intervalMs: 100,lines:["light","heavy"]},units:{amount: 1,lines:[]}}),
 				}),
 			),
 		);

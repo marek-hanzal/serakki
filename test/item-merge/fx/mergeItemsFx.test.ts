@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
@@ -398,7 +399,10 @@ describe("mergeItemsFx", () => {
 		expect(result.after.jobQueue).toMatchObject([
 			{
 				ownerItemId: "runtime:source",
-				lineUid: "termination:source",
+				executionUid: readLineExecutionUidFn({
+					type: "units",
+					uid: "termination:source",
+				}),
 			},
 		]);
 		expect(result.transition.events).toContainEqual(
@@ -468,7 +472,10 @@ describe("mergeItemsFx", () => {
 		expect(result.after.jobQueue).toMatchObject([
 			{
 				ownerItemId: "runtime:target",
-				lineUid: "termination:target",
+				executionUid: readLineExecutionUidFn({
+					type: "units",
+					uid: "termination:target",
+				}),
 			},
 		]);
 		expect(result.transition.events).toContainEqual(

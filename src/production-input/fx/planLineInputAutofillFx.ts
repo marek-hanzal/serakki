@@ -4,8 +4,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
-import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
+import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
+import { readBoardItemLineFx } from "~/line-execution/fx/readBoardItemLineFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
@@ -16,7 +16,7 @@ export namespace planLineInputAutofillFx {
 		/** Omission plans the whole line; a target allocates only this material slot. */
 		readonly inputIndex?: number;
 		readonly ownerItemId: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly excludedSourceItemIds?: ReadonlySet<IdSchema.Type>;
 	}
@@ -64,13 +64,13 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 	includeIncomingDeliveries = true,
 	inputIndex: targetInputIndex,
 	ownerItemId,
-	lineUid,
+	executionUid,
 	runtime,
 	excludedSourceItemIds,
 }: planLineInputAutofillFx.Props) {
 	const { line, owner } = yield* readBoardItemLineFx({
 		ownerItemId,
-		lineUid,
+		executionUid,
 		runtime,
 	});
 	const candidatesById = new Map<string, BoardRuntimeItemSchema.Type>();
@@ -93,12 +93,12 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 		const storedItems = filterInputSlotItemsFn({
 			inputIndex,
 			items: runtime.items,
-			lineUid,
+			executionUid,
 			ownerItemId,
 		});
 		const deliveryClaims = readLineInputDeliveryClaimsFn({
 			inputIndex,
-			lineUid,
+			executionUid,
 			ownerItemId,
 			runtime,
 		});
@@ -116,12 +116,12 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 			runtime.jobQueue.some(
 				(request) =>
 					request.ownerItemId === ownerItemId &&
-					request.lineUid === lineUid &&
+					request.executionUid === executionUid &&
 					request.materialSelected,
 			) ||
 			isLineInputClosedFn({
 				ownerItemId,
-				lineUid,
+				executionUid,
 				runtime,
 			});
 		const matchingItems = readLineInputAutofillSourcesFn({

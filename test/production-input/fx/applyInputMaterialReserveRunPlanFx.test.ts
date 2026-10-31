@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -20,7 +21,10 @@ const runReserveFn = ({
 			applyInputMaterialReserveRunPlanFx({
 				jobId: "job",
 				ownerItemId: "owner",
-				lineUid: "line:reserve",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:reserve",
+				}),
 				inputIndex: 0,
 				plan,
 				runtime,
@@ -108,8 +112,8 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 		expect(result.success.items[0]).toBe(fixture.runtime.items[0]);
 		expect(result.success.items[4]).toBe(fixture.runtime.items[4]);
 		expect(result.success.jobs).toBe(fixture.runtime.jobs);
-		expect(result.success.defaultLineByOwnerItemId).toBe(
-			fixture.runtime.defaultLineByOwnerItemId,
+		expect(result.success.defaultProductionByOwnerItemId).toBe(
+			fixture.runtime.defaultProductionByOwnerItemId,
 		);
 		expect(fixture.runtime).toEqual(before);
 		RuntimeSchema.parse(result.success);
@@ -147,7 +151,10 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			failure: {
 				_tag: "InputRunPlanInvalidError",
 				ownerItemId: "owner",
-				lineUid: "line:reserve",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:reserve",
+				}),
 				inputIndex: 0,
 				itemId: "material:0",
 			},
@@ -181,7 +188,10 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "other",
-				lineUid: "line:reserve",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:reserve",
+				}),
 				inputIndex: 0,
 			},
 			error: "InputRunPlanInvalidError",
@@ -191,7 +201,10 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "owner",
-				lineUid: "other",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "other",
+				}),
 				inputIndex: 0,
 			},
 			error: "InputRunPlanInvalidError",
@@ -201,7 +214,10 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "owner",
-				lineUid: "line:reserve",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:reserve",
+				}),
 				inputIndex: 1,
 			},
 			error: "InputRunPlanInvalidError",
@@ -233,7 +249,10 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			Effect.result(
 				readInputRunItemFx({
 					ownerItemId: "owner",
-					lineUid: "line:reserve",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:reserve",
+					}),
 					inputIndex: 0,
 					itemId: "material:0",
 					runtime,

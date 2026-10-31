@@ -31,10 +31,15 @@ export const placeOutputForTestFx = Effect.fn("placeOutputForTestFx")(function* 
 				outcome: output,
 			});
 
-			return yield* applyOutcomeTableFx({
+			const applied = yield* applyOutcomeTableFx({
 				outcome: resolved,
 				runtime,
 			});
+			if (applied.type === "block") return yield* applied.error;
+			return [
+				applied,
+				applied.runtime,
+			] as const;
 		});
 	});
 });

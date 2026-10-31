@@ -45,13 +45,13 @@ const inputReachDescription = {
 /** Each exact recipe owns its initial strip position; live slot changes retain the player's scroll. */
 const ItemLineInputStrip = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	ruleDisabled,
 	alignment,
 	children,
 }: {
 	readonly ownerItemId?: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
+	readonly executionUid: IdSchema.Type;
 	readonly ruleDisabled: boolean;
 	readonly alignment: "start" | "center";
 	readonly children: ReactNode;
@@ -76,7 +76,7 @@ const ItemLineInputStrip = ({
 		return () => viewport.removeEventListener("wheel", wheelFn);
 	}, [
 		ownerItemId,
-		lineUid,
+		executionUid,
 		alignment,
 	]);
 	return (
@@ -440,7 +440,7 @@ export const ItemLineInputs = ({
 	const disabled = inputDisabled || ruleDisabled;
 	const controller = useItemLineInputController({
 		ownerItemId,
-		lineUid: line.uid,
+		executionUid: line.uid,
 		disabled,
 		defaultOnly: compact,
 	});
@@ -583,7 +583,7 @@ export const ItemLineInputs = ({
 	return layout === "strip" ? (
 		<ItemLineInputStrip
 			ownerItemId={ownerItemId}
-			lineUid={line.uid}
+			executionUid={line.uid}
 			ruleDisabled={ruleDisabled}
 			alignment={alignment}
 		>

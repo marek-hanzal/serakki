@@ -4,7 +4,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
-import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
+import { LineReferencesDetail } from "~/item-authoring/ui/LineReferencesDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 
@@ -45,9 +45,9 @@ export const IntervalDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 				</StudioRootCard>
 			)}
 			{timer === undefined ? null : (
-				<ProductionDetail
+				<LineReferencesDetail
 					item={item}
-					kind="interval"
+					value={item.interval?.lines ?? []}
 				/>
 			)}
 		</div>

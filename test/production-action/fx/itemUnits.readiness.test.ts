@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { describe } from "vitest";
 import { resolveActionUnitFx } from "~/production-action/fx/resolveActionUnitFx";
 import {
@@ -89,7 +90,10 @@ describe("item units / readiness and selection", () => {
 				});
 				return yield* readLineRunFx({
 					ownerItemId: owner.id,
-					lineUid: "line:overdrawn:work",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:overdrawn:work",
+					}),
 				});
 			}),
 		);
@@ -114,7 +118,10 @@ describe("item units / readiness and selection", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					lineUid: "line:double-target:work",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:double-target:work",
+					}),
 				});
 				return {
 					runtime: yield* readRuntimeFx(),
@@ -146,7 +153,10 @@ describe("item units / readiness and selection", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					lineUid: "line:double-target:saplings",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:double-target:saplings",
+					}),
 				});
 				return yield* readRuntimeFx();
 			}),
@@ -159,7 +169,14 @@ describe("item units / readiness and selection", () => {
 				.every((item) => item.remainingUnits === 0),
 		).toBe(true);
 		expect(
-			runtime.jobQueue.filter((request) => request.lineUid === "line:sapling:depletion"),
+			runtime.jobQueue.filter(
+				(request) =>
+					request.executionUid ===
+					readLineExecutionUidFn({
+						type: "units",
+						uid: "line:sapling:depletion",
+					}),
+			),
 		).toHaveLength(2);
 	});
 });

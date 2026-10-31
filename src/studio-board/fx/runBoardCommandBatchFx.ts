@@ -22,13 +22,13 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
+import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
+import { cancelItemJobFx } from "~/line-execution/fx/cancelItemJobFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace runBoardCommandBatchFx {
@@ -218,15 +218,15 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						return yield* Effect.fail(
 							new Error("Switch the Board to manual mode before enqueuing a line."),
 						);
-					const { ownerItemId, lineUid } = command.data;
+					const { ownerItemId, executionUid } = command.data;
 					const request = yield* session.runFx(
-						lineUid === undefined
+						executionUid === undefined
 							? enqueueDefaultLineFx({
 									ownerItemId,
 								})
 							: enqueueLineFx({
 									ownerItemId,
-									lineUid,
+									executionUid,
 								}),
 					);
 					const runtime = yield* session.runFx(
@@ -236,7 +236,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						.runFx(
 							readLineInputAutofillCoverageFx({
 								ownerItemId,
-								lineUid: request.lineUid,
+								executionUid: request.executionUid,
 								runtime,
 							}),
 						)
@@ -274,9 +274,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						result: {
 							requestId: request.id,
 							ownerItemId,
-							lineUid: request.lineUid,
+							executionUid: request.executionUid,
 						},
-						text: `Queued request ${request.id} for item instance ${ownerItemId}, line ${request.lineUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
+						text: `Queued request ${request.id} for item instance ${ownerItemId}, line ${request.executionUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
 					};
 				}
 				case "autofill_input": {
@@ -291,7 +291,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							...command.data,
 							scheduledItemCount: scheduled,
 						},
-						text: `Autofill scheduled ${scheduled} item(s) for input ${command.data.inputIndex} of line ${command.data.lineUid} on item instance ${command.data.ownerItemId}. No Job was enqueued or started; use tick to advance delivery.`,
+						text: `Autofill scheduled ${scheduled} item(s) for input ${command.data.inputIndex} of line ${command.data.executionUid} on item instance ${command.data.ownerItemId}. No Job was enqueued or started; use tick to advance delivery.`,
 					};
 				}
 				case "withdraw_input": {
@@ -314,7 +314,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							...target,
 							withdrawnItemCount: result.withdrawnItemCount,
 						},
-						text: `Withdrew ${result.withdrawnItemCount} buffered item(s) from input ${target.inputIndex} of line ${target.lineUid} on item instance ${target.ownerItemId}; pending requests for this line were cleared.`,
+						text: `Withdrew ${result.withdrawnItemCount} buffered item(s) from input ${target.inputIndex} of line ${target.executionUid} on item instance ${target.ownerItemId}; pending requests for this line were cleared.`,
 					};
 				}
 				case "clear_queue": {

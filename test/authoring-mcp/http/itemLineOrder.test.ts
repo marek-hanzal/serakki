@@ -4,7 +4,7 @@ import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -35,7 +35,6 @@ it("keeps MCP writes on its native repository despite a conflicting callback hos
 	const second = {
 		...first,
 		uid: "second",
-		default: false,
 	};
 	const projectId = "line-order";
 	await Effect.runPromise(

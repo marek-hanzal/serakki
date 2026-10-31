@@ -1,0 +1,251 @@
+import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
+import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
+import { Effect } from "effect";
+import { match } from "ts-pattern";
+import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
+import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
+import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
+import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
+import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
+import type { EngineFact } from "~/game-event/type/EngineFact";
+
+export namespace applyOutcomeFx {
+	export interface Props {
+		readonly outcome: ResolvedOutcome;
+		readonly origin: BoardLocationSchema.Type;
+		readonly runtime: RuntimeSchema.Type;
+		/** Live pre-settlement ancestry, independent of the pinned condition snapshot. */
+		readonly ownershipRuntime?: RuntimeSchema.Type;
+		readonly overflow?: "discard";
+		readonly visitedMerges?: ReadonlySet<string>;
+	}
+	export type Block =
+		| PlacementUnavailableError
+		| SpaceNotFoundError
+		| ItemOutcomeMergeUnavailableError
+		| ItemStackDepthExceededError;
+	export type Result =
+		| {
+				readonly type: "success" | "noop";
+				readonly runtime: RuntimeSchema.Type;
+				readonly effects: readonly EngineFact.AppliedOutcome[];
+				readonly discarded: readonly planBestEffortDropPlacementFx.Discarded[];
+		  }
+		| {
+				readonly type: "block";
+				readonly error: Block;
+		  };
+}
+
+/** Applies one prepared operation; a block exposes no partially applied candidate. */
+export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
+	outcome,
+	origin,
+	runtime,
+	ownershipRuntime = runtime,
+	overflow,
+	visitedMerges,
+}: applyOutcomeFx.Props) {
+	return yield* Effect.gen(function* () {
+		let draft = runtime;
+		const effects: EngineFact.AppliedOutcome[] = [];
+		const discarded: planBestEffortDropPlacementFx.Discarded[] = [];
+		if (!Object.hasOwn(runtime.spaceUidByInstance, origin.space))
+			return {
+				type: "noop",
+				runtime,
+				effects,
+				discarded,
+			} satisfies applyOutcomeFx.Result;
+		yield* match(outcome)
+			.with(
+				{
+					type: "stack",
+				},
+				{
+					type: "restore",
+				},
+				(operation) =>
+					Effect.gen(function* () {
+						const applied = yield* (yield* ItemStackFx).applyFx({
+							...operation,
+							runtime: draft,
+							overflow,
+						});
+						draft = applied.runtime;
+						if (applied.facts.length > 0)
+							effects.push({
+								type: operation.type,
+								facts: applied.facts,
+								activatedItemId: applied.activatedItemId,
+							});
+					}),
+			)
+			.with(
+				{
+					type: "playlist",
+				},
+				(outcome) =>
+					Effect.sync(() => {
+						if (draft.currentPlaylistUid === outcome.playlistUid) return;
+						const { currentPlaylistUid: _, ...rest } = draft;
+						draft =
+							outcome.playlistUid === undefined
+								? rest
+								: {
+										...rest,
+										currentPlaylistUid: outcome.playlistUid,
+									};
+					}),
+			)
+			.with(
+				{
+					type: "move",
+				},
+				(move) =>
+					Effect.gen(function* () {
+						const applied = yield* applyMoveOutcomeFx({
+							outcome: move,
+							runtime: draft,
+							visitedMerges,
+						});
+						draft = applied.runtime;
+						if (applied.facts.length > 0)
+							effects.push({
+								type: "move",
+								facts: applied.facts,
+							});
+					}),
+			)
+			.with(
+				{
+					type: "item",
+				},
+				(drop) =>
+					Effect.gen(function* () {
+						const [placement, next, loss, facts] = yield* applyItemOutcomeFx({
+							drop,
+							origin: origin,
+							runtime: draft,
+							overflow,
+							visitedMerges,
+						});
+						draft = next;
+						effects.push({
+							type: "item",
+							placement,
+							facts,
+						});
+						discarded.push(...loss);
+					}),
+			)
+			.with(
+				{
+					type: "space",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						if (outcome.spaceUid !== undefined) {
+							const resolved = yield* resolveSpaceInstanceFx({
+								spaceUid: outcome.spaceUid,
+								runtime: draft,
+							});
+							if (resolved === undefined) return;
+							draft = resolved.runtime;
+							if (resolved.initialization !== undefined)
+								effects.push(resolved.initialization);
+						}
+						if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
+						// Navigation stays in the draft; publication reads only the final space.
+						if (draft.currentSpace !== outcome.space)
+							draft = {
+								...draft,
+								currentSpace: outcome.space,
+							};
+					}),
+			)
+			.with(
+				{
+					type: "inventory",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						const resolved = yield* resolveSpaceInstanceFx({
+							ownerItemId: outcome.ownerItemId,
+							spaceUid: outcome.spaceUid,
+							runtime: draft,
+						});
+						if (resolved === undefined) return;
+						draft =
+							resolved.runtime.currentSpace === resolved.space
+								? resolved.runtime
+								: {
+										...resolved.runtime,
+										currentSpace: resolved.space,
+									};
+						if (resolved.initialization !== undefined)
+							effects.push(resolved.initialization);
+					}),
+			)
+			.with(
+				{
+					type: "space-reset",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						const applied = yield* resetSpaceRuntimeFx({
+							runtime: draft,
+							ownershipRuntime,
+							space: outcome.space,
+							spaceUid: outcome.spaceUid,
+						});
+						draft = applied.runtime;
+						effects.push({
+							type: "space-reset",
+							space: outcome.space,
+							spaceUid: outcome.spaceUid,
+							removed: applied.removed,
+						});
+					}),
+			)
+			.exhaustive();
+		return {
+			type:
+				draft === runtime && effects.length === 0 && discarded.length === 0
+					? "noop"
+					: "success",
+			runtime: draft,
+			effects,
+			discarded,
+		} satisfies applyOutcomeFx.Result;
+	}).pipe(
+		Effect.catchTags({
+			PlacementUnavailableError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+			SpaceNotFoundError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+			ItemOutcomeMergeUnavailableError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+			ItemStackDepthExceededError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+		}),
+	);
+});

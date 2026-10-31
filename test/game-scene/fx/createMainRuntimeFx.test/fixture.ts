@@ -270,7 +270,7 @@ export const transition: CommittedTransitionSchema.Type = {
 		currentSpace: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [],
 		jobs: [],
 		jobQueue: [],

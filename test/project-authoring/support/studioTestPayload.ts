@@ -108,18 +108,15 @@ export const studioTestConfig = GameConfigSchema.parse({
 
 	items: {
 		water: {
-			maxQueueSize: 1,
-			lines: [],
-
 			uid: "water",
 			progress: "default",
-
 			title: "Water",
 			description: "Water",
 			artwork: {
 				scale: 0.8,
 				materialUid: "item-water",
 			},
+			lines: [],
 		},
 	},
 });

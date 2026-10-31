@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
@@ -21,10 +22,23 @@ export const createConsumeFixtureFn = () => {
 						...constantLineConditions,
 						uid: "line:water:idle",
 						title: "Idle",
-						runtimeMs: 100,
 						input: [],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:water:idle",
+							lineUid: "line:water:idle",
+							runtimeMs: 100,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -45,7 +59,10 @@ export const createConsumeFixtureFn = () => {
 		location: {
 			scope: "input" as const,
 			ownerItemId: owner.id,
-			lineUid: "line:workshop:build",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:workshop:build",
+			}),
 			inputIndex: 0,
 		},
 		revision: `revision:material:${index}`,
@@ -78,7 +95,7 @@ export const createConsumeFixtureFn = () => {
 		],
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {
+		defaultProductionByOwnerItemId: {
 			"material:0": null,
 			"material:1": null,
 			"material:2": null,
@@ -89,6 +106,10 @@ export const createConsumeFixtureFn = () => {
 		id: "job",
 		ownerItemId: owner.id,
 		lineUid: "line:workshop:build",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:workshop:build",
+		}),
 		durationMs: 1000,
 		remainingMs: 1000,
 	};

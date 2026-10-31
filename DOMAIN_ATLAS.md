@@ -19,7 +19,7 @@ The densest islands have local maps:
 | Island | Domains | Map |
 | --- | --- | --- |
 | Runtime and session | Runtime, events, Tick, persistence, playable and installed Game | [`src/game-runtime/README.md`](src/game-runtime/README.md) |
-| Production | Condition, input, line, job, delivery and outcomes | [`src/production-line/README.md`](src/production-line/README.md) |
+| Production | Condition, input, Line definitions, Production uses, execution, delivery and Outcomes | [`src/production-line/README.md`](src/production-line/README.md) |
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](src/game-scene/README.md) |
 | Player entry | Tutorial, practice sessions, authored letter and entry preference | [`src/game-onboarding/README.md`](src/game-onboarding/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](src/game-config/README.md) |

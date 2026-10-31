@@ -1,3 +1,4 @@
+import { LinesDetail } from "~/item-authoring/ui/LinesDetail";
 import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
@@ -98,6 +99,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					.with("interval", () => {
 						return <IntervalDetail item={item} />;
 					})
+					.with("lines", () => <LinesDetail item={item} />)
 					.with("production", () => {
 						return <ProductionDetail item={item} />;
 					})

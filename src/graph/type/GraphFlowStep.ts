@@ -22,7 +22,6 @@ export interface GraphFlowStep {
 					readonly kind: "lifetime";
 					readonly operationId: string;
 					readonly durationSeconds: number;
-					readonly enable: boolean;
 			  }
 			| {
 					readonly kind: "depletion";

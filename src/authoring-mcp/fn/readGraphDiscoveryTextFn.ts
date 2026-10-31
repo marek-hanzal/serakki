@@ -58,9 +58,21 @@ const operationDetailsFn = (
 			(line) => [
 				`line=${titleFn(line.title)}`,
 				`lineUid=${identityFn(line.lineUid)}`,
-				`runtimeSeconds=${line.runtimeSeconds}`,
-				`default=${line.default}`,
-				`trigger=${line.trigger}`,
+				...(line.runtimeSeconds === undefined
+					? []
+					: [
+							`runtimeSeconds=${line.runtimeSeconds}`,
+						]),
+				...(line.default === undefined
+					? []
+					: [
+							`default=${line.default}`,
+						]),
+				...(line.trigger === undefined
+					? []
+					: [
+							`trigger=${line.trigger}`,
+						]),
 				...(line.terminationCause === undefined
 					? []
 					: [
@@ -71,8 +83,16 @@ const operationDetailsFn = (
 							`weight=${line.weight}`,
 						]
 					: []),
-				`show Condition=${labelFn(`condition:${line.showConditionUid}`)}`,
-				`hide Condition=${labelFn(`condition:${line.hideConditionUid}`)}`,
+				...(line.showConditionUid === undefined
+					? []
+					: [
+							`show Condition=${labelFn(`condition:${line.showConditionUid}`)}`,
+						]),
+				...(line.hideConditionUid === undefined
+					? []
+					: [
+							`hide Condition=${labelFn(`condition:${line.hideConditionUid}`)}`,
+						]),
 				`enable Condition=${labelFn(`condition:${line.enableConditionUid}`)}`,
 				`disable Condition=${labelFn(`condition:${line.disableConditionUid}`)}`,
 				`outcomes=${line.hasOutcomes}`,
@@ -95,7 +115,6 @@ const operationDetailsFn = (
 			},
 			(lifetime) => [
 				`durationSeconds=${lifetime.durationSeconds}`,
-				`enable=${lifetime.enable}`,
 			],
 		)
 		.with(
@@ -344,7 +363,7 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 													kind: "lifetime",
 												},
 												(value) =>
-													`Lifetime; durationSeconds=${value.durationSeconds}; enable=${value.enable}`,
+													`Lifetime; durationSeconds=${value.durationSeconds}`,
 											)
 											.with(
 												{

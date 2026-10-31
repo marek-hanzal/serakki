@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -5,7 +6,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { autofillLineInputsFx } from "~test/support/autofillLineInputsFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -152,7 +153,10 @@ describe("Item Detail line input actions", () => {
 
 				const autofilled = yield* autofillLineInputsFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 				});
 				return {
 					autofilled,
@@ -208,7 +212,10 @@ describe("Item Detail line input actions", () => {
 						});
 						yield* bufferInputMaterialForTestFx({
 							ownerItemId,
-							lineUid,
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: lineUid,
+							}),
 							inputIndex,
 							sourceItemId: item.id,
 							sourceItemRevision: item.revision,
@@ -218,20 +225,29 @@ describe("Item Detail line input actions", () => {
 
 				const withdrawn = yield* withdrawLineInputFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					inputIndex: 0,
 				});
 				const runtime = yield* readRuntimeFx();
 				const stale = yield* Effect.exit(
 					withdrawLineInputFx({
 						ownerItemId,
-						lineUid,
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: lineUid,
+						}),
 						inputIndex: 0,
 					}),
 				);
 				const withdrawnSibling = yield* withdrawLineInputFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					inputIndex: 1,
 				});
 
@@ -258,7 +274,10 @@ describe("Item Detail line input actions", () => {
 				location: {
 					scope: "input",
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					inputIndex: 1,
 				},
 			}),
@@ -290,7 +309,10 @@ it("rolls back every withdrawn identity and its queue when a later placement fai
 				});
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					inputIndex: 0,
 					sourceItemId: water.id,
 					sourceItemRevision: water.revision,
@@ -299,13 +321,19 @@ it("rolls back every withdrawn identity and its queue when a later placement fai
 			// The owner leaves one cell: the first return fits, the second must roll it back.
 			yield* enqueueLineFx({
 				ownerItemId,
-				lineUid,
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: lineUid,
+				}),
 			});
 			const before = yield* readRuntimeFx();
 			const withdrawal = yield* Effect.exit(
 				withdrawLineInputFx({
 					ownerItemId,
-					lineUid,
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: lineUid,
+					}),
 					inputIndex: 0,
 				}),
 			);

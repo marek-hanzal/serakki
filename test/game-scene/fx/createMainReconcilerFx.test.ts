@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -508,7 +509,10 @@ describe("main reconciliation / snapshot ownership", () => {
 							target: {
 								kind: "line-input",
 								ownerItemId: owner.id,
-								lineUid: "line:input",
+								executionUid: readLineExecutionUidFn({
+									type: "production",
+									uid: "line:input",
+								}),
 								inputIndex: 0,
 							},
 						}),

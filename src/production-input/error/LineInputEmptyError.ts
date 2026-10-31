@@ -6,6 +6,6 @@ import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIn
 /** One exact material input no longer contains anything that can be withdrawn. */
 export class LineInputEmptyError extends Data.TaggedError("LineInputEmptyError")<{
 	ownerItemId: IdSchema.Type;
-	lineUid: IdSchema.Type;
+	executionUid: IdSchema.Type;
 	inputIndex: NonNegativeIntegerSchema.Type;
 }> {}

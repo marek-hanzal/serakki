@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -15,10 +16,23 @@ export const configFn = (mode: "reserve" | "consume") => {
 			...inputRuntimeTestConfig.items,
 			workshop: {
 				...workshop,
+				production: {
+					...workshop.production,
+					lines: [
+						{
+							...workshop.production!.lines[0],
+							default: true,
+						},
+						{
+							...workshop.production!.lines[0],
+							uid: "line:workshop:alternate",
+							lineUid: "line:workshop:alternate",
+						},
+					],
+				},
 				lines: [
 					{
 						...workshop.lines[0],
-						default: true,
 					},
 					{
 						...workshop.lines[0],
@@ -52,6 +66,16 @@ export const configFn = (mode: "reserve" | "consume") => {
 						],
 					},
 				],
+				production: {
+					...workshop.production,
+					lines: [
+						{
+							...workshop.production!.lines[0],
+							uid: "recycle",
+							lineUid: "recycle",
+						},
+					],
+				},
 			},
 		},
 	});
@@ -91,7 +115,10 @@ export const stateFn = (origin: BoardLocationSchema.Type): StateSchema.Type => (
 			location: {
 				scope: "input",
 				ownerItemId: "source",
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				inputIndex: 0,
 			},
 		},

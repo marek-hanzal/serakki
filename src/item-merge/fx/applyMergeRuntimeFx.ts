@@ -15,7 +15,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
-import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
+import { assertOwnerIdleFx } from "~/line-execution/fx/assertOwnerIdleFx";
 import { spendActionUnitsFx } from "~/production-action/fx/spendActionUnitsFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
@@ -41,25 +41,30 @@ const hasMergeReplacementBlockingStateFn = ({
 	if (
 		item.schedule !== undefined ||
 		item.remainingUnits !== undefined ||
-		Object.hasOwn(runtime.defaultLineByOwnerItemId, item.id)
+		Object.hasOwn(runtime.defaultProductionByOwnerItemId, item.id)
 	)
 		return true;
-	return item.item.lines.some(
-		(line) =>
-			runtime.items.some(
-				({ location }) =>
-					(location.scope === "input" &&
-						location.ownerItemId === item.id &&
-						location.lineUid === line.uid) ||
-					(location.scope === "delivery" &&
-						location.phase === "outbound" &&
-						location.target.ownerItemId === item.id &&
-						location.target.lineUid === line.uid),
-			) ||
-			runtime.jobs.some((job) => job.ownerItemId === item.id && job.lineUid === line.uid) ||
-			runtime.jobQueue.some(
-				(request) => request.ownerItemId === item.id && request.lineUid === line.uid,
-			),
+	return (
+		runtime.items.some(({ location }) =>
+			match(location)
+				.with(
+					{
+						scope: "input",
+						ownerItemId: item.id,
+					},
+					{
+						scope: "delivery",
+						phase: "outbound",
+						target: {
+							ownerItemId: item.id,
+						},
+					},
+					() => true,
+				)
+				.otherwise(() => false),
+		) ||
+		runtime.jobs.some((job) => job.ownerItemId === item.id) ||
+		runtime.jobQueue.some((request) => request.ownerItemId === item.id)
 	);
 };
 
@@ -476,12 +481,13 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 			outcome: rule.outcome,
 			mergeActionId: `merge:${ruleIndex}:${owner.mergeSequence ?? 0}`,
 		});
-		const [placement, withOutcome] = yield* applyOutcomeTableFx({
+		const placement = yield* applyOutcomeTableFx({
 			ownershipRuntime: runtime,
 			outcome,
 			runtime: draft,
 			visitedMerges,
 		});
+		if (placement.type === "block") return yield* placement.error;
 		if (placement.effects.length > 0)
 			facts.push({
 				type: "outcome:applied",
@@ -492,7 +498,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 			mergeReplacementItemIds = placement.effects.flatMap((effect) =>
 				effect.type === "item" ? effect.placement.spawn.map((spawned) => spawned.id) : [],
 			);
-		draft = withOutcome;
+		draft = placement.runtime;
 	}
 	if (rule.effect === TargetEffectSchema.enum.Remove) {
 		facts.push({

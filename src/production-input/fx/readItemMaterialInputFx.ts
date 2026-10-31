@@ -5,15 +5,15 @@ import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIn
 import { InputMaterialNotFoundError } from "~/production-input/error/InputMaterialNotFoundError";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { LineExecutionNotFoundError } from "~/line-execution/error/LineExecutionNotFoundError";
+import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 
 export namespace readItemMaterialInputFx {
 	export interface Props {
 		inputIndex: NonNegativeIntegerSchema.Type;
 		item: ItemSchema.Type;
-		lineUid: IdSchema.Type;
+		executionUid: IdSchema.Type;
 		ownerItemId: IdSchema.Type;
 	}
 }
@@ -24,18 +24,18 @@ export namespace readItemMaterialInputFx {
 export const readItemMaterialInputFx = Effect.fn("readItemMaterialInputFx")(function* ({
 	inputIndex,
 	item,
-	lineUid,
+	executionUid,
 	ownerItemId,
 }: readItemMaterialInputFx.Props) {
-	const line = readItemLineFn({
+	const line = readItemLineExecutionFn({
 		item,
-		lineUid,
+		executionUid,
 	});
 	if (line === undefined) {
 		return yield* Effect.fail(
-			new LineNotFoundError({
+			new LineExecutionNotFoundError({
 				itemId: ownerItemId,
-				lineUid,
+				executionUid,
 			}),
 		);
 	}
@@ -45,7 +45,7 @@ export const readItemMaterialInputFx = Effect.fn("readItemMaterialInputFx")(func
 		return yield* Effect.fail(
 			new InputMaterialNotFoundError({
 				ownerItemId,
-				lineUid,
+				executionUid,
 				inputIndex,
 			}),
 		);

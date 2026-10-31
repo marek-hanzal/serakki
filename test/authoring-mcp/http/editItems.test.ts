@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -59,12 +59,14 @@ it("transfers a Line between Items against the final candidate with one commit, 
 				title: "Changed water",
 				description: null,
 				lines: config.items.forge.lines,
+				production: config.items.forge.production,
 			},
 		},
 		{
 			itemUid: "forge",
 			patch: {
 				lines: [],
+				production: null,
 			},
 		},
 	]);
@@ -80,6 +82,7 @@ it("transfers a Line between Items against the final candidate with one commit, 
 		title: "Changed water",
 		description: undefined,
 		lines: config.items.forge.lines,
+		production: config.items.forge.production,
 	});
 	expect(after?.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
 	expect(response.content[0]).toMatchObject({

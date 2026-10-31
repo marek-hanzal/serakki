@@ -1,94 +1,88 @@
-import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
-import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { Factory } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
-import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
+import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
+import { ProductionBindingDetail } from "~/item-authoring/ui/ProductionBindingDetail";
+import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
+import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { Fact } from "~/ui/ui/Fact";
+import { FactList } from "~/ui/ui/FactList";
 
-import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
-
-const DetailSections = {
-	manual: {
-		section: "production",
-	},
-	interval: {
-		section: "interval",
-	},
-	lifetime: {
-		section: "lifetime",
-	},
-	units: {
-		section: "units",
-	},
-} as const;
-
-/** Presents the authored production lines and their input/outcome flows. */
-export const ProductionDetail = ({
-	item,
-	kind = "manual",
-}: {
-	readonly item: ItemSchema.Type;
-	readonly kind?: "manual" | "lifetime" | "interval" | "units";
-}) => {
+/** Only the optional capability creates manual work; unused local definitions remain independent. */
+export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const project = useStudioProject();
-	const section = DetailSections[kind];
-	const title = {
-		manual: "Production lines",
-		interval: "Interval lines",
-		lifetime: "Lifetime lines",
-		units: "Unit lines",
-	}[kind];
-	const lines = item.lines.filter((line) => readLineSectionFn(line) === section.section);
-	if (kind !== "manual" && lines.length === 0) return null;
+	const production = item.production;
+	if (production === undefined)
+		return (
+			<StudioRootCard dataUi="StudioProductionDisabledCard">
+				<DisabledCapabilityDetail
+					capability="production"
+					itemUid={item.uid}
+					title="No Production configured"
+					actionLabel="Enable"
+					icon={Factory}
+					size="large"
+				/>
+			</StudioRootCard>
+		);
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="StudioItemProductionDetail"
 		>
-			{lines.length > 0 ? (
-				<StudioCollectionSelector
-					key={item.uid}
-					count={lines.length}
-					itemLabelFn={(index) => lines[index].title}
-					renderItemContentFn={(index, label) => (
+			<StudioRootCard dataUi="StudioProductionQueueDetail">
+				<FactList>
+					<Fact
+						label="Queue capacity"
+						value={production.maxQueueSize}
+					/>
+				</FactList>
+			</StudioRootCard>
+			<StudioCollectionSelector
+				dataUi="StudioProductionBindingsDetail"
+				label="Production"
+				navigationCard
+				count={production.lines.length}
+				itemLabelFn={(index) =>
+					item.lines.find(({ uid }) => uid === production.lines[index].lineUid)?.title ??
+					"Line not found."
+				}
+				itemSearchTermsFn={(index) => [
+					production.lines[index].uid,
+					production.lines[index].lineUid,
+				]}
+				itemRelatedSearchTermsFn={(index) => {
+					const line = item.lines.find(
+						({ uid }) => uid === production.lines[index].lineUid,
+					);
+					return line === undefined
+						? []
+						: readCapabilityRelatedTermsFn(line, project.config);
+				}}
+				renderItemContentFn={(index, label) => {
+					const line = item.lines.find(
+						({ uid }) => uid === production.lines[index].lineUid,
+					);
+					return line === undefined ? (
+						label
+					) : (
 						<ProductionLineOption
 							items={project.config.itemById}
-							line={lines[index]}
+							line={line}
 							label={label}
 						/>
-					)}
-					itemSearchTermsFn={(index) => [
-						lines[index].uid,
-						lines[index].description ?? "",
-					]}
-					itemRelatedSearchTermsFn={(index) =>
-						readCapabilityRelatedTermsFn(lines[index], project.config)
-					}
-					label={title}
-					navigationCard
-				>
-					{(index) => (
-						<ProductionLineDetail
-							itemUid={item.uid}
-							line={lines[index]}
-						/>
-					)}
-				</StudioCollectionSelector>
-			) : (
-				<StudioRootCard dataUi="StudioProductionDisabledCard">
-					<DisabledCapabilityDetail
-						capability="production"
-						itemUid={item.uid}
-						title="Let this item produce other items."
-						actionLabel="Enable"
-						icon={Factory}
-						size="large"
+					);
+				}}
+			>
+				{(index) => (
+					<ProductionBindingDetail
+						item={item}
+						production={production.lines[index]}
 					/>
-				</StudioRootCard>
-			)}
+				)}
+			</StudioCollectionSelector>
 		</div>
 	);
 };

@@ -1,3 +1,9 @@
+import {
+	constantLineConditions,
+	constantProductionConditions,
+} from "~test/condition/support/constantConditions";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
@@ -21,7 +27,7 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 vi.mock("~/item-detail/fx/readItemLineControlEnabledFx", () => ({
 	readItemLineControlEnabledFx: () => Effect.succeed(true),
 }));
-vi.mock("~/production-line/fx/setLineSelectionFx", () => ({
+vi.mock("~/line-execution/fx/setLineSelectionFx", () => ({
 	setLineSelectionFx: mocks.selectFx,
 }));
 beforeEach(() => {
@@ -33,7 +39,11 @@ afterEach(async () => {
 });
 export const base: useItemLineDefaultController.Props = {
 	ownerItemId: "owner:a",
-	lineUid: "line:a",
+	productionUid: "production:a",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "production:a",
+	}),
 	authoredDefault: true,
 	disabled: false,
 };
@@ -44,30 +54,62 @@ export const runtime = {
 			location: {
 				scope: "board",
 			},
-			item: {
+			item: ItemSchema.parse({
+				uid: "owner-definition",
+				title: "Owner",
+				progress: "default",
 				ui: "default",
-				maxQueueSize: 1,
+				artwork: {
+					materialUid: "owner-artwork",
+					scale: 1,
+				},
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:a",
-						default: true,
+						title: "A",
+						input: [],
 					},
 					{
+						...constantLineConditions,
 						uid: "line:b",
-						default: false,
+						title: "B",
+						input: [],
 					},
 				],
-			},
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							...constantProductionConditions,
+							uid: "production:a",
+							lineUid: "line:a",
+							runtimeMs: 100,
+							default: true,
+						},
+						{
+							...constantProductionConditions,
+							uid: "production:b",
+							lineUid: "line:b",
+							runtimeMs: 100,
+							default: false,
+						},
+					],
+				},
+			}),
 		},
 	],
 	jobQueue: [
 		{
 			ownerItemId: "owner:a",
-			lineUid: "line:a",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:a",
+			}),
 			id: "full",
 		},
 	],
-	defaultLineByOwnerItemId: {},
+	defaultProductionByOwnerItemId: {},
 };
 export const renderController = async () => {
 	const registry = AtomRegistry.make({

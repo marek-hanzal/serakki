@@ -1,9 +1,10 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 // @vitest-environment jsdom
 import { Deferred, Effect } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 
-import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavailableError";
+import { LineRunUnavailableError } from "~/line-execution/error/LineRunUnavailableError";
 import {
 	base,
 	runtime,
@@ -19,15 +20,15 @@ it("toggles the current canonical Default before React renders it, even with a f
 		const toggleFn = readFn().toggleFn;
 		publishFn({
 			...runtime,
-			defaultLineByOwnerItemId: {
-				"owner:a": "line:b",
+			defaultProductionByOwnerItemId: {
+				"owner:a": "production:b",
 			},
 		});
 		toggleFn();
 	});
 	expect(state.selectFx).toHaveBeenLastCalledWith({
 		ownerItemId: "owner:a",
-		lineUid: "line:a",
+		productionUid: "production:a",
 		selection: "default",
 	});
 	expect(readFn().selected).toBe(false);
@@ -38,7 +39,7 @@ it("toggles the current canonical Default before React renders it, even with a f
 	});
 	expect(state.selectFx).toHaveBeenLastCalledWith({
 		ownerItemId: "owner:a",
-		lineUid: null,
+		productionUid: null,
 		selection: "default",
 	});
 	expect(readFn().selected).toBe(true);
@@ -83,7 +84,7 @@ it("admits one toggle before render and never replaces its accepted command", as
 	});
 	expect(state.selectFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		lineUid: null,
+		productionUid: null,
 		selection: "default",
 	});
 	expect(readFn().disabled).toBe(true);
@@ -103,15 +104,19 @@ it("retains accepted selection through live/metadata/disabled changes and allows
 	const { game, readFn, renderFn, publishFn } = await renderController();
 	await renderFn({
 		...base,
-		lineUid: "line:b",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:b",
+		}),
+		productionUid: "production:b",
 		authoredDefault: false,
 	});
 	await act(async () => readFn().toggleFn());
 	await act(async () =>
 		publishFn({
 			...runtime,
-			defaultLineByOwnerItemId: {
-				"owner:a": "line:b",
+			defaultProductionByOwnerItemId: {
+				"owner:a": "production:b",
 			},
 		}),
 	);
@@ -121,20 +126,28 @@ it("retains accepted selection through live/metadata/disabled changes and allows
 	};
 	await renderFn({
 		...base,
-		lineUid: "line:b",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:b",
+		}),
+		productionUid: "production:b",
 		authoredDefault: false,
 		disabled: true,
 	});
 	await renderFn({
 		...base,
-		lineUid: "line:b",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:b",
+		}),
+		productionUid: "production:b",
 		authoredDefault: false,
 	});
 	expect(readFn().disabled).toBe(true);
 	await act(async () => readFn().toggleFn());
 	expect(state.selectFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		lineUid: "line:b",
+		productionUid: "production:b",
 		selection: "default",
 	});
 	expect(interruptedFn).not.toHaveBeenCalled();
@@ -144,7 +157,10 @@ it("retains accepted selection through live/metadata/disabled changes and allows
 				ready,
 				new LineRunUnavailableError({
 					ownerItemId: "owner:a",
-					lineUid: "line:b",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "production:b",
+					}),
 				}),
 			),
 		);
@@ -154,7 +170,7 @@ it("retains accepted selection through live/metadata/disabled changes and allows
 	expect(state.selectFx).toHaveBeenCalledTimes(2);
 	expect(state.selectFx).toHaveBeenLastCalledWith({
 		ownerItemId: "owner:a",
-		lineUid: null,
+		productionUid: null,
 		selection: "default",
 	});
 	expect(interruptedFn).not.toHaveBeenCalled();
@@ -165,7 +181,11 @@ it("retires stored callbacks on line, owner, disabled and session changes and un
 	for (const props of [
 		{
 			...base,
-			lineUid: "line:b",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:b",
+			}),
+			productionUid: "production:b",
 			authoredDefault: false,
 		},
 		{

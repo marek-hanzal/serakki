@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -7,7 +8,7 @@ import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inv
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
 
 it("room destruction during first material admission discards later allocations and terminates the producer start", () => {
 	const config = inventoryTestConfigFn();
@@ -15,11 +16,8 @@ it("room destruction during first material admission discards later allocations 
 		LineSchema.parse({
 			...constantLineConditions,
 			uid: "consume-buffers",
-			default: true,
 			title: "Consume",
 			description: "Consume",
-			runtimeMs: 100,
-
 			input: [
 				{
 					type: "materials",
@@ -39,14 +37,26 @@ it("room destruction during first material admission discards later allocations 
 			],
 		}),
 	];
+	config.items.token!.production = {
+		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "consume-buffers",
+				lineUid: "consume-buffers",
+				runtimeMs: 100,
+				default: true,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	config.items.upgrade!.lines = [
 		LineSchema.parse({
 			...constantLineConditions,
 			uid: "stash",
 			title: "Stash",
 			description: "Stash",
-			runtimeMs: 100,
-
 			input: [
 				{
 					type: "materials",
@@ -66,6 +76,20 @@ it("room destruction during first material admission discards later allocations 
 			],
 		}),
 	];
+	config.items.upgrade!.production = {
+		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "stash",
+				lineUid: "stash",
+				runtimeMs: 100,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	const state = inventoryStateFn([]);
 	state.currentSpace = readSpaceInstanceIdFn({
 		spaceUid: "room",
@@ -103,7 +127,10 @@ it("room destruction during first material admission discards later allocations 
 			location: {
 				scope: "input",
 				ownerItemId: "producer",
-				lineUid: "consume-buffers",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "consume-buffers",
+				}),
 				inputIndex: 0,
 			},
 		},
@@ -113,7 +140,10 @@ it("room destruction during first material admission discards later allocations 
 			location: {
 				scope: "input",
 				ownerItemId: "producer",
-				lineUid: "consume-buffers",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "consume-buffers",
+				}),
 				inputIndex: 0,
 			},
 		},
@@ -129,7 +159,10 @@ it("room destruction during first material admission discards later allocations 
 			location: {
 				scope: "input",
 				ownerItemId: "first-material",
-				lineUid: "stash",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "stash",
+				}),
 				inputIndex: 0,
 			},
 		},

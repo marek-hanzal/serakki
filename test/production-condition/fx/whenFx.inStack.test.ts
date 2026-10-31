@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -10,13 +11,12 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
-import { resolveItemLifetimeEnabledFx } from "~/item-schedule/fx/resolveItemLifetimeEnabledFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { whenFx } from "~/production-condition/fx/whenFx";
-import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
-import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
-import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
+import { resolveJobRunnableFx } from "~/line-execution/fx/resolveJobRunnableFx";
+import { createJobRunnableSnapshotFx } from "~/line-execution/fx/createJobRunnableSnapshotFx";
+import { resolveLineRunFx } from "~/line-execution/fx/resolveLineRunFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	boardFn,
@@ -30,25 +30,11 @@ import {
 
 const definition = ItemSchema.parse({
 	...water,
-	lifetime: {
-		durationMs: 600,
-		rules: [
-			{
-				type: "disable",
-				when: [
-					{
-						type: "in-stack",
-					},
-				],
-			},
-		],
-	},
 	lines: [
 		{
 			...constantLineConditions,
 			uid: "enabled-in-stack",
 			title: "Dream work",
-			runtimeMs: 1000,
 			input: [],
 			enable: "condition:in-stack",
 		},
@@ -56,11 +42,37 @@ const definition = ItemSchema.parse({
 			...constantLineConditions,
 			uid: "disabled-in-stack",
 			title: "Awake work",
-			runtimeMs: 1000,
 			input: [],
 			disable: "condition:in-stack",
 		},
 	],
+	production: {
+		maxQueueSize: 1,
+		lines: [
+			{
+				uid: "enabled-in-stack",
+				lineUid: "enabled-in-stack",
+				runtimeMs: 1000,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+			{
+				uid: "disabled-in-stack",
+				lineUid: "disabled-in-stack",
+				runtimeMs: 1000,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	},
+	lifetime: {
+		durationMs: 600,
+		lines: [],
+	},
 });
 
 const config = prepareGameConfigFn({
@@ -169,6 +181,10 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 	].map((ownerItemId) => ({
 		...jobFn(`job:${ownerItemId}`, ownerItemId),
 		lineUid: "enabled-in-stack",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "enabled-in-stack",
+		}),
 	}));
 	const base = runtimeFn(items, jobs);
 	const runtime = {
@@ -208,17 +224,26 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 			});
 			const enabled = yield* resolveLineRunFx({
 				ownerItemId: "deep",
-				lineUid: "enabled-in-stack",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "enabled-in-stack",
+				}),
 				runtime,
 			});
 			const disabled = yield* resolveLineRunFx({
 				ownerItemId: "deep",
-				lineUid: "disabled-in-stack",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "disabled-in-stack",
+				}),
 				runtime,
 			});
 			const awake = yield* resolveLineRunFx({
 				ownerItemId: "top",
-				lineUid: "disabled-in-stack",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "disabled-in-stack",
+				}),
 				runtime,
 			});
 			const snapshot = yield* createJobRunnableSnapshotFx(runtime);
@@ -243,14 +268,6 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 				disabled: disabled.enable,
 				awake: awake.enable,
 				runnable,
-				heldLifetime: yield* resolveItemLifetimeEnabledFx({
-					item: items[2]!,
-					runtime,
-				}),
-				topLifetime: yield* resolveItemLifetimeEnabledFx({
-					item: items[0]!,
-					runtime,
-				}),
 			};
 		}).pipe(
 			Effect.provideService(GameConfigFx, config),
@@ -295,8 +312,6 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 			false,
 		],
 	]);
-	expect(result.heldLifetime).toBe(false);
-	expect(result.topLifetime).toBe(true);
 });
 
 it("uses the captured exact owner for outcome set and candidate rules sharing the same physical origin", () => {

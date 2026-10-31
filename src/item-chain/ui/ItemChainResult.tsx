@@ -1,3 +1,4 @@
+import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
 import { match, P } from "ts-pattern";
@@ -8,7 +9,6 @@ import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
 import { GraphOriginLink } from "~/graph/ui/GraphOriginLink";
 import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
-import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -131,51 +131,101 @@ const OperationSummary = ({
 			{
 				kind: "line",
 			},
-			({ data }) => (
-				<>
-					<h4 className="font-semibold text-foreground">
-						{data.title || "Untitled line"}
-					</h4>
-					<p className="text-xs leading-5 text-muted">
-						{match(data.trigger)
-							.with("manual", () => "Manual")
-							.with("clock-interval", () =>
-								owner?.intervalSeconds === undefined
-									? "On Interval"
-									: `Every ${formatDurationFn(owner.intervalSeconds * 1000)}`,
-							)
-							.with("item-termination", () =>
-								data.terminationCause === "expired"
-									? "When Lifetime ends"
-									: "When Units run out",
-							)
-							.exhaustive()}
-						{" · "}Base time {formatDurationFn(data.runtimeMs)}
-						{data.trigger === "manual" ? null : ` · Weight ${data.weight}`}
-						{data.default ? " · Default" : null}
-					</p>
-					<dl className="grid gap-1 text-xs">
-						{LineConditionFields.map((field) => (
-							<div
-								key={field}
-								className="flex flex-wrap items-center gap-2"
-							>
-								<dt className="text-muted">
-									{field.slice(0, 1).toUpperCase()}
-									{field.slice(1)} Condition
-								</dt>
-								<dd>
+			({ data, execution }) => {
+				const conditions = [
+					...LineConditionFields.map((field) => ({
+						field,
+						uid: data[field],
+					})),
+					...match(execution)
+						.with(
+							{
+								type: "production",
+							},
+							(production) =>
+								ProductionConditionFields.map((field) => ({
+									field,
+									uid: production[field],
+								})),
+						)
+						.otherwise(() => []),
+				];
+				return (
+					<>
+						<h4 className="font-semibold text-foreground">
+							{data.title || "Untitled Line"}
+						</h4>
+						<p className="text-xs leading-5 text-muted">
+							{match(execution)
+								.with(
+									{
+										type: "production",
+									},
+									(production) =>
+										`Manual · Base time ${formatDurationFn(production.runtimeMs)}${production.default ? " · Default" : ""}`,
+								)
+								.with(
+									{
+										type: "interval",
+									},
+									() =>
+										`${owner?.intervalSeconds === undefined ? "On Interval" : `Every ${formatDurationFn(owner.intervalSeconds * 1000)}`} · Weight ${data.weight}`,
+								)
+								.with(
+									{
+										type: "lifetime",
+									},
+									() => `When Lifetime ends · Weight ${data.weight}`,
+								)
+								.with(
+									{
+										type: "units",
+									},
+									() => `When Units run out · Weight ${data.weight}`,
+								)
+								.with(
+									P.nullish,
+									() => `Unbound Line definition · Weight ${data.weight}`,
+								)
+								.exhaustive()}
+						</p>
+						<dl className="grid gap-1 text-xs">
+							{conditions.map(({ field, uid }) => (
+								<div
+									key={field}
+									className="flex flex-wrap items-center gap-2"
+								>
+									<dt className="text-muted">
+										{field[0].toUpperCase()}
+										{field.slice(1)} Condition
+									</dt>
+									<dd>
+										<Node
+											id={`condition:${uid}`}
+											result={result}
+										/>
+									</dd>
+								</div>
+							))}
+						</dl>
+						{(execution?.influences?.length ?? 0) === 0 ? null : (
+							<div className="flex flex-wrap gap-2 text-xs">
+								<span className="text-muted">Influences</span>
+								{execution?.influences?.map((uid) => (
 									<Node
-										id={`condition:${data[field]}`}
+										key={uid}
+										id={`influence:${uid}`}
 										result={result}
 									/>
-								</dd>
+								))}
 							</div>
-						))}
-					</dl>
-					{data.input.length === 0 ? null : <ProductionLineInputs input={data.input} />}
-				</>
-			),
+						)}
+						{data.input.length === 0 ? null : (
+							<ProductionLineInputs input={data.input} />
+						)}
+					</>
+				);
+			},
 		)
 		.with(
 			{
@@ -253,10 +303,7 @@ const OperationSummary = ({
 			({ data }) => (
 				<>
 					<h4 className="font-semibold">Lifetime</h4>
-					<p className="text-xs text-muted">
-						{formatDurationFn(data.durationMs)} · {data.enable ? "Enabled" : "Disabled"}
-					</p>
-					{data.rules.length === 0 ? null : <RulesDetail rules={data.rules} />}
+					<p className="text-xs text-muted">{formatDurationFn(data.durationMs)}</p>
 				</>
 			),
 		)

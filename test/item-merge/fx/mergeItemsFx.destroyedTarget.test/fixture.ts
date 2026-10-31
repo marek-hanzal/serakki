@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -15,7 +16,7 @@ import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 const move = OutcomeTableSchema.parse([
 	{
@@ -120,9 +121,7 @@ export const config = GameConfigSchema.parse({
 					...constantLineConditions,
 					uid: "open",
 					title: "Open",
-					runtimeMs: 0,
 					input: [],
-
 					outcome: table({
 						type: "inventory",
 						spaceUid: "room",
@@ -132,12 +131,33 @@ export const config = GameConfigSchema.parse({
 					...constantLineConditions,
 					uid: "wander",
 					title: "Wander",
-					runtimeMs: 0,
 					input: [],
-
 					outcome: move,
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "open",
+						lineUid: "open",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+					{
+						uid: "wander",
+						lineUid: "wander",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		result: {
 			...base.items.result,
@@ -146,15 +166,27 @@ export const config = GameConfigSchema.parse({
 					...constantLineConditions,
 					uid: "home",
 					title: "Home",
-					runtimeMs: 0,
 					input: [],
-
 					outcome: table({
 						type: "space",
 						spaceUid: "home",
 					}),
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "home",
+						lineUid: "home",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		blocker: {
 			...base.items.blocker,
@@ -210,7 +242,10 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	// The player enters the source's Inventory and returns through its ordinary exit.
 	yield* enqueueLineFx({
 		ownerItemId: "moving",
-		lineUid: "open",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "open",
+		}),
 	});
 	yield* advanceRuntimeElapsedFx({
 		elapsedMs: 100,
@@ -219,7 +254,10 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	const exit = inside.items.find((item) => item.item.uid === "result")!;
 	yield* enqueueLineFx({
 		ownerItemId: exit.id,
-		lineUid: "home",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "home",
+		}),
 	});
 	yield* advanceRuntimeElapsedFx({
 		elapsedMs: 100,
@@ -247,7 +285,10 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	});
 	yield* enqueueLineFx({
 		ownerItemId: "moving",
-		lineUid: "wander",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "wander",
+		}),
 	});
 	const runtime = yield* readRuntimeFx();
 	yield* assertRuntimeFx({

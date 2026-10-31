@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 // @vitest-environment jsdom
 import { Deferred, Effect } from "effect";
 import { act } from "react";
@@ -54,17 +55,26 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 				{
 					id: "latest",
 					ownerItemId: "owner:a",
-					lineUid: "line:a",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "production:a",
+					}),
 				},
 				{
 					id: "foreign-owner",
 					ownerItemId: "owner:b",
-					lineUid: "line:a",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "production:a",
+					}),
 				},
 				{
 					id: "other-line",
 					ownerItemId: "owner:a",
-					lineUid: "line:b",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "production:b",
+					}),
 				},
 			],
 		});
@@ -72,7 +82,10 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 	});
 	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		lineUid: "line:a",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:a",
+		}),
 		requestId: "latest",
 	});
 	state.clearFx.mockClear();
@@ -107,11 +120,17 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 			...runtime,
 			jobs: runtime.jobs.map((job) => ({
 				...job,
-				lineUid: "other",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "other",
+				}),
 			})),
 			jobQueue: runtime.jobQueue.map((request) => ({
 				...request,
-				lineUid: "other",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "other",
+				}),
 			})),
 		});
 		old.clearFn();
@@ -151,7 +170,10 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 	});
 	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		lineUid: "line:a",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:a",
+		}),
 	});
 	expect(state.cancelFx).toHaveBeenCalledTimes(1);
 });
@@ -218,7 +240,10 @@ it("retains exact Abort settlement and mutual admission across job, metadata and
 	await act(async () => readFn().clearFn());
 	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		lineUid: "line:a",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "production:a",
+		}),
 	});
 	expect(interruptedFn).not.toHaveBeenCalled();
 });
@@ -232,7 +257,10 @@ it("retires stored callbacks on owner, line, job, disabled and session replaceme
 		},
 		{
 			...base,
-			lineUid: "line:b",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:b",
+			}),
 		},
 		{
 			...base,

@@ -63,8 +63,6 @@ const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 		uid,
 		title: uid,
 		input: [],
-
-		runtimeMs: 200,
 		...fields,
 	});
 
@@ -72,12 +70,10 @@ export const createConfigFn = ({
 	mode = "loose-kill",
 	selfSpend = true,
 	depletionLine = false,
-	durationMs = 200,
 }: {
 	readonly mode?: TerminalModeSchema.Type;
 	readonly selfSpend?: boolean;
 	readonly depletionLine?: boolean;
-	readonly durationMs?: number;
 } = {}) =>
 	GameConfigSchema.parse({
 		...constantConditions,
@@ -140,23 +136,39 @@ export const createConfigFn = ({
 			owner: itemFn("owner", {
 				units: {
 					amount: 1,
+					lines: depletionLine
+						? [
+								"on-depleted",
+							]
+						: [],
 				},
 				lifetime: {
 					durationMs: 100,
-					enable: true,
-					rules: [],
+					lines: [
+						"on-expired",
+					],
 				},
 				terminationMode: mode,
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "old-work",
+							lineUid: "old-work",
+							runtimeMs: 400,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 				lines: [
 					lineFn("old-work", {
-						runtimeMs: 400,
 						outcome: outputFn("work-output"),
 					}),
 					lineFn("on-expired", {
 						...constantLineConditions,
-						trigger: "item-termination",
-						terminationCause: "expired",
-						runtimeMs: durationMs,
 						input: selfSpend
 							? [
 									{
@@ -180,8 +192,6 @@ export const createConfigFn = ({
 					...(depletionLine
 						? [
 								lineFn("on-depleted", {
-									trigger: "item-termination",
-									terminationCause: "depleted",
 									outcome: outputFn("depleted-output"),
 								}),
 							]

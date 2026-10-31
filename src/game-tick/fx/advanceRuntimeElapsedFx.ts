@@ -1,3 +1,4 @@
+import type { LineExecutionNotFoundError } from "~/line-execution/error/LineExecutionNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
@@ -19,10 +20,10 @@ import type { PlacementUnavailableError } from "~/item-placement/error/Placement
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
-import type { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
-import type { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
-import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
-import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
+import type { JobNotFoundError } from "~/line-execution/error/JobNotFoundError";
+import type { JobNotReadyError } from "~/line-execution/error/JobNotReadyError";
+import type { JobOwnerBusyError } from "~/line-execution/error/JobOwnerBusyError";
+import type { JobQueueFullError } from "~/line-execution/error/JobQueueFullError";
 import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 
@@ -44,6 +45,7 @@ export namespace advanceRuntimeElapsedFx {
 		| PlacementPlanInvalidError
 		| PlacementUnavailableError
 		| LineNotFoundError
+		| LineExecutionNotFoundError
 		| ItemJobScopedError
 		| JobOwnerBusyError
 		| JobQueueFullError

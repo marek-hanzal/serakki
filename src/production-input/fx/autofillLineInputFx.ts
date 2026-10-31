@@ -1,18 +1,18 @@
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
-import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProductionAdmissionOpenFn";
-import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import { LineInputClosedError } from "~/production-line/error/LineInputClosedError";
-import { ItemProductionControlUnavailableError } from "~/production-line/error/ItemProductionControlUnavailableError";
+import { readBoardItemLineFx } from "~/line-execution/fx/readBoardItemLineFx";
+import { isItemProductionAdmissionOpenFn } from "~/line-execution/fn/isItemProductionAdmissionOpenFn";
+import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
+import { LineInputClosedError } from "~/line-execution/error/LineInputClosedError";
+import { ItemProductionControlUnavailableError } from "~/line-execution/error/ItemProductionControlUnavailableError";
 import { readItemMaterialInputFx } from "~/production-input/fx/readItemMaterialInputFx";
 import { autofillLineInputsRuntimeFx } from "~/production-input/fx/autofillLineInputsRuntimeFx";
 
 export namespace autofillLineInputFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly inputIndex: number;
 	}
 }

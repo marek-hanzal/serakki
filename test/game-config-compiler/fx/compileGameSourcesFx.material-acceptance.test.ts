@@ -56,6 +56,20 @@ it.each([
 							input: materialsFn(acceptedUid),
 						}),
 					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: `line:${id}`,
+								lineUid: `line:${id}`,
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					},
 				}),
 			]),
 		);

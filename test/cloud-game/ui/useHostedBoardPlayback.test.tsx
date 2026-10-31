@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 // @vitest-environment jsdom
 import { it } from "@effect/vitest";
@@ -13,8 +14,8 @@ import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuPlayback } from "~/game-menu/ui/useGameMenuPlayback";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import type { GameSession } from "~/game-session/type/GameSession";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { useHostedBoardPlayback } from "../../../src/cloud-game/ui/useHostedBoardPlayback";
 
 let selected: GameSession | undefined;
@@ -54,7 +55,10 @@ it.effect(
 					yield* prepareJobLineFx();
 					yield* startLineFx({
 						ownerItemId: "runtime:forge",
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 					});
 				}),
 			);

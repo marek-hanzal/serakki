@@ -2053,14 +2053,29 @@
 						"kill-switch"
 					]
 				},
-				"maxQueueSize": {
-					"default": 1,
-					"description": "The maximum number of accepted active and queued runs for this item; defaults to one.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				"production": {
+					"description": "Optional Production capability and its shared queue capacity.",
+					"type": "object",
+					"properties": {
+						"maxQueueSize": {
+							"default": 1,
+							"description": "Maximum accepted active and queued work for this Item.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+						},
+						"lines": {
+							"default": [],
+							"description": "Timed uses of this Item's Line definitions.",
+							"type": "array",
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
+							}
+						}
+					},
+					"additionalProperties": false
 				},
 				"lines": {
 					"default": [],
-					"description": "Optional production lines; an item without lines is passive.",
+					"description": "Standalone Line definitions; their callers own execution and timing.",
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
@@ -2074,31 +2089,7 @@
 				"artwork"
 			],
 			"additionalProperties": false,
-			"if": {
-				"properties": {
-					"lines": {
-						"contains": {
-							"properties": {
-								"trigger": {
-									"const": "clock-interval"
-								}
-							},
-							"required": [
-								"trigger"
-							]
-						}
-					}
-				},
-				"required": [
-					"lines"
-				]
-			},
-			"then": {
-				"required": [
-					"interval"
-				]
-			},
-			"description": "An ordinary item with optional production and independent Lifetime and Interval timers."
+			"description": "An ordinary Item with standalone Lines, optional Production, Lifetime and Interval."
 		},
 		"DescriptionSchema": {
 			"type": "string",
@@ -2232,6 +2223,11 @@
 				"amount": {
 					"description": "The positive number of units owned by every fresh item instance.",
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				},
+				"lines": {
+					"default": [],
+					"description": "Line definitions eligible when this Item exhausts its Unit supply.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
 			"required": [
@@ -2239,6 +2235,13 @@
 			],
 			"additionalProperties": false,
 			"description": "A finite unit supply."
+		},
+		"LineReferencesSchema": {
+			"type": "array",
+			"items": {
+				"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+			},
+			"uniqueItems": true
 		},
 		"MergeSchema": {
 			"oneOf": [
@@ -3200,23 +3203,17 @@
 					"minimum": 100,
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
-				"enable": {
-					"default": true,
-					"type": "boolean"
-				},
-				"rules": {
+				"lines": {
 					"default": [],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/action.RuleSchema"
-					}
+					"description": "Line definitions eligible when this lifetime ends, without an additional work delay.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
 			"required": [
 				"durationMs"
 			],
 			"additionalProperties": false,
-			"description": "A finite item lifetime with independent initial status and rules."
+			"description": "One finite lifetime and its eligible ending Lines."
 		},
 		"TimeSchema": {
 			"type": "integer",
@@ -3224,216 +3221,17 @@
 			"maximum": 9007199254740991,
 			"description": "A non-negative whole time value expressed in milliseconds."
 		},
-		"action.RuleSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/action.EnableRuleSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/action.DisableRuleSchema"
-				}
-			],
-			"description": "Enable gates and disable vetoes evaluated for an immediate item action."
-		},
-		"action.EnableRuleSchema": {
-			"type": "object",
-			"properties": {
-				"hint": {
-					"description": "Player-facing explanation shown while this action rule applies.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"when": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-					},
-					"minItems": 1,
-					"description": "Conditions that must all pass for this action rule to apply."
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"enable"
-					]
-				}
-			},
-			"required": [
-				"when",
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "A rule that enables an immediate item action when its conditions pass."
-		},
-		"WhenSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/when.ExistsSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/when.CountSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/when.RangeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/when.InStackSchema"
-				}
-			],
-			"description": "A standalone condition that evaluates an Item query or exact-subject ownership fact."
-		},
-		"when.ExistsSchema": {
-			"type": "object",
-			"properties": {
-				"query": {
-					"description": "The query used to find the items evaluated by this condition.",
-					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"exists"
-					],
-					"description": "Identifies this condition as an item-query existence check."
-				}
-			},
-			"required": [
-				"query",
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "A condition that checks whether an item query returns any quantity."
-		},
-		"when.CountSchema": {
-			"type": "object",
-			"properties": {
-				"query": {
-					"description": "The query used to find the items evaluated by this condition.",
-					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"count"
-					],
-					"description": "Identifies this condition as an exact item-query quantity check."
-				},
-				"count": {
-					"description": "The exact item quantity that the query must return.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				}
-			},
-			"required": [
-				"query",
-				"type",
-				"count"
-			],
-			"additionalProperties": false,
-			"description": "A condition that checks an item query against one exact quantity."
-		},
-		"when.RangeSchema": {
-			"type": "object",
-			"properties": {
-				"query": {
-					"description": "The query used to find the items evaluated by this condition.",
-					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"range"
-					],
-					"description": "Identifies this condition as an inclusive item-query quantity range check."
-				},
-				"min": {
-					"description": "The smallest item quantity accepted; omitted means no lower bound.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				},
-				"max": {
-					"description": "The largest item quantity accepted; omitted means no upper bound.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				}
-			},
-			"required": [
-				"query",
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "An inclusive item-query count range with at least one bound. Omitted bounds are unbounded. Canonical validation requires max >= min when both are present.",
-			"anyOf": [
-				{
-					"required": [
-						"min"
-					]
-				},
-				{
-					"required": [
-						"max"
-					]
-				}
-			],
-			"x-serakki-canonical-validation": [
-				"count-range-bound-ordering"
-			]
-		},
-		"when.InStackSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "in-stack"
-				}
-			},
-			"required": [
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "True when the exact rule subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors. Use Enable or Disable for either polarity."
-		},
-		"action.DisableRuleSchema": {
-			"type": "object",
-			"properties": {
-				"hint": {
-					"description": "Player-facing explanation shown while this action rule applies.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"when": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-					},
-					"minItems": 1,
-					"description": "Conditions that must all pass for this action rule to apply."
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"disable"
-					]
-				}
-			},
-			"required": [
-				"when",
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "A rule that disables an immediate item action when its conditions pass."
-		},
 		"IntervalSchema": {
 			"type": "object",
 			"properties": {
 				"intervalMs": {
 					"minimum": 100,
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"lines": {
+					"default": [],
+					"description": "Line definitions eligible at each pulse, without an additional work delay.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
 			"required": [
@@ -3442,159 +3240,117 @@
 			"additionalProperties": false,
 			"description": "A recurring item interval; its lines own admission rules."
 		},
-		"LineSchema": {
+		"ProductionSchema": {
 			"type": "object",
 			"properties": {
 				"uid": {
-					"description": "The immutable generated UID of this product line, unique across the project.",
+					"description": "The immutable UID of this Production, distinct from its referenced Line.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"title": {
-					"description": "The human-readable title of this product line.",
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				"lineUid": {
+					"description": "The exact Line definition used by this Production.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"runtimeMs": {
+					"description": "Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"default": {
+					"default": false,
+					"description": "The owner's authored Default Production, used by engine consumers as well as player controls.",
+					"type": "boolean"
 				},
 				"ui": {
 					"default": "default",
-					"description": "Player presentation: default shows the line's inputs; simple hides them while keeping the line and its work controls visible. Input requirements and engine admission are unchanged.",
+					"description": "Default shows the input panel; Simple hides it while retaining the same execution requirements.",
 					"type": "string",
 					"enum": [
 						"default",
 						"simple"
 					]
 				},
-				"artwork": {
-					"description": "Optional Artwork resource ID shown beside the production line title.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"description": {
-					"description": "Optional human-readable explanation of this product line's purpose.",
-					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
-				},
-				"trigger": {
-					"default": "manual",
-					"description": "The event that admits this line: manual action, Interval pulse, or item termination.",
-					"type": "string",
-					"enum": [
-						"manual",
-						"clock-interval",
-						"item-termination"
-					]
-				},
-				"terminationCause": {
-					"description": "The item-ending reason selecting this termination line.",
-					"type": "string",
-					"enum": [
-						"expired",
-						"depleted"
-					]
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative selection weight among triggered lines allowed by their evaluated rules.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
-				},
-				"default": {
-					"default": false,
-					"description": "Whether this line is the authored fallback default for its owning item.",
-					"type": "boolean"
-				},
 				"show": {
-					"description": "The Condition that must pass to show this line.",
+					"description": "The Condition required to show this Production.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"hide": {
-					"description": "The Condition that vetoes visibility when it passes.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass to enable this line.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition that vetoes availability when it passes.",
+					"description": "The Condition that hides this Production when it passes.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"influences": {
-					"description": "Reusable duration Influences evaluated when this line starts; an absent or empty list uses the base duration.",
+					"description": "Ordered unique duration Influences evaluated when this Production starts.",
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 					},
 					"uniqueItems": true
+				}
+			},
+			"required": [
+				"uid",
+				"lineUid",
+				"runtimeMs",
+				"show",
+				"hide"
+			],
+			"additionalProperties": false,
+			"description": "One timed, optionally Default use of an Item's Line definition."
+		},
+		"LineSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable UID of this Line definition, unique across the project.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"runtimeMs": {
-					"description": "The runtime of this product line in milliseconds; zero completes immediately.",
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				"title": {
+					"description": "The human-readable name of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"artwork": {
+					"description": "Optional Artwork shown for this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"description": {
+					"description": "Optional explanation of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+				},
+				"enable": {
+					"description": "The Condition required when the caller admits or continues this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition that vetoes admission or continuation when it passes.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"weight": {
+					"default": 1,
+					"description": "Relative selection weight when a caller chooses one eligible Line from a list.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 999
 				},
 				"input": {
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
 					},
-					"description": "Input requirements for this product line."
+					"description": "The inputs the caller validates and commits before executing this Line."
 				},
 				"outcome": {
-					"description": "The optional result produced when this product line completes.",
+					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
 					"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
 				}
 			},
 			"required": [
 				"uid",
 				"title",
-				"show",
-				"hide",
 				"enable",
 				"disable",
-				"runtimeMs",
 				"input"
 			],
 			"additionalProperties": false,
-			"description": "A single product line with its accepted inputs and produced outcome.",
-			"allOf": [
-				{
-					"if": {
-						"properties": {
-							"default": {
-								"const": true
-							}
-						},
-						"required": [
-							"default"
-						]
-					},
-					"then": {
-						"properties": {
-							"trigger": {
-								"const": "manual"
-							}
-						}
-					}
-				}
-			],
-			"if": {
-				"properties": {
-					"trigger": {
-						"const": "item-termination"
-					}
-				},
-				"required": [
-					"trigger"
-				]
-			},
-			"then": {
-				"required": [
-					"terminationCause"
-				]
-			},
-			"else": {
-				"not": {
-					"required": [
-						"terminationCause"
-					]
-				}
-			}
+			"description": "An atemporal Line definition with inputs, availability Conditions and Outcomes."
 		},
 		"InputSchema": {
 			"oneOf": [

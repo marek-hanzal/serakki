@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -21,7 +22,7 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it("queued Stack and Restore keep later Move bound to their original owner while ordinary later outputs still settle", () => {
@@ -41,9 +42,7 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 			...constantLineConditions,
 			uid: "stack-owner",
 			title: "Stack",
-			runtimeMs: 0,
 			input: [],
-
 			outcome: tableFn([
 				{
 					type: "stack",
@@ -59,14 +58,26 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 			]),
 		}),
 	];
+	config.items.target.production = {
+		maxQueueSize: config.items.target.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "stack-owner",
+				lineUid: "stack-owner",
+				runtimeMs: 0,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	config.items.result.lines = [
 		LineSchema.parse({
 			...constantLineConditions,
 			uid: "restore-owner",
 			title: "Restore",
-			runtimeMs: 0,
 			input: [],
-
 			outcome: tableFn([
 				{
 					type: "restore",
@@ -84,13 +95,30 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 			]),
 		}),
 	];
+	config.items.result.production = {
+		maxQueueSize: config.items.result.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "restore-owner",
+				lineUid: "restore-owner",
+				runtimeMs: 0,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	const state = originalStateFn();
 	state.items = state.items.filter(({ id }) => id !== "food");
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* enqueueLineFx({
 				ownerItemId: "original",
-				lineUid: "stack-owner",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "stack-owner",
+				}),
 			});
 			const queued = yield* readRuntimeFx();
 			yield* runTickRuntimeByFx({
@@ -100,7 +128,10 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 			const top = yield* activeFx("result");
 			yield* enqueueLineFx({
 				ownerItemId: top.id,
-				lineUid: "restore-owner",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "restore-owner",
+				}),
 			});
 			yield* runTickRuntimeByFx({
 				elapsedMs: 100,
@@ -147,9 +178,7 @@ it("empty Restore from an ordinary queued outcome removes its exact owner and fr
 			...constantLineConditions,
 			uid: "empty-restore",
 			title: "Restore",
-			runtimeMs: 0,
 			input: [],
-
 			outcome: tableFn([
 				{
 					type: "restore",
@@ -158,13 +187,30 @@ it("empty Restore from an ordinary queued outcome removes its exact owner and fr
 			]),
 		}),
 	];
+	config.items.target.production = {
+		maxQueueSize: config.items.target.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "empty-restore",
+				lineUid: "empty-restore",
+				runtimeMs: 0,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	const state = originalStateFn();
 	state.items = state.items.filter(({ id }) => id !== "food");
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
 			yield* enqueueLineFx({
 				ownerItemId: "original",
-				lineUid: "empty-restore",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "empty-restore",
+				}),
 			});
 			yield* runTickRuntimeByFx({
 				elapsedMs: 100,
@@ -180,7 +226,7 @@ it("empty Restore from an ordinary queued outcome removes its exact owner and fr
 	expect(runtime.items).toEqual([]);
 	expect(runtime.jobs).toEqual([]);
 	expect(runtime.jobQueue).toEqual([]);
-	expect(runtime.defaultLineByOwnerItemId).toEqual({});
+	expect(runtime.defaultProductionByOwnerItemId).toEqual({});
 });
 
 it.each([
@@ -242,10 +288,12 @@ it.each([
 						origin,
 						outcome,
 					});
-					const [effects, next] = yield* applyOutcomeTableFx({
+					const effects = yield* applyOutcomeTableFx({
 						outcome: resolved,
 						runtime,
 					});
+					if (effects.type === "block") return yield* effects.error;
+					const next = effects.runtime;
 					return [
 						effects,
 						next,

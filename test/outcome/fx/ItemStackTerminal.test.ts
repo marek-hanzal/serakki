@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -8,7 +9,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import {
 	boardFn,
 	configFn,
@@ -34,11 +35,7 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 			...constantLineConditions,
 			uid: "expiry-stack",
 			title: "Expiry",
-			trigger: "item-termination",
-			terminationCause: "expired",
-			runtimeMs: 0,
 			input: [],
-
 			outcome: tableFn([
 				{
 					type: "item",
@@ -58,7 +55,12 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 			]),
 		}),
 	];
+	config.items.target.production = undefined;
+	config.items.target.lifetime!.lines = [
+		"expiry-stack",
+	];
 	const state = originalStateFn();
+	state.defaultProductionByOwnerItemId = {};
 	state.items = state.items.filter(({ id }) => id !== "food");
 	state.items[0].schedule = {
 		remainingDurationMs: 100,
@@ -71,18 +73,10 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 				elapsedMs: 100,
 			});
 			const awaiting = yield* readRuntimeFx();
-			expect(awaiting.items.find(({ id }) => id === "original")?.location).toEqual(
-				boardFn(1),
+			expect(awaiting.jobs).toEqual([]);
+			expect(awaiting.items.find(({ id }) => id === "original")?.location.scope).toBe(
+				"stack",
 			);
-			expect(awaiting.jobs).toEqual([
-				expect.objectContaining({
-					ownerItemId: "original",
-					remainingMs: 0,
-				}),
-			]);
-			yield* runTickRuntimeByFx({
-				elapsedMs: 100,
-			});
 			return yield* (yield* CommittedTransitionsFx).read;
 		}).pipe(
 			useGameFx({
@@ -149,19 +143,14 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 	const config = createJobTestConfig();
 	config.items.tool.lifetime = {
 		durationMs: 100,
-		enable: true,
-		rules: [],
+		lines: [],
 	};
 	config.items.tool.lines = [
 		LineSchema.parse({
 			...constantLineConditions,
 			uid: "tool-expiry",
 			title: "Expiry",
-			trigger: "item-termination",
-			terminationCause: "expired",
-			runtimeMs: 0,
 			input: [],
-
 			outcome: tableFn([
 				{
 					type: "restore",
@@ -170,13 +159,17 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 			]),
 		}),
 	];
+	config.items.tool.production = undefined;
+	config.items.tool.lifetime!.lines = [
+		"tool-expiry",
+	];
 	config.items.water.units = {
 		amount: 4,
+		lines: [],
 	};
 	config.items.water.lifetime = {
 		durationMs: 800,
-		enable: true,
-		rules: [],
+		lines: [],
 	};
 	const state = stateFn([
 		{
@@ -231,6 +224,10 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 			id: "job:parent",
 			ownerItemId: "parent",
 			lineUid: "line:forge:run",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:forge:run",
+			}),
 			durationMs: 1_000,
 			remainingMs: 500,
 		},

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 // @vitest-environment jsdom
@@ -19,8 +20,8 @@ import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
@@ -207,7 +208,10 @@ describe("game route lifecycle", () => {
 							yield* prepareJobLineFx();
 							yield* startLineFx({
 								ownerItemId: "runtime:forge",
-								lineUid: "line:forge:run",
+								executionUid: readLineExecutionUidFn({
+									type: "production",
+									uid: "line:forge:run",
+								}),
 							});
 						}),
 					);

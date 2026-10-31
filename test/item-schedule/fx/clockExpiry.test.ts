@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -7,7 +8,7 @@ import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
+import { enqueueLineRuntimeFx } from "~/line-execution/fx/enqueueLineRuntimeFx";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -26,11 +27,7 @@ const expiryOutput = createOutput([
 		itemUid: "expired",
 	},
 ]);
-const materialLine = createLine({
-	uid: "material",
-	default: false,
-	trigger: "clock-interval",
-	input: [
+const materialLine = createLine({uid: "material",input: [
 		{
 			type: "materials",
 			query: {
@@ -46,8 +43,7 @@ const materialLine = createLine({
 				max: 1,
 			},
 		},
-	],
-});
+	]});
 
 describe("Clock expiry settlement", () => {
 	it("reserves terminal-line enqueue for the Clock scheduler", () => {
@@ -67,7 +63,7 @@ describe("Clock expiry settlement", () => {
 				};
 				return yield* enqueueLineRuntimeFx({
 					ownerItemId: "runtime:clock",
-					lineUid: "line:expiry",
+					executionUid:readLineExecutionUidFn({type:"lifetime",uid:"line:expiry"}),
 					runtime: expired,
 				}).pipe(
 					Effect.map(() => "queued" as const),
@@ -77,19 +73,7 @@ describe("Clock expiry settlement", () => {
 				);
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: [
-							createExpiryLine(expiryOutput),
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 100,
-						},
-						interval: {
-							intervalMs: undefined,
-						},
-					}),
+					config: createClockConfig({lines:[createExpiryLine(expiryOutput)],interval:{intervalMs: undefined,lines:[]},lifetime:{durationMs: 100,lines:["line:expiry"]}}),
 				}),
 			),
 		);
@@ -118,7 +102,7 @@ describe("Clock expiry settlement", () => {
 				const material = yield* spawnClockItemFx("permit", 1);
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: "runtime:clock",
-					lineUid: "line:expiry",
+					executionUid:readLineExecutionUidFn({type:"lifetime",uid:"line:expiry"}),
 					inputIndex: 0,
 					sourceItemId: material.id,
 					sourceItemRevision: material.revision,
@@ -131,26 +115,9 @@ describe("Clock expiry settlement", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: [
-							{
-								...constantLineConditions,
-								...createExpiryLine(expiryOutput),
-								input: [
+					config: createClockConfig({lines:[{...constantLineConditions,...createExpiryLine(expiryOutput),input: [
 									input,
-								],
-								runtimeMs: 100,
-							},
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 100,
-						},
-						interval: {
-							intervalMs: undefined,
-						},
-					}),
+								]}],interval:{intervalMs: undefined,lines:[]},lifetime:{durationMs: 100,lines:["line:expiry"]}}),
 				}),
 			),
 		);
@@ -210,11 +177,7 @@ describe("Clock expiry settlement", () => {
 								...createClockConfig().items.clock!.lines,
 								createExpiryLine(expiryOutput),
 							],
-							lifetime: {
-								enable: true,
-								rules: [],
-								durationMs: 500,
-							},
+							lifetime: {durationMs: 500,lines:[]},
 						}),
 					}),
 				),
@@ -275,11 +238,7 @@ describe("Clock expiry settlement", () => {
 							...createClockConfig().items.clock!.lines,
 							createExpiryLine(expiryOutput),
 						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 500,
-						},
+						lifetime: {durationMs: 500,lines:[]},
 					}),
 				}),
 			),
@@ -311,19 +270,7 @@ describe("Clock expiry settlement", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: [
-							materialLine,
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 100,
-						},
-						interval: {
-							intervalMs: 100,
-						},
-					}),
+					config: createClockConfig({lines:[materialLine],interval:{intervalMs: 100,lines:["material"]},lifetime:{durationMs: 100,lines:[]}}),
 				}),
 			),
 		);
@@ -349,19 +296,7 @@ describe("Clock expiry settlement", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: [
-							materialLine,
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 200,
-						},
-						interval: {
-							intervalMs: 100,
-						},
-					}),
+					config: createClockConfig({lines:[materialLine],interval:{intervalMs: 100,lines:["material"]},lifetime:{durationMs: 200,lines:[]}}),
 				}),
 			),
 		);
@@ -441,22 +376,7 @@ describe("Clock expiry settlement", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: [
-							createLine({
-								uid: "unused",
-							}),
-							createExpiryLine(outcome),
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 100,
-						},
-						interval: {
-							intervalMs: 100,
-						},
-					}),
+					config: createClockConfig({lines:[createLine({uid: "unused"}),createExpiryLine(outcome)],production:{maxQueueSize:1,lines:[{uid:"unused",lineUid:"unused",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 100,lines:[]},lifetime:{durationMs: 100,lines:["line:expiry"]}}),
 				}),
 			),
 		);

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 // @vitest-environment jsdom
 
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
@@ -9,7 +10,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { LineInputClosedError } from "~/production-line/error/LineInputClosedError";
+import { LineInputClosedError } from "~/line-execution/error/LineInputClosedError";
 import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -48,7 +49,10 @@ afterEach(async () => {
 });
 const base: useItemLineInputController.Props = {
 	ownerItemId: "owner:a",
-	lineUid: "line:a",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "production:a",
+	}),
 	disabled: false,
 };
 const renderController = async (initial = base) => {
@@ -115,7 +119,10 @@ it("does not replace an accepted fill with a same-stack withdrawal or another sl
 	expect(state.withdrawFx).toHaveBeenCalledExactlyOnceWith(
 		expect.objectContaining({
 			ownerItemId: "owner:a",
-			lineUid: "line:a",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:a",
+			}),
 			inputIndex: 2,
 			amount: "one",
 		}),
@@ -127,7 +134,10 @@ it("retires stored slot callbacks on line, owner, disabled, session changes and 
 	for (const props of [
 		{
 			...base,
-			lineUid: "line:b",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:b",
+			}),
 		},
 		{
 			...base,
@@ -200,7 +210,10 @@ it("settles the original slot across metadata/disabled changes and permits retry
 	expect(state.autofillFx).toHaveBeenCalledExactlyOnceWith(
 		expect.objectContaining({
 			ownerItemId: "owner:a",
-			lineUid: "line:a",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:a",
+			}),
 			inputIndex: 1,
 		}),
 	);
@@ -210,7 +223,10 @@ it("settles the original slot across metadata/disabled changes and permits retry
 				ready,
 				new LineInputClosedError({
 					ownerItemId: "owner:a",
-					lineUid: "line:a",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "production:a",
+					}),
 					inputIndex: 1,
 				}),
 			),
@@ -222,7 +238,10 @@ it("settles the original slot across metadata/disabled changes and permits retry
 	expect(state.withdrawFx).toHaveBeenCalledExactlyOnceWith(
 		expect.objectContaining({
 			ownerItemId: "owner:a",
-			lineUid: "line:a",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "production:a",
+			}),
 			inputIndex: 2,
 			amount: "one",
 		}),

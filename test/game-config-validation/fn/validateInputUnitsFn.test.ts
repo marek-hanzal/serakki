@@ -87,6 +87,7 @@ describe("validateInputUnitsFn", () => {
 					...producer,
 					units: {
 						amount: 2,
+						lines: [],
 					},
 				},
 			}),
@@ -135,6 +136,7 @@ describe("validateInputUnitsFn", () => {
 			}),
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		};
 
@@ -194,6 +196,7 @@ describe("validateInputUnitsFn", () => {
 			}),
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		};
 
@@ -212,10 +215,8 @@ describe("validateInputUnitsFn", () => {
 	it("counts only authored Space Action self costs", async () => {
 		const portal = {
 			...createItemBase("space:cumulative"),
-
 			lines: [
 				createLine({
-					default: true,
 					input: [
 						{
 							type: "units" as const,
@@ -255,9 +256,23 @@ describe("validateInputUnitsFn", () => {
 					],
 				}),
 			],
-
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:test",
+						lineUid: "line:test",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 			units: {
 				amount: 2,
+				lines: [],
 			},
 		};
 
@@ -271,10 +286,8 @@ describe("validateInputUnitsFn", () => {
 	it("allows a Space units requirement to unit its action owner", async () => {
 		const portal = {
 			...createItemBase("space:owner-paid"),
-
 			lines: [
 				createLine({
-					default: true,
 					input: [
 						unitsInput("payer", {
 							from: "self",
@@ -303,15 +316,30 @@ describe("validateInputUnitsFn", () => {
 					],
 				}),
 			],
-
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:test",
+						lineUid: "line:test",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 			units: {
 				amount: 2,
+				lines: [],
 			},
 		};
 		const payer = {
 			...createSimpleItem("payer"),
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		};
 
@@ -336,6 +364,7 @@ describe("validateInputUnitsFn", () => {
 			...createSimpleItem("weak"),
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		};
 
@@ -377,12 +406,14 @@ describe("validateInputUnitsFn", () => {
 			}),
 			units: {
 				amount: 3,
+				lines: [],
 			},
 		};
 		const target = {
 			...createSimpleItem("target"),
 			units: {
 				amount: 2,
+				lines: [],
 			},
 		};
 

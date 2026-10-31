@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
-import { existsWhen } from "~test/production-line/support/lineTestRuntime";
+import { existsWhen } from "~test/line-execution/support/lineTestRuntime";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
@@ -11,21 +11,8 @@ const ownerItemId = "runtime:clock";
 describe("Clock schedule boundaries", () => {
 	it("pauses lifetime through rules while interval phase and accepted production continue", () => {
 		const config = createClockConfig({
-			lifetime: {
-				durationMs: 1000,
-				enable: false,
-				rules: [
-					{
-						type: "enable",
-						when: [
-							existsWhen("permit"),
-						],
-					},
-				],
-			},
-			interval: {
-				intervalMs: 250,
-			},
+			lifetime: {durationMs: 1000,lines:[]},
+			interval: {intervalMs: 250,lines:[]},
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -78,21 +65,11 @@ describe("Clock schedule boundaries", () => {
 
 	it("consumes pulses while interval line rules reject admission", () => {
 		const config = createClockConfig({
-			lifetime: {
-				durationMs: 1000,
-				enable: false,
-				rules: [],
-			},
-			interval: {
-				intervalMs: 250,
-			},
+			lifetime: {durationMs: 1000,lines:[]},
+			interval: {intervalMs: 250,lines:[]},
 			lines: [
 				{
-					...createLine({
-						uid: "conditional",
-						trigger: "clock-interval",
-						default: false,
-					}),
+					...createLine({uid: "conditional"}),
 
 					enable: "condition:clock:permit",
 				},

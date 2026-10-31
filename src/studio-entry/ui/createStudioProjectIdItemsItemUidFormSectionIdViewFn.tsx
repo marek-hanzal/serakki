@@ -1,3 +1,4 @@
+import { LinesSection } from "~/item-authoring/ui/LinesSection";
 import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
@@ -41,6 +42,7 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					.with("interval", () => {
 						return <TimerSection kind="interval" />;
 					})
+					.with("lines", () => <LinesSection />)
 					.with("production", () => {
 						return <ProductionSection />;
 					})

@@ -1,39 +1,55 @@
+import { Factory } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
-import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { ProductionBindingsControl } from "~/item-authoring/ui/ProductionBindingsControl";
+import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
-/** Authors manual production capacity and lines; timed lines belong to Lifetime and Interval. */
+/** Production owns manual bindings and queue capacity; Lines owns their definitions. */
 export const ProductionSection = () => {
-	const { form } = useFormSession();
-
+	const { form, enableProductionFn } = useFormSession();
 	return (
-		<div className="grid gap-[var(--ak-viewport-gap)]">
-			<StudioFormSection
-				description={
-					<Markdown>
-						{
-							"Maximum work accepted across all lines on this item.\n\nThe active job counts, so capacity **3** means one active job plus at most two waiting.\n"
-						}
-					</Markdown>
+		<div
+			className="grid gap-[var(--ak-viewport-gap)]"
+			data-ui="StudioProductionSection"
+		>
+			<form.Subscribe selector={({ values }) => values.production}>
+				{(production) =>
+					production === undefined ? (
+						<StudioCapabilityStatus
+							icon={Factory}
+							title="No Production configured"
+							summary="Choose the Lines players can run on this Item."
+							size="large"
+							actionLabel="Enable"
+							onEnableFn={enableProductionFn}
+						/>
+					) : (
+						<>
+							<StudioFormCard>
+								<StudioFormSectionDivider title="Queue" />
+								<form.AppField name="production.maxQueueSize">
+									{(field) => (
+										<field.NumberField
+											label="Queue capacity"
+											min={1}
+											description={
+												<Markdown>
+													{
+														"Maximum work accepted by this Item, including the active job. Capacity **3** allows one active job and two waiting."
+													}
+												</Markdown>
+											}
+										/>
+									)}
+								</form.AppField>
+							</StudioFormCard>
+							<ProductionBindingsControl />
+						</>
+					)
 				}
-				required
-				title="Queue capacity"
-			>
-				<StudioFormCard>
-					<form.AppField name="maxQueueSize">
-						{(field) => (
-							<field.NumberField
-								label="Queue capacity"
-								labelVisible={false}
-								min={1}
-							/>
-						)}
-					</form.AppField>
-				</StudioFormCard>
-			</StudioFormSection>
-			<ProductionLinesSection kind="manual" />
+			</form.Subscribe>
 		</div>
 	);
 };

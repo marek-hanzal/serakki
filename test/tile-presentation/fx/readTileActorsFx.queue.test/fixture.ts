@@ -53,10 +53,6 @@ export const queueConfig = prepareGameConfigFn(
 				uid: "producer",
 				progress: "default",
 				title: "Producer",
-				maxQueueSize: 3,
-				units: {
-					amount: 1,
-				},
 				artwork: {
 					materialUid: "art",
 					scale: 1,
@@ -66,8 +62,6 @@ export const queueConfig = prepareGameConfigFn(
 						...constantLineConditions,
 						uid: "timed",
 						title: "Timed",
-						default: true,
-						runtimeMs: 1000,
 						input: [],
 						disable: "condition:fixture:fixture:0:disable",
 					},
@@ -75,14 +69,12 @@ export const queueConfig = prepareGameConfigFn(
 						...constantLineConditions,
 						uid: "instant",
 						title: "Instant",
-						runtimeMs: 0,
 						input: [],
 					},
 					{
 						...constantLineConditions,
 						uid: "material",
 						title: "Material",
-						runtimeMs: 0,
 						input: [
 							{
 								type: "materials",
@@ -101,26 +93,62 @@ export const queueConfig = prepareGameConfigFn(
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 3,
+					lines: [
+						{
+							uid: "timed",
+							lineUid: "timed",
+							runtimeMs: 1000,
+							default: true,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "instant",
+							lineUid: "instant",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "material",
+							lineUid: "material",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
+				units: {
+					amount: 1,
+					lines: [],
+				},
 			},
 			supply: {
 				uid: "supply",
 				progress: "default",
 				title: "Supply",
-				lines: [],
 				artwork: {
 					materialUid: "art",
 					scale: 1,
 				},
+				lines: [],
 			},
 			blocker: {
 				uid: "blocker",
 				progress: "default",
 				title: "Blocker",
-				lines: [],
 				artwork: {
 					materialUid: "art",
 					scale: 1,
 				},
+				lines: [],
 			},
 		},
 		spaces: [
@@ -218,7 +246,7 @@ export const queueRuntimeFn = () =>
 				spaceUid: "remote",
 			})]: "remote",
 		},
-		defaultLineByOwnerItemId: {},
+		defaultProductionByOwnerItemId: {},
 		items: [
 			runtimeItemFn("a"),
 			runtimeItemFn(

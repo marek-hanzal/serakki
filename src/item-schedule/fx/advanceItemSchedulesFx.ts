@@ -2,11 +2,10 @@ import { Effect } from "effect";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { resolveItemLifetimeEnabledFx } from "~/item-schedule/fx/resolveItemLifetimeEnabledFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
-import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
+import { enqueueLineRuntimeFx } from "~/line-execution/fx/enqueueLineRuntimeFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { LineTriggerEnumSchema } from "~/line-execution/schema/LineTriggerEnumSchema";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 
 /** Publishes this pass's completed item batch without changing an earlier read snapshot. */
@@ -49,10 +48,7 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 		// stay the same. Relocation preserves the state that earned this step.
 		if (state === undefined || state !== snapshot.schedule) continue;
 		if (item.remainingUnits === 0 || state.remainingDurationMs === 0) continue;
-		const lifetimeEnabled = yield* resolveItemLifetimeEnabledFx({
-			item: snapshot,
-			runtime: stepStart,
-		});
+		const lifetimeEnabled = item.item.lifetime !== undefined;
 		const intervalEnabled = item.item.interval !== undefined;
 		if (!lifetimeEnabled && !intervalEnabled) continue;
 		const lifetimeElapsed = lifetimeEnabled ? SimulationStepMs : 0;
@@ -95,14 +91,14 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 				if (line === undefined) return undefined;
 				const coverage = yield* readLineInputAutofillCoverageFx({
 					ownerItemId: item.id,
-					lineUid: line.uid,
+					executionUid: line.uid,
 					runtime: draft,
 					excludedSourceItemIds: claimedSourceItemIds,
 				});
 				if (coverage.type === "incomplete") return undefined;
 				const queued = yield* enqueueLineRuntimeFx({
 					ownerItemId: item.id,
-					lineUid: line.uid,
+					executionUid: line.uid,
 					runtime: draft,
 					trigger: LineTriggerEnumSchema.enum["clock-interval"],
 				});

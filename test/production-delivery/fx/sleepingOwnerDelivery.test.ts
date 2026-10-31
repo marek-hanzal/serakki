@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -44,7 +45,10 @@ it("finishes accepted deliveries into the exact sleeping cohort after its top cr
 			location: {
 				scope: "input",
 				ownerItemId: owner.id,
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				inputIndex: 0,
 			},
 		},
@@ -70,7 +74,10 @@ it("finishes accepted deliveries into the exact sleeping cohort after its top cr
 			{
 				id: "request",
 				ownerItemId: owner.id,
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				materialSelected: true,
 			},
 		],
@@ -107,7 +114,10 @@ it("finishes accepted deliveries into the exact sleeping cohort after its top cr
 		expect(result.items.find((item) => item.id === id)?.location).toEqual({
 			scope: "input",
 			ownerItemId: owner.id,
-			lineUid: "line:workshop:build",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:workshop:build",
+			}),
 			inputIndex: 0,
 		});
 	expect(result.items.find((item) => item.id === "unselected")?.location).toEqual({
@@ -129,16 +139,7 @@ it("keeps a selected material cohort short after sleeping spoilage instead of ac
 				...inputRuntimeTestConfig.items.water,
 				lifetime: {
 					durationMs: 600,
-					rules: [
-						{
-							type: "enable",
-							when: [
-								{
-									type: "in-stack",
-								},
-							],
-						},
-					],
+					lines: [],
 				},
 			},
 		},
@@ -168,7 +169,10 @@ it("keeps a selected material cohort short after sleeping spoilage instead of ac
 				location: {
 					scope: "input",
 					ownerItemId: owner.id,
-					lineUid: "line:workshop:build",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:workshop:build",
+					}),
 					inputIndex: 0,
 				},
 			},
@@ -196,7 +200,10 @@ it("keeps a selected material cohort short after sleeping spoilage instead of ac
 			{
 				id: "request",
 				ownerItemId: owner.id,
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				materialSelected: true,
 			},
 		],
@@ -253,7 +260,10 @@ it("keeps a selected material cohort short after sleeping spoilage instead of ac
 			expect(current.items.find((item) => item.id === id)?.location).toEqual({
 				scope: "input",
 				ownerItemId: owner.id,
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				inputIndex: 0,
 			});
 		expect(current.items.find((item) => item.id === "unselected")?.location).toEqual(

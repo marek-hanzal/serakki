@@ -9,8 +9,8 @@ import { applyInputMaterialStorePlanFx } from "~/production-input/fx/applyInputM
 import { planInputMaterialStoreFn } from "~/production-input/fn/planInputMaterialStoreFn";
 import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
-import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
+import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
+import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
@@ -118,9 +118,9 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 		const line =
 			owner === undefined
 				? undefined
-				: readItemLineFn({
+				: readItemLineExecutionFn({
 						item: owner.item,
-						lineUid: target.lineUid,
+						executionUid: target.executionUid,
 					});
 		let inputRuntime = runtime;
 		let accepted = false;
@@ -132,14 +132,14 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 			input?.type === TypeSchema.enum.Materials &&
 			!isLineInputClosedFn({
 				ownerItemId: owner.id,
-				lineUid: line.uid,
+				executionUid: line.uid,
 				runtime,
 			})
 		) {
 			const storedItems = filterInputSlotItemsFn({
 				inputIndex: target.inputIndex,
 				items: runtime.items,
-				lineUid: line.uid,
+				executionUid: line.uid,
 				ownerItemId: owner.id,
 			});
 			const plan = planInputMaterialStoreFn({
@@ -152,7 +152,7 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 					location: {
 						scope: LocationScopeEnumSchema.enum.Input,
 						ownerItemId: owner.id,
-						lineUid: line.uid,
+						executionUid: line.uid,
 						inputIndex: target.inputIndex,
 					},
 					runtime,

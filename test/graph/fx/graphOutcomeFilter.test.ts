@@ -119,6 +119,12 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	expect((await listFn("space-reset")).operations.map((operation) => operation.title)).toEqual([
 		"A-L",
 	]);
+	project.config.itemById.get("A")!.interval = {
+		intervalMs: 100,
+		lines: [
+			"A-L",
+		],
+	};
 	const filtered = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>

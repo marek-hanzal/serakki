@@ -73,11 +73,11 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 		items,
 		jobs: runtime.jobs,
 		jobQueue: runtime.jobQueue,
-		...(Object.keys(runtime.defaultLineByOwnerItemId).length === 0
+		...(Object.keys(runtime.defaultProductionByOwnerItemId).length === 0
 			? {}
 			: {
-					defaultLineByOwnerItemId: {
-						...runtime.defaultLineByOwnerItemId,
+					defaultProductionByOwnerItemId: {
+						...runtime.defaultProductionByOwnerItemId,
 					},
 				}),
 	} satisfies StateSchema.Type;

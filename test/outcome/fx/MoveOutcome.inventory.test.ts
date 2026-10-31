@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -14,7 +15,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 it.each([
@@ -47,7 +48,10 @@ it.each([
 				yield* setupFx;
 				yield* enqueueLineFx({
 					ownerItemId: "moving",
-					lineUid: "walk",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "walk",
+					}),
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -138,7 +142,10 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				lineUid: "walk",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "walk",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

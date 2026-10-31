@@ -1,7 +1,7 @@
 import { type GameDiagnosticQueueReferenceSchema } from "~/game-incident/schema/GameDiagnosticQueueReferenceSchema";
 import { type GameDiagnosticRuntimeItem } from "~/game-incident/type/GameDiagnosticRuntimeItem";
 import { type GameDiagnosticRuntimeJob } from "~/game-incident/type/GameDiagnosticRuntimeJob";
-import { type GameDiagnosticRuntimeDefaultLine } from "~/game-incident/type/GameDiagnosticRuntimeDefaultLine";
+import { type GameDiagnosticRuntimeDefaultProduction } from "~/game-incident/type/GameDiagnosticRuntimeDefaultProduction";
 export interface GameDiagnosticRuntime {
 	readonly currentSpace: string;
 	readonly previousSpace?: string;
@@ -13,5 +13,5 @@ export interface GameDiagnosticRuntime {
 	readonly items: readonly GameDiagnosticRuntimeItem[];
 	readonly jobs: readonly GameDiagnosticRuntimeJob[];
 	readonly queue: readonly GameDiagnosticQueueReferenceSchema.Type[];
-	readonly defaultLines: readonly GameDiagnosticRuntimeDefaultLine[];
+	readonly defaultProductions: readonly GameDiagnosticRuntimeDefaultProduction[];
 }

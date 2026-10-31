@@ -368,10 +368,12 @@ it("retains authored interval and termination line outcomes", () => {
 				A: itemFn("A", {
 					interval: {
 						intervalMs: 100,
+						lines: [
+							"L",
+						],
 					},
 					lines: [
 						lineFn("L", {
-							trigger: "clock-interval",
 							weight: 3,
 							outcome: outputFn("B"),
 						}),
@@ -382,9 +384,10 @@ it("retains authored interval and termination line outcomes", () => {
 						expiryLineFn("B-expiry", outputFn("A")),
 					],
 					lifetime: {
-						rules: [],
 						durationMs: 100,
-						enable: false,
+						lines: [
+							"B-expiry",
+						],
 					},
 					interval: {
 						intervalMs: 100,
@@ -399,8 +402,12 @@ it("retains authored interval and termination line outcomes", () => {
 				kind: "line",
 				owner: "item:A",
 				data: expect.objectContaining({
-					trigger: "clock-interval",
 					weight: 3,
+				}),
+				execution: expect.objectContaining({
+					type: "interval",
+					trigger: "clock-interval",
+					runtimeMs: 0,
 				}),
 			}),
 			expect.objectContaining({

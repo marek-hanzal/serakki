@@ -85,7 +85,7 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const linesPerItem = 50;
+	const linesPerItem = 80;
 	const input = {
 		revision: project.revision,
 		items: items.map((item) => ({
@@ -102,8 +102,6 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 							title: 'Output "quoted"',
 							description:
 								"A representative authored line with escaped text.\n".repeat(2),
-							runtimeMs: 0,
-
 							input: [],
 						}),
 				),

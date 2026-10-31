@@ -636,7 +636,7 @@ export const transition = (
 			currentSpace: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 			items: runtimes?.previousItems ?? [],
 			jobs: [],
 			jobQueue: [],
@@ -656,7 +656,7 @@ export const transition = (
 			currentSpace: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 			items: runtimes?.items ?? [],
 			jobs: [],
 			jobQueue: [],

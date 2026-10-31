@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -73,6 +74,10 @@ describe("Tick queue progress priority", () => {
 			{
 				ownerItemId: "owner:a",
 				lineUid: "line:later",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:later",
+				}),
 				remainingMs: 900,
 			},
 		]);
@@ -84,7 +89,10 @@ describe("Tick queue progress priority", () => {
 		expect(result.bypassedEvents).toMatchObject([
 			{
 				type: "job:started",
-				lineUid: "line:later",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:later",
+				}),
 			},
 		]);
 		expect(result.active.runtime.jobQueue).toEqual([
@@ -97,6 +105,10 @@ describe("Tick queue progress priority", () => {
 			{
 				ownerItemId: "owner:a",
 				lineUid: "line:older",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:older",
+				}),
 				remainingMs: 1_000,
 			},
 		]);
@@ -152,14 +164,20 @@ describe("Tick queue progress priority", () => {
 				remainingDurationMs: 400,
 				target: {
 					ownerItemId: "owner:a",
-					lineUid: "line:older",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:older",
+					}),
 				},
 			},
 		});
 		expect(result.bypassed.runtime.jobs).toMatchObject([
 			{
 				ownerItemId: "owner:a",
-				lineUid: "line:later",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:later",
+				}),
 			},
 		]);
 		expect(result.bypassed.runtime.jobQueue).toEqual([
@@ -174,7 +192,10 @@ describe("Tick queue progress priority", () => {
 				remainingDurationMs: 300,
 				target: {
 					ownerItemId: "owner:a",
-					lineUid: "line:older",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:older",
+					}),
 				},
 			},
 		});
@@ -217,7 +238,10 @@ describe("Tick queue progress priority", () => {
 				phase: "outbound",
 				target: {
 					ownerItemId: "owner:b",
-					lineUid: "line:water",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:water",
+					}),
 				},
 			},
 		});
@@ -268,6 +292,10 @@ describe("Tick queue progress priority", () => {
 			{
 				ownerItemId: "owner:b",
 				lineUid: "line:later",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:later",
+				}),
 				remainingMs: 900,
 			},
 		]);

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -19,7 +20,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			scale: 0.8,
 			materialUid: "artwork",
 		},
-		maxQueueSize: 1,
 	});
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
@@ -65,8 +65,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 							...constantLineConditions,
 							uid: "line:reserve",
 							title: "Reserve",
-							runtimeMs: 1000,
-
 							input: [
 								{
 									type: "materials",
@@ -86,22 +84,49 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 							],
 						},
 					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: "line:reserve",
+								lineUid: "line:reserve",
+								runtimeMs: 1000,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					},
 				},
 				material: {
 					...baseFn("material"),
-					units: {
-						amount: 4,
-					},
 					lines: [
 						{
 							...constantLineConditions,
 							uid: "line:material",
 							title: "Passive",
-							runtimeMs: 0,
-
 							input: [],
 						},
 					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: "line:material",
+								lineUid: "line:material",
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					},
+					units: {
+						amount: 4,
+						lines: [],
+					},
 				},
 				filler: {
 					...baseFn("filler"),
@@ -148,7 +173,10 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			...itemFn(`material:${index}`, "material", {
 				scope: "input",
 				ownerItemId: owner.id,
-				lineUid: "line:reserve",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:reserve",
+				}),
 				inputIndex: 0,
 			}),
 			remainingUnits: 2,
@@ -193,7 +221,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 		],
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {
+		defaultProductionByOwnerItemId: {
 			"material:0": null,
 		},
 	} satisfies RuntimeSchema.Type;
@@ -201,6 +229,10 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 		id: "job",
 		ownerItemId: owner.id,
 		lineUid: "line:reserve",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:reserve",
+		}),
 		durationMs: 1000,
 		remainingMs: 1000,
 	};

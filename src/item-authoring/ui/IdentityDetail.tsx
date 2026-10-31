@@ -86,7 +86,7 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 										}
 									</Markdown>
 								}
-								value={item.maxQueueSize}
+								value={item.production?.maxQueueSize ?? "No Production configured"}
 							/>
 							<DetailFact
 								label="Termination mode"

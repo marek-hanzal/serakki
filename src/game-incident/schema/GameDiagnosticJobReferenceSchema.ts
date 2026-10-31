@@ -5,6 +5,7 @@ export const GameDiagnosticJobReferenceSchema = z
 	.object({
 		jobId: IdSchema,
 		lineUid: IdSchema,
+		executionUid: IdSchema,
 		owner: GameDiagnosticItemReferenceSchema,
 	})
 	.strict();

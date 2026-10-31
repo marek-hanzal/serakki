@@ -397,8 +397,7 @@ const readItemLinesTextFx = Effect.fn("readItemLinesTextFx")(
 							...item.lines.map((line) =>
 								[
 									`- ${JSON.stringify(line.title)} [line:${JSON.stringify(line.uid)}]`,
-									`  UI: ${line.ui}; Default: ${line.default}; Trigger: ${line.trigger}${line.terminationCause === undefined ? "" : `; Termination cause: ${line.terminationCause}`}; Weight: ${line.weight}; Conditions: enable=${JSON.stringify(line.enable)}; disable=${JSON.stringify(line.disable)}; show=${JSON.stringify(line.show)}; hide=${JSON.stringify(line.hide)}`,
-									`  Base duration: ${line.runtimeMs} ms; Influences: ${JSON.stringify(line.influences ?? [])}`,
+									`  Weight: ${line.weight}; Conditions: enable=${JSON.stringify(line.enable)}; disable=${JSON.stringify(line.disable)}`,
 								].join("\n"),
 							),
 						]),
@@ -1112,7 +1111,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									"create_item",
 									{
 										annotations: StudioToolAnnotations.create,
-										description: `Create a saved Item with generated Item/Line UIDs and Studio defaults. Lines omit uid; duplicate Defaults or invalid Artwork/Music references reject. Input schema: ${JSON.stringify(schemaId)}.`,
+										description: `Create a saved Item with generated Item UID and Studio defaults. Supplied Line definitions retain their explicit UIDs for local Production and timer references; duplicate identities, multiple Default Productions or invalid references reject. Input schema: ${JSON.stringify(schemaId)}.`,
 										inputSchema:
 											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 									},

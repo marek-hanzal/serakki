@@ -8,10 +8,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { evaluateConditionsFx } from "~/production-condition/fx/evaluateConditionsFx";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import {
-	lineRunRuntime,
-	lineRunTestConfig,
-} from "~test/production-line/support/lineRunTestRuntime";
+import { lineRunRuntime, lineRunTestConfig } from "~test/line-execution/support/lineRunTestRuntime";
 
 const origin = {
 	scope: "board",

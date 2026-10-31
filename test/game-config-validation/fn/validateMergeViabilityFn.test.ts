@@ -91,6 +91,7 @@ describe("validateMergeViabilityFn", () => {
 					...portal,
 					units: {
 						amount: 2,
+						lines: [],
 					},
 				},
 			}),

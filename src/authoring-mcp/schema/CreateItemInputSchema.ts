@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { McpLineAuthoringSchema } from "~/authoring-mcp/schema/McpLineAuthoringSchema";
-import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Human-facing create input; omitted fields use the Studio draft values. */
@@ -9,7 +9,6 @@ export const CreateItemInputSchema = z
 	.omit({
 		artwork: true,
 		lines: true,
-		maxQueueSize: true,
 		uid: true,
 	})
 	.extend({
@@ -19,21 +18,19 @@ export const CreateItemInputSchema = z
 		artwork: ItemSchema.shape.artwork
 			.optional()
 			.describe("Optional Item artwork; defaults to the first Material in the open project."),
-		maxQueueSize: PositiveIntegerSchema.optional().describe(
-			"Optional accepted active and queued work count; defaults to one.",
-		),
 		lines: z
-			.array(McpLineAuthoringSchema)
+			.array(
+				McpLineAuthoringSchema.extend({
+					uid: LineSchema.shape.uid,
+				}),
+			)
 			.optional()
 			.describe(
-				"Optional production lines without UIDs; every line receives a fresh immutable UID. Omitted or empty lines create a passive item.",
+				"Optional standalone Line definitions with explicit immutable UIDs. Production and timer bindings refer to these exact local UIDs; Item creation preserves them.",
 			),
 	})
 	.strict()
 	.meta({
-		not: ItemSchema.meta()?.not,
-		if: ItemSchema.meta()?.if,
-		then: ItemSchema.meta()?.then,
 		id: "urn:serakki:schema:mcp:create-item-input",
 		$id: "urn:serakki:schema:mcp:create-item-input",
 		title: "Create item tool input",

@@ -29,14 +29,15 @@ const readSchedulerFn = (
 	operation: GraphOperation,
 	schedulers: ReadonlyMap<string, GraphOperation>,
 ): GraphOperation | undefined => {
-	if (operation.kind !== "line") return undefined;
-	const kind = match(operation.data.trigger)
+	if (operation.kind !== "line" || operation.execution === undefined) return undefined;
+	const execution = operation.execution;
+	const kind = match(execution.trigger)
 		.with("manual", () => undefined)
 		.with("clock-interval", () => "interval" as const)
 		.with("item-termination", () =>
-			operation.data.terminationCause === undefined
+			execution.terminationCause === undefined
 				? undefined
-				: SchedulerKindByCause[operation.data.terminationCause],
+				: SchedulerKindByCause[execution.terminationCause],
 		)
 		.exhaustive();
 	return kind === undefined

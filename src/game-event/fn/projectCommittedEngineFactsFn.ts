@@ -127,7 +127,7 @@ export const projectCommittedEngineFactsFn = ({
 							item.location.phase === "outbound" &&
 							item.location.target.kind === "line-input" &&
 							item.location.target.ownerItemId === fact.ownerItemId &&
-							item.location.target.lineUid === fact.lineUid
+							item.location.target.executionUid === fact.executionUid
 						);
 					}).length;
 					if (quantity > 0)
@@ -136,7 +136,7 @@ export const projectCommittedEngineFactsFn = ({
 							space: fact.space,
 							ownerItemId: fact.ownerItemId,
 							itemUid: fact.itemUid,
-							lineUid: fact.lineUid,
+							executionUid: fact.executionUid,
 							scheduledQuantity: quantity,
 						});
 				},
@@ -152,7 +152,7 @@ export const projectCommittedEngineFactsFn = ({
 						jobId: fact.jobId,
 						ownerItemId: fact.ownerItemId,
 						itemUid: fact.itemUid,
-						lineUid: fact.lineUid,
+						executionUid: fact.executionUid,
 					});
 				},
 			)

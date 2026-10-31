@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -89,6 +90,10 @@ describe("replayRuntimeStepsFx", () => {
 									id: "job:b",
 									ownerItemId: "owner:b",
 									lineUid: "line:later",
+									executionUid: readLineExecutionUidFn({
+										type: "production",
+										uid: "line:later",
+									}),
 									durationMs: 1_000,
 									remainingMs: 200,
 								},

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -51,9 +52,6 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		tree: {
-			maxQueueSize: 1,
-			lines: [],
-
 			uid: "tree",
 			progress: "default",
 			title: "Tree",
@@ -62,6 +60,7 @@ const config = GameConfigSchema.parse({
 				scale: 0.8,
 				materialUid: "artwork:tree",
 			},
+			lines: [],
 		},
 	},
 	spaces: [
@@ -143,7 +142,7 @@ const runtime = ({
 	items,
 	jobs,
 	jobQueue: [],
-	defaultLineByOwnerItemId: {},
+	defaultProductionByOwnerItemId: {},
 });
 
 const origin = {
@@ -328,7 +327,10 @@ it("resolves held identities through physical ownership without making them Boar
 			item("buffer", {
 				scope: "input",
 				ownerItemId: "self",
-				lineUid: "line",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line",
+				}),
 				inputIndex: 0,
 			}),
 			item("reserved", {
@@ -344,13 +346,19 @@ it("resolves held identities through physical ownership without making them Boar
 			item("nested", {
 				scope: "input",
 				ownerItemId: "reserved",
-				lineUid: "nested-line",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "nested-line",
+				}),
 				inputIndex: 0,
 			}),
 			item("remote-buffer", {
 				scope: "input",
 				ownerItemId: "remote",
-				lineUid: "line",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line",
+				}),
 				inputIndex: 0,
 			}),
 		],
@@ -359,6 +367,10 @@ it("resolves held identities through physical ownership without making them Boar
 				id: "job",
 				ownerItemId: "local",
 				lineUid: "line",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line",
+				}),
 				durationMs: 1000,
 				remainingMs: 1000,
 			},

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -9,7 +10,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -81,7 +82,7 @@ const storeTemporaryFx = Effect.fn("storeTemporaryMaterialTestItemFx")(function*
 }) {
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: "runtime:owner",
-		lineUid: "line:owner",
+		executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 		inputIndex: 0,
 		sourceItemId: id,
 		sourceItemRevision: revision,
@@ -108,7 +109,7 @@ describe("temporary material lifecycle", () => {
 				yield* storeTemporaryFx(younger);
 				yield* startLineFx({
 					ownerItemId: "runtime:owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 				});
 				const continued = yield* advanceStepsFx({
 					count: 4,
@@ -165,7 +166,7 @@ describe("temporary material lifecycle", () => {
 				yield* storeTemporaryFx(temporary);
 				yield* startLineFx({
 					ownerItemId: "runtime:owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 				});
 				return yield* advanceStepsFx({
 					count: 4,
@@ -197,7 +198,7 @@ describe("temporary material lifecycle", () => {
 				yield* storeTemporaryFx(temporary);
 				yield* startLineFx({
 					ownerItemId: "runtime:owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 				});
 				yield* spawnItemFx({
 					id: "runtime:blocker:one",

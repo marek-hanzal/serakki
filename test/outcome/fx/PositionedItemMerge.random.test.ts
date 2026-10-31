@@ -160,6 +160,11 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 				...base.items.source,
 				units: {
 					amount: 1,
+					lines: [
+						"a",
+						"b",
+						"c",
+					],
 				},
 				terminationMode: "kill-switch",
 				lines: [
@@ -171,11 +176,7 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 						...constantLineConditions,
 						uid,
 						title: uid,
-						trigger: "item-termination",
-						terminationCause: "depleted",
-						runtimeMs: 0,
 						input: [],
-
 						outcome: tableFn([
 							{
 								...dropFn(),
@@ -211,7 +212,7 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 								identities.add(props.source.id);
 								const result = yield* merge.applyFx(props);
 								selected.push(
-									result.runtime.jobQueue.map((request) => request.lineUid),
+									result.runtime.jobQueue.map((request) => request.executionUid),
 								);
 								return result;
 							}),

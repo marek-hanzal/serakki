@@ -6,6 +6,8 @@ import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/Diagn
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 interface OutcomeUse {
@@ -47,6 +49,12 @@ export namespace readConditionUsesFn {
 				readonly item: ItemSchema.Type;
 				readonly line: LineSchema.Type;
 				readonly fields: ReadonlyArray<(typeof LineConditionFields)[number]>;
+		  }
+		| {
+				readonly type: "production";
+				readonly item: ItemSchema.Type;
+				readonly production: ProductionSchema.Type;
+				readonly fields: ReadonlyArray<(typeof ProductionConditionFields)[number]>;
 		  }
 		| {
 				readonly type: "influence";
@@ -142,6 +150,19 @@ export const readConditionUsesFn = (
 			);
 			if (outcome !== undefined) uses.push(outcome);
 		}
+		for (const production of item.production?.lines ?? []) {
+			const fields = ProductionConditionFields.filter(
+				(field) => production[field] === conditionUid,
+			);
+			if (fields.length > 0)
+				uses.push({
+					type: "production",
+					item,
+					production,
+					fields,
+				});
+		}
+
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
 			const outcome = readOutcomeUseFn(
 				conditionUid,

@@ -1,5 +1,5 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -8,7 +8,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
 import {
 	itemOutcome,
 	tableFn,
@@ -245,7 +245,7 @@ describe("Previous Space", () => {
 
 	it("resolves the return at job completion, after navigation changed since the job started", () => {
 		const config = configFn(previous);
-		config.items.owner!.lines[0]!.runtimeMs = 300;
+		config.items.owner!.production!.lines[0]!.runtimeMs = 300;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -318,7 +318,7 @@ describe("Previous Space", () => {
 							...itemOutcome,
 						},
 					]),
-				).pipe(Effect.result);
+				);
 				return {
 					before,
 					rejected,
@@ -330,7 +330,12 @@ describe("Previous Space", () => {
 				}),
 			),
 		);
-		expect(Result.isFailure(result.rejected)).toBe(true);
+		expect(result.rejected).toMatchObject({
+			type: "block",
+			error: {
+				_tag: "PlacementUnavailableError",
+			},
+		});
 		expect(result.after).toBe(result.before);
 		expect(result.after.runtime).toMatchObject({
 			currentSpace: readSpaceInstanceIdFn({

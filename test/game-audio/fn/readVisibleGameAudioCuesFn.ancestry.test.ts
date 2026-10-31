@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -38,13 +39,25 @@ it("captures nested input ancestry before removal without requiring that identit
 						...constantLineConditions,
 						uid: "outer-line",
 						title: "Outer",
-						runtimeMs: 100,
-
 						input: [
 							materialFn("inner"),
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "outer-line",
+							lineUid: "outer-line",
+							runtimeMs: 100,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			inner: {
 				...base.items.reward,
@@ -54,13 +67,25 @@ it("captures nested input ancestry before removal without requiring that identit
 						...constantLineConditions,
 						uid: "inner-line",
 						title: "Inner",
-						runtimeMs: 100,
-
 						input: [
 							materialFn("payload"),
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "inner-line",
+							lineUid: "inner-line",
+							runtimeMs: 100,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			payload: {
 				...base.items.reward,
@@ -107,7 +132,10 @@ it("captures nested input ancestry before removal without requiring that identit
 				location: {
 					scope: "input",
 					ownerItemId: "outer-live",
-					lineUid: "outer-line",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "outer-line",
+					}),
 					inputIndex: 0,
 				},
 			},
@@ -117,7 +145,10 @@ it("captures nested input ancestry before removal without requiring that identit
 				location: {
 					scope: "input",
 					ownerItemId: "inner-live",
-					lineUid: "inner-line",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "inner-line",
+					}),
 					inputIndex: 0,
 				},
 			},

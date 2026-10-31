@@ -4,6 +4,8 @@ import { z } from "zod";
 export const DiagnosticRecordEntityEnumSchema = z
 	.enum({
 		Item: "item",
+		Line: "line",
+		Production: "production",
 		Space: "space",
 		Atmosphere: "atmosphere",
 		Material: "material",

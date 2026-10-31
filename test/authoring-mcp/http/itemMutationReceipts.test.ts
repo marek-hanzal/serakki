@@ -1,7 +1,8 @@
+import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { ItemMutationReceiptSchema } from "~/authoring-mcp/schema/ItemMutationReceiptSchema";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import {
 	cleanupMcpHarnesses,
@@ -31,8 +32,6 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	const client = await connectMcpClient(port);
 	const line = {
 		...readLineAuthoringFn(config.items.forge.lines[0]!),
-		ui: "simple",
-		default: true,
 	};
 	const callFn = async (name: string, input: Record<string, unknown>, serialized = true) => {
 		const response = await client.callTool({
@@ -48,16 +47,33 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	let receipt = await callFn("create_item", {
 		title: "Receipt fixture",
 		ui: "direct",
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					...constantProductionConditions,
+					uid: "receipt:production",
+					lineUid: "receipt:first-line",
+					default: true,
+					runtimeMs: 0,
+					ui: "simple",
+				},
+			],
+		},
 		lines: [
-			line,
+			{
+				...line,
+				uid: "receipt:first-line",
+			},
 		],
 	});
 	const itemUid = receipt.itemUids[0]!;
 	const firstLineUid = receipt.lineUids?.[0];
+	expect(firstLineUid).toBe("receipt:first-line");
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(created?.config.itemById.get(itemUid)?.lines[0]?.uid).toBe(firstLineUid);
-	expect(created?.config.itemById.get(itemUid)?.lines[0]?.ui).toBe("simple");
+	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.ui).toBe("simple");
 	expect(created?.config.itemById.get(itemUid)?.ui).toBe("direct");
 
 	receipt = await callFn("edit_item", {
@@ -110,37 +126,38 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		itemUid,
 		line,
 	});
-	const newDefaultLineUid = receipt.lineUids?.[0];
-	if (newDefaultLineUid === undefined) throw new Error("Missing generated Default Line UID.");
-	expect(newDefaultLineUid).not.toBe(firstLineUid);
+	const newLineUid = receipt.lineUids?.[0];
+	if (newLineUid === undefined) throw new Error("Missing generated Line UID.");
+	expect(newLineUid).not.toBe(firstLineUid);
 	expect(receipt.lineUids).toEqual([
-		newDefaultLineUid,
-		firstLineUid,
+		newLineUid,
 	]);
 	const withDefault = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(
-		withDefault?.config.itemById
-			.get(itemUid)
-			?.lines.find(({ uid }) => uid === newDefaultLineUid)?.default,
-	).toBe(true);
+	expect(withDefault?.config.itemById.get(itemUid)?.production?.lines).toMatchObject([
+		{
+			uid: "receipt:production",
+			lineUid: firstLineUid,
+			default: true,
+		},
+	]);
+
 	receipt = await callFn("replace_item_line", {
 		revision: receipt.revision,
 		itemUid,
-		lineUid: newDefaultLineUid,
+		lineUid: newLineUid,
 		line: {
 			...line,
-			ui: "default",
 			title: "Replacement",
 		},
 	});
 	expect(receipt.lineUids).toEqual([
-		newDefaultLineUid,
+		newLineUid,
 	]);
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById
 			.get(itemUid)
-			?.lines.find(({ uid }) => uid === newDefaultLineUid)?.ui,
-	).toBe("default");
+			?.lines.find(({ uid }) => uid === newLineUid)?.title,
+	).toBe("Replacement");
 	receipt = await callFn("edit_item_lines", {
 		revision: receipt.revision,
 		operations: [
@@ -150,7 +167,6 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 				lineUid: firstLineUid,
 				line: {
 					...line,
-					default: false,
 				},
 			},
 			{
@@ -158,7 +174,6 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 				itemUid,
 				line: {
 					...line,
-					default: false,
 				},
 			},
 		],
@@ -176,7 +191,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 			itemUid,
 			lineUids: [
 				batchLineUid,
-				newDefaultLineUid,
+				newLineUid,
 				firstLineUid,
 			],
 		},
@@ -184,7 +199,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	);
 	expect(receipt.lineUids).toEqual([
 		batchLineUid,
-		newDefaultLineUid,
+		newLineUid,
 		firstLineUid,
 	]);
 	receipt = await callFn("delete_item_line", {

@@ -9,12 +9,14 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
-import type { RuleSchema } from "~/production-action/schema/RuleSchema";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
+import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 type Source = readonly (string | number)[];
-type Rules = readonly RuleSchema.Type[];
 
 const orderFn = (
 	a: {
@@ -47,10 +49,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		]),
 	);
 	const operations: GraphOperation[] = [];
-	const operationSources = new Map<string, Source>();
+	const operationById = new Map<string, GraphOperation>();
 	const operationFn = (operation: GraphOperation) => {
 		operations.push(operation);
-		operationSources.set(operation.id, operation.source);
+		operationById.set(operation.id, operation);
 	};
 	const edges: GraphEdge[] = [];
 	const nodeFn = (kind: GraphNode["kind"], key: string, source: Source): string => {
@@ -236,10 +238,19 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		annotations: GraphEdge["annotations"] = {},
 	) => {
 		// JSON tuples avoid collisions between legal UIDs, separators and authored array indices.
-		const localSource =
-			operationId === undefined
-				? source
-				: source.slice(operationSources.get(operationId)?.length ?? 0);
+		const operation = operationId === undefined ? undefined : operationById.get(operationId);
+		const executionSource = operation?.kind === "line" ? operation.executionSource : undefined;
+		const isExecutionReference =
+			executionSource !== undefined &&
+			executionSource.every((part, index) => source[index] === part);
+		let localSource: Source = source;
+		if (operation !== undefined) localSource = source.slice(operation.source.length);
+		if (isExecutionReference)
+			localSource = [
+				"execution",
+				...source.slice(executionSource.length),
+			];
+
 		edges.push({
 			id: JSON.stringify([
 				operationId ?? "config",
@@ -287,43 +298,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			operationId,
 			annotations,
 		);
-	};
-	const rulesFn = (
-		owner: string,
-		operationId: string,
-		rules: Rules,
-		path: Source,
-		annotations: GraphEdge["annotations"] = {},
-	) => {
-		for (const [ruleIndex, rule] of rules.entries()) {
-			for (const [whenIndex, condition] of rule.when.entries()) {
-				if (condition.type === "in-stack") continue;
-				const source = [
-					...path,
-					ruleIndex,
-					"when",
-					whenIndex,
-					"query",
-					"selector",
-					"itemUid",
-				];
-				edgeFn(
-					owner,
-					nodeFn("item", condition.query.selector.itemUid, source),
-					"rule-reference",
-					source,
-					operationId,
-					{
-						...annotations,
-						rule,
-						condition,
-						ruleIndex,
-						whenIndex,
-						boardLocal: condition.query.distance !== "spaces",
-					},
-				);
-			}
-		}
 	};
 	const outcomeConditionsFn = (
 		owner: string,
@@ -578,70 +552,121 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			}
 		}
 	};
-	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
-		for (const [lineIndex, line] of item.lines.entries()) {
-			const source = [
+	/** Emits one authored use; collection order and candidate-pool selection are separate concerns. */
+	const compileLineUseFactsFn = ({
+		item,
+		line,
+		execution,
+		source,
+		owner,
+		base,
+	}: {
+		item: ItemSchema.Type;
+		line: LineSchema.Type;
+		execution: LineExecutionDefinition | undefined;
+		source: Source;
+		owner: string;
+		base: Source;
+	}) => {
+		const id = JSON.stringify([
+			execution === undefined ? "line" : "line-execution",
+			execution?.uid ?? line.uid,
+		]);
+		const executionSource = match(execution)
+			.returnType<Source | undefined>()
+			.with(undefined, () => undefined)
+			.with(
+				{
+					type: "production",
+				},
+				(execution) => [
+					...base,
+					"production",
+					"lines",
+					(item.production?.lines ?? []).findIndex(
+						({ uid }) => uid === execution.sourceUid,
+					),
+				],
+			)
+			.otherwise((execution) => [
 				...base,
+				execution.type,
 				"lines",
-				lineIndex,
-			];
-			const id = JSON.stringify([
-				"line",
-				line.uid,
+				(item[execution.type]?.lines ?? []).indexOf(line.uid),
 			]);
-			operationFn({
-				id,
+
+		operationFn({
+			id,
+			owner,
+			kind: "line",
+			source,
+			data: line,
+			execution,
+			executionSource,
+		});
+		for (const [inputIndex, input] of line.input.entries()) {
+			const inputPath = [
+				...source,
+				"input",
+				inputIndex,
+			];
+			const annotations = {
+				input,
+				inputIndex,
+				boardLocal: true,
+			};
+			const selectorRef = [
+				...inputPath,
+				"query",
+				"selector",
+				"itemUid",
+			];
+			edgeFn(
+				nodeFn("item", input.query.selector.itemUid, selectorRef),
 				owner,
-				kind: "line",
-				source,
-				data: line,
-			});
-			for (const [inputIndex, input] of line.input.entries()) {
-				const inputPath = [
-					...source,
-					"input",
-					inputIndex,
-				];
-				const annotations = {
-					input,
-					inputIndex,
-					boardLocal: true,
-				};
-				const selectorRef = [
+				input.type === "materials" ? "line-material" : "line-unit-selector",
+				selectorRef,
+				id,
+				annotations,
+			);
+			if (input.units !== undefined) {
+				const ref = [
 					...inputPath,
-					"query",
-					"selector",
-					"itemUid",
+					"units",
+					"from",
 				];
-				edgeFn(
-					nodeFn("item", input.query.selector.itemUid, selectorRef),
-					owner,
-					input.type === "materials" ? "line-material" : "line-unit-selector",
-					selectorRef,
-					id,
-					annotations,
-				);
-				if (input.units !== undefined) {
-					const ref = [
-						...inputPath,
-						"units",
-						"from",
-					];
-					const payer =
-						input.units.from === "self"
-							? owner
-							: nodeFn("item", input.query.selector.itemUid, ref);
-					edgeFn(payer, owner, "line-unit-cost", ref, id, annotations);
-				}
+				const payer =
+					input.units.from === "self"
+						? owner
+						: nodeFn("item", input.query.selector.itemUid, ref);
+				edgeFn(payer, owner, "line-unit-cost", ref, id, annotations);
 			}
-			for (const conditionField of LineConditionFields) {
+		}
+		for (const conditionField of LineConditionFields) {
+			const conditionSource = [
+				...source,
+				conditionField,
+			];
+			edgeFn(
+				owner,
+				nodeFn("condition", line[conditionField], conditionSource),
+				"line-condition",
+				conditionSource,
+				id,
+				{
+					conditionField,
+				},
+			);
+		}
+		if (execution?.type === "production" && executionSource !== undefined)
+			for (const conditionField of ProductionConditionFields) {
 				const conditionSource = [
-					...source,
+					...executionSource,
 					conditionField,
 				];
 				edgeFn(
 					owner,
-					nodeFn("condition", line[conditionField], conditionSource),
+					nodeFn("condition", execution[conditionField], conditionSource),
 					"line-condition",
 					conditionSource,
 					id,
@@ -650,35 +675,62 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					},
 				);
 			}
-			for (const [influenceIndex, influenceUid] of (line.influences ?? []).entries()) {
-				const influenceSource = [
-					...source,
-					"influences",
-					influenceIndex,
-				];
-				edgeFn(
-					owner,
-					nodeFn("influence", influenceUid, influenceSource),
-					"line-influence",
-					influenceSource,
-					id,
-					{
-						influenceIndex,
-					},
-				);
-			}
-			outcomeFn(
+
+		for (const [influenceIndex, influenceUid] of (execution?.influences ?? []).entries()) {
+			const influenceSource = [
+				...(executionSource ?? source),
+				"influences",
+				influenceIndex,
+			];
+			edgeFn(
 				owner,
+				nodeFn("influence", influenceUid, influenceSource),
+				"line-influence",
+				influenceSource,
 				id,
-				line.outcome,
-				[
-					...source,
-					"outcome",
-				],
-				"line-item-outcome",
+				{
+					influenceIndex,
+				},
 			);
 		}
+		outcomeFn(
+			owner,
+			id,
+			line.outcome,
+			[
+				...source,
+				"outcome",
+			],
+			"line-item-outcome",
+		);
 	};
+	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
+		const executions = readItemLineExecutionsFn({
+			item,
+		});
+		for (const [lineIndex, line] of item.lines.entries()) {
+			const source = [
+				...base,
+				"lines",
+				lineIndex,
+			];
+			const uses = executions.filter((execution) => execution.lineUid === line.uid);
+			for (const execution of uses.length === 0
+				? [
+						undefined,
+					]
+				: uses)
+				compileLineUseFactsFn({
+					item,
+					line,
+					execution,
+					source,
+					owner,
+					base,
+				});
+		}
+	};
+
 	const compileItemMergeFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
 			const source = [
@@ -838,10 +890,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				kind: "lifetime",
 				data: item.lifetime,
 			});
-			rulesFn(owner, id, item.lifetime.rules, [
-				...source,
-				"rules",
-			]);
 		}
 		if (item.interval !== undefined) {
 			operationFn({

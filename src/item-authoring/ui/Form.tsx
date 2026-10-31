@@ -48,7 +48,8 @@ interface FormProps extends PropsWithChildren {
 	readonly outcomeSetIndex?: number;
 	readonly outcomeRollIndex?: number;
 	readonly outcomeIndex?: number;
-	readonly productionLineUid?: string;
+	readonly lineUid?: string;
+	readonly productionUid?: string;
 	readonly resourceUid?: string;
 	readonly sectionId?: SectionId;
 	readonly uid: string;
@@ -67,7 +68,8 @@ export const Form = ({
 	outcomeSetIndex,
 	outcomeRollIndex,
 	outcomeIndex,
-	productionLineUid,
+	lineUid,
+	productionUid,
 	resourceUid,
 	sectionId = "identity",
 	uid,
@@ -101,7 +103,8 @@ export const Form = ({
 			outcomeSetIndex={outcomeSetIndex}
 			outcomeRollIndex={outcomeRollIndex}
 			outcomeIndex={outcomeIndex}
-			productionLineUid={productionLineUid}
+			lineUid={lineUid}
+			productionUid={productionUid}
 			resourceUid={resourceUid}
 			sectionId={sectionId}
 		>

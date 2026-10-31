@@ -43,15 +43,7 @@ export const createConfigFn = (
 			timer.interval === undefined
 				? []
 				: [
-						LineSchema.parse({
-							...constantLineConditions,
-							uid: "pulse",
-							title: "Pulse",
-							trigger: "clock-interval",
-							input: [],
-
-							runtimeMs: 1000,
-						}),
+						LineSchema.parse({...constantLineConditions,uid: "pulse",title: "Pulse",input: []}),
 					],
 	});
 	return GameConfigSchema.parse({
@@ -114,16 +106,17 @@ export const createConfigFn = (
 			],
 		},
 		items: {
-			mover: itemFn("mover", {
-				lines: [
-					LineSchema.parse({
-						...constantLineConditions,
-						uid: "move",
-						title: "Move",
-						input: [],
-
-						runtimeMs: 100,
-						outcome: OutcomeTableSchema.parse([
+			mover: itemFn("mover", {merge: [
+					{
+						action: "consume",
+						effect: "replace",
+						target: {
+							type: "item",
+							itemUid: "old",
+						},
+						result: replacement.uid,
+					},
+				],lines:[LineSchema.parse({...constantLineConditions,uid: "move",title: "Move",input: [],outcome: OutcomeTableSchema.parse([
 							{
 								weight: 1,
 								...constantOutcomeConditions,
@@ -140,32 +133,12 @@ export const createConfigFn = (
 									},
 								],
 							},
-						]),
-					}),
-				],
-				merge: [
-					{
-						action: "consume",
-						effect: "replace",
-						target: {
-							type: "item",
-							itemUid: "old",
-						},
-						result: replacement.uid,
-					},
-				],
-			}),
+						])})],production:{maxQueueSize:1,lines:[{uid:"move",lineUid:"move",runtimeMs:100,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]}}),
 			old: sameDefinition
 				? replacement
 				: itemFn("old", {
-						lifetime: {
-							durationMs: 10000,
-							enable: true,
-							rules: [],
-						},
-						interval: {
-							intervalMs: 10000,
-						},
+						lifetime: {durationMs: 10000,lines:[]},
+						interval: {intervalMs: 10000,lines:[]},
 					}),
 			...(sameDefinition
 				? {}

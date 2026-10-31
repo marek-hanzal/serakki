@@ -169,7 +169,6 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 		"Force cleanup:",
 		`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,
 		`- Merge rules removed: ${formatListFn(impact.removedMergeRules.map(({ ownerItemUid, ruleNumber }) => `${ownerItemUid}#${ruleNumber}`))}`,
-		`- Lifetime rules removed (timer retained): ${formatListFn(impact.removedLifetimeRules.map(({ ownerItemUid, ruleNumber }) => `lifetime rule items.${ownerItemUid}.lifetime.rules.${ruleNumber - 1} from ${project.config.itemById.get(ownerItemUid)?.title ?? ownerItemUid} (${ownerItemUid})`))}`,
 		...impact.removedSpaceEntries.map(
 			(space) =>
 				`- Space ${space.title} (${space.spaceUid}): ${space.count} placements removed`,

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -8,8 +9,8 @@ import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
@@ -38,18 +39,12 @@ it("replaces one space and its full ownership tree while retaining another space
 			...base.items,
 			water: {
 				...base.items.water,
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 10000,
-				},
 				lines: [
 					{
 						...constantLineConditions,
 						uid: "water:buffer",
 						title: "Buffer",
 						description: "Buffer",
-						runtimeMs: 1000,
 						input: [
 							{
 								type: "materials",
@@ -69,6 +64,24 @@ it("replaces one space and its full ownership tree while retaining another space
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "water:buffer",
+							lineUid: "water:buffer",
+							runtimeMs: 1000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
+				lifetime: {
+					durationMs: 10000,
+					lines: [],
+				},
 			},
 		},
 	});
@@ -77,7 +90,10 @@ it("replaces one space and its full ownership tree while retaining another space
 			yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: "runtime:forge",
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 			});
 			const prepared = yield* readRuntimeFx();
 			const buffered = prepared.items.find(
@@ -105,7 +121,10 @@ it("replaces one space and its full ownership tree while retaining another space
 								location: {
 									scope: "input" as const,
 									ownerItemId: "buffer-owner",
-									lineUid: "line:forge:run",
+									executionUid: readLineExecutionUidFn({
+										type: "production",
+										uid: "line:forge:run",
+									}),
 									inputIndex: 0,
 								},
 							};
@@ -121,7 +140,10 @@ it("replaces one space and its full ownership tree while retaining another space
 									target: {
 										kind: "line-input" as const,
 										ownerItemId: "buffer-owner",
-										lineUid: "line:forge:run",
+										executionUid: readLineExecutionUidFn({
+											type: "production",
+											uid: "line:forge:run",
+										}),
 										inputIndex: 0,
 									},
 								},
@@ -150,7 +172,10 @@ it("replaces one space and its full ownership tree while retaining another space
 						location: {
 							scope: "input",
 							ownerItemId: buffered.id,
-							lineUid: "water:buffer",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "water:buffer",
+							}),
 							inputIndex: 0,
 						},
 					},
@@ -159,10 +184,13 @@ it("replaces one space and its full ownership tree while retaining another space
 					{
 						id: "queued-forge",
 						ownerItemId: "runtime:forge",
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 					},
 				],
-				defaultLineByOwnerItemId: {
+				defaultProductionByOwnerItemId: {
 					"runtime:forge": "line:forge:run",
 					[buffered.id]: "water:buffer",
 				},
@@ -253,8 +281,8 @@ it("replaces one space and its full ownership tree while retaining another space
 					id: `other:${request.id}`,
 					ownerItemId: ids.get(request.ownerItemId)!,
 				})),
-				defaultLineByOwnerItemId: Object.fromEntries(
-					Object.entries(source.defaultLineByOwnerItemId).map(([id, lineUid]) => [
+				defaultProductionByOwnerItemId: Object.fromEntries(
+					Object.entries(source.defaultProductionByOwnerItemId).map(([id, lineUid]) => [
 						ids.get(id)!,
 						lineUid,
 					]),
@@ -274,9 +302,9 @@ it("replaces one space and its full ownership tree while retaining another space
 					...source.jobQueue,
 					...other.jobQueue,
 				],
-				defaultLineByOwnerItemId: {
-					...source.defaultLineByOwnerItemId,
-					...other.defaultLineByOwnerItemId,
+				defaultProductionByOwnerItemId: {
+					...source.defaultProductionByOwnerItemId,
+					...other.defaultProductionByOwnerItemId,
 				},
 			};
 			yield* assertRuntimeFx({
@@ -314,7 +342,9 @@ it("replaces one space and its full ownership tree while retaining another space
 	);
 	expect(result.after.jobs).toEqual(result.other.jobs);
 	expect(result.after.jobQueue).toEqual(result.other.jobQueue);
-	expect(result.after.defaultLineByOwnerItemId).toEqual(result.other.defaultLineByOwnerItemId);
+	expect(result.after.defaultProductionByOwnerItemId).toEqual(
+		result.other.defaultProductionByOwnerItemId,
+	);
 	expect(result.after.items.some(({ id }) => result.removedIds.includes(id))).toBe(false);
 	const created = result.after.items.filter((item) => !item.id.startsWith("other:"));
 	expect(created).toHaveLength(1);
@@ -380,16 +410,12 @@ it("discards a self-depleted or departed owner and its active job when replacing
 			...base.items,
 			forge: {
 				...base.items.forge,
-				units: {
-					amount: 1,
-				},
 				lines: [
 					{
 						...constantLineConditions,
 						uid: "line:forge:run",
 						title: "Run",
 						description: "Spend the final unit.",
-						runtimeMs: 1000,
 						input: [
 							{
 								type: "units" as const,
@@ -408,6 +434,24 @@ it("discards a self-depleted or departed owner and its active job when replacing
 						],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:forge:run",
+							lineUid: "line:forge:run",
+							runtimeMs: 1000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
+				units: {
+					amount: 1,
+					lines: [],
+				},
 			},
 		},
 	});
@@ -429,7 +473,10 @@ it("discards a self-depleted or departed owner and its active job when replacing
 			});
 			yield* startLineFx({
 				ownerItemId: "runtime:forge",
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 			});
 			const before = yield* readRuntimeFx();
 			yield* assertRuntimeFx({

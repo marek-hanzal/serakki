@@ -114,8 +114,6 @@ const config = GameConfigSchema.parse({
 			uid: "lamp",
 			progress: "default",
 			title: "Lamp",
-			maxQueueSize: 1,
-			lines: [],
 			artwork: {
 				scale: 1,
 				materialUid: "art",
@@ -138,6 +136,7 @@ const config = GameConfigSchema.parse({
 					},
 				},
 			},
+			lines: [],
 		},
 	},
 });

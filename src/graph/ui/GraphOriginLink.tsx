@@ -1,11 +1,74 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ArrowUpRight } from "lucide-react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
-import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
+import type { SectionId } from "~/item-authoring/type/SectionId";
+
+/** An executable operation still keeps definition-authored inputs and outcomes at their own location. */
+const readLineOriginFn = (
+	operation: Extract<
+		GraphOperation,
+		{
+			readonly kind: "line";
+		}
+	>,
+	source: GraphEdge["source"],
+): {
+	readonly sectionId: SectionId;
+	readonly productionUid?: string;
+} => {
+	if (
+		operation.executionSource === undefined ||
+		!operation.executionSource.every((segment, index) => source[index] === segment)
+	)
+		return {
+			sectionId: "lines",
+		};
+	return match(operation.execution)
+		.returnType<{
+			readonly sectionId: SectionId;
+			readonly productionUid?: string;
+		}>()
+		.with(
+			{
+				type: "production",
+			},
+			({ sourceUid }) => ({
+				sectionId: "production",
+				productionUid: sourceUid,
+			}),
+		)
+		.with(
+			{
+				type: "interval",
+			},
+			() => ({
+				sectionId: "interval",
+			}),
+		)
+		.with(
+			{
+				type: "lifetime",
+			},
+			() => ({
+				sectionId: "lifetime",
+			}),
+		)
+		.with(
+			{
+				type: "units",
+			},
+			() => ({
+				sectionId: "units",
+			}),
+		)
+		.otherwise(() => ({
+			sectionId: "lines",
+		}));
+};
 
 /** Authored occurrence coordinates become a Studio destination, never a printed config path. */
 export const GraphOriginLink = ({
@@ -27,38 +90,47 @@ export const GraphOriginLink = ({
 		const ownerUid = operation.owner.slice(5);
 		const owner = project.config.itemById.get(ownerUid);
 		if (owner === undefined) return null;
-		const sectionId = match(operation)
+		const target = match(operation)
 			.with(
 				{
 					kind: "line",
 				},
-				({ data }) => readLineSectionFn(data),
+				(line) => readLineOriginFn(line, edge.source),
 			)
 			.with(
 				{
 					kind: "merge",
 				},
-				() => "merges" as const,
+				() => ({
+					sectionId: "merges" as const,
+				}),
 			)
 			.with(
 				{
 					kind: "lifetime",
 				},
-				() => "lifetime" as const,
+				() => ({
+					sectionId: "lifetime" as const,
+				}),
 			)
 			.with(
 				{
 					kind: "interval",
 				},
-				() => "interval" as const,
+				() => ({
+					sectionId: "interval" as const,
+				}),
 			)
 			.with(
 				{
 					kind: "depletion",
 				},
-				() => "units" as const,
+				() => ({
+					sectionId: "units" as const,
+				}),
 			)
 			.exhaustive();
+		const { sectionId } = target;
 		const location = [
 			owner.title,
 			match(operation)
@@ -136,6 +208,14 @@ export const GraphOriginLink = ({
 				}}
 				search={{
 					lineUid: operation.kind === "line" ? operation.data.uid : undefined,
+					productionUid: match(target)
+						.with(
+							{
+								productionUid: P.string,
+							},
+							({ productionUid }) => productionUid,
+						)
+						.otherwise(() => undefined),
 					merge: operation.kind === "merge" ? Number(operation.source[3]) : undefined,
 					input: annotations.inputIndex,
 					rule: annotations.ruleIndex,

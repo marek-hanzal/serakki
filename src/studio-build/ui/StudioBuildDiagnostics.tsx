@@ -55,7 +55,7 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 				code: "line:duplicate-uid",
 			},
 			{
-				code: "line:multiple-selections",
+				code: "production:multiple-selections",
 			},
 			(diagnostic) => {
 				return [
@@ -104,7 +104,7 @@ const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionI
 		.with("merge:invalid", () => {
 			return "merges";
 		})
-		.with("input:units-invalid", "line:duplicate-uid", "line:multiple-selections", () => {
+		.with("input:units-invalid", "line:duplicate-uid", "production:multiple-selections", () => {
 			return "production";
 		})
 		.with("units:stochastic-renewal", "units:missing-renewal", () => {
@@ -130,7 +130,7 @@ const readStudioGameDiagnosticTargetsFn = (
 		const pathSection =
 			item === undefined
 				? undefined
-				: readSectionForPathFn(diagnostic.path.slice(2), item.lines);
+				: readSectionForPathFn(diagnostic.path.slice(2));
 		return item === undefined
 			? []
 			: [

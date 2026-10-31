@@ -250,10 +250,23 @@ it("retains every authored resource identity and field path without inventing op
 						uid: "gather",
 						title: "Gather",
 						artwork: "line-art",
-						runtimeMs: 0,
 						input: [],
 					},
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "gather",
+							lineUid: "gather",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 	});

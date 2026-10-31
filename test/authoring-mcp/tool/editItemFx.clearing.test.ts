@@ -43,7 +43,10 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 				...initial.config.itemById.get("water")!,
 				music: "music:assigned",
 				terminationMode: "kill-switch",
-				maxQueueSize: 7,
+				production: {
+					maxQueueSize: 7,
+					lines: [],
+				},
 				ui: "default",
 			},
 		}),

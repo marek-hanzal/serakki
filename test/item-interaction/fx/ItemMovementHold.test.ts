@@ -23,21 +23,18 @@ describe("player movement hold", () => {
 		const config = configFn();
 		config.items.source.interval = {
 			intervalMs: 100,
+			lines: [
+				"wander",
+			],
 		};
 		config.items.source.lines = [
 			{
 				...constantLineConditions,
 				uid: "wander",
-				ui: "default",
 				title: "Wander",
-				trigger: "clock-interval",
 				weight: 1,
-				default: false,
-				show: "condition:never",
 				enable: "condition:always",
-				runtimeMs: 0,
 				input: [],
-
 				outcome: [
 					{
 						weight: 1,
@@ -67,6 +64,10 @@ describe("player movement hold", () => {
 					},
 				],
 			},
+		];
+		config.items.source.production = undefined;
+		config.items.source.interval!.lines = [
+			"wander",
 		];
 		Effect.runSync(
 			Effect.gen(function* () {

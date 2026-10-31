@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -94,16 +95,11 @@ export const config = GameConfigSchema.parse({
 	items: {
 		producer: {
 			...createSimpleItem("producer"),
-			units: {
-				amount: 5,
-			},
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "work",
 					title: "Work",
-
-					runtimeMs: 200,
 					input: [
 						{
 							type: "materials",
@@ -127,19 +123,30 @@ export const config = GameConfigSchema.parse({
 					],
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "work",
+						lineUid: "work",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
+			units: {
+				amount: 5,
+				lines: [],
+			},
 		},
 		food: {
 			...createSimpleItem("food"),
-			lifetime: {
-				enable: true,
-				rules: [],
-				durationMs: 10_000,
-			},
 			lines: [
 				createLine({
 					uid: "rot",
-					trigger: "item-termination",
-					terminationCause: "expired" as const,
 					outcome: OutcomeTableSchema.parse([
 						{
 							...constantOutcomeConditions,
@@ -164,6 +171,26 @@ export const config = GameConfigSchema.parse({
 					]),
 				}),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "rot",
+						lineUid: "rot",
+						runtimeMs: 0,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
+			lifetime: {
+				durationMs: 10_000,
+				lines: [
+					"rot",
+				],
+			},
 		},
 		waste: createSimpleItem("waste"),
 		blocker: createSimpleItem("blocker"),
@@ -199,7 +226,10 @@ export const state = StateSchema.parse({
 			location: {
 				scope: "input",
 				ownerItemId: "owner",
-				lineUid: "work",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "work",
+				}),
 				inputIndex: 0,
 			},
 			schedule: {

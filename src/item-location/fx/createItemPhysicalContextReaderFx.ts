@@ -4,7 +4,7 @@ import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 
 import type { RuntimeOwnershipLookup } from "~/game-runtime/type/RuntimeOwnershipLookup";
 

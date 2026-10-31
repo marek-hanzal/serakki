@@ -52,10 +52,12 @@ const runMoveFx = () =>
 				origin: locationFn(1, 1),
 				outcome: tableFn(),
 			});
-			const [applied, next] = yield* applyOutcomeTableFx({
+			const applied = yield* applyOutcomeTableFx({
 				outcome: resolved,
 				runtime,
 			});
+			if (applied.type === "block") return yield* applied.error;
+			const next = applied.runtime;
 			return [
 				applied,
 				next,
@@ -527,7 +529,9 @@ describe("Move outcome", () => {
 					location: locationFn(1, 1),
 				});
 				yield* surroundFx([]);
-				yield* runMoveFx();
+				const applied = yield* runMoveFx();
+				expect(applied.type).toBe("noop");
+				expect(applied.effects).toEqual([]);
 				return {
 					source,
 					transition: yield* (yield* CommittedTransitionsFx).read,

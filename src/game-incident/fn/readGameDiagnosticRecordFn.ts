@@ -97,7 +97,7 @@ export const readGameDiagnosticRecordFn = (
 		jobsRemoved: [],
 		queueAdded: [],
 		queueRemoved: [],
-		defaultLinesChanged: [],
+		defaultProductionsChanged: [],
 		deliveries: [],
 		truncated: false,
 	};
@@ -133,7 +133,10 @@ export const readGameDiagnosticRecordFn = (
 	history.jobsRemoved = readCollectionFn(props.history.jobsRemoved, budget);
 	history.queueAdded = readCollectionFn(props.history.queueAdded, budget);
 	history.queueRemoved = readCollectionFn(props.history.queueRemoved, budget);
-	history.defaultLinesChanged = readCollectionFn(props.history.defaultLinesChanged, budget);
+	history.defaultProductionsChanged = readCollectionFn(
+		props.history.defaultProductionsChanged,
+		budget,
+	);
 	history.deliveries = readCollectionFn(props.history.deliveries, budget);
 	history.truncated = budget.truncated;
 	data.historyTruncated = budget.truncated;

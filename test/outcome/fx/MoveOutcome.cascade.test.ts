@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Random } from "effect";
@@ -6,7 +7,7 @@ import { createCascadeConfig, setupFx, applyFx, move } from "./MoveOutcome.casca
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 
@@ -17,7 +18,10 @@ it("caps a fresh-identity cascade, finishes non-Move outcomes and admits later w
 			const store = yield* CommittedTransitionsFx;
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				lineUid: "wander",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "wander",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -28,7 +32,10 @@ it("caps a fresh-identity cascade, finishes non-Move outcomes and admits later w
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				lineUid: "wander",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "wander",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

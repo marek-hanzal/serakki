@@ -1,24 +1,23 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
-import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
-import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProductionAdmissionOpenFn";
-import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import { resolveItemLifetimeEnabledFx } from "~/item-schedule/fx/resolveItemLifetimeEnabledFx";
+import { resolveLineRunFx } from "~/line-execution/fx/resolveLineRunFx";
+import { isItemProductionAdmissionOpenFn } from "~/line-execution/fn/isItemProductionAdmissionOpenFn";
+import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
 
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
 
 export namespace readItemLineInputsFx {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly line: LineSchema.Type;
+		readonly line: LineExecutionDefinition;
 		readonly runtime: RuntimeSchema.Type;
 	}
 
@@ -60,13 +59,13 @@ const selectMaterialClockFn = (
 const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMaterialInputFx")(
 	function* ({
 		ownerItemId,
-		lineUid,
+		executionUid,
 		inputIndex,
 		job,
 		runtime,
 	}: {
 		readonly ownerItemId: IdSchema.Type | undefined;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly inputIndex: number;
 		readonly job: JobSchema.Type | undefined;
 		readonly runtime: RuntimeSchema.Type;
@@ -87,7 +86,7 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 			) {
 				if (
 					location.ownerItemId !== ownerItemId ||
-					location.lineUid !== lineUid ||
+					location.executionUid !== executionUid ||
 					location.inputIndex !== inputIndex
 				)
 					continue;
@@ -112,11 +111,7 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 			} else continue;
 			const lifetimeActive =
 				item.schedule?.remainingDurationMs !== undefined &&
-				item.item.lifetime !== undefined &&
-				(yield* resolveItemLifetimeEnabledFx({
-					item,
-					runtime,
-				}));
+				item.item.lifetime !== undefined;
 			const intervalActive =
 				item.schedule?.remainingIntervalMs !== undefined &&
 				item.item.interval !== undefined &&
@@ -152,25 +147,25 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 	runtime,
 }: readItemLineInputsFx.Props) {
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
-	const liveLine = owner?.item.lines.find((candidate) => candidate.uid === line.uid);
+	const liveLine = owner?.item.lines.find((candidate) => candidate.uid === line.lineUid);
 	const plan =
 		owner?.location.scope === "board" && liveLine !== undefined
 			? yield* planLineInputAutofillFx({
 					ownerItemId: owner.id,
-					lineUid: line.uid,
+					executionUid: line.uid,
 					runtime,
 				})
 			: undefined;
 
 	const job = runtime.jobs.find(
-		(candidate) => candidate.ownerItemId === ownerItemId && candidate.lineUid === line.uid,
+		(candidate) => candidate.ownerItemId === ownerItemId && candidate.executionUid === line.uid,
 	);
 	// Resolve the whole line so several inputs cannot claim the same remaining units.
 	const unitReadiness =
 		owner?.location.scope === "board" && liveLine?.input.some((input) => input.type === "units")
 			? yield* resolveLineRunFx({
 					ownerItemId: owner.id,
-					lineUid: line.uid,
+					executionUid: line.uid,
 					runtime,
 				})
 			: undefined;
@@ -226,7 +221,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			continue;
 		const { filled, committed, buffered, clock } = yield* readStoredMaterialInputFx({
 			ownerItemId,
-			lineUid: line.uid,
+			executionUid: line.uid,
 			inputIndex,
 			job,
 			runtime,
@@ -238,7 +233,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 				? 0
 				: readLineInputDeliveryClaimsFn({
 						ownerItemId,
-						lineUid: line.uid,
+						executionUid: line.uid,
 						inputIndex,
 						runtime,
 					}).length);
@@ -270,7 +265,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 				!runtime.jobQueue.some(
 					(request) =>
 						request.ownerItemId === ownerItemId &&
-						request.lineUid === line.uid &&
+						request.executionUid === line.uid &&
 						request.materialSelected,
 				) &&
 				owner?.location.scope === "board" &&
@@ -278,7 +273,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 				isItemProductionAdmissionOpenFn(owner) &&
 				!isLineInputClosedFn({
 					ownerItemId: owner.id,
-					lineUid: line.uid,
+					executionUid: line.uid,
 					runtime,
 				}) &&
 				sourceQuantity > 0,

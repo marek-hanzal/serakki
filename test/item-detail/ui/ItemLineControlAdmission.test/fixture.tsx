@@ -1,6 +1,8 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
+	constantProductionConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -213,15 +215,44 @@ export const setup = async ({
 				owner: {
 					...itemFn("owner"),
 					ui,
-					maxQueueSize: 5,
+					production: {
+						maxQueueSize: 5,
+						lines: [
+							{
+								...constantProductionConditions,
+								uid: "production:main",
+								lineUid: "main",
+								ui: lineUi,
+								default: true,
+								runtimeMs: 1_000,
+								hide:
+									blocker === "hide"
+										? "condition:nearby-flag"
+										: constantProductionConditions.hide,
+								influences:
+									blocker === "duration-overflow"
+										? [
+												"influence:overflow",
+											]
+										: undefined,
+							},
+							...(ui !== "default"
+								? [
+										{
+											...constantProductionConditions,
+											uid: "production:alternate",
+											lineUid: "alternate",
+											runtimeMs: 1_000,
+										},
+									]
+								: []),
+						],
+					},
 					lines: [
 						{
 							...constantLineConditions,
 							uid: "main",
 							title: "Main",
-							ui: lineUi,
-							default: true,
-							runtimeMs: 1000,
 							input: [
 								{
 									type: "materials",
@@ -236,16 +267,6 @@ export const setup = async ({
 								blocker === "disable"
 									? "condition:nearby-flag"
 									: constantLineConditions.disable,
-							hide:
-								blocker === "hide"
-									? "condition:nearby-flag"
-									: constantLineConditions.hide,
-							influences:
-								blocker === "duration-overflow"
-									? [
-											"influence:overflow",
-										]
-									: undefined,
 						},
 						...(ui !== "default"
 							? [
@@ -253,7 +274,6 @@ export const setup = async ({
 										...constantLineConditions,
 										uid: "alternate",
 										title: "Alternate",
-										runtimeMs: 1000,
 										input: [],
 									},
 								]
@@ -296,7 +316,10 @@ export const setup = async ({
 										location: {
 											scope: "input" as const,
 											ownerItemId: ownerId,
-											lineUid: "main",
+											executionUid: readLineExecutionUidFn({
+												type: "production",
+												uid: "production:main",
+											}),
 											inputIndex: 0,
 										},
 									}
@@ -395,6 +418,8 @@ export const setup = async ({
 		const owner = runtime.items.find((item) => item.id === ownerId)!;
 		if (owner.location.scope !== "board") throw new Error("Expected Board owner.");
 		const line = owner.item.lines[0]!;
+		const production = owner.item.production?.lines[0];
+		if (production === undefined) throw new Error("Expected configured Production.");
 		const availability = game.readFn(
 			evaluateConditionGateFx({
 				allow: line.enable,
@@ -406,8 +431,8 @@ export const setup = async ({
 		);
 		const visibility = game.readFn(
 			evaluateConditionGateFx({
-				allow: line.show,
-				veto: line.hide,
+				allow: production.show,
+				veto: production.hide,
 				origin: owner.location,
 				subjectItemId: owner.id,
 				runtime,

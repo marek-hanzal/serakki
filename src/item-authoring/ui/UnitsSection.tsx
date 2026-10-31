@@ -5,13 +5,13 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
-import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
+import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 
 /** Units owns its supply and depletion lines without another capability status or rule gate. */
 export const UnitsSection = () => {
-	const { form } = useFormSession();
+	const { form, lineUid } = useFormSession();
 
 	return (
 		<div
@@ -30,6 +30,7 @@ export const UnitsSection = () => {
 							onEnableFn={() =>
 								form.setFieldValue("units", {
 									amount: 1,
+									lines: [],
 								})
 							}
 						/>
@@ -55,17 +56,29 @@ export const UnitsSection = () => {
 											required
 											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											onBlurFn={field.handleBlur}
-											onChangeFn={(amount) =>
-												form.setFieldValue("units", {
-													amount,
-												})
-											}
+											onChangeFn={field.handleChange}
 										/>
 									)}
 								</form.AppField>
 								<SectionEnd />
 							</StudioFormCard>
-							<ProductionLinesSection kind="units" />
+							<form.Subscribe selector={({ values }) => values.lines ?? []}>
+								{(lines) => (
+									<form.AppField name="units.lines">
+										{(field) => (
+											<LineReferencesControl
+												initialLineUid={lineUid}
+												value={field.state.value ?? []}
+												lines={lines}
+												error={readStudioFieldErrorFn(
+													field.state.meta.errors,
+												)}
+												onChangeFn={field.handleChange}
+											/>
+										)}
+									</form.AppField>
+								)}
+							</form.Subscribe>
 						</div>
 					)
 				}

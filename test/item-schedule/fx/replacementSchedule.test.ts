@@ -1,9 +1,10 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createConfigFn, readCheckedFx, setupFx } from "./replacementSchedule.test/fixture";
 
@@ -13,7 +14,7 @@ it("does not age a fresh disabled Lifetime using the replaced definition's enabl
 			yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "mover",
-				lineUid: "move",
+				executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -29,11 +30,7 @@ it("does not age a fresh disabled Lifetime using the replaced definition's enabl
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
-					lifetime: {
-						durationMs: 100,
-						enable: false,
-						rules: [],
-					},
+					lifetime: {durationMs: 100,lines:[]},
 				}),
 			}),
 		),
@@ -64,7 +61,7 @@ it.each([
 				const before = yield* setupFx;
 				yield* enqueueLineFx({
 					ownerItemId: "mover",
-					lineUid: "move",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -89,11 +86,7 @@ it.each([
 				useGameFx({
 					config: createConfigFn(
 						{
-							lifetime: {
-								durationMs: 100,
-								enable: true,
-								rules: [],
-							},
+							lifetime: {durationMs: 100,lines:[]},
 						},
 						sameDefinition,
 					),
@@ -109,7 +102,7 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 			yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "mover",
-				lineUid: "move",
+				executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -129,15 +122,13 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 			expect(second.runtime.jobs).toHaveLength(1);
 			expect(second.runtime.jobs[0]).toMatchObject({
 				ownerItemId: "target",
-				lineUid: "pulse",
+				lineUid: "pulse",executionUid:readLineExecutionUidFn({type:"production",uid:"pulse"}),
 				remainingMs: 1000,
 			});
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
-					interval: {
-						intervalMs: 100,
-					},
+					interval: {intervalMs: 100,lines:[]},
 				}),
 			}),
 		),
@@ -168,11 +159,7 @@ it("ages a replacement normally when it already existed before the step", () => 
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
-					lifetime: {
-						durationMs: 100,
-						enable: true,
-						rules: [],
-					},
+					lifetime: {durationMs: 100,lines:[]},
 				}),
 			}),
 		),
@@ -182,30 +169,8 @@ it("ages a replacement normally when it already existed before the step", () => 
 it("transport still ages the preserved schedule using its step-start physical rule context", () => {
 	const config = createConfigFn({});
 	delete config.items.mover!.merge;
-	config.items.mover!.lifetime = {
-		durationMs: 500,
-		enable: false,
-		rules: [
-			{
-				type: "enable",
-				when: [
-					{
-						type: "exists",
-						query: {
-							distance: "close",
-							selector: {
-								type: "item",
-								itemUid: "old",
-							},
-						},
-					},
-				],
-			},
-		],
-	};
-	config.items.mover!.interval = {
-		intervalMs: 200,
-	};
+	config.items.mover!.lifetime = {durationMs: 500,lines:[]};
+	config.items.mover!.interval = {intervalMs: 200,lines:[]};
 	config.items.old!.merge = [
 		{
 			action: "space",
@@ -221,7 +186,7 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			const before = yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "mover",
-				lineUid: "move",
+				executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

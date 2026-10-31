@@ -22,7 +22,7 @@ export const InputLocationSchema = z
 		/**
 		 * Stable UID of the owner product line.
 		 */
-		lineUid: IdSchema.describe("The stable UID of the owner product line."),
+		executionUid: IdSchema.describe("The stable UID of the owner product line."),
 		/**
 		 * Zero-based position of this material input inside the product line.
 		 */

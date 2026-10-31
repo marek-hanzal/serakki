@@ -42,11 +42,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 	]);
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
-		lines: [
-			createLine({
-				outcome,
-			}),
-		],
 		merge: [
 			{
 				action: "use",
@@ -58,6 +53,25 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				outcome,
 			},
 		],
+		lines: [
+			createLine({
+				outcome,
+			}),
+		],
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "line:test",
+					lineUid: "line:test",
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		},
 	});
 	const compilation = await Effect.runPromise(
 		compileGameSourcesFx([
@@ -211,6 +225,20 @@ it("rejects a missing named destination instead of applying the project dimensio
 				]),
 			}),
 		],
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "line:test",
+					lineUid: "line:test",
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		},
 	});
 	const compilation = await Effect.runPromise(
 		compileGameSourcesFx([

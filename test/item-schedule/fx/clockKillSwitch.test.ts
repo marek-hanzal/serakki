@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -7,7 +8,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalItemRuntimeFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import {
@@ -18,21 +19,11 @@ import {
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
 const configFn = (mode: "kill-switch" | "loose-kill", runtimeMs = 100) => {
-	const config = createClockConfig({
-		lines: [
-			{
-				...createLine({
-					uid: "a",
-					trigger: "clock-interval",
-					outcome: createOutput([
+	const config = createClockConfig({terminationMode: mode,lines:[{...createLine({uid: "a",outcome: createOutput([
 						{
 							itemUid: "result",
 						},
-					]),
-				}),
-				runtimeMs,
-			},
-			createExpiryLine(
+					])})},createExpiryLine(
 				createOutput([
 					{
 						itemUid: "expired",
@@ -44,18 +35,7 @@ const configFn = (mode: "kill-switch" | "loose-kill", runtimeMs = 100) => {
 						itemUid: "expired",
 					},
 				]),
-			),
-		],
-		terminationMode: mode,
-		lifetime: {
-			enable: true,
-			rules: [],
-			durationMs: 100,
-		},
-		interval: {
-			intervalMs: 100,
-		},
-	});
+			)],production:{maxQueueSize:1,lines:[{uid:"a",lineUid:"a",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 100,lines:["a"]},lifetime:{durationMs: 100,lines:["line:expiry"]}});
 	return {
 		...config,
 		items: {
@@ -119,10 +99,7 @@ describe("Clock kill switch", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						lines: [
-							{
-								...createExpiryLine(
+					config: createClockConfig({terminationMode: mode,lines:[{...createExpiryLine(
 									createOutput([
 										{
 											itemUid: "expired",
@@ -134,20 +111,7 @@ describe("Clock kill switch", () => {
 											itemUid: "expired",
 										},
 									]),
-								),
-								runtimeMs: 300,
-							},
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 100,
-						},
-						interval: {
-							intervalMs: undefined,
-						},
-						terminationMode: mode,
-					}),
+								)}],interval:{intervalMs: undefined,lines:[]},lifetime:{durationMs: 100,lines:["line:expiry"]}}),
 				}),
 			),
 		);
@@ -189,7 +153,7 @@ describe("Clock kill switch", () => {
 				yield* spawnClockItemFx();
 				yield* startLineFx({
 					ownerItemId: "runtime:clock",
-					lineUid: "a",
+					executionUid:readLineExecutionUidFn({type:"interval",uid:"a"}),
 				});
 				yield* fillBoardFx();
 				const before = yield* readRuntimeFx();
@@ -216,12 +180,12 @@ describe("Clock kill switch", () => {
 				expect.objectContaining({
 					type: "job:queued",
 					ownerItemId: "runtime:clock",
-					lineUid: "a",
+					executionUid:readLineExecutionUidFn({type:"interval",uid:"a"}),
 				}),
 				expect.objectContaining({
 					type: "job:queued",
 					ownerItemId: "runtime:clock",
-					lineUid: "line:expiry",
+					executionUid:readLineExecutionUidFn({type:"lifetime",uid:"line:expiry"}),
 				}),
 			]);
 		} else {
@@ -275,7 +239,7 @@ describe("Clock kill switch", () => {
 				yield* spawnClockItemFx();
 				yield* startLineFx({
 					ownerItemId: "runtime:clock",
-					lineUid: "a",
+					executionUid:readLineExecutionUidFn({type:"interval",uid:"a"}),
 				});
 				const before = yield* readRuntimeFx();
 				const previousRuntime = {
@@ -284,7 +248,7 @@ describe("Clock kill switch", () => {
 						{
 							id: "queued",
 							ownerItemId: "runtime:clock",
-							lineUid: "a",
+							executionUid:readLineExecutionUidFn({type:"interval",uid:"a"}),
 						},
 					],
 				};
@@ -324,7 +288,7 @@ describe("Clock kill switch", () => {
 				yield* spawnClockItemFx();
 				yield* startLineFx({
 					ownerItemId: "runtime:clock",
-					lineUid: "a",
+					executionUid:readLineExecutionUidFn({type:"interval",uid:"a"}),
 				});
 				const boundary = yield* advanceWithEventsFx(yield* readRuntimeFx());
 				const completed = yield* advanceWithEventsFx(boundary.runtime);
@@ -358,7 +322,7 @@ describe("Clock kill switch", () => {
 				const owner = yield* spawnClockItemFx();
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					lineUid: "a",
+					executionUid:readLineExecutionUidFn({type:"interval",uid:"a"}),
 				});
 				const before = yield* readRuntimeFx();
 				const attempt = yield* Effect.result(

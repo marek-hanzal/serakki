@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -8,8 +9,8 @@ import {
 } from "~test/space/support/inventoryTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const materialLineFn = (uid: string, itemUid: string) =>
@@ -18,8 +19,6 @@ const materialLineFn = (uid: string, itemUid: string) =>
 		uid,
 		title: uid,
 		description: uid,
-		runtimeMs: 1000,
-
 		input: [
 			{
 				type: "materials",
@@ -44,17 +43,45 @@ export const returningInventoryConfigFn = (expires = false) => {
 	config.items.token!.lines = [
 		materialLineFn("work", "upgrade"),
 	];
+	config.items.token!.production = {
+		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "work",
+				lineUid: "work",
+				runtimeMs: 1000,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	config.items.upgrade!.lines = [
 		materialLineFn("hold", "token"),
 	];
+	config.items.upgrade!.production = {
+		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "hold",
+				lineUid: "hold",
+				runtimeMs: 1000,
+				default: false,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	config.items.upgrade!.units = {
 		amount: 5,
+		lines: [],
 	};
 	if (expires)
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
-			enable: true,
-			rules: [],
+			lines: [],
 		};
 	return config;
 };
@@ -97,7 +124,7 @@ export const returningInventoryStateFn = () => {
 			ownerItemId: "buffered-child",
 		})]: "room",
 	};
-	state.defaultLineByOwnerItemId = {
+	state.defaultProductionByOwnerItemId = {
 		material: "hold",
 	};
 	state.items.push(
@@ -107,7 +134,10 @@ export const returningInventoryStateFn = () => {
 			location: {
 				scope: "input",
 				ownerItemId: "material",
-				lineUid: "hold",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "hold",
+				}),
 				inputIndex: 0,
 			},
 			inventories: {
@@ -154,17 +184,26 @@ export const returningInventoryStateFn = () => {
 export const prepareReturningInventoryMaterialFx = Effect.gen(function* () {
 	yield* enqueueLineFx({
 		ownerItemId: "producer",
-		lineUid: "work",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "work",
+		}),
 	});
 	yield* autofillLineInputFx({
 		ownerItemId: "producer",
-		lineUid: "work",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "work",
+		}),
 		inputIndex: 0,
 	});
 	yield* mergeInventoryItemsFx("producer", "first");
 	yield* clearItemJobQueueFx({
 		ownerItemId: "producer",
-		lineUid: "work",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "work",
+		}),
 	});
 	return yield* readRuntimeFx();
 });

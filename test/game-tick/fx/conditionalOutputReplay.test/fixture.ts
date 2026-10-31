@@ -99,17 +99,15 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						uid: "expiry:temporaryPlain",
 						title: "Expiry",
 						description: "Expiry",
-						trigger: "item-termination",
-						terminationCause: "expired" as const,
-						runtimeMs: 0,
 						input: [],
 						outcome: outcome("blocker"),
 					},
 				],
 				lifetime: {
-					enable: true,
-					rules: [],
 					durationMs: markerDuration,
+					lines: [
+						"expiry:temporaryPlain",
+					],
 				},
 			},
 			temporaryOutput: {
@@ -120,17 +118,15 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						uid: "expiry:temporaryOutput",
 						title: "Expiry",
 						description: "Expiry",
-						trigger: "item-termination",
-						terminationCause: "expired" as const,
-						runtimeMs: 0,
 						input: [],
 						outcome: outcome("result", true),
 					},
 				],
 				lifetime: {
-					enable: true,
-					rules: [],
 					durationMs: 600,
+					lines: [
+						"expiry:temporaryOutput",
+					],
 				},
 			},
 			payer: {
@@ -141,24 +137,40 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						...constantLineConditions,
 						uid: "payer:termination",
 						title: "Payer termination",
-						trigger: "item-termination",
-						terminationCause: "depleted" as const,
-						runtimeMs: 0,
 						input: [],
 						outcome: outcome("result", true),
 					},
 				],
 				units: {
 					amount: 1,
+					lines: [
+						"payer:termination",
+					],
 				},
 			},
 			producer: {
 				...producer,
-				maxQueueSize: 2,
+				production: {
+					maxQueueSize: 2,
+					lines: [
+						{
+							...producer.production!.lines[0],
+							runtimeMs: 600,
+						},
+						{
+							...producer.production!.lines[0],
+							uid: "spend",
+							lineUid: "spend",
+						},
+					],
+				},
 				units:
 					path === "deferred-depletion"
 						? {
 								amount: 1,
+								lines: [
+									"producer:termination",
+								],
 							}
 						: undefined,
 				lines: [
@@ -168,9 +180,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 									...constantLineConditions,
 									uid: "producer:termination",
 									title: "Producer termination",
-									trigger: "item-termination" as const,
-									terminationCause: "depleted" as const,
-									runtimeMs: 0,
 									input: [],
 									outcome: outcome("result", true),
 								},
@@ -179,7 +188,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					{
 						...constantLineConditions,
 						...line,
-						runtimeMs: 600,
 						input:
 							path === "deferred-depletion"
 								? [

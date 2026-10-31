@@ -15,7 +15,7 @@ export namespace resolveInputRunFx {
 	export interface Props {
 		input: InputSchema.Type;
 		inputIndex: NonNegativeIntegerSchema.Type;
-		lineUid: IdSchema.Type;
+		executionUid: IdSchema.Type;
 		ownerItemId: IdSchema.Type;
 		reservedUnits: ReadonlyMap<IdSchema.Type, number>;
 		runtime: RuntimeSchema.Type;
@@ -28,7 +28,7 @@ export namespace resolveInputRunFx {
 export const resolveInputRunFx = Effect.fn("resolveInputRunFx")(function* ({
 	input,
 	inputIndex,
-	lineUid,
+	executionUid,
 	ownerItemId,
 	reservedUnits,
 	runtime,
@@ -42,7 +42,7 @@ export const resolveInputRunFx = Effect.fn("resolveInputRunFx")(function* ({
 				const materialItems = filterInputSlotItemsFn({
 					inputIndex,
 					items: runtime.items,
-					lineUid,
+					executionUid,
 					ownerItemId,
 				});
 				return resolveInputMaterialRunFx({

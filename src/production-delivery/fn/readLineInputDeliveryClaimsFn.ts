@@ -14,12 +14,12 @@ export namespace readLineInputDeliveryClaimsFn {
 /** Reads ordered outbound soft claims for one exact line or material-input slot. */
 export const readLineInputDeliveryClaimsFn = ({
 	inputIndex,
-	lineUid,
+	executionUid,
 	ownerItemId,
 	runtime,
 }: {
 	readonly inputIndex?: number;
-	readonly lineUid: IdSchema.Type;
+	readonly executionUid: IdSchema.Type;
 	readonly ownerItemId: IdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) => {
@@ -29,7 +29,7 @@ export const readLineInputDeliveryClaimsFn = ({
 		const delivery = item;
 		if (
 			delivery.location.target.ownerItemId !== ownerItemId ||
-			delivery.location.target.lineUid !== lineUid
+			delivery.location.target.executionUid !== executionUid
 		) {
 			continue;
 		}

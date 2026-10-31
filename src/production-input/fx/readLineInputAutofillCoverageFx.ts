@@ -6,7 +6,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 export namespace readLineInputAutofillCoverageFx {
 	export interface Props {
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly excludedSourceItemIds?: ReadonlySet<IdSchema.Type>;
@@ -33,14 +33,14 @@ export namespace readLineInputAutofillCoverageFx {
  */
 export const readLineInputAutofillCoverageFx = Effect.fn("readLineInputAutofillCoverageFx")(
 	function* ({
-		lineUid,
+		executionUid,
 		ownerItemId,
 		runtime,
 		excludedSourceItemIds,
 	}: readLineInputAutofillCoverageFx.Props) {
 		const plan = yield* planLineInputAutofillFx({
 			includeIncomingDeliveries: false,
-			lineUid,
+			executionUid,
 			ownerItemId,
 			runtime,
 			excludedSourceItemIds,

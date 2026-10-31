@@ -61,36 +61,51 @@ export const configFn = (action: "consume" | "spend" = "consume") => {
 	});
 	config.items.target.lifetime = {
 		durationMs: 10_000,
-		enable: true,
-		rules: [],
+		lines: [],
 	};
 	config.items.target.interval = {
 		intervalMs: 1_000,
+		lines: [],
 	};
 	config.items.result.units = {
 		amount: 8,
+		lines: [],
 	};
 	config.items.result.lifetime = {
 		durationMs: 20_000,
-		enable: true,
-		rules: [],
+		lines: [],
 	};
 	config.items.result.interval = {
 		intervalMs: 2_000,
+		lines: [],
 	};
 	for (const uid of [
 		"target",
 		"result",
-	])
+	]) {
 		config.items[uid].lines = [
 			LineSchema.parse({
 				...constantLineConditions,
 				uid: `work:${uid}`,
 				title: "Work",
-				runtimeMs: 1_000,
 				input: [],
 			}),
 		];
+		config.items[uid].production = {
+			maxQueueSize: config.items[uid].production?.maxQueueSize ?? 1,
+			lines: [
+				{
+					uid: `work:${uid}`,
+					lineUid: `work:${uid}`,
+					runtimeMs: 1_000,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		};
+	}
 	config.items.blocker.merge = [
 		{
 			target: {
@@ -192,7 +207,7 @@ export const originalStateFn = () => {
 			},
 		},
 	]);
-	state.defaultLineByOwnerItemId = {
+	state.defaultProductionByOwnerItemId = {
 		original: null,
 	};
 	return state;

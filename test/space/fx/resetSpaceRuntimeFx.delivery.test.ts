@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -99,7 +100,10 @@ it("returns locally admitted deliveries after their transported owner is erased 
 				});
 			yield* autofillLineInputFx({
 				ownerItemId: "owner",
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				inputIndex: 0,
 			});
 			const admitted = yield* readRuntimeFx();

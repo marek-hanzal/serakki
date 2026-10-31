@@ -172,8 +172,6 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 				expiryLineFn("lit-expiry", outputFn("ash")),
 			],
 			lifetime: {
-				enable: true,
-				rules: [],
 				durationMs: 1000,
 			},
 		}),
@@ -254,8 +252,6 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 				}),
 			],
 			lifetime: {
-				enable: true,
-				rules: [],
 				durationMs: 1000,
 			},
 			interval: {

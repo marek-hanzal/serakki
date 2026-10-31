@@ -3,11 +3,10 @@ import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabe
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { ArrowRight, ListMusic, Map as MapIcon, Sparkles } from "lucide-react";
+import { ArrowRight, ListMusic, Map as MapIcon } from "lucide-react";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
@@ -180,10 +179,7 @@ export const ProductionLineOption = ({
 		project.config,
 	);
 	return (
-		<StudioCollectionOption
-			label={label}
-			details={<ProductionLineBadges line={line} />}
-		>
+		<StudioCollectionOption label={label}>
 			<span
 				className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4"
 				data-ui="ProductionLineOptionFlow"
@@ -242,21 +238,6 @@ export const ProductionLineOption = ({
 					/>
 				</span>
 			</span>
-			{(line.influences?.length ?? 0) > 0 ? (
-				<span
-					className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-subtle"
-					data-ui="ProductionLineOptionInfluences"
-				>
-					<Sparkles className="size-4 shrink-0" />
-					{line.influences
-						?.map(
-							(influenceUid) =>
-								project.config.influences.find(({ uid }) => uid === influenceUid)
-									?.title ?? "Influence not found.",
-						)
-						.join(" · ")}
-				</span>
-			) : null}
 		</StudioCollectionOption>
 	);
 };

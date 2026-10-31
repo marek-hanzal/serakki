@@ -1,12 +1,13 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "@effect/vitest";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { Deferred, Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { TestClock } from "effect/testing";
 
@@ -141,7 +142,10 @@ describe("createGameSessionFx / fail-stop", () => {
 				yield* session.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						lineUid: "line:forge:run",
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
 					}),
 				);
 				catalog.delete("completionOutput");

@@ -8,7 +8,7 @@ export namespace filterInputSlotItemsFn {
 	export interface Props {
 		readonly inputIndex: NonNegativeIntegerSchema.Type;
 		readonly items: RuntimeItemSchema.Type[];
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 	}
 }
@@ -17,14 +17,14 @@ export namespace filterInputSlotItemsFn {
 export const filterInputSlotItemsFn = ({
 	inputIndex,
 	items,
-	lineUid,
+	executionUid,
 	ownerItemId,
 }: filterInputSlotItemsFn.Props) =>
 	items.filter((item): item is InputRuntimeItemSchema.Type => {
 		return (
 			item.location.scope === LocationScopeEnumSchema.enum.Input &&
 			item.location.ownerItemId === ownerItemId &&
-			item.location.lineUid === lineUid &&
+			item.location.executionUid === executionUid &&
 			item.location.inputIndex === inputIndex
 		);
 	});

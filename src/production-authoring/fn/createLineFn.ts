@@ -4,7 +4,6 @@ import { readConstantConditionUidFn } from "~/condition/fn/readConstantCondition
 
 /** Creates a Studio line draft with a caller-supplied immutable UID. */
 export const createLineFn = (
-	lines: ReadonlyArray<ProductionDraft.Line>,
 	title: string,
 	description: string,
 	uid: string,
@@ -15,16 +14,10 @@ export const createLineFn = (
 	return {
 		uid,
 		title,
-		ui: "default",
 		description,
-		trigger: "manual",
-		default: lines.length === 0,
 		weight: 1,
-		show: always,
-		hide: never,
 		enable: always,
 		disable: never,
-		runtimeMs: 30_000,
 		input: [],
 	};
 };

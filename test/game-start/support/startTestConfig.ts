@@ -4,18 +4,15 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) => {
 	return {
-		maxQueueSize: 1,
-		lines: [],
-
 		uid: id,
 		progress: "default",
-
 		title: id,
 		description: id,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
+		lines: [],
 	} as const;
 };
 

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -5,12 +6,12 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -55,7 +56,10 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 		});
 		yield* bufferInputMaterialForTestFx({
 			ownerItemId: owner.id,
-			lineUid,
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: lineUid,
+			}),
 			inputIndex: 0,
 			sourceItemId: water.id,
 			sourceItemRevision: water.revision,
@@ -77,7 +81,10 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 	});
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: owner.id,
-		lineUid,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: lineUid,
+		}),
 		inputIndex: 1,
 		sourceItemId: tool.id,
 		sourceItemRevision: tool.revision,
@@ -121,13 +128,19 @@ describe("GameSession Speed up admission", () => {
 				session.runFn(
 					startLineFx({
 						ownerItemId: first.id,
-						lineUid,
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: lineUid,
+						}),
 					}),
 				),
 				session.runFn(
 					startLineFx({
 						ownerItemId: second.id,
-						lineUid,
+						executionUid: readLineExecutionUidFn({
+							type: "production",
+							uid: lineUid,
+						}),
 					}),
 				),
 			]);
@@ -216,7 +229,10 @@ describe("GameSession Speed up admission", () => {
 						session.runFn(
 							enqueueLineFx({
 								ownerItemId,
-								lineUid,
+								executionUid: readLineExecutionUidFn({
+									type: "production",
+									uid: lineUid,
+								}),
 							}),
 						),
 				),

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -38,6 +39,10 @@ describe("readTileActorsFx queue snapshot", () => {
 					id: "job:b",
 					ownerItemId: "b",
 					lineUid: "timed",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "timed",
+					}),
 					durationMs: 1000,
 					remainingMs: 800,
 				},
@@ -45,6 +50,10 @@ describe("readTileActorsFx queue snapshot", () => {
 					id: "job:a",
 					ownerItemId: "a",
 					lineUid: "timed",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "timed",
+					}),
 					durationMs: 1000,
 					remainingMs: 500,
 				},
@@ -52,6 +61,10 @@ describe("readTileActorsFx queue snapshot", () => {
 					id: "job:departed",
 					ownerItemId: "departed",
 					lineUid: "timed",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "timed",
+					}),
 					durationMs: 1000,
 					remainingMs: 100,
 				},
@@ -60,17 +73,26 @@ describe("readTileActorsFx queue snapshot", () => {
 				{
 					id: "request:a:1",
 					ownerItemId: "a",
-					lineUid: "instant",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "instant",
+					}),
 				},
 				{
 					id: "request:b",
 					ownerItemId: "b",
-					lineUid: "timed",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "timed",
+					}),
 				},
 				{
 					id: "request:a:2",
 					ownerItemId: "a",
-					lineUid: "timed",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "timed",
+					}),
 				},
 			],
 		});

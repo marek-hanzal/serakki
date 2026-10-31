@@ -1,6 +1,7 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -37,21 +38,7 @@ describe("Clock lifetime boundaries", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({
-						maxQueueSize: 1,
-						interval: {
-							intervalMs: 100,
-						},
-						lines: [
-							{
-								...createLine({
-									uid: "pulse",
-									trigger: "clock-interval",
-								}),
-								runtimeMs: 100,
-							},
-						],
-					}),
+					config: createClockConfig({lines:[{...createLine({uid: "pulse"})}],interval:{intervalMs: 100,lines:["pulse"]}}),
 				}),
 			),
 		);
@@ -69,14 +56,8 @@ describe("Clock lifetime boundaries", () => {
 				...base.items,
 				temporary: {
 					...base.items.temporary,
-					lifetime: {
-						enable: true,
-						rules: [],
-						durationMs: 600,
-					},
-					interval: {
-						intervalMs: 100,
-					},
+					lifetime: {durationMs: 600,lines:[]},
+					interval: {intervalMs: 100,lines:[]},
 				},
 			},
 		});
@@ -96,7 +77,7 @@ describe("Clock lifetime boundaries", () => {
 				});
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: "owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 					inputIndex: 0,
 					sourceItemId: material.id,
 					sourceItemRevision: material.revision,
@@ -151,17 +132,7 @@ describe("Clock lifetime boundaries", () => {
 			...base,
 			items: {
 				...base.items,
-				temporary: {
-					...base.items.temporary,
-					lifetime: {
-						enable: true,
-						rules: [],
-						durationMs: 100,
-					},
-					lines: [
-						createLine({
-							uid: "buffer",
-							input: [
+				temporary: {...base.items.temporary,lines:[createLine({uid: "buffer",input: [
 								{
 									type: "materials",
 									query: {
@@ -177,10 +148,7 @@ describe("Clock lifetime boundaries", () => {
 									},
 									mode: "consume",
 								},
-							],
-						}),
-					],
-				},
+							]})],production:{maxQueueSize:1,lines:[{uid:"buffer",lineUid:"buffer",runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},lifetime:{durationMs: 100,lines:[]}},
 			},
 		});
 		const result = Effect.runSync(
@@ -205,7 +173,7 @@ describe("Clock lifetime boundaries", () => {
 				});
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: material.id,
-					lineUid: "buffer",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"buffer"}),
 					inputIndex: 0,
 					sourceItemId: child.id,
 					sourceItemRevision: child.revision,
@@ -216,7 +184,7 @@ describe("Clock lifetime boundaries", () => {
 				if (current === undefined) throw new Error("Missing material owner.");
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: "owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 					inputIndex: 0,
 					sourceItemId: current.id,
 					sourceItemRevision: current.revision,
@@ -246,38 +214,28 @@ describe("Clock lifetime boundaries", () => {
 			...base,
 			items: {
 				...base.items,
-				owner: {
-					...owner,
-					maxQueueSize: 2,
-					units: {
-						amount: 5,
-					},
-					lines: [
-						{
-							...createLine({
-								uid: "first",
-							}),
-							runtimeMs: 100,
-						},
-						{
-							...owner.lines[0],
-							input: owner.lines[0].input.map((input) => ({
+				owner: {...owner,lines:[{...createLine({uid: "first"})},{...owner.lines[0],input: owner.lines[0].input.map((input) => ({
 								...input,
 								units: {
 									from: "self",
 									cost: 1,
 								},
-							})),
-						},
-					],
-				},
+							}))}],production:{maxQueueSize:2,lines:[{uid:"first",lineUid:"first",runtimeMs:100,default:false,ui:"default",show:"condition:always",hide:"condition:never"},{uid:({...owner.lines[0],input: owner.lines[0].input.map((input) => ({
+								...input,
+								units: {
+									from: "self",
+									cost: 1,
+								},
+							}))}).uid,lineUid:({...owner.lines[0],input: owner.lines[0].input.map((input) => ({
+								...input,
+								units: {
+									from: "self",
+									cost: 1,
+								},
+							}))}).uid,runtimeMs:0,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},units:{amount: 5,lines:[]}},
 				temporary: {
 					...base.items.temporary,
-					lifetime: {
-						enable: true,
-						rules: [],
-						durationMs: 100,
-					},
+					lifetime: {durationMs: 100,lines:[]},
 				},
 			},
 		});
@@ -297,18 +255,18 @@ describe("Clock lifetime boundaries", () => {
 				});
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: "owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 					inputIndex: 0,
 					sourceItemId: material.id,
 					sourceItemRevision: material.revision,
 				});
 				yield* startLineFx({
 					ownerItemId: "owner",
-					lineUid: "first",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"first"}),
 				});
 				yield* enqueueLineFx({
 					ownerItemId: "owner",
-					lineUid: "line:owner",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 				});
 				return yield* tickClockFx(100);
 			}).pipe(
@@ -323,7 +281,7 @@ describe("Clock lifetime boundaries", () => {
 		expect(result.jobQueue).toMatchObject([
 			{
 				ownerItemId: "owner",
-				lineUid: "line:owner",
+				executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
 			},
 		]);
 	});

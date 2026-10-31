@@ -40,23 +40,19 @@ it("binds new Lines to authored constant truth without trusting titles or creati
 			},
 		],
 	};
-	const line = createLineFn([], "Cook", "", "cook", catalog);
+	const line = createLineFn("Cook", "", "cook", catalog);
 	expect(line).toMatchObject({
 		enable: "true-condition",
 		disable: "false-condition",
-		show: "true-condition",
-		hide: "false-condition",
 	});
 
 	const empty: Pick<GameConfig, "conditions" | "ruleSets"> = {
 		conditions: [],
 		ruleSets: [],
 	};
-	expect(createLineFn([], "Cook", "", "cook", empty)).toMatchObject({
+	expect(createLineFn("Cook", "", "cook", empty)).toMatchObject({
 		enable: "",
 		disable: "",
-		show: "",
-		hide: "",
 	});
 	expect(empty).toEqual({
 		conditions: [],

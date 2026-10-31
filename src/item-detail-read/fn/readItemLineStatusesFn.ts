@@ -5,7 +5,7 @@ import type { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetail
 
 export namespace readItemLineStatusesFn {
 	export interface Status {
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly state:
 			| "idle"
 			| "waiting-inputs"
@@ -26,14 +26,14 @@ export const readItemLineStatusesFn = (
 ): readonly readItemLineStatusesFn.Status[] => {
 	if (queue.kind === "unavailable") return [];
 	const lineUids = new Set([
-		...queue.active.map((job) => job.lineUid),
-		...queue.request.map((request) => request.lineUid),
+		...queue.active.map((job) => job.executionUid),
+		...queue.request.map((request) => request.executionUid),
 	]);
 	return [
 		...lineUids,
-	].map((lineUid) => {
-		const active = queue.active.find((job) => job.lineUid === lineUid);
-		const requests = queue.request.filter((request) => request.lineUid === lineUid);
+	].map((executionUid) => {
+		const active = queue.active.find((job) => job.executionUid === executionUid);
+		const requests = queue.request.filter((request) => request.executionUid === executionUid);
 		const first = requests[0];
 		const state = match({
 			active,
@@ -67,7 +67,7 @@ export const readItemLineStatusesFn = (
 			)
 			.otherwise(() => "queued");
 		return {
-			lineUid,
+			executionUid,
 			state,
 			queued: requests.length,
 			...(active === undefined

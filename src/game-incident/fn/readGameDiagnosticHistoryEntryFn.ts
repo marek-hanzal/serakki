@@ -32,6 +32,7 @@ const readJobsFn = (
 	jobs.slice(0, GameDiagnosticCollectionLimit).map((job) => ({
 		jobId: job.id,
 		lineUid: job.lineUid,
+		executionUid: job.executionUid,
 		owner: readGameDiagnosticItemReferenceFn({
 			config,
 			runtimeItemId: job.ownerItemId,
@@ -46,7 +47,7 @@ const readQueueFn = (
 ) =>
 	queue.slice(0, GameDiagnosticCollectionLimit).map((request) => ({
 		requestId: request.id,
-		lineUid: request.lineUid,
+		executionUid: request.executionUid,
 		owner: readGameDiagnosticItemReferenceFn({
 			config,
 			runtimeItemId: request.ownerItemId,
@@ -78,23 +79,23 @@ export const readGameDiagnosticHistoryEntryFn = ({
 	const queueAdded =
 		previous === null ? [] : runtime.jobQueue.filter(({ id }) => !previousQueueIds.has(id));
 	const queueRemoved = previous?.jobQueue.filter(({ id }) => !currentQueueIds.has(id)) ?? [];
-	const previousDefaultLines = previous?.defaultLineByOwnerItemId ?? {};
+	const previousDefaultProductions = previous?.defaultProductionByOwnerItemId ?? {};
 	const defaultLineOwnerIds = new Set([
-		...Object.keys(previousDefaultLines),
-		...Object.keys(runtime.defaultLineByOwnerItemId),
+		...Object.keys(previousDefaultProductions),
+		...Object.keys(runtime.defaultProductionByOwnerItemId),
 	]);
 	const defaultLineChanges = (previous === null ? [] : Array.from(defaultLineOwnerIds))
 		.sort((left, right) => left.localeCompare(right))
 		.flatMap((runtimeItemId) => {
-			const previousLineUid = previousDefaultLines[runtimeItemId] ?? null;
-			const lineUid = runtime.defaultLineByOwnerItemId[runtimeItemId] ?? null;
-			return previousLineUid === lineUid
+			const previousProductionUid = previousDefaultProductions[runtimeItemId] ?? null;
+			const productionUid = runtime.defaultProductionByOwnerItemId[runtimeItemId] ?? null;
+			return previousProductionUid === productionUid
 				? []
 				: [
 						{
 							runtimeItemId,
-							previousLineUid,
-							lineUid,
+							previousProductionUid,
+							productionUid,
 						},
 					];
 		});
@@ -107,16 +108,16 @@ export const readGameDiagnosticHistoryEntryFn = ({
 					previous,
 				]),
 	]);
-	const defaultLinesChanged = defaultLineChanges
+	const defaultProductionsChanged = defaultLineChanges
 		.slice(0, GameDiagnosticCollectionLimit)
-		.map(({ runtimeItemId, previousLineUid, lineUid }) => ({
+		.map(({ runtimeItemId, previousProductionUid, productionUid }) => ({
 			owner: readGameDiagnosticItemReferenceFn({
 				config,
 				runtimeItemId,
 				runtimeItemsById,
 			}),
-			previousLineUid,
-			lineUid,
+			previousProductionUid,
+			productionUid,
 		}));
 	const deliveryResults = deliveryItems
 		.slice(0, GameDiagnosticCollectionLimit)
@@ -191,7 +192,7 @@ export const readGameDiagnosticHistoryEntryFn = ({
 		jobsRemoved: readJobsFn(config, jobsRemoved, runtimeItemsById),
 		queueAdded: readQueueFn(config, queueAdded, runtimeItemsById),
 		queueRemoved: readQueueFn(config, queueRemoved, runtimeItemsById),
-		defaultLinesChanged,
+		defaultProductionsChanged,
 		deliveries: deliveryResults.map((result) => result.delivery),
 		truncated,
 	};

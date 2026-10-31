@@ -12,7 +12,7 @@ import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { TerminalModeSchema } from "~/item-terminal/schema/TerminalModeSchema";
 
@@ -116,66 +116,32 @@ export const ItemSchema = z
 		terminationMode: TerminalModeSchema.optional().describe(
 			"How existing work and blocked output are handled when lifetime or units end this item; omission uses loose-kill.",
 		),
-		/**
-		 * Maximum accepted work count: one active job plus pending requests.
-		 */
-		maxQueueSize: PositiveIntegerSchema.default(1).describe(
-			"The maximum number of accepted active and queued runs for this item; defaults to one.",
-		),
+		production: z
+			.object({
+				maxQueueSize: PositiveIntegerSchema.default(1).describe(
+					"Maximum accepted active and queued work for this Item.",
+				),
+				lines: z
+					.array(ProductionSchema)
+					.default([])
+					.describe("Timed uses of this Item's Line definitions."),
+			})
+			.strict()
+			.optional()
+			.describe("Optional Production capability and its shared queue capacity."),
 		/**
 		 * Zero or more product lines provided by this item.
 		 */
 		lines: z
 			.array(LineSchema)
 			.default([])
-			.describe("Optional production lines; an item without lines is passive."),
+			.describe("Standalone Line definitions; their callers own execution and timing."),
 	})
 	.strict()
-	.superRefine((item, context) => {
-		item.lines.forEach((line, index) => {
-			if (
-				line.trigger === LineTriggerEnumSchema.enum["clock-interval"] &&
-				item.interval === undefined
-			)
-				context.addIssue({
-					code: "custom",
-					path: [
-						"lines",
-						index,
-						"trigger",
-					],
-					message: "An interval line requires Interval.",
-				});
-		});
-	})
 	.meta({
 		id: "ItemSchema",
-		if: {
-			properties: {
-				lines: {
-					contains: {
-						properties: {
-							trigger: {
-								const: LineTriggerEnumSchema.enum["clock-interval"],
-							},
-						},
-						required: [
-							"trigger",
-						],
-					},
-				},
-			},
-			required: [
-				"lines",
-			],
-		},
-		then: {
-			required: [
-				"interval",
-			],
-		},
 		description:
-			"An ordinary item with optional production and independent Lifetime and Interval timers.",
+			"An ordinary Item with standalone Lines, optional Production, Lifetime and Interval.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

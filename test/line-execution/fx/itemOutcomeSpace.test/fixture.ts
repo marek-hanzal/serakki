@@ -1,0 +1,128 @@
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
+import { LineSchema } from "~/production-line/schema/LineSchema";
+
+export const fixtureFn = () => {
+	const config = inventoryTestConfigFn();
+	config.ruleSets.push({
+		uid: "ruleset:warehouse-at-origin",
+		title: "Warehouse at the physical source",
+		rules: [
+			{
+				type: "exists",
+				query: {
+					distance: "self",
+					selector: {
+						type: "item",
+						itemUid: "warehouse",
+					},
+				},
+				not: false,
+			},
+		],
+	});
+	config.conditions.push({
+		uid: "condition:warehouse-at-origin",
+		title: "Warehouse at the physical source",
+		ruleSets: [
+			{
+				ruleSetUid: "ruleset:warehouse-at-origin",
+				not: false,
+			},
+		],
+	});
+	config.spaces![0]!.width = 3;
+	config.items.warehouse!.production = {
+		maxQueueSize: 1,
+		lines: [
+			{
+				uid: "produce",
+				lineUid: "produce",
+				runtimeMs: 0,
+				default: true,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
+	config.items.warehouse!.lines = [
+		LineSchema.parse({
+			...constantLineConditions,
+			uid: "produce",
+			title: "Produce",
+			description: "Produce",
+			input: [],
+			outcome: [
+				{
+					...constantOutcomeConditions,
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "item",
+									itemUid: "upgrade",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									...constantOutcomeConditions,
+								},
+								{
+									type: "item",
+									itemUid: "token",
+									spaceUid: "room",
+									quantity: {
+										min: 2,
+										max: 2,
+									},
+									...constantOutcomeConditions,
+								},
+							],
+						},
+					],
+				},
+			],
+		}),
+	];
+	const state = inventoryStateFn([
+		{
+			id: "first",
+			itemUid: "warehouse",
+			x: 0,
+		},
+	]);
+	state.spaceUidByInstance = {
+		...state.spaceUidByInstance,
+		[readSpaceInstanceIdFn({
+			spaceUid: "room",
+		})]: "room",
+	};
+	for (const x of [
+		0,
+		2,
+	])
+		state.items.push({
+			id: `blocker:${x}`,
+			itemUid: "upgrade",
+			location: {
+				scope: "board",
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+				}),
+				position: {
+					x,
+					y: 0,
+				},
+			},
+		});
+	return {
+		config,
+		state,
+	};
+};

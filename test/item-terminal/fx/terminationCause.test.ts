@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { attemptTerminalItemFx } from "~/item-terminal/fx/attemptTerminalItemFx";
-import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
+import { attemptQueuedLineStartFx } from "~/line-execution/fx/attemptQueuedLineStartFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
 import {
 	createExpiryLine,
@@ -33,18 +33,23 @@ it("keeps Lifetime and Unit lines in separate pools and carries the selected cau
 			]),
 			"line:depletion",
 		),
-		terminationCause: "depleted" as const,
 	};
 	const config = createClockConfig({
 		lines: [
 			expiry,
 			depletion,
 		],
-		units: {
-			amount: 1,
-		},
 		lifetime: {
 			durationMs: 100,
+			lines: [
+				"line:expiry",
+			],
+		},
+		units: {
+			amount: 1,
+			lines: [
+				"line:depletion",
+			],
 		},
 	});
 	const results = Effect.runSync(
@@ -90,7 +95,7 @@ it("keeps Lifetime and Unit lines in separate pools and carries the selected cau
 						runtime: attempted.runtime,
 					});
 					return {
-						selected: selected?.uid,
+						selected: selected?.lineUid,
 						requestCause: request.terminalCause,
 						jobCause:
 							started.type === "started" ? started.job.terminalCause : undefined,

@@ -12,7 +12,6 @@ const line = (id: string, input: InputSchema.Type[]) => ({
 	uid: id,
 	title: id,
 	description: id,
-	runtimeMs: 5_000,
 	input,
 });
 export const createConfig = (amount = 1, inputCount = 1) =>
@@ -69,11 +68,6 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 				...base({
 					id: "payer",
 				}),
-
-				units: {
-					amount,
-				},
-				maxQueueSize: 2,
 				lines: [
 					line("wait", [
 						{
@@ -103,13 +97,47 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 						},
 					]),
 				],
+				production: {
+					maxQueueSize: 2,
+					lines: [
+						{
+							uid: "wait",
+							lineUid: "wait",
+							runtimeMs: 5_000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "free",
+							lineUid: "free",
+							runtimeMs: 5_000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "self",
+							lineUid: "self",
+							runtimeMs: 5_000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
+				units: {
+					amount,
+					lines: [],
+				},
 			},
 			consumer: {
 				...base({
 					id: "consumer",
 				}),
-
-				maxQueueSize: 1,
 				lines: [
 					line(
 						"work",
@@ -121,24 +149,48 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 						),
 					),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "work",
+							lineUid: "work",
+							runtimeMs: 5_000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			independent: {
 				...base({
 					id: "independent",
 				}),
-
-				maxQueueSize: 1,
 				lines: [
 					line("independent-free", []),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "independent-free",
+							lineUid: "independent-free",
+							runtimeMs: 5_000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			absent: {
-				maxQueueSize: 1,
-				lines: [],
-
 				...base({
 					id: "absent",
 				}),
+				lines: [],
 			},
 		},
 	});

@@ -11,7 +11,7 @@ import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSche
 const InputTargetSchema = z
 	.object({
 		ownerItemId: IdSchema,
-		lineUid: IdSchema,
+		executionUid: IdSchema,
 		inputIndex: NonNegativeIntegerSchema,
 	})
 	.strict();
@@ -77,7 +77,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			.object({
 				requestId: IdSchema,
 				ownerItemId: IdSchema,
-				lineUid: IdSchema,
+				executionUid: IdSchema,
 			})
 			.strict(),
 	}).strict(),

@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -7,7 +8,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { whenFx } from "~/production-condition/fx/whenFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import {
 	inputRuntimeTestConfig,
@@ -19,7 +20,10 @@ import { useGameFx } from "~test/support/useGameFx";
 
 const target = {
 	ownerItemId: "owner",
-	lineUid: "build",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "build",
+	}),
 };
 
 it.each([
@@ -58,10 +62,8 @@ it.each([
 					lines: [
 						{
 							...constantLineConditions,
-							uid: target.lineUid,
+							uid: "build",
 							title: "Build",
-							runtimeMs: 1000,
-
 							input: [
 								{
 									type: "materials",
@@ -79,6 +81,20 @@ it.each([
 							enable: "condition:fixture:whenFx.materialLifecycle:0:enable",
 						},
 					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: "build",
+								lineUid: "build",
+								runtimeMs: 1000,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					},
 				},
 			},
 			ruleSets: [

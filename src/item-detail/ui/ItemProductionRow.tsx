@@ -1,6 +1,6 @@
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { ReactNode } from "react";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 
@@ -8,7 +8,7 @@ interface ItemProductionRowProps {
 	readonly activateFn?: () => void;
 	readonly disabled: boolean;
 	readonly pending: boolean;
-	readonly line: LineSchema.Type;
+	readonly line: LineExecutionDefinition;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
 	readonly leadingControl?: ReactNode;
@@ -72,7 +72,7 @@ export const ItemProductionRow = ({
 				<div className="flex items-center gap-3 self-start">
 					{leadingControl}
 					<h3 className="min-w-0 text-xl font-semibold transition-colors duration-300 ease-out group-hover/production-row:group-data-[ui-color-available=true]/production-row:text-accent">
-						{translateLineFn(line.uid, "title", line.title)}
+						{translateLineFn(line.lineUid, "title", line.title)}
 					</h3>
 					<div className="ml-auto shrink-0">{actions}</div>
 				</div>
@@ -96,7 +96,7 @@ export const ItemProductionRow = ({
 				)}
 				{line.description ? (
 					<p className="row-start-3 w-fit max-w-[70%] self-end rounded-lg bg-surface/50 px-3 py-1 text-left text-base whitespace-pre-wrap text-muted group-data-[ui-has-artwork=true]/production-row:max-w-[60%] group-data-[ui-simple=true]/production-row:row-start-2 group-data-[ui-simple=true]/production-row:self-center group-data-[ui-description-centered=true]/production-row:max-w-full group-data-[ui-description-centered=true]/production-row:justify-self-center group-data-[ui-description-centered=true]/production-row:text-center">
-						{translateLineFn(line.uid, "description", line.description)}
+						{translateLineFn(line.lineUid, "description", line.description)}
 					</p>
 				) : null}
 			</div>

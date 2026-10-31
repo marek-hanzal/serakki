@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 
 /**
@@ -16,6 +17,11 @@ export const UnitsSchema = z
 		amount: PositiveIntegerSchema.describe(
 			"The positive number of units owned by every fresh item instance.",
 		),
+		lines: LineReferencesSchema
+			.default([])
+			.describe(
+				"Line definitions eligible when this Item exhausts its Unit supply.",
+			),
 	})
 	.strict()
 	.meta({

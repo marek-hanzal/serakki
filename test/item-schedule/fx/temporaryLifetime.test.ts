@@ -1,9 +1,10 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
@@ -273,7 +274,7 @@ describe("temporary item lifetime", () => {
 			expect.objectContaining({
 				type: GameEventEnumSchema.enum.JobCompleted,
 				ownerItemId: result.temporary.id,
-				lineUid: "expiry:temporaryOutput",
+				executionUid:readLineExecutionUidFn({type:"production",uid:"expiry:temporaryOutput"}),
 			}),
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
@@ -328,7 +329,7 @@ describe("temporary item lifetime", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: producer.id,
-					lineUid: "line:producer:temporary",
+					executionUid:readLineExecutionUidFn({type:"production",uid:"line:producer:temporary"}),
 				});
 				yield* runTickRuntimeByFx({
 					elapsedMs: 200,

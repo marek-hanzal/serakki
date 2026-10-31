@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -10,8 +11,8 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -51,7 +52,6 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 	uid: id,
 	title: id,
 	description: id,
-	runtimeMs: 200,
 	input: [
 		materialInput(itemId),
 	] as const,
@@ -124,39 +124,71 @@ const config = GameConfigSchema.parse({
 	items: {
 		"producer:converter": {
 			...base("producer:converter"),
-
-			maxQueueSize: 1,
 			lines: [
 				line("line:converter:run", "producer:inner", "item:product"),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:converter:run",
+						lineUid: "line:converter:run",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		"producer:inner": {
 			...base("producer:inner"),
-
-			maxQueueSize: 1,
 			lines: [
 				line("line:inner:load", "producer:middle"),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:inner:load",
+						lineUid: "line:inner:load",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		"producer:middle": {
 			...base("producer:middle"),
-
-			maxQueueSize: 1,
 			lines: [
 				line("line:middle:load", "item:payload"),
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "line:middle:load",
+						lineUid: "line:middle:load",
+						runtimeMs: 200,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 		"item:payload": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base("item:payload"),
+			lines: [],
 		},
 		"item:product": {
-			maxQueueSize: 1,
-			lines: [],
-
 			...base("item:product"),
+			lines: [],
 		},
 	},
 	spaces: [
@@ -207,25 +239,34 @@ const prepareNestedConsumeFx = Effect.fn("prepareNestedConsumeFx")(function* () 
 	yield* setLineSelectionFx({
 		selection: "default",
 		ownerItemId: inner.id,
-		lineUid: "line:inner:load",
+		productionUid: "line:inner:load",
 	});
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: middle.id,
-		lineUid: "line:middle:load",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:middle:load",
+		}),
 		inputIndex: 0,
 		sourceItemId: payload.id,
 		sourceItemRevision: payload.revision,
 	});
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: inner.id,
-		lineUid: "line:inner:load",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:inner:load",
+		}),
 		inputIndex: 0,
 		sourceItemId: middle.id,
 		sourceItemRevision: middle.revision,
 	});
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: converter.id,
-		lineUid: "line:converter:run",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:converter:run",
+		}),
 		inputIndex: 0,
 		sourceItemId: inner.id,
 		sourceItemRevision: inner.revision,
@@ -242,7 +283,10 @@ describe("consume material lifecycle", () => {
 				const stored = yield* readRuntimeFx();
 				const started = yield* startLineFx({
 					ownerItemId: converter.id,
-					lineUid: "line:converter:run",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "line:converter:run",
+					}),
 				});
 				if (started.type !== "started") {
 					return yield* Effect.die(new Error("Expected the converter job to start."));
@@ -280,7 +324,7 @@ describe("consume material lifecycle", () => {
 		});
 		expect(result.running.items.some((item) => item.id === "runtime:middle")).toBe(false);
 		expect(result.running.items.some((item) => item.id === "runtime:payload")).toBe(false);
-		expect(result.running.defaultLineByOwnerItemId?.["runtime:inner"]).toBeUndefined();
+		expect(result.running.defaultProductionByOwnerItemId?.["runtime:inner"]).toBeUndefined();
 		expect(result.completed.items.some((item) => item.id === "runtime:inner")).toBe(false);
 		expect(
 			result.completed.items.filter((item) => item.item.uid === "item:product"),

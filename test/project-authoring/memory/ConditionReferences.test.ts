@@ -1,3 +1,4 @@
+import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -69,6 +70,23 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			...studioTestPayload.config.items,
 			water: {
 				...studioTestPayload.config.items.water,
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "production:water",
+							lineUid: "line:water",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "has-water",
+							hide: "has-water",
+							influences: [
+								"water-speed",
+							],
+						},
+					],
+				},
 				lines: [
 					{
 						...createLine({
@@ -76,11 +94,6 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 						}),
 						enable: "has-water",
 						disable: "has-water",
-						show: "has-water",
-						hide: "has-water",
-						influences: [
-							"water-speed",
-						],
 						outcome: [
 							{
 								enable: "outcome-only",
@@ -297,15 +310,6 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 		})),
 		{
 			linePatch: {
-				influences: [
-					"water-speed",
-					"missing-influence",
-				],
-			},
-			path: "influences.1",
-		},
-		{
-			linePatch: {
 				outcome: config.items.water.lines[0].outcome?.map((set) => ({
 					...set,
 					enable: "missing-condition",
@@ -350,6 +354,48 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			created,
 		);
 	}
+	for (const { productionPatch, path } of [
+		...ProductionConditionFields.map((field) => ({
+			productionPatch: {
+				[field]: "missing-condition",
+			},
+			path: field,
+		})),
+		{
+			productionPatch: {
+				influences: [
+					"water-speed",
+					"missing-influence",
+				],
+			},
+			path: "influences.1",
+		},
+	]) {
+		await expect(
+			Effect.runPromise(
+				repository.upsertItemFx({
+					projectId: created.projectId,
+					expectedRevision: created.revision,
+					item: {
+						...config.items.water,
+						production: {
+							...config.items.water.production!,
+							lines: [
+								{
+									...config.items.water.production!.lines[0],
+									...productionPatch,
+								},
+							],
+						},
+					},
+				}),
+			),
+		).rejects.toThrow(`items.water.production.lines.0.${path}`);
+		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
+			created,
+		);
+	}
+
 	const snapshot = await Effect.runPromise(repository.readSnapshotFx(created.projectId));
 	if (snapshot === null) throw new Error("Missing authored project snapshot.");
 	await expect(

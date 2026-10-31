@@ -10,14 +10,14 @@ import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
+import { cancelItemJobFx } from "~/line-execution/fx/cancelItemJobFx";
+import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineWorkController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
 		readonly jobId?: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly defaultOnly?: boolean;
@@ -45,7 +45,7 @@ type WorkCommand =
 /** Clears one line's pending work and cancels only the displayed active job identity. */
 export const useItemLineWorkController = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
 	jobId,
 	disabled,
 	defaultOnly = false,
@@ -58,20 +58,22 @@ export const useItemLineWorkController = ({
 			const owner = runtime.items.find((item) => item.id === ownerItemId);
 			return {
 				lastRequestId: runtime.jobQueue.findLast(
-					(request) => request.ownerItemId === ownerItemId && request.lineUid === lineUid,
+					(request) =>
+						request.ownerItemId === ownerItemId &&
+						request.executionUid === executionUid,
 				)?.id,
 				present: runtime.jobs.some(
 					(job) =>
 						job.id === jobId &&
 						job.ownerItemId === ownerItemId &&
-						job.lineUid === lineUid,
+						job.executionUid === executionUid,
 				),
 				controllable: owner !== undefined && owner.location.scope === "board",
 			};
 		},
 		[
 			ownerItemId,
-			lineUid,
+			executionUid,
 			jobId,
 		],
 	);
@@ -84,7 +86,7 @@ export const useItemLineWorkController = ({
 						if (
 							!(yield* readItemLineControlEnabledFx({
 								ownerItemId: command.target.ownerItemId,
-								lineUid,
+								executionUid,
 							}))
 						)
 							return;
@@ -108,7 +110,7 @@ export const useItemLineWorkController = ({
 		[
 			game.committedTransitionAtom,
 			ownerItemId,
-			lineUid,
+			executionUid,
 		],
 	);
 	const [result, submitFn] = useAtom(commandAtom);
@@ -141,7 +143,7 @@ export const useItemLineWorkController = ({
 		if (
 			!intent?.canSubmitFn({
 				ownerItemId,
-				lineUid,
+				executionUid,
 				defaultOnly,
 			})
 		)
@@ -153,7 +155,7 @@ export const useItemLineWorkController = ({
 			type: "clear",
 			target: {
 				ownerItemId,
-				lineUid,
+				executionUid,
 				...(one
 					? {
 							requestId: current.lastRequestId,
@@ -174,7 +176,7 @@ export const useItemLineWorkController = ({
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					lineUid,
+					executionUid,
 					defaultOnly,
 				})
 			)

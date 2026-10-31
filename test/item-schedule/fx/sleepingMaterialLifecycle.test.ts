@@ -19,12 +19,8 @@ const config = GameConfigSchema.parse({
 		...base.items,
 		owner: {
 			...base.items.owner,
-			lifetime: {
-				durationMs: 5000,
-			},
-			interval: {
-				intervalMs: 2500,
-			},
+			lifetime: {durationMs: 5000,lines:[]},
+			interval: {intervalMs: 2500,lines:[]},
 		},
 	},
 });

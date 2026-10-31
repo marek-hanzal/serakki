@@ -46,6 +46,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 				]),
 			}),
 		],
+		production: undefined,
 	});
 	const unfinished = ItemSchema.parse({
 		...positioned,

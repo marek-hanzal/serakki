@@ -4,7 +4,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
@@ -13,7 +13,7 @@ interface ItemSimpleDefaultControlsProps {
 	readonly disabled: boolean;
 	readonly stale: boolean;
 	readonly target: ItemDetailControl.Target;
-	readonly line?: LineSchema.Type;
+	readonly line?: LineExecutionDefinition;
 }
 
 const SimpleDefaultAction = ({
@@ -23,7 +23,7 @@ const SimpleDefaultAction = ({
 	disabled,
 }: {
 	readonly detail: useItemDetailSceneController.Detail;
-	readonly line: LineSchema.Type;
+	readonly line: LineExecutionDefinition;
 	readonly ownerItemId?: IdSchema.Type;
 	readonly disabled: boolean;
 }) => {
@@ -36,7 +36,7 @@ const SimpleDefaultAction = ({
 		detail.activeJob !== undefined;
 	const controller = useItemSimpleDefaultController({
 		ownerItemId,
-		lineUid: line.uid,
+		executionUid: line.uid,
 		disabled: unavailable,
 		ready: detail.defaultLinePlayReady,
 	});
@@ -54,7 +54,7 @@ const SimpleDefaultAction = ({
 			) : (
 				<Play className="size-5 shrink-0 fill-current" />
 			)}
-			{translateLineFn(line.uid, "title", line.title)}
+			{translateLineFn(line.lineUid, "title", line.title)}
 		</PrimaryButton>
 	);
 };

@@ -37,7 +37,8 @@ export const FormSession = ({
 	outcomeSetIndex,
 	outcomeRollIndex,
 	outcomeIndex,
-	productionLineUid,
+	lineUid,
+	productionUid,
 	resourceUid,
 	sectionId,
 }: PropsWithChildren<{
@@ -53,7 +54,8 @@ export const FormSession = ({
 	readonly outcomeSetIndex?: number;
 	readonly outcomeRollIndex?: number;
 	readonly outcomeIndex?: number;
-	readonly productionLineUid?: string;
+	readonly lineUid?: string;
+	readonly productionUid?: string;
 	readonly resourceUid?: string;
 	readonly sectionId: SectionId;
 }>) => {
@@ -100,7 +102,8 @@ export const FormSession = ({
 			outcomeSetIndex,
 			outcomeRollIndex,
 			outcomeIndex,
-			productionLineUid,
+			lineUid,
+			productionUid,
 		}),
 		[
 			controller,
@@ -113,7 +116,8 @@ export const FormSession = ({
 			outcomeSetIndex,
 			outcomeRollIndex,
 			outcomeIndex,
-			productionLineUid,
+			lineUid,
+			productionUid,
 		],
 	);
 	const sections = readSectionsFn("form");

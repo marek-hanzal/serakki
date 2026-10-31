@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -34,7 +35,10 @@ const bufferedItem = ({ id, inputIndex }: { id: string; inputIndex: number }) =>
 		location: {
 			scope: "input",
 			ownerItemId: owner.id,
-			lineUid: "line:workshop:build",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "line:workshop:build",
+			}),
 			inputIndex,
 		},
 
@@ -85,13 +89,16 @@ describe("resolveInputRunFx", () => {
 			jobs: [],
 
 			jobQueue: [],
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 		} satisfies RuntimeSchema.Type;
 		const result = Effect.runSync(
 			resolveInputRunFx({
 				input: workshopLine.input[0],
 				inputIndex: 0,
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				ownerItemId: owner.id,
 				reservedUnits: new Map(),
 				runtime,

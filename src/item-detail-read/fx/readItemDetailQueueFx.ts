@@ -1,27 +1,28 @@
+import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
 import { Effect, Option, Result } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
-import type { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
-import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
-import { narrowLineOwnerItemFn } from "~/production-line/fn/narrowLineOwnerItemFn";
+import { resolveActiveJobStatusFx } from "~/line-execution/fx/resolveActiveJobStatusFx";
+import type { JobStatusEnumSchema } from "~/line-execution/schema/JobStatusEnumSchema";
+import type { JobQueueRequestSchema } from "~/line-execution/schema/JobQueueRequestSchema";
+import { narrowLineOwnerItemFn } from "~/line-execution/fn/narrowLineOwnerItemFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { resolveLineStartFx } from "~/line-execution/fx/resolveLineStartFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
-import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
+import { assertLineEnqueueConditionsFx } from "~/line-execution/fx/assertLineEnqueueConditionsFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
 interface ItemDetailQueueRequest {
 	readonly requestId: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
+	readonly executionUid: IdSchema.Type;
 	readonly status: "inputs-ready" | "waiting-inputs" | "blocked-active" | "blocked-condition";
 }
 
 interface ItemDetailQueueActiveJob {
 	readonly jobId: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
+	readonly executionUid: IdSchema.Type;
 	readonly status: JobStatusEnumSchema.Type;
 }
 
@@ -58,20 +59,24 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 	readonly workLineUids: ReadonlySet<IdSchema.Type>;
 }) {
 	const visibleLineUids = new Set<IdSchema.Type>();
-	for (const line of lineOwner.lines) {
+	for (const line of readItemLineExecutionsFn({
+		item: lineOwner,
+	})) {
 		if (!workLineUids.has(line.uid)) continue;
 		const { origin } = yield* readItemPhysicalContextFx({
 			item: owner,
 			runtime,
 		});
-		const visibility = yield* evaluateConditionGateFx({
-			allow: line.show,
-			veto: line.hide,
-			origin,
-			subjectItemId: owner.id,
-			runtime,
-		});
-		if (visibility.active) visibleLineUids.add(line.uid);
+		const visible =
+			line.type !== "production" ||
+			(yield* evaluateConditionGateFx({
+				allow: line.show,
+				veto: line.hide,
+				origin,
+				subjectItemId: owner.id,
+				runtime,
+			})).active;
+		if (visible) visibleLineUids.add(line.uid);
 	}
 	return visibleLineUids;
 });
@@ -89,7 +94,8 @@ const readQueuedLineSupplyStatusFx = Effect.fn("readQueuedLineSupplyStatusFx")(f
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	const selected = requests.find(
-		(candidate) => candidate.lineUid === request.lineUid && candidate.materialSelected,
+		(candidate) =>
+			candidate.executionUid === request.executionUid && candidate.materialSelected,
 	);
 	if (selected !== undefined)
 		return selected.id === request.id &&
@@ -100,7 +106,7 @@ const readQueuedLineSupplyStatusFx = Effect.fn("readQueuedLineSupplyStatusFx")(f
 			: ("waiting-inputs" as const);
 	const coverage = yield* readLineInputAutofillCoverageFx({
 		ownerItemId: start.ownerItemId,
-		lineUid: request.lineUid,
+		executionUid: request.executionUid,
 		runtime,
 	});
 	if (coverage.type === "incomplete" || coverage.plan.entry.length > 0)
@@ -125,12 +131,12 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 		owner,
 		runtime,
 		workLineUids: new Set([
-			...allActive.map((job) => job.lineUid),
-			...allRequests.map((request) => request.lineUid),
+			...allActive.map((job) => job.executionUid),
+			...allRequests.map((request) => request.executionUid),
 		]),
 	});
 	const active = yield* Effect.forEach(
-		allActive.filter((job) => visibleWorkLineUids.has(job.lineUid)),
+		allActive.filter((job) => visibleWorkLineUids.has(job.executionUid)),
 		(job) =>
 			resolveActiveJobStatusFx({
 				job,
@@ -138,12 +144,12 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 			}).pipe(
 				Effect.map((status) => ({
 					jobId: job.id,
-					lineUid: job.lineUid,
+					executionUid: job.executionUid,
 					status,
 				})),
 			),
 	);
-	const requests = allRequests.filter((request) => visibleWorkLineUids.has(request.lineUid));
+	const requests = allRequests.filter((request) => visibleWorkLineUids.has(request.executionUid));
 	const projectedRequests = yield* Effect.forEach(requests, (request) =>
 		Effect.gen(function* () {
 			const status = yield* Effect.gen(function* () {
@@ -152,7 +158,7 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 					return "blocked-condition" as const;
 				const start = yield* resolveLineStartFx({
 					ownerItemId: owner.id,
-					lineUid: request.lineUid,
+					executionUid: request.executionUid,
 					runtime,
 				});
 				const nonMaterialInputsReady = start.run.input.every(
@@ -176,7 +182,7 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 			});
 			return {
 				requestId: request.id,
-				lineUid: request.lineUid,
+				executionUid: request.executionUid,
 				status,
 			} satisfies ItemDetailQueueRequest;
 		}),

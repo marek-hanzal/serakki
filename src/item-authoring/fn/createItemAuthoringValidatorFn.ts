@@ -1,7 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readItemDefaultLineConflictsFn } from "~/game-config-validation/fn/readItemDefaultLineConflictsFn";
+import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
 import { readSpaceReferenceIssuesFn } from "./readSpaceReferenceIssuesFn";
 import { readItemOutcomePositionIssuesFn } from "~/game-config-validation/fn/readItemOutcomePositionIssuesFn";
 
@@ -25,7 +25,7 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 	return (item: ItemSchema.Type): createItemAuthoringValidatorFn.Issue[] => {
 		const issues: createItemAuthoringValidatorFn.Issue[] = [];
 		issues.push(...readItemOutcomePositionIssuesFn(item, config));
-		for (const conflict of readItemDefaultLineConflictsFn(item.uid, item))
+		for (const conflict of readItemDefaultProductionConflictsFn(item.uid, item))
 			issues.push({
 				path: conflict.path.slice(2),
 				message: conflict.message,
@@ -42,6 +42,40 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 					message: "Line UID is already owned by another item.",
 				});
 		}
+		const lineUids = new Set(item.lines.map(({ uid }) => uid));
+		const lineReferences = [
+			...(item.production?.lines ?? []).map((production, index) => ({
+				uid: production.lineUid,
+				path: [
+					"production",
+					"lines",
+					index,
+					"lineUid",
+				],
+			})),
+			...(
+				[
+					"interval",
+					"lifetime",
+					"units",
+				] as const
+			).flatMap((kind) =>
+				(item[kind]?.lines ?? []).map((uid, index) => ({
+					uid,
+					path: [
+						kind,
+						"lines",
+						index,
+					],
+				})),
+			),
+		];
+		for (const reference of lineReferences)
+			if (!lineUids.has(reference.uid))
+				issues.push({
+					path: reference.path,
+					message: "Select a Line defined on this Item.",
+				});
 		for (const issue of readSpaceReferenceIssuesFn(item, config.spaces))
 			issues.push({
 				path: issue.path,

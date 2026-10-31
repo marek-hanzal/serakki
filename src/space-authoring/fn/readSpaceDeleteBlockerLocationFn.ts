@@ -66,7 +66,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 		itemPath[0] === "lines" && typeof itemPath[1] === "number" ? itemPath[1] : undefined;
 	const mergeIndex =
 		itemPath[0] === "merge" && typeof itemPath[1] === "number" ? itemPath[1] : undefined;
-	const sectionId = readSectionForPathFn(itemPath, item.lines);
+	const sectionId = readSectionForPathFn(itemPath);
 	const readIndexFn = (name: string) => {
 		const position = itemPath.indexOf(name);
 		const value = itemPath[position + 1];

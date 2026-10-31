@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
@@ -35,7 +36,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 				});
 				expect(result.runtime.jobs).toEqual([]);
 				expect(result.runtime.jobQueue).toEqual([]);
-				expect(result.runtime.defaultLineByOwnerItemId).toEqual({});
+				expect(result.runtime.defaultProductionByOwnerItemId).toEqual({});
 				expect(result.facts).toEqual(
 					expect.arrayContaining([
 						expect.objectContaining({
@@ -98,7 +99,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 					location: boardFn(2),
 				});
 				expect(result.runtime.items.find((item) => item.id === child.id)).toEqual(child);
-				expect(result.runtime.defaultLineByOwnerItemId).toEqual({
+				expect(result.runtime.defaultProductionByOwnerItemId).toEqual({
 					[buffer.id]: "line:forge:run",
 				});
 				expect(
@@ -122,7 +123,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 			...runtime,
 			jobs: [],
 			jobQueue: [],
-			defaultLineByOwnerItemId: {},
+			defaultProductionByOwnerItemId: {},
 			items: [
 				owner,
 				itemFn("existing", "water", boardFn(1)),
@@ -180,7 +181,10 @@ describe("forceRemoveRuntimeItemFx", () => {
 			target: {
 				kind: "line-input",
 				ownerItemId: owner.id,
-				lineUid: "line:forge:stored-water",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:stored-water",
+				}),
 				inputIndex: 0,
 			},
 		});

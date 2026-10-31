@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -29,7 +30,10 @@ export const outboundFn = (id: string, x: number, remainingDurationMs = 100) =>
 			target: {
 				kind: "line-input",
 				ownerItemId: owner.id,
-				lineUid: "line:workshop:build",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:workshop:build",
+				}),
 				inputIndex: 0,
 			},
 		},
@@ -76,7 +80,7 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 			spaceUid: "home",
 		})]: "home",
 	},
-	defaultLineByOwnerItemId: {},
+	defaultProductionByOwnerItemId: {},
 	items,
 	jobs: [],
 	jobQueue: [],

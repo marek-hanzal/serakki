@@ -51,16 +51,23 @@ const portalConfig = GameConfigSchema.parse({
 			uid: "portal",
 			title: "Portal",
 			description: "Portal",
+			merge: [
+				{
+					target: {
+						type: "item",
+						itemUid: "stone",
+					},
+					action: "consume",
+					effect: "keep",
+				},
+			],
 			lines: [
 				{
 					...constantLineConditions,
 					uid: "travel",
 					title: "Travel",
 					description: "Travel",
-					default: true,
-					runtimeMs: 0,
 					input: [],
-
 					outcome: [
 						{
 							weight: 1,
@@ -84,16 +91,20 @@ const portalConfig = GameConfigSchema.parse({
 					],
 				},
 			],
-			merge: [
-				{
-					target: {
-						type: "item",
-						itemUid: "stone",
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "travel",
+						lineUid: "travel",
+						runtimeMs: 0,
+						default: true,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
 					},
-					action: "consume",
-					effect: "keep",
-				},
-			],
+				],
+			},
 		},
 	},
 });

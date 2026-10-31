@@ -18,6 +18,7 @@ describe("assertGameConfigValidFx", () => {
 
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		});
 		const compilation = await Effect.runPromise(

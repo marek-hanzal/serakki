@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -27,6 +28,7 @@ const originFn = (space: string, x: number) => ({
 const departOwnerFn = (state: StateSchema.Type, config: GameConfigSchema.Type, space: string) => {
 	config.items.warehouse!.units = {
 		amount: 1,
+		lines: [],
 	};
 	state.items[0]!.remainingUnits = 0;
 	state.items[0]!.location = {
@@ -38,6 +40,10 @@ const departOwnerFn = (state: StateSchema.Type, config: GameConfigSchema.Type, s
 			id: "departed-job",
 			ownerItemId: "first",
 			lineUid: "enter",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "enter",
+			}),
 			durationMs: 100,
 			remainingMs: 100,
 			terminalCause: "depleted",
@@ -111,7 +117,10 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 				target: {
 					kind: "line-input",
 					ownerItemId: "second",
-					lineUid: "enter",
+					executionUid: readLineExecutionUidFn({
+						type: "production",
+						uid: "enter",
+					}),
 					inputIndex: 0,
 				},
 			};

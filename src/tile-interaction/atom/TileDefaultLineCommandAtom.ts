@@ -8,8 +8,8 @@ import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRen
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
-import { fillDefaultLineQueueFx } from "~/production-job/fx/fillDefaultLineQueueFx";
+import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { fillDefaultLineQueueFx } from "~/line-execution/fx/fillDefaultLineQueueFx";
 
 interface Command {
 	readonly kind: "enqueue" | "fill";

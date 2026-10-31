@@ -4,18 +4,15 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 
 const simpleItem = ({ id }: { id: string }) => {
 	return ItemSchema.parse({
-		maxQueueSize: 1,
-		lines: [],
-
 		uid: id,
 		progress: "default",
-
 		title: id,
 		description: id,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
 		},
+		lines: [],
 	});
 };
 

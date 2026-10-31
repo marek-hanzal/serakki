@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
@@ -11,7 +12,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { GameLoopLayerFx } from "~/game-tick/layer/GameLoopLayerFx";
 import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { startLineFx } from "~test/line-execution/support/startLineTestFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -39,7 +40,10 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 			});
 			yield* Effect.gen(function* () {
 				const loop = yield* GameLoopFx;
@@ -127,7 +131,10 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: "runtime:loop-forge",
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 			});
 			yield* Effect.gen(function* () {
 				yield* TestClock.adjust(9);
@@ -174,7 +181,10 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 			});
 			yield* Effect.yieldNow;
 

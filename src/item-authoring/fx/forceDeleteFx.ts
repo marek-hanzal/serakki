@@ -9,17 +9,12 @@ import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 interface ItemCleanup {
-	readonly lifetimeRuleIndexes: Set<number>;
 	readonly mergeIndexes: Set<number>;
 	readonly lineIndexes: Set<number>;
 }
 
 export namespace forceDeleteFx {
 	export interface Impact {
-		readonly removedLifetimeRules: ReadonlyArray<{
-			readonly ownerItemUid: string;
-			readonly ruleNumber: number;
-		}>;
 		readonly removedLines: ReadonlyArray<{
 			readonly ownerItemUid: string;
 			readonly lineUid: string;
@@ -48,7 +43,6 @@ export namespace forceDeleteFx {
 }
 
 const createItemCleanupFn = (): ItemCleanup => ({
-	lifetimeRuleIndexes: new Set(),
 	mergeIndexes: new Set(),
 	lineIndexes: new Set(),
 });
@@ -71,18 +65,13 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		);
 	const itemCleanups = new Map<string, ItemCleanup>();
 	for (const blocker of blockers) {
-		const [root, second, third, fourth, fifth] = blocker.path;
+		const [root, second, third, fourth] = blocker.path;
 		if (root === "spaces") continue;
 		if (root !== "items" || typeof second !== "string" || typeof third !== "string")
 			throw new Error(`Unsupported item delete reference path ${blocker.path.join(".")}.`);
 		const cleanup = itemCleanups.get(second) ?? createItemCleanupFn();
 		itemCleanups.set(second, cleanup);
 		match(third)
-			.with("lifetime", () => {
-				if (fourth === "rules" && typeof fifth === "number")
-					cleanup.lifetimeRuleIndexes.add(fifth);
-				else throw new Error(`Invalid timer reference path ${blocker.path.join(".")}.`);
-			})
 			.with("merge", () => {
 				if (typeof fourth !== "number")
 					throw new Error(`Invalid merge reference path ${blocker.path.join(".")}.`);
@@ -100,10 +89,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			});
 	}
 
-	const removedLifetimeRules: Array<{
-		ownerItemUid: string;
-		ruleNumber: number;
-	}> = [];
 	const removedLines: Array<{
 		ownerItemUid: string;
 		lineUid: string;
@@ -122,19 +107,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		const candidate: Record<string, unknown> = {
 			...owner,
 		};
-		if (owner.lifetime !== undefined && cleanup.lifetimeRuleIndexes.size > 0)
-			candidate.lifetime = {
-				...owner.lifetime,
-				rules: owner.lifetime.rules.filter(
-					(_rule, index) => !cleanup.lifetimeRuleIndexes.has(index),
-				),
-			};
-		for (const index of cleanup.lifetimeRuleIndexes)
-			removedLifetimeRules.push({
-				ownerItemUid,
-				ruleNumber: index + 1,
-			});
-
 		if (cleanup.mergeIndexes.size > 0) {
 			const merge = (owner.merge ?? []).filter(
 				(_rule, index) => !cleanup.mergeIndexes.has(index),
@@ -146,11 +118,27 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					ruleNumber: index + 1,
 				});
 		}
-		if (cleanup.lineIndexes.size > 0 && "lines" in owner) {
+		if (cleanup.lineIndexes.size > 0) {
 			const lines = (owner.lines ?? []).filter(
 				(_line, index) => !cleanup.lineIndexes.has(index),
 			);
-			candidate.lines = lines.length === 0 ? undefined : lines;
+			candidate.lines = lines;
+			const retained = new Set(lines.map(({ uid }) => uid));
+			if (owner.production !== undefined)
+				candidate.production = {
+					...owner.production,
+					lines: owner.production.lines.filter(({ lineUid }) => retained.has(lineUid)),
+				};
+			for (const type of [
+				"lifetime",
+				"interval",
+				"units",
+			] as const)
+				if (owner[type] !== undefined)
+					candidate[type] = {
+						...owner[type],
+						lines: owner[type].lines.filter((uid) => retained.has(uid)),
+					};
 			for (const index of cleanup.lineIndexes) {
 				const line = owner.lines?.[index];
 				if (line !== undefined)
@@ -188,7 +176,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 							},
 						];
 			}),
-			removedLifetimeRules,
 			removedLines,
 			removedMergeRules,
 		},

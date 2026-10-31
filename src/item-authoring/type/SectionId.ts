@@ -3,6 +3,7 @@ const SectionIds = [
 	"artwork",
 	"lighting",
 	"merges",
+	"lines",
 	"production",
 	"interval",
 	"lifetime",

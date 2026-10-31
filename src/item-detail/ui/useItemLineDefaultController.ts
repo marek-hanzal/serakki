@@ -9,14 +9,15 @@ import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
-import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
-import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
+import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
+import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineDefaultController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly authoredDefault: boolean;
 		readonly disabled: boolean;
 	}
@@ -31,7 +32,8 @@ export namespace useItemLineDefaultController {
 /** Toggles the exact owner's default role, independently of queue capacity and Clock selection. */
 export const useItemLineDefaultController = ({
 	ownerItemId,
-	lineUid,
+	executionUid,
+	productionUid,
 	authoredDefault,
 	disabled,
 }: useItemLineDefaultController.Props): useItemLineDefaultController.Output => {
@@ -52,13 +54,13 @@ export const useItemLineDefaultController = ({
 						ownerItemId: owner.id,
 						ownerItem: owner.item,
 						runtime,
-					})?.uid === lineUid,
+					})?.uid === executionUid,
 				controllable: owner.location.scope === "board",
 			};
 		},
 		[
 			ownerItemId,
-			lineUid,
+			executionUid,
 			authoredDefault,
 		],
 	);
@@ -71,7 +73,7 @@ export const useItemLineDefaultController = ({
 						if (
 							!(yield* readItemLineControlEnabledFx({
 								ownerItemId: props.ownerItemId,
-								lineUid,
+								executionUid,
 							}))
 						)
 							return;
@@ -82,7 +84,7 @@ export const useItemLineDefaultController = ({
 		[
 			game.committedTransitionAtom,
 			ownerItemId,
-			lineUid,
+			executionUid,
 		],
 	);
 	const [result, selectFn] = useAtom(commandAtom);
@@ -115,7 +117,7 @@ export const useItemLineDefaultController = ({
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					lineUid,
+					executionUid,
 				})
 			)
 				return;
@@ -124,7 +126,7 @@ export const useItemLineDefaultController = ({
 			if (!current.controllable) return;
 			selectFn({
 				ownerItemId,
-				lineUid: current.selected ? null : lineUid,
+				productionUid: current.selected ? null : productionUid,
 				selection: "default",
 			});
 		},

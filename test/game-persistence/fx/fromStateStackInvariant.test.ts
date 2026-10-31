@@ -1,7 +1,8 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -21,12 +22,15 @@ const config = GameConfigSchema.parse({
 			...baseConfig.items.forge,
 			units: {
 				amount: 4,
+				lines: [],
 			},
 			lifetime: {
 				durationMs: 1_000,
+				lines: [],
 			},
 			interval: {
 				intervalMs: 1_000,
+				lines: [],
 			},
 		},
 	},
@@ -197,14 +201,17 @@ it("round-trips 64 exact forms, mutable predecessor state and independent rooms 
 			location: {
 				scope: "input",
 				ownerItemId: originalId,
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 				inputIndex: 1,
 			},
 		},
 	]);
 	state.spaceUidByInstance[originalRoom] = "room-7";
 	state.spaceUidByInstance[topRoom] = "room-7";
-	state.defaultLineByOwnerItemId = {
+	state.defaultProductionByOwnerItemId = {
 		[originalId]: null,
 	};
 	const result = Effect.runSync(
@@ -274,7 +281,10 @@ it.each([
 			location: {
 				scope: "input",
 				ownerItemId: "holder",
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 				inputIndex: 1,
 			},
 		},
@@ -294,11 +304,15 @@ it.each([
 	const intent = {
 		id: "work:sleeping",
 		ownerItemId: "sleeping",
-		lineUid: "line:forge:run",
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: "line:forge:run",
+		}),
 	};
 	if (work === "active")
 		state.jobs = [
 			{
+				lineUid: "line:forge:run",
 				...intent,
 				durationMs: 1_000,
 				remainingMs: 500,

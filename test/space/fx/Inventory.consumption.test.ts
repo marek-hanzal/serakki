@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -22,10 +23,8 @@ it("consuming a container destroys its interior producer and detached job reserv
 		LineSchema.parse({
 			...constantLineConditions,
 			uid: "consume-container",
-			default: true,
 			title: "Consume",
 			description: "Consume",
-			runtimeMs: 100,
 			input: [
 				{
 					type: "materials",
@@ -58,7 +57,6 @@ it("consuming a container destroys its interior producer and detached job reserv
 					},
 				},
 			],
-
 			outcome: [
 				{
 					...constantOutcomeConditions,
@@ -83,6 +81,20 @@ it("consuming a container destroys its interior producer and detached job reserv
 			],
 		}),
 	];
+	config.items.token!.production = {
+		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
+		lines: [
+			{
+				uid: "consume-container",
+				lineUid: "consume-container",
+				runtimeMs: 100,
+				default: true,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
 	const state = inventoryStateFn([]);
 	state.currentSpace = readSpaceInstanceIdFn({
 		spaceUid: "room",
@@ -103,6 +115,10 @@ it("consuming a container destroys its interior producer and detached job reserv
 			id: "work",
 			ownerItemId: "producer",
 			lineUid: "consume-container",
+			executionUid: readLineExecutionUidFn({
+				type: "production",
+				uid: "consume-container",
+			}),
 			durationMs: 100,
 			remainingMs: 0,
 		},
@@ -201,8 +217,6 @@ it("removing a container releases its passive input but destroys the room after 
 			uid: "storage",
 			title: "Storage",
 			description: "Storage",
-			runtimeMs: 100,
-
 			input: [
 				{
 					type: "materials",
@@ -222,6 +236,15 @@ it("removing a container releases its passive input but destroys the room after 
 			],
 		}),
 	);
+	config.items.warehouse!.production!.lines.push({
+		uid: "storage",
+		lineUid: "storage",
+		runtimeMs: 0,
+		default: false,
+		ui: "default",
+		show: "condition:always",
+		hide: "condition:never",
+	});
 	config.items.upgrade!.merge = [
 		{
 			action: "consume",
@@ -264,7 +287,10 @@ it("removing a container releases its passive input but destroys the room after 
 			location: {
 				scope: "input",
 				ownerItemId: "first",
-				lineUid: "storage",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "storage",
+				}),
 				inputIndex: 0,
 			},
 		},

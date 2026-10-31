@@ -1,9 +1,10 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
 
 export const boardFn = (x: number) => ({
 	scope: "board" as const,
@@ -83,12 +84,45 @@ export const fixtureFn = (width = 2) => {
 						],
 					},
 				],
+				production: {
+					maxQueueSize: base.items.forge.production!.maxQueueSize,
+					lines: [
+						{
+							uid: base.items.forge.lines[0].uid,
+							lineUid: base.items.forge.lines[0].uid,
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "line:forge:stored-holder",
+							lineUid: "line:forge:stored-holder",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+						{
+							uid: "line:forge:stored-water",
+							lineUid: "line:forge:stored-water",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			tool: {
 				...base.items.tool,
 
 				units: {
 					amount: 2,
+					lines: [],
 				},
 			},
 			water: {
@@ -119,7 +153,10 @@ export const fixtureFn = (width = 2) => {
 	) => ({
 		scope: "input" as const,
 		ownerItemId,
-		lineUid,
+		executionUid: readLineExecutionUidFn({
+			type: "production",
+			uid: lineUid,
+		}),
 		inputIndex,
 	});
 	const reserve = {
@@ -166,6 +203,10 @@ export const fixtureFn = (width = 2) => {
 				id: "job",
 				ownerItemId: owner.id,
 				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 				durationMs: 1000,
 				remainingMs: 500,
 			},
@@ -174,10 +215,13 @@ export const fixtureFn = (width = 2) => {
 			{
 				id: "queued",
 				ownerItemId: owner.id,
-				lineUid: "line:forge:run",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:forge:run",
+				}),
 			},
 		],
-		defaultLineByOwnerItemId: {
+		defaultProductionByOwnerItemId: {
 			[owner.id]: "line:forge:run",
 			[buffer.id]: "line:forge:run",
 		},

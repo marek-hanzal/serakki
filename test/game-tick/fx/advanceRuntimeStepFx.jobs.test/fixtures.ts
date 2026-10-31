@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -6,7 +7,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import type { JobSchema } from "~/line-execution/schema/JobSchema";
 
 const workshop = inputRuntimeTestConfig.items.workshop!;
 export const config = GameConfigSchema.parse({
@@ -27,15 +28,27 @@ export const config = GameConfigSchema.parse({
 	items: {
 		workshop: {
 			...workshop,
-			maxQueueSize: 2,
 			lines: [
 				{
 					...constantLineConditions,
 					...workshop.lines[0]!,
 					input: [],
-					runtimeMs: 500000,
 				},
 			],
+			production: {
+				maxQueueSize: 2,
+				lines: [
+					{
+						uid: workshop.lines[0]!.uid,
+						lineUid: workshop.lines[0]!.uid,
+						runtimeMs: 500000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		},
 	},
 });
@@ -44,6 +57,10 @@ export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
 	id: `job:${index}`,
 	ownerItemId: `owner:${index}`,
 	lineUid: "line:workshop:build",
+	executionUid: readLineExecutionUidFn({
+		type: "production",
+		uid: "line:workshop:build",
+	}),
 	durationMs: 500000,
 	remainingMs,
 });
@@ -63,7 +80,7 @@ export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 			spaceUid: "home",
 		})]: "home",
 	},
-	defaultLineByOwnerItemId: {},
+	defaultProductionByOwnerItemId: {},
 	jobQueue: [],
 	items: Array.from(
 		{

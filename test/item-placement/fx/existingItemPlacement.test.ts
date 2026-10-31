@@ -1,3 +1,4 @@
+import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -34,8 +35,6 @@ const materialLineFn = (uid: string, itemUid: string, max: number) => ({
 	...constantLineConditions,
 	uid,
 	title: uid,
-	runtimeMs: 1000,
-
 	input: [
 		{
 			type: "materials",
@@ -72,12 +71,40 @@ const config = prepareGameConfigFn(
 				lines: [
 					materialLineFn("line:owner", "log", 2),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:owner",
+							lineUid: "line:owner",
+							runtimeMs: 1000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 			log: {
 				...placementTestConfig.items.log,
 				lines: [
 					materialLineFn("line:passive", "permit", 1),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "line:passive",
+							lineUid: "line:passive",
+							runtimeMs: 1000,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		},
 		spaces: placementTestConfig.spaces.map((space) => ({
@@ -115,7 +142,7 @@ const fixtureFn = (scope: "input" | "board") => {
 		},
 		jobs: [],
 		jobQueue: [],
-		defaultLineByOwnerItemId: {
+		defaultProductionByOwnerItemId: {
 			source: null,
 		},
 		items: [
@@ -128,20 +155,29 @@ const fixtureFn = (scope: "input" | "board") => {
 					: {
 							scope: "input",
 							ownerItemId: "owner",
-							lineUid: "line:owner",
+							executionUid: readLineExecutionUidFn({
+								type: "production",
+								uid: "line:owner",
+							}),
 							inputIndex: 0,
 						},
 			),
 			itemFn("other", "log", {
 				scope: "input",
 				ownerItemId: "owner",
-				lineUid: "line:owner",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:owner",
+				}),
 				inputIndex: 0,
 			}),
 			itemFn("child", "permit", {
 				scope: "input",
 				ownerItemId: "source",
-				lineUid: "line:passive",
+				executionUid: readLineExecutionUidFn({
+					type: "production",
+					uid: "line:passive",
+				}),
 				inputIndex: 0,
 			}),
 			itemFn("lease", "permit", {
@@ -212,8 +248,8 @@ it.each([
 				).toBe(source.location);
 				expect(first.runtime.items[3]).toBe(runtime.items[3]);
 				expect(first.runtime.items[4]).toBe(runtime.items[4]);
-				expect(first.runtime.defaultLineByOwnerItemId).toBe(
-					runtime.defaultLineByOwnerItemId,
+				expect(first.runtime.defaultProductionByOwnerItemId).toBe(
+					runtime.defaultProductionByOwnerItemId,
 				);
 				expect(
 					(yield* checkRuntimeFx({

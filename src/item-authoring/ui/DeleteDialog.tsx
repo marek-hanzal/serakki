@@ -35,13 +35,9 @@ const ForceDeleteImpactList = ({
 		entries.push(
 			`Remove merge rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
-	for (const { ownerItemUid, ruleNumber } of impact.removedLifetimeRules)
-		entries.push(
-			`Remove Lifetime rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
-		);
 	for (const { ownerItemUid, title } of impact.removedLines)
 		entries.push(
-			`Remove production line “${title}” from ${readItemTitleFn(project, ownerItemUid)}`,
+			`Remove Line “${title}” and its uses from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
 
 	return (

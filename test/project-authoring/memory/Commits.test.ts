@@ -164,6 +164,20 @@ it("rejects global line collisions and changed broken Space references while all
 				],
 			}),
 		],
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "unfinished-line",
+					lineUid: "unfinished-line",
+					runtimeMs: 0,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		},
 	});
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -247,6 +261,20 @@ it("rejects global line collisions and changed broken Space references while all
 						],
 					}),
 				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "shared",
+							lineUid: "shared",
+							runtimeMs: 0,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
 			},
 		}),
 	);
@@ -262,7 +290,7 @@ it("rejects global line collisions and changed broken Space references while all
 				},
 			}),
 		),
-	).rejects.toThrow("Line UIDs must be unique");
+	).rejects.toThrow("Line UID shared is duplicated across the project.");
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
@@ -333,6 +361,20 @@ it("rejects global line collisions and changed broken Space references while all
 							],
 						}),
 					],
+					production: {
+						maxQueueSize: 1,
+						lines: [
+							{
+								uid: "bad-playlist-line",
+								lineUid: "bad-playlist-line",
+								runtimeMs: 0,
+								default: false,
+								ui: "default",
+								show: "condition:always",
+								hide: "condition:never",
+							},
+						],
+					},
 				},
 			}),
 		),
