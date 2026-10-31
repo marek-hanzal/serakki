@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createServer } from "node:http";
@@ -81,6 +82,7 @@ export const packFn = (id: string, title = id) => ({
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,
 	config: GameConfigSchema.parse({
+		...constantConditions,
 		materials: [],
 		atmospheres: [
 			{

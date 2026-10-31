@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -22,17 +23,18 @@ describe("player movement hold", () => {
 		};
 		config.items.source.lines = [
 			{
+				...constantLineConditions,
 				uid: "wander",
 				ui: "default",
 				title: "Wander",
 				trigger: "clock-interval",
 				weight: 1,
 				default: false,
-				show: false,
-				enable: true,
+				show: "condition:never",
+				enable: "condition:always",
 				runtimeMs: 0,
 				input: [],
-				rules: [],
+
 				outcome: [
 					{
 						weight: 1,

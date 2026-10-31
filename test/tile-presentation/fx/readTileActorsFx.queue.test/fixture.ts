@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -10,6 +14,7 @@ import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
 
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			createTestMaterial("art", "artwork:art"),
 		],
@@ -58,37 +63,23 @@ export const queueConfig = prepareGameConfigFn(
 				},
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "timed",
 						title: "Timed",
 						default: true,
 						runtimeMs: 1000,
 						input: [],
-						rules: [
-							{
-								type: "disable",
-								when: [
-									{
-										type: "exists",
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "blocker",
-											},
-										},
-									},
-								],
-							},
-						],
+						disable: "condition:fixture:fixture:0:disable",
 					},
 					{
+						...constantLineConditions,
 						uid: "instant",
 						title: "Instant",
 						runtimeMs: 0,
 						input: [],
-						rules: [],
 					},
 					{
+						...constantLineConditions,
 						uid: "material",
 						title: "Material",
 						runtimeMs: 0,
@@ -108,7 +99,6 @@ export const queueConfig = prepareGameConfigFn(
 								},
 							},
 						],
-						rules: [],
 					},
 				],
 			},
@@ -151,6 +141,39 @@ export const queueConfig = prepareGameConfigFn(
 				board: [],
 			},
 		],
+		ruleSets: [
+			...constantConditions.ruleSets,
+			{
+				uid: "ruleset:fixture:fixture:0:disable",
+				title: "disable gate",
+				rules: [
+					{
+						type: "exists",
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "blocker",
+							},
+						},
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...constantConditions.conditions,
+			{
+				uid: "condition:fixture:fixture:0:disable",
+				title: "disable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:fixture:0:disable",
+						not: false,
+					},
+				],
+			},
+		],
 	}),
 );
 
@@ -191,6 +214,9 @@ export const queueRuntimeFn = () =>
 			[readSpaceInstanceIdFn({
 				spaceUid: "home",
 			})]: "home",
+			[readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			})]: "remote",
 		},
 		defaultLineByOwnerItemId: {},
 		items: [

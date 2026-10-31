@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -14,6 +15,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"artwork:source",
 	].map((uid) => createTestMaterial(uid, uid)),

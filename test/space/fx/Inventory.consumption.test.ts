@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -16,6 +17,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 	const config = inventoryTestConfigFn();
 	config.items.token!.lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "consume-container",
 			default: true,
 			title: "Consume",
@@ -53,7 +55,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 					},
 				},
 			],
-			rules: [],
+
 			outcome: [
 				{
 					rules: [],
@@ -192,11 +194,12 @@ it("removing a container releases its passive input but destroys the room after 
 	const config = inventoryTestConfigFn();
 	config.items.warehouse!.lines.push(
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "storage",
 			title: "Storage",
 			description: "Storage",
 			runtimeMs: 100,
-			rules: [],
+
 			input: [
 				{
 					type: "materials",

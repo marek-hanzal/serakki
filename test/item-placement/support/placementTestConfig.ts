@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -22,6 +23,7 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const placementTestConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"origin",
 		"blocker",

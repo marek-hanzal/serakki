@@ -39,17 +39,36 @@ const createDisabledJobConfig = () => {
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,
-					rules: [
-						{
-							type: "enable",
-							when: [
-								existsWhen("permit"),
-							],
-						},
-					],
+					enable: "condition:fixture:enqueueLineFx:0:enable",
 				})),
 			},
 		},
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:fixture:enqueueLineFx:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						...existsWhen("permit"),
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:fixture:enqueueLineFx:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:enqueueLineFx:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
 	});
 };
 

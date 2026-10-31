@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -37,6 +41,7 @@ const guaranteedOutput = (itemId: string) => [
 ];
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"origin",
 		"log",
@@ -151,6 +156,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:workshop:material",
 					title: "Material",
 					description: "Stores one log.",
@@ -172,7 +178,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 							mode: "consume",
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -184,6 +189,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:units:run",
 					title: "Units",
 					description: "Uses one nearby payer unit.",
@@ -204,7 +210,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -216,13 +221,13 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:worker:run",
 					title: "Run",
 					description: "Produces one log.",
 					runtimeMs: 200,
 					input: [],
 					outcome: guaranteedOutput("log"),
-					rules: [],
 				},
 			],
 		},
@@ -233,6 +238,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "expiry:temporary",
 					title: "Expiry",
 					description: "Expiry",
@@ -241,7 +247,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					runtimeMs: 0,
 					input: [],
 					outcome: guaranteedOutput("log"),
-					rules: [],
 				},
 			],
 			maxQueueSize: 1,

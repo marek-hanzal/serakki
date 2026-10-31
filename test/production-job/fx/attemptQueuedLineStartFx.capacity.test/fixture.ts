@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -23,6 +27,7 @@ const base = (uid: string) => ({
 	},
 });
 export const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"consumer",
 		"payer",
@@ -74,10 +79,11 @@ export const config = GameConfigSchema.parse({
 			...base("consumer"),
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "work",
 					title: "Work",
 					runtimeMs: 5000,
-					rules: [],
+
 					input: [
 						{
 							type: "units",
@@ -104,10 +110,11 @@ export const config = GameConfigSchema.parse({
 			},
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "storage",
 					title: "Storage",
 					runtimeMs: 5000,
-					rules: [],
+
 					input: [
 						{
 							type: "materials",
@@ -132,10 +139,11 @@ export const config = GameConfigSchema.parse({
 			...base("independent"),
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "free",
 					title: "Free",
 					runtimeMs: 5000,
-					rules: [],
+
 					input: [],
 				},
 			],

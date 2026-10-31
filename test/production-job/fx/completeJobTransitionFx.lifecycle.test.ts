@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer } from "effect";
@@ -53,6 +57,7 @@ const base = (id: string) => ({
 });
 
 const lifecycleConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"producer:trader",
 		"producer:phoenix",
@@ -102,6 +107,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:trader:trade",
 					title: "Trade",
 					description: "Trade once.",
@@ -127,9 +133,9 @@ const lifecycleConfig = GameConfigSchema.parse({
 						},
 					],
 					outcome,
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:trader:stored",
 					title: "Stored material",
 					description: "Hold material for another trade.",
@@ -150,7 +156,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -163,6 +168,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:phoenix:renew",
 					title: "Renew",
 					description: "Consume this owner and create a fresh identity.",
@@ -205,7 +211,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 							],
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -217,6 +222,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:terminal:work",
 					title: "Work",
 					description: "Produce before death.",
@@ -238,9 +244,9 @@ const lifecycleConfig = GameConfigSchema.parse({
 						},
 					],
 					outcome,
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:terminal:end",
 					title: "End",
 					description: "Wait before removal.",
@@ -248,7 +254,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 					terminationCause: "depleted" as const,
 					runtimeMs: 300,
 					input: [],
-					rules: [],
 				},
 			],
 		},
@@ -260,6 +265,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:terminal-rejected:work",
 					title: "Work",
 					description: "Produce before death.",
@@ -281,9 +287,9 @@ const lifecycleConfig = GameConfigSchema.parse({
 						},
 					],
 					outcome,
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:terminal-rejected:end",
 					title: "End",
 					description: "Cannot pay for termination.",
@@ -306,7 +312,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -319,6 +324,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 			maxQueueSize: 3,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:finite-queue:work",
 					title: "Finite queue work",
 					description: "Runs only while the owner has units.",
@@ -339,7 +345,6 @@ const lifecycleConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},

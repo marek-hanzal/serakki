@@ -1,12 +1,11 @@
 import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
 import { GitBranch } from "lucide-react";
 import { match } from "ts-pattern";
-import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 
-import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import type { ReactNode } from "react";
 
 const RuleLabel = ({ rule }: { readonly rule: RuleSchema.Type }) => (
@@ -24,35 +23,6 @@ const RuleLabel = ({ rule }: { readonly rule: RuleSchema.Type }) => (
 					type: "disable",
 				},
 				() => "Disable",
-			)
-			.with(
-				{
-					type: "show",
-				},
-				() => "Show",
-			)
-			.with(
-				{
-					type: "hide",
-				},
-				() => "Hide",
-			)
-			.with(
-				{
-					type: "runtime:multiplier",
-				},
-				(value) => <>Time multiplier × {value.multiplier}</>,
-			)
-			.with(
-				{
-					type: "runtime:adjust",
-				},
-				(value) => (
-					<>
-						Time adjustment · {value.adjustMs < 0 ? "−" : "+"}
-						{formatDurationFn(Math.abs(value.adjustMs))}
-					</>
-				),
 			)
 			.exhaustive()}
 		{rule.hint === undefined ? null : (
@@ -106,7 +76,7 @@ const WhenDetail = ({
 	);
 };
 
-/** Shows authored conditions directly for line, action, timer, and selected-drop rules. */
+/** Shows authored inline conditions for action, timer, and selected-outcome rules. */
 export const RulesDetail = ({ rules }: { readonly rules: readonly RuleSchema.Type[] }) => {
 	return (
 		<section

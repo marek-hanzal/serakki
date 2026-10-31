@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -30,15 +34,17 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 	});
 const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	LineSchema.parse({
+		...constantLineConditions,
 		uid,
 		title: uid,
 		input: [],
-		rules: [],
+
 		runtimeMs: 0,
 		...fields,
 	});
 
 export const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"bag",
 		"walker",
@@ -94,6 +100,7 @@ export const config = GameConfigSchema.parse({
 		walker: itemFn("walker", {
 			lines: [
 				lineFn("escape", {
+					...constantLineConditions,
 					runtimeMs: 200,
 					input: [
 						{

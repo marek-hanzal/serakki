@@ -1,6 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { GitBranch, ArrowRight, Plus, SearchX, Unplug } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
@@ -14,6 +14,7 @@ import { Markdown } from "~/ui/ui/Markdown";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
+import { readConditionUsesFn } from "~/condition/fn/readConditionUsesFn";
 
 const conditionFilters = [
 	{
@@ -35,7 +36,7 @@ const conditionHelp = {
 	content: (
 		<Markdown>
 			{
-				"**A Condition gives a group of alternatives one name.** Its RuleSets are joined with **OR**: any one of them can satisfy the Condition. The Rules inside each RuleSet still all need to hold together.\n\nFor example, **Can dry herbs** might accept **Warm sun** or **Lit kiln**. You can reuse that Condition without describing both alternatives again.\n\n**All** shows the whole catalog. **Unused** shows Conditions that no Influence currently refers to. The usage count tells you how many Influences share each definition."
+				"**A Condition gives a group of alternatives one name.** Its RuleSets are joined with **OR**: any one of them can satisfy the Condition. The Rules inside each RuleSet still all need to hold together.\n\nFor example, **Can dry herbs** might accept **Warm sun** or **Lit kiln**. You can reuse that Condition without describing both alternatives again.\n\n**All** shows the whole catalog. **Unused** shows Conditions that no Line or Influence currently refers to. Each Line counts as one use, even when it selects the same Condition for several roles."
 			}
 		</Markdown>
 	),
@@ -47,14 +48,23 @@ export const StudioConditions = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const influenceCounts = new Map<string, number>();
-	for (const { conditionUid } of project.config.influences)
-		influenceCounts.set(conditionUid, (influenceCounts.get(conditionUid) ?? 0) + 1);
+	const uses = useMemo(
+		() =>
+			new Map(
+				project.config.conditions.map(({ uid }) => [
+					uid,
+					readConditionUsesFn(uid, project.config),
+				]),
+			),
+		[
+			project.config,
+		],
+	);
 	const search = query.trim().toLocaleLowerCase();
 	const entries = project.config.conditions
 		.filter(
 			({ uid, title }) =>
-				(filter === "all" || !influenceCounts.has(uid)) &&
+				(filter === "all" || uses.get(uid)?.length === 0) &&
 				`${title} ${uid}`.toLocaleLowerCase().includes(search),
 		)
 		.sort(
@@ -86,7 +96,7 @@ export const StudioConditions = createClientOnlyFn(() => {
 			() => ({
 				icon: SearchX,
 				title: "No unused conditions",
-				description: "Every Condition is used by an Influence.",
+				description: "Every Condition is used by a Line or Influence.",
 			}),
 		)
 		.otherwise(() => ({
@@ -183,10 +193,8 @@ export const StudioConditions = createClientOnlyFn(() => {
 									</ButtonLink>
 									<p className="text-sm text-muted">
 										{`${entry.ruleSets.length} ${entry.ruleSets.length === 1 ? "RuleSet" : "RuleSets"}`}{" "}
-										· {influenceCounts.get(entry.uid) ?? 0}{" "}
-										{influenceCounts.get(entry.uid) === 1
-											? "Influence"
-											: "Influences"}
+										· {uses.get(entry.uid)?.length ?? 0}{" "}
+										{uses.get(entry.uid)?.length === 1 ? "use" : "uses"}
 									</p>
 								</div>
 								<ArrowRight className="size-4 text-muted" />

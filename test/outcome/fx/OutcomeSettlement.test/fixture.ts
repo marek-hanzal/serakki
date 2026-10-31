@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -63,6 +67,7 @@ const definitionFn = (id: string) => ({
 });
 export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"owner",
 			"reward",
@@ -115,15 +120,16 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 				...definitionFn("owner"),
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "run",
 						title: "Run",
 						description: "Run",
 						default: true,
-						show: true,
-						enable: true,
+						show: "condition:always",
+						enable: "condition:always",
 						runtimeMs: 0,
 						input: [],
-						rules: [],
+
 						outcome,
 					},
 				],

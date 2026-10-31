@@ -25,7 +25,7 @@ it.each([
 		blocker: "hide",
 	},
 ] as const)(
-	"retires the Simple-line action when $ui Default becomes $blocker with a hint",
+	"retires the Simple-line action when $ui Default becomes $blocker, preserving only visible blocking hints",
 	async ({ ui, blocker }) => {
 		const hint = "Find the missing flag first.";
 		const f = await setup({
@@ -54,7 +54,7 @@ it.each([
 		}
 		expect(
 			f.container.querySelector('[data-ui="ItemSimpleDefaultBlockingHint"]')?.textContent,
-		).toBe(hint);
+		).toBe(blocker === "hide" ? undefined : hint);
 		expect(f.game.getSnapshotFn().jobQueue).toHaveLength(0);
 	},
 );

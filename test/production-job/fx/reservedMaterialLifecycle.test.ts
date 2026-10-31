@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -43,6 +47,7 @@ const reserveInput = (itemId: string) => ({
 });
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"producer:employer",
 		"producer:worker",
@@ -86,6 +91,7 @@ const config = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:employer:run",
 					title: "Run",
 					description: "Reserve one worker.",
@@ -93,7 +99,6 @@ const config = GameConfigSchema.parse({
 					input: [
 						reserveInput("producer:worker"),
 					],
-					rules: [],
 				},
 			],
 		},
@@ -106,6 +111,7 @@ const config = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:worker:spend",
 					title: "Spend",
 					description: "Spend one worker unit.",
@@ -126,9 +132,9 @@ const config = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:worker:reserve",
 					title: "Reserve",
 					description: "Reserve one payload.",
@@ -136,7 +142,6 @@ const config = GameConfigSchema.parse({
 					input: [
 						reserveInput("item:payload"),
 					],
-					rules: [],
 				},
 			],
 		},

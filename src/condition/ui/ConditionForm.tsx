@@ -1,5 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, GitBranch, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUp, GitBranch, ShieldAlert, ShieldCheck, Workflow } from "lucide-react";
+import { match } from "ts-pattern";
 import { useMemo, useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
@@ -24,6 +25,9 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
+import { readConditionUsesFn } from "~/condition/fn/readConditionUsesFn";
+import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
+import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 /** A named Condition is a flat OR of exact RuleSet references, each with its own inversion. */
 export const ConditionForm = createClientOnlyFn((props: useConditionFormController.Props) => {
@@ -34,8 +38,12 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 	const references = draft.value.ruleSets;
 	const [focusRequest, setFocusRequestFn] =
 		useState<useStudioCollectionSelectorController.FocusRequest>();
-	const consumers = project.config.influences.filter(
-		({ conditionUid }) => conditionUid === draft.value.uid,
+	const consumers = useMemo(
+		() => readConditionUsesFn(draft.value.uid, project.config),
+		[
+			draft.value.uid,
+			project.config,
+		],
 	);
 	const options = useMemo(
 		() =>
@@ -132,12 +140,12 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 								variant="flat"
 								title={
 									consumers.length > 0
-										? "This Condition is used by Influences"
+										? "This Condition is used"
 										: "This Condition can be deleted"
 								}
 								description={
 									consumers.length > 0
-										? "Assign a different Condition to these Influences first."
+										? "Remove its references from these Lines or Influences first."
 										: "This Condition will be permanently removed from the project."
 								}
 								action={
@@ -152,22 +160,62 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 									)
 								}
 							/>
-							{consumers.map((influence) => (
-								<ButtonLink
-									key={influence.uid}
-									data-action={`open influence ${influence.uid}`}
-									from={studioEntry}
-									to="./influences/$influenceUid/detail"
-									params={{
-										projectId: project.projectId,
-										influenceUid: influence.uid,
-									}}
-									className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
-								>
-									<GitBranch className="size-5 text-accent" />
-									{influence.title}
-								</ButtonLink>
-							))}
+							{consumers.map((consumer) =>
+								match(consumer)
+									.with(
+										{
+											type: "line",
+										},
+										({ item, line, fields }) => (
+											<div
+												key={`line:${line.uid}`}
+												className="ak-list-row flex items-center gap-3 p-4"
+											>
+												<Workflow className="size-5 shrink-0 text-accent" />
+												<div className="grid min-w-0 gap-1">
+													<LineEditLink
+														itemUid={item.uid}
+														lineUid={line.uid}
+														sectionId={readLineSectionFn(line)}
+													>
+														{item.title} · {line.title}
+													</LineEditLink>
+													<span className="text-sm text-muted">
+														{fields
+															.map(
+																(field) =>
+																	field[0].toUpperCase() +
+																	field.slice(1),
+															)
+															.join(", ")}
+													</span>
+												</div>
+											</div>
+										),
+									)
+									.with(
+										{
+											type: "influence",
+										},
+										({ influence }) => (
+											<ButtonLink
+												key={`influence:${influence.uid}`}
+												data-action={`open influence ${influence.uid}`}
+												from={studioEntry}
+												to="./influences/$influenceUid/detail"
+												params={{
+													projectId: project.projectId,
+													influenceUid: influence.uid,
+												}}
+												className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
+											>
+												<GitBranch className="size-5 text-accent" />
+												{influence.title}
+											</ButtonLink>
+										),
+									)
+									.exhaustive(),
+							)}
 						</StudioFormSection>
 					</StudioFormCard>
 				) : (

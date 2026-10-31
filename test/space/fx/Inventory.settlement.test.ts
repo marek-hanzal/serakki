@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { createExpiryLine } from "~test/game-config-validation/support/gameValidationTestSource";
@@ -19,6 +20,7 @@ describe("Inventory settlement", () => {
 		const config = inventoryTestConfigFn();
 		config.items.token!.lines = [
 			LineSchema.parse({
+				...constantLineConditions,
 				...config.items.warehouse!.lines[0]!,
 				uid: "work",
 				default: true,
@@ -26,7 +28,7 @@ describe("Inventory settlement", () => {
 				description: "Work",
 				runtimeMs: 1000,
 				input: [],
-				rules: [],
+
 				outcome: [
 					{
 						rules: [],

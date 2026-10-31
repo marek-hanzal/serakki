@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -20,6 +24,7 @@ const board = (x: number, y: number, space: string) =>
 	}) as const;
 
 const portalConfig = GameConfigSchema.parse({
+	...constantConditions,
 	...configInput,
 	meta: {
 		...configInput.meta,
@@ -47,13 +52,14 @@ const portalConfig = GameConfigSchema.parse({
 			description: "Portal",
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "travel",
 					title: "Travel",
 					description: "Travel",
 					default: true,
 					runtimeMs: 0,
 					input: [],
-					rules: [],
+
 					outcome: [
 						{
 							weight: 1,

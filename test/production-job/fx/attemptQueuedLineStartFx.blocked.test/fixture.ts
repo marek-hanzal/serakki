@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -38,6 +42,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			: {}),
 	};
 	const config = GameConfigSchema.parse({
+		...constantConditions,
 		...base,
 		meta: {
 			...base.meta,
@@ -63,6 +68,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 				},
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "blocked",
 						title: "Blocked",
 						description: "Blocked work",
@@ -115,29 +121,48 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 									]
 								: []),
 						],
-						rules:
+						enable:
 							blocker === "rule"
-								? [
-										{
-											type: "enable",
-											when: [
-												existsWhen("permit"),
-											],
-										},
-									]
-								: [],
+								? "condition:fixture:fixture:0:enable"
+								: constantLineConditions.enable,
 					},
 					{
+						...constantLineConditions,
 						uid: "ready",
 						title: "Ready",
 						description: "Ready work",
 						runtimeMs: 1_000,
 						input: [],
-						rules: [],
 					},
 				],
 			},
 		},
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:fixture:fixture:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						...existsWhen("permit"),
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:fixture:fixture:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:fixture:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
 	});
 	const board = (x: number) => ({
 		scope: "board" as const,

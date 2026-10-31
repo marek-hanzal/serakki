@@ -1,12 +1,14 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { Star, Eye, Power } from "lucide-react";
+import { Star } from "lucide-react";
+import { useMemo } from "react";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -14,7 +16,7 @@ import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionD
 
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
-import { RulesControl } from "~/production-authoring/ui/RulesControl";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 
@@ -26,12 +28,34 @@ const defaultLine: ProductionDraft.Line = {
 	trigger: "manual",
 	default: false,
 	weight: 1,
-	show: true,
-	enable: true,
+	show: "",
+	hide: "",
+	enable: "",
+	disable: "",
 	runtimeMs: 0,
 	input: [],
-	rules: [],
 };
+
+const conditionFields = {
+	enable: {
+		label: "Enable",
+		description:
+			"This Condition must pass before the line can run. Disable can still prevent it.",
+	},
+	disable: {
+		label: "Disable",
+		description: "When this Condition passes, the line cannot run, even if Enable passes.",
+	},
+	show: {
+		label: "Show",
+		description:
+			"This Condition must pass for players to see the line. Hide can still conceal it.",
+	},
+	hide: {
+		label: "Hide",
+		description: "When this Condition passes, the line is hidden, even if Show passes.",
+	},
+} as const;
 
 const defaultLineFieldsProps: {
 	readonly label?: string | null;
@@ -42,14 +66,31 @@ const defaultLineFieldsProps: {
 	},
 };
 
-/** Edits one line through registered leaf fields while preserving authored rules. */
+/** A Line binds named Conditions; nested outcomes retain their own inline action rules. */
 export const LineFields = StudioForm.withFieldGroup({
 	defaultValues: defaultLine,
 	props: defaultLineFieldsProps,
 	render: ({ group, label, onMarkerChangeFn }) => {
-		const { ruleIndex, whenIndex, outcomeIndex } = useFormSession();
+		const project = useStudioProject();
+		const conditionOptions = useMemo(
+			() =>
+				project.config.conditions.map((condition) => ({
+					id: condition.uid,
+					label: condition.title,
+					terms: [
+						condition.uid,
+						condition.title,
+					],
+				})),
+			[
+				project.config.conditions,
+			],
+		);
 		return (
-			<div className="grid gap-[var(--ak-viewport-gap)]">
+			<div
+				className="grid gap-[var(--ak-viewport-gap)]"
+				data-ui="LineFields"
+			>
 				<StudioFormCard>
 					{label === null ? null : (
 						<StudioFormSectionDivider
@@ -105,7 +146,7 @@ export const LineFields = StudioForm.withFieldGroup({
 										description={
 											<Markdown>
 												{
-													"How long one job normally takes. Time rules can make it faster or slower. A duration of zero finishes on the next game update."
+													"How long one job takes. A duration of zero finishes on the next game update."
 												}
 											</Markdown>
 										}
@@ -117,73 +158,33 @@ export const LineFields = StudioForm.withFieldGroup({
 									selector={(state) => ({
 										trigger: state.values.trigger,
 										default: state.values.default,
-										enable: state.values.enable,
-										show: state.values.show,
 									})}
 								>
-									{(markers) => (
-										<StudioValueField
-											as="div"
-											label="Line behavior"
-										>
-											<StudioBooleanToggleGroup
-												options={[
-													...(markers.trigger !==
-													LineTriggerEnumSchema.enum.manual
-														? []
-														: [
-																{
-																	description: (
-																		<Markdown>
-																			{
-																				"The main recipe when this Item is opened. Only one recipe can be Default. Interval jobs are chosen separately."
-																			}
-																		</Markdown>
-																	),
-																	icon: (
-																		<Star className="size-4 shrink-0" />
-																	),
-																	label: "Default",
-																	onChangeFn: (value: boolean) =>
-																		onMarkerChangeFn(value),
-																	selected: markers.default,
-																	value: "default",
-																},
-															]),
-													{
-														description: (
-															<Markdown>
-																{
-																	"Whether players see this line at the start.\n\nShow and Hide rules may change it. Visibility does not decide whether the line may run.\n"
-																}
-															</Markdown>
-														),
-														icon: <Eye className="size-4 shrink-0" />,
-														label: "Visible",
-														onChangeFn: (value) =>
-															group.setFieldValue("show", value),
-														selected: markers.show,
-														value: "visible",
-													},
-													{
-														description: (
-															<Markdown>
-																{
-																	"Whether this line starts enabled.\n\nEnable and Disable rules may change it during play. Visibility is separate.\n"
-																}
-															</Markdown>
-														),
-														icon: <Power className="size-4 shrink-0" />,
-														label: "Enabled",
-														onChangeFn: (value) =>
-															group.setFieldValue("enable", value),
-														selected: markers.enable,
-														value: "enabled",
-													},
-												]}
-											/>
-										</StudioValueField>
-									)}
+									{(markers) =>
+										markers.trigger !==
+										LineTriggerEnumSchema.enum.manual ? null : (
+											<StudioValueField
+												as="div"
+												label="Line behavior"
+											>
+												<StudioBooleanToggleGroup
+													options={[
+														{
+															description:
+																"The main recipe when this Item is opened. Only one recipe can be Default. Interval jobs are chosen separately.",
+															icon: (
+																<Star className="size-4 shrink-0" />
+															),
+															label: "Default",
+															onChangeFn: onMarkerChangeFn,
+															selected: markers.default,
+															value: "default",
+														},
+													]}
+												/>
+											</StudioValueField>
+										)
+									}
 								</group.Subscribe>
 								<group.Subscribe
 									selector={(state) =>
@@ -200,7 +201,7 @@ export const LineFields = StudioForm.withFieldGroup({
 															description={
 																<Markdown>
 																	{
-																		"How likely this job is to be chosen compared with the other available jobs for the same timer or Item ending. A Weight of 3 makes it three times as likely as a job with Weight 1.\n\nRules decide which jobs are available first. If none are available, nothing starts. If the chosen job cannot enter the queue, another job is not chosen in its place."
+																		"How likely this job is to be chosen compared with the other available jobs for the same timer or Item ending. A Weight of 3 makes it three times as likely as a job with Weight 1.\n\nEnable and Disable Conditions decide which jobs are available first. If none are available, nothing starts. If the chosen job cannot enter the queue, another job is not chosen in its place."
 																	}
 																</Markdown>
 															}
@@ -244,35 +245,42 @@ export const LineFields = StudioForm.withFieldGroup({
 					</div>
 				</StudioFormCard>
 				<StudioFormCard>
-					<group.Subscribe selector={(state) => state.values.rules}>
-						{(rules) => (
-							<RulesControl
-								initialRuleIndex={
-									outcomeIndex === undefined ? ruleIndex : undefined
+					<StudioFormSectionDivider
+						title="Conditions"
+						description={
+							<Markdown>
+								{
+									"Choose a named Condition for each role. **Disable** wins over Enable; **Hide** wins over Show. Use an always-true Condition for Enable and Show, and an always-false Condition for Disable and Hide, for a line without extra requirements."
 								}
-								initialWhenIndex={
-									outcomeIndex === undefined ? whenIndex : undefined
-								}
-								rules={rules}
-								description={
-									<Markdown>
-										{
-											"These rules affect only this line.\n\n- **Show/Hide** controls whether players see it; Hide wins.\n- **Enable/Disable** controls whether it may start; every Enable must pass and Disable wins.\n- **Time** rules multiply the duration first, then add or subtract seconds.\n\nOther lines and queued work keep their own settings.\n"
-										}
-									</Markdown>
-								}
-								allowedTypes={[
-									"show",
-									"hide",
-									"enable",
-									"disable",
-									"runtime:adjust",
-									"runtime:multiplier",
-								]}
-								onChangeFn={(next) => group.setFieldValue("rules", next)}
-							/>
-						)}
-					</group.Subscribe>
+							</Markdown>
+						}
+					/>
+					<div className="grid grid-cols-2 items-start gap-4">
+						{LineConditionFields.map((name) => (
+							<group.AppField
+								key={name}
+								name={name}
+							>
+								{(field) => (
+									<StudioSearchCombobox
+										label={conditionFields[name].label}
+										description={conditionFields[name].description}
+										clearLabel="Clear"
+										value={field.state.value}
+										options={conditionOptions}
+										displaySelectedLabel
+										required
+										emptyLabel="No Conditions found."
+										placeholder="Choose a Condition…"
+										renderPreviewFn={() => null}
+										error={readStudioFieldErrorFn(field.state.meta.errors)}
+										onBlurFn={field.handleBlur}
+										onChangeFn={field.handleChange}
+									/>
+								)}
+							</group.AppField>
+						))}
+					</div>
 				</StudioFormCard>
 				<StudioRootCard
 					className="min-w-0 gap-[var(--ak-viewport-gap)]"

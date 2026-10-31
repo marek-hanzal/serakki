@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -276,6 +280,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
+			...constantConditions,
 			ruleSets: [],
 			conditions: [],
 			influences: [],
@@ -433,11 +438,11 @@ describe("item section form session", () => {
 			},
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line",
 					title: "Existing",
 					runtimeMs: 0,
 					input: [],
-					rules: [],
 				},
 			],
 		});

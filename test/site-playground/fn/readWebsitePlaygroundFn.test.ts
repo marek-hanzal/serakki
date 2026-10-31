@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 import { readWebsitePlaygroundFn } from "~/site-playground/fn/readWebsitePlaygroundFn";
 import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
@@ -30,10 +31,11 @@ it("publishes resolved Artwork for discovery and production without leaking Mate
 					},
 					lines: [
 						{
+							...constantLineConditions,
 							uid: "line-start",
 							title: "Produce",
 							input: [],
-							rules: [],
+
 							runtimeMs: 0,
 						},
 					],

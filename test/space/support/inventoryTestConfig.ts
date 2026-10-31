@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -24,6 +28,7 @@ const itemFn = (uid: string) => ({
 
 export const inventoryTestConfigFn = () =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"token",
 			"warehouse",
@@ -129,13 +134,14 @@ export const inventoryTestConfigFn = () =>
 				...itemFn("warehouse"),
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "enter",
 						default: true,
 						title: "Enter",
 						description: "Enter",
 						runtimeMs: 0,
 						input: [],
-						rules: [],
+
 						outcome: [
 							{
 								rules: [],

@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -19,9 +23,7 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
-import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
-import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -73,6 +75,35 @@ export const setup = async ({
 } = {}) => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
+			...constantConditions,
+			ruleSets: [
+				...constantConditions.ruleSets,
+				{
+					uid: "ruleset:nearby-flag",
+					title: "Nearby flag",
+					rules: [
+						{
+							type: "exists",
+							query: queryFn("flag", "close"),
+							not: false,
+							hintTrue: hint,
+						},
+					],
+				},
+			],
+			conditions: [
+				...constantConditions.conditions,
+				{
+					uid: "condition:nearby-flag",
+					title: "Nearby flag",
+					ruleSets: [
+						{
+							ruleSetUid: "ruleset:nearby-flag",
+							not: false,
+						},
+					],
+				},
+			],
 			materials: [
 				"owner",
 				"ore",
@@ -171,6 +202,7 @@ export const setup = async ({
 					maxQueueSize: 5,
 					lines: [
 						{
+							...constantLineConditions,
 							uid: "main",
 							title: "Main",
 							ui: lineUi,
@@ -186,27 +218,16 @@ export const setup = async ({
 									},
 								},
 							],
-							rules: [
-								{
-									type: blocker,
-									hint,
-									when: [
-										{
-											type: "exists",
-											query: queryFn("flag", "close"),
-										},
-									],
-								},
-							],
+							[blocker]: "condition:nearby-flag",
 						},
 						...(ui !== "default"
 							? [
 									{
+										...constantLineConditions,
 										uid: "alternate",
 										title: "Alternate",
 										runtimeMs: 1000,
 										input: [],
-										rules: [],
 									},
 								]
 							: []),
@@ -347,25 +368,28 @@ export const setup = async ({
 		const owner = runtime.items.find((item) => item.id === ownerId)!;
 		if (owner.location.scope !== "board") throw new Error("Expected Board owner.");
 		const line = owner.item.lines[0]!;
-		const rules = game.readFn(
-			lineRulesFx({
+		const availability = game.readFn(
+			evaluateLineGateFx({
+				allow: line.enable,
+				veto: line.disable,
 				origin: owner.location,
-				rules: line.rules,
+				subjectItemId: owner.id,
+				runtime,
 			}),
 		);
-		if (Exit.isFailure(rules)) throw rules.cause;
-		expect(
-			resolveLineEnableFn({
-				line,
-				rules: rules.value,
+		const visibility = game.readFn(
+			evaluateLineGateFx({
+				allow: line.show,
+				veto: line.hide,
+				origin: owner.location,
+				subjectItemId: owner.id,
+				runtime,
 			}),
-		).toBe(blocker !== "disable");
-		expect(
-			resolveLineShowFn({
-				line,
-				rules: rules.value,
-			}),
-		).toBe(blocker !== "hide");
+		);
+		if (Exit.isFailure(availability)) throw availability.cause;
+		if (Exit.isFailure(visibility)) throw visibility.cause;
+		expect(availability.value.active).toBe(blocker !== "disable");
+		expect(visibility.value.active).toBe(blocker !== "hide");
 		return runtime;
 	};
 	const buttonFn = (selector: string) => {

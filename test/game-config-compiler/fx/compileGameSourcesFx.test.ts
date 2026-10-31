@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -148,6 +149,7 @@ describe("compileGameSourcesFx", () => {
 			GameSourceFileSchema.parse({
 				path: "/game/game.json",
 				value: {
+					...constantConditions,
 					meta: {
 						id: "game:test",
 						title: "Test",

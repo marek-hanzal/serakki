@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -19,6 +23,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	});
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
+			...constantConditions,
 			materials: [
 				"artwork",
 			].map((uid) => createTestMaterial(uid, uid)),
@@ -57,10 +62,11 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 					...baseFn("owner"),
 					lines: [
 						{
+							...constantLineConditions,
 							uid: "line:reserve",
 							title: "Reserve",
 							runtimeMs: 1000,
-							rules: [],
+
 							input: [
 								{
 									type: "materials",
@@ -88,10 +94,11 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 					},
 					lines: [
 						{
+							...constantLineConditions,
 							uid: "line:material",
 							title: "Passive",
 							runtimeMs: 0,
-							rules: [],
+
 							input: [],
 						},
 					],

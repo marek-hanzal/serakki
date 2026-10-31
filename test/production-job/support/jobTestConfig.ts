@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -39,6 +43,7 @@ const baseItem = ({ id }: { id: string }) => ({
 
 export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"forge",
 			"water",
@@ -83,6 +88,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				maxQueueSize,
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:forge:run",
 						title: "Run",
 						description: "Run the forge.",
@@ -119,7 +125,6 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 								mode: "reserve",
 							},
 						],
-						rules: [],
 					},
 				],
 			},

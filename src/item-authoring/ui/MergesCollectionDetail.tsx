@@ -54,7 +54,7 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 						merges[index].effect,
 					]}
 					itemRelatedSearchTermsFn={(index) =>
-						readCapabilityRelatedTermsFn(merges[index], project.config.itemById)
+						readCapabilityRelatedTermsFn(merges[index], project.config)
 					}
 					label="Merges"
 					navigationCard

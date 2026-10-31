@@ -25,6 +25,7 @@ export const readItemConnectionQueryFn = (
 		])
 		.with("references", "referenced-by", () => [
 			"rule-reference",
+			"line-condition",
 		])
 		.with("inputs", "required-by", () => [
 			"line-material",

@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -34,10 +35,11 @@ it("captures nested input ancestry before removal without requiring that identit
 				uid: "outer",
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "outer-line",
 						title: "Outer",
 						runtimeMs: 100,
-						rules: [],
+
 						input: [
 							materialFn("inner"),
 						],
@@ -49,10 +51,11 @@ it("captures nested input ancestry before removal without requiring that identit
 				uid: "inner",
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "inner-line",
 						title: "Inner",
 						runtimeMs: 100,
-						rules: [],
+
 						input: [
 							materialFn("payload"),
 						],

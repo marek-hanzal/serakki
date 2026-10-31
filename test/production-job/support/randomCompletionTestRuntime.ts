@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -18,6 +22,7 @@ export const createRandomCompletionConfig = () => {
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
+		...constantConditions,
 		...base,
 		spaces: base.spaces.map((space) => ({
 			...space,
@@ -55,6 +60,7 @@ export const createRandomCompletionConfig = () => {
 				...forge,
 				lines: [
 					{
+						...constantLineConditions,
 						...line,
 						runtimeMs: 200,
 						input: [],

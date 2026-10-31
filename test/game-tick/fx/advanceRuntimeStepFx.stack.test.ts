@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { expect, it } from "vitest";
@@ -24,19 +25,20 @@ const config = GameConfigSchema.parse({
 			lines: [
 				...baseConfig.items.workshop!.lines,
 				{
+					...constantLineConditions,
 					uid: "line:buffer",
 					title: "Buffer",
 					runtimeMs: 1000,
-					rules: [],
+
 					input: inputRuntimeTestConfig.items.workshop!.lines[0]!.input,
 				},
 				{
+					...constantLineConditions,
 					uid: "line:pulse",
 					title: "Pulse",
 					trigger: "clock-interval",
 					runtimeMs: 0,
 					input: [],
-					rules: [],
 				},
 			],
 		},

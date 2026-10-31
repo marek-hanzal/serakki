@@ -1,35 +1,78 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
+import { match, P } from "ts-pattern";
+
+const readRuleItemUidsFn = (rules: ReadonlyArray<ProductionDraft.Rule>): ReadonlyArray<string> =>
+	rules.flatMap(({ when }) =>
+		when.flatMap((condition) =>
+			match(condition)
+				.with(
+					{
+						query: P.select(),
+					},
+					(query) => [
+						query.selector.itemUid,
+					],
+				)
+				.otherwise(() => []),
+		),
+	);
 
 /** Indexes authored references only; it never expands the related items' own capabilities. */
 export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Merge,
-	items: GameConfig["itemById"],
+	config: GameConfig,
+	items: GameConfig["itemById"] = config.itemById,
 ): readonly string[] => {
-	const ids = new Set<string>();
-	if ("input" in capability) {
-		for (const input of capability.input) ids.add(input.query.selector.itemUid);
-		for (const rule of capability.rules)
-			for (const when of rule.when)
-				if (when.type !== "in-stack") ids.add(when.query.selector.itemUid);
-	} else {
-		if (capability.action !== "space") ids.add(capability.target.itemUid);
-		if (capability.effect === "replace" || capability.effect === "stack")
-			ids.add(capability.result);
-	}
-	for (const set of capability.outcome ?? []) {
-		for (const rule of set.rules)
-			for (const when of rule.when)
-				if (when.type !== "in-stack") ids.add(when.query.selector.itemUid);
-		for (const roll of set.roll) {
-			for (const drop of roll.outcome) {
-				if (drop.type === "item" || drop.type === "stack") ids.add(drop.itemUid);
-				for (const rule of drop.rules)
-					for (const when of rule.when)
-						if (when.type !== "in-stack") ids.add(when.query.selector.itemUid);
-			}
-		}
-	}
+	const inputs = match(capability)
+		.with(
+			{
+				input: P.array(P._),
+			},
+			(line) => [
+				...line.input.map(({ query }) => query.selector.itemUid),
+				...readLineConditionItemUidsFn(line, config),
+			],
+		)
+		.with(
+			{
+				action: "space",
+			},
+			() => [],
+		)
+		.otherwise((merge) => [
+			merge.target.itemUid,
+			...match(merge)
+				.with(
+					{
+						effect: P.union("replace", "stack"),
+					},
+					({ result }) => [
+						result,
+					],
+				)
+				.otherwise(() => []),
+		]);
+	const sets = capability.outcome ?? [];
+	const outcomes = sets.flatMap(({ roll }) => roll.flatMap(({ outcome }) => outcome));
+	const ids = new Set([
+		...inputs,
+		...readRuleItemUidsFn(sets.flatMap(({ rules }) => rules)),
+		...outcomes.flatMap((outcome) => [
+			...match(outcome)
+				.with(
+					{
+						type: P.union("item", "stack"),
+					},
+					({ itemUid }) => [
+						itemUid,
+					],
+				)
+				.otherwise(() => []),
+			...readRuleItemUidsFn(outcome.rules),
+		]),
+	]);
 	return [
 		...new Set(
 			[

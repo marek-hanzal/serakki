@@ -292,12 +292,13 @@ export const useFormController = ({
 		form.setFieldValue("lines", [
 			...lines,
 			{
-				...createLineFn(lines, "", "", createId()),
+				...createLineFn(lines, "", "", createId(), project.config),
 				default: !lines.some((line) => line.default),
 			},
 		]);
 	}, [
 		form,
+		project.config,
 	]);
 	const initializedCapability = useRef(false);
 	useLayoutEffect(() => {

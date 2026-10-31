@@ -1,5 +1,4 @@
 import { Effect, Option, Result } from "effect";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
@@ -11,9 +10,8 @@ import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineI
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
-import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
-import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
-import { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
+import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
 interface ItemDetailQueueRequest {
 	readonly requestId: IdSchema.Type;
@@ -62,30 +60,18 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 	const visibleLineUids = new Set<IdSchema.Type>();
 	for (const line of lineOwner.lines) {
 		if (!workLineUids.has(line.uid)) continue;
-		if (owner.location.scope !== LocationScopeEnumSchema.enum.Board) {
-			if (line.show) visibleLineUids.add(line.uid);
-			continue;
-		}
-		const visibilityRules = line.rules.filter(
-			(rule) =>
-				rule.type === RuleTypeSchema.enum.Show || rule.type === RuleTypeSchema.enum.Hide,
-		);
-		const rules = yield* lineRulesFx({
-			origin: owner.location,
+		const { origin } = yield* readItemPhysicalContextFx({
+			item: owner,
+			runtime,
+		});
+		const visibility = yield* evaluateLineGateFx({
+			allow: line.show,
+			veto: line.hide,
+			origin,
 			subjectItemId: owner.id,
-			rules: visibilityRules,
-		}).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-		);
-		if (
-			resolveLineShowFn({
-				line,
-				rules,
-			})
-		)
-			visibleLineUids.add(line.uid);
+			runtime,
+		});
+		if (visibility.active) visibleLineUids.add(line.uid);
 	}
 	return visibleLineUids;
 });

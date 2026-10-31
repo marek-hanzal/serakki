@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -31,6 +35,7 @@ export const boardFn = (x: number): BoardLocationSchema.Type => ({
 });
 
 export const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"producer",
 		"food",
@@ -93,9 +98,10 @@ export const config = GameConfigSchema.parse({
 			},
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "work",
 					title: "Work",
-					rules: [],
+
 					runtimeMs: 200,
 					input: [
 						{

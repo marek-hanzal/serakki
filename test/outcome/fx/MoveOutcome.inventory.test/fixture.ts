@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -96,11 +97,12 @@ export const config = GameConfigSchema.parse({
 			...base.items.source,
 			lines: [
 				LineSchema.parse({
+					...constantLineConditions,
 					uid: "walk",
 					title: "Walk",
 					runtimeMs: 0,
 					input: [],
-					rules: [],
+
 					outcome: tableFn([
 						move,
 						move,

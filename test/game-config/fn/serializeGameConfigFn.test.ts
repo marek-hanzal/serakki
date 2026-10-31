@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -57,6 +58,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		},
 	]) {
 		const source = GameConfigSchema.parse({
+			...constantConditions,
 			...studioTestConfig,
 			$schema: optional.$schema,
 			music: optional.music,

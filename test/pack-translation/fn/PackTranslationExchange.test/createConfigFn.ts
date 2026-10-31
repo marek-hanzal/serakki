@@ -1,13 +1,23 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import {
 	createRootSource,
 	createSimpleItem,
 	createLine,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
-export const createConfigFn = () =>
-	GameConfigSchema.parse({
-		...createRootSource().value,
+const createQueryFn = (itemUid: string): ConditionQuerySchema.Type => ({
+	distance: "far",
+	selector: {
+		type: "item",
+		itemUid,
+	},
+});
+
+export const createConfigFn = () => {
+	const source = createRootSource().value;
+	return GameConfigSchema.parse({
+		...source,
 		meta: {
 			id: "pack",
 			title: "Shared",
@@ -17,6 +27,59 @@ export const createConfigFn = () =>
 				height: 3,
 			},
 		},
+		ruleSets: [
+			...(source.ruleSets ?? []),
+			{
+				uid: "ruleset:first",
+				title: "First requirements",
+				rules: [
+					{
+						type: "exists",
+						query: createQueryFn("first"),
+						not: false,
+						hintTrue: "Find water",
+						hintFalse: "Find water",
+					},
+					{
+						type: "exists",
+						query: createQueryFn("second"),
+						not: true,
+						hintFalse: "Find water",
+					},
+					{
+						type: "exists",
+						query: createQueryFn("second"),
+						not: false,
+						hintFalse: "Find a tool",
+					},
+				],
+			},
+			{
+				uid: "ruleset:second",
+				title: "Unused requirements",
+				rules: [
+					{
+						type: "constant",
+						value: true,
+						not: false,
+						hintTrue: "Find water",
+					},
+				],
+			},
+		],
+		conditions: [
+			...(source.conditions ?? []),
+			{
+				uid: "condition:first",
+				title: "First requirement",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:first",
+						not: false,
+					},
+				],
+			},
+		],
 		items: {
 			first: {
 				...createSimpleItem("first"),
@@ -27,56 +90,7 @@ export const createConfigFn = () =>
 							uid: "line:first",
 						}),
 						title: "Shared",
-						rules: [
-							{
-								type: "enable",
-								hint: "Find water",
-								when: [
-									{
-										type: "exists",
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "first",
-											},
-										},
-									},
-								],
-							},
-							{
-								type: "disable",
-								hint: "Find water",
-								when: [
-									{
-										type: "exists",
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "second",
-											},
-										},
-									},
-								],
-							},
-							{
-								type: "enable",
-								hint: "Find a tool",
-								when: [
-									{
-										type: "exists",
-										query: {
-											distance: "far",
-											selector: {
-												type: "item",
-												itemUid: "second",
-											},
-										},
-									},
-								],
-							},
-						],
+						enable: "condition:first",
 					},
 					createLine({
 						uid: "line:second",
@@ -89,3 +103,4 @@ export const createConfigFn = () =>
 			},
 		},
 	});
+};

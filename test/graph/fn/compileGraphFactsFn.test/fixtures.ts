@@ -1,5 +1,9 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 
 export const queryFn = (itemUid: string, distance = "far") => ({
 	selector: {
@@ -19,12 +23,12 @@ export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	...fields,
 });
 export const lineFn = (uid: string, fields: Record<string, unknown> = {}) => ({
+	...constantLineConditions,
 	uid,
 	title: uid,
 	description: uid,
 	runtimeMs: 0,
 	input: [],
-	rules: [],
 	...fields,
 });
 export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) =>
@@ -58,6 +62,7 @@ export const outputFn = (itemUid: string) => [
 ];
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			createTestMaterial("art", "art"),
 		],
@@ -239,8 +244,10 @@ export const adversarialConfigFn = () => {
 						trigger: "clock-interval",
 						weight: 999,
 						default: false,
-						show: false,
-						enable: false,
+						show: "visible",
+						hide: "hidden",
+						enable: "available",
+						disable: "blocked",
 						input: [
 							{
 								type: "materials",
@@ -301,47 +308,6 @@ export const adversarialConfigFn = () => {
 									from: "self",
 									cost: 1,
 								},
-							},
-						],
-						rules: [
-							{
-								type: "enable",
-								when: [
-									absent,
-								],
-							},
-							{
-								type: "disable",
-								when: [
-									absent,
-									exists,
-								],
-							},
-							{
-								type: "show",
-								when: [
-									exists,
-								],
-							},
-							{
-								type: "hide",
-								when: [
-									range,
-								],
-							},
-							{
-								type: "runtime:multiplier",
-								multiplier: 0.5,
-								when: [
-									exists,
-								],
-							},
-							{
-								type: "runtime:adjust",
-								adjustMs: -42,
-								when: [
-									absent,
-								],
 							},
 						],
 						outcome: mixedOutcome,
@@ -417,6 +383,55 @@ export const adversarialConfigFn = () => {
 			D: itemFn("D"),
 		},
 		{
+			ruleSets: [
+				...constantConditions.ruleSets,
+				{
+					uid: "available",
+					title: "Available",
+					rules: [
+						absent,
+					],
+				},
+				{
+					uid: "blocked",
+					title: "Blocked",
+					rules: [
+						absent,
+						exists,
+					],
+				},
+				{
+					uid: "visible",
+					title: "Visible",
+					rules: [
+						exists,
+					],
+				},
+				{
+					uid: "hidden",
+					title: "Hidden",
+					rules: [
+						range,
+					],
+				},
+			],
+			conditions: [
+				...constantConditions.conditions,
+				...[
+					"available",
+					"blocked",
+					"visible",
+					"hidden",
+				].map((uid) => ({
+					uid,
+					title: uid,
+					ruleSets: [
+						{
+							ruleSetUid: uid,
+						},
+					],
+				})),
+			],
 			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",

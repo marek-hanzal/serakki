@@ -11,6 +11,7 @@ import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 interface SourceGroup {
 	readonly from: string;
@@ -133,14 +134,28 @@ const OperationSummary = ({
 							.exhaustive()}
 						{" · "}Base time {formatDurationFn(data.runtimeMs)}
 						{data.trigger === "manual" ? null : ` · Weight ${data.weight}`}
-						{" · "}
-						{data.enable ? "Enabled" : "Disabled"}
-						{" · "}
-						{data.show ? "Visible" : "Hidden"}
 						{data.default ? " · Default" : null}
 					</p>
+					<dl className="grid gap-1 text-xs">
+						{LineConditionFields.map((field) => (
+							<div
+								key={field}
+								className="flex flex-wrap items-center gap-2"
+							>
+								<dt className="text-muted">
+									{field.slice(0, 1).toUpperCase()}
+									{field.slice(1)} Condition
+								</dt>
+								<dd>
+									<Node
+										id={`condition:${data[field]}`}
+										result={result}
+									/>
+								</dd>
+							</div>
+						))}
+					</dl>
 					{data.input.length === 0 ? null : <ProductionLineInputs input={data.input} />}
-					{data.rules.length === 0 ? null : <RulesDetail rules={data.rules} />}
 				</>
 			),
 		)

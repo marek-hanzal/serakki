@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -286,6 +287,7 @@ const unavailable = () => {
 const game = {
 	config: prepareGameConfigFn(
 		GameConfigSchema.parse({
+			...constantConditions,
 			materials: [],
 			atmospheres: [
 				{

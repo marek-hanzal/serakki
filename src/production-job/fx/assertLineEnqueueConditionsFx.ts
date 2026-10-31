@@ -36,14 +36,7 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 	const { line } = yield* snapshot === undefined
 		? readBoardItemLineFx(props)
 		: snapshot.readLineFx(props);
-	if (resolution.run.runtimeMs === undefined)
-		return yield* Effect.fail(
-			new LineRunUnavailableError({
-				ownerItemId: resolution.ownerItemId,
-				lineUid: resolution.lineUid,
-				reason: "invalid-runtime",
-			}),
-		);
+
 	const reservedUnits = new Map<IdSchema.Type, number>();
 	let missingConcreteInputsOnly = resolution.run.enable;
 	let blockedInput:

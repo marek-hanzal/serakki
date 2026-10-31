@@ -1,31 +1,27 @@
-import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
-import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
 
-/** Explain only the first blocker in authored order, even when it has no hint. */
+export namespace readLineBlockingHintFn {
+	export interface Result {
+		readonly hint: string;
+		readonly ruleSetUid: IdSchema.Type;
+	}
+}
+
+/** Hidden Lines have no hint; the selected veto or unmet permission keeps its RuleSet identity. */
 export const readLineBlockingHintFn = ({
-	line,
-	rules,
+	gate,
 	visible,
 }: {
-	readonly line: Pick<LineSchema.Type, "enable" | "rules">;
-	readonly rules: readonly lineRuleFx.Result[];
+	readonly gate: evaluateLineGateFx.Result;
 	readonly visible: boolean;
-}): string | undefined => {
-	const enabled = resolveLineEnableFn({
-		line,
-		rules,
-	});
-	if (visible && enabled) return undefined;
-	const blocker = line.rules.find((rule, index) => {
-		const evaluated = rules[index];
-		return (
-			evaluated?.type === rule.type &&
-			((!visible && rule.type === "hide" && evaluated.active) ||
-				(!enabled &&
-					((rule.type === "enable" && !evaluated.active) ||
-						(rule.type === "disable" && evaluated.active))))
-		);
-	});
-	return blocker?.hint?.trim() || undefined;
+}): readLineBlockingHintFn.Result | undefined => {
+	if (!visible || gate.active) return undefined;
+	const selected = gate.veto.active ? gate.veto : gate.allow;
+	return selected.hint === undefined
+		? undefined
+		: {
+				hint: selected.hint,
+				ruleSetUid: selected.ruleSetUid,
+			};
 };

@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -6,11 +7,12 @@ import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 export const line = LineSchema.parse({
+	...constantLineConditions,
 	uid: "line",
 	title: "Work",
 	runtimeMs: 0,
 	input: [],
-	rules: [],
+
 	default: true,
 });
 export const definition = ItemSchema.parse({

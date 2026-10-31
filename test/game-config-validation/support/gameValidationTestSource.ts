@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -41,6 +45,7 @@ export const createLine = ({
 	outcome?: OutcomeTableSchema.Type;
 }) =>
 	LineSchema.parse({
+		...constantLineConditions,
 		uid,
 		title: uid,
 		description: uid,
@@ -54,7 +59,6 @@ export const createLine = ({
 		runtimeMs: 0,
 		input,
 		outcome,
-		rules: [],
 	});
 
 export const createExpiryLine = (outcome: OutcomeTableSchema.Type, uid = "line:expiry") =>
@@ -155,6 +159,7 @@ export const createRootSource = ({
 	GameSourceFileSchema.parse({
 		path,
 		value: {
+			...constantConditions,
 			materials,
 			atmospheres: [
 				{

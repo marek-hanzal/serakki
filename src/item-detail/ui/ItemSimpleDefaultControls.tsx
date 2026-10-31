@@ -72,7 +72,10 @@ export const ItemSimpleDefaultControls = ({
 		detail.defaultLineDisabled &&
 		detail.defaultLine !== undefined &&
 		detail.defaultLineBlockingHint !== undefined
-			? translateHintFn(detail.defaultLine.uid, detail.defaultLineBlockingHint)
+			? translateHintFn(
+					detail.defaultLineBlockingHint.ruleSetUid,
+					detail.defaultLineBlockingHint.hint,
+				)
 			: undefined;
 	if (stale || (line === undefined && hint === undefined)) return null;
 	return (

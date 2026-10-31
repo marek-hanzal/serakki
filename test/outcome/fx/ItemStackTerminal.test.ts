@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -27,13 +28,14 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 	}));
 	config.items.target.lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "expiry-stack",
 			title: "Expiry",
 			trigger: "item-termination",
 			terminationCause: "expired",
 			runtimeMs: 0,
 			input: [],
-			rules: [],
+
 			outcome: tableFn([
 				{
 					type: "item",
@@ -149,13 +151,14 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 	};
 	config.items.tool.lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "tool-expiry",
 			title: "Expiry",
 			trigger: "item-termination",
 			terminationCause: "expired",
 			runtimeMs: 0,
 			input: [],
-			rules: [],
+
 			outcome: tableFn([
 				{
 					type: "restore",

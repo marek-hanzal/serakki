@@ -1,4 +1,4 @@
-import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
@@ -40,24 +40,6 @@ const rules: {
 	disable: {
 		type: "disable",
 		when: [],
-	},
-	show: {
-		type: "show",
-		when: [],
-	},
-	hide: {
-		type: "hide",
-		when: [],
-	},
-	"runtime:adjust": {
-		type: "runtime:adjust",
-		when: [],
-		adjustMs: 0,
-	},
-	"runtime:multiplier": {
-		type: "runtime:multiplier",
-		when: [],
-		multiplier: 1,
 	},
 };
 

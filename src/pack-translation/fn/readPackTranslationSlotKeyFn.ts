@@ -37,7 +37,19 @@ export const readPackTranslationSlotKeyFn = (
 					"line",
 					lineUid,
 					field,
-					field === "hint" ? value : "",
+					"",
+				]),
+		)
+		.with(
+			{
+				type: "ruleset",
+			},
+			({ ruleSetUid }) =>
+				JSON.stringify([
+					"ruleset",
+					ruleSetUid,
+					"hint",
+					value,
 				]),
 		)
 		.exhaustive();

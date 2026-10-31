@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -42,6 +43,7 @@ describe("committed material expiry settlement", () => {
 					...base.items.temporary,
 					lines: [
 						{
+							...constantLineConditions,
 							...base.items.temporary!.lines[0]!,
 							runtimeMs: 1_000,
 							input: [

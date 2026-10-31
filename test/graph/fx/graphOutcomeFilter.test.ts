@@ -130,7 +130,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 					filter: {
 						outcomeType: "space",
 						trigger: "clock-interval",
-						enable: false,
+						enableConditionUid: "available",
 					},
 				}),
 			),

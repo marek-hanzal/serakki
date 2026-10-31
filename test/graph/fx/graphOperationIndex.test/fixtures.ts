@@ -19,7 +19,7 @@ export const searchProjectFn = () => {
 				title: "Digest Food",
 				trigger: "clock-interval",
 				weight: 15,
-				show: false,
+				show: "condition:never",
 				runtimeMs: 1000,
 			}),
 		),
@@ -28,7 +28,7 @@ export const searchProjectFn = () => {
 				title: "Digest",
 				trigger: "clock-interval",
 				weight: 16,
-				show: false,
+				show: "condition:never",
 				runtimeMs: 2000,
 				outcome: outputFn("B"),
 			}),
@@ -36,7 +36,7 @@ export const searchProjectFn = () => {
 		LineSchema.parse(
 			lineFn("c", {
 				title: "Plague Exposure",
-				enable: false,
+				enable: "condition:never",
 				runtimeMs: 3000,
 				input: [
 					{

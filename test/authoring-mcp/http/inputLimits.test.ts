@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { McpServer } from "@modelcontextprotocol/server";
 import { afterEach, expect, it, vi } from "vitest";
@@ -96,12 +97,13 @@ it("accepts an escaped 20-Item batch larger than the structured argument budget"
 					},
 					(_, index) =>
 						LineSchema.parse({
+							...constantLineConditions,
 							uid: `${item.uid}:line:${index}`,
 							title: 'Output "quoted"',
 							description:
 								"A representative authored line with escaped text.\n".repeat(2),
 							runtimeMs: 0,
-							rules: [],
+
 							input: [],
 						}),
 				),

@@ -89,11 +89,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				: {
 						not: annotations.not,
 					}),
-			...(annotations.rule?.type === "runtime:adjust"
-				? {
-						adjustSeconds: annotations.rule.adjustMs / 1000,
-					}
-				: {}),
+			...(annotations.conditionField === undefined
+				? {}
+				: {
+						conditionField: annotations.conditionField,
+					}),
 			...(input === undefined
 				? {}
 				: {
@@ -202,6 +202,12 @@ export const readGraphDiscoveryFn = (
 	}
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
+		if (operation.kind === "line") {
+			nodeIds.add(`condition:${operation.showConditionUid}`);
+			nodeIds.add(`condition:${operation.hideConditionUid}`);
+			nodeIds.add(`condition:${operation.enableConditionUid}`);
+			nodeIds.add(`condition:${operation.disableConditionUid}`);
+		}
 		if (operation.kind === "merge") {
 			if (operation.target !== undefined) nodeIds.add(operation.target);
 			if (operation.replacement !== undefined) nodeIds.add(operation.replacement);

@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
@@ -40,6 +44,7 @@ const workerRunRequestId = "job:worker:run";
 const upgradeRequestId = "job:upgrade";
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		workerItemId,
 		upgradeItemId,
@@ -82,14 +87,15 @@ const config = GameConfigSchema.parse({
 
 			lines: [
 				{
+					...constantLineConditions,
 					uid: workerRunLineUid,
 					title: "Run",
 					description: "Run without material.",
 					runtimeMs: 1_000,
 					input: [],
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: workerFuelLineUid,
 					title: "Fuel",
 					description: "Wait for fuel.",
@@ -110,7 +116,6 @@ const config = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -120,6 +125,7 @@ const config = GameConfigSchema.parse({
 
 			lines: [
 				{
+					...constantLineConditions,
 					uid: upgradeLineUid,
 					title: "Construct",
 					description: "Consume one idle worker.",
@@ -140,7 +146,6 @@ const config = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},

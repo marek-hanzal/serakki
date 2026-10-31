@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
@@ -40,6 +44,7 @@ const materialInput = (itemId: string) => ({
 });
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"outer",
 		"worker",
@@ -86,6 +91,7 @@ const config = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:outer",
 					title: "Outer",
 					description: "Outer",
@@ -101,7 +107,6 @@ const config = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -116,6 +121,7 @@ const config = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:worker",
 					title: "Worker",
 					description: "Worker",
@@ -123,7 +129,6 @@ const config = GameConfigSchema.parse({
 					input: [
 						materialInput("payload"),
 					],
-					rules: [],
 				},
 			],
 		},

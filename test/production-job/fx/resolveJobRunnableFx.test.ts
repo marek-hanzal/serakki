@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -11,18 +15,19 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
-import { whenFx } from "~/production-condition/fx/whenFx";
+import { queryFx } from "~/item-query/fx/queryFx";
 
-vi.mock("~/production-condition/fx/whenFx", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("~/production-condition/fx/whenFx")>();
+vi.mock("~/item-query/fx/queryFx", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("~/item-query/fx/queryFx")>();
 	return {
 		...actual,
-		whenFx: vi.fn(actual.whenFx),
+		queryFx: vi.fn(actual.queryFx),
 	};
 });
-const when = [
+const facts = [
 	{
 		type: "exists",
+		not: false,
 		query: {
 			distance: "self",
 			selector: {
@@ -33,6 +38,28 @@ const when = [
 	},
 ];
 const config = GameConfigSchema.parse({
+	...constantConditions,
+	ruleSets: [
+		...constantConditions.ruleSets,
+		{
+			uid: "ruleset:visibility",
+			title: "Visibility",
+			rules: facts,
+		},
+	],
+	conditions: [
+		...constantConditions.conditions,
+		{
+			uid: "condition:visibility",
+			title: "Visibility",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:visibility",
+					not: false,
+				},
+			],
+		},
+	],
 	materials: [
 		"owner-art",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -88,32 +115,18 @@ const config = GameConfigSchema.parse({
 			},
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "work",
 					title: "Work",
 					runtimeMs: 5000,
 					input: [],
-					rules: [
-						{
-							type: "show",
-							when,
-						},
-						{
-							type: "runtime:adjust",
-							adjustMs: 100,
-							when,
-						},
-						{
-							type: "runtime:multiplier",
-							multiplier: 2,
-							when,
-						},
-					],
+					show: "condition:visibility",
 				},
 			],
 		},
 	},
 });
-it("does not re-query visibility or captured-duration conditions for active-job availability", () => {
+it("keeps visibility queries outside active-job and trigger availability while retaining captured duration", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -138,7 +151,7 @@ it("does not re-query visibility or captured-duration conditions for active-job 
 				elapsedMs: 100,
 			});
 			const runtime = yield* readRuntimeFx();
-			vi.mocked(whenFx).mockClear();
+			vi.mocked(queryFx).mockClear();
 			const runnable = yield* resolveJobRunnableFx({
 				job: runtime.jobs[0],
 				runtime,
@@ -157,7 +170,7 @@ it("does not re-query visibility or captured-duration conditions for active-job 
 				selected: selected?.uid,
 				runnable,
 				batchRunnable: batch.get(runtime.jobs[0].id),
-				conditionCalls: vi.mocked(whenFx).mock.calls.length,
+				conditionCalls: vi.mocked(queryFx).mock.calls.length,
 				duration: runtime.jobs[0].durationMs,
 			};
 		}).pipe(
@@ -171,6 +184,6 @@ it("does not re-query visibility or captured-duration conditions for active-job 
 		runnable: true,
 		batchRunnable: true,
 		conditionCalls: 0,
-		duration: 10100,
+		duration: 5000,
 	});
 });

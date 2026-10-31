@@ -1,44 +1,31 @@
+import type { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 import type { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
-import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
 
-/** Explains canonical enablement from the same ordered rule evaluation, without requiring hints. */
+/** Veto is the primary blocker; both failed sides retain their selected fact identity. */
 export const readLineRuleBlockersFn = ({
 	line,
-	rules,
+	gate,
 }: {
-	readonly line: Pick<LineSchema.Type, "enable" | "rules">;
-	readonly rules: readonly lineRuleFx.Result[];
+	readonly line: Pick<LineSchema.Type, "enable" | "disable">;
+	readonly gate: evaluateLineGateFx.Result;
 }): LineRuleBlockerSchema.Type[] => {
-	if (
-		resolveLineEnableFn({
-			line,
-			rules,
-		})
-	)
-		return [];
 	const blockers: LineRuleBlockerSchema.Type[] = [];
-	if (!line.enable && !line.rules.some((rule) => rule.type === "enable"))
+	if (gate.veto.active)
 		blockers.push({
-			type: "disabled",
+			type: "disable-rule-active",
+			conditionUid: line.disable,
+			ruleSetUid: gate.veto.ruleSetUid,
+			ruleIndex: gate.veto.ruleIndex,
+			hint: gate.veto.hint,
 		});
-	for (const [ruleIndex, rule] of line.rules.entries()) {
-		const evaluated = rules[ruleIndex];
-		if (evaluated === undefined) continue;
-		if (
-			(rule.type === "enable" && !evaluated.active) ||
-			(rule.type === "disable" && evaluated.active)
-		)
-			blockers.push({
-				type: rule.type === "enable" ? "enable-rule-unmet" : "disable-rule-active",
-				ruleIndex,
-				...(rule.hint?.trim()
-					? {
-							hint: rule.hint.trim(),
-						}
-					: {}),
-			});
-	}
+	if (!gate.allow.active)
+		blockers.push({
+			type: "enable-rule-unmet",
+			conditionUid: line.enable,
+			ruleSetUid: gate.allow.ruleSetUid,
+			ruleIndex: gate.allow.ruleIndex,
+			hint: gate.allow.hint,
+		});
 	return blockers;
 };

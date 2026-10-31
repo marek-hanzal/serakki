@@ -55,14 +55,18 @@ it("keeps each production input bound to its own outputs and never follows owner
 					input: [
 						materialFn("fuel"),
 					],
-					outcome: outputFn("product"),
-					rules: [
+					outcome: [
 						{
-							type: "enable",
-							when: [
+							...outputFn("product")[0],
+							rules: [
 								{
-									type: "exists",
-									query: queryFn("marker"),
+									type: "enable",
+									when: [
+										{
+											type: "exists",
+											query: queryFn("marker"),
+										},
+									],
 								},
 							],
 						},
@@ -209,7 +213,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 			lines: [
 				expiryLineFn("A-expiry", outputFn("B")),
 				lineFn("disabled", {
-					enable: false,
+					enable: "condition:never",
 					outcome: outputFn("missing"),
 				}),
 				lineFn("parallel", {

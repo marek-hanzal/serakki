@@ -1,20 +1,8 @@
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
-import {
-	CircleCheck,
-	CircleOff,
-	Eye,
-	EyeOff,
-	Timer,
-	Gauge,
-	SearchCheck,
-	Hash,
-	MoveHorizontal,
-	Layers,
-} from "lucide-react";
+import { CircleCheck, CircleOff, SearchCheck, Hash, MoveHorizontal, Layers } from "lucide-react";
 import { match } from "ts-pattern";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import type { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
@@ -23,7 +11,6 @@ import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionD
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
@@ -91,7 +78,7 @@ const readConditionAddOptionsFn = (
 	},
 ];
 
-const readRulePresentationFn = (type: RuleTypeSchema.Type) =>
+const readRulePresentationFn = (type: ProductionDraft.Rule["type"]) =>
 	match(type)
 		.with("enable", () => ({
 			label: "Enable",
@@ -103,29 +90,9 @@ const readRulePresentationFn = (type: RuleTypeSchema.Type) =>
 			description: "Disable this when its conditions match.",
 			icon: <CircleOff className="size-4 shrink-0" />,
 		}))
-		.with("show", () => ({
-			label: "Show",
-			description: "Show this production line when its conditions match.",
-			icon: <Eye className="size-4 shrink-0" />,
-		}))
-		.with("hide", () => ({
-			label: "Hide",
-			description: "Hide this production line when its conditions match.",
-			icon: <EyeOff className="size-4 shrink-0" />,
-		}))
-		.with("runtime:adjust", () => ({
-			label: "Time adjustment",
-			description: "Adjust this production line's running time.",
-			icon: <Timer className="size-4 shrink-0" />,
-		}))
-		.with("runtime:multiplier", () => ({
-			label: "Time multiplier",
-			description: "Multiply this production line's running time.",
-			icon: <Gauge className="size-4 shrink-0" />,
-		}))
 		.exhaustive();
 
-const readRuleAddOptionsFn = <Type extends RuleTypeSchema.Type>(
+const readRuleAddOptionsFn = <Type extends ProductionDraft.Rule["type"]>(
 	allowedTypes: readonly Type[],
 	onSelectFn: (rule: ProductionDraft.Rule<Type>) => void,
 ): readonly ActionMenuOption[] =>
@@ -182,39 +149,8 @@ const readRuleItemUidsFn = (rule: ProductionDraft.Rule): ReadonlyArray<string> =
 	),
 ];
 
-const readRuleSummaryFn = (rule: ProductionDraft.Rule): string => {
-	const conditionLabel = rule.when.length === 1 ? "condition" : "conditions";
-	const conditionSummary = `${rule.when.length} ${conditionLabel}`;
-	return match(rule)
-		.with(
-			{
-				type: "runtime:multiplier",
-			},
-			({ multiplier }) => `×${multiplier} · ${conditionSummary}`,
-		)
-		.with(
-			{
-				type: "runtime:adjust",
-			},
-			({ adjustMs }) => `${adjustMs / 1_000}s · ${conditionSummary}`,
-		)
-		.with(
-			{
-				type: "enable",
-			},
-			{
-				type: "disable",
-			},
-			{
-				type: "show",
-			},
-			{
-				type: "hide",
-			},
-			() => conditionSummary,
-		)
-		.exhaustive();
-};
+const readRuleSummaryFn = (rule: ProductionDraft.Rule): string =>
+	`${rule.when.length} ${rule.when.length === 1 ? "condition" : "conditions"}`;
 
 const RuleOption = ({
 	label,
@@ -440,35 +376,6 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 					})
 				}
 			/>
-			{rule.type !== "runtime:multiplier" ? null : (
-				<StudioNumberControl
-					error={readStudioFormValidationErrorFn(validationIssues, "multiplier")}
-					label="Time multiplier"
-					value={rule.multiplier}
-					min={0.01}
-					step={0.01}
-					onChangeFn={(multiplier) =>
-						onChangeFn({
-							...rule,
-							multiplier,
-						})
-					}
-				/>
-			)}
-			{rule.type !== "runtime:adjust" ? null : (
-				<StudioSecondsControl
-					error={readStudioFormValidationErrorFn(validationIssues, "adjustMs")}
-					label="Time adjustment (seconds)"
-					step={5}
-					value={rule.adjustMs / 1_000}
-					onChangeFn={(adjustSeconds) =>
-						onChangeFn({
-							...rule,
-							adjustMs: Math.round(adjustSeconds * 1_000),
-						})
-					}
-				/>
-			)}
 			<StudioCollectionSelector
 				dataUi="StudioConditionsCollection"
 				initialSelectedIndex={initialWhenIndex}
@@ -540,7 +447,7 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 };
 
 /** Assembles the shared conditional Rule collection used by lines and selected drops. */
-export const RulesControl = <Type extends RuleTypeSchema.Type>({
+export const RulesControl = <Type extends ProductionDraft.Rule["type"]>({
 	initialRuleIndex,
 	initialWhenIndex,
 	allowedTypes,

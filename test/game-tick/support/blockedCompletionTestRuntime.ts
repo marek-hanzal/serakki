@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -17,6 +18,7 @@ export const createBlockedCompletionTestConfig = () => {
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
+		...constantConditions,
 		...base,
 		meta: {
 			...base.meta,

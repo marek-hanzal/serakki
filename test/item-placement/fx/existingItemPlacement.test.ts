@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -27,10 +31,11 @@ const boardFn = (
 	},
 });
 const materialLineFn = (uid: string, itemUid: string, max: number) => ({
+	...constantLineConditions,
 	uid,
 	title: uid,
 	runtimeMs: 1000,
-	rules: [],
+
 	input: [
 		{
 			type: "materials",
@@ -51,6 +56,7 @@ const materialLineFn = (uid: string, itemUid: string, max: number) => ({
 });
 const config = prepareGameConfigFn(
 	GameConfigSchema.parse({
+		...constantConditions,
 		...placementTestConfig,
 		meta: {
 			...placementTestConfig.meta,

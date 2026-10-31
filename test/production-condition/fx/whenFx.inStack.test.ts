@@ -1,6 +1,10 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveItemLifetimeEnabledFx } from "~/item-schedule/fx/resolveItemLifetimeEnabledFx";
@@ -38,36 +42,64 @@ const definition = ItemSchema.parse({
 	},
 	lines: [
 		{
+			...constantLineConditions,
 			uid: "enabled-in-stack",
 			title: "Dream work",
 			runtimeMs: 1000,
 			input: [],
-			enable: false,
-			rules: [
-				{
-					type: "enable",
-					when: [
-						{
-							type: "in-stack",
-						},
-					],
-				},
-			],
+			enable: "condition:in-stack",
 		},
 		{
+			...constantLineConditions,
 			uid: "disabled-in-stack",
 			title: "Awake work",
 			runtimeMs: 1000,
 			input: [],
-			enable: true,
+			disable: "condition:in-stack",
+		},
+	],
+});
+
+const config = prepareGameConfigFn({
+	...inputRuntimeTestConfig,
+	items: {
+		...inputRuntimeTestConfig.items,
+		water: definition,
+	},
+	spaces: [
+		...inputRuntimeTestConfig.spaces,
+		{
+			uid: "room",
+			title: "Room",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+	],
+	ruleSets: [
+		...inputRuntimeTestConfig.ruleSets,
+		{
+			uid: "ruleset:in-stack",
+			title: "In stack",
 			rules: [
 				{
-					type: "disable",
-					when: [
-						{
-							type: "in-stack",
-						},
-					],
+					type: "in-stack",
+					not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		...inputRuntimeTestConfig.conditions,
+		{
+			uid: "condition:in-stack",
+			title: "In stack",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:in-stack",
+					not: false,
 				},
 			],
 		},
@@ -218,6 +250,7 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 				}),
 			};
 		}).pipe(
+			Effect.provideService(GameConfigFx, config),
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),
 			}),

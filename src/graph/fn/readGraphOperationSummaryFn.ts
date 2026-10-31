@@ -38,8 +38,10 @@ export const readGraphOperationSummaryFn = (
 							terminationCause: data.terminationCause,
 						}),
 				weight: data.weight,
-				show: data.show,
-				enable: data.enable,
+				showConditionUid: data.show,
+				hideConditionUid: data.hide,
+				enableConditionUid: data.enable,
+				disableConditionUid: data.disable,
 			}),
 		)
 		.with(

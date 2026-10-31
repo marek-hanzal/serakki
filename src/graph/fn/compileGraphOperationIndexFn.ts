@@ -74,10 +74,17 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 					role: "output" as const,
 				}),
 			)
-			.with("rule-reference", "playlist-outcome", "space-reset-target", "item-space", () => ({
-				nodeId: edge.to,
-				role: "reference" as const,
-			}))
+			.with(
+				"rule-reference",
+				"line-condition",
+				"playlist-outcome",
+				"space-reset-target",
+				"item-space",
+				() => ({
+					nodeId: edge.to,
+					role: "reference" as const,
+				}),
+			)
 			.with(
 				"merge-target",
 				"merge-source-spend",

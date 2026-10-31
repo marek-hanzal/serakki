@@ -1,12 +1,10 @@
 import { Effect } from "effect";
 
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
-import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
-import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
 
 export namespace readItemLinePresentationFx {
 	export interface Props {
@@ -40,17 +38,11 @@ export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx"
 		})?.uid !== lineUid
 	)
 		return false;
-	const rules = yield* lineRulesFx({
+	return (yield* evaluateLineGateFx({
+		allow: line.show,
+		veto: line.hide,
 		origin: owner.location,
 		subjectItemId: owner.id,
-		rules: line.rules.filter((rule) => rule.type === "show" || rule.type === "hide"),
-	}).pipe(
-		Effect.provideService(RuntimeFx, {
-			read: Effect.succeed(runtime),
-		}),
-	);
-	return resolveLineShowFn({
-		line,
-		rules,
-	});
+		runtime,
+	})).active;
 });

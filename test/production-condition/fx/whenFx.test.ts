@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -11,6 +12,7 @@ import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { whenFx } from "~/production-condition/fx/whenFx";
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"artwork:source",
 		"artwork:tree",

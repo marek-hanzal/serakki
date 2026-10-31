@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -87,6 +91,7 @@ const producer = ({
 	maxQueueSize: 4,
 	lines: [
 		{
+			...constantLineConditions,
 			uid: `line:${id}:run`,
 			title: "Run",
 			description: "Run",
@@ -98,12 +103,12 @@ const producer = ({
 							input,
 						],
 			outcome: outcome(outputItemId),
-			rules: [],
 		},
 	],
 });
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"producerA",
 		"producerB",

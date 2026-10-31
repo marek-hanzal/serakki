@@ -2,6 +2,7 @@ import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
@@ -9,6 +10,7 @@ import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobSt
 import {
 	board,
 	config,
+	preparedConfig,
 	heldFn,
 	itemFn,
 	job,
@@ -65,7 +67,7 @@ describe("active-job pinned snapshot resolution", () => {
 							},
 							runtime,
 							snapshot: selectedSnapshot,
-						}),
+						}).pipe(Effect.provideService(GameConfigFx, preparedConfig)),
 					),
 				).toBe("paused");
 			}
@@ -169,9 +171,10 @@ describe("active-job pinned snapshot resolution", () => {
 			id: "job:a",
 			ownerItemId: "missing-later",
 		};
-		const runFn = <Error>(effect: Effect.Effect<unknown, Error, RuntimeFx>) =>
+		const runFn = <Error>(effect: Effect.Effect<unknown, Error, RuntimeFx | GameConfigFx>) =>
 			Effect.runSync(
 				Effect.flip(effect).pipe(
+					Effect.provideService(GameConfigFx, preparedConfig),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(
 							runtimeFn([
@@ -225,7 +228,7 @@ describe("active-job pinned snapshot resolution", () => {
 					lines: [
 						{
 							...line,
-							enable: false,
+							enable: "condition:never",
 						},
 					],
 				}),
@@ -243,6 +246,7 @@ describe("active-job pinned snapshot resolution", () => {
 				],
 				runtime,
 			}).pipe(
+				Effect.provideService(GameConfigFx, preparedConfig),
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(runtimeFn([])),
 				}),
@@ -278,7 +282,7 @@ describe("active-job pinned snapshot resolution", () => {
 						lines: [
 							{
 								...line,
-								enable,
+								enable: enable ? "condition:always" : "condition:never",
 							},
 						],
 					}),
@@ -316,6 +320,7 @@ describe("active-job pinned snapshot resolution", () => {
 						batch: batch.get(job.id),
 					};
 				}).pipe(
+					Effect.provideService(GameConfigFx, preparedConfig),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtimeFn([])),
 					}),
@@ -408,7 +413,7 @@ describe("active-job pinned snapshot resolution", () => {
 						job,
 						runtime,
 						snapshot,
-					}),
+					}).pipe(Effect.provideService(GameConfigFx, preparedConfig)),
 				);
 			const exit = Effect.runSync(
 				Effect.exit(
@@ -417,7 +422,7 @@ describe("active-job pinned snapshot resolution", () => {
 						runtime: other,
 						snapshot,
 					}),
-				),
+				).pipe(Effect.provideService(GameConfigFx, preparedConfig)),
 			);
 			expect(Exit.isFailure(exit)).toBe(true);
 			if (Exit.isFailure(exit)) {

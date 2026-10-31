@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Cause, Effect, Exit, Option } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -197,6 +198,7 @@ it("blocks only the affected line, letting a later actionable request overtake i
 				lines: [
 					config.items.producer.lines[0],
 					{
+						...constantLineConditions,
 						...config.items.producer.lines[0],
 						uid: "other-line",
 						input: [],

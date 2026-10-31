@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -15,6 +16,7 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"artwork:tree",
 	].map((uid) => createTestMaterial(uid, uid)),

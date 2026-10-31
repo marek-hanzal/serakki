@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -44,6 +45,7 @@ it("replaces one space and its full ownership tree while retaining another space
 				},
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "water:buffer",
 						title: "Buffer",
 						description: "Buffer",
@@ -65,7 +67,6 @@ it("replaces one space and its full ownership tree while retaining another space
 								mode: "consume",
 							},
 						],
-						rules: [],
 					},
 				],
 			},
@@ -384,6 +385,7 @@ it("discards a self-depleted or departed owner and its active job when replacing
 				},
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:forge:run",
 						title: "Run",
 						description: "Spend the final unit.",
@@ -404,7 +406,6 @@ it("discards a self-depleted or departed owner and its active job when replacing
 								},
 							},
 						],
-						rules: [],
 					},
 				],
 			},

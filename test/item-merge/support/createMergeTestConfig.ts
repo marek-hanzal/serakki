@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -25,18 +29,18 @@ const simpleItem = ({
 			? []
 			: [
 					{
+						...constantLineConditions,
 						uid: `termination:${id}`,
 						title: "Termination",
 						trigger: "item-termination" as const,
 						terminationCause: "depleted" as const,
 						weight: 1,
 						default: false,
-						show: false,
-						enable: true,
+						show: "condition:never",
+						enable: "condition:always",
 						runtimeMs: 0,
 						input: [],
 						outcome: terminationOutcome,
-						rules: [],
 					},
 				],
 
@@ -79,6 +83,7 @@ export const createMergeTestConfig = ({
 	targetTerminationOutcome?: OutcomeTableSchema.Type;
 }) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"source",
 			"target",

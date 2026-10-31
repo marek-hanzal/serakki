@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -18,6 +22,7 @@ const baseItem = ({ id }: { id: string }) => {
 };
 
 export const inputRuntimeTestConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"workshop",
 		"water",
@@ -63,6 +68,7 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:workshop:build",
 					title: "Build",
 					description: "Build something.",
@@ -83,7 +89,6 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},

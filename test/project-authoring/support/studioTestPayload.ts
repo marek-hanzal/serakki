@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import {
 	createAlternateTestAvifBytes,
 	createTestAvifBytes,
@@ -8,6 +9,7 @@ import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchem
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const studioTestConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		createTestMaterial("item-water", "item-water"),
 	],

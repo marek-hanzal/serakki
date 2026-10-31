@@ -16,8 +16,10 @@ export type GraphDiscoveryOperation = {
 			readonly trigger: LineTriggerEnumSchema.Type;
 			readonly terminationCause?: TerminationCauseSchema.Type;
 			readonly weight: number;
-			readonly show: boolean;
-			readonly enable: boolean;
+			readonly showConditionUid: string;
+			readonly hideConditionUid: string;
+			readonly enableConditionUid: string;
+			readonly disableConditionUid: string;
 	  }
 	| {
 			readonly kind: "merge";

@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -38,6 +42,7 @@ const runDepletion = (blockReturn = false) => {
 		},
 	});
 	const config = GameConfigSchema.parse({
+		...constantConditions,
 		...base,
 		meta: {
 			...base.meta,
@@ -51,6 +56,7 @@ const runDepletion = (blockReturn = false) => {
 				...base.items.source,
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line",
 						title: "Line",
 						description: "Buffered material",
@@ -72,7 +78,6 @@ const runDepletion = (blockReturn = false) => {
 								mode: "reserve",
 							},
 						],
-						rules: [],
 					},
 				],
 			},

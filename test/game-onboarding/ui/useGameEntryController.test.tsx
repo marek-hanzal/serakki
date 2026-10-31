@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
 import { Effect, Exit, Scope } from "effect";
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
@@ -93,6 +94,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 	tutorialSeen,
 	resolveResourceFn: () => undefined,
 	config: prepareGameConfigFn({
+		...constantConditions,
 		ruleSets: [],
 		conditions: [],
 		influences: [],

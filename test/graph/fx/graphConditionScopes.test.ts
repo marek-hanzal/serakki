@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
+import { constantConditions } from "~test/condition/support/constantConditions";
 import {
 	configFn,
 	itemFn,
@@ -11,48 +12,72 @@ import {
 } from "../fn/compileGraphFactsFn.test/fixtures";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
-it("publishes global rule scope through discovery and flow evidence while inputs stay Board-local", async () => {
-	const config = configFn({
-		owner: itemFn("owner", {
-			lines: [
-				lineFn("produce", {
-					input: [
-						{
-							type: "materials",
-							query: queryFn("marker", "any"),
-							quantity: {
-								min: 1,
+it("publishes RuleSet query scope separately from Line gates while inputs stay Board-local", async () => {
+	const config = configFn(
+		{
+			owner: itemFn("owner", {
+				lines: [
+					lineFn("produce", {
+						enable: "global",
+						show: "local",
+						input: [
+							{
+								type: "materials",
+								query: queryFn("marker", "any"),
+								quantity: {
+									min: 1,
+								},
+								mode: "consume",
 							},
-							mode: "consume",
-						},
-					],
+						],
+						outcome: outputFn("result"),
+					}),
+				],
+			}),
+			marker: itemFn("marker"),
+			result: itemFn("result"),
+		},
+		{
+			ruleSets: [
+				...constantConditions.ruleSets,
+				{
+					uid: "scope",
+					title: "Marker scopes",
 					rules: [
 						{
-							type: "enable",
-							when: [
-								{
-									type: "exists",
-									query: queryFn("marker", "spaces"),
-								},
-							],
+							type: "exists",
+							query: queryFn("marker", "spaces"),
 						},
 						{
-							type: "show",
-							when: [
-								{
-									type: "exists",
-									query: queryFn("marker", "any"),
-								},
-							],
+							type: "exists",
+							query: queryFn("marker", "any"),
 						},
 					],
-					outcome: outputFn("result"),
-				}),
+				},
 			],
-		}),
-		marker: itemFn("marker"),
-		result: itemFn("result"),
-	});
+			conditions: [
+				...constantConditions.conditions,
+				{
+					uid: "global",
+					title: "Global marker",
+					ruleSets: [
+						{
+							ruleSetUid: "scope",
+						},
+					],
+				},
+				{
+					uid: "local",
+					title: "Local marker",
+					ruleSets: [
+						{
+							ruleSetUid: "scope",
+						},
+					],
+				},
+			],
+		},
+	);
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const published = await Effect.runPromise(
 		graph.publishFx({
@@ -79,6 +104,21 @@ it("publishes global rule scope through discovery and flow evidence while inputs
 			distance: "any",
 			boardLocal: true,
 		},
+	]);
+	const references = await Effect.runPromise(
+		published.discoveryFx({
+			kind: "connections",
+			from: "ruleset:scope",
+			to: "item:marker",
+		}),
+	);
+	expect(
+		references.edges.map(({ kind, metadata }) => ({
+			kind,
+			distance: metadata.distance,
+			boardLocal: metadata.boardLocal,
+		})),
+	).toEqual([
 		{
 			kind: "rule-reference",
 			distance: "spaces",
@@ -90,6 +130,38 @@ it("publishes global rule scope through discovery and flow evidence while inputs
 			boardLocal: true,
 		},
 	]);
+	const gates = await Effect.runPromise(
+		published.discoveryFx({
+			kind: "connections",
+			from: "item:owner",
+			kinds: [
+				"line-condition",
+			],
+		}),
+	);
+	expect(
+		gates.edges.map(({ to, metadata }) => [
+			to,
+			metadata.conditionField,
+		]),
+	).toEqual([
+		[
+			"condition:condition:never",
+			"disable",
+		],
+		[
+			"condition:global",
+			"enable",
+		],
+		[
+			"condition:condition:never",
+			"hide",
+		],
+		[
+			"condition:local",
+			"show",
+		],
+	]);
 	const flow = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "flow",
@@ -98,6 +170,6 @@ it("publishes global rule scope through discovery and flow evidence while inputs
 		}),
 	);
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
-		"Operation rule 1: enable when ALL (marker [item:marker]; distance=spaces; quantity > 0)",
+		"enable Condition: Global marker [condition:global]",
 	);
 });

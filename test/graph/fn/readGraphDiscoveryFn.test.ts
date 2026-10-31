@@ -92,20 +92,25 @@ const factsFn = (count: number) =>
 									},
 								},
 							],
-							rules: Array.from(
+							outcome: [
 								{
-									length: count,
-								},
-								() => ({
-									type: "enable",
-									when: [
+									...outputFn("D")[0],
+									rules: Array.from(
 										{
-											type: "exists",
-											query: queryFn("B"),
+											length: count,
 										},
-									],
-								}),
-							),
+										() => ({
+											type: "enable",
+											when: [
+												{
+													type: "exists",
+													query: queryFn("B"),
+												},
+											],
+										}),
+									),
+								},
+							],
 						}),
 					],
 					merge: [

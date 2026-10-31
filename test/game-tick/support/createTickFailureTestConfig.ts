@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -22,6 +23,7 @@ export const createTickFailureTestConfig = () => {
 				...forge,
 				lines: [
 					{
+						...constantLineConditions,
 						...line,
 						runtimeMs: 200,
 						input: [],
@@ -47,7 +49,6 @@ export const createTickFailureTestConfig = () => {
 								],
 							},
 						],
-						rules: [],
 					},
 				],
 			},

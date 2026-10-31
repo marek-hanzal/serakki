@@ -17,14 +17,18 @@ export const auditProjectFn = () => ({
 				root: itemFn("root", {
 					lines: [
 						lineFn("grow", {
-							outcome: outputFn("middle"),
-							rules: [
+							outcome: [
 								{
-									type: "disable",
-									when: [
+									...outputFn("middle")[0],
+									rules: [
 										{
-											type: "exists",
-											query: queryFn("reference"),
+											type: "disable",
+											when: [
+												{
+													type: "exists",
+													query: queryFn("reference"),
+												},
+											],
 										},
 									],
 								},
@@ -166,7 +170,7 @@ export const factualAuditProjectFn = () => ({
 						(_, index) => {
 							const outcome = outputFn("battery");
 							return lineFn(`build-${index}`, {
-								enable: false,
+								enable: "condition:never",
 								input: [
 									{
 										type: "materials",
@@ -180,6 +184,17 @@ export const factualAuditProjectFn = () => ({
 								outcome: [
 									{
 										...outcome[0],
+										rules: [
+											{
+												type: "disable",
+												when: [
+													{
+														type: "exists",
+														query: queryFn("reference"),
+													},
+												],
+											},
+										],
 										weight: 1,
 										roll: [
 											{
@@ -190,17 +205,6 @@ export const factualAuditProjectFn = () => ({
 													...outcome[0].roll[0].outcome,
 													...outcome[0].roll[0].outcome,
 												],
-											},
-										],
-									},
-								],
-								rules: [
-									{
-										type: "disable",
-										when: [
-											{
-												type: "exists",
-												query: queryFn("reference"),
 											},
 										],
 									},

@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
@@ -73,6 +74,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				...base.items.temporaryPlain,
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "expiry:temporaryPlain",
 						title: "Expiry",
 						description: "Expiry",
@@ -81,7 +83,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						runtimeMs: 0,
 						input: [],
 						outcome: outcome("blocker"),
-						rules: [],
 					},
 				],
 				lifetime: {
@@ -94,6 +95,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				...base.items.temporaryOutput,
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "expiry:temporaryOutput",
 						title: "Expiry",
 						description: "Expiry",
@@ -102,7 +104,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						runtimeMs: 0,
 						input: [],
 						outcome: outcome("result", true),
-						rules: [],
 					},
 				],
 				lifetime: {
@@ -116,6 +117,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				uid: "payer",
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "payer:termination",
 						title: "Payer termination",
 						trigger: "item-termination",
@@ -123,7 +125,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						runtimeMs: 0,
 						input: [],
 						outcome: outcome("result", true),
-						rules: [],
 					},
 				],
 				units: {
@@ -143,6 +144,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					...(path === "deferred-depletion"
 						? [
 								{
+									...constantLineConditions,
 									uid: "producer:termination",
 									title: "Producer termination",
 									trigger: "item-termination" as const,
@@ -150,11 +152,11 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 									runtimeMs: 0,
 									input: [],
 									outcome: outcome("result", true),
-									rules: [],
 								},
 							]
 						: []),
 					{
+						...constantLineConditions,
 						...line,
 						runtimeMs: 600,
 						input:

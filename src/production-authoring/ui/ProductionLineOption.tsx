@@ -8,18 +8,17 @@ import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOpti
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
+import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 
 /** Keeps authored order and deduplicates references independently on each side. */
-const readItemSidesFn = (line: ProductionDraft.Line) => {
+const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 	const inputs = new Set<string>();
 	const outputs = new Set<string>();
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
 	const resetDefinitions = new Set<string>();
 	const playlists = new Set<string | undefined>();
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
-	for (const rule of line.rules)
-		for (const when of rule.when)
-			if (when.type !== "in-stack") inputs.add(when.query.selector.itemUid);
+	for (const itemUid of readLineConditionItemUidsFn(line, config)) inputs.add(itemUid);
 	for (const set of line.outcome ?? []) {
 		for (const rule of set.rules)
 			for (const when of rule.when)
@@ -156,7 +155,10 @@ export const ProductionLineOption = ({
 	readonly items: GameConfig["itemById"];
 }) => {
 	const project = useStudioProject();
-	const { inputs, outputs, spaces, resetDefinitions, playlists } = readItemSidesFn(line);
+	const { inputs, outputs, spaces, resetDefinitions, playlists } = readItemSidesFn(
+		line,
+		project.config,
+	);
 	return (
 		<StudioCollectionOption
 			label={label}

@@ -6,7 +6,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
-import { RuleSchema } from "./RuleSchema";
 import { LineTriggerEnumSchema } from "./LineTriggerEnumSchema";
 
 import { addLineConstraintIssuesFn } from "~/production-line/refinement/addLineConstraintIssuesFn";
@@ -72,26 +71,10 @@ export const LineSchema = z
 			.boolean()
 			.default(false)
 			.describe("Whether this line is the authored fallback default for its owning item."),
-		/**
-		 * Whether this product line is visible before its rules are evaluated.
-		 *
-		 * A line hidden by default can be revealed by an applicable `show` rule.
-		 */
-		show: z
-			.boolean()
-			.default(true)
-			.describe("Whether this product line is visible before its rules are evaluated."),
-		/**
-		 * Whether this product line is enabled before its rules are evaluated.
-		 *
-		 * When enable rules are configured, all of them must pass; a fully satisfied
-		 * set can enable a line whose default is `false`. Any applicable `disable`
-		 * rule vetoes the final availability.
-		 */
-		enable: z
-			.boolean()
-			.default(true)
-			.describe("Whether this product line is enabled before its rules are evaluated."),
+		show: IdSchema.describe("The Condition that must pass to show this line."),
+		hide: IdSchema.describe("The Condition that vetoes visibility when it passes."),
+		enable: IdSchema.describe("The Condition that must pass to enable this line."),
+		disable: IdSchema.describe("The Condition that vetoes availability when it passes."),
 		/**
 		 * Runtime of this product line in milliseconds.
 		 *
@@ -111,17 +94,6 @@ export const LineSchema = z
 		outcome: OutcomeTableSchema.optional().describe(
 			"The optional result produced when this product line completes.",
 		),
-		/**
-		 * Rules that can change this product line's visibility, availability, or behavior.
-		 *
-		 * Show and hide rules resolve visibility. Enable rules form positive
-		 * availability gates, while any applicable disable rule has veto power.
-		 */
-		rules: z
-			.array(RuleSchema)
-			.describe(
-				"Rules that can change this product line's visibility, availability, or behavior.",
-			),
 	})
 	.strict()
 	.superRefine(addLineConstraintIssuesFn)

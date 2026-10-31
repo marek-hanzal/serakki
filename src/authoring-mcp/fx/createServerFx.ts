@@ -396,7 +396,7 @@ const readItemLinesTextFx = Effect.fn("readItemLinesTextFx")(
 							...item.lines.map((line) =>
 								[
 									`- ${JSON.stringify(line.title)} [line:${JSON.stringify(line.uid)}]`,
-									`  UI: ${line.ui}; Default: ${line.default}; Trigger: ${line.trigger}${line.terminationCause === undefined ? "" : `; Termination cause: ${line.terminationCause}`}; Weight: ${line.weight}; Show: ${line.show}; Enable: ${line.enable}`,
+									`  UI: ${line.ui}; Default: ${line.default}; Trigger: ${line.trigger}${line.terminationCause === undefined ? "" : `; Termination cause: ${line.terminationCause}`}; Weight: ${line.weight}; Conditions: enable=${line.enable}; disable=${line.disable}; show=${line.show}; hide=${line.hide}`,
 								].join("\n"),
 							),
 						]),

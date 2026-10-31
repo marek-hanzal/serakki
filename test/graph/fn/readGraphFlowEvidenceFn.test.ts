@@ -11,7 +11,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 				owner: itemFn("owner", {
 					lines: [
 						lineFn("digest", {
-							enable: false,
+							enable: "condition:never",
 							input: [
 								{
 									type: "materials",
@@ -27,48 +27,49 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 									},
 								},
 							],
-							rules: [
-								{
-									type: "runtime:adjust",
-									adjustMs: -200,
-									when: [
-										{
-											type: "count",
-											count: 0,
-											query: queryFn("plague", "self"),
-										},
-										{
-											type: "range",
-											min: 1,
-											max: 3,
-											query: queryFn("input", "near"),
-										},
-										{
-											type: "range",
-											min: 2,
-											query: queryFn("input", "far"),
-										},
-										{
-											type: "range",
-											max: 10,
-											query: queryFn("plague", "far"),
-										},
-									],
-								},
-							],
 							outcome: [
 								{
 									weight: 7,
 									rules: [
-										{
-											type: "enable",
-											when: [
-												{
-													type: "exists",
-													query: queryFn("plague"),
-												},
-											],
-										},
+										...[
+											{
+												type: "enable",
+												when: [
+													{
+														type: "count",
+														count: 0,
+														query: queryFn("plague", "self"),
+													},
+													{
+														type: "range",
+														min: 1,
+														max: 3,
+														query: queryFn("input", "near"),
+													},
+													{
+														type: "range",
+														min: 2,
+														query: queryFn("input", "far"),
+													},
+													{
+														type: "range",
+														max: 10,
+														query: queryFn("plague", "far"),
+													},
+												],
+											},
+										],
+										...[
+											{
+												type: "enable",
+												when: [
+													{
+														type: "exists",
+														query: queryFn("plague"),
+													},
+												],
+											},
+										],
 									],
 									roll: [
 										{
@@ -155,16 +156,16 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"item:owner",
 		"item:input",
 	]);
-	expect(text).toContain("enable=false");
+	expect(text).toContain("enable Condition: Never [condition:condition:never]");
 	expect(text).toContain(
 		"input [item:input]; distance=close; ×2–4; mode=reserve; units cost=3; paid by=self",
 	);
 	expect(text).toContain(
-		"Operation rule 1: runtime adjustment=-0.2s when ALL (Plague [item:plague]; distance=self; quantity = 0) AND (input [item:input]; distance=near; quantity in 1–3 inclusive) AND (input [item:input]; distance=far; quantity ≥ 2) AND (Plague [item:plague]; distance=far; quantity ≤ 10)",
+		"Output set 1 rule 1: enable when ALL (Plague [item:plague]; distance=self; quantity = 0) AND (input [item:input]; distance=near; quantity in 1–3 inclusive) AND (input [item:input]; distance=far; quantity ≥ 2) AND (Plague [item:plague]; distance=far; quantity ≤ 10)",
 	);
 	expect(text).toContain("Output set 1/2; relative weight=7");
 	expect(text).toContain(
-		"Output set 1 rule 1: enable when ALL (Plague [item:plague]; distance=far; quantity > 0)",
+		"Output set 1 rule 2: enable when ALL (Plague [item:plague]; distance=far; quantity > 0)",
 	);
 	expect(text).toContain("Roll 1/1: chance; chance=0; outcome 1/1");
 	expect(text).toContain("Output: result [item:result] ×1–2; placement=drop; space=room-7");

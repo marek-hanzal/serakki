@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import {
@@ -13,11 +14,12 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const materialLineFn = (uid: string, itemUid: string) =>
 	LineSchema.parse({
+		...constantLineConditions,
 		uid,
 		title: uid,
 		description: uid,
 		runtimeMs: 1000,
-		rules: [],
+
 		input: [
 			{
 				type: "materials",

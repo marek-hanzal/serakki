@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -163,6 +164,7 @@ it("clears one owner's selected line atomically while retaining other lines, own
 
 it("rolls back the selected line clear when its buffered material cannot return", () => {
 	const blockedConfig = GameConfigSchema.parse({
+		...constantConditions,
 		...config,
 		spaces: config.spaces.map((space) => ({
 			...space,

@@ -59,7 +59,7 @@ NOT keeps that explanation. If a nearby fire makes a negated Rule fail, its **tr
 
 Use the arrows to move Rules and Duplicate to copy one. When the group fails, its first failing Rule supplies the hint. When it passes, the first Rule supplies it. An empty selected hint stays empty, so put the most useful check first.
 
-Keep at least one Rule, then **Save**. A shared RuleSet can be chosen by several Conditions; editing it changes all those references. Saving these definitions does not change the settings of existing recipes.
+Keep at least one Rule, then **Save**. A shared RuleSet can be chosen by several Conditions; editing it changes the requirements of every Line that uses those Conditions.
 `}</Markdown>
 		),
 	},

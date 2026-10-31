@@ -12,6 +12,8 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-unit-cost":
 		"Unit-paying owner or selected provider → line owner; annotations retain whether units come from self or target.",
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
+	"line-condition":
+		"Line owner → its referenced Condition; each enable/disable/show/hide occurrence keeps conditionField, operation identity and source path. This is a reference, not a production or consumption relation.",
 	"move-outcome":
 		"Outcome owner → itself; moves an existing instance at the authored distance, possibly through a source-owned merge or receiver-owned Space transport. Source-owned matching takes precedence. This is not an item producer.",
 	"stack-outcome":
@@ -77,7 +79,8 @@ export const readGraphSchemaTextFn = () =>
 			line: "One authored production line. Carries owner, immutable lineUid, title and small behavioral scalars. Interval-selected lines remain line operations; termination lines expose their authored cause.",
 			merge: "One authored player-triggered merge, including receiver-owned Space transport. Carries owner, explicit target when present, replacement or stackForm when present, action/effect and hasOutcomes. This is not inferred from production edges.",
 			lifetime: "The owner's finite lifetime and its independent enable/rules configuration.",
-			interval: "The owner's recurring interval period; interval lines own enable and rules.",
+			interval:
+				"The owner's recurring interval period; interval Lines own their four Condition references.",
 			depletion:
 				"The owner's authored unit/depletion operation, independent of current live state.",
 		},
@@ -126,7 +129,7 @@ export const readGraphSchemaTextFn = () =>
 				input: "graph_audit requires audit, with optional mode list/count, itemUids, limit, cursor, revision, snapshotId, maxExpansions and timeoutMs. itemUids accepts 1–50 exact authored Item UIDs; omit for the whole project, empty scope is invalid, duplicates are ignored, and unknown UIDs fail. Scope limits audited Items, not relationship context. Cursor binds the normalized UID set. Reports facts, never design correctness or gameplay feasibility. Authored production outputs count regardless of enable flags, chance, weight, quantity, rules or missing participants; Move and Playlist commands count as behavior, not production.",
 				kinds: {
 					dangling:
-						"No authored relationship of any kind and no configured behavior. Bare Lifetime/Interval/units configuration or a line without inputs, produced outputs, Move or Playlist commands does not prevent this match.",
+						"No authored relationship of any kind and no configured behavior. Bare Lifetime/Interval/units configuration does not prevent this match. Lines have authored Condition relationships even without inputs or outcomes.",
 					"no-producer":
 						"No authored operation produces a new instance of this Item. Move of an existing instance and Space placement never suppress this match.",
 					"no-usage":
@@ -136,7 +139,7 @@ export const readGraphSchemaTextFn = () =>
 					"source-only":
 						"Appears in an authored space and has no authored producer. Unassigned spaces count.",
 					"reference-only":
-						"Has rule-reference edges but no other edge or configured behavior.",
+						"Has only rule-reference or line-condition edges and no configured behavior.",
 				},
 				evidence:
 					"Each match reports six independent groups: producer, usage, behavior, configuration-only, reference, space. Counts are distinct operations or distinct spaces, not edge/placement occurrences. Each group carries up to three deterministic sample identities with the full count. Operation samples include authored scalar summaries and exact references for graph_operations_json. Spaces include node identities. configuration-only includes Lifetime/Interval/units without outputs and lines without inputs, produced outputs or Move. Such presence is not interpreted as behavior. Further relationships are queryable via graph_operations or graph_connections. Count mode returns no rows/evidence.",
@@ -147,11 +150,11 @@ export const readGraphSchemaTextFn = () =>
 			connections:
 				"graph_connections requires from, optionally to as an exact direct counterpart. direction defaults both; kinds restricts relationship occurrences. Results are relationship-oriented and may group occurrences belonging to the same authored operation without losing distinct facts. limit counts relationship occurrences, not visual groups. Pages may return Cursor for remaining relationships.",
 			operations:
-				"graph_operations has no root node. Combine operationKinds, owner, participant, role, search and filter. Search scopes title, owner, participant or all (default) reuse the Studio exact-first Fuse configuration; matching is fuzzy, not a strict substring predicate, and relevance order persists across pages. Filters combine with AND: hasOutcomes; outcomeType (item, move, stack, restore, space, space-reset, playlist) matches authored Outcome objects in any set/roll, including disabled or zero-chance branches, but never a Merge replacement alone; merge action/effect/ownership; line trigger/terminationCause/default/show; line or Lifetime enable; runtimeSeconds, weight, durationSeconds and intervalSeconds ranges (gte/lte inclusive, gt/lt exclusive). Line trigger is manual, clock-interval or item-termination; terminationCause is expired or depleted for the two authored item-ending pools. A missing property never matches, including false. Operations with no edges remain discoverable.",
+				"graph_operations has no root node. Combine operationKinds, owner, participant, role, search and filter. Search scopes title, owner, participant or all (default) reuse the Studio exact-first Fuse configuration; matching is fuzzy, not a strict substring predicate, and relevance order persists across pages. Filters combine with AND: hasOutcomes; outcomeType (item, move, stack, restore, space, space-reset, playlist) matches authored Outcome objects in any set/roll, including disabled or zero-chance branches, but never a Merge replacement alone; merge action/effect/ownership; Line trigger/terminationCause/default and exact enableConditionUid/disableConditionUid/showConditionUid/hideConditionUid; Lifetime enable boolean; runtimeSeconds, weight, durationSeconds and intervalSeconds ranges (gte/lte inclusive, gt/lt exclusive). Line trigger is manual, clock-interval or item-termination; terminationCause is expired or depleted for the two authored item-ending pools. A missing property never matches, including false. Operations with no edges remain discoverable.",
 			aggregation:
 				"graph_operations.aggregate selects {mode: count} or {mode: group, by: kind|owner|action|effect|ownership|lineTitle}. The same kind/owner/participant/role/Fuse/scalar filters apply before aggregation. Count returns no operation records. Grouping counts the whole filtered index before applying limit to groups, sorted by count descending then exact group key. Owner groups include title and exact node ID; absent properties form a Not applicable group. Complete counts remain exact even when group pages are truncated. Expansion/timeout interruption yields only explicit lower bounds, no definitive total or stable ranked continuation: retry the original query with larger bounds. Completed grouped scans return snapshot-bound cursors for remaining groups. Aggregation is available unchanged in graph_batch.",
 			participants:
-				"Owner is always a participant; target identifies an explicit merge target or the owner as receiver for Space transport. Inputs identify material/unit providers, outputs identify authored outcome participation, and reference identifies a rule mention. An output match may be Move of an existing instance, not production; inspect its edge kind before answering how to obtain an Item. Participant/role filters include occurrence-level match evidence: titled input with quantity, consume/reserve, distance and unit cost; output with quantity or Move distance; target or rule reference. Repeated and alternative outcomes remain separate; exclusive outcomes are never summed.",
+				"Owner is always a participant; target identifies an explicit merge target or the owner as receiver for Space transport. Inputs identify material/unit providers, outputs identify authored outcome participation, and reference identifies an inline Rule mention or a Line Condition reference. An output match may be Move of an existing instance, not production; inspect its edge kind before answering how to obtain an Item. Participant/role filters include occurrence-level match evidence: titled input with quantity, consume/reserve, distance and unit cost; output with quantity or Move distance; target, inline Rule reference or Line Condition reference. Repeated and alternative outcomes remain separate; exclusive outcomes are never summed.",
 			path: "graph_path requires from and to. It finds structural/topological paths, not gameplay recipes or proof of runtime feasibility. With direction both (default), a path can pass through a shared producer, consumer or owner. Ordered steps preserve authored edge direction even when traversed backwards. maxDepth counts relationship hops; kinds applies at every hop. A same-node query returns only the zero-hop identity, never a return cycle.",
 			flow: "graph_flow requires from and to. Each directed step binds sources and output occurrences to the same authored operation. Triggered Line steps add owner Interval seconds, Lifetime duration/enable or Units depletion amount with a snapshot-bound operation reference when configured; manual Lines have no scheduling context. operationKinds selects line, merge, lifetime, interval or depletion; maxDepth counts operation steps. Rule references, shared-owner proximity and reversed production edges are not steps. Disabled operations, zero-chance rolls, zero-quantity outcomes and missing references remain inspectable. No availability, inventory, consumption, unit-balance, co-product compatibility or rule evaluation occurs. Facts expose actual scoped rules and conditions, flags, inputs/costs, selected set weight and alternative position, roll type/chance and output quantity/placement. Values are authored, not a computed path probability. Other branches can be hydrated using the operation reference. Paths are shortest first with stable occurrence order, never repeat a node and have no continuation cursor. Same-node queries return zero steps. Space and Space-reset outputs are terminal steps; Start/space placement and receiver-to-space transport are not transformations. No match after complete exploration means no simple authored path in the selected scope; interrupted absence remains unknown. It says nothing about gameplay feasibility.",
 			traverse:
@@ -159,9 +162,9 @@ export const readGraphSchemaTextFn = () =>
 			direction:
 				"Connections/path default both, traverse defaults out. Choose out or in explicitly where appropriate. Every displayed relationship retains authored from/to direction. Merge-target is owner → target, not production. An empty kinds list selects no relationships where accepted.",
 			text: "Titles are primary. Exact node IDs, short opaque operation references, line UIDs, revision, snapshot and compact Cursor tokens remain reusable. Ordinary identities are bare, for example Puppy [item:puppy]. Only identities containing whitespace, delimiters or control characters use lossless JSON string quoting; decode those quoted values before reuse. Internal edge IDs are never printed. No internal node/edge storage tables are rendered.",
-			timing: "Authored seconds are exact, without rounding: line runtimeSeconds; Lifetime durationSeconds and Interval intervalSeconds; item node lifetimeSeconds and intervalSeconds; rule-reference adjustSeconds and flow rule adjustments. Missing timing stays absent. Text uses seconds; operation hydration retains authored milliseconds. Time filters accept only runtimeSeconds, intervalSeconds and durationSeconds; numeric bounds use gte/lte/gt/lt. Hydrated operation bodies retain their canonical authored units. No effective runtime or path duration is calculated.",
+			timing: "Authored seconds are exact, without rounding: line runtimeSeconds; Lifetime durationSeconds and Interval intervalSeconds; item node lifetimeSeconds and intervalSeconds. Missing timing stays absent. Text uses seconds; operation hydration retains authored milliseconds. Time filters accept only runtimeSeconds, intervalSeconds and durationSeconds; numeric bounds use gte/lte/gt/lt. Hydrated operation bodies retain their canonical authored units. No effective runtime or path duration is calculated.",
 			metadata:
-				"Compact edge metadata omits source paths, set/roll IDs and indices, outcome indices and rule/condition bookkeeping. It preserves meaningful scalar facts: quantity, consume/reserve, distance, unit source/cost, input index, participant role, probability, alternatives, board-local semantics and space position. Flow evidence additionally identifies its selected set/roll/outcome positions and scoped rules. Full alternative branches remain in operation hydration.",
+				"Compact edge metadata omits source paths, set/roll IDs and indices, outcome indices and rule bookkeeping. It preserves meaningful scalar facts: conditionField, primitive/reference NOT, quantity, consume/reserve, distance, unit source/cost, input index, participant role, probability, alternatives, board-local semantics and space position. Line summaries and filters expose showConditionUid, hideConditionUid, enableConditionUid and disableConditionUid; enable boolean belongs only to Lifetime. Graph never evaluates these Conditions. Flow evidence additionally identifies its selected set/roll/outcome positions and scoped rules. Full alternative branches remain in operation hydration.",
 			navigation:
 				"Operation references are short, opaque and bound to the captured snapshot. Pass them unchanged in graph_operations_json.operationIds; never decode them or submit internal tuple IDs. A lineUid pairs with its owner item UID for item_lines_json. Summaries carry human names and exact node identities for owners and relevant participants.",
 			results:
@@ -309,8 +312,8 @@ export const readGraphSchemaTextFn = () =>
 					},
 					filter: {
 						trigger: "clock-interval",
-						show: false,
-						enable: true,
+						showConditionUid: "condition:never",
+						enableConditionUid: "condition:always",
 						weight: {
 							gt: 15,
 						},

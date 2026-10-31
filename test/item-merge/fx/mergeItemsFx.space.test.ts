@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -470,17 +471,18 @@ describe("receiver-owned Space merge", () => {
 		const config = makeConfig();
 		config.items.source.lines = [
 			{
+				...constantLineConditions,
 				uid: "line",
 				ui: "default",
 				title: "line",
 				trigger: "manual",
 				description: "line",
 				default: false,
-				enable: true,
-				show: true,
+				enable: "condition:always",
+				show: "condition:always",
 				weight: 1,
 				runtimeMs: 1_000,
-				rules: [],
+
 				input: [
 					{
 						type: "materials",

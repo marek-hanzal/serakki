@@ -30,16 +30,6 @@ const readEnqueueRejectionBlockersFn = (
 		)
 		.with(
 			{
-				reason: "invalid-runtime",
-			},
-			() => [
-				{
-					type: "invalid-runtime",
-				},
-			],
-		)
-		.with(
-			{
 				reason: P.union("input-unavailable", "units-unavailable"),
 				inputIndex: P.number,
 			},
@@ -127,7 +117,7 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 				});
 				const ruleBlockers = readLineRuleBlockersFn({
 					line,
-					rules: start.run.rules,
+					gate: start.run.availability,
 				});
 				const open = isLineAdmissionOpenFn({
 					owner,

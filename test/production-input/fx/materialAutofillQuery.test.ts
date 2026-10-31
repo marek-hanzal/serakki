@@ -207,25 +207,42 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 				lines: [
 					{
 						...base.items.workshop.lines[0],
-						enable: false,
-						rules: [
-							{
-								type: "enable",
-								when: [
-									{
-										type: "exists",
-										query: {
-											distance: "spaces",
-											selector,
-										},
-									},
-								],
-							},
-						],
+
+						enable: "condition:fixture:materialAutofillQuery:0:enable",
 					},
 				],
 			},
 		},
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:fixture:materialAutofillQuery:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						type: "exists",
+						query: {
+							distance: "spaces",
+							selector,
+						},
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:fixture:materialAutofillQuery:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:materialAutofillQuery:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -248,7 +265,7 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 				...target,
 				runtime: yield* readRuntimeFx(),
 			});
-			expect(run.rules[0]?.active).toBe(true);
+			expect(run.availability.allow.active).toBe(true);
 			expect(run.ready).toBe(false);
 			expect(
 				yield* autofillLineInputFx({

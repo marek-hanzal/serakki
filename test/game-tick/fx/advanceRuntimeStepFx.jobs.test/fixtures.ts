@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -6,6 +10,7 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 
 const workshop = inputRuntimeTestConfig.items.workshop!;
 export const config = GameConfigSchema.parse({
+	...constantConditions,
 	...inputRuntimeTestConfig,
 	spaces: inputRuntimeTestConfig.spaces.map((space) => ({
 		...space,
@@ -25,6 +30,7 @@ export const config = GameConfigSchema.parse({
 			maxQueueSize: 2,
 			lines: [
 				{
+					...constantLineConditions,
 					...workshop.lines[0]!,
 					input: [],
 					runtimeMs: 500000,

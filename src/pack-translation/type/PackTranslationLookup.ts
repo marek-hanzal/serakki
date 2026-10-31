@@ -11,5 +11,5 @@ export interface PackTranslationLookup {
 		field: "title" | "description",
 		source: string,
 	) => string;
-	readonly translateHintFn: (lineUid: string, source: string) => string;
+	readonly translateHintFn: (ruleSetUid: string, source: string) => string;
 }

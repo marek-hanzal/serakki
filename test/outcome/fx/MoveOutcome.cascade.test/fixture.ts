@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
@@ -68,11 +69,12 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 				...base.items.source,
 				lines: [
 					LineSchema.parse({
+						...constantLineConditions,
 						uid: "wander",
 						title: "Wander",
 						runtimeMs: 0,
 						input: [],
-						rules: [],
+
 						outcome: tableFn([
 							move,
 						]),

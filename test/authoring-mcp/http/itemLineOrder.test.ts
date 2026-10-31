@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
@@ -45,6 +46,7 @@ it("keeps MCP writes on its native repository despite a conflicting callback hos
 			},
 			resources: jobTestResources,
 			config: {
+				...constantConditions,
 				...config,
 				meta: {
 					...config.meta,

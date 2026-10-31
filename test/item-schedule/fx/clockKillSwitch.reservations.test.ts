@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -26,6 +30,7 @@ const base = (uid: string) => ({
 });
 const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"owner",
 			"tool",
@@ -85,12 +90,13 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 						? []
 						: [
 								{
+									...constantLineConditions,
 									uid: "exit",
 									title: "Exit",
 									trigger: "item-termination",
 									terminationCause: "expired" as const,
 									runtimeMs: 300,
-									rules: [],
+
 									input:
 										terminalLine === "blocked"
 											? [
@@ -114,10 +120,11 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 								},
 							]),
 					{
+						...constantLineConditions,
 						uid: "work",
 						title: "Work",
 						runtimeMs: 1000,
-						rules: [],
+
 						input: [
 							{
 								type: "materials",

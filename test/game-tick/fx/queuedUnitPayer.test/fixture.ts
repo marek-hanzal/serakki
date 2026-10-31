@@ -1,18 +1,23 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import { base, targetUnitInput } from "~test/production-action/fx/itemUnits.test/fixture";
 
 const line = (id: string, input: InputSchema.Type[]) => ({
+	...constantLineConditions,
 	uid: id,
 	title: id,
 	description: id,
 	runtimeMs: 5_000,
 	input,
-	rules: [],
 });
 export const createConfig = (amount = 1, inputCount = 1) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"payer",
 			"consumer",

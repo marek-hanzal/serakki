@@ -8,7 +8,8 @@ import type { GraphFacts } from "~/graph/type/GraphFacts";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+import type { RuleSchema } from "~/production-action/schema/RuleSchema";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 type Source = readonly (string | number)[];
 type Rules = readonly RuleSchema.Type[];
@@ -606,10 +607,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					edgeFn(payer, owner, "line-unit-cost", ref, id, annotations);
 				}
 			}
-			rulesFn(owner, id, line.rules, [
-				...source,
-				"rules",
-			]);
+			for (const conditionField of LineConditionFields) {
+				const conditionSource = [
+					...source,
+					conditionField,
+				];
+				edgeFn(
+					owner,
+					nodeFn("condition", line[conditionField], conditionSource),
+					"line-condition",
+					conditionSource,
+					id,
+					{
+						conditionField,
+					},
+				);
+			}
 			outcomeFn(
 				owner,
 				id,

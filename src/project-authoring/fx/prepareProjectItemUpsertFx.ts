@@ -11,6 +11,7 @@ import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePo
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
 import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
 import { assertMaterialReferencesFx } from "~/project-authoring/fx/assertMaterialReferencesFx";
+import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 
 /** Compose an Item edit, then admit its references and project-wide Line identities. */
 export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx")(function* (
@@ -31,6 +32,7 @@ export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx"
 	yield* assertSpaceReferencesFx(config, previous, "upsert-item");
 	yield* assertPlaylistReferencesFx(config, previous, "upsert-item");
 	yield* assertMaterialReferencesFx(config, "upsert-item");
+	yield* assertConditionReferencesFx(config, "upsert-item");
 	yield* assertOutcomePositionsFx(config, previous, "upsert-item");
 	yield* assertUniqueLineUidsFx(config, "upsert-item");
 	yield* assertProjectResourceReferencesFx(config, project, "upsert-item");

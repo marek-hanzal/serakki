@@ -127,8 +127,14 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			trigger: LineTriggerEnumSchema.optional(),
 			terminationCause: TerminationCauseSchema.optional(),
 			default: z.boolean().optional(),
-			show: z.boolean().optional(),
-			enable: z.boolean().optional(),
+			showConditionUid: IdSchema.optional(),
+			hideConditionUid: IdSchema.optional(),
+			enableConditionUid: IdSchema.optional(),
+			disableConditionUid: IdSchema.optional(),
+			enable: z
+				.boolean()
+				.optional()
+				.describe("Authored Lifetime enable flag; Lines use Condition UID filters."),
 			runtimeSeconds: NumericRangeSchema.optional(),
 			weight: NumericRangeSchema.optional(),
 			durationSeconds: NumericRangeSchema.optional(),

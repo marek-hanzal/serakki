@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -30,6 +31,7 @@ export const createFixedStepTestConfig = () => {
 				description: "Produces the permit at the end of one step.",
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:enabler:run",
 						title: "Enable",
 						description: "Produce one permit.",
@@ -57,7 +59,6 @@ export const createFixedStepTestConfig = () => {
 								],
 							},
 						],
-						rules: [],
 					},
 				],
 			},
@@ -68,23 +69,43 @@ export const createFixedStepTestConfig = () => {
 				description: "Runs only while the permit exists.",
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:dependent:run",
 						title: "Depend",
 						description: "Wait for the permit.",
 						runtimeMs: 400,
 						input: [],
-						rules: [
-							{
-								type: "enable",
-								when: [
-									existsWhen("permit"),
-								],
-							},
-						],
+						enable: "condition:fixture:fixedStepTestRuntime:0:enable",
 					},
 				],
 			},
 		},
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						...existsWhen("permit"),
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:fixture:fixedStepTestRuntime:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
 	});
 };
 

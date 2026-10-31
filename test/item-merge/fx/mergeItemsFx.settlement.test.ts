@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -55,6 +56,7 @@ describe("merge settlement", () => {
 					},
 					lines: [
 						{
+							...constantLineConditions,
 							uid: "expired",
 							title: "Expired",
 							trigger: "item-termination",
@@ -77,7 +79,6 @@ describe("merge settlement", () => {
 									},
 								},
 							],
-							rules: [],
 						},
 					],
 				},

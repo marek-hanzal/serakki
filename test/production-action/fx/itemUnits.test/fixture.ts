@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer, Result } from "effect";
@@ -115,6 +119,7 @@ export const base = ({ id }: { id: string }) => ({
 });
 
 const terminationLineFn = (uid: string, result: ReturnType<typeof outcome>) => ({
+	...constantLineConditions,
 	uid,
 	title: "Depletion",
 	trigger: "item-termination" as const,
@@ -122,10 +127,10 @@ const terminationLineFn = (uid: string, result: ReturnType<typeof outcome>) => (
 	runtimeMs: 0,
 	input: [],
 	outcome: result,
-	rules: [],
 });
 
 export const unitsConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"producer:shrine",
 		"producer:double-target",
@@ -185,6 +190,7 @@ export const unitsConfig = GameConfigSchema.parse({
 			lines: [
 				terminationLineFn("line:shrine:depletion", outcome("item:dust")),
 				{
+					...constantLineConditions,
 					uid: "line:shrine:pray",
 					title: "Pray",
 					description: "Use one shrine unit.",
@@ -206,7 +212,6 @@ export const unitsConfig = GameConfigSchema.parse({
 						},
 					],
 					outcome: outcome("item:gift"),
-					rules: [],
 				},
 			],
 		},
@@ -218,6 +223,7 @@ export const unitsConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:double-target:work",
 					title: "Double work",
 					description: "Spend two target costs.",
@@ -226,9 +232,9 @@ export const unitsConfig = GameConfigSchema.parse({
 						targetUnitInput("units:tree"),
 						targetUnitInput("units:tree"),
 					],
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:double-target:saplings",
 					title: "Double sapling work",
 					description: "Spend two sapling target costs.",
@@ -237,7 +243,6 @@ export const unitsConfig = GameConfigSchema.parse({
 						targetUnitInput("units:sapling"),
 						targetUnitInput("units:sapling"),
 					],
-					rules: [],
 				},
 			],
 		},
@@ -252,6 +257,7 @@ export const unitsConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:mixed-unit:work",
 					title: "Mixed unit",
 					description: "Spend self and target units.",
@@ -286,7 +292,6 @@ export const unitsConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -301,6 +306,7 @@ export const unitsConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:overdrawn:work",
 					title: "Overdrawn",
 					description: "Costs two units but owns one.",
@@ -335,7 +341,6 @@ export const unitsConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					rules: [],
 				},
 			],
 		},
@@ -347,6 +352,7 @@ export const unitsConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:lumberjack:work",
 					title: "Work",
 					description: "Spend one nearby target unit.",
@@ -355,9 +361,9 @@ export const unitsConfig = GameConfigSchema.parse({
 						targetUnitInput("units:tree"),
 					],
 					outcome: outcome("item:log"),
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:lumberjack:sapling",
 					title: "Sapling work",
 					description: "Spend one nearby sapling unit.",
@@ -366,9 +372,9 @@ export const unitsConfig = GameConfigSchema.parse({
 						targetUnitInput("units:sapling"),
 					],
 					outcome: outcome("item:log"),
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:lumberjack:messy",
 					title: "Messy work",
 					description: "Spend one nearby messy units unit.",
@@ -377,7 +383,6 @@ export const unitsConfig = GameConfigSchema.parse({
 						targetUnitInput("units:messy"),
 					],
 					outcome: outcome("item:log"),
-					rules: [],
 				},
 			],
 		},
@@ -392,6 +397,7 @@ export const unitsConfig = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:self-well:water",
 					title: "Water",
 					description: "Spend one unit from this well.",
@@ -413,7 +419,6 @@ export const unitsConfig = GameConfigSchema.parse({
 						},
 					],
 					outcome: outcome("item:gift"),
-					rules: [],
 				},
 			],
 		},

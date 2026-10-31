@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { Effect } from "effect";
@@ -113,22 +114,24 @@ export const config = GameConfigSchema.parse({
 			...base.items.source,
 			lines: [
 				LineSchema.parse({
+					...constantLineConditions,
 					uid: "open",
 					title: "Open",
 					runtimeMs: 0,
 					input: [],
-					rules: [],
+
 					outcome: table({
 						type: "inventory",
 						spaceUid: "room",
 					}),
 				}),
 				LineSchema.parse({
+					...constantLineConditions,
 					uid: "wander",
 					title: "Wander",
 					runtimeMs: 0,
 					input: [],
-					rules: [],
+
 					outcome: move,
 				}),
 			],
@@ -137,11 +140,12 @@ export const config = GameConfigSchema.parse({
 			...base.items.result,
 			lines: [
 				LineSchema.parse({
+					...constantLineConditions,
 					uid: "home",
 					title: "Home",
 					runtimeMs: 0,
 					input: [],
-					rules: [],
+
 					outcome: table({
 						type: "space",
 						spaceUid: "home",

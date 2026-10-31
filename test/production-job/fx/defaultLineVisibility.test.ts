@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -27,39 +28,57 @@ const config = GameConfigSchema.parse({
 			...base.items.forge,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:fallback",
 					title: "Fallback",
 					default: true,
 					runtimeMs: 1_000,
 					input: [],
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: lineUid,
 					title: "Selected",
 					runtimeMs: 1_000,
 					input: [],
-					rules: [
-						{
-							type: "hide",
-							when: [
-								{
-									type: "exists",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-									},
-								},
-							],
-						},
-					],
+					hide: "condition:fixture:defaultLineVisibility:0:hide",
 				},
 			],
 		},
 	},
+	ruleSets: [
+		...base.ruleSets,
+		{
+			uid: "ruleset:fixture:defaultLineVisibility:0:hide",
+			title: "hide gate",
+			rules: [
+				{
+					type: "exists",
+					query: {
+						distance: "far",
+						selector: {
+							type: "item",
+							itemUid: "water",
+						},
+					},
+					not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		...base.conditions,
+		{
+			uid: "condition:fixture:defaultLineVisibility:0:hide",
+			title: "hide gate",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:fixture:defaultLineVisibility:0:hide",
+					not: false,
+				},
+			],
+		},
+	],
 });
 
 describe("Default line visibility", () => {

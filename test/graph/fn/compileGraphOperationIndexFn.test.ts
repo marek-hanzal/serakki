@@ -24,18 +24,22 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									},
 								},
 							],
-							rules: [
+							outcome: [
 								{
-									type: "enable",
-									when: [
+									...outputFn("product")[0],
+									rules: [
 										{
-											type: "exists",
-											query: queryFn("guard"),
+											type: "enable",
+											when: [
+												{
+													type: "exists",
+													query: queryFn("guard"),
+												},
+											],
 										},
 									],
 								},
 							],
-							outcome: outputFn("product"),
 						}),
 					],
 					merge: [
@@ -88,6 +92,10 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		"input:item:provider",
 		"output:item:product",
 		"owner:item:A",
+		"reference:condition:condition:always",
+		"reference:condition:condition:always",
+		"reference:condition:condition:never",
+		"reference:condition:condition:never",
 		"reference:item:guard",
 	]);
 	expect(
@@ -143,7 +151,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 								outcome: outputFn("product"),
 							}),
 							lineFn("disabled", {
-								enable: false,
+								enable: "condition:never",
 								outcome: outputFn("product"),
 							}),
 							lineFn("outputless"),
@@ -190,16 +198,26 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 	expect(
 		index.participants
 			.filter((entry) => entry.operationId === disabled.operation.id)
-			.map((entry) => entry.role),
+			.map((entry) => entry.role)
+			.sort(),
 	).toEqual([
-		"owner",
 		"output",
+		"owner",
+		"reference",
+		"reference",
+		"reference",
+		"reference",
 	]);
 	expect(
 		index.participants
 			.filter((entry) => entry.operationId === outputless.operation.id)
-			.map((entry) => entry.role),
+			.map((entry) => entry.role)
+			.sort(),
 	).toEqual([
 		"owner",
+		"reference",
+		"reference",
+		"reference",
+		"reference",
 	]);
 });

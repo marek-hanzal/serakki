@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
@@ -71,6 +75,7 @@ const craftItem = ({
 		progress: "default",
 		lines: [
 			{
+				...constantLineConditions,
 				description: `line:${id}`,
 				uid: `line:${id}`,
 				input:
@@ -113,7 +118,7 @@ const craftItem = ({
 								},
 							],
 				outcome,
-				rules: [],
+
 				runtimeMs: 200,
 				title: `line:${id}`,
 			},
@@ -144,6 +149,7 @@ const simpleItem = (id: string) =>
 
 /** One canonical parse owns every compact authored fixture builder above. */
 export const craftCompletionConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"craft:ordered-outcome",
 		"craft:random",

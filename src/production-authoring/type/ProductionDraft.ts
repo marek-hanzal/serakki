@@ -1,4 +1,4 @@
-import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -43,8 +43,7 @@ export namespace ProductionDraft {
 
 	export type OutcomeTable = RollSet[];
 
-	export type Line = Omit<LineSchema.Type, "rules" | "outcome"> & {
-		readonly rules: Rule[];
+	export type Line = Omit<LineSchema.Type, "outcome"> & {
 		readonly outcome?: OutcomeTable;
 	};
 

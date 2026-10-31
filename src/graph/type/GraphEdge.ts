@@ -2,7 +2,8 @@ import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+import type { RuleSchema } from "~/production-action/schema/RuleSchema";
+import type { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 export interface GraphEdge {
 	readonly id: string;
@@ -13,6 +14,7 @@ export interface GraphEdge {
 	/** Exact config path of the reference, including each distinct repeated occurrence. */
 	readonly source: readonly (string | number)[];
 	readonly annotations: {
+		readonly conditionField?: (typeof LineConditionFields)[number];
 		readonly not?: boolean;
 		readonly input?: InputSchema.Type;
 		readonly rule?: RuleSchema.Type;

@@ -1,3 +1,4 @@
+import type { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -47,7 +48,7 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly queueReady: boolean;
 	readonly playReady: boolean;
 	readonly ruleDisabled: boolean;
-	readonly blockingHint?: string;
+	readonly blockingHint?: readLineBlockingHintFn.Result;
 	readonly status?: readItemLineStatusesFn.Status;
 }
 
@@ -206,7 +207,7 @@ const ItemLine = ({
 					>
 						{ruleDisabled && blockingHint !== undefined ? (
 							<motion.div
-								key={blockingHint}
+								key={blockingHint.hint}
 								initial={{
 									opacity: 0,
 								}}
@@ -226,7 +227,10 @@ const ItemLine = ({
 								<p className="flex max-w-3xl items-center gap-4 rounded-xl bg-surface/90 px-6 py-4 text-center text-2xl leading-relaxed font-semibold text-accent">
 									<Info className="size-8 shrink-0" />
 									<span className="whitespace-pre-wrap">
-										{translateHintFn(line.uid, blockingHint)}
+										{translateHintFn(
+											blockingHint.ruleSetUid,
+											blockingHint.hint,
+										)}
 									</span>
 								</p>
 							</motion.div>
@@ -253,7 +257,7 @@ export const ItemLines = ({
 	readonly lines: readonly LineSchema.Type[];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
-	readonly lineBlockingHints: Readonly<Record<string, string | undefined>>;
+	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
 	readonly queueReadyLineUids: readonly string[];
 	readonly playReadyLineUids: readonly string[];

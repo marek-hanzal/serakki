@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer } from "effect";
@@ -8,6 +9,7 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const configInput = {
+	...constantConditions,
 	materials: [
 		"artwork:water",
 		"artwork:stone",
@@ -95,6 +97,7 @@ export const configInput = {
 export const config = GameConfigSchema.parse(configInput);
 
 export const mergeConfig = GameConfigSchema.parse({
+	...constantConditions,
 	...configInput,
 	meta: {
 		...configInput.meta,

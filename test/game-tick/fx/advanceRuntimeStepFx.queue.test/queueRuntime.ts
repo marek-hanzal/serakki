@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -18,6 +19,7 @@ export const queueConfig = GameConfigSchema.parse({
 			...forge,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:older",
 					title: "Older",
 					description: "Wait for two tools.",
@@ -39,17 +41,17 @@ export const queueConfig = GameConfigSchema.parse({
 							mode: "consume",
 						},
 					],
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:later",
 					title: "Later",
 					description: "Run without materials.",
 					runtimeMs: 1_000,
 					input: [],
-					rules: [],
 				},
 				{
+					...constantLineConditions,
 					uid: "line:water",
 					title: "Water",
 					description: "Compete for the shared water.",
@@ -71,7 +73,6 @@ export const queueConfig = GameConfigSchema.parse({
 							mode: "consume",
 						},
 					],
-					rules: [],
 				},
 			],
 		},

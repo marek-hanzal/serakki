@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PackTranslationIndex } from "~/pack-translation/type/PackTranslationIndex";
 import type { PackTranslationLookup } from "~/pack-translation/type/PackTranslationLookup";
@@ -22,32 +23,52 @@ const createLocaleFn = (
 			live.get(readPackTranslationSlotKeyFn(entry.target, entry.value)) !== entry.value
 		)
 			continue;
-		const target = entry.target;
-		if (target.type === "game") {
-			game[target.field] = entry.translation;
-			continue;
-		}
-		if (target.type === "item") {
-			const fields = items.get(target.itemUid) ?? {};
-			fields[target.field] = entry.translation;
-			items.set(target.itemUid, fields);
-			continue;
-		}
-		if (target.field === "hint") {
-			const translated = hints.get(target.lineUid) ?? new Map<string, string>();
-			translated.set(entry.value, entry.translation);
-			hints.set(target.lineUid, translated);
-			continue;
-		}
-		const fields = lines.get(target.lineUid) ?? {};
-		fields[target.field] = entry.translation;
-		lines.set(target.lineUid, fields);
+		match(entry.target)
+			.with(
+				{
+					type: "game",
+				},
+				(target) => {
+					game[target.field] = entry.translation;
+				},
+			)
+			.with(
+				{
+					type: "item",
+				},
+				(target) => {
+					const fields = items.get(target.itemUid) ?? {};
+					fields[target.field] = entry.translation;
+					items.set(target.itemUid, fields);
+				},
+			)
+			.with(
+				{
+					type: "ruleset",
+				},
+				(target) => {
+					const translated = hints.get(target.ruleSetUid) ?? new Map<string, string>();
+					translated.set(entry.value, entry.translation);
+					hints.set(target.ruleSetUid, translated);
+				},
+			)
+			.with(
+				{
+					type: "line",
+				},
+				(target) => {
+					const fields = lines.get(target.lineUid) ?? {};
+					fields[target.field] = entry.translation;
+					lines.set(target.lineUid, fields);
+				},
+			)
+			.exhaustive();
 	}
 	return {
 		translateGameFn: (field, source) => game[field] ?? source,
 		translateItemFn: (itemUid, field, source) => items.get(itemUid)?.[field] ?? source,
 		translateLineFn: (lineUid, field, source) => lines.get(lineUid)?.[field] ?? source,
-		translateHintFn: (lineUid, source) => hints.get(lineUid)?.get(source) ?? source,
+		translateHintFn: (ruleSetUid, source) => hints.get(ruleSetUid)?.get(source) ?? source,
 	};
 };
 

@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect, type Layer } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -19,6 +20,7 @@ import {
 const lineUid = "line:workshop:build";
 
 const mergeBeforeInputConfig = GameConfigSchema.parse({
+	...constantConditions,
 	...inputRuntimeTestConfig,
 	meta: {
 		...inputRuntimeTestConfig.meta,
@@ -48,6 +50,7 @@ if (workshopDefinition === undefined) {
 }
 
 const authoredDefaultConfig = GameConfigSchema.parse({
+	...constantConditions,
 	...inputRuntimeTestConfig,
 	meta: {
 		...inputRuntimeTestConfig.meta,

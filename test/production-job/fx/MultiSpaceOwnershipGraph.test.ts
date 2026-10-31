@@ -44,23 +44,7 @@ const createConfig = () => {
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,
-					rules: [
-						{
-							type: "enable",
-							when: [
-								{
-									type: "exists",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "permit",
-										},
-									},
-								},
-							],
-						},
-					],
+					enable: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 					outcome: [
 						{
 							rules: [],
@@ -86,6 +70,39 @@ const createConfig = () => {
 				})),
 			},
 		},
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						type: "exists",
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "permit",
+							},
+						},
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
 	});
 };
 

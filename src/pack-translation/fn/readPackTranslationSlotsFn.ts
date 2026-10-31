@@ -16,7 +16,7 @@ export namespace readPackTranslationSlotsFn {
 	}
 }
 
-/** Current authored player text only. A hint's English value survives rule reorder within its Line. */
+/** Current authored player text only. A hint's English value survives rule reorder within its RuleSet. */
 export const readPackTranslationSlotsFn = (
 	config: GameConfig,
 ): readonly readPackTranslationSlotsFn.Slot[] => {
@@ -75,18 +75,25 @@ export const readPackTranslationSlotsFn = (
 					`${lineRef} / ${fieldLabels[field]}`,
 					line[field],
 				);
-			const hints = new Set<string>();
-			for (const rule of line.rules) {
-				if (rule.hint === undefined || hints.has(rule.hint)) continue;
-				hints.add(rule.hint);
+		}
+	}
+	for (const ruleSet of config.ruleSets) {
+		const hints = new Set<string>();
+		for (const rule of ruleSet.rules) {
+			for (const hint of [
+				rule.hintTrue,
+				rule.hintFalse,
+			]) {
+				if (hint === undefined || hints.has(hint)) continue;
+				hints.add(hint);
 				addFn(
 					{
-						type: "line",
-						lineUid: line.uid,
+						type: "ruleset",
+						ruleSetUid: ruleSet.uid,
 						field: "hint",
 					},
-					`${lineRef} / Hint`,
-					rule.hint,
+					`RuleSet: ${ruleSet.title} (${JSON.stringify(ruleSet.uid)}) / Hint`,
+					hint,
 				);
 			}
 		}

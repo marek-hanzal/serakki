@@ -224,129 +224,114 @@ it("retains independent current and assigned Start space provenance", () => {
 	]);
 });
 
-it("retains absence, veto, presentation and runtime rule references with their exact conjuncts", () => {
+it("retains all four Line Condition occurrences and keeps Item queries under their RuleSets", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
-	const rules = facts.edges.filter(
-		(edge) =>
-			edge.kind === "rule-reference" &&
-			edge.source[2] === "lines" &&
-			edge.source[4] === "rules",
+	const gates = facts.edges.filter(
+		(edge) => edge.kind === "line-condition" && edge.operationId === '["line","A-L"]',
 	);
 	expect(
-		rules.map(({ annotations, from, to, source }) => [
+		gates.map(({ from, to, source, annotations }) => ({
 			from,
 			to,
-			annotations.rule?.type,
+			source,
+			field: annotations.conditionField,
+		})),
+	).toEqual([
+		{
+			from: "item:A",
+			to: "condition:blocked",
+			source: [
+				"items",
+				"A",
+				"lines",
+				0,
+				"disable",
+			],
+			field: "disable",
+		},
+		{
+			from: "item:A",
+			to: "condition:available",
+			source: [
+				"items",
+				"A",
+				"lines",
+				0,
+				"enable",
+			],
+			field: "enable",
+		},
+		{
+			from: "item:A",
+			to: "condition:hidden",
+			source: [
+				"items",
+				"A",
+				"lines",
+				0,
+				"hide",
+			],
+			field: "hide",
+		},
+		{
+			from: "item:A",
+			to: "condition:visible",
+			source: [
+				"items",
+				"A",
+				"lines",
+				0,
+				"show",
+			],
+			field: "show",
+		},
+	]);
+	expect(new Set(gates.map(({ id }) => id)).size).toBe(4);
+	const rules = facts.edges.filter(
+		(edge) => edge.kind === "rule-reference" && edge.source[0] === "ruleSets",
+	);
+	expect(
+		rules.map(({ from, to, annotations }) => [
+			from,
+			to,
 			annotations.condition?.type,
-			source.slice(4),
 		]),
 	).toEqual([
 		[
-			"item:A",
+			"ruleset:available",
 			"item:B",
-			"enable",
 			"count",
-			[
-				"rules",
-				0,
-				"when",
-				0,
-				"query",
-				"selector",
-				"itemUid",
-			],
 		],
 		[
-			"item:A",
+			"ruleset:blocked",
 			"item:B",
-			"disable",
 			"count",
-			[
-				"rules",
-				1,
-				"when",
-				0,
-				"query",
-				"selector",
-				"itemUid",
-			],
 		],
 		[
-			"item:A",
+			"ruleset:blocked",
 			"item:B",
-			"disable",
 			"exists",
-			[
-				"rules",
-				1,
-				"when",
-				1,
-				"query",
-				"selector",
-				"itemUid",
-			],
 		],
 		[
-			"item:A",
+			"ruleset:visible",
 			"item:B",
-			"show",
 			"exists",
-			[
-				"rules",
-				2,
-				"when",
-				0,
-				"query",
-				"selector",
-				"itemUid",
-			],
 		],
 		[
-			"item:A",
+			"ruleset:hidden",
 			"item:B",
-			"hide",
 			"range",
-			[
-				"rules",
-				3,
-				"when",
-				0,
-				"query",
-				"selector",
-				"itemUid",
-			],
-		],
-		[
-			"item:A",
-			"item:B",
-			"runtime:multiplier",
-			"exists",
-			[
-				"rules",
-				4,
-				"when",
-				0,
-				"query",
-				"selector",
-				"itemUid",
-			],
-		],
-		[
-			"item:A",
-			"item:B",
-			"runtime:adjust",
-			"count",
-			[
-				"rules",
-				5,
-				"when",
-				0,
-				"query",
-				"selector",
-				"itemUid",
-			],
 		],
 	]);
+	expect(rules.every(({ operationId }) => operationId === undefined)).toBe(true);
+	expect(
+		facts.edges.some(
+			(edge) =>
+				edge.kind === "rule-reference" &&
+				edge.source[2] === "lines" &&
+				edge.source[4] === "rules",
+		),
+	).toBe(false);
 	expect(rules[0]?.annotations.condition).toMatchObject({
 		count: 0,
 		query: {
@@ -360,17 +345,17 @@ it("retains absence, veto, presentation and runtime rule references with their e
 			distance: "near-close",
 		},
 	});
-	expect(rules[5]?.annotations.rule).toMatchObject({
-		multiplier: 0.5,
-	});
-	expect(rules[6]?.annotations.rule).toMatchObject({
-		adjustMs: -42,
-	});
 	expect(
 		facts.edges.filter(
 			(edge) => edge.kind === "rule-reference" && edge.source[2] === "lifetime",
 		),
 	).toHaveLength(2);
+	const shared = facts.edges.filter(
+		(edge) => edge.kind === "line-condition" && edge.operationId === '["line","A-expiry"]',
+	);
+	expect(shared).toHaveLength(4);
+	expect(new Set(shared.map(({ to }) => to)).size).toBe(2);
+	expect(new Set(shared.map(({ id }) => id)).size).toBe(4);
 });
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {
@@ -383,19 +368,8 @@ it("retains unresolved authoring references and self output without importing ru
 							expiryLineFn("A-expiry", outputFn("missing")),
 							lineFn("L", {
 								trigger: "clock-interval",
-								enable: false,
+								enable: "missing-condition",
 								outcome: outputFn("A"),
-								rules: [
-									{
-										type: "enable",
-										when: [
-											{
-												type: "exists",
-												query: queryFn("missing"),
-											},
-										],
-									},
-								],
 							}),
 						],
 						lifetime: {
@@ -443,6 +417,7 @@ it("retains unresolved authoring references and self output without importing ru
 	);
 	expect(facts.nodes.filter((node) => node.missing).map((node) => node.id)).toEqual([
 		"atmosphere:missing",
+		"condition:missing-condition",
 		"item:missing",
 		"space:missing",
 		"space:room-99",
@@ -514,7 +489,8 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		before.edges.map((edge) => edge.id).sort(),
 	);
 	const original = before.edges.find(
-		(edge) => edge.from === `item:${a}` && edge.source[3] === 0,
+		(edge) =>
+			edge.kind === "line-item-outcome" && edge.from === `item:${a}` && edge.source[3] === 0,
 	)!;
 	expect(after.edges.find((edge) => edge.id === original.id)?.source).toEqual([
 		"items",

@@ -2,6 +2,9 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -12,7 +15,71 @@ import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-export const config = createJobTestConfig();
+const baseConfig = createJobTestConfig();
+export const config = GameConfigSchema.parse({
+	...baseConfig,
+	ruleSets: [
+		...baseConfig.ruleSets,
+		{
+			uid: "ruleset:runnable:water",
+			title: "Nearby water",
+			rules: [
+				{
+					type: "exists",
+					not: false,
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "water",
+						},
+						distance: "close",
+					},
+				},
+			],
+		},
+		{
+			uid: "ruleset:runnable:tool",
+			title: "Tool exists",
+			rules: [
+				{
+					type: "exists",
+					not: false,
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "tool",
+						},
+						distance: "any",
+					},
+				},
+			],
+		},
+	],
+	conditions: [
+		...baseConfig.conditions,
+		{
+			uid: "condition:runnable:water",
+			title: "Nearby water",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:runnable:water",
+					not: false,
+				},
+			],
+		},
+		{
+			uid: "condition:runnable:tool",
+			title: "Tool exists",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:runnable:tool",
+					not: false,
+				},
+			],
+		},
+	],
+});
+export const preparedConfig = prepareGameConfigFn(config);
 export const line = config.items.forge.lines[0];
 export const board = {
 	scope: "board",
@@ -115,6 +182,7 @@ export const runRunnablePathsFn = (
 				projected,
 			];
 		}).pipe(
+			Effect.provideService(GameConfigFx, preparedConfig),
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(ambient),
 			}),
@@ -127,39 +195,8 @@ export const liveOwnerFn = () =>
 		lines: [
 			{
 				...line,
-				enable: false,
-				rules: [
-					{
-						type: "enable",
-						when: [
-							{
-								type: "exists",
-								query: {
-									distance: "close",
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-							},
-						],
-					},
-					{
-						type: "disable",
-						when: [
-							{
-								type: "exists",
-								query: {
-									distance: "any",
-									selector: {
-										type: "item",
-										itemUid: "tool",
-									},
-								},
-							},
-						],
-					},
-				],
+				enable: "condition:runnable:water",
+				disable: "condition:runnable:tool",
 			},
 		],
 	});

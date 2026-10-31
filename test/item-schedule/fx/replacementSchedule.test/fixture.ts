@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -39,16 +43,18 @@ export const createConfigFn = (
 				? []
 				: [
 						LineSchema.parse({
+							...constantLineConditions,
 							uid: "pulse",
 							title: "Pulse",
 							trigger: "clock-interval",
 							input: [],
-							rules: [],
+
 							runtimeMs: 1000,
 						}),
 					],
 	});
 	return GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"mover",
 			"old",
@@ -110,10 +116,11 @@ export const createConfigFn = (
 			mover: itemFn("mover", {
 				lines: [
 					LineSchema.parse({
+						...constantLineConditions,
 						uid: "move",
 						title: "Move",
 						input: [],
-						rules: [],
+
 						runtimeMs: 100,
 						outcome: OutcomeTableSchema.parse([
 							{

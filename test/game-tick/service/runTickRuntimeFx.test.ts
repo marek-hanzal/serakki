@@ -84,17 +84,36 @@ const createLiveRuleConfig = () => {
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,
-					rules: [
-						{
-							type: "enable",
-							when: [
-								existsWhen("permit"),
-							],
-						},
-					],
+					enable: "condition:fixture:runTickRuntimeFx:0:enable",
 				})),
 			},
 		},
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:fixture:runTickRuntimeFx:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						...existsWhen("permit"),
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:fixture:runTickRuntimeFx:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:runTickRuntimeFx:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
 	});
 };
 

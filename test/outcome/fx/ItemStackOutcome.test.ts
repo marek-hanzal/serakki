@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -34,11 +35,12 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 	};
 	config.items.target.lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "stack-owner",
 			title: "Stack",
 			runtimeMs: 0,
 			input: [],
-			rules: [],
+
 			outcome: tableFn([
 				{
 					type: "stack",
@@ -56,11 +58,12 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 	];
 	config.items.result.lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "restore-owner",
 			title: "Restore",
 			runtimeMs: 0,
 			input: [],
-			rules: [],
+
 			outcome: tableFn([
 				{
 					type: "restore",
@@ -138,11 +141,12 @@ it("empty Restore from an ordinary queued outcome removes its exact owner and fr
 	const config = configFn();
 	config.items.target.lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "empty-restore",
 			title: "Restore",
 			runtimeMs: 0,
 			input: [],
-			rules: [],
+
 			outcome: tableFn([
 				{
 					type: "restore",

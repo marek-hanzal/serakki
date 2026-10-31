@@ -5,6 +5,7 @@ import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 
 it("discovers indexed operations without a root, including owners with no relationship edges", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
@@ -20,12 +21,12 @@ it("discovers indexed operations without a root, including owners with no relati
 	]);
 	requireConfigItem(project.config, "A").lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "idle",
 			title: "Idle",
 			description: "Idle operation",
 			runtimeMs: 0,
 			input: [],
-			rules: [],
 		}),
 	];
 	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({

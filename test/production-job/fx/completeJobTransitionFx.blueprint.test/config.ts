@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
@@ -51,6 +55,7 @@ const blueprintItem = ({
 
 		lines: [
 			{
+				...constantLineConditions,
 				uid: lineUid,
 				title: lineUid,
 				description: lineUid,
@@ -94,7 +99,6 @@ const blueprintItem = ({
 							},
 						],
 				outcome,
-				rules: [],
 			},
 		],
 	});
@@ -144,6 +148,7 @@ const blueprintOutput = (
 	]);
 
 export const blueprintConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"blueprint:outcome",
 		"blueprint:reserve",

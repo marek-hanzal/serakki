@@ -1,9 +1,11 @@
 import { expect, it } from "vitest";
+import { match } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createPackTranslationIndexFn } from "~/pack-translation/fn/createPackTranslationIndexFn";
 import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
 import { importPackTranslationsFn } from "~/pack-translation/fn/importPackTranslationsFn";
+import type { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
 import { createConfigFn } from "./PackTranslationExchange.test/createConfigFn";
 
 it("patches exact slots without discarding peer hints, old source records or another language", () => {
@@ -29,8 +31,8 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			},
 			{
 				target: {
-					type: "line",
-					lineUid: "line:first",
+					type: "ruleset",
+					ruleSetUid: "ruleset:first",
 					field: "hint",
 				},
 				value: "Find water",
@@ -38,8 +40,8 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			},
 			{
 				target: {
-					type: "line",
-					lineUid: "line:first",
+					type: "ruleset",
+					ruleSetUid: "ruleset:first",
 					field: "hint",
 				},
 				value: "Find a tool",
@@ -69,32 +71,42 @@ it("patches exact slots without discarding peer hints, old source records or ano
 	const config = prepareGameConfigFn(canonical);
 	const before = serializeGameConfigFn(config);
 	const exported = exportPackTranslationsFn(config, "cs");
-	const entries = exported.entries.flatMap((entry) => {
-		if (
-			entry.target.type === "item" &&
-			entry.target.itemUid === "first" &&
-			entry.target.field === "title"
-		)
-			return [
-				{
-					...entry,
-					translation: "První",
-				},
-			];
-		if (
-			entry.target.type === "line" &&
-			entry.target.lineUid === "line:first" &&
-			entry.target.field === "hint" &&
-			entry.value === "Find water"
-		)
-			return [
-				{
-					...entry,
-					translation: "Najdi vodu",
-				},
-			];
-		return [];
-	});
+	const entries = exported.entries.flatMap<PackTranslationExchangeSchema.Type["entries"][number]>(
+		(entry) =>
+			match(entry)
+				.with(
+					{
+						target: {
+							type: "item",
+							itemUid: "first",
+							field: "title",
+						},
+					},
+					(entry) => [
+						{
+							...entry,
+							translation: "První",
+						},
+					],
+				)
+				.with(
+					{
+						target: {
+							type: "ruleset",
+							ruleSetUid: "ruleset:first",
+						},
+						value: "Find water",
+					},
+					(entry) => [
+						{
+							...entry,
+							translation: "Najdi vodu",
+						},
+					],
+				)
+				.otherwise(() => []),
+	);
+
 	const patched = importPackTranslationsFn(
 		config,
 		{
@@ -116,8 +128,8 @@ it("patches exact slots without discarding peer hints, old source records or ano
 	);
 	expect(index.cs.translateGameFn("title", "Shared")).toBe("Hra");
 	expect(index.cs.translateItemFn("first", "title", "Shared")).toBe("První");
-	expect(index.cs.translateHintFn("line:first", "Find water")).toBe("Najdi vodu");
-	expect(index.cs.translateHintFn("line:first", "Find a tool")).toBe("Najdi nástroj");
+	expect(index.cs.translateHintFn("ruleset:first", "Find water")).toBe("Najdi vodu");
+	expect(index.cs.translateHintFn("ruleset:first", "Find a tool")).toBe("Najdi nástroj");
 	expect(serializeGameConfigFn(config)).toEqual(before);
 	const title = exported.entries[0];
 	if (!title) throw new Error("Missing title slot.");

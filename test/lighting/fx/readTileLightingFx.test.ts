@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -16,6 +17,7 @@ import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		createTestMaterial("art", "art"),
 	],

@@ -10,7 +10,7 @@ export interface GraphDiscoveryEdge {
 	readonly operationId?: string;
 	readonly metadata: Pick<
 		GraphEdge["annotations"],
-		"alternative" | "chance" | "inputIndex" | "role" | "boardLocal" | "not"
+		"alternative" | "chance" | "inputIndex" | "role" | "boardLocal" | "not" | "conditionField"
 	> & {
 		readonly inputType?: "materials" | "units";
 		readonly mode?: "consume" | "reserve";
@@ -19,7 +19,6 @@ export interface GraphDiscoveryEdge {
 		readonly quantityMax?: number;
 		readonly unitCost?: number;
 		readonly unitFrom?: "self" | "target";
-		readonly adjustSeconds?: number;
 		readonly x?: number;
 		readonly y?: number;
 	};

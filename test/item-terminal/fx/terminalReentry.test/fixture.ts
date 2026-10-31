@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -54,10 +58,11 @@ const outputFn = (itemUid: string) =>
 	]);
 const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	LineSchema.parse({
+		...constantLineConditions,
 		uid,
 		title: uid,
 		input: [],
-		rules: [],
+
 		runtimeMs: 200,
 		...fields,
 	});
@@ -74,6 +79,7 @@ export const createConfigFn = ({
 	readonly durationMs?: number;
 } = {}) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"owner",
 			"tool",
@@ -146,6 +152,7 @@ export const createConfigFn = ({
 						outcome: outputFn("work-output"),
 					}),
 					lineFn("on-expired", {
+						...constantLineConditions,
 						trigger: "item-termination",
 						terminationCause: "expired",
 						runtimeMs: durationMs,

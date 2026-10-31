@@ -1,3 +1,4 @@
+import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
@@ -42,6 +43,7 @@ interface MergeRuntimeResult {
 }
 
 export type MergeRuntimeError =
+	| ConditionEvaluationError
 	| ItemJobScopedError
 	| ItemNotFoundError
 	| ItemNotOnBoardError

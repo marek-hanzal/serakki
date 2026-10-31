@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 
 import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
@@ -83,11 +84,11 @@ export const configFn = (action: "consume" | "spend" = "consume") => {
 	])
 		config.items[uid].lines = [
 			LineSchema.parse({
+				...constantLineConditions,
 				uid: `work:${uid}`,
 				title: "Work",
 				runtimeMs: 1_000,
 				input: [],
-				rules: [],
 			}),
 		];
 	config.items.blocker.merge = [

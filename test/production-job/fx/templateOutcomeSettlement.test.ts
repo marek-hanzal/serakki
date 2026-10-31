@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -112,13 +113,14 @@ it("does not publish a line spawn erased by the owner's depletion Space", () => 
 		amount: 1,
 	};
 	config.items.forge!.lines.push({
+		...constantLineConditions,
 		...config.items.forge!.lines[0]!,
 		uid: "line:forge:termination:0",
 		title: "Termination",
 		trigger: "item-termination",
 		terminationCause: "depleted" as const,
 		default: false,
-		show: false,
+		show: "condition:never",
 		runtimeMs: 0,
 		input: [],
 		outcome: [
@@ -209,13 +211,14 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 		amount: 1,
 	};
 	config.items.forge!.lines.push({
+		...constantLineConditions,
 		...config.items.forge!.lines[0]!,
 		uid: "line:forge:termination:1",
 		title: "Termination",
 		trigger: "item-termination",
 		terminationCause: "depleted" as const,
 		default: false,
-		show: false,
+		show: "condition:never",
 		runtimeMs: 0,
 		input: [],
 		outcome: [

@@ -12,6 +12,7 @@ import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameD
 import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
 import { TypeSchema as InputTypeSchema } from "~/production-input/schema/TypeSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -154,10 +155,7 @@ const validateLineReferencesFn = ({
 					],
 		),
 		path,
-		rules: line.rules.map((rule, index) => ({
-			index,
-			rule,
-		})),
+		rules: [],
 		source,
 	});
 	const materialDiagnostics = line.input.map((input, inputIndex) =>
@@ -179,6 +177,24 @@ const validateLineReferencesFn = ({
 	return [
 		...actionDiagnostics,
 		...materialDiagnostics.flat(),
+		...LineConditionFields.flatMap((field) =>
+			config.conditions.some(({ uid }) => uid === line[field])
+				? []
+				: [
+						{
+							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [
+								...path,
+								field,
+							],
+							source,
+							message: `Line ${line.title} ${field} references missing Condition ${line[field]}.`,
+							reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+							referenceId: line[field],
+						} satisfies GameDiagnosticSchema.Type,
+					],
+		),
 	];
 };
 

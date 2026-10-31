@@ -1899,8 +1899,7 @@
 							"type": "string",
 							"enum": [
 								"title",
-								"description",
-								"hint"
+								"description"
 							]
 						}
 					},
@@ -1910,9 +1909,31 @@
 						"field"
 					],
 					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "ruleset"
+						},
+						"ruleSetUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"const": "hint"
+						}
+					},
+					"required": [
+						"type",
+						"ruleSetUid",
+						"field"
+					],
+					"additionalProperties": false
 				}
 			],
-			"description": "An authored Game text slot. A Line hint is additionally identified by its exact English value, never its rule position."
+			"description": "An authored Game text slot. A RuleSet hint is additionally identified by its exact English value, never its rule position."
 		},
 		"StartSchema": {
 			"type": "object",
@@ -3537,14 +3558,20 @@
 					"type": "boolean"
 				},
 				"show": {
-					"default": true,
-					"description": "Whether this product line is visible before its rules are evaluated.",
-					"type": "boolean"
+					"description": "The Condition that must pass to show this line.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"hide": {
+					"description": "The Condition that vetoes visibility when it passes.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"enable": {
-					"default": true,
-					"description": "Whether this product line is enabled before its rules are evaluated.",
-					"type": "boolean"
+					"description": "The Condition that must pass to enable this line.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition that vetoes availability when it passes.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"runtimeMs": {
 					"description": "The runtime of this product line in milliseconds; zero completes immediately.",
@@ -3560,21 +3587,17 @@
 				"outcome": {
 					"description": "The optional result produced when this product line completes.",
 					"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
-				},
-				"rules": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/line.RuleSchema"
-					},
-					"description": "Rules that can change this product line's visibility, availability, or behavior."
 				}
 			},
 			"required": [
 				"uid",
 				"title",
+				"show",
+				"hide",
+				"enable",
+				"disable",
 				"runtimeMs",
-				"input",
-				"rules"
+				"input"
 			],
 			"additionalProperties": false,
 			"description": "A single product line with its accepted inputs and produced outcome.",
@@ -3794,186 +3817,6 @@
 			],
 			"additionalProperties": false,
 			"description": "One action-requirement unit cost and the runtime item that pays it."
-		},
-		"line.RuleSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/line.rule.ShowSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/line.rule.HideSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/action.EnableRuleSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/action.DisableRuleSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/line.rule.RuntimeAdjustmentSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/line.rule.RuntimeMultiplierSchema"
-				}
-			],
-			"description": "A rule evaluated for a product line."
-		},
-		"line.rule.ShowSchema": {
-			"type": "object",
-			"properties": {
-				"hint": {
-					"description": "Player-facing explanation shown while this product-line rule applies.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"when": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-					},
-					"minItems": 1,
-					"description": "Conditions that must all pass for this product-line rule to apply."
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"show"
-					],
-					"description": "Identifies this rule as a request to show the product line."
-				}
-			},
-			"required": [
-				"when",
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "A rule that conditionally makes a product line visible."
-		},
-		"line.rule.HideSchema": {
-			"type": "object",
-			"properties": {
-				"hint": {
-					"description": "Player-facing explanation shown while this product-line rule applies.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"when": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-					},
-					"minItems": 1,
-					"description": "Conditions that must all pass for this product-line rule to apply."
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"hide"
-					],
-					"description": "Identifies this rule as a request to hide the product line."
-				}
-			},
-			"required": [
-				"when",
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "A rule that hides a product line when its condition is satisfied."
-		},
-		"line.rule.RuntimeAdjustmentSchema": {
-			"type": "object",
-			"properties": {
-				"hint": {
-					"description": "Player-facing explanation shown while this product-line rule applies.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"when": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-					},
-					"minItems": 1,
-					"description": "Conditions that must all pass for this product-line rule to apply."
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"runtime:adjust"
-					],
-					"description": "Identifies this rule as a product-line runtime adjustment."
-				},
-				"adjustMs": {
-					"type": "integer",
-					"minimum": -9007199254740991,
-					"maximum": 9007199254740991,
-					"description": "The signed millisecond adjustment added to this product line's runtime."
-				}
-			},
-			"required": [
-				"when",
-				"type",
-				"adjustMs"
-			],
-			"additionalProperties": false,
-			"description": "A rule that adjusts a product line's runtime by a signed millisecond value."
-		},
-		"line.rule.RuntimeMultiplierSchema": {
-			"type": "object",
-			"properties": {
-				"hint": {
-					"description": "Player-facing explanation shown while this product-line rule applies.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"when": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WhenSchema"
-					},
-					"minItems": 1,
-					"description": "Conditions that must all pass for this product-line rule to apply."
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"runtime:multiplier"
-					],
-					"description": "Identifies this rule as a product-line runtime multiplier."
-				},
-				"multiplier": {
-					"description": "The positive factor multiplied into this product line's runtime.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveNumberSchema"
-				}
-			},
-			"required": [
-				"when",
-				"type",
-				"multiplier"
-			],
-			"additionalProperties": false,
-			"description": "A rule that multiplies a product line's runtime when its conditions pass."
-		},
-		"PositiveNumberSchema": {
-			"type": "number",
-			"exclusiveMinimum": 0,
-			"description": "A number greater than zero."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

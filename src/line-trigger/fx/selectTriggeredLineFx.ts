@@ -1,11 +1,9 @@
 import { MergeRandomSeedFx } from "~/item-merge/context/MergeRandomSeedFx";
 import { Effect, Random } from "effect";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
-import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
@@ -32,22 +30,14 @@ export const selectTriggeredLineFx = Effect.fn("selectTriggeredLineFx")(function
 	for (const line of item.item.lines) {
 		if (line.trigger !== trigger) continue;
 		if (trigger === "item-termination" && line.terminationCause !== terminationCause) continue;
-		const rules = yield* lineRulesFx({
+		const gate = yield* evaluateLineGateFx({
+			allow: line.enable,
+			veto: line.disable,
 			origin: boardOrigin,
 			subjectItemId: item.id,
-			rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),
-		}).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-		);
-		if (
-			resolveLineEnableFn({
-				line,
-				rules,
-			})
-		)
-			pool.push(line);
+			runtime,
+		});
+		if (gate.active) pool.push(line);
 	}
 	if (pool.length < 2) return pool[0];
 	const totalWeight = pool.reduce((total, line) => total + line.weight, 0);

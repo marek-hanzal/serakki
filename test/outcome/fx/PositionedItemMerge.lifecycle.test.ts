@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -20,23 +21,25 @@ import {
 it("keeps a merge-blocked completion ready while independent work finishes, then retries after target idle", () => {
 	const base = configFn();
 	const send = LineSchema.parse({
+		...constantLineConditions,
 		uid: "send",
 		title: "Send",
 		runtimeMs: 0,
 		input: [],
-		rules: [],
+
 		outcome: tableFn([
 			dropFn(),
 		]),
 	});
 	const work = LineSchema.parse({
+		...constantLineConditions,
 		uid: "work",
 		title: "Work",
 		runtimeMs: 1000,
 		input: [],
-		rules: [],
 	});
 	const independent = LineSchema.parse({
+		...constantLineConditions,
 		...send,
 		uid: "independent",
 		outcome: tableFn([

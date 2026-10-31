@@ -151,8 +151,10 @@ it("combines scalar filters without treating missing fields as false and applies
 					kind: "operations",
 					filter: {
 						trigger: "clock-interval",
-						show: false,
-						enable: true,
+						showConditionUid: "condition:never",
+						enableConditionUid: "condition:always",
+						hideConditionUid: "condition:never",
+						disableConditionUid: "condition:never",
 						weight: {
 							gt: 15,
 						},
@@ -298,7 +300,7 @@ it("combines scalar filters without treating missing fields as false and applies
 								kind: "operations",
 								filter: {
 									trigger: "clock-interval",
-									show: false,
+									showConditionUid: "condition:never",
 								},
 								cursor: page.nextCursor,
 							}),

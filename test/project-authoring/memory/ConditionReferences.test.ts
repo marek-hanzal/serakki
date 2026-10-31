@@ -1,3 +1,4 @@
+import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -49,6 +50,23 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 				],
 			},
 		],
+		items: {
+			...studioTestPayload.config.items,
+			water: {
+				...studioTestPayload.config.items.water,
+				lines: [
+					{
+						...createLine({
+							uid: "line:water",
+						}),
+						enable: "has-water",
+						disable: "has-water",
+						show: "has-water",
+						hide: "has-water",
+					},
+				],
+			},
+		},
 		influences: [
 			{
 				uid: "water-speed",
@@ -99,6 +117,11 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			conditions: [],
 		},
 		{
+			ruleSets: [],
+			conditions: [],
+			influences: [],
+		},
+		{
 			items: {},
 		},
 	]) {
@@ -114,6 +137,33 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 				}),
 			),
 		).rejects.toThrow("references missing");
+		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
+			created,
+		);
+	}
+	for (const field of [
+		"enable",
+		"disable",
+		"show",
+		"hide",
+	] as const) {
+		await expect(
+			Effect.runPromise(
+				repository.upsertItemFx({
+					projectId: created.projectId,
+					expectedRevision: created.revision,
+					item: {
+						...config.items.water,
+						lines: [
+							{
+								...config.items.water.lines[0],
+								[field]: "missing-condition",
+							},
+						],
+					},
+				}),
+			),
+		).rejects.toThrow(`items.water.lines.0.${field}`);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);

@@ -19,31 +19,40 @@ const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 };
 
 describe("resolveLineRunFx", () => {
-	it("applies runtime adjustments after multipliers and clamps the result at zero", () => {
-		const adjusted = Effect.runSync(
-			resolveFx(
-				lineRunRuntime({
-					adjuster: true,
-					booster: true,
-					permit: true,
-					water: 3,
-				}),
-			),
-		);
-		const clamped = Effect.runSync(
-			resolveFx(
-				lineRunRuntime({
-					adjuster: true,
-					booster: true,
-					floor: true,
-					permit: true,
-					water: 3,
-				}),
-			),
-		);
-
-		expect(adjusted.runtimeMs).toBe(100);
-		expect(clamped.runtimeMs).toBe(0);
+	it("applies explicit vetoes to ready work without changing its base duration or material", () => {
+		const runtime = lineRunRuntime({
+			permit: true,
+			water: 3,
+		});
+		const allowed = Effect.runSync(resolveFx(runtime));
+		const blockedRuntime = lineRunRuntime({
+			permit: true,
+			blocker: true,
+			water: 3,
+		});
+		const blocked = Effect.runSync(resolveFx(blockedRuntime));
+		expect(allowed).toMatchObject({
+			show: true,
+			enable: true,
+			ready: true,
+			runtimeMs: 1000,
+		});
+		expect(allowed.plan?.runtimeMs).toBe(1000);
+		expect(blocked).toMatchObject({
+			show: false,
+			enable: false,
+			ready: false,
+			runtimeMs: 1000,
+		});
+		expect(blocked.plan).toBeUndefined();
+		expect(blocked.availability.veto).toMatchObject({
+			active: true,
+			hint: "Remove the blocker.",
+			ruleSetUid: "ruleset:blocker",
+		});
+		expect(
+			blockedRuntime.items.filter(({ location }) => location.scope === "input"),
+		).toHaveLength(3);
 	});
 
 	it("forces nested rule queries to use the explicit snapshot", () => {

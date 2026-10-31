@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -17,6 +18,7 @@ export const boardFn = (x: number) => ({
 export const fixtureFn = (width = 2) => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
+		...constantConditions,
 		...base,
 		spaces: base.spaces.map((space) => ({
 			...space,

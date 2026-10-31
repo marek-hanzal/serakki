@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
@@ -30,11 +31,12 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		...studioTestConfig.items.water,
 		lines: [
 			{
+				...constantLineConditions,
 				uid: "own-line",
 				title: "Produce",
 				runtimeMs: 100,
 				input: [],
-				rules: [],
+
 				default: true,
 			},
 		],

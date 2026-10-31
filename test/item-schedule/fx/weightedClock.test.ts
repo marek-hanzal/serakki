@@ -8,7 +8,6 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { existsWhen } from "~test/production-line/support/lineTestRuntime";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig, spawnClockItemFx } from "./clockSchedule.test/fixture";
 
@@ -51,53 +50,20 @@ describe("weighted Clock admission", () => {
 								...weightedLines[0],
 								uid: "gated",
 								weight: 999,
-								rules: [
-									{
-										type: "enable",
-										when: [
-											existsWhen("permit"),
-										],
-									},
-								],
+								enable: "condition:clock:permit",
 							},
 							{
 								...weightedLines[0],
 								uid: "vetoed",
 								weight: 999,
-								rules: [
-									{
-										type: "disable",
-										when: [
-											{
-												...existsWhen("clock"),
-												query: {
-													...existsWhen("clock").query,
-													distance: "self" as const,
-												},
-											},
-										],
-									},
-								],
+								disable: "condition:clock:self",
 							},
 							{
 								...weightedLines[0],
 								uid: "hidden",
-								show: false,
-								enable: false,
-								rules: [
-									{
-										type: "enable",
-										when: [
-											{
-												...existsWhen("clock"),
-												query: {
-													...existsWhen("clock").query,
-													distance: "self" as const,
-												},
-											},
-										],
-									},
-								],
+								show: "condition:never",
+
+								enable: "condition:clock:self",
 							},
 						],
 					}),
@@ -232,7 +198,7 @@ describe("weighted Clock admission", () => {
 								...owner.item,
 								lines: owner.item.lines.map((line) => ({
 									...line,
-									enable: false,
+									enable: "condition:never",
 								})),
 							},
 						},

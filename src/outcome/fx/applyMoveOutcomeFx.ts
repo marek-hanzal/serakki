@@ -1,3 +1,4 @@
+import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -42,6 +43,7 @@ import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
+	| ConditionEvaluationError
 	| ItemJobScopedError
 	| ItemNotFoundError
 	| ItemNotOnBoardError

@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -24,11 +28,12 @@ const base = (uid: string) => ({
 	},
 });
 const line = (uid: string, runtimeMs: number, space: SpaceDestinationSchema.Type) => ({
+	...constantLineConditions,
 	uid,
 	title: uid,
 	runtimeMs,
 	input: [],
-	rules: [],
+
 	outcome: [
 		{
 			rules: [],
@@ -49,6 +54,7 @@ const line = (uid: string, runtimeMs: number, space: SpaceDestinationSchema.Type
 });
 const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"outward",
 			"inward",

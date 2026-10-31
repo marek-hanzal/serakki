@@ -86,7 +86,7 @@ Use `{ type: "stack", itemUid, rules: [] }` as an Outcome, or Merge target `{ ef
 
 The sleeping root's own Lifetime, Interval, queued starts and Job progress/completion freeze, including a Job already ready for output. Held material keeps normal spoilage and can abort that preserved Job; accepted deliveries still reach the original input, but sleep admits no new demand. Restore never refunds consumed material, recreates spoiled material or resets preserved Units/timers. A restored exhausted form follows normal termination immediately. Each form owns separate Inventory rooms; sleeping owners' rooms remain alive with normal simulation. Permanent removal, consumption or Replace destroys the attached sleeping chain; use another Stack for a reversible transformation.
 
-Normal exists/count/range queries hide sleeping forms and their held production contents, even across Spaces. Live Board contents of their Inventory rooms remain queryable. The condition `{ type: "in-stack" }` has no query or comparison: it is true for a sleeping form, held material and live contents inside its Inventory ownership ancestry. An active top is not in-stack merely because it has predecessors. Use existing Enable or Disable rules to choose the desired behavior; for example disable an interior workshop while its house sleeps, or enable a dream workshop only then. This fact cannot bypass a sleeping root's mandatory pause.
+Normal exists/count/range queries hide sleeping forms and their held production contents, even across Spaces. Live Board contents of their Inventory rooms remain queryable. The condition `{ type: "in-stack" }` has no query or comparison: it is true for a sleeping form, held material and live contents inside its Inventory ownership ancestry. An active top is not in-stack merely because it has predecessors. Use a named Condition in a Line’s Enable or Disable field to choose the desired behavior; immediate actions and Lifetime keep their inline Enable or Disable rules. For example, disable an interior workshop while its house sleeps, or enable a dream workshop only then. This fact cannot bypass a sleeping root's mandatory pause.
 
 Every Outcome retains its captured exact owner. Stack → Move does not move the new form; Restore → Move does not move the restored predecessor. Restore adds no generic death-output trigger, and aborted work has no successful output.
 
@@ -108,26 +108,37 @@ Rules test Item queries with `exists`, exact `count`, or inclusive `range`. A co
 
 Conditions count each matching live identity once at its physical origin, including Input, Job-consumed and reserved material through its owner (also nested ownership); deliveries and departed terminal owners retain their canonical Board origin. Moving material into a building does not make it cease to exist. Use `spaces` to check possession across normal movement/storage. Stack is an explicit exception: sleeping forms and their held production contents are absent, while live Inventory-room contents remain present. Use `any` when local presence must survive Autofill into the querying building; `far` excludes that building’s cell. Material Autofill and unit payers still select only direct Board items; Autofill always excludes its own runtime identity and never takes another producer’s held material.
 
-Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Lifetime Rules may pause its timer, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
+Lines require four named Condition UIDs: `enable`, `disable`, `show` and `hide`. A Line can run only when its Enable Condition passes and its Disable Condition does not. It is visible only when its Show Condition passes and its Hide Condition does not. Disable and Hide are vetoes. There are no boolean availability/visibility defaults, inline Line Rules or Line time modifiers. A selected Condition may affect both new work and work already running.
 
-Conditions inside one Rule's `when` combine with **AND**: every condition must pass for that Rule to be active. All configured `enable` Rules also combine with **AND**, not OR. For a Line or Lifetime, at least one `enable` Rule replaces the base `enable` value with this conjunction; without `enable` Rules, the base value applies. Any active `disable` Rule vetoes availability, even when every enable gate passes. Outcome Rules use the same enable conjunction and disable veto, with no base `enable` field.
+A named RuleSet combines anonymous Rules with **AND**. A named Condition combines its RuleSet references with **OR**. Primitive `not` reverses one Rule; reference `not` reverses the whole RuleSet. A Rule may be `constant`, `exists`, `count`, `range`, `in-stack`, `illumination` or `time`. Hints belong to individual Rules and explain the observed fact before NOT; negation preserves that explanation.
 
-To allow a Line when a bright **or** dim lamp exists, use base `enable: true` and one `disable` Rule that is active only when **both** alternatives are absent. Bind `brightLampQuery` and `dimLampQuery` to the discovered Item identities and intended query distance; two separate `enable` Rules would instead require both lamps.
+For an ordinary recipe, choose an authored true constant Condition for Enable and Show and an authored false constant Condition for Disable and Hide. Discover exact UIDs with `condition_collection` and inspect their definitions with `condition_read`; a name such as Always is not a runtime keyword. Saving a Condition used by a Line changes that shared requirement. Influences have no gameplay bindings yet, so they do not alter a Line's duration.
+
+To allow a Line when a bright **or** dim lamp exists, author two named RuleSets, one for each lamp, and one Condition that offers those RuleSets as alternatives. Bind the UIDs and queries to the current project:
 
 ```js
+const lampRuleSets = [
+  { uid: brightLampRuleSetUid, title: 'Bright lamp',
+    rules: [{ type: 'exists', query: brightLampQuery, not: false }] },
+  { uid: dimLampRuleSetUid, title: 'Dim lamp',
+    rules: [{ type: 'exists', query: dimLampQuery, not: false }] }
+];
+const lampCondition = {
+  uid: lampConditionUid, title: 'Enough lamplight',
+  ruleSets: [
+    { ruleSetUid: brightLampRuleSetUid, not: false },
+    { ruleSetUid: dimLampRuleSetUid, not: false }
+  ]
+};
 const lampAvailability = {
-  enable: true,
-  rules: [{
-    type: 'disable',
-    when: [
-      { type: 'count', query: brightLampQuery, count: 0 },
-      { type: 'count', query: dimLampQuery, count: 0 }
-    ]
-  }]
+  enable: lampConditionUid, disable: neverConditionUid,
+  show: alwaysConditionUid, hide: neverConditionUid
 };
 ```
 
-This fragment replaces a Line's availability fields; preserve any other existing Rules when adapting it, including gates that should still constrain the lamp alternative.
+Persist the RuleSets and Condition in the project catalogues, retaining peer definitions. Then put the four availability/visibility references on the Line while preserving its inputs and outcomes.
+
+Immediate actions, Lifetime, outcome sets and individual outcomes retain their inline `enable`/`disable` rules. Conditions inside one inline Rule's `when` combine with **AND**; all inline Enable rules must pass, and any active Disable rule vetoes the action. Lifetime uses its own base `enable` only when it has no inline Enable rules. Outcome rules have no base field. These inline rules are separate from the named Line Conditions.
 
 Item definitions have no global instance cap. To limit a building's creation, gate its production Line with an `exists` or `count` query over the intended reach. Use `spaces` for presence across all Spaces and Inventories, or a Board distance for a local condition. The rule observes live identities; it does not reserve future outcomes.
 
@@ -201,16 +212,20 @@ Schemas: `MergeSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `Complet
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };
 const bagTransport = { action: 'space', space: destination, effect: 'keep' };
 const enterBag = {
-  title: 'Open bag', trigger: 'manual', default: true, show: true, enable: true,
-  runtimeMs: 0, input: [], rules: [],
+  title: 'Open bag', trigger: 'manual', default: true,
+  enable: alwaysConditionUid, disable: neverConditionUid,
+  show: alwaysConditionUid, hide: neverConditionUid,
+  runtimeMs: 0, input: [],
   outcome: [{ weight: 1, rules: [], roll: [{
     type: 'guaranteed', outcome: [{ type: 'space', space: destination, rules: [] }]
   }] }]
 };
 const windowTransport = { action: 'space', space: 'previous', effect: 'keep' };
 const leaveBag = {
-  title: 'Look outside', trigger: 'manual', default: true, show: true, enable: true,
-  runtimeMs: 0, input: [], rules: [],
+  title: 'Look outside', trigger: 'manual', default: true,
+  enable: alwaysConditionUid, disable: neverConditionUid,
+  show: alwaysConditionUid, hide: neverConditionUid,
+  runtimeMs: 0, input: [],
   outcome: [{ weight: 1, rules: [], roll: [{
     type: 'guaranteed', outcome: [{ type: 'space', space: 'previous', rules: [] }]
   }] }]
@@ -237,23 +252,23 @@ const notifyHome = {
 
 ## An interval actor retires when that marker arrives
 
-Schemas: `CompleteItemLineSchema`, `InputSchema`, `line.RuleSchema`, `QuerySchema`. Give actor and marker `units: { amount: 1 }`; configure the actor's `interval.intervalMs` (at least 100 ms). Preserve its other fields. Here `actorUid` is that actor definition, and the marker must be on its Board at a positive distance.
+Schemas: `CompleteItemLineSchema`, `InputSchema`, `RuleSetSchema`, `ConditionSchema`, `QuerySchema`. Give actor and marker `units: { amount: 1 }`; configure the actor's `interval.intervalMs` (at least 100 ms). Preserve its other fields. Here `actorUid` is that actor definition, and the marker must be on its Board at a positive distance.
 
 ```js
 const noticeQuery = { selector: { type: 'item', itemUid: noticeUid }, distance: 'far' };
 const retire = {
-  title: 'Task finished', trigger: 'clock-interval', default: false, show: true, enable: false,
+  title: 'Task finished', trigger: 'clock-interval', default: false,
+  enable: noticePresentConditionUid, disable: neverConditionUid,
+  show: alwaysConditionUid, hide: neverConditionUid,
   runtimeMs: 0,
   input: [
     { type: 'units', units: { cost: 1, from: 'target' }, query: noticeQuery },
     { type: 'units', units: { cost: 1, from: 'self' },
       query: { selector: { type: 'item', itemUid: actorUid }, distance: 'self' } }
-  ],
-  rules: [{ type: 'enable', when: [{ type: 'exists', query: noticeQuery }] }]
+  ]
 };
-const stopMoving = { type: 'disable', when: [{ type: 'exists', query: noticeQuery }] };
 ```
 
-Append `stopMoving` to each competing movement Line's existing rules. The presence gate admits retirement, and the immediate Line spends the marker and owner's final Units together. Leave `outcome` omitted when there is no output.
+First author the Condition `noticePresentConditionUid` with a reference to a RuleSet containing `{ type: 'exists', query: noticeQuery, not: false }`. For competing movement Lines, select that Condition as Disable; if a Line already has a veto, preserve it as another RuleSet alternative in its Disable Condition. The presence gate admits retirement, and the immediate Line spends the marker and owner's final Units together. Leave `outcome` omitted when there is no output.
 
 **Pitfall:** an interval pulse selects an eligible Line once; missing inputs consume the pulse instead of trying another Line. Gate input presence before selection. Dynamic Line enablement also affects running work: spending a marker at start can make its own positive-duration Job pause. Zero runtime fits this immediate retirement transaction; it is not a general fix for timed production. Query counts count instances rather than remaining Units. Depleted loose-kill owners may remain visible while accepted work settles; inspect runtime before claiming disappearance. `outcome: []` is invalid, so omit it.

@@ -13,23 +13,22 @@ it("preserves Stack roles and rule provenance without inventing a Restore produc
 				wolf: itemFn("wolf", {
 					lines: [
 						lineFn("transform", {
-							rules: [
-								{
-									type: "enable",
-									when: [
-										{
-											type: "in-stack",
-										},
-										{
-											type: "exists",
-											query: queryFn("food"),
-										},
-									],
-								},
-							],
 							outcome: [
 								{
-									rules: [],
+									rules: [
+										{
+											type: "enable",
+											when: [
+												{
+													type: "in-stack",
+												},
+												{
+													type: "exists",
+													query: queryFn("food"),
+												},
+											],
+										},
+									],
 									roll: [
 										{
 											type: "guaranteed",
@@ -124,6 +123,8 @@ it("preserves Stack roles and rule provenance without inventing a Restore produc
 				"wolf",
 				"lines",
 				0,
+				"outcome",
+				0,
 				"rules",
 				0,
 				"when",
@@ -208,7 +209,7 @@ it("preserves Stack roles and rule provenance without inventing a Restore produc
 		index.nodes,
 	);
 	expect(evidence.facts).toContain(
-		"Operation rule 1: enable when ALL (exact subject belongs to a sleeping form) AND (food [item:food]; distance=far; quantity > 0)",
+		"Output set 1 rule 1: enable when ALL (exact subject belongs to a sleeping form) AND (food [item:food]; distance=far; quantity > 0)",
 	);
 	expect(
 		facts.edges.some(

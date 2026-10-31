@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -21,6 +22,67 @@ export const createClockConfig = (
 	} = {},
 ) =>
 	GameConfigSchema.parse({
+		...constantConditions,
+		ruleSets: [
+			...constantConditions.ruleSets,
+			{
+				uid: "ruleset:clock:permit",
+				title: "Permit exists",
+				rules: [
+					{
+						type: "exists",
+						not: false,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "permit",
+							},
+							distance: "far",
+						},
+					},
+				],
+			},
+			{
+				uid: "ruleset:clock:self",
+				title: "Clock is present",
+				rules: [
+					{
+						type: "exists",
+						not: false,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "clock",
+							},
+							distance: "self",
+						},
+					},
+				],
+			},
+		],
+		conditions: [
+			...constantConditions.conditions,
+			{
+				uid: "condition:clock:permit",
+				title: "Permit exists",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:clock:permit",
+						not: false,
+					},
+				],
+			},
+			{
+				uid: "condition:clock:self",
+				title: "Clock is present",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:clock:self",
+						not: false,
+					},
+				],
+			},
+		],
 		materials: [
 			"clock",
 			"permit",

@@ -27,7 +27,7 @@ const assertLineStartReadyFx = Effect.fn("assertLineStartReadyFx")(function* ({
 			new LineRunUnavailableError({
 				ownerItemId: resolution.ownerItemId,
 				lineUid: resolution.lineUid,
-				reason: resolution.run.runtimeMs === undefined ? "invalid-runtime" : undefined,
+				reason: resolution.run.enable ? undefined : "disabled",
 			}),
 		);
 	}

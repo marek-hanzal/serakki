@@ -1,4 +1,8 @@
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -16,18 +20,17 @@ import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckI
 import { DefaultLineIssueReasonEnumSchema } from "~/production-line/schema/DefaultLineIssueReasonEnumSchema";
 
 const line = (id: string, title: string, isDefault = false) => ({
+	...constantLineConditions,
 	uid: id,
 	title,
 	description: `${title} description.`,
 	default: isDefault,
-	show: true,
-	enable: true,
 	runtimeMs: 1_000,
 	input: [],
-	rules: [],
 });
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"artwork:producer",
 	].map((uid) => createTestMaterial(uid, uid)),

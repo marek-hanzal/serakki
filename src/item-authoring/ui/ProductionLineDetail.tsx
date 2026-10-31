@@ -5,7 +5,12 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
-import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import { FactList } from "~/ui/ui/FactList";
+import { Fact } from "~/ui/ui/Fact";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
@@ -50,7 +55,7 @@ const LineRuntime = ({ runtimeMs }: { readonly runtimeMs: number }) => (
 				content={
 					<Markdown>
 						{
-							"How long one run normally takes.\n\nMatching time rules may add, subtract or multiply this value.\n"
+							"How long one run takes. A duration of zero finishes on the next game update."
 						}
 					</Markdown>
 				}
@@ -72,6 +77,8 @@ export const ProductionLineDetail = ({
 	readonly itemUid: string;
 	readonly line: LineSchema.Type;
 }) => {
+	const project = useStudioProject();
+	const studioEntry = useStudioEntry();
 	return (
 		<StudioRootCard
 			dataUi="StudioProductionLineDetail"
@@ -130,28 +137,6 @@ export const ProductionLineDetail = ({
 								}
 							/>
 						)}
-						<LineFlag
-							checked={line.show}
-							label="Visible"
-							description={
-								<Markdown>
-									{
-										"Whether players see this line at the start.\n\nShow and Hide rules may change that during play.\n"
-									}
-								</Markdown>
-							}
-						/>
-						<LineFlag
-							checked={line.enable}
-							label="Enabled"
-							description={
-								<Markdown>
-									{
-										"Whether this line starts enabled.\n\nEnable and Disable rules may change that during play.\n"
-									}
-								</Markdown>
-							}
-						/>
 					</div>
 					{line.description === undefined ? null : (
 						<p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
@@ -196,7 +181,40 @@ export const ProductionLineDetail = ({
 					outcome={line.outcome}
 				/>
 			</div>
-			<RulesDetail rules={line.rules} />
+			<section data-ui="StudioLineConditionsDetail">
+				<FactList>
+					{LineConditionFields.map((field) => {
+						const conditionUid = line[field];
+						const condition = project.config.conditions.find(
+							({ uid }) => uid === conditionUid,
+						);
+						return (
+							<Fact
+								key={field}
+								label={field[0].toUpperCase() + field.slice(1)}
+								value={
+									condition === undefined ? (
+										"Condition not found."
+									) : (
+										<ButtonLink
+											data-action={`open condition ${conditionUid}`}
+											from={studioEntry}
+											to="./conditions/$conditionUid/detail"
+											params={{
+												projectId: project.projectId,
+												conditionUid,
+											}}
+											className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
+										>
+											{condition.title}
+										</ButtonLink>
+									)
+								}
+							/>
+						);
+					})}
+				</FactList>
+			</section>
 		</StudioRootCard>
 	);
 };

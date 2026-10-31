@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -17,11 +18,11 @@ export const createConsumeFixtureFn = () => {
 				...inputRuntimeTestConfig.items.water,
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:water:idle",
 						title: "Idle",
 						runtimeMs: 100,
 						input: [],
-						rules: [],
 					},
 				],
 			},

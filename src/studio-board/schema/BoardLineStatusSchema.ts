@@ -15,7 +15,6 @@ const AdmissionBlockerSchema = z.union([
 			"owner-busy",
 			"pending-delivery",
 			"expired-input",
-			"invalid-runtime",
 			"enqueue-conditions",
 		]),
 	}),

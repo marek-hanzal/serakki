@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -10,6 +14,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"artwork:producer",
 		"artwork:resource",
@@ -81,13 +86,13 @@ const config = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				{
+					...constantLineConditions,
 					uid: "line:produce",
 					title: "Produce",
 					description: "Produce one resource.",
 					default: true,
 					runtimeMs: 1_000,
 					input: [],
-					rules: [],
 				},
 			],
 		},

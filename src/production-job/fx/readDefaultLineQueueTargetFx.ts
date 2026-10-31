@@ -4,9 +4,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { DefaultLineQueueUnavailableError } from "~/production-job/error/DefaultLineQueueUnavailableError";
 import { narrowLineOwnerItemFn } from "~/production-line/fn/narrowLineOwnerItemFn";
 import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
-import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
-import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -48,21 +46,14 @@ export const readDefaultLineQueueTargetFx = Effect.fn("readDefaultLineQueueTarge
 	}
 	// Off-Board owners retain the ordinary command admission and its rejection precedence.
 	if (owner.location.scope !== "board") return line;
-	const rules = yield* lineRulesFx({
+	const gate = yield* evaluateLineGateFx({
+		allow: line.show,
+		veto: line.hide,
 		origin: owner.location,
 		subjectItemId: owner.id,
-		rules: line.rules.filter((rule) => rule.type === "show" || rule.type === "hide"),
-	}).pipe(
-		Effect.provideService(RuntimeFx, {
-			read: Effect.succeed(runtime),
-		}),
-	);
-	if (
-		!resolveLineShowFn({
-			line,
-			rules,
-		})
-	) {
+		runtime,
+	});
+	if (!gate.active) {
 		return yield* Effect.fail(
 			new DefaultLineQueueUnavailableError({
 				ownerItemId,

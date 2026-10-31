@@ -84,13 +84,19 @@ describe("compiled Item catalog admission", () => {
 			},
 		};
 		const source = GameSourceFileSchema.parse(JSON.parse(JSON.stringify(raw)));
+		const root = createRootSource({
+			items: {
+				water: createSimpleItem("water"),
+			},
+		});
+		// The separate fragment owns these catalogues; this root has no Line condition bindings.
+		const { ruleSets: _ruleSets, conditions: _conditions, ...rootValue } = root.value;
 		const compilation = await Effect.runPromise(
 			compileGameSourcesFx([
-				createRootSource({
-					items: {
-						water: createSimpleItem("water"),
-					},
-				}),
+				{
+					...root,
+					value: rootValue,
+				},
 				source,
 			]),
 		);

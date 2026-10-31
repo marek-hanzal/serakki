@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
@@ -130,6 +131,7 @@ describe("Clock expiry settlement", () => {
 					config: createClockConfig({
 						lines: [
 							{
+								...constantLineConditions,
 								...createExpiryLine(expiryOutput),
 								input: [
 									input,

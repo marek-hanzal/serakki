@@ -12,6 +12,7 @@ import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 const GraphOperationDetails = ({
 	operation,
@@ -58,14 +59,20 @@ const GraphOperationDetails = ({
 						label="Default"
 						value={operation.data.default ? "Yes" : "No"}
 					/>
-					<DetailFact
-						label="Availability"
-						value={operation.data.enable ? "Enabled" : "Disabled"}
-					/>
-					<DetailFact
-						label="Visibility"
-						value={operation.data.show ? "Visible" : "Hidden"}
-					/>
+					{LineConditionFields.map((field) => (
+						<DetailFact
+							key={field}
+							label={`${field[0]?.toUpperCase()}${field.slice(1)} Condition`}
+							value={
+								<GraphNodeReference
+									id={`condition:${operation.data[field]}`}
+									node={nodes.find(
+										(node) => node.id === `condition:${operation.data[field]}`,
+									)}
+								/>
+							}
+						/>
+					))}
 				</DetailFacts>
 			),
 		)
@@ -314,6 +321,9 @@ export const GraphEdgeRow = ({
 				<span className="ml-auto text-xs font-semibold text-muted">
 					{annotations.not ? "NOT · " : ""}
 					{GraphEdgeKindLabels[edge.kind]}
+					{annotations.conditionField === undefined
+						? null
+						: ` · ${annotations.conditionField}`}
 				</span>
 			</div>
 			<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
@@ -415,8 +425,7 @@ export const GraphEdgeRow = ({
 								/>
 							</DetailFacts>
 						) : null}
-						{(operation.kind === "line" || operation.kind === "lifetime") &&
-						operation.data.rules.length > 0 ? (
+						{operation.kind === "lifetime" && operation.data.rules.length > 0 ? (
 							<RulesDetail rules={operation.data.rules} />
 						) : null}
 						{set === undefined || set.rules.length === 0 ? null : (

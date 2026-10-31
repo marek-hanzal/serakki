@@ -19,9 +19,8 @@ import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
-import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
-import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
-import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
+import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
 import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProductionAdmissionOpenFn";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
@@ -36,13 +35,15 @@ export namespace useItemDetailSceneController {
 		readonly itemUid: string;
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
-		readonly lineBlockingHints: Readonly<Record<string, string | undefined>>;
+		readonly lineBlockingHints: Readonly<
+			Record<string, readLineBlockingHintFn.Result | undefined>
+		>;
 		readonly materialVisualAvailableLineUids: readonly string[];
 		readonly queueReadyLineUids: readonly string[];
 		readonly playReadyLineUids: readonly string[];
 		readonly defaultLine?: LineSchema.Type;
 		readonly defaultLineDisabled: boolean;
-		readonly defaultLineBlockingHint?: string;
+		readonly defaultLineBlockingHint?: readLineBlockingHintFn.Result;
 		readonly defaultLinePlayReady: boolean;
 		readonly title: string;
 		readonly sourceUrl: MediaUrl;
@@ -80,29 +81,47 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly owner?: RuntimeItemSchema.Type;
 }) {
-	if (owner === undefined || owner.location.scope !== "board")
+	// A definition preview lists recipes without inventing a live origin or subject.
+	if (owner === undefined)
 		return {
 			line,
-			visible: line.show,
-			enabled: line.enable,
+			visible: true,
+			enabled: false,
 			blockingHint: undefined,
 			materialVisualAvailable: false,
 			queueReady: false,
 			playReady: false,
 		};
-	const rules = yield* lineRulesFx({
-		origin: owner.location,
+	const { origin } = yield* readItemPhysicalContextFx({
+		item: owner,
+		runtime,
+	});
+	const visibility = yield* evaluateLineGateFx({
+		allow: line.show,
+		veto: line.hide,
+		origin,
 		subjectItemId: owner.id,
-		rules: line.rules,
+		runtime,
 	});
-	const visible = resolveLineShowFn({
-		line,
-		rules,
+	const visible = visibility.active;
+	if (owner.location.scope !== "board")
+		return {
+			line,
+			visible,
+			enabled: false,
+			blockingHint: undefined,
+			materialVisualAvailable: false,
+			queueReady: false,
+			playReady: false,
+		};
+	const availability = yield* evaluateLineGateFx({
+		allow: line.enable,
+		veto: line.disable,
+		origin,
+		subjectItemId: owner.id,
+		runtime,
 	});
-	const enabled = resolveLineEnableFn({
-		line,
-		rules,
-	});
+	const enabled = availability.active;
 	const hasMaterialInput = line.input.some((input) => input.type === "materials");
 	const inspectMaterials = visible && enabled && hasMaterialInput;
 	const materialsAvailable = inspectMaterials
@@ -146,8 +165,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	return {
 		line,
 		blockingHint: readLineBlockingHintFn({
-			line,
-			rules,
+			gate: availability,
 			visible,
 		}),
 		visible,

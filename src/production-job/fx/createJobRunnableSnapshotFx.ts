@@ -1,3 +1,6 @@
+import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
+import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import { Effect } from "effect";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
@@ -13,7 +16,15 @@ export namespace createJobRunnableSnapshotFx {
 		readonly resolveRunnableFx: (props: {
 			readonly job: JobSchema.Type;
 			readonly runtime: RuntimeSchema.Type;
-		}) => Effect.Effect<boolean, ItemNotFoundError | ItemNotOnBoardError | LineNotFoundError>;
+		}) => Effect.Effect<
+			boolean,
+			| ConditionEvaluationError
+			| ItemNotFoundError
+			| ItemNotOnBoardError
+			| LineNotFoundError
+			| SpaceNotFoundError,
+			GameConfigFx
+		>;
 	}
 }
 

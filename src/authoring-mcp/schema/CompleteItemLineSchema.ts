@@ -11,15 +11,13 @@ export const CompleteItemLineSchema = z
 	.object(LineAuthoringSchema.shape)
 	.extend({
 		default: LineSchema.shape.default.removeDefault(),
-		show: LineSchema.shape.show.removeDefault(),
-		enable: LineSchema.shape.enable.removeDefault(),
 	})
 	.strict()
 	.meta({
 		...LineAuthoringSchema.meta(),
 		id: "CompleteItemLineSchema",
 		description:
-			"A complete production line authoring value without its immutable UID. The trigger and weight default to manual and 1.",
+			"A complete production line authoring value without its immutable UID. Enable, Disable, Show and Hide each require a named Condition UID. The trigger and weight default to manual and 1.",
 	});
 
 export type CompleteItemLineSchema = typeof CompleteItemLineSchema;

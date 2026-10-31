@@ -17,8 +17,12 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 	);
 	expect(diagnostics.filter((diagnostic) => diagnostic.severity === "error")).toEqual([]);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
-	const inputs = facts.edges.filter(
-		(edge) => edge.kind.startsWith("line-") && edge.kind !== "line-item-outcome",
+	const inputs = facts.edges.filter((edge) =>
+		[
+			"line-material",
+			"line-unit-selector",
+			"line-unit-cost",
+		].includes(edge.kind),
 	);
 	expect(
 		inputs.map(({ from, to, kind, source }) => [

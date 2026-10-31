@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
 import { LineSchema } from "~/production-line/schema/LineSchema";
@@ -7,13 +8,14 @@ export const fixtureFn = () => {
 	config.spaces![0]!.width = 3;
 	config.items.warehouse!.lines = [
 		LineSchema.parse({
+			...constantLineConditions,
 			uid: "produce",
 			default: true,
 			title: "Produce",
 			description: "Produce",
 			runtimeMs: 0,
 			input: [],
-			rules: [],
+
 			outcome: [
 				{
 					rules: [],

@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -38,6 +42,7 @@ const guaranteedOutput = ({ itemId }: { itemId: string }) => [
 ];
 
 const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({
+	...constantLineConditions,
 	uid,
 	title: "Expiry",
 	description: "Expiry",
@@ -46,11 +51,11 @@ const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>)
 	runtimeMs: 0,
 	input: [],
 	outcome,
-	rules: [],
 });
 
 export const createTemporaryLifetimeTestConfig = () =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"blocker",
 			"result",
@@ -146,6 +151,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 				maxQueueSize: 1,
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:producer:temporary",
 						title: "Temporary",
 						description: "Produces one temporary item.",
@@ -154,7 +160,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 						outcome: guaranteedOutput({
 							itemId: "temporaryPlain",
 						}),
-						rules: [],
 					},
 				],
 			},

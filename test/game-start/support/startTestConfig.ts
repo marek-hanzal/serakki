@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -19,6 +20,7 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const startTestConfig = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"tree",
 		"log",

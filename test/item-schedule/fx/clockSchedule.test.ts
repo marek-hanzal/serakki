@@ -93,15 +93,8 @@ describe("Clock schedule boundaries", () => {
 						trigger: "clock-interval",
 						default: false,
 					}),
-					enable: false,
-					rules: [
-						{
-							type: "enable",
-							when: [
-								existsWhen("permit"),
-							],
-						},
-					],
+
+					enable: "condition:clock:permit",
 				},
 			],
 		});

@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -50,6 +51,7 @@ it.each([
 		}
 		config.items.result.lines = [
 			LineSchema.parse({
+				...constantLineConditions,
 				uid: "work:result",
 				title: "Work",
 				runtimeMs: 1_000,
@@ -57,19 +59,19 @@ it.each([
 					materialFn("output:a", "consume"),
 					materialFn("output:b", "reserve"),
 				],
-				rules: [],
+
 				outcome: guaranteedMergeOutput({
 					itemUid: "output:b",
 				}),
 			}),
 			LineSchema.parse({
+				...constantLineConditions,
 				uid: "buffer:result",
 				title: "Buffer",
 				runtimeMs: 1_000,
 				input: [
 					materialFn("output", "consume"),
 				],
-				rules: [],
 			}),
 		];
 		const state = originalStateFn();
@@ -238,13 +240,13 @@ it.each([
 		const config = configFn();
 		config.items.output.lines = [
 			LineSchema.parse({
+				...constantLineConditions,
 				uid: "buffer:top",
 				title: "Buffer",
 				runtimeMs: 1_000,
 				input: [
 					materialFn("output", "consume"),
 				],
-				rules: [],
 			}),
 		];
 		const state = originalStateFn();

@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Option, Result } from "effect";
@@ -46,6 +50,7 @@ const producerItem = ({
 	merge,
 	lines: [
 		{
+			...constantLineConditions,
 			uid: `line:${id}`,
 			title: `line:${id}`,
 			description: `line:${id}`,
@@ -67,7 +72,6 @@ const producerItem = ({
 					mode: "reserve" as const,
 				},
 			],
-			rules: [],
 		},
 	],
 });
@@ -176,6 +180,7 @@ const createLifecycleConfig = ({
 		}));
 
 	return GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"source",
 			"target",

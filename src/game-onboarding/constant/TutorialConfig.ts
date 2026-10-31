@@ -10,6 +10,11 @@ const TutorialPortal = {
 	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
+const ConditionUid = {
+	always: "tutorial:condition:always",
+	never: "tutorial:condition:never",
+} as const;
+
 const ItemUid = {
 	axe: "axe",
 	log: "log",
@@ -150,11 +155,12 @@ const items = {
 				trigger: "clock-interval",
 				weight: 1,
 				default: false,
-				show: false,
-				enable: true,
+				show: ConditionUid.never,
+				hide: ConditionUid.never,
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
 				runtimeMs: 0,
 				input: [],
-				rules: [],
 				outcome: [
 					{
 						weight: 1,
@@ -225,11 +231,12 @@ const items = {
 				terminationCause: "expired",
 				weight: 1,
 				default: false,
-				show: false,
-				enable: true,
+				show: ConditionUid.never,
+				hide: ConditionUid.never,
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
 				runtimeMs: 0,
 				input: [],
-				rules: [],
 				outcome: [
 					{
 						weight: 1,
@@ -312,10 +319,11 @@ const items = {
 				trigger: "manual",
 				weight: 1,
 				default: false,
-				show: true,
-				enable: true,
+				show: ConditionUid.always,
+				hide: ConditionUid.never,
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
 				runtimeMs: 5000,
-				rules: [],
 				input: [
 					{
 						type: "materials",
@@ -393,11 +401,12 @@ const items = {
 				trigger: "manual",
 				weight: 1,
 				default: true,
-				show: true,
-				enable: true,
+				show: ConditionUid.always,
+				hide: ConditionUid.never,
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
 				runtimeMs: 0,
 				input: [],
-				rules: [],
 				outcome: [
 					{
 						weight: 1,
@@ -441,11 +450,12 @@ const items = {
 				trigger: "manual",
 				weight: 1,
 				default: true,
-				show: true,
-				enable: true,
+				show: ConditionUid.always,
+				hide: ConditionUid.never,
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
 				runtimeMs: 0,
 				input: [],
-				rules: [],
 				outcome: [
 					{
 						weight: 1,
@@ -510,8 +520,52 @@ const config = {
 		},
 	],
 	cursors: {},
-	ruleSets: [],
-	conditions: [],
+	ruleSets: [
+		{
+			uid: "tutorial:ruleset:always",
+			title: "Always",
+			rules: [
+				{
+					type: "constant",
+					value: true,
+					not: false,
+				},
+			],
+		},
+		{
+			uid: "tutorial:ruleset:never",
+			title: "Never",
+			rules: [
+				{
+					type: "constant",
+					value: false,
+					not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		{
+			uid: ConditionUid.always,
+			title: "Always",
+			ruleSets: [
+				{
+					ruleSetUid: "tutorial:ruleset:always",
+					not: false,
+				},
+			],
+		},
+		{
+			uid: ConditionUid.never,
+			title: "Never",
+			ruleSets: [
+				{
+					ruleSetUid: "tutorial:ruleset:never",
+					not: false,
+				},
+			],
+		},
+	],
 	influences: [],
 	items,
 	spaces: [

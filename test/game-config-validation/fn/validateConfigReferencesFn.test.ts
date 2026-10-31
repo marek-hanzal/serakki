@@ -310,67 +310,34 @@ describe("completed config reference validation", () => {
 		);
 	});
 
-	it("preserves authored indices while validating every Line rule kind", async () => {
+	it("preserves authored Line indices while validating Condition bindings", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
+				createLine({
+					uid: "line:first",
+				}),
 				{
-					...createLine({}),
-					rules: [
-						{
-							type: "enable" as const,
-							when: [
-								{
-									type: "exists" as const,
-									query: {
-										distance: "far",
-										selector: {
-											type: "item" as const,
-											itemUid: "item:producer",
-										},
-									},
-								},
-							],
-						},
-						{
-							type: "show" as const,
-							when: [
-								{
-									type: "exists" as const,
-									query: {
-										distance: "far",
-										selector: {
-											type: "item" as const,
-											itemUid: "item:missing-rule",
-										},
-									},
-								},
-							],
-						},
-					],
+					...createLine({
+						uid: "line:second",
+					}),
+					show: "condition:missing",
 				},
 			],
 		});
 		const result = await compileItems({
 			[producer.uid]: producer,
 		});
-
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
 				path: [
 					"items",
 					producer.uid,
 					"lines",
-					0,
-					"rules",
 					1,
-					"when",
-					0,
-					"query",
-					"selector",
-					"itemUid",
+					"show",
 				],
-				referenceId: "item:missing-rule",
+				referenceId: "condition:missing",
 			}),
 		);
 	});

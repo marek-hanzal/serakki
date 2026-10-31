@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -161,11 +162,11 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					0,
 				],
 				data: LineSchema.parse({
+					...constantLineConditions,
 					uid: "line",
 					title: "Recipe",
 					runtimeMs: 0,
 					input: [],
-					rules: [],
 				}),
 			},
 			{

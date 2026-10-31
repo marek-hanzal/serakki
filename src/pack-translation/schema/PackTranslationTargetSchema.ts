@@ -29,15 +29,19 @@ export const PackTranslationTargetSchema = z
 				field: z.enum([
 					"title",
 					"description",
-					"hint",
 				]),
 			})
 			.strict(),
+		z.strictObject({
+			type: z.literal("ruleset"),
+			ruleSetUid: IdSchema,
+			field: z.literal("hint"),
+		}),
 	])
 	.meta({
 		id: "PackTranslationTargetSchema",
 		description:
-			"An authored Game text slot. A Line hint is additionally identified by its exact English value, never its rule position.",
+			"An authored Game text slot. A RuleSet hint is additionally identified by its exact English value, never its rule position.",
 	});
 export type PackTranslationTargetSchema = typeof PackTranslationTargetSchema;
 export namespace PackTranslationTargetSchema {

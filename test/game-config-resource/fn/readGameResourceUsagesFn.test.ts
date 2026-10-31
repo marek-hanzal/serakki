@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -245,12 +246,12 @@ it("retains every authored resource identity and field path without inventing op
 				},
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "gather",
 						title: "Gather",
 						artwork: "line-art",
 						runtimeMs: 0,
 						input: [],
-						rules: [],
 					},
 				],
 			},

@@ -41,7 +41,7 @@ Put the most helpful alternative first. For example, offer the nearby reading la
 
 NOT changes the answer but keeps the explanation of what actually happened. You do not need a second copy of every hint for a negated group.
 
-**Save** keeps this named Condition ready to reuse. Existing recipes keep their current settings until they are connected to these definitions.
+**Save** keeps this named Condition ready to reuse. A Line chooses Conditions for **Enable**, **Disable**, **Show** and **Hide**. Changing a shared Condition changes the requirement everywhere it is selected. Influences can also refer to Conditions, but their changes are not yet applied in gameplay.
 `}</Markdown>
 		),
 	},
@@ -51,7 +51,7 @@ NOT changes the answer but keeps the explanation of what actually happened. You 
 			<Markdown>{`
 Delete removes this Condition and its list of alternatives. The referenced RuleSets and their Rules remain available.
 
-If an Influence uses the Condition, deletion is blocked. Open the listed Influence, choose a different Condition, and save it first. For example, point **Lamplight** to **Enough light** before removing **Reading lamp nearby**.
+If a Line or Influence uses the Condition, deletion is blocked. Follow each listed use, choose a different Condition, and save it first. A Line may use the same Condition in more than one role; the list shows every role you need to replace. For example, point **Read by the hearth → Enable** to **Enough light** before removing **Reading lamp nearby**.
 
 The **Unused** filter shows Conditions with no current references. It is not a history of past use. There is no Undo after deletion.
 `}</Markdown>

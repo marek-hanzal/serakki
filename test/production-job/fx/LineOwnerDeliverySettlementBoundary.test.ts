@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -26,6 +30,7 @@ const baseItem = (id: string) => ({
 });
 
 const makeLine = (lineUid: string) => ({
+	...constantLineConditions,
 	uid: lineUid,
 	title: lineUid,
 	description: lineUid,
@@ -46,10 +51,10 @@ const makeLine = (lineUid: string) => ({
 			},
 		},
 	],
-	rules: [],
 });
 
 const config = GameConfigSchema.parse({
+	...constantConditions,
 	materials: [
 		"material",
 		"producer",

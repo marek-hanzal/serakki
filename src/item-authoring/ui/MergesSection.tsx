@@ -104,7 +104,7 @@ const MergeFields = ({
 							merges[index].effect,
 						]}
 						itemRelatedSearchTermsFn={(index) =>
-							readCapabilityRelatedTermsFn(merges[index], targetItems)
+							readCapabilityRelatedTermsFn(merges[index], project.config, targetItems)
 						}
 						label="Merges"
 						key={initialSelectedIndex}

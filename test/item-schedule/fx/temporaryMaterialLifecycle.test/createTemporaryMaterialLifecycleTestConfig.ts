@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -39,6 +43,7 @@ const guaranteedOutput = (itemId: string) => [
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
+		...constantConditions,
 		materials: [
 			"owner",
 			"temporary",
@@ -83,6 +88,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 				maxQueueSize: 2,
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "line:owner",
 						title: "Temporary material",
 						description: "Consumes one or two temporary materials.",
@@ -105,7 +111,6 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 							},
 						],
 						outcome: guaranteedOutput("product"),
-						rules: [],
 					},
 				],
 			},
@@ -114,6 +119,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 
 				lines: [
 					{
+						...constantLineConditions,
 						uid: "expiry:temporary",
 						title: "Expiry",
 						description: "Expiry",
@@ -122,7 +128,6 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 						runtimeMs: 0,
 						input: [],
 						outcome: guaranteedOutput("residue"),
-						rules: [],
 					},
 				],
 				maxQueueSize: 1,

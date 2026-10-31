@@ -390,7 +390,6 @@ it("keeps configuration-only items visible while separating production, usage an
 	const dangling = await inspectFn("dangling");
 	expect(dangling.matches.map(({ nodeId }) => nodeId)).toEqual([
 		"item:emptyClock",
-		"item:emptyLine",
 		"item:emptyUnits",
 	]);
 	const usage = await inspectFn("no-usage");
@@ -428,6 +427,7 @@ it("keeps configuration-only items visible while separating production, usage an
 		],
 	});
 	expect((await inspectFn("reference-only")).matches.map(({ nodeId }) => nodeId)).toEqual([
+		"item:emptyLine",
 		"item:reference",
 	]);
 });

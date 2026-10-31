@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -164,13 +165,14 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 					"c",
 				].map((uid) =>
 					LineSchema.parse({
+						...constantLineConditions,
 						uid,
 						title: uid,
 						trigger: "item-termination",
 						terminationCause: "depleted",
 						runtimeMs: 0,
 						input: [],
-						rules: [],
+
 						outcome: tableFn([
 							{
 								...dropFn(),

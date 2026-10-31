@@ -1,12 +1,13 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphFlowStep } from "~/graph/type/GraphFlowStep";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
-import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+import type { RuleSchema } from "~/production-action/schema/RuleSchema";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 const quantityFn = ({ min, max }: MaterialQuantitySchema.Type): string =>
 	min === max ? `×${min}` : `×${min}–${max ?? "∞"}`;
@@ -24,26 +25,7 @@ const rulesFn = (
 	nodes: ReadonlyMap<string, GraphNode>,
 ): readonly string[] =>
 	rules.map((rule, index) => {
-		const action = match(rule)
-			.with(
-				{
-					type: "runtime:adjust",
-				},
-				({ adjustMs }) => `runtime adjustment=${adjustMs / 1000}s`,
-			)
-			.with(
-				{
-					type: "runtime:multiplier",
-				},
-				({ multiplier }) => `runtime multiplier=${multiplier}`,
-			)
-			.with(
-				{
-					type: P.union("enable", "disable", "show", "hide"),
-				},
-				({ type }) => type,
-			)
-			.exhaustive();
+		const action = rule.type;
 		const conditions = rule.when.map((condition) => {
 			if (condition.type === "in-stack") return "(exact subject belongs to a sleeping form)";
 			const comparison = match(condition)
@@ -127,7 +109,10 @@ export const readGraphFlowEvidenceFn = (
 				kind: "line",
 			},
 			({ data }) => [
-				`Line ${textFn(data.title)}; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}; enable=${data.enable}; show=${data.show}; default=${data.default}; trigger=${data.trigger}; terminationCause=${data.terminationCause ?? "none"}; weight=${data.weight}`,
+				`Line ${textFn(data.title)}; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}; default=${data.default}; trigger=${data.trigger}; terminationCause=${data.terminationCause ?? "none"}; weight=${data.weight}`,
+				...LineConditionFields.map(
+					(field) => `${field} Condition: ${labelFn(nodes, `condition:${data[field]}`)}`,
+				),
 				...data.input.map((input, index) => {
 					const requirement = match(input)
 						.with(
@@ -146,7 +131,6 @@ export const readGraphFlowEvidenceFn = (
 						.exhaustive();
 					return `Input ${index + 1}: ${requirement}${input.units === undefined ? "" : `; units cost=${input.units.cost}; paid by=${input.units.from}`}`;
 				}),
-				...rulesFn("Operation", data.rules, nodes),
 			],
 		)
 		.with(

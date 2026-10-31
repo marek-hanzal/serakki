@@ -46,7 +46,10 @@ const statusFn = (
 				]),
 	].join("\n");
 
-const operationDetailsFn = (operation: GraphDiscoveryOperation): readonly string[] => [
+const operationDetailsFn = (
+	operation: GraphDiscoveryOperation,
+	labelFn: NodeLabelFn,
+): readonly string[] => [
 	...match(operation)
 		.with(
 			{
@@ -68,8 +71,10 @@ const operationDetailsFn = (operation: GraphDiscoveryOperation): readonly string
 							`weight=${line.weight}`,
 						]
 					: []),
-				`show=${line.show}`,
-				`enable=${line.enable}`,
+				`show Condition=${labelFn(`condition:${line.showConditionUid}`)}`,
+				`hide Condition=${labelFn(`condition:${line.hideConditionUid}`)}`,
+				`enable Condition=${labelFn(`condition:${line.enableConditionUid}`)}`,
+				`disable Condition=${labelFn(`condition:${line.disableConditionUid}`)}`,
 				`outcomes=${line.hasOutcomes}`,
 			],
 		)
@@ -131,7 +136,7 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 				`${labelFn(merge.owner)} + ${merge.target === undefined ? "unknown target" : labelFn(merge.target)}${merge.replacement === undefined ? "" : ` → ${labelFn(merge.replacement)}`}${merge.stackForm === undefined ? "" : `; target stack → ${labelFn(merge.stackForm)}`}`,
 		)
 		.otherwise((operation) => labelFn(operation.owner));
-	return `- ${operation.kind}: ${subject}; ${operationDetailsFn(operation).join("; ")}`;
+	return `- ${operation.kind}: ${subject}; ${operationDetailsFn(operation, labelFn).join("; ")}`;
 };
 
 const edgeDetailsFn = (
@@ -170,7 +175,7 @@ const edgeDetailsFn = (
 				if (id !== undefined && id !== edge.from && id !== edge.to)
 					metadata.push(`${role}=${labelFn(id)}`);
 		}
-		metadata.push(...operationDetailsFn(operation));
+		metadata.push(...operationDetailsFn(operation, labelFn));
 	} else if (edge.operationId !== undefined)
 		metadata.push(`operationId=${identityFn(edge.operationId)}`);
 	return metadata.join("; ");

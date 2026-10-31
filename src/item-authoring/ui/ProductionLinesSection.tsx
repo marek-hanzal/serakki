@@ -1,6 +1,7 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { createId } from "@paralleldrive/cuid2";
 import { useStore } from "@tanstack/react-form";
+import { match, P } from "ts-pattern";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import { duplicateLineFn } from "~/production-authoring/fn/duplicateLineFn";
 import { setLineMarkerFn } from "~/production-authoring/fn/setLineMarkerFn";
@@ -68,7 +69,7 @@ export const ProductionLinesSection = ({
 		manual: (
 			<Markdown>
 				{
-					"Each line is a job this Item can perform, with its own duration, ingredients, rules and results. Add a line for each recipe you want to offer.\n\nAdding the first line turns on Production. Removing all lines turns Production off."
+					"Each line is a job this Item can perform, with its own duration, ingredients, Conditions and results. Add a line for each recipe you want to offer.\n\nAdding the first line turns on Production. Removing all lines turns Production off."
 				}
 			</Markdown>
 		),
@@ -93,18 +94,25 @@ export const ProductionLinesSection = ({
 	}[kind];
 	const addLineFn = () => {
 		const currentLines = form.state.values.lines ?? [];
-		const line = createLineFn(currentLines, "", "", createId());
+		const line = createLineFn(currentLines, "", "", createId(), project.config);
 		form.setFieldValue("lines", [
 			...currentLines,
 			{
 				...line,
 				trigger: section.trigger,
-				runtimeMs: kind === "interval" || kind === "lifetime" ? 0 : line.runtimeMs,
-				...("terminationCause" in section
-					? {
-							terminationCause: section.terminationCause,
-						}
-					: {}),
+				runtimeMs: match(kind)
+					.with(P.union("interval", "lifetime"), () => 0)
+					.otherwise(() => line.runtimeMs),
+				...match(section)
+					.with(
+						{
+							terminationCause: P.select(),
+						},
+						(terminationCause) => ({
+							terminationCause,
+						}),
+					)
+					.otherwise(() => ({})),
 				default:
 					section.trigger === "manual" &&
 					!currentLines.some((existing) => existing.default),
@@ -132,7 +140,7 @@ export const ProductionLinesSection = ({
 							lines[index].description ?? "",
 						]}
 						itemRelatedSearchTermsFn={(index) =>
-							readCapabilityRelatedTermsFn(lines[index], project.config.itemById)
+							readCapabilityRelatedTermsFn(lines[index], project.config)
 						}
 						renderItemContentFn={(index, label) => (
 							<ProductionLineOption

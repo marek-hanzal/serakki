@@ -1,3 +1,4 @@
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -39,6 +40,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 				lines: [
 					base.items.owner.lines[0],
 					{
+						...constantLineConditions,
 						uid: "work",
 						title: "Work",
 						runtimeMs: 100,
@@ -58,7 +60,6 @@ it("keeps each completion at its event-time Space after portal transport and own
 								},
 							},
 						],
-						rules: [],
 					},
 				],
 			},

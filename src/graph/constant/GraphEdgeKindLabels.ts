@@ -5,6 +5,7 @@ export const GraphEdgeKindLabels = {
 	"line-unit-selector": "Item supplying Units",
 	"line-unit-cost": "Line unit cost",
 	"line-item-outcome": "Line output",
+	"line-condition": "Line condition",
 	"move-outcome": "Move outcome",
 	"stack-outcome": "Stack active form",
 	"restore-outcome": "Restore predecessor",
