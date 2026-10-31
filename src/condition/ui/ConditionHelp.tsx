@@ -19,7 +19,7 @@ Each RuleSet still requires all its own Rules. A more detailed Condition could a
 
 One complete alternative must pass. You cannot combine the fire from one alternative with the oven requirement from another. There are no extra operators or nested Conditions to configure.
 
-The **Meaning** summary follows your edits and spells out the complete requirement, including every NOT. Conditions also show the Rules inside each named alternative. Long summaries scroll inside the same space, keeping the controls below in place.
+The sentence below the name follows your edits, including every NOT and the Rules inside each named alternative. Long sentences stay on one line and end with an ellipsis.
 
 ## Choose and arrange RuleSets
 

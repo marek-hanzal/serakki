@@ -11,7 +11,7 @@ import { RuleFields, readRuleAddOptionsFn, readRuleLabelFn } from "~/rule/ui/Rul
 import { useRuleSetFormController } from "~/ruleset/ui/useRuleSetFormController";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
-import { RuleSummary } from "~/rule/ui/RuleSummary";
+import { RuleSummary, readRuleSentenceFn } from "~/rule/ui/RuleSummary";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -177,7 +177,15 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 								const rule = rules[index];
 								return rule === undefined
 									? `Rule ${index + 1}`
-									: `Rule ${index + 1} — ${readRuleLabelFn(rule)}`;
+									: `Rule ${index + 1} — ${readRuleSentenceFn(rule, project.config).text}`;
+							}}
+							itemSearchTermsFn={(index) => {
+								const rule = rules[index];
+								return rule === undefined
+									? []
+									: [
+											readRuleLabelFn(rule),
+										];
 							}}
 							addOptions={readRuleAddOptionsFn((rule) =>
 								draft.editFn({

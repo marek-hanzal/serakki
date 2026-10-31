@@ -9,8 +9,6 @@ import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistance
 import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
-import { StudioValueField } from "~/studio-control/ui/StudioValueField";
-import { Scrollable } from "~/ui/ui/Scrollable";
 
 type Props =
 	| {
@@ -21,6 +19,11 @@ type Props =
 			readonly condition: ConditionSchema.Type;
 			readonly ruleSet?: never;
 	  };
+
+interface SentenceFragment {
+	readonly text: string;
+	readonly emphasis?: "value" | "operator";
+}
 
 const numberTextFn = (value: number): string => (Number.isFinite(value) ? String(value) : "—");
 
@@ -54,10 +57,11 @@ const negateFn = (content: ReactNode, not: boolean): ReactNode =>
 		content
 	);
 
-const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): ReactNode => {
-	const valueFn = (value: string) => (
-		<strong className="font-semibold tabular-nums text-foreground">{value}</strong>
-	);
+const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly SentenceFragment[] => {
+	const valueFn = (text: string): SentenceFragment => ({
+		text,
+		emphasis: "value",
+	});
 	const itemFn = (uid: string) =>
 		valueFn(config.itemById.get(uid)?.title ?? (uid === "" ? "—" : `missing Item: ${uid}`));
 	return match(rule)
@@ -65,77 +69,155 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): ReactNode => {
 			{
 				type: "constant",
 			},
-			({ value }) => valueFn(value ? "TRUE" : "FALSE"),
+			({ value }) => [
+				valueFn(value ? "TRUE" : "FALSE"),
+			],
 		)
 		.with(
 			{
 				type: "in-stack",
 			},
-			() => (
-				<>
-					the Item belongs to a sleeping form (held materials and nested Inventories
-					included)
-				</>
-			),
+			() => [
+				{
+					text: "the Item belongs to a sleeping form (held materials and nested Inventories included)",
+				},
+			],
 		)
 		.with(
 			{
 				type: "exists",
 			},
-			({ query }) => (
-				<>
-					{itemFn(query.selector.itemUid)} is present{" "}
-					{ConditionDistancePresentation[query.distance].phrase}
-				</>
-			),
+			({ query }) => [
+				itemFn(query.selector.itemUid),
+				{
+					text: ` is present ${ConditionDistancePresentation[query.distance].phrase}`,
+				},
+			],
 		)
 		.with(
 			{
 				type: "count",
 			},
-			({ query, count }) => (
-				<>
-					the count of {itemFn(query.selector.itemUid)}{" "}
-					{ConditionDistancePresentation[query.distance].phrase} equals{" "}
-					{valueFn(numberTextFn(count))}
-				</>
-			),
+			({ query, count }) => [
+				{
+					text: "the count of ",
+				},
+				itemFn(query.selector.itemUid),
+				{
+					text: ` ${ConditionDistancePresentation[query.distance].phrase} equals `,
+				},
+				valueFn(numberTextFn(count)),
+			],
 		)
 		.with(
 			{
 				type: "range",
 			},
-			({ query, min, max }) => (
-				<>
-					the count of {itemFn(query.selector.itemUid)}{" "}
-					{ConditionDistancePresentation[query.distance].phrase} is{" "}
-					{valueFn(rangeTextFn(min, max))} (inclusive)
-				</>
-			),
+			({ query, min, max }) => [
+				{
+					text: "the count of ",
+				},
+				itemFn(query.selector.itemUid),
+				{
+					text: ` ${ConditionDistancePresentation[query.distance].phrase} is `,
+				},
+				valueFn(rangeTextFn(min, max)),
+				{
+					text: " (inclusive)",
+				},
+			],
 		)
 		.with(
 			{
 				type: "illumination",
 			},
-			({ min, max }) => (
-				<>light at the starting cell is {valueFn(rangeTextFn(min, max))} (inclusive)</>
-			),
+			({ min, max }) => [
+				{
+					text: "light at the starting cell is ",
+				},
+				valueFn(rangeTextFn(min, max)),
+				{
+					text: " (inclusive)",
+				},
+			],
 		)
 		.with(
 			{
 				type: "time",
 			},
 			({ min, max }) =>
-				min === max && GameTimeSchema.safeParse(min).success ? (
-					<>game time is exactly {valueFn(timeTextFn(min))}</>
-				) : (
-					<>
-						game time is between {valueFn(timeTextFn(min))} and{" "}
-						{valueFn(timeTextFn(max))} (inclusive{min > max ? "; across midnight" : ""})
-					</>
-				),
+				min === max && GameTimeSchema.safeParse(min).success
+					? [
+							{
+								text: "game time is exactly ",
+							},
+							valueFn(timeTextFn(min)),
+						]
+					: [
+							{
+								text: "game time is between ",
+							},
+							valueFn(timeTextFn(min)),
+							{
+								text: " and ",
+							},
+							valueFn(timeTextFn(max)),
+							{
+								text: ` (inclusive${min > max ? "; across midnight" : ""})`,
+							},
+						],
 		)
 		.exhaustive();
+};
+
+/** Plain picker labels and rich summaries project the same primitive sentence. */
+export const readRuleSentenceFn = (
+	rule: RuleSchema.Type,
+	config: GameConfig,
+): {
+	readonly text: string;
+	readonly content: ReactNode;
+} => {
+	const body = ruleBodyFn(rule, config);
+	const fragments: readonly SentenceFragment[] = rule.not
+		? [
+				{
+					text: "NOT",
+					emphasis: "operator",
+				},
+				{
+					text: " (",
+				},
+				...body,
+				{
+					text: ")",
+				},
+			]
+		: body;
+	return {
+		text: fragments.map(({ text }) => text).join(""),
+		content: fragments.map(({ text, emphasis }, index) =>
+			match(emphasis)
+				.with("value", () => (
+					<strong
+						key={index}
+						className="font-semibold tabular-nums text-foreground"
+					>
+						{text}
+					</strong>
+				))
+				.with("operator", () => (
+					<strong
+						key={index}
+						className="font-semibold text-accent"
+					>
+						{text}
+					</strong>
+				))
+				.with(undefined, () => text)
+				.exhaustive(),
+		),
+	};
 };
 
 const ruleSetBodyFn = (ruleSet: RuleSetSchema.Type, config: GameConfig): ReactNode =>
@@ -145,7 +227,7 @@ const ruleSetBodyFn = (ruleSet: RuleSetSchema.Type, config: GameConfig): ReactNo
 		ruleSet.rules.map((rule, index) => (
 			<Fragment key={index}>
 				{index === 0 ? null : <span className="font-medium text-foreground"> and </span>}
-				{negateFn(ruleBodyFn(rule, config), rule.not)}
+				{readRuleSentenceFn(rule, config).content}
 			</Fragment>
 		))
 	);
@@ -179,31 +261,23 @@ export const RuleSummary = (props: Props) => {
 		props.ruleSet === undefined
 			? props.condition.ruleSets.length === 0
 			: props.ruleSet.rules.length === 0;
+	const sentence = empty ? (
+		"—"
+	) : (
+		<>
+			<span className="font-medium text-foreground">Passes when </span>
+			{props.ruleSet === undefined
+				? conditionBodyFn(props.condition, config)
+				: ruleSetBodyFn(props.ruleSet, config)}
+			.
+		</>
+	);
 	return (
-		<StudioValueField
-			as="div"
-			label="Meaning"
-			dataUi="RuleSummary"
+		<p
+			className="min-w-0 truncate text-sm leading-6 text-muted"
+			data-ui="RuleSummary"
 		>
-			<Scrollable
-				axis="vertical"
-				className="h-28 rounded-lg border border-line bg-surface-raised px-3 py-2 [scrollbar-gutter:stable]"
-				data-ui="RuleSummaryContent"
-			>
-				<p className="text-sm leading-6 text-muted [overflow-wrap:anywhere]">
-					{empty ? (
-						"—"
-					) : (
-						<>
-							<span className="font-medium text-foreground">Passes when </span>
-							{props.ruleSet === undefined
-								? conditionBodyFn(props.condition, config)
-								: ruleSetBodyFn(props.ruleSet, config)}
-							.
-						</>
-					)}
-				</p>
-			</Scrollable>
-		</StudioValueField>
+			{sentence}
+		</p>
 	);
 };

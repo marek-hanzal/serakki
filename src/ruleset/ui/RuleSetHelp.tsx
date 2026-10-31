@@ -12,7 +12,7 @@ A RuleSet answers one question: **does every Rule in this group pass?** Give the
 
 For example, **Ready to cook** might require a burning campfire nearby **and** at least two potatoes. Having the potatoes without the fire is not enough. This is what **AND** means.
 
-The **Meaning** summary follows your edits and spells out the complete requirement, including every NOT. Conditions also show the Rules inside each named alternative. Long summaries scroll inside the same space, keeping the controls below in place.
+The sentence below the name follows your edits, including every NOT. The Rule picker shows the corresponding fragment for each Rule. Long sentences stay on one line and end with an ellipsis.
 
 ## Add a Rule with +
 

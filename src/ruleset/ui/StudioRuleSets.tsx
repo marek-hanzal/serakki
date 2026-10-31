@@ -8,6 +8,7 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
+import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { Markdown } from "~/ui/ui/Markdown";
@@ -35,7 +36,7 @@ const ruleSetHelp = {
 	content: (
 		<Markdown>
 			{
-				"**A RuleSet groups facts that must all hold together.** Its Rules are joined with **AND**. Give the group a name that explains what it means in your game.\n\nFor example, **Ready to bake** could require an oven nearby **and** enough flour. A Condition can then combine this RuleSet with other ways to meet the same goal.\n\n**All** shows the whole catalog. **Unused** shows RuleSets that no Condition currently refers to. The usage count tells you how many Conditions share each definition; editing it changes the definition for all of them."
+				"**A RuleSet groups facts that must all hold together.** Its Rules are joined with **AND**. Give the group a name that explains what it means in your game.\n\nFor example, **Ready to bake** could require an oven nearby **and** enough flour. A Condition can then combine this RuleSet with other ways to meet the same goal.\n\n**All** shows the whole catalog. **Unused** shows RuleSets that no Condition currently refers to. Editing a shared RuleSet changes it for every Condition that uses it."
 			}
 		</Markdown>
 	),
@@ -47,15 +48,14 @@ export const StudioRuleSets = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const conditionCounts = new Map<string, number>();
+	const usedRuleSetUids = new Set<string>();
 	for (const condition of project.config.conditions)
-		for (const ruleSetUid of new Set(condition.ruleSets.map((entry) => entry.ruleSetUid)))
-			conditionCounts.set(ruleSetUid, (conditionCounts.get(ruleSetUid) ?? 0) + 1);
+		for (const { ruleSetUid } of condition.ruleSets) usedRuleSetUids.add(ruleSetUid);
 	const search = query.trim().toLocaleLowerCase();
 	const entries = project.config.ruleSets
 		.filter(
 			({ uid, title }) =>
-				(filter === "all" || !conditionCounts.has(uid)) &&
+				(filter === "all" || !usedRuleSetUids.has(uid)) &&
 				`${title} ${uid}`.toLocaleLowerCase().includes(search),
 		)
 		.sort(
@@ -182,13 +182,7 @@ export const StudioRuleSets = createClientOnlyFn(() => {
 									>
 										<span className="truncate">{entry.title}</span>
 									</ButtonLink>
-									<p className="text-sm text-muted">
-										{`${entry.rules.length} ${entry.rules.length === 1 ? "Rule" : "Rules"}`}{" "}
-										· {conditionCounts.get(entry.uid) ?? 0}{" "}
-										{conditionCounts.get(entry.uid) === 1
-											? "Condition"
-											: "Conditions"}
-									</p>
+									<RuleSummary ruleSet={entry} />
 								</div>
 								<ArrowRight className="size-4 text-muted" />
 							</li>
