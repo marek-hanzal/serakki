@@ -1,4 +1,5 @@
 import { Markdown } from "~/ui/ui/Markdown";
+import { match, P } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
@@ -233,10 +234,16 @@ export const OutcomeList = ({
 				renderSelectedItemPreviewFn={(index) => (
 					<StudioItemSearchThumbnail
 						item={
-							index === undefined ||
-							(value[index]?.type !== "item" && value[index]?.type !== "stack")
+							index === undefined
 								? undefined
-								: items.get(value[index].itemUid)
+								: match(value[index])
+										.with(
+											{
+												type: P.union("item", "stack"),
+											},
+											({ itemUid }) => items.get(itemUid),
+										)
+										.otherwise(() => undefined)
 						}
 						selected
 					/>

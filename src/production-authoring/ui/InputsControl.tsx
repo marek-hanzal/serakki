@@ -164,81 +164,101 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 						)
 						.exhaustive()
 				}
-				itemSearchTermsFn={(index) => {
-					const input = value[index];
-					if (input.type === "materials")
-						return [
-							input.query.selector.itemUid,
-						];
-					if (input.type === "units") {
-						const itemUid = input.query.selector.itemUid;
-						if (itemUid.length === 0) return [];
-						return [
-							itemUid,
-							readItemLabelFn(itemUid, ""),
-						];
-					}
-					return [];
-				}}
+				itemSearchTermsFn={(index) =>
+					match(value[index])
+						.with(
+							{
+								type: "materials",
+							},
+							(input) => [
+								input.query.selector.itemUid,
+							],
+						)
+						.with(
+							{
+								type: "units",
+							},
+							(input) => {
+								const itemUid = input.query.selector.itemUid;
+								if (itemUid.length === 0) return [];
+								return [
+									itemUid,
+									readItemLabelFn(itemUid, ""),
+								];
+							},
+						)
+						.exhaustive()
+				}
 				label={allowMaterials ? "Line inputs" : "Inputs"}
-				renderItemContentFn={(index, label) => {
-					const input = value[index];
-					if (input.type === "materials") {
-						const { min, max } = input.quantity;
-						return (
-							<StudioCollectionOption
-								label={label}
-								details={
-									<span className="text-xs text-subtle">
-										{min === max ? `×${min}` : `×${min}–${max}`}
-										{" · "}
-										{input.mode === "consume" ? "Consume" : "Reserve"}
-									</span>
-								}
-							>
-								<StudioItemThumbnail
-									size="md"
-									className="rounded-md"
-									materialUid={
-										project.config.itemById.get(input.query.selector.itemUid)
-											?.artwork.materialUid ?? ""
-									}
-								/>
-							</StudioCollectionOption>
-						);
-					}
-					if (input.type === "units") {
-						const units = input.units;
-						const itemUid = input.query.selector.itemUid;
-						return (
-							<StudioCollectionOption
-								label={label}
-								details={
-									<span className="text-xs text-subtle">
-										{units.from === "self" ? "Self" : "Target"}
-										{units.from === "target"
-											? ` · ${BoardDistancePresentation[input.query.distance].label}`
-											: null}
-										{" · "}
-										Cost: {units.cost}
-									</span>
-								}
-							>
-								{itemUid.length === 0 ? null : (
-									<StudioItemThumbnail
-										className="rounded-md"
-										materialUid={
-											project.config.itemById.get(itemUid)?.artwork
-												.materialUid ?? ""
+				renderItemContentFn={(index, label) =>
+					match(value[index])
+						.with(
+							{
+								type: "materials",
+							},
+							(input) => {
+								const { min, max } = input.quantity;
+								return (
+									<StudioCollectionOption
+										label={label}
+										details={
+											<span className="text-xs text-subtle">
+												{min === max ? `×${min}` : `×${min}–${max ?? "∞"}`}
+												{" · "}
+												{input.mode === "consume" ? "Consume" : "Reserve"}
+											</span>
 										}
-										size="md"
-									/>
-								)}
-							</StudioCollectionOption>
-						);
-					}
-					return label;
-				}}
+									>
+										<StudioItemThumbnail
+											size="md"
+											className="rounded-md"
+											materialUid={
+												project.config.itemById.get(
+													input.query.selector.itemUid,
+												)?.artwork.materialUid ?? ""
+											}
+										/>
+									</StudioCollectionOption>
+								);
+							},
+						)
+						.with(
+							{
+								type: "units",
+							},
+							(input) => {
+								const units = input.units;
+								const itemUid = input.query.selector.itemUid;
+								return (
+									<StudioCollectionOption
+										label={label}
+										details={
+											<span className="text-xs text-subtle">
+												{units.from === "self" ? "Self" : "Target"}
+												{units.from === "target"
+													? ` · ${BoardDistancePresentation[input.query.distance].label}`
+													: null}
+												{" · "}
+												Cost: {units.cost}
+											</span>
+										}
+									>
+										{itemUid.length === 0 ? null : (
+											<StudioItemThumbnail
+												className="rounded-md"
+												materialUid={
+													project.config.itemById.get(itemUid)?.artwork
+														.materialUid ?? ""
+												}
+												size="md"
+											/>
+										)}
+									</StudioCollectionOption>
+								);
+							},
+						)
+						.exhaustive()
+				}
 				addOptions={addOptions}
 				onDuplicateFn={(index) =>
 					onChangeFn([
