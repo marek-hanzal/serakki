@@ -175,9 +175,9 @@ Combat can be an authored interaction rather than a separate system. Dragging a 
 
 ## Pollution and Reactive Production
 
-Hint: Item Outcome, Move Outcome, Weighted clock-interval Lines, Units Input, Distance Query, Runtime Rule, Disable Rule
+Hint: Item Outcome, Move Outcome, Weighted clock-interval Lines, Units Input, Distance Query, Disable Condition
 
-A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift uses Move to relocate the same cloud; a rarer dispersal spends its Unit without replacement. Nearby farms can query for pollution and either slow their production with a runtime Rule or disable it entirely. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
+A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift uses Move to relocate the same cloud; a rarer dispersal spends its Unit without replacement. Nearby farms can query for pollution and disable production through their Line's Disable Condition. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
 
 ## Waste Management
 

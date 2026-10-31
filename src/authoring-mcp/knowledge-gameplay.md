@@ -182,7 +182,7 @@ const oneOrTwoHops = [{
 }];
 ```
 
-**Pitfall:** weighted sets choose one alternative; two rolls in one selected set execute sequentially. `close` means one Chebyshev step, `near` exactly two, `near-close` one or two, and `far` any positive distance including adjacent cells. Two hops may return to the original cell. A hop can invoke a directional Merge or receiver transport; the next roll observes its resulting identity/location. A Move with no eligible cell does nothing. These values replace a Line's `outcome`, while its trigger, inputs, rules and other fields are preserved.
+**Pitfall:** weighted sets choose one alternative; two rolls in one selected set execute sequentially. `close` means one Chebyshev step, `near` exactly two, `near-close` one or two, and `far` any positive distance including adjacent cells. Two hops may return to the original cell. A hop can invoke a directional Merge or receiver transport; the next roll observes its resulting identity/location. A Move with no eligible cell does nothing. These values replace a Line's `outcome`, while its trigger, inputs, four Condition references (`enable`, `disable`, `show`, `hide`) and other fields are preserved.
 
 ## Wash a tool while replacing its receiver
 
