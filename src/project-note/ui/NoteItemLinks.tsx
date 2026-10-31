@@ -25,7 +25,7 @@ export const NoteItemLinks = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const items = Array.from(project.config.itemById.values());
+	const items = project.config.itemById;
 	if (itemUids.length === 0) return null;
 	return (
 		<div
@@ -35,7 +35,7 @@ export const NoteItemLinks = ({
 			<span className="text-sm font-semibold">Items:</span>
 			<div className="flex flex-wrap gap-2">
 				{itemUids.map((itemUid) => {
-					const item = items.find((candidate) => candidate.uid === itemUid);
+					const item = items.get(itemUid);
 					return (
 						<div
 							className="flex min-w-0 items-center gap-1 rounded-xl border border-line bg-canvas/50 p-1"
