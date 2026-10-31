@@ -100,14 +100,14 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 			lines.push("", `${label}:`);
 			for (const request of requests) {
 				lines.push(
-					`- ${request.requestId} · line ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+					`- ${request.requestId} · execution ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 				);
 			}
 		};
 		appendQueueFn("Queue added", entry.queueAdded);
 		appendQueueFn("Queue removed", entry.queueRemoved);
 		if (entry.defaultProductionsChanged.length > 0) {
-			lines.push("", "Default lines changed:");
+			lines.push("", "Default Productions changed:");
 			for (const change of entry.defaultProductionsChanged) {
 				lines.push(
 					`- ${formatGameDiagnosticItemPointerTextFn(change.owner)} · ${change.previousProductionUid ?? "none"} → ${change.productionUid ?? "none"}`,

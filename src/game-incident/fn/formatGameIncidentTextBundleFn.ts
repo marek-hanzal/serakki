@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import { formatGameDiagnosticFailureTextFn } from "~/game-incident/fn/formatGameDiagnosticFailureTextFn";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { formatGameDiagnosticItemPointerTextFn } from "~/game-incident/fn/formatGameDiagnosticItemPointerTextFn";
@@ -53,11 +54,11 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 	if (runtime.queue.length === 0) lines.push("No queued requests.");
 	for (const request of runtime.queue) {
 		lines.push(
-			`- ${request.requestId} · line ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+			`- ${request.requestId} · execution ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 		);
 	}
-	lines.push("", "## Default lines", "");
-	if (runtime.defaultProductions.length === 0) lines.push("No explicit default lines.");
+	lines.push("", "## Default Productions", "");
+	if (runtime.defaultProductions.length === 0) lines.push("No explicit Default Productions.");
 	for (const entry of runtime.defaultProductions) {
 		lines.push(
 			`- ${formatGameDiagnosticItemPointerTextFn(entry.owner)} · ${entry.productionUid ?? "disabled"}`,
@@ -77,17 +78,22 @@ export const formatGameIncidentTextBundleFn = (
 		`- Captured: ${report.capturedAt}`,
 		`- Serakki application: ${identity.applicationVersion}`,
 		`- Session: ${identity.sessionId}`,
-		...("packageId" in identity
-			? [
-					`- Package: ${identity.packageId}`,
+		...match(identity)
+			.with(
+				{
+					packageId: P.select(),
+				},
+				(packageId, identity) => [
+					`- Package: ${packageId}`,
 					`- Content hash: ${identity.contentHash}`,
 					`- Game version: ${identity.gameVersion}`,
 					`- Serakki writer: ${identity.serakkiVersion}`,
-				]
-			: [
-					`- Studio project: ${identity.projectId}`,
-					`- Project revision: ${identity.projectRevision}`,
-				]),
+				],
+			)
+			.otherwise((identity) => [
+				`- Studio project: ${identity.projectId}`,
+				`- Project revision: ${identity.projectRevision}`,
+			]),
 		`- Restored save: ${identity.restored ? "yes" : "no"}`,
 		...(failure === null
 			? [
