@@ -78,9 +78,11 @@ describe("main canonical occupancy", () => {
 			]),
 		);
 		Effect.runSync(store.releaseActorFx(exiting.item.id));
-		// A retained physical actor can appear in both teardown inventories.
+		// Reclaiming the exact physical actor transfers its one lease back to the live map.
 		Effect.runSync(store.releaseActorFx(first.item.id));
 		Effect.runSync(store.setActorFx(first));
+		expect(store.exitingActors.has(first)).toBe(false);
+		expect(store.actors.get(first.item.id)).toBe(first);
 		const result = Effect.runSyncExit(store.closeFx);
 		expect(Exit.isFailure(result)).toBe(true);
 		if (Exit.isFailure(result)) {

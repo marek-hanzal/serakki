@@ -86,13 +86,29 @@ authored Material or Engine state.
   A same-slot replacement without
   that birth relationship also crossfades. Newly
   admitted outbound deliveries pull their existing Board actor toward
-  the live input owner, using the exact previous and final Runtime identities; missing visuals simply
-  use the final snapshot.
+  the live input owner, using the exact previous and final Runtime identities. A changed canonical
+  delivery generation replaces that same actor's flight from its visible pose, including a return
+  after the input owner disappears. Landing before canonical settlement keeps the exact actor
+  available for that retarget; returning to the Board transfers its existing physical actor back
+  into the live map. Missing visuals use the final snapshot.
 - Move keeps the same actor during empty-cell travel. When Move merges into an occupied cell, its
   actor travels to the target before the target's ordinary Merge replacement or departure begins.
-  A surviving actor then travels to its canonical relocation cell. Multiple contacts follow commit
-  order, including contacts committed while a flight is active; a target that is also moving waits
-  for its incoming contact before departing. A new Board arrival retires pending contact presentation.
+  A surviving actor then travels to its canonical relocation cell. Each source retains its active
+  contact and at most the newest queued contact. Faster commits replace older queued destinations
+  and immediately release their stale targets; completed contacts are removed rather than archived.
+  Move contacts within one commit precede newly admitted delivery departures. An outgoing actor
+  waits only for earlier incoming contacts, so a later contact cannot form a visual dependency cycle.
+  Both Move and delivery contacts retain their exact visible target until arrival when needed;
+  canonical retargeting or coalescing releases the obsolete dependency instead of waiting for it.
+  Reuse of a departing actor's former Board slot retires its obsolete choreography. Visual receipts
+  and retained actors therefore follow current Board identities and bounded pending contacts,
+  rather than accumulating every historical commit. This is presentation ownership, never a
+  reconstructed gameplay store or a delay in Engine work.
+- Resize, drop refresh and other same-Board rebases invalidate old contact receipts before
+  cancelling their requests, destroy released actors and preserve the living actor instances.
+  A new Board arrival also replaces those living actors. Late completion callbacks cannot claim
+  a newer flight, revive a retired actor or leave a released source parked in the transient layer.
+  Scene close uses the same retirement boundary before disposing its other owners.
 - Space navigation and explicit reset use one native same-document View Transition with a roughly 200 ms crossfade.
   The browser retains outgoing pixels. Its update callback replaces the single live Board from
   the latest committed snapshot and fits the camera immediately. Cold artwork settles before

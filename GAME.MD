@@ -433,6 +433,8 @@ Hydration and Runtime commits require every current/previous instance, Board loc
 
 Committed gameplay feedback may trail canonical Runtime and may redirect, shorten, collapse, or skip choreography. It never determines readiness, validity, placement, queue/job state, Tick progress, save, or event publication; a new subscriber never receives old events merely because another surface is still animating them. Explicit Game Menu playback pause is separate from this feedback choreography.
 
+Move presentation retains each source's active contact and newest pending contact, releasing superseded visual dependencies. A removed target may remain visible until an incoming Move or material flight reaches it. Delivery generations retarget the same physical actor from its current pose. Cancellation and geometry rebase explicitly retire pending visual ownership; obsolete callbacks cannot revive a retired actor or complete a newer flight. Feedback follows causal contact order without mutually waiting on later contacts.
+
 Do not add queue reordering, wall-clock job timestamps, reverse reservation history, partial outcome, passive-storage production, or gameplay truth reconstructed from UI/events without an explicit new product design.
 
 Production jobs never dim item artwork. On the Board, timed jobs project production progress unless Item `progress` is `hidden`; instant jobs preserve the item’s lifetime indicator without flashing a production state.

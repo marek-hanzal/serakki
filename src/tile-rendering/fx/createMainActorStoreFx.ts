@@ -88,6 +88,7 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 					return;
 				}
 
+				exitingActors.delete(actor);
 				actors.set(actor.item.id, actor);
 			}),
 			closeFx: Effect.gen(function* () {

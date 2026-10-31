@@ -65,7 +65,9 @@ vi.mock("~/tile-presentation/fx/readTileActorsFx", () => ({
 
 vi.mock("~/tile-rendering/fx/createActorVisualFx", async () => {
 	const { Effect: EffectModule } = await import("effect");
-	const { Container: PixiContainer } = await import("pixi.js");
+	const { createDragActor } = await import(
+		"~test/tile-interaction/fx/MainDragController.test/actors"
+	);
 	return {
 		createActorVisualFx: ({
 			item,
@@ -75,18 +77,11 @@ vi.mock("~/tile-rendering/fx/createActorVisualFx", async () => {
 			readonly size: number;
 		}) =>
 			EffectModule.sync(() => {
-				const visual = {
-					container: new PixiContainer({
-						eventMode: "none",
-						label: `TestVisual:${item.revision}`,
-					}),
-					item,
-					readyListeners: new Set(),
-					releaseTexturesFn: () => {},
-					size,
-					textureGeneration: 1,
-					textureState: "loading",
-				};
+				const visual = createDragActor(item).currentVisual;
+				visual.container.label = `TestVisual:${item.revision}`;
+				visual.size = size;
+				visual.textureGeneration = 1;
+				visual.textureState = "loading";
 				createdVisualState.created.push(visual);
 				return visual;
 			}),
@@ -263,6 +258,7 @@ export const createActorStore = (actor: PixiTileActor) => {
 				}),
 			setActorFx: (nextActor: PixiTileActor) =>
 				Effect.sync(() => {
+					exitingActors.delete(nextActor);
 					actors.set(nextActor.item.id, nextActor);
 				}),
 		} satisfies MainActorStore,
@@ -401,6 +397,11 @@ const createPresentation = (animator: ActorAnimator) => {
 	const travels: Parameters<PresentationRuntime["travelFx"]>[0][] = [];
 	const traveling = new Set<PixiTileActor>();
 	const activeArrivals = new Set<PixiTileActor>();
+	const cancelActorFx = (actor: PixiTileActor) =>
+		Effect.gen(function* () {
+			if (traveling.delete(actor)) yield* animator.cancelChannelFx(actor, "pose");
+			if (activeArrivals.delete(actor)) actor.container.eventMode = "static";
+		});
 	return {
 		appears,
 		disappears,
@@ -448,13 +449,15 @@ const createPresentation = (animator: ActorAnimator) => {
 				}),
 			isTravelingFx: (actor) =>
 				Effect.sync(() => traveling.has(actor) || activeArrivals.has(actor)),
-			cancelActorFx: (actor) =>
-				Effect.sync(() => {
-					traveling.delete(actor);
-					if (activeArrivals.delete(actor)) actor.container.eventMode = "static";
-				}),
+			cancelActorFx,
 			isSettledFx: Effect.succeed(true),
-			cancelAllFx: Effect.void,
+			cancelAllFx: Effect.gen(function* () {
+				for (const actor of new Set([
+					...traveling,
+					...activeArrivals,
+				]))
+					yield* cancelActorFx(actor);
+			}),
 			closeFx: Effect.void,
 		} satisfies PresentationRuntime,
 	};
@@ -504,7 +507,7 @@ export const createReconcilerHarness = ({
 		occlusionLayer: new RenderLayer(),
 
 		closeFx: Effect.void,
-		readBoardPoseFx: () =>
+		readBoardPoseFx: (_location: TileActorItem["location"]) =>
 			Effect.succeed(
 				readPose
 					? {
