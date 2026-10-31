@@ -51,11 +51,11 @@ type Props = {
 export const QueryDistanceControl = (props: Props) => {
 	const options = props.allowSpaces
 		? [
+				...boardDistanceOptions,
 				{
 					...ConditionDistancePresentation.spaces,
 					value: "spaces",
 				} as const,
-				...boardDistanceOptions,
 			]
 		: boardDistanceOptions;
 	return (
