@@ -2231,9 +2231,33 @@
 		"LineReferencesSchema": {
 			"type": "array",
 			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
 			},
-			"uniqueItems": true
+			"uniqueItems": true,
+			"x-serakki-canonical-validation": [
+				"unique-line-reference-uids"
+			],
+			"description": "An ordered weighted pool. Each local lineUid may appear only once, even with a different weight; canonical admission enforces this identity constraint."
+		},
+		"LineReferenceSchema": {
+			"type": "object",
+			"properties": {
+				"lineUid": {
+					"description": "The exact local Line definition in this candidate pool.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"weight": {
+					"default": 1,
+					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 999
+				}
+			},
+			"required": [
+				"lineUid"
+			],
+			"additionalProperties": false
 		},
 		"MergeSchema": {
 			"oneOf": [
@@ -3341,13 +3365,6 @@
 				"disable": {
 					"description": "The Condition that vetoes admission or continuation when it passes.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative selection weight when a caller chooses one eligible Line from a list.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
 				},
 				"input": {
 					"type": "array",

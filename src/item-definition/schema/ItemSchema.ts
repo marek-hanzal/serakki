@@ -140,7 +140,7 @@ export const ItemSchema = z
 			"lifetime",
 			"units",
 		] as const)
-			for (const [index, lineUid] of (item[consumer]?.lines ?? []).entries()) {
+			for (const [index, { lineUid }] of (item[consumer]?.lines ?? []).entries()) {
 				const line = item.lines.find(({ uid }) => uid === lineUid);
 				if (!line?.input.some((input) => input.type === "materials")) continue;
 				context.addIssue({
@@ -149,6 +149,7 @@ export const ItemSchema = z
 						consumer,
 						"lines",
 						index,
+						"lineUid",
 					],
 					message: `Line ${line.title} requires material delivery. Use it in Production; immediate reactions support Unit inputs only.`,
 				});

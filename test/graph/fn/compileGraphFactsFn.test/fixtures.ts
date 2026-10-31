@@ -224,8 +224,6 @@ export const adversarialConfigFn = () => {
 				},
 				lines: [
 					lineFn("A-L", {
-						weight: 999,
-
 						enable: "available",
 						disable: "blocked",
 						input: [

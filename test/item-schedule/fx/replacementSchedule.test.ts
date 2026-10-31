@@ -100,7 +100,10 @@ it.each([
 							lifetime: {
 								durationMs: 100,
 								lines: [
-									"remove",
+									{
+										lineUid: "remove",
+										weight: 1,
+									},
 								],
 							},
 						},
@@ -146,7 +149,10 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 					interval: {
 						intervalMs: 100,
 						lines: [
-							"pulse",
+							{
+								lineUid: "pulse",
+								weight: 1,
+							},
 						],
 					},
 				}),
@@ -184,7 +190,10 @@ it("ages a replacement normally when it already existed before the step", () => 
 					lifetime: {
 						durationMs: 100,
 						lines: [
-							"remove",
+							{
+								lineUid: "remove",
+								weight: 1,
+							},
 						],
 					},
 				}),

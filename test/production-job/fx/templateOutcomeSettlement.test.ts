@@ -119,7 +119,10 @@ it("does not publish a line spawn erased by the owner's depletion Space", () => 
 	config.items.forge!.units = {
 		amount: 1,
 		lines: [
-			"line:forge:termination:0",
+			{
+				lineUid: "line:forge:termination:0",
+				weight: 1,
+			},
 		],
 	};
 	config.items.forge!.lines.push({
@@ -217,7 +220,10 @@ it("keeps normal and Unit reaction output while empty Lifetime and Units pools l
 	config.items.forge!.units = {
 		amount: 1,
 		lines: [
-			"line:forge:termination:1",
+			{
+				lineUid: "line:forge:termination:1",
+				weight: 1,
+			},
 		],
 	};
 	config.items.forge!.lines.push({

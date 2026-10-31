@@ -50,7 +50,10 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 		interval: {
 			intervalMs: 100,
 			lines: [
-				"pulse",
+				{
+					lineUid: "pulse",
+					weight: 1,
+				},
 			],
 		},
 	});

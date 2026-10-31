@@ -20,15 +20,6 @@ export const LineSchema = z
 		disable: IdSchema.describe(
 			"The Condition that vetoes admission or continuation when it passes.",
 		),
-		weight: z
-			.number()
-			.int()
-			.min(1)
-			.max(999)
-			.default(1)
-			.describe(
-				"Relative selection weight when a caller chooses one eligible Line from a list.",
-			),
 		input: z
 			.array(InputSchema)
 			.describe("The inputs the caller validates and commits before executing this Line."),

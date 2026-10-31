@@ -56,7 +56,7 @@ A Reset Space outcome can replace an instance's Board while the player is elsewh
 
 Hint: Line Definition, Production Binding, Default Production, Job Queue
 
-An Item owns standalone Lines with a name, description, Artwork, availability Conditions, inputs, weight and Outcomes. A definition has no duration, Default, player interface, visibility or Influences. Optional `production: { maxQueueSize, lines }` supplies manual uses: each row has its own immutable `uid`, local `lineUid`, `runtimeMs`, Default, visibility, interface and Influences. Several uses can share one definition. Interval, Lifetime and existing Units depletion instead reference local Line UIDs directly; those references add no work duration or Production settings.
+An Item owns standalone Lines with a name, description, Artwork, availability Conditions, inputs and Outcomes. A definition has no duration, Default, player interface, visibility or Influences. Optional `production: { maxQueueSize, lines }` supplies manual uses: each row has its own immutable `uid`, local `lineUid`, `runtimeMs`, Default, visibility, interface and Influences. Several uses can share one definition. Interval, Lifetime and existing Units depletion instead reference local Lines through `{ lineUid, weight }` pairs, with each weight owned by that consumer; those references add no work duration or Production settings.
 
 For visible Lines on a `default` UI Item, actively choose fitting Artwork for `line.artwork` instead of leaving this optional field empty by default. It gives the Line a visual backdrop in Item Detail and makes its production row look substantially better in the game.
 
@@ -164,9 +164,9 @@ Hint: Item Units, Units Input, Merge Spend, Depletion Reaction, Remove
 
 Hint: Interval, Lifetime
 
-`interval: { intervalMs, lines }` and `lifetime: { durationMs, lines }` each contain only a duration of at least 100 ms and a unique ordered pool of local Line UIDs. Their clocks continue in ordinary held storage, independently of Line availability, and freeze for their exact sleeping form. A Condition on a candidate Line does not pause either clock.
+`interval: { intervalMs, lines }` and `lifetime: { durationMs, lines }` each contain only a duration of at least 100 ms and a unique ordered pool of local `{ lineUid, weight }` references. Their clocks continue in ordinary held storage, independently of Line availability, and freeze for their exact sleeping form. A Condition on a candidate Line does not pause either clock.
 
-Each Interval pulse chooses one eligible Line by definition weight and attempts it atomically. Input-free Lines and Units-only payments are supported; material inputs require Production and are rejected in timer pools. If no Line is available or the chosen attempt is blocked, that pulse is skipped without a fallback choice, partial payment, queued request, Job, buffer or delivery. A pulse outside the Board earns no catch-up work.
+Each Interval pulse chooses one eligible Line by its reference weight and attempts it atomically. Input-free Lines and Units-only payments are supported; material inputs require Production and are rejected in timer pools. If no Line is available or the chosen attempt is blocked, that pulse is skipped without a fallback choice, partial payment, queued request, Job, buffer or delivery. A pulse outside the Board earns no catch-up work.
 
 Lifetime fires only on its positive-to-zero transition. It chooses and attempts one eligible Line once, with the same atomic input-free/Units-only boundary. An unavailable or blocked reaction consumes the event; remaining at zero never retries it. The owner remains unless an explicit Outcome removes or transforms it. Its Interval continues and its Production stays open under their own requirements after Lifetime reaches zero. There are no death scans, termination modes, work-draining phases or automatic removal at zero.
 
@@ -291,6 +291,6 @@ const retire = {
 };
 ```
 
-First author `noticePresentConditionUid` with an exists Rule over noticeQuery. Add retire to the actor’s definitions and its UID to `interval.lines`. For competing movement Lines use that Condition as Disable, preserving existing veto alternatives. The instant attempt pays the marker Unit and explicitly removes the actor. An absent Outcome would leave the actor in place; zero Units does not substitute for Remove.
+First author `noticePresentConditionUid` with an exists Rule over noticeQuery. Add retire to the actor’s definitions and `{ lineUid: retire.uid, weight: 1 }` to `interval.lines`. For competing movement Lines use that Condition as Disable, preserving existing veto alternatives. The instant attempt pays the marker Unit and explicitly removes the actor. An absent Outcome would leave the actor in place; zero Units does not substitute for Remove.
 
 **Pitfall:** a pulse chooses one eligible Line, not a fallback sequence. Gate required facts before selection. This Units-only Line pays and settles in its pulse without creating a request, Job, buffer or delivery. Production supplies work duration separately. Query counts observe identities rather than remaining Units; explicit removal is what makes the actor disappear, so verify the resulting Runtime. Omit an absent Outcome table instead of saving an empty array.

@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { selectLineFx } from "~/production-line/fx/selectLineFx";
@@ -21,8 +20,8 @@ export const selectItemLineFx = Effect.fn("selectItemLineFx")(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;
 }) {
-	const lines: LineSchema.Type[] = [];
-	for (const lineUid of item.item[type]?.lines ?? []) {
+	const lines: selectLineFx.Candidate[] = [];
+	for (const { lineUid, weight } of item.item[type]?.lines ?? []) {
 		const line = readItemLineFn({
 			item: item.item,
 			lineUid,
@@ -34,7 +33,10 @@ export const selectItemLineFx = Effect.fn("selectItemLineFx")(function* ({
 					lineUid,
 				}),
 			);
-		lines.push(line);
+		lines.push({
+			line,
+			weight,
+		});
 	}
 	return yield* selectLineFx({
 		lines,

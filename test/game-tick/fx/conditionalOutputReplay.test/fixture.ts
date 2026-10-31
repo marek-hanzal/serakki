@@ -106,7 +106,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				lifetime: {
 					durationMs: markerDuration,
 					lines: [
-						"expiry:temporaryPlain",
+						{
+							lineUid: "expiry:temporaryPlain",
+							weight: 1,
+						},
 					],
 				},
 			},
@@ -125,7 +128,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				lifetime: {
 					durationMs: 600,
 					lines: [
-						"expiry:temporaryOutput",
+						{
+							lineUid: "expiry:temporaryOutput",
+							weight: 1,
+						},
 					],
 				},
 			},
@@ -144,7 +150,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				units: {
 					amount: 1,
 					lines: [
-						"payer:termination",
+						{
+							lineUid: "payer:termination",
+							weight: 1,
+						},
 					],
 				},
 			},
@@ -169,7 +178,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						? {
 								amount: 1,
 								lines: [
-									"producer:termination",
+									{
+										lineUid: "producer:termination",
+										weight: 1,
+									},
 								],
 							}
 						: undefined,

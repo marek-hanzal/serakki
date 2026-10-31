@@ -152,7 +152,7 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					description={
 						<Markdown>
 							{
-								"Production is enabled when the item has at least one line.\n\nEach line has its own time, requirements, rules and output. All lines share one queue.\n"
+								"Lines define shared requirements and Outcomes. Enable Production separately, then choose which Lines it offers. An enabled Production can have no assignments yet.\n\nEach assignment owns its duration and player controls. All assignments on this Item share one queue. A Line definition alone does not enable Production."
 							}
 						</Markdown>
 					}

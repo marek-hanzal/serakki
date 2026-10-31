@@ -122,7 +122,10 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	project.config.itemById.get("A")!.interval = {
 		intervalMs: 100,
 		lines: [
-			"A-L",
+			{
+				lineUid: "A-L",
+				weight: 1,
+			},
 		],
 	};
 	const filtered = await Effect.runPromise(

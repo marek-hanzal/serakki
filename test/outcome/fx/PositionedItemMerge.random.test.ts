@@ -162,9 +162,18 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 				units: {
 					amount: 1,
 					lines: [
-						"a",
-						"b",
-						"c",
+						{
+							lineUid: "a",
+							weight: 1,
+						},
+						{
+							lineUid: "b",
+							weight: 1,
+						},
+						{
+							lineUid: "c",
+							weight: 1,
+						},
 					],
 				},
 				lines: [

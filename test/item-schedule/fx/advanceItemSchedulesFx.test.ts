@@ -155,7 +155,10 @@ it.each([
 		lifetime: {
 			durationMs: 100,
 			lines: [
-				"remove",
+				{
+					lineUid: "remove",
+					weight: 1,
+				},
 			],
 		},
 		lines: [

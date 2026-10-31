@@ -17,7 +17,7 @@ export type GraphDiscoveryOperation = {
 			readonly default?: boolean;
 			readonly trigger?: LineTriggerEnumSchema.Type;
 			readonly terminationCause?: LineUseCauseSchema.Type;
-			readonly weight: number;
+			readonly weight?: number;
 			readonly showConditionUid?: string;
 			readonly hideConditionUid?: string;
 			readonly enableConditionUid: string;

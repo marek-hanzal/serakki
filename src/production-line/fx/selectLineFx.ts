@@ -3,7 +3,15 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+
+export namespace selectLineFx {
+	export interface Candidate {
+		readonly line: LineSchema.Type;
+		readonly weight: LineReferenceSchema.Type["weight"];
+	}
+}
 
 /** Gates filter the authored pool before one weighted draw; inputs do not bias selection. */
 export const selectLineFx = Effect.fn("selectLineFx")(function* ({
@@ -13,33 +21,33 @@ export const selectLineFx = Effect.fn("selectLineFx")(function* ({
 	runtime,
 	randomSeed,
 }: {
-	readonly lines: readonly LineSchema.Type[];
+	readonly lines: readonly selectLineFx.Candidate[];
 	readonly origin: BoardLocationSchema.Type;
 	readonly subjectItemId: IdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;
 }) {
-	const pool: LineSchema.Type[] = [];
-	for (const line of lines)
+	const pool: selectLineFx.Candidate[] = [];
+	for (const candidate of lines)
 		if (
 			(yield* evaluateConditionGateFx({
-				allow: line.enable,
-				veto: line.disable,
+				allow: candidate.line.enable,
+				veto: candidate.line.disable,
 				origin,
 				subjectItemId,
 				runtime,
 			})).active
 		)
-			pool.push(line);
-	if (pool.length < 2) return pool[0];
+			pool.push(candidate);
+	if (pool.length < 2) return pool[0]?.line;
 
 	let draw = yield* Random.nextBetween(
 		0,
-		pool.reduce((total, line) => total + line.weight, 0),
+		pool.reduce((total, candidate) => total + candidate.weight, 0),
 	).pipe(Random.withSeed(randomSeed));
-	for (const line of pool) {
-		draw -= line.weight;
-		if (draw < 0) return line;
+	for (const candidate of pool) {
+		draw -= candidate.weight;
+		if (draw < 0) return candidate.line;
 	}
-	return pool[pool.length - 1];
+	return pool[pool.length - 1]?.line;
 });

@@ -48,7 +48,10 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 		lifetime: {
 			durationMs: 300,
 			lines: [
-				"blocker-expiry",
+				{
+					lineUid: "blocker-expiry",
+					weight: 1,
+				},
 			],
 		},
 		lines: [

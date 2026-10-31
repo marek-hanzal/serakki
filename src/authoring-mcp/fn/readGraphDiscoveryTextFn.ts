@@ -88,7 +88,7 @@ const operationDetailsFn = (
 					: [
 							`terminationCause=${line.terminationCause}`,
 						]),
-				...(line.trigger !== "manual"
+				...(line.weight !== undefined
 					? [
 							`weight=${line.weight}`,
 						]

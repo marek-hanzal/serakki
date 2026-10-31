@@ -43,7 +43,7 @@ export const readGraphOperationSummaryFn = (
 					: {
 							terminationCause: execution?.terminationCause,
 						}),
-				weight: data.weight,
+				weight: execution?.weight,
 				showConditionUid: execution?.show,
 				hideConditionUid: execution?.hide,
 				enableConditionUid: data.enable,

@@ -168,25 +168,22 @@ const OperationSummary = ({
 									{
 										type: "interval",
 									},
-									() =>
-										`${owner?.intervalSeconds === undefined ? "On Interval" : `Every ${formatDurationFn(owner.intervalSeconds * 1000)}`} · Weight ${data.weight}`,
+									({ weight }) =>
+										`${owner?.intervalSeconds === undefined ? "On Interval" : `Every ${formatDurationFn(owner.intervalSeconds * 1000)}`} · Weight ${weight}`,
 								)
 								.with(
 									{
 										type: "lifetime",
 									},
-									() => `When Lifetime ends · Weight ${data.weight}`,
+									({ weight }) => `When Lifetime ends · Weight ${weight}`,
 								)
 								.with(
 									{
 										type: "units",
 									},
-									() => `When Units run out · Weight ${data.weight}`,
+									({ weight }) => `When Units run out · Weight ${weight}`,
 								)
-								.with(
-									P.nullish,
-									() => `Unbound Line definition · Weight ${data.weight}`,
-								)
+								.with(P.nullish, () => "Unbound Line definition")
 								.exhaustive()}
 						</p>
 						<dl className="grid gap-1 text-xs">

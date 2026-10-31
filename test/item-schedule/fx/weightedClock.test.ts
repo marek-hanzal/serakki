@@ -7,23 +7,30 @@ import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import {
+	createLine,
+	createOutput,
+} from "~test/game-config-validation/support/gameValidationTestSource";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig, spawnClockItemFx } from "./clockSchedule.test/fixture";
 
 const weightedLines = [
-	{
-		...createLine({
-			uid: "light",
-		}),
-		weight: 1,
-	},
-	{
-		...createLine({
-			uid: "heavy",
-		}),
-		weight: 9,
-	},
+	createLine({
+		uid: "light",
+		outcome: createOutput([
+			{
+				itemUid: "result",
+			},
+		]),
+	}),
+	createLine({
+		uid: "heavy",
+		outcome: createOutput([
+			{
+				itemUid: "expired",
+			},
+		]),
+	}),
 ];
 
 describe("weighted Clock admission", () => {
@@ -46,22 +53,29 @@ describe("weighted Clock admission", () => {
 						interval: {
 							intervalMs: 100,
 							lines: [
-								"gated",
-								"vetoed",
-								"hidden",
+								{
+									lineUid: "gated",
+									weight: 999,
+								},
+								{
+									lineUid: "vetoed",
+									weight: 999,
+								},
+								{
+									lineUid: "hidden",
+									weight: 1,
+								},
 							],
 						},
 						lines: [
 							{
 								...weightedLines[0],
 								uid: "gated",
-								weight: 999,
 								enable: "condition:clock:permit",
 							},
 							{
 								...weightedLines[0],
 								uid: "vetoed",
-								weight: 999,
 								disable: "condition:clock:self",
 							},
 							{
@@ -84,6 +98,7 @@ describe("weighted Clock admission", () => {
 				const owner = yield* spawnClockItemFx();
 				const runtime = yield* readRuntimeFx();
 				const draws: string[] = [];
+				const lifetimeDraws: string[] = [];
 				for (let pulseSequence = 0; pulseSequence < 300; pulseSequence++) {
 					const line = yield* selectItemLineFx({
 						type: "interval",
@@ -99,6 +114,14 @@ describe("weighted Clock admission", () => {
 						},
 					});
 					if (line !== undefined) draws.push(line.uid);
+					const lifetimeLine = yield* selectItemLineFx({
+						type: "lifetime",
+						origin: owner.location,
+						randomSeed: `pulse:${pulseSequence}`,
+						runtime,
+						item: owner,
+					});
+					if (lifetimeLine !== undefined) lifetimeDraws.push(lifetimeLine.uid);
 				}
 				const first = yield* replayRuntimeStepsFx({
 					runtime,
@@ -119,6 +142,8 @@ describe("weighted Clock admission", () => {
 				});
 				return {
 					draws,
+					lifetimeDraws,
+					started: first.runtime,
 					resumed: resumed.runtime,
 					uninterrupted: uninterrupted.runtime,
 				};
@@ -126,25 +151,31 @@ describe("weighted Clock admission", () => {
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lines: [
-							{
-								...createLine({
-									uid: "light",
-								}),
-								weight: 1,
-							},
-							{
-								...createLine({
-									uid: "heavy",
-								}),
-								weight: 9,
-							},
-						],
+						lifetime: {
+							durationMs: 10_000,
+							lines: [
+								{
+									lineUid: "light",
+									weight: 9,
+								},
+								{
+									lineUid: "heavy",
+									weight: 1,
+								},
+							],
+						},
+						lines: weightedLines,
 						interval: {
 							intervalMs: 100,
 							lines: [
-								"light",
-								"heavy",
+								{
+									lineUid: "light",
+									weight: 1,
+								},
+								{
+									lineUid: "heavy",
+									weight: 9,
+								},
 							],
 						},
 					}),
@@ -154,8 +185,19 @@ describe("weighted Clock admission", () => {
 		// Fixed owner/cursor seeds make this a repeatable distribution regression, not a probabilistic test.
 		expect(result.draws.filter((id) => id === "heavy").length).toBeGreaterThan(240);
 		expect(result.draws).toContain("light");
-		expect(result.resumed.jobQueue.map((request) => request.executionUid)).toEqual(
-			result.uninterrupted.jobQueue.map((request) => request.executionUid),
+		expect(result.lifetimeDraws.filter((id) => id === "light").length).toBeGreaterThan(240);
+		expect(result.lifetimeDraws).toContain("heavy");
+		expect(result.started.items.some(({ item }) => item.uid !== "clock")).toBe(true);
+		expect(
+			result.resumed.items.map(({ item, location }) => ({
+				itemUid: item.uid,
+				location,
+			})),
+		).toEqual(
+			result.uninterrupted.items.map(({ item, location }) => ({
+				itemUid: item.uid,
+				location,
+			})),
 		);
 		expect(result.resumed.items[0].schedule).toEqual(result.uninterrupted.items[0].schedule);
 		expect(result.resumed.items[0].schedule?.pulseSequence).toBe(20);
@@ -240,25 +282,18 @@ describe("weighted Clock admission", () => {
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lines: [
-							{
-								...createLine({
-									uid: "light",
-								}),
-								weight: 1,
-							},
-							{
-								...createLine({
-									uid: "heavy",
-								}),
-								weight: 9,
-							},
-						],
+						lines: weightedLines,
 						interval: {
 							intervalMs: 100,
 							lines: [
-								"light",
-								"heavy",
+								{
+									lineUid: "light",
+									weight: 1,
+								},
+								{
+									lineUid: "heavy",
+									weight: 9,
+								},
 							],
 						},
 						units: {
@@ -274,6 +309,8 @@ describe("weighted Clock admission", () => {
 			result.empty,
 		]) {
 			expect(step.runtime.jobQueue).toEqual([]);
+			expect(step.runtime.items).toHaveLength(1);
+			expect(step.runtime.items[0].item.uid).toBe("clock");
 			expect(step.runtime.items[0].schedule?.pulseSequence).toBe(1);
 		}
 	});

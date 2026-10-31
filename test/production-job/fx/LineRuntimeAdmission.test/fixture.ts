@@ -105,7 +105,10 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			lifetime: {
 				durationMs: 200,
 				lines: [
-					"remove:modifier",
+					{
+						lineUid: "remove:modifier",
+						weight: 1,
+					},
 				],
 			},
 		});

@@ -481,7 +481,7 @@ describe("receiver-owned Space merge", () => {
 				title: "line",
 				description: "line",
 				enable: "condition:always",
-				weight: 1,
+
 				input: [
 					{
 						type: "materials",

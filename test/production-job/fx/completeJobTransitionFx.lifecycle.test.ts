@@ -338,7 +338,10 @@ const lifecycleConfig = GameConfigSchema.parse({
 			units: {
 				amount: 1,
 				lines: [
-					"line:terminal:end",
+					{
+						lineUid: "line:terminal:end",
+						weight: 1,
+					},
 				],
 			},
 		},
@@ -408,7 +411,10 @@ const lifecycleConfig = GameConfigSchema.parse({
 			units: {
 				amount: 1,
 				lines: [
-					"line:terminal-rejected:end",
+					{
+						lineUid: "line:terminal-rejected:end",
+						weight: 1,
+					},
 				],
 			},
 		},
@@ -462,7 +468,10 @@ const lifecycleConfig = GameConfigSchema.parse({
 			units: {
 				amount: 2,
 				lines: [
-					"line:finite-queue:remove",
+					{
+						lineUid: "line:finite-queue:remove",
+						weight: 1,
+					},
 				],
 			},
 		},

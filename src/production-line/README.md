@@ -23,7 +23,7 @@ This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.m
 
 `Item.lines` holds shared definitions. Optional `Item.production` owns queue capacity and `ProductionSchema` rows. A Production references a local definition by `lineUid`; copying a use gives it a fresh Production UID without copying the definition. At most one Production is authored Default. This is an engine selection, also used by player controls.
 
-Interval and Lifetime are only duration plus an ordered unique Line-UID pool; existing Units has a depletion pool. Definition `weight` selects one eligible candidate. Definitions contain only enable/disable Conditions, inputs, Outcomes and presentation; Production additionally owns show/hide, duration and duration Influences.
+Interval and Lifetime are duration plus an ordered pool of unique `{ lineUid, weight }` references; existing Units uses the same shape at depletion. Each consumer owns selection weight, so shared definitions can have different chances in different pools. Definitions contain only enable/disable Conditions, inputs, Outcomes and presentation; Production additionally owns show/hide, duration and duration Influences.
 
 [readItemLineUseUidFn](../item-definition/fn/readItemLineUseUidFn.ts) encodes source type and source UID as a JSON tuple. Production uses its own UID; each timer uses the selected definition UID. Production queues, input slots and delivery targets use `executionUid`. Jobs also capture the actual `lineUid`, so accepted work can resolve its definition independently of later binding changes. The Default map stores plain Production UIDs. These identities must never be substituted for one another.
 

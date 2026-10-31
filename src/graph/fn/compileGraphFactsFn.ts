@@ -603,7 +603,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...base,
 				execution.type,
 				"lines",
-				(item[execution.type]?.lines ?? []).indexOf(line.uid),
+				(item[execution.type]?.lines ?? []).findIndex(
+					({ lineUid }) => lineUid === line.uid,
+				),
 			]);
 
 		operationFn({

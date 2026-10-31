@@ -1,15 +1,24 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 
-/** A consumer's ordered candidate pool; definition weights already control selection bias. */
+/** Each consumer chooses among unique local definitions using its own weights. */
 export const LineReferencesSchema = z
-	.array(IdSchema)
-	.refine((uids) => new Set(uids).size === uids.length, {
-		message: "Choose each Line only once.",
-	})
+	.array(LineReferenceSchema)
+	.refine(
+		(references) =>
+			new Set(references.map(({ lineUid }) => lineUid)).size === references.length,
+		{
+			message: "Choose each Line only once.",
+		},
+	)
 	.meta({
 		id: "LineReferencesSchema",
 		uniqueItems: true,
+		"x-serakki-canonical-validation": [
+			"unique-line-reference-uids",
+		],
+		description:
+			"An ordered weighted pool. Each local lineUid may appear only once, even with a different weight; canonical admission enforces this identity constraint.",
 	});
 export type LineReferencesSchema = typeof LineReferencesSchema;
 export namespace LineReferencesSchema {

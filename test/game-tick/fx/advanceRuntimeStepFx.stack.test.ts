@@ -42,7 +42,10 @@ const config = GameConfigSchema.parse({
 			interval: {
 				intervalMs: 100,
 				lines: [
-					"line:pulse",
+					{
+						lineUid: "line:pulse",
+						weight: 1,
+					},
 				],
 			},
 			lines: [

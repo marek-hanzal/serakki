@@ -33,7 +33,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 		"lifetime",
 		"units",
 	] as const) {
-		for (const lineUid of item[type]?.lines ?? []) {
+		for (const { lineUid, weight } of item[type]?.lines ?? []) {
 			const line = item.lines.find((line) => line.uid === lineUid);
 			if (line === undefined) continue;
 			const context = match(type)
@@ -77,6 +77,7 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 				.exhaustive();
 			executions.push({
 				...line,
+				weight,
 				uid: readItemLineUseUidFn({
 					type,
 					uid: line.uid,

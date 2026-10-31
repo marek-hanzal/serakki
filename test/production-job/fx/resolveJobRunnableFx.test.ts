@@ -192,7 +192,10 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 				runtime,
 			});
 			const selected = yield* selectLineFx({
-				lines: runtime.items[0].item.lines,
+				lines: runtime.items[0].item.lines.map((line) => ({
+					line,
+					weight: 1,
+				})),
 				subjectItemId: runtime.items[0].id,
 				origin: (yield* readItemPhysicalContextFx({
 					item: runtime.items[0],

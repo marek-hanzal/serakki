@@ -5,6 +5,8 @@ import { LineReferencesDetail } from "~/item-authoring/ui/LineReferencesDetail";
 export const LinesDetail = ({ item }: { readonly item: ItemSchema.Type }) => (
 	<LineReferencesDetail
 		item={item}
-		value={item.lines.map(({ uid }) => uid)}
+		value={item.lines.map(({ uid }) => ({
+			lineUid: uid,
+		}))}
 	/>
 );

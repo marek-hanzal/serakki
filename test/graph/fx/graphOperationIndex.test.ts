@@ -155,9 +155,6 @@ it("combines scalar filters without treating missing fields as false and applies
 						enableConditionUid: "condition:always",
 						hideConditionUid: "condition:never",
 						disableConditionUid: "condition:never",
-						weight: {
-							gt: 15,
-						},
 						runtimeSeconds: {
 							gte: 2,
 							lte: 2,
@@ -171,6 +168,24 @@ it("combines scalar filters without treating missing fields as false and applies
 	);
 	expect(hidden.operations.map((operation) => operation.title)).toEqual([
 		"Digest",
+	]);
+	const weighted = await Effect.runPromise(
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					filter: {
+						weight: {
+							gt: 14,
+							lt: 16,
+						},
+					},
+				}),
+			),
+		),
+	);
+	expect(weighted.operations.map(({ title }) => title)).toEqual([
+		"Digest Food",
 	]);
 	const manual = await Effect.runPromise(
 		graph.publishFx(project).pipe(

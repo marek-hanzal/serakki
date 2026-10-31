@@ -33,7 +33,7 @@ const simpleItem = ({
 						...constantLineConditions,
 						uid: `termination:${id}`,
 						title: "Termination",
-						weight: 1,
+
 						input: [],
 						outcome: (
 							terminationOutcome ?? [
@@ -71,7 +71,10 @@ const simpleItem = ({
 			: {
 					...units,
 					lines: units.lines ?? [
-						`termination:${id}`,
+						{
+							lineUid: `termination:${id}`,
+							weight: 1,
+						},
 					],
 				},
 	artwork: {

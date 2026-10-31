@@ -6,16 +6,19 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { Markdown } from "~/ui/ui/Markdown";
 
 interface LineReferencesControlProps {
-	readonly value: readonly string[];
+	readonly value: readonly LineReferenceSchema.Type[];
 	readonly lines: readonly ProductionDraft.Line[];
 	readonly error?: string;
 	readonly initialLineUid?: string;
-	readonly onChangeFn: (value: string[]) => void;
+	readonly onChangeFn: (value: LineReferenceSchema.Type[]) => void;
 }
 
-/** Timer and depletion slots reference definitions without introducing per-slot production settings. */
+/** Each immediate consumer owns the relative chance of its local Line references. */
 export const LineReferencesControl = ({
 	value,
 	lines,
@@ -33,21 +36,24 @@ export const LineReferencesControl = ({
 			count={value.length}
 			initialSelectedIndex={Math.max(
 				0,
-				value.findIndex((lineUid) => lineUid === initialLineUid),
+				value.findIndex(({ lineUid }) => lineUid === initialLineUid),
 			)}
 			error={error}
 			focusRequest={focusRequest}
 			itemLabelFn={(index) =>
-				lines.find(({ uid }) => uid === value[index])?.title || `Line ${index + 1}`
+				lines.find(({ uid }) => uid === value[index]?.lineUid)?.title || `Line ${index + 1}`
 			}
 			itemSearchTermsFn={(index) => [
-				value[index] ?? "",
+				value[index]?.lineUid ?? "",
 			]}
 			onAddFn={() =>
 				onChangeFn(
 					editStudioCollectionFn(value, {
 						type: "append",
-						value: "",
+						value: {
+							lineUid: "",
+							weight: 1,
+						},
 					}),
 				)
 			}
@@ -63,17 +69,50 @@ export const LineReferencesControl = ({
 			{(index) => (
 				<StudioFormCard>
 					<LineReferenceControl
-						value={value[index] ?? ""}
+						value={value[index].lineUid}
 						lines={lines.filter(
-							({ uid }) => uid === value[index] || !value.includes(uid),
+							({ uid }) =>
+								uid === value[index].lineUid ||
+								!value.some(({ lineUid }) => lineUid === uid),
 						)}
-						error={readStudioFormValidationErrorFn(issues, index)}
+						error={readStudioFormValidationErrorFn(issues, index, "lineUid")}
 						onChangeFn={(lineUid) =>
 							onChangeFn(
 								editStudioCollectionFn(value, {
 									type: "replace",
 									index,
-									value: lineUid,
+									value: {
+										...value[index],
+										lineUid,
+									},
+								}),
+							)
+						}
+					/>
+					<StudioNumberControl
+						label="Weight"
+						clearLabel="Clear"
+						required
+						min={1}
+						max={999}
+						value={value[index].weight}
+						description={
+							<Markdown>
+								Relative chance among this list's available Lines. A Weight of **3**
+								is three times as likely as **1**. The same Line can have a
+								different Weight in another list.
+							</Markdown>
+						}
+						error={readStudioFormValidationErrorFn(issues, index, "weight")}
+						onChangeFn={(weight) =>
+							onChangeFn(
+								editStudioCollectionFn(value, {
+									type: "replace",
+									index,
+									value: {
+										...value[index],
+										weight,
+									},
 								}),
 							)
 						}

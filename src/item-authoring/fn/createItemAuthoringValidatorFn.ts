@@ -1,4 +1,5 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
@@ -60,12 +61,13 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 					"units",
 				] as const
 			).flatMap((kind) =>
-				(item[kind]?.lines ?? []).map((uid, index) => ({
-					uid,
+				(item[kind]?.lines ?? []).map(({ lineUid }, index) => ({
+					uid: lineUid,
 					path: [
 						kind,
 						"lines",
 						index,
+						"lineUid",
 					],
 				})),
 			),
@@ -92,10 +94,16 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 					message: "Enable Units on this item before selecting Spend.",
 				});
 			if (merge.effect !== "spend") continue;
-			const target =
-				merge.action === "space" || merge.target.itemUid === item.uid
-					? item
-					: config.itemById.get(merge.target.itemUid);
+			const target = match(merge)
+				.with(
+					{
+						action: "space",
+					},
+					() => item,
+				)
+				.otherwise(({ target }) =>
+					target.itemUid === item.uid ? item : config.itemById.get(target.itemUid),
+				);
 			if (target === undefined || target.units !== undefined) continue;
 			issues.push({
 				path: [
@@ -108,40 +116,57 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 		}
 		for (const [lineIndex, line] of item.lines.entries())
 			for (const [inputIndex, input] of line.input.entries()) {
-				if (input.type !== "units") continue;
-				if (input.units.from === "self") {
-					if (item.units === undefined)
-						issues.push({
-							path: [
-								"lines",
-								lineIndex,
-								"input",
-								inputIndex,
-								"units",
-								"from",
-							],
-							message: "Enable Units on this item before selecting Self.",
-						});
-					continue;
-				}
-				if (input.units.from !== "target") continue;
-				const target =
-					input.query.selector.itemUid === item.uid
-						? item
-						: config.itemById.get(input.query.selector.itemUid);
-				if (target === undefined || target.units !== undefined) continue;
-				issues.push({
-					path: [
-						"lines",
-						lineIndex,
-						"input",
-						inputIndex,
-						"query",
-						"selector",
-						"itemUid",
-					],
-					message: "Selected target must have Units enabled.",
-				});
+				match(input)
+					.with(
+						{
+							type: "units",
+							units: {
+								from: "self",
+							},
+						},
+						() => {
+							if (item.units === undefined)
+								issues.push({
+									path: [
+										"lines",
+										lineIndex,
+										"input",
+										inputIndex,
+										"units",
+										"from",
+									],
+									message: "Enable Units on this item before selecting Self.",
+								});
+						},
+					)
+					.with(
+						{
+							type: "units",
+							units: {
+								from: "target",
+							},
+						},
+						({ query }) => {
+							const target =
+								query.selector.itemUid === item.uid
+									? item
+									: config.itemById.get(query.selector.itemUid);
+							if (target === undefined || target.units !== undefined) return;
+							issues.push({
+								path: [
+									"lines",
+									lineIndex,
+									"input",
+									inputIndex,
+									"query",
+									"selector",
+									"itemUid",
+								],
+								message: "Selected target must have Units enabled.",
+							});
+						},
+					)
+					.otherwise(() => {});
 			}
 		return issues;
 	};

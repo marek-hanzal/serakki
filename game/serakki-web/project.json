@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793462843903,
+	"revision": 1793462843904,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1894,7 +1894,10 @@
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
-						"expiry-nq73xqq5xq0o2kusvgo6hek9"
+						{
+							"lineUid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -1902,7 +1905,6 @@
 						"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
 						"title": "Expiry",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -1956,7 +1958,10 @@
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
-						"expiry-ujbr1vgj1ymehr3gedjdajug"
+						{
+							"lineUid": "expiry-ujbr1vgj1ymehr3gedjdajug",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -1964,7 +1969,6 @@
 						"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
 						"title": "Expiry",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -2032,7 +2036,10 @@
 				"lifetime": {
 					"durationMs": 12000,
 					"lines": [
-						"z3p8ey74dup9wrxxs76khaao"
+						{
+							"lineUid": "z3p8ey74dup9wrxxs76khaao",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -2040,7 +2047,6 @@
 						"uid": "z3p8ey74dup9wrxxs76khaao",
 						"title": "Regrow fleece",
 						"artwork": "ygse9kz3jsph51dbw7m8lgz1",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -2146,7 +2152,6 @@
 						"uid": "noz4jbvwhwqtvseuep4gm23z",
 						"title": "Saw two planks",
 						"artwork": "qud54xyf49cxjosjci8qos91",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b5f4b188-81b4-5901-9227-18bcfac64390",
 						"input": [
@@ -2332,7 +2337,6 @@
 						"title": "A respectable excuse to chop trees",
 						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [
@@ -2398,7 +2402,6 @@
 						"title": "Give that rock a day job",
 						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [
@@ -2521,7 +2524,10 @@
 				"units": {
 					"amount": 1,
 					"lines": [
-						"61c77631-50a0-4555-ad2e-5756b7ecd478"
+						{
+							"lineUid": "61c77631-50a0-4555-ad2e-5756b7ecd478",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -2530,7 +2536,6 @@
 						"title": "Remove",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"weight": 1,
 						"input": [],
 						"outcome": [
 							{
@@ -2721,7 +2726,10 @@
 				"units": {
 					"amount": 24,
 					"lines": [
-						"45d5efc2-a11c-48a1-9364-326c12d97cee"
+						{
+							"lineUid": "45d5efc2-a11c-48a1-9364-326c12d97cee",
+							"weight": 1
+						}
 					]
 				},
 				"merge": [
@@ -2750,7 +2758,6 @@
 						"title": "Remove",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"weight": 1,
 						"input": [],
 						"outcome": [
 							{
@@ -2801,7 +2808,10 @@
 				"units": {
 					"amount": 1,
 					"lines": [
-						"29dc1477-1966-49b4-b6e5-588b17bbc339"
+						{
+							"lineUid": "29dc1477-1966-49b4-b6e5-588b17bbc339",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -2809,7 +2819,6 @@
 						"uid": "ucr2ekuu2rb995p2bvu4lf4g",
 						"title": "Build the Carpenter",
 						"artwork": "iba83i07gzmwm0f2bow4tqj5",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [
@@ -2874,7 +2883,6 @@
 						"title": "Remove",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"weight": 1,
 						"input": [],
 						"outcome": [
 							{
@@ -2938,7 +2946,6 @@
 						"uid": "do6bjv61e5pdee9or5v7eh32",
 						"title": "Enter woodland",
 						"artwork": "uxaz9eg7nvckhiyqmwbip29g",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3056,7 +3063,6 @@
 						"title": "Put another idea on paper",
 						"artwork": "paper",
 						"description": "There is always room for one more questionable plan.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3200,7 +3206,6 @@
 						"uid": "ivix8p26gkmr10409mce6m5o",
 						"title": "Visit the Ghost Inn",
 						"artwork": "svdp9jh1bebxypwt1zty9447",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3270,7 +3275,6 @@
 						"uid": "cj0t9qe7npl4x4g3rijz2j7w",
 						"title": "Return home",
 						"artwork": "f6we97er19p92doqfom7j3ao",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3484,7 +3488,6 @@
 						"title": "Prepare a Healing Kit",
 						"artwork": "healing-kit",
 						"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "f51959d3-0369-55dc-a77f-8b22fcd65d11",
 						"input": [
@@ -3561,7 +3564,6 @@
 						"title": "Cure the bear",
 						"artwork": "teddy-bear",
 						"description": "Patch him up. Those stitches have seen enough.",
-						"weight": 1,
 						"enable": "76797749-1428-5834-b674-5141cc253320",
 						"disable": "94577ad2-1657-5c9b-b65e-545ab50f6da0",
 						"input": [
@@ -3675,7 +3677,6 @@
 						"title": "Politely ask a tree for wood",
 						"artwork": "wood",
 						"description": "Three seconds of forestry. The tree would like a word.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3762,7 +3763,6 @@
 						"uid": "d083mnds79opl7qxf3jb92z5",
 						"title": "Gather two logs",
 						"artwork": "hzgy418nxmqmapwtgw8yfit9",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
 						"input": [],
@@ -3945,7 +3945,6 @@
 						"uid": "ixkoll4gvdwmccpilib69hkz",
 						"title": "Collect beeswax",
 						"artwork": "z1pya02t17lubxl4q8uvdjca",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
 						"input": [],
@@ -4014,7 +4013,10 @@
 				"units": {
 					"amount": 1,
 					"lines": [
-						"1c291e14-684c-406b-8769-3eff0a35afcc"
+						{
+							"lineUid": "1c291e14-684c-406b-8769-3eff0a35afcc",
+							"weight": 1
+						}
 					]
 				},
 				"merge": [
@@ -4034,7 +4036,6 @@
 						"title": "Remove",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"weight": 1,
 						"input": [],
 						"outcome": [
 							{
@@ -4117,7 +4118,10 @@
 				"interval": {
 					"intervalMs": 8000,
 					"lines": [
-						"t8lp4q6baa1lwv963wkrf2rg"
+						{
+							"lineUid": "t8lp4q6baa1lwv963wkrf2rg",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -4125,7 +4129,6 @@
 						"uid": "t8lp4q6baa1lwv963wkrf2rg",
 						"title": "Look for a comfortable bed",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -4234,14 +4237,16 @@
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
-						"fm7nh3vi6p8cxuw52mxwzftm"
+						{
+							"lineUid": "fm7nh3vi6p8cxuw52mxwzftm",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
 					{
 						"uid": "fm7nh3vi6p8cxuw52mxwzftm",
 						"title": "Burn out",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -4308,7 +4313,10 @@
 				"lifetime": {
 					"durationMs": 18000,
 					"lines": [
-						"b83f32b9pa1e90lwmrgvrdin"
+						{
+							"lineUid": "b83f32b9pa1e90lwmrgvrdin",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -4316,7 +4324,6 @@
 						"uid": "b83f32b9pa1e90lwmrgvrdin",
 						"title": "Escape the lonely bed",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -4518,7 +4525,6 @@
 						"title": "Find a rock with ambition",
 						"artwork": "stone",
 						"description": "A determined stone. Ready for its next career.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -4578,7 +4584,10 @@
 				"lifetime": {
 					"durationMs": 2000,
 					"lines": [
-						"vmfd704jvuyc8opclp9sauvg"
+						{
+							"lineUid": "vmfd704jvuyc8opclp9sauvg",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -4586,7 +4595,6 @@
 						"uid": "vmfd704jvuyc8opclp9sauvg",
 						"title": "Finish tearing the pillow",
 						"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -4688,7 +4696,10 @@
 				"units": {
 					"amount": 1,
 					"lines": [
-						"1e566cfb-2265-41d0-822a-4bc61c3d6979"
+						{
+							"lineUid": "1e566cfb-2265-41d0-822a-4bc61c3d6979",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
@@ -4696,7 +4707,6 @@
 						"uid": "mty2jjz9aqswrkgalwuoygmx",
 						"title": "Build the Loom",
 						"artwork": "tk77kp9805k5qpy3ndx3e4n0",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [
@@ -4761,7 +4771,6 @@
 						"title": "Remove",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"weight": 1,
 						"input": [],
 						"outcome": [
 							{
@@ -4852,7 +4861,6 @@
 						"uid": "wbjdy44vmzpsghs5dcm7u5i9",
 						"title": "Spin four balls of yarn",
 						"artwork": "lve385wg0a74ayd5278jlwre",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "6905343f-d863-5b71-83ca-649abf80b54c",
 						"input": [
@@ -4978,7 +4986,6 @@
 						"uid": "x088ju52r0yxtwaii8xb060o",
 						"title": "Spin two balls of yarn",
 						"artwork": "lve385wg0a74ayd5278jlwre",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "75e971ff-f788-5c9c-9634-bb4cc4a17e74",
 						"input": [
@@ -5079,7 +5086,6 @@
 						"title": "A respectable excuse to chop trees",
 						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [
@@ -5145,7 +5151,6 @@
 						"title": "Give that rock a day job",
 						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [
@@ -5458,7 +5463,6 @@
 					{
 						"uid": "llk2h1knmv8odxp90rps73v8",
 						"title": "Gather wood",
-						"weight": 1,
 						"enable": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -5550,7 +5554,6 @@
 					{
 						"uid": "f67reaqqidieoo462ky5iemd",
 						"title": "Gather stone",
-						"weight": 1,
 						"enable": "f22172f1-e6ba-5855-86e8-72ab0869c549",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -5633,7 +5636,6 @@
 					{
 						"uid": "oss1d6ya6hp0guxvox7nxlth",
 						"title": "Explore the silver seam",
-						"weight": 1,
 						"enable": "834d9956-68ce-5021-b734-b28ce04586d0",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -5792,7 +5794,6 @@
 					{
 						"uid": "ju80c5zcsfl2ojfa67li8pwb",
 						"title": "Mine silver ore",
-						"weight": 1,
 						"enable": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -5956,7 +5957,6 @@
 					{
 						"uid": "aet9s4v98ikifb5nw5iox2i0",
 						"title": "Smelt silver",
-						"weight": 1,
 						"enable": "e7efa191-a2be-5133-85db-789386b071ef",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [
@@ -6125,14 +6125,16 @@
 				"lifetime": {
 					"durationMs": 4500,
 					"lines": [
-						"vzyc7mphzup1bl84r3u999qh"
+						{
+							"lineUid": "vzyc7mphzup1bl84r3u999qh",
+							"weight": 1
+						}
 					]
 				},
 				"lines": [
 					{
 						"uid": "vzyc7mphzup1bl84r3u999qh",
 						"title": "Land on the far shore",
-						"weight": 1,
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],

@@ -19,15 +19,11 @@ export const searchProjectFn = () => {
 		LineSchema.parse(
 			lineFn("a", {
 				title: "Digest Food",
-
-				weight: 15,
 			}),
 		),
 		LineSchema.parse(
 			lineFn("b", {
 				title: "Digest",
-
-				weight: 16,
 
 				outcome: outputFn("B"),
 			}),
@@ -73,7 +69,10 @@ export const searchProjectFn = () => {
 	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
 		intervalMs: 1000,
 		lines: [
-			"a",
+			{
+				lineUid: "a",
+				weight: 15,
+			},
 		],
 	});
 	requireConfigItem(project.config, "A").lifetime = {

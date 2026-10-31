@@ -35,8 +35,8 @@ export const IntervalDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							label="Interval"
 							description={
 								<Markdown>
-									Time between automatic attempts to run one of this Item's
-									Interval jobs.
+									Time between immediate attempts to run one available Line. Each
+									pulse applies its inputs and Outcomes without a Job.
 								</Markdown>
 							}
 							value={formatDurationFn(timer.intervalMs)}

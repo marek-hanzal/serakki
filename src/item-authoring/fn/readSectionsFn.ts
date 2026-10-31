@@ -17,14 +17,14 @@ const FormSections = [
 		shortcut: "g",
 	},
 	{
+		id: "lines",
+		label: "Lines",
+		shortcut: "l",
+	},
+	{
 		id: "merges",
 		label: "Merges",
 		shortcut: "m",
-	},
-	{
-		id: "lines",
-		label: "Lines",
-		shortcut: "r",
 	},
 	{
 		id: "production",
@@ -39,7 +39,7 @@ const FormSections = [
 	{
 		id: "lifetime",
 		label: "Lifetime",
-		shortcut: "l",
+		shortcut: "f",
 	},
 	{
 		id: "units",

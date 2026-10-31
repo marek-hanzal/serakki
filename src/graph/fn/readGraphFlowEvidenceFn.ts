@@ -72,7 +72,12 @@ export const readGraphFlowEvidenceFn = (
 				kind: "line",
 			},
 			({ data, execution }) => [
-				`Line ${textFn(data.title)}; uid=${data.uid}; weight=${data.weight}`,
+				`Line ${textFn(data.title)}; uid=${data.uid}`,
+				...(execution?.weight === undefined
+					? []
+					: [
+							`Selection weight=${execution.weight}`,
+						]),
 				...(execution === undefined
 					? [
 							"Standalone definition; no execution binding",

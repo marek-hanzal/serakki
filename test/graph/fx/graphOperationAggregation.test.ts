@@ -14,15 +14,13 @@ it("counts the whole filtered operation index rather than the listing limit, pre
 		{},
 		{
 			owner: "item:A",
-			participant: "item:B",
-			role: "output",
 			search: {
 				text: "Digest",
 				scope: "title",
 			},
 			filter: {
 				weight: {
-					gt: 15,
+					gt: 14,
 				},
 			},
 		},

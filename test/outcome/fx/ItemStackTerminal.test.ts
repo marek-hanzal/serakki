@@ -57,7 +57,10 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 	];
 	config.items.target.production = undefined;
 	config.items.target.lifetime!.lines = [
-		"expiry-stack",
+		{
+			lineUid: "expiry-stack",
+			weight: 1,
+		},
 	];
 	const state = originalStateFn();
 	state.defaultProductionByOwnerItemId = {};
@@ -174,7 +177,10 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 	];
 	config.items.tool.production = undefined;
 	config.items.tool.lifetime!.lines = [
-		"tool-expiry",
+		{
+			lineUid: "tool-expiry",
+			weight: 1,
+		},
 	];
 	config.items.water.units = {
 		amount: 4,

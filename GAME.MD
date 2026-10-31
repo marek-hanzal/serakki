@@ -203,9 +203,9 @@ The selected Line decides the result. `remove` explicitly removes its owner; `st
 
 ## Scheduled Line reactions
 
-`Item.interval` contains only `intervalMs` and an ordered unique list of local Line UIDs; `Item.lifetime` contains only `durationMs` and its own Line UID list. The same definition can be assigned to Production, Interval, Lifetime or existing Units depletion independently. Timers supply no additional work duration.
+`Item.interval` contains only `intervalMs` and an ordered pool of unique local `{ lineUid, weight }` references; `Item.lifetime` contains only `durationMs` and its own weighted reference pool. The same definition can be assigned to Production, Interval, Lifetime or existing Units depletion independently. Timers supply no additional work duration.
 
-Each pulse evaluates its referenced Lines against current availability and draws one eligible candidate by definition `weight`. Shared Line evaluation resolves its input readiness and concrete Unit budget. Unit value changes, Outcomes and subsequent depletion reactions form one atomic attempt. An empty pool, unavailable input or blocked Outcome consumes the pulse without input mutation, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. A later pulse is a new attempt.
+Each pulse evaluates its referenced Lines against current availability and draws one eligible candidate by the `weight` on its Interval reference. Shared Line evaluation resolves its input readiness and concrete Unit budget. Unit value changes, Outcomes and subsequent depletion reactions form one atomic attempt. An empty pool, unavailable input or blocked Outcome consumes the pulse without input mutation, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. A later pulse is a new attempt.
 
 Immediate Interval, Lifetime and Unit-depletion reactions support input-free and Units-only Lines. Material inputs require Production's buffers and delivery; binding such a definition to an immediate consumer is rejected at authoring/config admission. Timers own no Job, request, delivery claim or material buffer.
 
@@ -215,7 +215,7 @@ An empty Interval selection skips admission but still ages its phase normally. T
 
 ### Line triggers and authoring
 
-Line definitions contain no trigger, termination cause, Default flag or time. Their consumers supply those meanings. Timer candidate pools choose one eligible Line with its shared `weight` (integer 1–999, default 1). Production selection stores an exact Production UID or `null`, independently of the definition UID.
+Line definitions contain no trigger, termination cause, Default flag or time. Their consumers supply those meanings. Interval, Lifetime and Units candidate pools contain ordered unique `{ lineUid, weight }` references. Each pool chooses one eligible Line using its own reference weight (integer 1–999, default 1); the same definition may have different weights in different pools. Production selection stores an exact Production UID or `null`, independently of the definition UID.
 
 Studio authors shared definitions under Lines, timed uses and queue size under optional Production, duration and selected definition references under Lifetime and Interval, and the existing supply and selected depletion references under Units. Disabling a consumer removes only its settings and assignments; shared definitions survive. A referenced definition may be removed in a draft, but Save rejects dangling local references. Accepted Jobs capture their actual definition UID and continue independently of later binding removal.
 

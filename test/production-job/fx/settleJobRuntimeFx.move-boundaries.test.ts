@@ -19,7 +19,7 @@ it("retains a strict completed job when the live moved destination cannot return
 			uid: "remove",
 			title: "Remove",
 			...constantLineConditions,
-			weight: 1,
+
 			input: [],
 			outcome: [
 				{
@@ -43,7 +43,10 @@ it("retains a strict completed job when the live moved destination cannot return
 	current.items.forbidden.lifetime = {
 		durationMs: 500,
 		lines: [
-			"remove",
+			{
+				lineUid: "remove",
+				weight: 1,
+			},
 		],
 	};
 	let identity = 0;

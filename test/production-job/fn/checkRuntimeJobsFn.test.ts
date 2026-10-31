@@ -57,7 +57,10 @@ describe("checkRuntimeJobsFn", () => {
 				lifetime: {
 					durationMs: 100,
 					lines: [
-						terminalLine.uid,
+						{
+							lineUid: terminalLine.uid,
+							weight: 1,
+						},
 					],
 				},
 				lines: [

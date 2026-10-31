@@ -109,7 +109,10 @@ export const returningInventoryConfigFn = (expires = false) => {
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
 			lines: [
-				"remove",
+				{
+					lineUid: "remove",
+					weight: 1,
+				},
 			],
 		};
 	}

@@ -13,7 +13,7 @@ export const CompleteItemLineSchema = z
 		...LineAuthoringSchema.meta(),
 		id: "CompleteItemLineSchema",
 		description:
-			"A complete production line authoring value without its immutable UID. Enable and Disable require named Condition UIDs. Timing, presentation and Default belong to Production uses. Weight defaults to 1.",
+			"A complete Line authoring value without its immutable UID. Enable and Disable require named Condition UIDs. Timing, interface and Default belong to Production uses. Selection weight belongs to each Interval, Lifetime or Units reference.",
 	});
 
 export type CompleteItemLineSchema = typeof CompleteItemLineSchema;

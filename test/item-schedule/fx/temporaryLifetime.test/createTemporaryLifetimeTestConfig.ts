@@ -129,7 +129,10 @@ export const createTemporaryLifetimeTestConfig = () =>
 				lifetime: {
 					durationMs: 600,
 					lines: [
-						"expiry:temporaryOutput",
+						{
+							lineUid: "expiry:temporaryOutput",
+							weight: 1,
+						},
 					],
 				},
 			},

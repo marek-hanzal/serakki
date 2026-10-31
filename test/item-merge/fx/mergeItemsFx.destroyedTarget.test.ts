@@ -29,7 +29,10 @@ it.each([
 		current.items.source.units = {
 			amount: 1,
 			lines: [
-				"remove",
+				{
+					lineUid: "remove",
+					weight: 1,
+				},
 			],
 		};
 		current.items.source.lines.push(

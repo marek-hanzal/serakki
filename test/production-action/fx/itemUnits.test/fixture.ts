@@ -223,7 +223,10 @@ export const unitsConfig = GameConfigSchema.parse({
 			units: {
 				amount: 2,
 				lines: [
-					"line:shrine:depletion",
+					{
+						lineUid: "line:shrine:depletion",
+						weight: 1,
+					},
 				],
 			},
 		},
@@ -536,7 +539,10 @@ export const unitsConfig = GameConfigSchema.parse({
 			units: {
 				amount: 1,
 				lines: [
-					"line:sapling:depletion",
+					{
+						lineUid: "line:sapling:depletion",
+						weight: 1,
+					},
 				],
 			},
 		},

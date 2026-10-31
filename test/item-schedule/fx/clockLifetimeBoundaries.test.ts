@@ -180,7 +180,10 @@ describe("Clock lifetime boundaries", () => {
 					lifetime: {
 						durationMs: 100,
 						lines: [
-							"remove",
+							{
+								lineUid: "remove",
+								weight: 1,
+							},
 						],
 					},
 				},
@@ -325,7 +328,10 @@ describe("Clock lifetime boundaries", () => {
 					lifetime: {
 						durationMs: 100,
 						lines: [
-							"expiry:temporary",
+							{
+								lineUid: "expiry:temporary",
+								weight: 1,
+							},
 						],
 					},
 				},

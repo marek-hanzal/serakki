@@ -15,7 +15,6 @@ export const createLineFn = (
 		uid,
 		title,
 		description,
-		weight: 1,
 		enable: always,
 		disable: never,
 		input: [],

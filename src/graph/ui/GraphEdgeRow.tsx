@@ -29,10 +29,12 @@ const GraphOperationDetails = ({
 			},
 			({ data, execution }) => (
 				<DetailFacts columns={3}>
-					<DetailFact
-						label="Weight"
-						value={data.weight}
-					/>
+					{execution?.weight === undefined ? null : (
+						<DetailFact
+							label="Weight"
+							value={execution.weight}
+						/>
+					)}
 					{match(execution)
 						.with(
 							{

@@ -256,8 +256,14 @@ describe("validateItemLineUidsFn", () => {
 			interval: {
 				intervalMs: 1000,
 				lines: [
-					"line:plank",
-					"line:beam",
+					{
+						lineUid: "line:plank",
+						weight: 1,
+					},
+					{
+						lineUid: "line:beam",
+						weight: 3,
+					},
 				],
 			},
 			lines: [
@@ -265,13 +271,11 @@ describe("validateItemLineUidsFn", () => {
 					...createLine({
 						uid: "line:plank",
 					}),
-					weight: 1,
 				},
 				{
 					...createLine({
 						uid: "line:beam",
 					}),
-					weight: 3,
 				},
 			],
 		});

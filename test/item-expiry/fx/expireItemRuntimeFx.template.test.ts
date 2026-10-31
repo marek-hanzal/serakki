@@ -49,7 +49,10 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 	config.items.forge.lifetime = {
 		durationMs: 100,
 		lines: [
-			line.uid,
+			{
+				lineUid: line.uid,
+				weight: 1,
+			},
 		],
 	};
 	Effect.runSync(

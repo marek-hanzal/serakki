@@ -165,7 +165,10 @@ it("keeps a selected material cohort short after sleeping spoilage instead of ac
 				lifetime: {
 					durationMs: 600,
 					lines: [
-						"remove",
+						{
+							lineUid: "remove",
+							weight: 1,
+						},
 					],
 				},
 			},

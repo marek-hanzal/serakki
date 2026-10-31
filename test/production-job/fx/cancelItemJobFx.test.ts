@@ -257,7 +257,10 @@ it("settles its captured Unit reaction and clears owner work on explicit cancell
 				units: {
 					amount: 2,
 					lines: [
-						"line:forge:remove",
+						{
+							lineUid: "line:forge:remove",
+							weight: 1,
+						},
 					],
 				},
 			},

@@ -35,7 +35,9 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							label="Lifetime"
 							description={
 								<Markdown>
-									Time before this Item ends. The countdown continues in storage.
+									Time until one available Line is attempted once. The countdown
+									continues in storage. Reaching zero does not remove the Item;
+									its Outcome decides what happens.
 								</Markdown>
 							}
 							value={formatDurationFn(timer.durationMs)}

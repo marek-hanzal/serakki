@@ -153,7 +153,10 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 				lifetime: {
 					durationMs: 600,
 					lines: [
-						"expiry:temporary",
+						{
+							lineUid: "expiry:temporary",
+							weight: 1,
+						},
 					],
 				},
 			},

@@ -16,7 +16,6 @@ const defaultLine: ProductionDraft.Line = {
 	uid: "",
 	title: "",
 	description: "",
-	weight: 1,
 	enable: "",
 	disable: "",
 	input: [],
@@ -80,22 +79,6 @@ export const LineFields = StudioForm.withFieldGroup({
 									error={readStudioFieldErrorFn(field.state.meta.errors)}
 									onBlurFn={field.handleBlur}
 									onChangeFn={(value) => field.handleChange(value || undefined)}
-								/>
-							)}
-						</group.AppField>
-						<group.AppField name="weight">
-							{(field) => (
-								<field.NumberField
-									label="Weight"
-									min={1}
-									max={999}
-									description={
-										<Markdown>
-											{
-												"Relative chance when a timer or Item ending chooses between available Lines. A Weight of 3 is three times as likely as 1. Production bindings are selected directly and do not use this weight."
-											}
-										</Markdown>
-									}
 								/>
 							)}
 						</group.AppField>
@@ -166,10 +149,10 @@ export const LineFields = StudioForm.withFieldGroup({
 								<StudioFormSectionDivider
 									description={
 										<Markdown>
-											Choose what happens when this job finishes. Use one
-											outcome set for the usual result, or add several sets
-											for alternatives. Weights choose an available set; its
-											rolls then decide which results happen.
+											Choose what happens when this Line runs. Use one outcome
+											set for the usual result, or add several sets for
+											alternatives. Weights choose an available set; its rolls
+											then decide which results happen.
 										</Markdown>
 									}
 									title="Outcomes"

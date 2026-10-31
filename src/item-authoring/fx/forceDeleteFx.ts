@@ -137,7 +137,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				if (owner[type] !== undefined)
 					candidate[type] = {
 						...owner[type],
-						lines: owner[type].lines.filter((uid) => retained.has(uid)),
+						lines: owner[type].lines.filter(({ lineUid }) => retained.has(lineUid)),
 					};
 			for (const index of cleanup.lineIndexes) {
 				const line = owner.lines?.[index];

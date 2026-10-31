@@ -4,6 +4,9 @@ import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import { Fact } from "~/ui/ui/Fact";
+import { FactList } from "~/ui/ui/FactList";
 
 /** Reads local definitions at their exact authored reference slots. */
 export const LineReferencesDetail = ({
@@ -11,10 +14,13 @@ export const LineReferencesDetail = ({
 	value,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly value: readonly string[];
+	readonly value: readonly {
+		readonly lineUid: LineReferenceSchema.Type["lineUid"];
+		readonly weight?: LineReferenceSchema.Type["weight"];
+	}[];
 }) => {
 	const project = useStudioProject();
-	const lines = value.map((lineUid) => item.lines.find(({ uid }) => uid === lineUid));
+	const lines = value.map(({ lineUid }) => item.lines.find(({ uid }) => uid === lineUid));
 	return (
 		<StudioCollectionSelector
 			dataUi="StudioLineReferencesDetail"
@@ -23,7 +29,7 @@ export const LineReferencesDetail = ({
 			count={value.length}
 			itemLabelFn={(index) => lines[index]?.title ?? "Line not found."}
 			itemSearchTermsFn={(index) => [
-				value[index],
+				value[index].lineUid,
 				lines[index]?.description ?? "",
 			]}
 			itemRelatedSearchTermsFn={(index) => {
@@ -46,10 +52,20 @@ export const LineReferencesDetail = ({
 			{(index) => {
 				const line = lines[index];
 				return line === undefined ? null : (
-					<ProductionLineDetail
-						itemUid={item.uid}
-						line={line}
-					/>
+					<div className="grid gap-[var(--ak-viewport-gap)]">
+						{value[index].weight === undefined ? null : (
+							<FactList>
+								<Fact
+									label="Weight"
+									value={value[index].weight}
+								/>
+							</FactList>
+						)}
+						<ProductionLineDetail
+							itemUid={item.uid}
+							line={line}
+						/>
+					</div>
 				);
 			}}
 		</StudioCollectionSelector>

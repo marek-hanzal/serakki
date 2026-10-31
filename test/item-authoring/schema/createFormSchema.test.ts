@@ -72,7 +72,10 @@ describe("createFormSchema", () => {
 			interval: {
 				intervalMs: 1000,
 				lines: [
-					"line:test",
+					{
+						lineUid: "line:test",
+						weight: 1,
+					},
 				],
 			},
 		});
@@ -84,6 +87,7 @@ describe("createFormSchema", () => {
 					"interval",
 					"lines",
 					0,
+					"lineUid",
 				],
 			}),
 		);

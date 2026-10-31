@@ -97,10 +97,6 @@ export const ProductionLineDetail = ({
 			</div>
 			<section data-ui="StudioLineConditionsDetail">
 				<FactList>
-					<Fact
-						label="Weight"
-						value={line.weight}
-					/>
 					{LineConditionFields.map((field) => {
 						const conditionUid = line[field];
 						const condition = project.config.conditions.find(

@@ -117,7 +117,10 @@ describe("Inventory settlement", () => {
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
 			lines: [
-				"expiry:warehouse",
+				{
+					lineUid: "expiry:warehouse",
+					weight: 1,
+				},
 			],
 		};
 		config.items.warehouse!.lines.push(

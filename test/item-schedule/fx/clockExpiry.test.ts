@@ -50,13 +50,19 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 		interval: {
 			intervalMs: 100,
 			lines: [
-				"pulse",
+				{
+					lineUid: "pulse",
+					weight: 1,
+				},
 			],
 		},
 		lifetime: {
 			durationMs: 100,
 			lines: [
-				"expiry",
+				{
+					lineUid: "expiry",
+					weight: 1,
+				},
 			],
 		},
 	});
@@ -164,13 +170,19 @@ it("consumes blocked timer stimuli without spending Units, queuing work or retry
 		interval: {
 			intervalMs: 100,
 			lines: [
-				"attempt",
+				{
+					lineUid: "attempt",
+					weight: 1,
+				},
 			],
 		},
 		lifetime: {
 			durationMs: 100,
 			lines: [
-				"attempt",
+				{
+					lineUid: "attempt",
+					weight: 1,
+				},
 			],
 		},
 	});

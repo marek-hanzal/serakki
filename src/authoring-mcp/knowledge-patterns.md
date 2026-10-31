@@ -77,13 +77,13 @@ For a key puzzle, route the player through a portal Line while its Space Merge s
 
 A Chest or loot-carrying creature can wander with Move, turning a fixed puzzle into an interception problem; its Inventory stays with that instance.
 
-For a timed room, give an Item finite Lifetime and put the UID of an input-free Line in `lifetime.lines`. Its Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
+For a timed room, give an Item finite Lifetime and put an input-free Line in `lifetime.lines` as `{ lineUid, weight: 1 }`. Its Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
 
 ## Timed World Transitions
 
 Hint: Lifetime, Item Termination, Rules, Reset Space Outcome
 
-For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Put mutually exclusive local Line UIDs in its `lifetime.lines` pool: use the success Condition as Enable for the good result and Disable for the bad result. Their Reset Space outcomes can remake the chosen Space into dawn or disaster. Without mutually exclusive Conditions, the available definitions' weights choose the ending by chance.
+For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Put mutually exclusive local `{ lineUid, weight }` references in its `lifetime.lines` pool: use the success Condition as Enable for the good result and Disable for the bad result. Their Reset Space outcomes can remake the chosen Space into dawn or disaster. Without mutually exclusive Conditions, the available references' weights choose the ending by chance.
 
 ## Interdependent Production Chains
 
@@ -159,7 +159,7 @@ Hint: Interval, Move Outcome, Directional Merge, Distance Query
 
 Use a weighted pool of local Lines in `interval.lines`, Move Outcomes, named Conditions and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger the Wolf's matching directional Merge to produce bones or meat. Other Lines can react to nearby Items without a collision.
 
-Tune encounters through Interval, Line weights, Move distance, and Board layout. A Move randomly chooses among eligible cells; weighting its Line does not favor a particular target, and it may find no destination at all. Check the scenario on a live Board, and give essential encounters a deliberate route or player action instead of relying on a lucky collision.
+Tune encounters through Interval, candidate-reference weights, Move distance, and Board layout. A Move randomly chooses among eligible cells; weighting its Interval reference does not favor a particular target, and it may find no destination at all. Check the scenario on a live Board, and give essential encounters a deliberate route or player action instead of relying on a lucky collision.
 
 ## Temporary Containment
 

@@ -45,7 +45,7 @@ export const UnitsSection = () => {
 											description={
 												<Markdown>
 													{
-														"Units given to each new item.\n\nUnit costs and **Spend** merges reduce them. At zero, the item ends and may run one of the ending jobs you added in Units.\n"
+														"Units given to each new Item.\n\nUnit costs and **Spend** merges reduce them. Spending the last Unit attempts one available Line from this list once. Reaching zero does not remove the Item; use an explicit **Remove** Outcome if it should disappear."
 													}
 												</Markdown>
 											}

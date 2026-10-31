@@ -108,7 +108,10 @@ describe("Clock schedule boundaries", () => {
 			interval: {
 				intervalMs: 250,
 				lines: [
-					"conditional",
+					{
+						lineUid: "conditional",
+						weight: 1,
+					},
 				],
 			},
 			lines: [

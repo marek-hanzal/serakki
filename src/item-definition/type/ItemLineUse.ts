@@ -1,6 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 
 /** Ephemeral consumer context, never another authored definition or persisted execution. */
 export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
@@ -14,6 +15,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 } & (
 		| {
 				readonly type: "production";
+				readonly weight?: never;
 				readonly trigger: "manual";
 				readonly show: IdSchema.Type;
 				readonly hide: IdSchema.Type;
@@ -21,6 +23,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 		  }
 		| {
 				readonly type: "interval";
+				readonly weight: LineReferenceSchema.Type["weight"];
 				readonly trigger: "clock-interval";
 				readonly show?: never;
 				readonly hide?: never;
@@ -28,6 +31,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 		  }
 		| {
 				readonly type: "lifetime";
+				readonly weight: LineReferenceSchema.Type["weight"];
 				readonly trigger: "item-termination";
 				readonly terminationCause: "expired";
 				readonly show?: never;
@@ -35,6 +39,7 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 		  }
 		| {
 				readonly type: "units";
+				readonly weight: LineReferenceSchema.Type["weight"];
 				readonly trigger: "item-termination";
 				readonly terminationCause: "depleted";
 				readonly show?: never;

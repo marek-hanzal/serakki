@@ -140,14 +140,17 @@ const items = {
 		interval: {
 			intervalMs: 2800,
 			lines: [
-				"puppy-wander",
+				{
+					lineUid: "puppy-wander",
+					weight: 1,
+				},
 			],
 		},
 		lines: [
 			{
 				uid: "puppy-wander",
 				title: "Explore the surroundings",
-				weight: 1,
+
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
@@ -210,14 +213,17 @@ const items = {
 		lifetime: {
 			durationMs: 2000,
 			lines: [
-				"puppy-finish-playing",
+				{
+					lineUid: "puppy-finish-playing",
+					weight: 1,
+				},
 			],
 		},
 		lines: [
 			{
 				uid: "puppy-finish-playing",
 				title: "Finish the masterpiece",
-				weight: 1,
+
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
@@ -313,7 +319,7 @@ const items = {
 				uid: "prepare-campfire",
 				title: "Make a campfire",
 				artwork: "fire-art",
-				weight: 1,
+
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [
@@ -404,7 +410,7 @@ const items = {
 			{
 				uid: "visit-woodland",
 				title: "Go to the clearing",
-				weight: 1,
+
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
@@ -462,7 +468,7 @@ const items = {
 			{
 				uid: "return-to-campfire",
 				title: "Return to the campfire",
-				weight: 1,
+
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],

@@ -180,7 +180,10 @@ export const config = GameConfigSchema.parse({
 			lifetime: {
 				durationMs: 100000,
 				lines: [
-					"expire-tool",
+					{
+						lineUid: "expire-tool",
+						weight: 1,
+					},
 				],
 			},
 			units: {

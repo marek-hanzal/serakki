@@ -281,7 +281,10 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			lifetime: {
 				durationMs: 600,
 				lines: [
-					"expiry:temporary",
+					{
+						lineUid: "expiry:temporary",
+						weight: 1,
+					},
 				],
 			},
 		},

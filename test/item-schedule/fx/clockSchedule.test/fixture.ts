@@ -162,7 +162,10 @@ export const createClockConfig = (
 						: {
 								intervalMs: 250,
 								lines: [
-									"a",
+									{
+										lineUid: "a",
+										weight: 1,
+									},
 								],
 								...overrides.interval,
 							},

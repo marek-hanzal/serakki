@@ -31,19 +31,28 @@ describe("forceDeleteFx", () => {
 			lifetime: {
 				durationMs: 1000,
 				lines: [
-					"expiry:clock",
+					{
+						lineUid: "expiry:clock",
+						weight: 1,
+					},
 				],
 			},
 			interval: {
 				intervalMs: 1000,
 				lines: [
-					"expiry:clock",
+					{
+						lineUid: "expiry:clock",
+						weight: 1,
+					},
 				],
 			},
 			units: {
 				amount: 1,
 				lines: [
-					"expiry:clock",
+					{
+						lineUid: "expiry:clock",
+						weight: 1,
+					},
 				],
 			},
 			production: {

@@ -188,7 +188,10 @@ export const config = GameConfigSchema.parse({
 			lifetime: {
 				durationMs: 10_000,
 				lines: [
-					"rot",
+					{
+						lineUid: "rot",
+						weight: 1,
+					},
 				],
 			},
 		},

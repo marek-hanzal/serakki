@@ -38,13 +38,19 @@ it("keeps Lifetime and Unit Line pools separate and never replays their consumed
 		lifetime: {
 			durationMs: 100,
 			lines: [
-				"expiry",
+				{
+					lineUid: "expiry",
+					weight: 1,
+				},
 			],
 		},
 		units: {
 			amount: 1,
 			lines: [
-				"depletion",
+				{
+					lineUid: "depletion",
+					weight: 1,
+				},
 			],
 		},
 	});

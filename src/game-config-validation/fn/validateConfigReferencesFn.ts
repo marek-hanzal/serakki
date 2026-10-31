@@ -447,7 +447,7 @@ const validateItemLineUsesFn = ({
 				"units",
 			] as const
 		).flatMap((field) =>
-			(item[field]?.lines ?? []).map((lineUid, index) => ({
+			(item[field]?.lines ?? []).map(({ lineUid }, index) => ({
 				lineUid,
 				path: [
 					"items",
@@ -455,6 +455,7 @@ const validateItemLineUsesFn = ({
 					field,
 					"lines",
 					index,
+					"lineUid",
 				] satisfies DiagnosticPathSchema.Type,
 			})),
 		),
