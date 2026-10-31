@@ -323,7 +323,6 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 								size="large"
 								variant="flat"
 								title="Add an alternative"
-								description="A saved Condition needs at least one RuleSet."
 							/>
 						) : null}
 					</>

@@ -185,10 +185,6 @@ export const RuleSummary = (props: Props) => {
 		props.ruleSet === undefined
 			? props.condition.ruleSets.length === 0
 			: props.ruleSet.rules.length === 0;
-	const emptyText =
-		props.ruleSet === undefined
-			? "Add a RuleSet to describe this Condition."
-			: "Add a Rule to describe this RuleSet.";
 	return (
 		<StudioValueField
 			as="div"
@@ -202,7 +198,7 @@ export const RuleSummary = (props: Props) => {
 			>
 				<p className="text-sm leading-6 text-muted [overflow-wrap:anywhere]">
 					{empty ? (
-						emptyText
+						"—"
 					) : (
 						<>
 							<span className="font-medium text-foreground">Passes when </span>

@@ -35,7 +35,7 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 			project.config.conditions.map((condition) => ({
 				id: condition.uid,
 				label: condition.title,
-				meta: `${condition.ruleSets.length} alternatives · OR`,
+				meta: `${condition.ruleSets.length} ${condition.ruleSets.length === 1 ? "alternative" : "alternatives"}`,
 				terms: [
 					condition.title,
 					condition.uid,
@@ -227,7 +227,6 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 										size="large"
 										variant="flat"
 										title="Add a duration change"
-										description="Use + to add a change."
 									/>
 								))
 								.with(

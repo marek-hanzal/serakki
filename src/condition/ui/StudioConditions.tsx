@@ -182,7 +182,7 @@ export const StudioConditions = createClientOnlyFn(() => {
 										<span className="truncate">{entry.title}</span>
 									</ButtonLink>
 									<p className="text-sm text-muted">
-										{`${entry.ruleSets.length} ${entry.ruleSets.length === 1 ? "RuleSet" : "RuleSets"} · OR`}{" "}
+										{`${entry.ruleSets.length} ${entry.ruleSets.length === 1 ? "RuleSet" : "RuleSets"}`}{" "}
 										· {influenceCounts.get(entry.uid) ?? 0}{" "}
 										{influenceCounts.get(entry.uid) === 1
 											? "Influence"

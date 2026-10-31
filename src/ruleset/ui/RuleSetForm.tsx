@@ -255,7 +255,6 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 								size="large"
 								variant="flat"
 								title="Add a Rule"
-								description="A saved RuleSet needs at least one Rule."
 							/>
 						) : null}
 					</>
