@@ -135,9 +135,6 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 					text: " is ",
 				},
 				measureFn(rangeTextFn(min, max)),
-				{
-					text: " (inclusive)",
-				},
 			],
 		)
 		.with(
@@ -149,9 +146,6 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 					text: "light at the starting cell is ",
 				},
 				measureFn(rangeTextFn(min, max)),
-				{
-					text: " (inclusive)",
-				},
 			],
 		)
 		.with(
@@ -176,7 +170,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 							},
 							measureFn(timeTextFn(max)),
 							{
-								text: ` (inclusive${min > max ? "; across midnight" : ""})`,
+								text: min > max ? " (across midnight)" : "",
 							},
 						],
 		)
