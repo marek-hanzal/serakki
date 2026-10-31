@@ -16,6 +16,10 @@ Choose an existing Condition. **Open** takes you to its requirements; **Browse C
 
 ## Choose how duration changes
 
+New Influences start without a duration change. Click **+** on the right of **Duration**, then choose an operation. Opening the menu does not add anything until you choose.
+
+The choice stays fixed while you edit its value. To use a different operation, remove the current change with the bin, then choose again with **+**. Removing it does not affect the saved Influence until you save; a complete Influence needs one duration change.
+
 ### Multiplier
 
 A multiplier scales the whole duration. It must be greater than zero.
@@ -32,7 +36,9 @@ For example, **Pollution** with a multiplier of **2** makes affected work slower
 
 Add or subtract a fixed amount of time. The form uses seconds: **−2.5** shortens a task by two and a half seconds, while **+3** adds three seconds. A fixed change is useful when you want the same amount of time added or removed regardless of the original duration.
 
-These two choices mean different things: **0.5 ×** halves a 10-second task, while **−0.5 seconds** removes only half a second.
+A factor of **0.5 ×** halves a 10-second task, while **−0.5 seconds** removes only half a second.
+
+When several Influences apply, their multipliers are multiplied together first, then fixed time adjustments are added. For example, a 10-second task with **0.5 ×** and **+3 seconds** takes **8 seconds**. The final duration cannot fall below zero.
 
 ## Save and reuse
 

@@ -11,24 +11,30 @@ export const InfluenceSchema = z
 		uid: IdSchema,
 		title: TitleSchema,
 		conditionUid: IdSchema,
-		modifier: z.discriminatedUnion("type", [
-			z
-				.object({
-					type: z.literal("duration-multiplier"),
-					multiplier: RuntimeMultiplierRuleSchema.shape.multiplier.describe(
-						"The positive factor multiplied into a bound duration.",
-					),
-				})
-				.strict(),
-			z
-				.object({
-					type: z.literal("duration-adjustment"),
-					adjustMs: RuntimeAdjustmentRuleSchema.shape.adjustMs.describe(
-						"The signed millisecond adjustment added to a bound duration.",
-					),
-				})
-				.strict(),
-		]),
+		modifier: z.discriminatedUnion(
+			"type",
+			[
+				z
+					.object({
+						type: z.literal("duration-multiplier"),
+						multiplier: RuntimeMultiplierRuleSchema.shape.multiplier.describe(
+							"The positive factor multiplied into a bound duration.",
+						),
+					})
+					.strict(),
+				z
+					.object({
+						type: z.literal("duration-adjustment"),
+						adjustMs: RuntimeAdjustmentRuleSchema.shape.adjustMs.describe(
+							"The signed millisecond adjustment added to a bound duration.",
+						),
+					})
+					.strict(),
+			],
+			{
+				error: "Add a duration change before saving this Influence.",
+			},
+		),
 	})
 	.strict()
 	.meta({

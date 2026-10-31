@@ -1,6 +1,7 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowUpRight, GitBranch, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Clock3, GitBranch, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -8,16 +9,17 @@ import { InfluenceHelp } from "~/influence/ui/InfluenceHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useInfluenceFormController } from "~/influence/ui/useInfluenceFormController";
-import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
+import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { ActionMenu } from "~/ui/ui/ActionMenu";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
@@ -45,6 +47,39 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 			})),
 		[
 			project.config.conditions,
+		],
+	);
+	const addOptions = useMemo(
+		() => [
+			{
+				id: "duration-multiplier",
+				label: "Multiply",
+				description: "Scale duration by a factor, such as 0.5 for half the time.",
+				icon: <X className="size-5" />,
+				onSelectFn: () =>
+					draft.editFn({
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: 1,
+						},
+					}),
+			},
+			{
+				id: "duration-adjustment",
+				label: "Add time",
+				description: "Add or subtract a fixed amount of time.",
+				icon: <Clock3 className="size-5" />,
+				onSelectFn: () =>
+					draft.editFn({
+						modifier: {
+							type: "duration-adjustment",
+							adjustMs: 0,
+						},
+					}),
+			},
+		],
+		[
+			draft.editFn,
 		],
 	);
 	return (
@@ -183,80 +218,95 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 							)}
 						</StudioFormCard>
 						<StudioFormCard>
-							<StudioFormSectionDivider title="Duration" />
-							<StudioChoiceControl
-								label="Operation"
-								value={modifier.type}
-								options={[
-									{
-										value: "duration-multiplier",
-										label: "Multiply",
-									},
-									{
-										value: "duration-adjustment",
-										label: "Add time",
-									},
-								]}
-								onChangeFn={(type) =>
-									draft.editFn({
-										modifier:
-											type === "duration-multiplier"
-												? {
-														type,
-														multiplier: 1,
-													}
-												: {
-														type,
-														adjustMs: 0,
-													},
-									})
+							<StudioFormSectionDivider
+								title="Duration"
+								action={
+									modifier === undefined ? (
+										<ActionMenu
+											options={addOptions}
+											renderTriggerFn={(menuProps) => (
+												<StudioIconButton
+													{...menuProps}
+													type="button"
+													data-action="add influence duration change"
+													title="Add a duration change"
+												>
+													<Plus className="size-5" />
+												</StudioIconButton>
+											)}
+										/>
+									) : (
+										<StudioIconButton
+											type="button"
+											data-action="remove influence duration change"
+											title="Remove duration change"
+											onClick={() =>
+												draft.editFn({
+													modifier: undefined,
+												})
+											}
+										>
+											<Trash2 className="size-4" />
+										</StudioIconButton>
+									)
 								}
 							/>
-							{modifier.type === "duration-multiplier" ? (
-								<>
-									<StudioNumberControl
-										name="influence-multiplier"
-										label="Duration multiplier"
-										description="A positive factor: 0.5 halves duration, 1 leaves it unchanged, and 2 doubles it."
-										min={0.001}
-										step={0.01}
-										value={modifier.multiplier}
-										onChangeFn={(multiplier) =>
-											draft.editFn({
-												modifier: {
-													...modifier,
-													multiplier,
-												},
-											})
-										}
+							{match(modifier)
+								.with(undefined, () => (
+									<Status
+										dataUi="InfluenceDurationEmpty"
+										icon={Clock3}
+										size="large"
+										variant="flat"
+										title="Add a duration change"
+										description="Use + to add a change."
 									/>
-									<p className="text-sm leading-6 text-muted">
-										Active multipliers are multiplied together before signed
-										time adjustments are added.
-									</p>
-								</>
-							) : (
-								<>
-									<StudioSecondsControl
-										name="influence-adjustment"
-										label="Time adjustment (seconds)"
-										description="A negative value shortens duration; a positive value lengthens it."
-										value={modifier.adjustMs / 1000}
-										onChangeFn={(seconds) =>
-											draft.editFn({
-												modifier: {
-													...modifier,
-													adjustMs: Math.round(seconds * 1000),
-												},
-											})
-										}
-									/>
-									<p className="text-sm leading-6 text-muted">
-										Signed adjustments are added after multipliers. The
-										resulting production duration cannot fall below zero.
-									</p>
-								</>
-							)}
+								))
+								.with(
+									{
+										type: "duration-multiplier",
+									},
+									(current) => (
+										<StudioNumberControl
+											name="influence-multiplier"
+											label="Duration multiplier"
+											description="A positive factor: 0.5 halves duration, 1 leaves it unchanged, and 2 doubles it."
+											min={0.001}
+											step={0.01}
+											value={current.multiplier}
+											onChangeFn={(multiplier) =>
+												draft.editFn({
+													modifier: {
+														...current,
+														multiplier,
+													},
+												})
+											}
+										/>
+									),
+								)
+								.with(
+									{
+										type: "duration-adjustment",
+									},
+									(current) => (
+										<StudioSecondsControl
+											name="influence-adjustment"
+											label="Time adjustment (seconds)"
+											description="A negative value shortens duration; a positive value lengthens it."
+											value={current.adjustMs / 1000}
+											onChangeFn={(seconds) =>
+												draft.editFn({
+													modifier: {
+														...current,
+														adjustMs: Math.round(seconds * 1000),
+													},
+												})
+											}
+										/>
+									),
+								)
+								.exhaustive()}
 						</StudioFormCard>
 					</>
 				)}

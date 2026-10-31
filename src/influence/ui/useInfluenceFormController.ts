@@ -16,7 +16,10 @@ export namespace useInfluenceFormController {
 		readonly influenceUid?: string;
 		readonly influence?: InfluenceSchema.Type;
 	}
-	export interface Output extends useStudioCatalogEntryDraft.Output<InfluenceSchema.Type> {}
+	export type Draft = Omit<InfluenceSchema.Type, "modifier"> & {
+		readonly modifier?: InfluenceSchema.Type["modifier"];
+	};
+	export interface Output extends useStudioCatalogEntryDraft.Output<Draft> {}
 }
 
 /** Binds one catalogue definition to the shared revision-pinned Studio draft lifetime. */
@@ -40,11 +43,8 @@ export const useInfluenceFormController = ({
 					uid,
 					title: "",
 					conditionUid: "",
-					modifier: {
-						type: "duration-multiplier",
-						multiplier: 1,
-					},
-				} satisfies InfluenceSchema.Type),
+					modifier: undefined,
+				} satisfies useInfluenceFormController.Draft),
 		};
 	});
 	const readDefinitionFn = useCallback(
@@ -120,7 +120,10 @@ export const useInfluenceFormController = ({
 			identity.uid,
 		],
 	);
-	const draft = useStudioCatalogEntryDraft({
+	const draft = useStudioCatalogEntryDraft<
+		useInfluenceFormController.Draft,
+		InfluenceSchema.Type
+	>({
 		commandName: "influence",
 		uid: identity.uid,
 		isNew: identity.isNew,

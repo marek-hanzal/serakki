@@ -34,7 +34,7 @@ const influenceHelp = {
 	content: (
 		<Markdown>
 			{
-				"**An Influence names a conditional change to duration.** Choose a Condition, then multiply the duration or add or subtract time. Keep a shared idea in one definition rather than describing it again for every use.\n\nFor example, **Pollution** could apply when smoke is nearby and multiply duration by **1.5**. A 20-second job would take 30 seconds.\n\n**All** shows the whole catalog. Every Influence currently appears under **Unused**, because no assignments have been made yet."
+				"**An Influence names a conditional change to duration.** Choose a Condition and the change it should apply. Keep a shared idea in one definition rather than describing it again for every use.\n\nFor example, **Pollution** could apply when smoke is nearby and multiply duration by **1.5**. A 20-second job would take 30 seconds.\n\n**All** shows the whole catalog. Every Influence currently appears under **Unused**, because no assignments have been made yet."
 			}
 		</Markdown>
 	),

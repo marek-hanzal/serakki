@@ -82,9 +82,12 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 			}),
 		}),
 	);
-	let draft: useStudioCatalogEntryDraft.Output<MaterialSchema.Type> | undefined;
+	type MaterialDraft = Omit<MaterialSchema.Type, "title"> & {
+		readonly title?: MaterialSchema.Type["title"];
+	};
+	let draft: useStudioCatalogEntryDraft.Output<MaterialDraft> | undefined;
 	const Probe = () => {
-		draft = useStudioCatalogEntryDraft({
+		draft = useStudioCatalogEntryDraft<MaterialDraft, MaterialSchema.Type>({
 			commandName: "material",
 			uid: original.uid,
 			isNew: false,
@@ -108,7 +111,7 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 		await act(async () => root.render(<Probe />));
 		await act(async () =>
 			readFn().editFn({
-				title: "",
+				title: undefined,
 			}),
 		);
 		expect(readFn().canSave).toBe(true);
@@ -118,7 +121,7 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 		});
 		expect(writes).toHaveLength(0);
 		expect(replaceConfigFn).not.toHaveBeenCalled();
-		expect(readFn().value.title).toBe("");
+		expect(readFn().value.title).toBeUndefined();
 		expect(readFn().dirty).toBe(true);
 		expect(readFn().error).toBeDefined();
 		await act(async () =>

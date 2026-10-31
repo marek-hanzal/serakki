@@ -19,14 +19,15 @@ import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 export namespace useStudioCatalogEntryDraft {
 	export interface Props<
-		Value extends {
+		Draft extends {
 			readonly uid: string;
 		},
+		Value extends Draft = Draft,
 	> {
 		readonly commandName: string;
-		readonly uid: Value["uid"];
+		readonly uid: Draft["uid"];
 		readonly isNew: boolean;
-		readonly fallback: Value;
+		readonly fallback: Draft;
 		readonly schema: z.ZodType<Value>;
 		readonly readDefinitionFn: (project: ProjectPayloadSchema.Type) => Value | undefined;
 		readonly replaceConfigFn: (
@@ -50,21 +51,22 @@ export namespace useStudioCatalogEntryDraft {
 		readonly discardFn: () => void;
 	}
 	export interface Output<
-		Value extends {
+		Draft extends {
 			readonly uid: string;
 		},
 	> extends State {
-		readonly value: Value;
-		readonly validation: z.ZodSafeParseResult<Value>;
-		readonly editFn: (change: Partial<Omit<Value, "uid">>) => void;
+		readonly value: Draft;
+		readonly validation: z.ZodSafeParseResult<Draft>;
+		readonly editFn: (change: Partial<Omit<Draft, "uid">>) => void;
 	}
 }
 
-/** One routed entry draft; confirmed writes rebuild only its catalogue entry against the fresh Project. */
+/** Incomplete drafts stay local; parsed values replace only their entry in the confirmed Project. */
 export const useStudioCatalogEntryDraft = <
-	Value extends {
+	Draft extends {
 		readonly uid: string;
 	},
+	Value extends Draft = Draft,
 >({
 	commandName,
 	uid,
@@ -76,7 +78,7 @@ export const useStudioCatalogEntryDraft = <
 	listLocation,
 	detailLocation,
 	ownsRouteFn,
-}: useStudioCatalogEntryDraft.Props<Value>): useStudioCatalogEntryDraft.Output<Value> => {
+}: useStudioCatalogEntryDraft.Props<Draft, Value>): useStudioCatalogEntryDraft.Output<Draft> => {
 	const project = useStudioProject();
 	const identity = `${commandName}:${project.projectId}:${uid}`;
 	const navigation = useStudioFormNavigation({
@@ -85,12 +87,12 @@ export const useStudioCatalogEntryDraft = <
 	});
 	const definition = readDefinitionFn(project);
 	const canonical = definition ?? fallback;
-	const [draft, setDraftFn] = useState<Value>();
+	const [draft, setDraftFn] = useState<Draft>();
 	const [error, setErrorFn] = useState<unknown>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const action = useExclusiveAction<{
 		readonly kind: "save" | "delete";
-		readonly value: Value;
+		readonly value: Draft;
 	}>();
 	const value = draft ?? action.active?.value ?? canonical;
 	const validation = schema.safeParse(value);
@@ -110,7 +112,7 @@ export const useStudioCatalogEntryDraft = <
 		isCurrentFn,
 	});
 	const editFn = useCallback(
-		(change: Partial<Omit<Value, "uid">>) => {
+		(change: Partial<Omit<Draft, "uid">>) => {
 			if (!navigation.canActFn() || action.readActiveFn() !== null) return;
 			setDraftFn((current) => {
 				const next = {
