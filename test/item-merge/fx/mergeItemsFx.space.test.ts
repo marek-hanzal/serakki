@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -522,7 +522,7 @@ describe("receiver-owned Space merge", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "runtime:source",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
 				}),
@@ -532,7 +532,7 @@ describe("receiver-owned Space merge", () => {
 		state.jobQueue.push({
 			id: "request",
 			ownerItemId: "runtime:source",
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line",
 			}),

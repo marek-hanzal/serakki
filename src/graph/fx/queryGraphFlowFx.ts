@@ -9,7 +9,7 @@ import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphIndexedOperation } from "~/graph/type/GraphIndexedOperation";
 import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
-import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
+import type { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
 
 interface FlowPath {
 	readonly nodes: readonly string[];
@@ -23,7 +23,7 @@ interface FlowPath {
 const SchedulerKindByCause = {
 	expired: "lifetime",
 	depleted: "depletion",
-} as const satisfies Record<TerminationCauseSchema.Type, GraphOperation["kind"]>;
+} as const satisfies Record<LineUseCauseSchema.Type, GraphOperation["kind"]>;
 
 const readSchedulerFn = (
 	operation: GraphOperation,

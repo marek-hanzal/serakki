@@ -32,6 +32,63 @@ const readFormValues = (item: ItemSchema.Type): FormValues => ({
 });
 
 describe("createFormSchema", () => {
+	it("keeps a material recipe valid for Production but rejects its immediate timer binding at Save", () => {
+		const material = createSimpleItem("timber");
+		const producer = createProducerItem({
+			id: "sawmill",
+			input: [
+				{
+					type: "materials",
+					query: {
+						distance: "far",
+						selector: {
+							type: "item",
+							itemUid: material.uid,
+						},
+					},
+					mode: "consume",
+					quantity: {
+						min: 1,
+						max: 1,
+					},
+				},
+			],
+		});
+		const project = {
+			config: prepareGameConfigFn({
+				...studioTestConfig,
+				items: {
+					[material.uid]: material,
+					[producer.uid]: producer,
+				},
+			} satisfies GameConfigSchema.Type),
+		};
+		const schema = createFormSchema(project, producer.uid);
+		const values = readFormValues(producer);
+		expect(schema.safeParse(values).success).toBe(true);
+
+		const result = schema.safeParse({
+			...values,
+			interval: {
+				intervalMs: 1000,
+				lines: [
+					"line:test",
+				],
+			},
+		});
+		expect(result.success).toBe(false);
+		if (result.success) return;
+		expect(result.error.issues).toContainEqual(
+			expect.objectContaining({
+				path: [
+					"interval",
+					"lines",
+					0,
+				],
+			}),
+		);
+	});
+
 	it("rejects a Spend merge action after Units are disabled on its source", () => {
 		const target = createSimpleItem("target");
 		const source = {
@@ -218,6 +275,7 @@ describe("createFormSchema", () => {
 			}),
 			units: {
 				amount: 1,
+				lines: [],
 			},
 		};
 		const project = {

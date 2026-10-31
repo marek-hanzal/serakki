@@ -1,21 +1,21 @@
-import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
-import type { LineRunUnavailableError } from "~/line-execution/error/LineRunUnavailableError";
+import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
-import { readLineRuleBlockersFn } from "~/line-execution/fn/readLineRuleBlockersFn";
+import { readLineRuleBlockersFn } from "~/production-line/fn/readLineRuleBlockersFn";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
-import { resolveJobQueueFx } from "~/line-execution/fx/resolveJobQueueFx";
-import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
-import { isLineAdmissionOpenFn } from "~/line-execution/fn/isLineAdmissionOpenFn";
-import { resolveLineStartFx } from "~/line-execution/fx/resolveLineStartFx";
-import { assertLineEnqueueConditionsFx } from "~/line-execution/fx/assertLineEnqueueConditionsFx";
-import { resolveActiveJobStatusFx } from "~/line-execution/fx/resolveActiveJobStatusFx";
-import { readJobRunBlockersFx } from "~/line-execution/fx/readJobRunBlockersFx";
+import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
+import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
+import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
+import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
+import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
+import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 
 /** Expected admission failures carry engine-owned reason/index; presentation never rechecks Units. */
 const readEnqueueRejectionBlockersFn = (
@@ -76,7 +76,7 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 		runtime,
 	});
 	const queue =
-		readItemLineExecutionsFn({
+		readItemLineUsesFn({
 			item: owner.item,
 		}).length === 0
 			? undefined
@@ -123,7 +123,7 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 		}),
 	);
 	const lines = yield* Effect.forEach(
-		readItemLineExecutionsFn({
+		readItemLineUsesFn({
 			item: owner.item,
 		}).filter((line) => line.type === "production"),
 		(line) =>
@@ -215,10 +215,6 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 					startBlockers.push({
 						type: "pending-delivery",
 					});
-				if (start.hasExpiredInput)
-					startBlockers.push({
-						type: "expired-input",
-					});
 				return {
 					executionUid: line.uid,
 					title: line.title,
@@ -263,7 +259,7 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 			requestId: request.id,
 			executionUid: request.executionUid,
 			lineTitle:
-				readItemLineExecutionsFn({
+				readItemLineUsesFn({
 					item: owner.item,
 				}).find((line) => line.uid === request.executionUid)?.title ?? null,
 		})),

@@ -136,7 +136,6 @@ const targetUnitsInput = {
 
 const createSearchItem = (id: string, spent: boolean) =>
 	({
-		maxQueueSize: 1,
 		ui: "default",
 		progress: "default",
 		lines: [],
@@ -153,6 +152,7 @@ const createSearchItem = (id: string, spent: boolean) =>
 			? {
 					units: {
 						amount: 1,
+						lines: [],
 					},
 				}
 			: {}),
@@ -210,6 +210,7 @@ describe("InputControl", () => {
 			...createSearchItem("battery-target", true),
 			units: {
 				amount: 7,
+				lines: [],
 			},
 		} satisfies ItemSchema.Type;
 		state.items = {

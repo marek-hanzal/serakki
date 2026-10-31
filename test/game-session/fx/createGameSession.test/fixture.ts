@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -29,7 +29,7 @@ export const emitCompletedEventFx = (jobId: string) =>
 					itemUid: "owner",
 					jobId,
 					ownerItemId: "owner:listener",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:listener",
 					}),

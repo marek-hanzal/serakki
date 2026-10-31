@@ -10,8 +10,8 @@ import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
-import { cancelItemJobFx } from "~/line-execution/fx/cancelItemJobFx";
-import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
+import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
+import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineWorkController {

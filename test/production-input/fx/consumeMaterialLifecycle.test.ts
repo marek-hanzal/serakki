@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -11,8 +11,8 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
-import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -243,7 +243,7 @@ const prepareNestedConsumeFx = Effect.fn("prepareNestedConsumeFx")(function* () 
 	});
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: middle.id,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:middle:load",
 		}),
@@ -253,7 +253,7 @@ const prepareNestedConsumeFx = Effect.fn("prepareNestedConsumeFx")(function* () 
 	});
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: inner.id,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:inner:load",
 		}),
@@ -263,7 +263,7 @@ const prepareNestedConsumeFx = Effect.fn("prepareNestedConsumeFx")(function* () 
 	});
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: converter.id,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:converter:run",
 		}),
@@ -283,7 +283,7 @@ describe("consume material lifecycle", () => {
 				const stored = yield* readRuntimeFx();
 				const started = yield* startLineFx({
 					ownerItemId: converter.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:converter:run",
 					}),

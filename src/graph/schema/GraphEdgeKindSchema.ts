@@ -13,6 +13,7 @@ export const GraphEdgeKindSchema = z.enum([
 	"move-outcome",
 	"stack-outcome",
 	"restore-outcome",
+	"remove-outcome",
 	"merge-stack",
 	"merge-target-stack",
 	"merge-restore",

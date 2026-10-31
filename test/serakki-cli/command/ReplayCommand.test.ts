@@ -12,7 +12,7 @@ import * as ReplayText from "~/game-incident/fn/formatGameReplayTextFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import * as GameSessionFactory from "~/game-session/fx/createGameSessionFx";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const createReplayHarnessFx = Effect.fnUntraced(function* (
 	cleanupFx: Effect.Effect<void, unknown> = Effect.void,

@@ -167,6 +167,7 @@ const edgeDetailsFn = (
 		([key, value]) => `${key}=${typeof value === "string" ? titleFn(value) : value}`,
 	);
 	if (edge.kind === "move-outcome") metadata.push("moves existing instance; not production");
+	if (edge.kind === "remove-outcome") metadata.push("removes exact owner; not production");
 	if (edge.kind === "restore-outcome" || edge.kind === "merge-restore")
 		metadata.push("restores runtime predecessor; no authored result definition");
 	if (operation !== undefined) {

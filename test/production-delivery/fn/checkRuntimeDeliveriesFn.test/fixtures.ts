@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -18,7 +18,7 @@ export const targetFn = (
 ): LineInputDeliveryTargetSchema.Type => ({
 	kind: "line-input",
 	ownerItemId,
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: lineUid,
 	}),
@@ -58,16 +58,12 @@ export const ownerFn = (id = "owner", lineUid = "line", max = 2): RuntimeItemSch
 				},
 			],
 			production: {
-				maxQueueSize: 1,
+				...base.production!,
 				lines: [
 					{
+						...base.production!.lines[0],
 						uid: lineUid,
 						lineUid: lineUid,
-						runtimeMs: 0,
-						default: false,
-						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
 					},
 				],
 			},

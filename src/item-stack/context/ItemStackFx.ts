@@ -36,7 +36,7 @@ export namespace ItemStackFx {
 	}
 }
 
-/** Binds Outcome → Restore → Job abort → Outcome to the canonical runtime operation. */
+/** Binds recursive Outcome Stack/Restore requests to their canonical runtime operations. */
 export class ItemStackFx extends Context.Service<
 	ItemStackFx,
 	{

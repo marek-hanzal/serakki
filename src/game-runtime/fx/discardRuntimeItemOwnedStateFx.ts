@@ -4,7 +4,7 @@ import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { JobOwnerBusyError } from "~/line-execution/error/JobOwnerBusyError";
+import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import { discardRuntimeItemIdentityStateFx } from "~/game-runtime/fx/discardRuntimeItemIdentityStateFx";
 import { readRuntimeItemOwnedStateFn } from "~/game-runtime/fn/readRuntimeItemOwnedStateFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";

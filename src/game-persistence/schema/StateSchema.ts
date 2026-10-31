@@ -4,9 +4,9 @@ import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { JobQueueRequestSchema } from "~/line-execution/schema/JobQueueRequestSchema";
-import { JobSchema } from "~/line-execution/schema/JobSchema";
-import { DefaultProductionByOwnerItemIdSchema } from "~/line-execution/schema/DefaultProductionByOwnerItemIdSchema";
+import { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
+import { JobSchema } from "~/production-job/schema/JobSchema";
+import { DefaultProductionByOwnerItemIdSchema } from "~/production-job/schema/DefaultProductionByOwnerItemIdSchema";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 export const StateSchema = z
 	.object({

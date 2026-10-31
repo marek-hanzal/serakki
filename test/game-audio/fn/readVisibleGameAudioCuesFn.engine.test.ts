@@ -1,5 +1,8 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -7,7 +10,7 @@ import { expect, it } from "vitest";
 import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import {
 	createConfigFn,
 	readFx,
@@ -40,6 +43,22 @@ it("keeps each completion at its event-time Space after portal transport and own
 						...constantLineConditions,
 						uid: "work",
 						title: "Work",
+						outcome: [
+							{
+								...constantOutcomeConditions,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												...constantOutcomeConditions,
+											},
+										],
+									},
+								],
+							},
+						],
 						input: [
 							{
 								type: "units",
@@ -94,14 +113,14 @@ it("keeps each completion at its event-time Space after portal transport and own
 			yield* spawnFx("receiver", "portal", 1);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "run",
 				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "work",
 				}),
@@ -136,7 +155,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 		})),
 	).toEqual([
 		{
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "run",
 			}),
@@ -145,7 +164,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 			}),
 		},
 		{
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "work",
 			}),

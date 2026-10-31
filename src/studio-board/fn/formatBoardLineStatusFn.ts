@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 
 /** Human and machine status share one projection; text adds no admission decisions. */
@@ -7,7 +7,7 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 		(line) =>
 			status.defaultProductionUid !== null &&
 			line.executionUid ===
-				readLineExecutionUidFn({
+				readItemLineUseUidFn({
 					type: "production",
 					uid: status.defaultProductionUid,
 				}),

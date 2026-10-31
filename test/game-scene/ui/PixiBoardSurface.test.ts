@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
@@ -311,7 +311,7 @@ describe("PixiBoardSurface", () => {
 			},
 			primaryAction: {
 				kind: "enqueue-default-line",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:default",
 				}),

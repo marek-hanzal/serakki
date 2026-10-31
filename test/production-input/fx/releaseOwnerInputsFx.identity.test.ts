@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -228,7 +228,7 @@ const inputItem = ({
 	location: {
 		scope: "input" as const,
 		ownerItemId,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: ownerItemId === boardOwner.id ? "line:outer" : "line:worker",
 		}),
@@ -417,7 +417,7 @@ it("preserves one impure buffered root and its passive subtree", () => {
 			previousLocation: {
 				scope: "input",
 				ownerItemId: boardOwner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:outer",
 				}),

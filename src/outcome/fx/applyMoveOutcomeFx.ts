@@ -13,11 +13,11 @@ import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
 import { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
-import { JobOwnerBusyError } from "~/line-execution/error/JobOwnerBusyError";
-import { JobNotFoundError } from "~/line-execution/error/JobNotFoundError";
-import { JobNotReadyError } from "~/line-execution/error/JobNotReadyError";
-import { JobQueueFullError } from "~/line-execution/error/JobQueueFullError";
-import type { LineExecutionNotFoundError } from "~/line-execution/error/LineExecutionNotFoundError";
+import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
+import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
+import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
+import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
@@ -46,7 +46,7 @@ import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
-	| LineExecutionNotFoundError
+	| ItemLineUseNotFoundError
 	| ConditionEvaluationError
 	| InfluenceNotFoundError
 	| ItemJobScopedError

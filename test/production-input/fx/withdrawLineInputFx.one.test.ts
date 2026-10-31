@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
@@ -25,7 +25,7 @@ it("returns exactly one piece per click, retaining other identities after cleari
 			for (let remaining = 2; remaining >= 0; remaining--) {
 				const result = yield* withdrawLineInputFx({
 					ownerItemId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: lineUid,
 					}),
@@ -52,7 +52,7 @@ it("returns exactly one piece per click, retaining other identities after cleari
 					yield* Effect.exit(
 						withdrawLineInputFx({
 							ownerItemId,
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: lineUid,
 							}),
@@ -108,7 +108,7 @@ it("returns a timed input with its exact identity and elapsed clock intact", () 
 				location: {
 					scope: "input",
 					ownerItemId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: lineUid,
 					}),
@@ -139,7 +139,7 @@ it("returns a timed input with its exact identity and elapsed clock intact", () 
 			);
 			yield* withdrawLineInputFx({
 				ownerItemId,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: lineUid,
 				}),

@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";

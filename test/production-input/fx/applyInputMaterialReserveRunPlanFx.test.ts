@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -21,7 +21,7 @@ const runReserveFn = ({
 			applyInputMaterialReserveRunPlanFx({
 				jobId: "job",
 				ownerItemId: "owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:reserve",
 				}),
@@ -151,7 +151,7 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			failure: {
 				_tag: "InputRunPlanInvalidError",
 				ownerItemId: "owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:reserve",
 				}),
@@ -188,7 +188,7 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "other",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:reserve",
 				}),
@@ -201,7 +201,7 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "other",
 				}),
@@ -214,7 +214,7 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			location: {
 				scope: "input",
 				ownerItemId: "owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:reserve",
 				}),
@@ -249,7 +249,7 @@ describe("applyInputMaterialReserveRunPlanFx", () => {
 			Effect.result(
 				readInputRunItemFx({
 					ownerItemId: "owner",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:reserve",
 					}),

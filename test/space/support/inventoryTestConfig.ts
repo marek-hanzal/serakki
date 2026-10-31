@@ -11,7 +11,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 
 const itemFn = (uid: string) => ({

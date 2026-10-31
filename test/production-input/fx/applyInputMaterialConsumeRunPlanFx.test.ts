@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -26,7 +26,7 @@ it("consumes leaves in allocation revision order with exact Default cleanup and 
 		applyInputMaterialConsumeRunPlanFx({
 			jobId: fixture.job.id,
 			ownerItemId: fixture.owner.id,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: fixture.job.lineUid,
 			}),
@@ -78,7 +78,7 @@ it("consumes leaves in allocation revision order with exact Default cleanup and 
 			sourceLocation: {
 				scope: "input",
 				ownerItemId: fixture.owner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: fixture.job.lineUid,
 				}),

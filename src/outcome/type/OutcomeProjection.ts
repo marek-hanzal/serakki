@@ -22,6 +22,12 @@ export namespace OutcomeProjection {
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
 	}
+	export interface Remove {
+		readonly type: "remove";
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
+	}
 	export interface Move {
 		readonly type: "move";
 		readonly distance: MoveOutcomeSchema.Type["distance"];
@@ -85,6 +91,7 @@ export namespace OutcomeProjection {
 					| Playlist
 					| Stack
 					| Restore
+					| Remove
 				)[];
 		  }
 		| {
@@ -98,6 +105,7 @@ export namespace OutcomeProjection {
 					| Playlist
 					| Stack
 					| Restore
+					| Remove
 				)[];
 		  };
 

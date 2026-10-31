@@ -1,10 +1,10 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
@@ -72,7 +72,7 @@ it.each([
 										id: "job:invalid",
 										ownerItemId: "owner",
 										lineUid: "line:forge:run",
-										executionUid: readLineExecutionUidFn({
+										executionUid: readItemLineUseUidFn({
 											type: "production",
 											uid: "line:forge:run",
 										}),

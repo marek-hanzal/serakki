@@ -1,9 +1,9 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import {
@@ -14,11 +14,38 @@ import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
 it("does not age a Clock created by a job completion until the next simulation boundary", () => {
-	const config = createClockConfig({lines:[{...createLine({uid: "a",outcome: createOutput([
+	const config = createClockConfig({
+		lines: [
+			{
+				...createLine({
+					uid: "a",
+					outcome: createOutput([
 						{
 							itemUid: "clock",
 						},
-					])})}],production:{maxQueueSize:1,lines:[{uid:"a",lineUid:"a",runtimeMs:100,default:true,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 1000,lines:[]}});
+					]),
+				}),
+			},
+		],
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "a",
+					lineUid: "a",
+					runtimeMs: 100,
+					default: true,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		},
+		interval: {
+			intervalMs: 1000,
+			lines: [],
+		},
+	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const original = yield* spawnClockItemFx();
@@ -42,21 +69,64 @@ it("does not age a Clock created by a job completion until the next simulation b
 });
 
 it("runs a manually chosen line ahead of the next pulse without shifting cadence", () => {
-	const config = createClockConfig({lines:[{...createLine({uid: "automatic"})},{...createLine({uid: "manual"})}],production:{maxQueueSize:2,lines:[{uid:"manual",lineUid:"manual",runtimeMs:700,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]},interval:{intervalMs: 500,lines:["automatic"]},lifetime:{durationMs: 2000,lines:[]}});
+	const config = createClockConfig({
+		lines: [
+			{
+				...createLine({
+					uid: "automatic",
+				}),
+			},
+			{
+				...createLine({
+					uid: "manual",
+				}),
+			},
+		],
+		production: {
+			maxQueueSize: 2,
+			lines: [
+				{
+					uid: "manual",
+					lineUid: "manual",
+					runtimeMs: 700,
+					default: false,
+					ui: "default",
+					show: "condition:always",
+					hide: "condition:never",
+				},
+			],
+		},
+		interval: {
+			intervalMs: 500,
+			lines: [
+				"automatic",
+			],
+		},
+		lifetime: {
+			durationMs: 2000,
+			lines: [],
+		},
+	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* spawnClockItemFx();
 			const before = yield* tickClockFx(100);
 			yield* enqueueLineFx({
 				ownerItemId: owner.id,
-				executionUid:readLineExecutionUidFn({type:"production",uid:"manual"}),
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "manual",
+				}),
 			});
 			const admitted = yield* readRuntimeFx();
 			const pulse = yield* tickClockFx(400);
 			const drained = yield* tickClockFx(400);
 			yield* enqueueLineFx({
 				ownerItemId: owner.id,
-				executionUid:readLineExecutionUidFn({type:"production",uid:"manual"}),
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "manual",
+				}),
 			});
 			const manualWhilePaused = yield* tickClockFx(100);
 			return {
@@ -74,7 +144,10 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	);
 	expect(result.admitted.items[0].schedule).toEqual(result.before.items[0].schedule);
 	expect(result.admitted.jobQueue.map((request) => request.executionUid)).toEqual([
-		"manual",
+		readItemLineUseUidFn({
+			type: "production",
+			uid: "manual",
+		}),
 	]);
 	expect(result.pulse.jobs).toMatchObject([
 		{
@@ -82,9 +155,8 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			remainingMs: 300,
 		},
 	]);
-	expect(result.pulse.jobQueue.map((request) => request.executionUid)).toEqual([
-		"automatic",
-	]);
+	expect(result.pulse.jobQueue).toEqual([]);
+	expect(result.pulse.items[0].schedule?.pulseSequence).toBe(1);
 	expect(result.pulse.items[0].schedule).toMatchObject({
 		remainingIntervalMs: 500,
 		remainingDurationMs: 1500,

@@ -6,7 +6,7 @@ import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { Info, Star } from "lucide-react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
@@ -41,8 +41,8 @@ const linePresenceMotion = {
 };
 
 interface ItemLineProps extends useItemLineMakeController.Props {
-	readonly line: LineExecutionDefinition;
-	readonly runtimeMs: LineExecutionDefinition["runtimeMs"] | undefined;
+	readonly line: ItemLineUse;
+	readonly runtimeMs: ItemLineUse["runtimeMs"] | undefined;
 	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
 	readonly materialVisualAvailable: boolean;
@@ -258,12 +258,10 @@ export const ItemLines = ({
 	disabled,
 	makeDisabled,
 }: {
-	readonly lines: readonly LineExecutionDefinition[];
+	readonly lines: readonly ItemLineUse[];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
-	readonly lineRuntimeMs: Readonly<
-		Record<string, LineExecutionDefinition["runtimeMs"] | undefined>
-	>;
+	readonly lineRuntimeMs: Readonly<Record<string, ItemLineUse["runtimeMs"] | undefined>>;
 	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
 	readonly queueReadyLineUids: readonly string[];

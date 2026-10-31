@@ -2045,14 +2045,6 @@
 				"interval": {
 					"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
 				},
-				"terminationMode": {
-					"description": "How existing work and blocked output are handled when lifetime or units end this item; omission uses loose-kill.",
-					"type": "string",
-					"enum": [
-						"loose-kill",
-						"kill-switch"
-					]
-				},
 				"production": {
 					"description": "Optional Production capability and its shared queue capacity.",
 					"type": "object",
@@ -2226,7 +2218,7 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Line definitions eligible when this Item exhausts its Unit supply.",
+					"description": "Local Line definitions eligible at Unit depletion. Immediate reactions accept no Material inputs; Unit inputs are supported.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
@@ -2608,9 +2600,12 @@
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/RestoreOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
 				}
 			],
-			"description": "One authored item, move, stack, restore, space, space-reset or playlist outcome."
+			"description": "One authored item, move, stack, restore, remove, space, space-reset or playlist outcome."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -2971,6 +2966,30 @@
 			"additionalProperties": false,
 			"description": "Retire the exact owner and restore its immediate predecessor with preserved state at the active form's current location. With no predecessor, remove the owner and free its place."
 		},
+		"RemoveOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "remove"
+				},
+				"enable": {
+					"description": "The Condition that must pass for this outcome or roll set to be available.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition whose positive result vetoes this outcome or roll set.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"enable",
+				"disable"
+			],
+			"additionalProperties": false,
+			"description": "Remove the exact Outcome owner and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation."
+		},
 		"roll.ChanceSchema": {
 			"type": "object",
 			"properties": {
@@ -3205,7 +3224,7 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Line definitions eligible when this lifetime ends, without an additional work delay.",
+					"description": "Local Line definitions eligible when this lifetime ends. Immediate reactions accept no Material inputs; Unit inputs are supported.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
@@ -3213,7 +3232,7 @@
 				"durationMs"
 			],
 			"additionalProperties": false,
-			"description": "One finite lifetime and its eligible ending Lines."
+			"description": "One active-time countdown and its one-shot Line pool."
 		},
 		"TimeSchema": {
 			"type": "integer",
@@ -3230,7 +3249,7 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Line definitions eligible at each pulse, without an additional work delay.",
+					"description": "Local Line definitions eligible at each pulse. Immediate reactions accept no Material inputs; Unit inputs are supported.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
@@ -3238,7 +3257,7 @@
 				"intervalMs"
 			],
 			"additionalProperties": false,
-			"description": "A recurring item interval; its lines own admission rules."
+			"description": "A recurring item interval with immediate Line attempts and no work queue."
 		},
 		"ProductionSchema": {
 			"type": "object",

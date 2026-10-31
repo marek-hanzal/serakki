@@ -14,10 +14,9 @@ import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
-import { TerminalModeSchema } from "~/item-terminal/schema/TerminalModeSchema";
 
 /**
- * An ordinary item with optional production, independent Lifetime and Interval timers, or one immediate action.
+ * An Item's independent authored capabilities and reusable Line definitions.
  */
 export const ItemSchema = z
 	.object({
@@ -113,9 +112,6 @@ export const ItemSchema = z
 			),
 		lifetime: LifetimeSchema.optional(),
 		interval: IntervalSchema.optional(),
-		terminationMode: TerminalModeSchema.optional().describe(
-			"How existing work and blocked output are handled when lifetime or units end this item; omission uses loose-kill.",
-		),
 		production: z
 			.object({
 				maxQueueSize: PositiveIntegerSchema.default(1).describe(
@@ -130,7 +126,7 @@ export const ItemSchema = z
 			.optional()
 			.describe("Optional Production capability and its shared queue capacity."),
 		/**
-		 * Zero or more product lines provided by this item.
+		 * Definitions shared by this Item's explicit consumers.
 		 */
 		lines: z
 			.array(LineSchema)
@@ -138,6 +134,26 @@ export const ItemSchema = z
 			.describe("Standalone Line definitions; their callers own execution and timing."),
 	})
 	.strict()
+	.superRefine((item, context) => {
+		for (const consumer of [
+			"interval",
+			"lifetime",
+			"units",
+		] as const)
+			for (const [index, lineUid] of (item[consumer]?.lines ?? []).entries()) {
+				const line = item.lines.find(({ uid }) => uid === lineUid);
+				if (!line?.input.some((input) => input.type === "materials")) continue;
+				context.addIssue({
+					code: "custom",
+					path: [
+						consumer,
+						"lines",
+						index,
+					],
+					message: `Line ${line.title} requires material delivery. Use it in Production; immediate reactions support Unit inputs only.`,
+				});
+			}
+	})
 	.meta({
 		id: "ItemSchema",
 		description:

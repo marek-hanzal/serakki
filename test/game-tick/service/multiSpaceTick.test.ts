@@ -1,10 +1,10 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -26,7 +26,7 @@ describe("multi-space simulation", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: worker.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:worker:run",
 					}),
@@ -72,7 +72,7 @@ describe("multi-space simulation", () => {
 		).toBe(false);
 	});
 
-	it("ages and expires temporary items outside the presented space", () => {
+	it("ages timers and applies explicit ending output outside the presented space", () => {
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({

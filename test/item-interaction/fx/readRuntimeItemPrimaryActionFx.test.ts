@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
@@ -166,7 +166,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 			if (active) {
 				expect(result.action).toEqual({
 					kind: "enqueue-default-line",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:produce",
 					}),

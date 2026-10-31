@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -7,7 +7,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { JobSchema } from "~/line-execution/schema/JobSchema";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 
 const workshop = inputRuntimeTestConfig.items.workshop!;
 export const config = GameConfigSchema.parse({
@@ -57,7 +57,7 @@ export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
 	id: `job:${index}`,
 	ownerItemId: `owner:${index}`,
 	lineUid: "line:workshop:build",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:workshop:build",
 	}),

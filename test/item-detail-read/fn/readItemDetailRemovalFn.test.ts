@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 import { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { lineRunRuntime } from "~test/line-execution/support/lineRunTestRuntime";
+import { lineRunRuntime } from "~test/production-job/support/lineRunTestRuntime";
 
 const base = lineRunRuntime({});
 const previous = {

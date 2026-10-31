@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
@@ -23,7 +23,7 @@ const state = vi.hoisted(() => ({
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
-vi.mock("~/line-execution/fx/enqueueLineFx", () => ({
+vi.mock("~/production-job/fx/enqueueLineFx", () => ({
 	enqueueLineFx: state.enqueueFx,
 }));
 
@@ -40,7 +40,7 @@ afterEach(async () => {
 });
 const base: useItemLineMakeController.Props = {
 	ownerItemId: "owner:a",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "production:a",
 	}),
@@ -112,7 +112,7 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	for (const props of [
 		{
 			...base,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "production:b",
 			}),
@@ -150,7 +150,7 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	await act(async () => readFn().makeFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:a",
 		}),
@@ -203,7 +203,7 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	await act(async () => readFn().makeFn());
 	await renderFn({
 		...base,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:b",
 		}),
@@ -222,7 +222,7 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	expect(readFn().pending).toBe(false);
 	expect(state.enqueueFx).toHaveBeenLastCalledWith({
 		ownerItemId: "owner:a",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:b",
 		}),

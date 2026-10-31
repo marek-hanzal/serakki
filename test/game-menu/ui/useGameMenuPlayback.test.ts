@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { useMemo } from "react";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 // @vitest-environment jsdom
@@ -19,8 +19,8 @@ import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useGameMenuPlayback } from "~/game-menu/ui/useGameMenuPlayback";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const pauseListeners = new Set<() => void>();
@@ -55,7 +55,7 @@ it.effect(
 					yield* prepareJobLineFx();
 					yield* startLineFx({
 						ownerItemId: "runtime:forge",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:forge:run",
 						}),

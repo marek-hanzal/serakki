@@ -46,6 +46,9 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 						{
 							type: "restore",
 						},
+						{
+							type: "remove",
+						},
 						(outcome) => {
 							actions.push(
 								readOutcomePresentationFn({

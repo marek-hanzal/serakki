@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -9,9 +8,11 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { applyItemOutcomeFx } from "~/outcome/fx/applyItemOutcomeFx";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
+import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalItemRuntimeFx";
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import {
 	configFn,
 	itemOutcome,
@@ -144,58 +145,82 @@ describe("random Item outcome capacity", () => {
 		expect(identities).toBe(4);
 	});
 
-	it("commits exact spawned identities and one discarded tail for forced terminal removal", () => {
-		const transition = Effect.runSync(
+	it("blocks an oversized Drop after Remove without allocating or publishing partial removal", () => {
+		let identities = 0;
+		const removalOutcome = tableFn([
+			{
+				type: "remove",
+				...constantOutcomeConditions,
+			},
+			{
+				...itemOutcome,
+				placement: "random",
+				quantity: {
+					min: hugeQuantity,
+					max: hugeQuantity,
+				},
+			},
+		]);
+		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnOwnerFx();
-				yield* modifyRuntimeFx((runtime) =>
+				const transitions = yield* CommittedTransitionsFx;
+				const before = yield* transitions.read;
+				const attempt = yield* modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
-						const settled = yield* settleTerminalItemRuntimeFx({
-							item: owner,
-							cause: "expired",
-							removalMode: "kill-switch",
+						const resolved = yield* resolveOutcomeTableFx({
+							ownerItemId: owner.id,
 							origin,
-							outcome,
-							randomSeed: "huge-forced-outcome",
+							outcome: removalOutcome,
+						});
+						const applied = yield* applyOutcomeTableFx({
+							outcome: resolved,
 							runtime,
 						});
+						if (applied.type === "block") return yield* Effect.fail(applied.error);
 						return [
 							undefined,
-							settled.runtime,
-							settled.facts,
+							applied.runtime,
+							[
+								{
+									type: "outcome:applied" as const,
+									originItemId: owner.id,
+									effects: applied.effects,
+								},
+							],
 						] as const;
 					}),
+				).pipe(
+					Effect.provideService(
+						RuntimeIdentityFx,
+						Effect.sync(() => `capacity:${++identities}`),
+					),
+					Random.withSeed("huge-remove-outcome"),
+					Effect.result,
 				);
-				return yield* (yield* CommittedTransitionsFx).read;
+				return {
+					attempt,
+					before,
+					after: yield* transitions.read,
+				};
 			}).pipe(
 				useGameFx({
-					config: configFn(outcome),
+					config: configFn(removalOutcome),
 				}),
 			),
 		);
-		expect(transition.runtime.items).toHaveLength(3);
-		expect(transition.runtime.items.every(({ item }) => item.uid === "reward")).toBe(true);
-		expect(transition.events.filter(({ type }) => type === "item:discarded")).toEqual([
-			{
-				type: "item:discarded",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				ownerItemId: "owner-live",
-				itemUid: "reward",
-				quantity: hugeQuantity - 3,
-				source: "expiry-outcome",
-				reason: "board:full",
+		expect(result.attempt).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				_tag: "PlacementUnavailableError",
+				quantity: hugeQuantity,
+				remainingQuantity: hugeQuantity - 3,
 			},
+		});
+		expect(identities).toBe(0);
+		expect(result.after).toBe(result.before);
+		expect(result.after.runtime.items.map(({ id }) => id)).toEqual([
+			"owner-live",
 		]);
-		expect(transition.events.filter(({ type }) => type === "item:spawned")).toEqual(
-			transition.runtime.items.map(({ id, location }) => ({
-				type: "item:spawned",
-				itemId: id,
-				itemUid: "reward",
-				originItemId: "owner-live",
-				location,
-			})),
-		);
 	});
 });

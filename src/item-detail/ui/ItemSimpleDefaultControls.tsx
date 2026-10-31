@@ -4,7 +4,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
@@ -13,7 +13,7 @@ interface ItemSimpleDefaultControlsProps {
 	readonly disabled: boolean;
 	readonly stale: boolean;
 	readonly target: ItemDetailControl.Target;
-	readonly line?: LineExecutionDefinition;
+	readonly line?: ItemLineUse;
 }
 
 const SimpleDefaultAction = ({
@@ -23,7 +23,7 @@ const SimpleDefaultAction = ({
 	disabled,
 }: {
 	readonly detail: useItemDetailSceneController.Detail;
-	readonly line: LineExecutionDefinition;
+	readonly line: ItemLineUse;
 	readonly ownerItemId?: IdSchema.Type;
 	readonly disabled: boolean;
 }) => {

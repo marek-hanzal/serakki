@@ -14,7 +14,7 @@ Environment Rules have no Item query: `illumination` uses inclusive optional non
 
 Lines require named `enable` and `disable` Conditions. Production uses separately require `show` and `hide` and may bind ordered unique Influence UIDs. Discover the current catalogues before choosing exact UIDs. Availability is Enable without Disable; visibility is Show without Hide. Outcome sets and leaves keep their own enable/disable pairs, evaluated before set selection and after successful rolls respectively. Lifetime and Interval have duration plus Line references, without inline rules or additional work time. [CONFIG.md](../../CONFIG.md#reusable-logic) owns the exact contract.
 
-For example, create **Pollution** once with a nearby-smoke Condition and a duration multiplier, then assign its UID to several crop Lines. At job start, active multipliers combine first and fixed millisecond adjustments are added afterward. The result is clamped to zero and rounded up to a whole millisecond. A non-finite or otherwise unrepresentable duration blocks new work rather than silently using the base time. The Job keeps this captured duration; subsequent Condition or Influence changes do not resize it. Line gates still control availability independently. `item_lines` reports the authored base duration and assignments; use the live Board status for the current resolved duration.
+For example, create **Pollution** once with a nearby-smoke Condition and a duration multiplier, then assign its UID to several crop Production bindings. At job start, active multipliers combine first and fixed millisecond adjustments are added afterward. The result is clamped to zero and rounded up to a whole millisecond. A non-finite or otherwise unrepresentable duration blocks new work rather than silently using the base time. The Job keeps this captured duration; subsequent Condition or Influence changes do not resize it. Line gates still control availability independently. `item_lines` reports the standalone definitions. Read `item_read({ format: "json" })` for authored Production durations and assignments, and the live Board status for resolved durations.
 
 ## Atmospheres and Space assignment
 
@@ -102,7 +102,7 @@ Hint: create_item edit_item edit_items rename_item create_item_line replace_item
 
 `create_item` generates the Item UID. Supplied Line definitions require explicit immutable UIDs, preserved so Production and timer references within the same request stay exact. Omitted fields use Studio draft defaults; Artwork selects the first Material. Omitted Production means no player-production capability. Production queue capacity defaults to one, and only one Production row may be Default. Read `urn:serakki:schema:mcp:create-item-input` through `schema` before writing. Runtime `itemId` still identifies a live instance.
 
-Item `ui` accepts `direct`, `simple` and `default` in creation and edit patches. `direct` keeps the Board Item visible but replaces a plain click with its effective Default manual Line without a Detail fallback from that Board click. Recipe/input/output references open the same standard single-line Detail as Simple. Simple displays only the visible effective Default manual Line with its normal inputs and work controls; without one it shows item information only. Default displays all visible manual Lines in the same layout. Leave portals with requirements on `simple` when players need to inspect those requirements. MCP Item reads retain the exact authored `ui` value.
+Item `ui` accepts `direct`, `simple` and `default` in creation and edit patches. `direct` keeps the Board Item visible but replaces a plain click with its effective Default Production without a Detail fallback from that Board click. Recipe/input/output references open the same standard single-line Detail as Simple. Simple displays only the visible effective Default Production with its normal inputs and work controls; without one it shows item information only. Default displays all visible Production bindings in the same layout. Leave portals with requirements on `simple` when players need to inspect those requirements. MCP Item reads retain the exact authored `ui` value.
 
 `edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. Read `item_read({ format: "json" })` first and copy its revision. Use focused Line tools to preserve unrelated behavior. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
 
@@ -126,7 +126,9 @@ Every focused Line write requires the current revision. Creation accepts a compl
 
 Every Line requires `enable` and `disable` Condition UIDs. Production requires `show` and `hide`. Ordinary constants can express always/never; their titles alone do not establish their truth. A new Studio draft uses matching authored constants when present and otherwise leaves references for the author. No catalogues are silently created. Every Outcome set and leaf also has its own enable/disable pair.
 
-Production owns `ui: "default" | "simple"`, duration and optional Influences, independently of Item UI. Simple hides the input panel while retaining its requirements and work controls. These fields belong to a row under `production.lines`, never a standalone Line definition.
+Item `production` is optional and owns `maxQueueSize` plus its `lines` binding array. Each row owns `uid`, local `lineUid`, `runtimeMs`, `default`, `ui: "default" | "simple"`, required `show`/`hide` Condition UIDs and optional `influences`. Give each binding its own immutable UID; it is not the referenced definition UID. Simple hides the input panel while retaining its requirements and work controls. None of these settings belongs to the standalone Line definition. Disabling Production removes its settings and bindings while preserving the definitions.
+
+`interval: { intervalMs, lines: [lineUid, ...] }` and `lifetime: { durationMs, lines: [lineUid, ...] }` contain only duration and a unique ordered pool of this Item's Line UIDs. Referenced Lines must be input-free or use only `units` inputs; material delivery/reservation is a Production capability. An Interval pulse executes one eligible Line atomically or skips that pulse if it is unavailable or blocked. It creates no request, Job, material buffer or delivery. Lifetime is a one-shot positive-to-zero event, not automatic death: it attempts its pool once, then remains at zero without retrying or closing Production/Interval. A blocked reaction consumes the event without partially applying that Line. Units depletion also has no implicit removal. Add `{ type: "remove", enable, disable }` to a reaction when the exact owner should disappear. There are no termination modes, initial Lifetime enable flag, inline rules or conditional pause.
 
 `edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed Item/Line pair appears once; creation generates a new definition UID. Completed Items validate before one revision-guarded commit. Definitions, their uses and Default remain separate: transfer Default by replacing the complete `production` value through a whole-Item patch.
 
@@ -136,7 +138,7 @@ Production owns `ui: "default" | "simple"`, duration and optional Influences, in
 
 Hint: item_delete_impact delete_item force blockers cleanup lifetime timer revision
 
-Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Lines, Merge rules, Lifetime rules and Space placements. Removing a Lifetime rule retains the timer. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
+Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Line definitions, Merge branches and Space placements. When cleanup removes a Line definition, it also removes Production bindings and Lifetime/Interval/Units references to that definition, retaining their other settings. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
 
 ## Space cells, replacement and deletion
 
@@ -210,7 +212,7 @@ await edit_space_cells({ input: JSON.stringify({
 
 ### Replace several Lines from one revision snapshot
 
-Schema: `urn:serakki:schema:mcp:edit-item-lines-input`; complete replacement config: `CompleteItemLineSchema`. Let `selections` contain the exact `{ itemUid, lineUid }` pairs discovered for the intended interval Lines.
+Schema: `urn:serakki:schema:mcp:edit-item-lines-input`; complete replacement config: `CompleteItemLineSchema`. Let `selections` contain the exact `{ itemUid, lineUid }` pairs discovered from the intended Interval pools. The referenced definitions must be input-free or Units-only.
 
 ```js
 const snapshot = jsonDocument(await items_json({
@@ -236,7 +238,7 @@ const operations = selections.map(({ itemUid, lineUid }) => {
 await edit_item_lines({ input: JSON.stringify({ revision: snapshot.revision, operations }) });
 ```
 
-**Pitfall:** each item/line pair may appear only once; the batch accepts 1–20 operations. Preserve the complete old Line and replace only `outcome`. Creation and replacement omit config `uid`: creation assigns it, replacement preserves the addressed `lineUid`. Admission validates the batch before one revision-guarded memory commit; autosave persists the accepted snapshot.
+**Pitfall:** each item/line pair may appear only once; the batch accepts 1–20 operations. Preserve the complete old Line and replace only `outcome`; every use of that definition sees this change. Production settings and timer reference lists are unchanged. Focused creation and replacement omit config `uid`: creation assigns it, replacement preserves the addressed `lineUid`. Admission validates the batch before one revision-guarded memory commit; autosave persists the accepted snapshot.
 
 ### Replace a Note without losing links
 
@@ -257,8 +259,8 @@ Cursor overrides use the required config `cursors` section. Call `edit_project` 
 
 Item Lighting also requires `occlusionColor` (`#RRGGBB`) whenever the optional `lighting` capability is authored. It colors a soft contact shadow (fake SSAO) just beneath the picture, independent of the directional `shadow` toggle. It multiplies the already-lit ground, so it never brightens darkness. White removes the darkening. Omitted Item Lighting uses the passive preset with `#241B30`; retrieve `ItemLightingSchema` before authoring the complete capability.
 
-## Stack transformation authoring
+## Stack, Restore and Remove authoring
 
-Hint: Stack Restore In Stack Merge Target Outcome
+Hint: Stack Restore Remove Exact Owner In Stack Merge Target Outcome
 
-Use `StackOutcomeSchema` (`type: "stack", itemUid, enable, disable`) and `RestoreOutcomeSchema` (`type: "restore", enable, disable`) in ordinary outcome tables. Merge target effects use `effect: "stack", result: <Item UID>` or `effect: "restore"`; source action remains independent. Discover the new form's exact UID first. The strict `when.InStackSchema` condition is only `{ type: "in-stack" }`, with no query, depth or boolean value; ordinary Enable and Disable provide either polarity. Read the Stack and Restore gameplay section before changing an existing transformation. Graph exposes Stack's authored form reference and Restore's retiring subject, never an invented predecessor definition. Preserve existing Item/Line UIDs and use the normal revision-guarded edits.
+Use `StackOutcomeSchema` (`type: "stack", itemUid, enable, disable`), `RestoreOutcomeSchema` (`type: "restore", enable, disable`) and `RemoveOutcomeSchema` (`type: "remove", enable, disable`) in ordinary outcome tables. Remove addresses the captured exact owner, with no target selector, Item UID or quantity; it is how a one-shot Lifetime or Units response explicitly removes its owner. Merge target effects use `effect: "stack", result: <Item UID>` or `effect: "restore"`; source action remains independent. Discover the new form's exact UID first. The query-free `RuleSchema` variant is `{ type: "in-stack", not: false }`, with optional true/false hints and no query or depth. Primitive or RuleSet-reference NOT provides the opposite requirement; put the Rule in a named Condition before assigning it. Read the Stack and Restore gameplay section before changing an existing transformation. Graph exposes Stack's authored form reference and Restore's retiring subject, never an invented predecessor definition. Preserve existing Item/Line UIDs and use the normal revision-guarded edits.

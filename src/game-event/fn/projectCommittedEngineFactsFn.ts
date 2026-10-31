@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -21,9 +21,12 @@ const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 				]
 			: fact.effects.flatMap((effect): EngineFact[] => {
 					if (
-						effect.type === "move" ||
-						effect.type === "stack" ||
-						effect.type === "restore"
+						isMatching(
+							{
+								type: P.union("move", "stack", "restore", "remove"),
+							},
+							effect,
+						)
 					)
 						return expandOutcomeFactsFn(effect.facts);
 					const applied: EngineFact = {
@@ -85,9 +88,12 @@ export const projectCommittedEngineFactsFn = ({
 				(fact) => {
 					for (const effect of fact.effects) {
 						if (
-							effect.type === "move" ||
-							effect.type === "stack" ||
-							effect.type === "restore"
+							isMatching(
+								{
+									type: P.union("move", "stack", "restore", "remove"),
+								},
+								effect,
+							)
 						)
 							continue;
 						if (effect.type === "space-reset") {

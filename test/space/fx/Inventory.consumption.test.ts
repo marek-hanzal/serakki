@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -115,7 +115,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 			id: "work",
 			ownerItemId: "producer",
 			lineUid: "consume-container",
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "consume-container",
 			}),
@@ -287,7 +287,7 @@ it("removing a container releases its passive input but destroys the room after 
 			location: {
 				scope: "input",
 				ownerItemId: "first",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "storage",
 				}),

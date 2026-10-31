@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -82,7 +82,10 @@ const storeTemporaryFx = Effect.fn("storeTemporaryMaterialTestItemFx")(function*
 }) {
 	yield* bufferInputMaterialForTestFx({
 		ownerItemId: "runtime:owner",
-		executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
+		executionUid: readItemLineUseUidFn({
+			type: "production",
+			uid: "line:owner",
+		}),
 		inputIndex: 0,
 		sourceItemId: id,
 		sourceItemRevision: revision,
@@ -90,7 +93,7 @@ const storeTemporaryFx = Effect.fn("storeTemporaryMaterialTestItemFx")(function*
 });
 
 describe("temporary material lifecycle", () => {
-	it("aborts a job when one committed Clock material expires", () => {
+	it("aborts a Job only when a held material Lifetime explicitly removes it", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -109,7 +112,10 @@ describe("temporary material lifecycle", () => {
 				yield* storeTemporaryFx(younger);
 				yield* startLineFx({
 					ownerItemId: "runtime:owner",
-					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:owner",
+					}),
 				});
 				const continued = yield* advanceStepsFx({
 					count: 4,
@@ -166,7 +172,10 @@ describe("temporary material lifecycle", () => {
 				yield* storeTemporaryFx(temporary);
 				yield* startLineFx({
 					ownerItemId: "runtime:owner",
-					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:owner",
+					}),
 				});
 				return yield* advanceStepsFx({
 					count: 4,
@@ -187,7 +196,7 @@ describe("temporary material lifecycle", () => {
 		).toBe(false);
 	});
 
-	it("keeps committed expiry atomic when its outcome has no Board capacity", () => {
+	it("rolls back a blocked material reaction once while its Production keeps earning time", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -198,7 +207,10 @@ describe("temporary material lifecycle", () => {
 				yield* storeTemporaryFx(temporary);
 				yield* startLineFx({
 					ownerItemId: "runtime:owner",
-					executionUid:readLineExecutionUidFn({type:"production",uid:"line:owner"}),
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:owner",
+					}),
 				});
 				yield* spawnItemFx({
 					id: "runtime:blocker:one",
@@ -236,7 +248,7 @@ describe("temporary material lifecycle", () => {
 		]);
 		expect(result.stillBlocked.runtime.jobs).toEqual([
 			expect.objectContaining({
-				remainingMs: 400,
+				remainingMs: 200,
 			}),
 		]);
 		expect(result.stillBlocked.runtime.items).toContainEqual(

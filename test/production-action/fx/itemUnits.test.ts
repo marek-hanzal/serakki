@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { describe } from "vitest";
 import {
 	Effect,
@@ -15,7 +15,7 @@ import {
 } from "./itemUnits.test/fixture";
 
 describe("item units / owner lifecycle", () => {
-	it("keeps a self-targeted Producer on the Board until its final job completes", () => {
+	it("keeps a self-targeted Producer at zero after completion when no removal Line is authored", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const well = yield* spawnItemFx({
@@ -25,7 +25,7 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: well.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:self-well:water",
 					}),
@@ -40,7 +40,7 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: well.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:self-well:water",
 					}),
@@ -81,24 +81,23 @@ describe("item units / owner lifecycle", () => {
 			resultingUnits: 0,
 		});
 		expect(
-			result.finalStart.events.some(
+			result.finalStart.events.filter(
+				(event) => event.type === GameEventEnumSchema.enum.ItemDepleted,
+			),
+		).toHaveLength(1);
+		expect(
+			result.finalCompletion.events.some(
 				(event) => event.type === GameEventEnumSchema.enum.ItemDepleted,
 			),
 		).toBe(false);
-		expect(result.finalCompletion.events).toContainEqual(
-			expect.objectContaining({
-				type: GameEventEnumSchema.enum.ItemDepleted,
-				itemId: result.well.id,
-				itemUid: "units:self-well",
-				location: board(0),
-			}),
-		);
-		expect(result.runtime.items.some((item) => item.id === result.well.id)).toBe(false);
+		expect(
+			result.runtime.items.find((item) => item.id === result.well.id)?.remainingUnits,
+		).toBe(0);
 		expect(result.runtime.items.filter((item) => item.item.uid === "item:gift")).toHaveLength(
 			2,
 		);
 	});
-	it("keeps a limited producer after a partial spend and removes it after its last job", () => {
+	it("runs the Unit reaction after its last Production output without implicit removal", () => {
 		const runtime = run(
 			Effect.gen(function* () {
 				const shrine = yield* spawnItemFx({
@@ -108,7 +107,7 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: shrine.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:shrine:pray",
 					}),
@@ -121,7 +120,7 @@ describe("item units / owner lifecycle", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: shrine.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:shrine:pray",
 					}),
@@ -164,10 +163,15 @@ describe("item units / owner lifecycle", () => {
 			),
 		).toBe(true);
 		expect(
-			runtime.finalCompletion.events.filter(
+			runtime.finalStart.events.filter(
 				(event) => event.type === GameEventEnumSchema.enum.ItemDepleted,
 			),
 		).toHaveLength(1);
+		expect(
+			runtime.finalCompletion.events.filter(
+				(event) => event.type === GameEventEnumSchema.enum.ItemDepleted,
+			),
+		).toEqual([]);
 		expect(
 			runtime.finalCompletion.events.some(
 				(event) => event.type === GameEventEnumSchema.enum.ItemDisappeared,
@@ -178,7 +182,9 @@ describe("item units / owner lifecycle", () => {
 				(event) => event.type === GameEventEnumSchema.enum.ItemUnitSpent,
 			),
 		).toBe(false);
-		expect(runtime.runtime.items.some((item) => item.id === "runtime:shrine")).toBe(false);
+		expect(
+			runtime.runtime.items.find((item) => item.id === "runtime:shrine")?.remainingUnits,
+		).toBe(0);
 		expect(runtime.runtime.items.filter((item) => item.item.uid === "item:gift")).toHaveLength(
 			2,
 		);

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Deferred, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
@@ -9,8 +9,8 @@ import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
 it.effect(
 	"waits five minutes before autosaving ongoing gameplay and saves the latest snapshot",
@@ -29,7 +29,7 @@ it.effect(
 			const owner = yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -70,7 +70,7 @@ it.effect(
 				const owner = yield* prepareJobLineFx();
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:forge:run",
 					}),

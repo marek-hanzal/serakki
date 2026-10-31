@@ -6,7 +6,7 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineMakeController {

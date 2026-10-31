@@ -13,7 +13,7 @@ import { TickFx } from "~/game-tick/service/TickFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 it.effect(
 	"discards the session and stops Tick when interrupted at successful session acquisition",

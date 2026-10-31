@@ -6,32 +6,35 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
+import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig, spawnClockItemFx } from "./clockSchedule.test/fixture";
 
 const weightedLines = [
 	{
-		...createLine({uid: "light"}),
+		...createLine({
+			uid: "light",
+		}),
 		weight: 1,
-		runtimeMs: 100_000,
 	},
 	{
-		...createLine({uid: "heavy"}),
+		...createLine({
+			uid: "heavy",
+		}),
 		weight: 9,
-		runtimeMs: 100_000,
 	},
 ];
 
 describe("weighted Clock admission", () => {
-	it("excludes failed gates and disable vetoes before selection while allowing hidden rule-enabled lines", () => {
+	it("excludes failed gates and disable vetoes before selecting a timer Line", () => {
 		const selected = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnClockItemFx();
 				const runtime = yield* readRuntimeFx();
-				return (yield* selectTriggeredLineFx({
-					trigger: "clock-interval",
+				return (yield* selectItemLineFx({
+					type: "interval",
+					origin: owner.location,
 					randomSeed: "single-eligible-pulse",
 					runtime,
 					item: owner,
@@ -39,6 +42,15 @@ describe("weighted Clock admission", () => {
 			}).pipe(
 				useGameFx({
 					config: createClockConfig({
+						production: undefined,
+						interval: {
+							intervalMs: 100,
+							lines: [
+								"gated",
+								"vetoed",
+								"hidden",
+							],
+						},
 						lines: [
 							{
 								...weightedLines[0],
@@ -55,7 +67,6 @@ describe("weighted Clock admission", () => {
 							{
 								...weightedLines[0],
 								uid: "hidden",
-								show: "condition:never",
 
 								enable: "condition:clock:self",
 							},
@@ -74,8 +85,9 @@ describe("weighted Clock admission", () => {
 				const runtime = yield* readRuntimeFx();
 				const draws: string[] = [];
 				for (let pulseSequence = 0; pulseSequence < 300; pulseSequence++) {
-					const line = yield* selectTriggeredLineFx({
-						trigger: "clock-interval",
+					const line = yield* selectItemLineFx({
+						type: "interval",
+						origin: owner.location,
 						randomSeed: `pulse:${pulseSequence}`,
 						runtime,
 						item: {
@@ -112,7 +124,30 @@ describe("weighted Clock admission", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({lines:[{...createLine({uid: "light"}),weight: 1},{...createLine({uid: "heavy"}),weight: 9}],interval:{intervalMs: 100,lines:["light","heavy"]}}),
+					config: createClockConfig({
+						production: undefined,
+						lines: [
+							{
+								...createLine({
+									uid: "light",
+								}),
+								weight: 1,
+							},
+							{
+								...createLine({
+									uid: "heavy",
+								}),
+								weight: 9,
+							},
+						],
+						interval: {
+							intervalMs: 100,
+							lines: [
+								"light",
+								"heavy",
+							],
+						},
+					}),
 				}),
 			),
 		);
@@ -131,9 +166,10 @@ describe("weighted Clock admission", () => {
 			Effect.gen(function* () {
 				const owner = yield* spawnClockItemFx();
 				const runtime = yield* readRuntimeFx();
-				const selected = yield* selectTriggeredLineFx({
-					trigger: "clock-interval",
-					randomSeed: `serakki:clock-interval:v1:${owner.id}:${owner.item.uid}:0`,
+				const selected = yield* selectItemLineFx({
+					type: "interval",
+					origin: owner.location,
+					randomSeed: `serakki:interval:v2:${owner.id}:${owner.item.uid}:0`,
 					item: owner,
 					runtime,
 				});
@@ -202,7 +238,34 @@ describe("weighted Clock admission", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createClockConfig({lines:[{...createLine({uid: "light"}),weight: 1},{...createLine({uid: "heavy"}),weight: 9}],interval:{intervalMs: 100,lines:["light","heavy"]},units:{amount: 1,lines:[]}}),
+					config: createClockConfig({
+						production: undefined,
+						lines: [
+							{
+								...createLine({
+									uid: "light",
+								}),
+								weight: 1,
+							},
+							{
+								...createLine({
+									uid: "heavy",
+								}),
+								weight: 9,
+							},
+						],
+						interval: {
+							intervalMs: 100,
+							lines: [
+								"light",
+								"heavy",
+							],
+						},
+						units: {
+							amount: 1,
+							lines: [],
+						},
+					}),
 				}),
 			),
 		);

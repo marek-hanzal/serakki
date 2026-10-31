@@ -12,8 +12,13 @@ export namespace EngineFact {
 		| EngineFact.AppliedOutcome.Move
 		| EngineFact.AppliedOutcome.Stack
 		| EngineFact.AppliedOutcome.Restore
+		| EngineFact.AppliedOutcome.Remove
 		| EngineFact.AppliedOutcome.SpaceReset;
 	export namespace AppliedOutcome {
+		export interface Remove {
+			readonly type: "remove";
+			readonly facts: readonly EngineFact[];
+		}
 		export interface Restore extends Omit<Stack, "type"> {
 			readonly type: "restore";
 		}

@@ -27,7 +27,7 @@ import { Route as DevSettingsRouteDefinition } from "~/@routes/desktop/_launcher
 import { Route as GameSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/game";
 import { Route as SoundSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/sound";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,

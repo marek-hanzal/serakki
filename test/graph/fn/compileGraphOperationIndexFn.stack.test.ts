@@ -7,7 +7,7 @@ import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
 import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 
-it("preserves Stack roles and Condition provenance without inventing a Restore producer", () => {
+it("preserves Stack roles and Condition provenance without inventing Restore or Remove producers", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
@@ -29,6 +29,10 @@ it("preserves Stack roles and Condition provenance without inventing a Restore p
 												},
 												{
 													type: "restore",
+													...constantOutcomeConditions,
+												},
+												{
+													type: "remove",
 													...constantOutcomeConditions,
 												},
 											],
@@ -101,6 +105,23 @@ it("preserves Stack roles and Condition provenance without inventing a Restore p
 			0,
 			"outcome",
 			1,
+			"type",
+		],
+	});
+	expect(facts.edges.find(({ kind }) => kind === "remove-outcome")).toMatchObject({
+		from: "item:wolf",
+		to: "item:wolf",
+		source: [
+			"items",
+			"wolf",
+			"lines",
+			0,
+			"outcome",
+			0,
+			"roll",
+			0,
+			"outcome",
+			2,
 			"type",
 		],
 	});

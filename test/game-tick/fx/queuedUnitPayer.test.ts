@@ -1,4 +1,5 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -13,10 +14,10 @@ import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameCo
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 
-it("keeps a queued final-unit payer intact without freezing the session, then retries after queue clearing", async () => {
+it("accepts a final-unit payment from a queued payer without destroying its intent or freezing the session", async () => {
 	const config = createConfig();
 	const state = Effect.runSync(
 		Effect.gen(function* () {
@@ -49,21 +50,21 @@ it("keeps a queued final-unit payer intact without freezing the session, then re
 			}
 			yield* enqueueLineFx({
 				ownerItemId: "consumer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "work",
 				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "wait",
 				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "independent",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "independent-free",
 				}),
@@ -91,16 +92,16 @@ it("keeps a queued final-unit payer intact without freezing the session, then re
 		expect(session.getFatalErrorFn()).toBeNull();
 		const blocked = session.getSnapshotFn();
 		expect(blocked.jobs.map((job) => job.ownerItemId)).toEqual([
+			"consumer",
 			"independent",
 		]);
 		expect(blocked.jobQueue).toEqual(
-			state.jobQueue.filter((request) => request.ownerItemId !== "independent"),
+			state.jobQueue.filter((request) => request.ownerItemId === "payer"),
 		);
-		expect(
-			fromRuntimeFn({
-				runtime: blocked,
-			}).items.find((item) => item.id === "payer"),
-		).toEqual(state.items.find((item) => item.id === "payer"));
+		expect(blocked.items.find((item) => item.id === "payer")).toMatchObject({
+			remainingUnits: 0,
+			location: board(1),
+		});
 		await session.runFn(
 			clearItemJobQueueFx({
 				ownerItemId: "payer",
@@ -112,17 +113,20 @@ it("keeps a queued final-unit payer intact without freezing the session, then re
 				session.getFatalErrorFn() !== null,
 		);
 		expect(session.getFatalErrorFn()).toBeNull();
-		expect(session.getSnapshotFn().items.some((item) => item.id === "payer")).toBe(false);
+		expect(
+			session.getSnapshotFn().items.find((item) => item.id === "payer")?.remainingUnits,
+		).toBe(0);
 		expect(session.getSnapshotFn().jobs.map((job) => job.ownerItemId)).toEqual([
-			"independent",
 			"consumer",
+			"independent",
 		]);
+		expect(session.getSnapshotFn().jobQueue).toEqual([]);
 	} finally {
 		await Effect.runPromise(session.disposeWithoutSaveFx);
 	}
 });
 
-it("counts earlier target costs and uses an alternate payer before depleting a queued identity", () => {
+it("aggregates earlier costs against a queued payer before selecting an alternate source", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			for (const [id, itemId, x, y] of [
@@ -153,14 +157,14 @@ it("counts earlier target costs and uses an alternate payer before depleting a q
 			}
 			yield* enqueueLineFx({
 				ownerItemId: "consumer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "work",
 				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "queued",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "wait",
 				}),
@@ -177,11 +181,10 @@ it("counts earlier target costs and uses an alternate payer before depleting a q
 				before.jobQueue.filter((request) => request.ownerItemId === "queued"),
 			);
 			expect(after.items.find((item) => item.id === "queued")).toMatchObject({
-				remainingUnits: 1,
+				remainingUnits: 0,
 			});
-			expect(after.items.find((item) => item.id === "alternate")).toMatchObject({
-				remainingUnits: 1,
-			});
+			const alternate = after.items.find((item) => item.id === "alternate")!;
+			expect(readItemRemainingUnitsFn(alternate)).toBe(2);
 		}).pipe(
 			useGameFx({
 				config: createConfig(2, 2),
@@ -190,7 +193,7 @@ it("counts earlier target costs and uses an alternate payer before depleting a q
 	);
 });
 
-it("lets a self-targeted final unit start, holds its cell, and clears its queue", () => {
+it("lets a self-targeted final unit start while preserving its cell and later pending intent", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -200,14 +203,14 @@ it("lets a self-targeted final unit start, holds its cell, and clears its queue"
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "self",
 				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "wait",
 				}),
@@ -223,12 +226,21 @@ it("lets a self-targeted final unit start, holds its cell, and clears its queue"
 			});
 			expect(runtime.jobs[0]).toMatchObject({
 				ownerItemId: "payer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "self",
 				}),
 			});
-			expect(runtime.jobQueue).toEqual([]);
+			expect(runtime.jobs[0].depletedOwner).toBe(true);
+			expect(runtime.jobQueue).toMatchObject([
+				{
+					ownerItemId: "payer",
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "wait",
+					}),
+				},
+			]);
 		}).pipe(
 			useGameFx({
 				config: createConfig(),
@@ -237,7 +249,7 @@ it("lets a self-targeted final unit start, holds its cell, and clears its queue"
 	);
 });
 
-it("detaches an active external payer at zero units while its job continues", () => {
+it("keeps an externally depleted payer on the Board while its accepted Production continues", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -252,7 +264,7 @@ it("detaches an active external payer at zero units while its job continues", ()
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "free",
 				}),
@@ -262,14 +274,14 @@ it("detaches an active external payer at zero units while its job continues", ()
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "payer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "wait",
 				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "consumer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "work",
 				}),
@@ -280,16 +292,24 @@ it("detaches an active external payer at zero units while its job continues", ()
 			const runtime = yield* readRuntimeFx();
 			expect(runtime.items.find((item) => item.id === "payer")).toMatchObject({
 				remainingUnits: 0,
-				location: {
-					scope: "terminal",
-					origin: board(1),
-				},
+				location: board(1),
 			});
 			expect(runtime.jobs.map((job) => job.ownerItemId)).toEqual([
 				"payer",
 				"consumer",
 			]);
-			expect(runtime.jobQueue).toEqual([]);
+			expect(
+				runtime.jobs.find((job) => job.ownerItemId === "payer")?.depletedOwner,
+			).toBeUndefined();
+			expect(runtime.jobQueue).toMatchObject([
+				{
+					ownerItemId: "payer",
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "wait",
+					}),
+				},
+			]);
 		}).pipe(
 			useGameFx({
 				config: createConfig(),

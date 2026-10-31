@@ -3,7 +3,7 @@ import type { Effect } from "effect";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import type { JobSchema } from "~/line-execution/schema/JobSchema";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 
 /** Item and Job identity reads used by physical ownership traversal in one pinned Runtime. */
 export interface RuntimeOwnershipLookup {

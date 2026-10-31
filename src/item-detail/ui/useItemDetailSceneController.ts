@@ -14,18 +14,18 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
-import { resolveJobQueueFx } from "~/line-execution/fx/resolveJobQueueFx";
-import { resolveLineStartFx } from "~/line-execution/fx/resolveLineStartFx";
-import { assertLineEnqueueConditionsFx } from "~/line-execution/fx/assertLineEnqueueConditionsFx";
+import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
+import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
-import { isItemProductionAdmissionOpenFn } from "~/line-execution/fn/isItemProductionAdmissionOpenFn";
-import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
-import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
+import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 
@@ -35,7 +35,7 @@ export namespace useItemDetailSceneController {
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
 		readonly itemUid: string;
-		readonly lines: readonly LineExecutionDefinition[];
+		readonly lines: readonly ItemLineUse[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
 		readonly lineRuntimeMs: Readonly<Record<string, TimeSchema.Type | undefined>>;
@@ -45,7 +45,7 @@ export namespace useItemDetailSceneController {
 		readonly materialVisualAvailableLineUids: readonly string[];
 		readonly queueReadyLineUids: readonly string[];
 		readonly playReadyLineUids: readonly string[];
-		readonly defaultLine?: LineExecutionDefinition;
+		readonly defaultLine?: ItemLineUse;
 		readonly defaultLineDisabled: boolean;
 		readonly defaultLineBlockingHint?: readLineBlockingHintFn.Result;
 		readonly defaultLinePlayReady: boolean;
@@ -82,7 +82,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	owner,
 }: {
 	readonly line: Extract<
-		LineExecutionDefinition,
+		ItemLineUse,
 		{
 			type: "production";
 		}
@@ -223,7 +223,7 @@ export const useItemDetailSceneController = ({
 					materialUid: item.artwork.materialUid,
 				});
 
-			const productionLines = readItemLineExecutionsFn({
+			const productionLines = readItemLineUsesFn({
 				item,
 			}).filter((line) => line.type === "production");
 			const lineStates = game.readFn(
@@ -337,8 +337,7 @@ export const useItemDetailSceneController = ({
 				interval:
 					runtimeItem === undefined ||
 					finalSnapshot !== undefined ||
-					item.interval === undefined ||
-					runtimeItem.schedule?.remainingDurationMs === 0
+					item.interval === undefined
 						? undefined
 						: {
 								remainingMs:

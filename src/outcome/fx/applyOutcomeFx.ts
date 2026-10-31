@@ -14,6 +14,9 @@ import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
 import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
+import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
+import { readItemPhysicalAncestryFx } from "~/item-location/fx/readItemPhysicalAncestryFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 
 export namespace applyOutcomeFx {
 	export interface Props {
@@ -64,6 +67,55 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 				discarded,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
+			.with(
+				{
+					type: "remove",
+				},
+				(operation) =>
+					Effect.gen(function* () {
+						const owner = draft.items.find((item) => item.id === operation.ownerItemId);
+						if (owner === undefined) return;
+						// Live ancestors own current positions; a detached Job retains only its captured edge.
+						const { origin: removalOrigin } = yield* readItemPhysicalAncestryFx({
+							item: owner,
+							runtime: draft,
+							lookup: {
+								readItemFx: (itemId) =>
+									readRuntimeItemByIdFx({
+										itemId,
+										runtime: draft,
+									}),
+								readJobFx: (jobId) =>
+									Effect.succeed(
+										draft.jobs.find((job) => job.id === jobId) ??
+											ownershipRuntime.jobs.find((job) => job.id === jobId),
+									),
+							},
+						});
+						const removed = yield* forceRemoveRuntimeItemFx({
+							item: owner,
+							origin: removalOrigin,
+							ownershipRuntime,
+							runtime: draft,
+						});
+						draft = removed.runtime;
+						effects.push({
+							type: "remove",
+							facts: [
+								...removed.facts,
+								{
+									type: "lifecycle:settled",
+									cause: "removed",
+									itemId: owner.id,
+									itemUid: owner.item.uid,
+									location: removalOrigin,
+									visible: owner.location.scope === "board",
+									replacementItemIds: [],
+								},
+							],
+						});
+					}),
+			)
 			.with(
 				{
 					type: "stack",

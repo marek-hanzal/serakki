@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import type { BoardCommandRequestFailureSchema } from "~/studio-board/schema/BoardCommandRequestFailureSchema";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,

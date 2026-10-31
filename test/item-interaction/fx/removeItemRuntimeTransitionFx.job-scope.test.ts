@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -6,8 +6,8 @@ import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
 describe("removeItemRuntimeTransitionFx job scope", () => {
 	it("rejects generic removal of reserved material", () => {
@@ -16,7 +16,7 @@ describe("removeItemRuntimeTransitionFx job scope", () => {
 				yield* prepareJobLineFx();
 				yield* startLineFx({
 					ownerItemId: "runtime:forge",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:forge:run",
 					}),

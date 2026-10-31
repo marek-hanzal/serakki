@@ -1,10 +1,10 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
@@ -64,7 +64,7 @@ const spawnBlockerFx = Effect.fn("spawnBlockerFx")(function* (id: string, x: num
 });
 
 describe("temporary item lifetime", () => {
-	it("starts at authored duration and expires exactly on its fixed-step boundary", () => {
+	it("starts at authored duration and consumes an empty Lifetime without implicit removal", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const spawned = yield* spawnTemporaryFx({});
@@ -103,51 +103,20 @@ describe("temporary item lifetime", () => {
 		expect(result.third.runtime.items[0]?.schedule?.remainingDurationMs).toBe(300);
 		expect(result.fourth.runtime.items[0]?.schedule?.remainingDurationMs).toBe(200);
 		expect(result.fifth.runtime.items[0]?.schedule?.remainingDurationMs).toBe(100);
-		expect(result.sixth.runtime.items).toEqual([]);
+		expect(result.sixth.runtime.items).toHaveLength(1);
+		expect(result.sixth.runtime.items[0]).toMatchObject({
+			id: result.spawned.id,
+			revision: result.spawned.revision,
+			schedule: {
+				remainingDurationMs: 0,
+			},
+		});
 		expect(result.sixthEvents).toEqual([
 			{
-				type: GameEventEnumSchema.enum.ItemRemoved,
-				snapshot: {
-					...result.spawned,
-					schedule: {
-						...result.spawned.schedule,
-						remainingDurationMs: 0,
-						pulseSequence: undefined,
-					},
-				},
-			},
-			{
 				type: GameEventEnumSchema.enum.ItemExpired,
-				itemId: "runtime:temporary",
-				itemUid: "temporaryPlain",
-				location: {
-					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-			},
-			{
-				type: GameEventEnumSchema.enum.ItemDisappeared,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				itemId: "runtime:temporary",
-				itemUid: "temporaryPlain",
-				location: {
-					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
+				itemId: result.spawned.id,
+				itemUid: result.spawned.item.uid,
+				location: result.spawned.location,
 			},
 		]);
 	});
@@ -236,7 +205,7 @@ describe("temporary item lifetime", () => {
 		expect(result.restored?.revision).not.toBe(result.spawned.revision);
 	});
 
-	it("publishes expiry and ordinary same-anchor spawn as separate exact facts", () => {
+	it("publishes a one-shot timer output without implicit removal or a Production Job", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const temporary = yield* spawnTemporaryFx({
@@ -256,11 +225,12 @@ describe("temporary item lifetime", () => {
 				return {
 					outcome,
 					temporary,
-					expiry: seventh,
+					expiry: sixth,
+					later: seventh,
 					expiryEvents: projectCommittedEngineFactsFn({
-						previousRuntime: sixth.runtime,
-						runtime: seventh.runtime,
-						facts: seventh.facts,
+						previousRuntime: fifth.runtime,
+						runtime: sixth.runtime,
+						facts: sixth.facts,
 					}),
 				};
 			}).pipe(
@@ -271,26 +241,10 @@ describe("temporary item lifetime", () => {
 		);
 
 		expect(result.expiryEvents).toEqual([
-			expect.objectContaining({
-				type: GameEventEnumSchema.enum.JobCompleted,
-				ownerItemId: result.temporary.id,
-				executionUid:readLineExecutionUidFn({type:"production",uid:"expiry:temporaryOutput"}),
-			}),
-			{
-				type: GameEventEnumSchema.enum.ItemRemoved,
-				snapshot: {
-					...result.temporary,
-					schedule: {
-						...result.temporary.schedule,
-						remainingDurationMs: 0,
-						pulseSequence: undefined,
-					},
-				},
-			},
 			{
 				type: GameEventEnumSchema.enum.ItemExpired,
 				itemId: result.temporary.id,
-				itemUid: "temporaryOutput",
+				itemUid: result.temporary.item.uid,
 				location: result.temporary.location,
 			},
 			{
@@ -301,12 +255,13 @@ describe("temporary item lifetime", () => {
 				location: result.outcome.location,
 			},
 		]);
-		expect(
-			result.expiryEvents.some(
-				(event) => event.type === GameEventEnumSchema.enum.ItemDisappeared,
-			),
-		).toBe(false);
-		expect(result.outcome.location).toEqual(result.temporary.location);
+		expect(result.expiry.runtime.items.some((item) => item.id === result.temporary.id)).toBe(
+			true,
+		);
+		expect(result.later.facts).toEqual([]);
+		expect(result.expiry.runtime.jobs).toEqual([]);
+		expect(result.expiry.runtime.jobQueue).toEqual([]);
+		expect(result.outcome.location).not.toEqual(result.temporary.location);
 		expect(result.outcome.id).not.toBe(result.temporary.id);
 	});
 
@@ -329,7 +284,10 @@ describe("temporary item lifetime", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: producer.id,
-					executionUid:readLineExecutionUidFn({type:"production",uid:"line:producer:temporary"}),
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:producer:temporary",
+					}),
 				});
 				yield* runTickRuntimeByFx({
 					elapsedMs: 200,

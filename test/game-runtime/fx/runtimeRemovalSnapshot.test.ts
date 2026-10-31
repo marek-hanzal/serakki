@@ -1,4 +1,3 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -7,54 +6,15 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import {
 	createClockConfig,
 	spawnClockItemFx,
 } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 
-const configFn = (runtimeMs = 1000) =>
+const configFn = () =>
 	createClockConfig({
-		terminationMode: "kill-switch",
-		lines: [
-			{
-				...createLine({
-					uid: "work",
-					input: [
-						{
-							type: "units" as const,
-							query: {
-								distance: "self" as const,
-								selector: {
-									type: "item" as const,
-									itemUid: "clock",
-								},
-							},
-							units: {
-								from: "self",
-								cost: 1,
-							},
-						},
-					],
-				}),
-			},
-		],
-		production: {
-			maxQueueSize: 1,
-			lines: [
-				{
-					uid: "work",
-					lineUid: "work",
-					runtimeMs: runtimeMs,
-					default: false,
-					ui: "default",
-					show: "condition:always",
-					hide: "condition:never",
-				},
-			],
-		},
+		lines: [],
 		lifetime: {
 			durationMs: 100,
 			lines: [],
@@ -66,7 +26,7 @@ const configFn = (runtimeMs = 1000) =>
 	});
 
 describe("committed runtime removal snapshots", () => {
-	it("publishes the complete terminal item, including changes made inside the removal transaction", () => {
+	it("publishes the complete removed Item, including changes made inside the removal transaction", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const initial = yield* spawnClockItemFx();
@@ -135,121 +95,6 @@ describe("committed runtime removal snapshots", () => {
 				remainingDurationMs: 0,
 			},
 		});
-	});
-
-	it("captures zero units and the unadvanced Clock when a queued job depletes its owner", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const initial = yield* spawnClockItemFx();
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							jobQueue: [
-								{
-									id: "queued:work",
-									ownerItemId: initial.id,
-									executionUid: readLineExecutionUidFn({
-										type: "production",
-										uid: "work",
-									}),
-								},
-							],
-						},
-					] as const),
-				);
-				yield* modifyRuntimeFx((runtime) =>
-					advanceRuntimeStepFx(runtime).pipe(
-						Effect.map(
-							(step) =>
-								[
-									undefined,
-									step.runtime,
-									step.facts,
-								] as const,
-						),
-					),
-				);
-				const transitions = yield* CommittedTransitionsFx;
-				return {
-					initial,
-					transition: yield* transitions.read,
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(),
-				}),
-			),
-		);
-
-		const removal = result.transition.events.find((event) => event.type === "item:removed");
-		expect(result.transition.previousRuntime?.items[0].remainingUnits).toBeUndefined();
-		expect(result.transition.runtime.items).toEqual([]);
-		expect(result.transition.runtime.jobs).toEqual([]);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: "job:started",
-				itemUid: result.initial.item.uid,
-			}),
-		);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: "job:aborted",
-				itemUid: result.initial.item.uid,
-			}),
-		);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: "item:depleted",
-			}),
-		);
-		expect(removal?.snapshot).toMatchObject({
-			id: result.initial.id,
-			item: result.initial.item,
-			location: result.initial.location,
-
-			remainingUnits: 0,
-			schedule: {
-				remainingDurationMs: 100,
-				remainingIntervalMs: 250,
-			},
-		});
-		expect(removal?.snapshot.revision).not.toBe(result.initial.revision);
-	});
-
-	it("retains job abort identity when a kill switch removes the depleted owner", () => {
-		const step = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnClockItemFx();
-				const runtime = yield* readRuntimeFx();
-				return yield* advanceRuntimeStepFx({
-					...runtime,
-					jobQueue: [
-						{
-							id: "queued:work",
-							ownerItemId: owner.id,
-							executionUid: readLineExecutionUidFn({
-								type: "production",
-								uid: "work",
-							}),
-						},
-					],
-				});
-			}).pipe(
-				useGameFx({
-					config: configFn(0),
-				}),
-			),
-		);
-		expect(step.runtime.items).toEqual([]);
-		expect(step.facts).toContainEqual(
-			expect.objectContaining({
-				type: "job:aborted",
-				ownerItemId: "runtime:clock",
-				itemUid: "clock",
-			}),
-		);
 	});
 
 	it.each([

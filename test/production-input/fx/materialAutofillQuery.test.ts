@@ -1,5 +1,5 @@
-import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -18,11 +18,11 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
-import { resolveLineRunFx } from "~/line-execution/fx/resolveLineRunFx";
+import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 
 const target = {
 	ownerItemId: "owner",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "build",
 	}),
@@ -351,7 +351,7 @@ it.each([
 			const detail = yield* readItemLineInputsFx({
 				ownerItemId: "owner",
 				runtime,
-				line: readItemLineExecutionsFn({
+				line: readItemLineUsesFn({
 					item: config.items.workshop!,
 				})[0]!,
 			});
@@ -451,7 +451,7 @@ it("excludes an in-flight identity from sibling input availability", () => {
 			const details = yield* readItemLineInputsFx({
 				ownerItemId: owner.id,
 				runtime,
-				line: readItemLineExecutionsFn({
+				line: readItemLineUsesFn({
 					item: owner.item,
 				})[0]!,
 			});

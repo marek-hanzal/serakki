@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,

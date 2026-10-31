@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -19,14 +19,14 @@ import {
 	replaceBlockerWithFreshMaterialFx,
 } from "./expiredStoredMaterial.test/fixture";
 
-it("keeps a terminal-blocked root's capacity occupied without treating it as usable supply", () => {
+it("keeps a fired Lifetime root usable and occupying its exact input capacity", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* expireStoredMaterialFx;
 			const before = yield* replaceBlockerWithFreshMaterialFx;
 			const plan = yield* planLineInputAutofillFx({
 				ownerItemId: "owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "work",
 				}),
@@ -34,7 +34,7 @@ it("keeps a terminal-blocked root's capacity occupied without treating it as usa
 			});
 			expect(plan).toEqual({
 				entry: [],
-				remainingMissingQuantity: 1,
+				remainingMissingQuantity: 0,
 				materialByInputIndex: new Map([
 					[
 						0,
@@ -49,7 +49,7 @@ it("keeps a terminal-blocked root's capacity occupied without treating it as usa
 				expect(
 					yield* autofillLineInputFx({
 						ownerItemId: "owner",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "work",
 						}),
@@ -93,20 +93,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 						],
 					},
 				],
-				production: {
-					maxQueueSize: 1,
-					lines: [
-						{
-							uid: config.items.producer.lines[0].uid,
-							lineUid: config.items.producer.lines[0].uid,
-							runtimeMs: 0,
-							default: false,
-							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
-						},
-					],
-				},
+				production: config.items.producer.production,
 			},
 		},
 	});
@@ -127,7 +114,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 			expect(
 				yield* autofillLineInputFx({
 					ownerItemId: "owner",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "work",
 					}),
@@ -142,7 +129,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 			expect(
 				yield* planLineInputAutofillFx({
 					ownerItemId: "owner",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "work",
 					}),
@@ -150,7 +137,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 				}),
 			).toEqual({
 				entry: [],
-				remainingMissingQuantity: 1,
+				remainingMissingQuantity: 0,
 				materialByInputIndex: new Map([
 					[
 						0,
@@ -163,7 +150,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 			});
 			const coverage = yield* readLineInputAutofillCoverageFx({
 				ownerItemId: "owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "work",
 				}),
@@ -172,7 +159,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 			expect(coverage.type).toBe("incomplete");
 			expect(coverage.plan).toEqual({
 				entry: [],
-				remainingMissingQuantity: 2,
+				remainingMissingQuantity: 1,
 				materialByInputIndex: new Map([
 					[
 						0,
@@ -197,7 +184,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 	);
 });
 
-it("does not count an expiring in-flight claim as usable or available capacity", () => {
+it("counts a fired Lifetime delivery claim as incoming supply and occupied capacity", () => {
 	const delivering = StateSchema.parse({
 		...state,
 		items: [
@@ -227,7 +214,7 @@ it("does not count an expiring in-flight claim as usable or available capacity",
 					target: {
 						kind: "line-input",
 						ownerItemId: "owner",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "work",
 						}),
@@ -248,7 +235,7 @@ it("does not count an expiring in-flight claim as usable or available capacity",
 			expect(
 				yield* planLineInputAutofillFx({
 					ownerItemId: "owner",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "work",
 					}),
@@ -256,7 +243,7 @@ it("does not count an expiring in-flight claim as usable or available capacity",
 				}),
 			).toEqual({
 				entry: [],
-				remainingMissingQuantity: 1,
+				remainingMissingQuantity: 0,
 				materialByInputIndex: new Map([
 					[
 						0,
@@ -270,7 +257,7 @@ it("does not count an expiring in-flight claim as usable or available capacity",
 			expect(
 				yield* autofillLineInputFx({
 					ownerItemId: "owner",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "work",
 					}),

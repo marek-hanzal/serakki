@@ -12,9 +12,9 @@ Hint: Item Definition, Runtime Instance, Item UI
 
 An Item definition sets behavior and presentation; each placed copy is an independent instance. Its Units, Lifetime, Interval, Inventories, and production state are not shared with other copies.
 
-Item `ui` changes presentation only. Use `default` when players should see all visible manual Lines, and check whether titles reveal spoilers or jokes. Use `simple` for the same standard Detail restricted to the visible effective Default manual Line, with its usual inputs, queue and active-job controls. It omits the Default selection toggle. A missing or hidden Default shows item information only, without substituting another Line.
+Item `ui` changes presentation only. Use `default` when players should see all visible Production bindings, and check whether titles reveal spoilers or jokes. Use `simple` for the same standard Detail restricted to the visible effective Default Production, with its usual inputs, queue and active-job controls. It omits the Default selection toggle. A missing or hidden Default shows item information only, without substituting another Production binding.
 
-Use `ui: "direct"` for a visible Item whose plain Board click should enqueue its effective Default manual Line without opening Item Detail, such as a free portal or backpack. No Default or blocked admission means no action and no Detail fallback. Rules, inputs, queue capacity, Inventory and Space outcomes keep their ordinary engine semantics. Direct changes only Board click policy; Board hover uses an open hand for grabbable Items and a pointing hand for a currently available Direct action; unavailable Direct actions retain the open hand. Holding Shift previews an admitted effective Default action with the pointing hand; Ctrl (also Ctrl+Shift) previews filling its queue with the Queue cursor. Modifier changes update a stationary pointer and change no command admission. An Item with a running job ordinarily shows the turning Wait hourglass; an available explicit Shift/Ctrl shortcut previews Action/Queue before that hover cue; its ordinary click and drag behavior remains available according to engine admission. During dragging, cursor feedback uses the engine drop preview for Merge, Swap and Reject while dragging; Move and same-location drops retain the right-hand pinch. Pending drop confirmation shows Wait only over the canvas while accepted generations remain unsettled. The dismissible background around Detail and the Board cheat picker uses a return arrow only on that exact background, never inside the panel. Admitted right-button Pan takes priority, and directional edge-navigation arrows have lower priority than a held Item. References from recipes, inputs or outputs open the same standard single-line Detail as Simple, and Studio/MCP can still inspect and edit the Item. Author it through `create_item`, `edit_item` or `edit_items`; their canonical schemas expose the same `ui` enum.
+Use `ui: "direct"` for a visible Item whose plain Board click should enqueue its effective Default Production without opening Item Detail, such as a free portal or backpack. No Default or blocked admission means no action and no Detail fallback. Rules, inputs, queue capacity, Inventory and Space outcomes keep their ordinary engine semantics. Direct changes only Board click policy; Board hover uses an open hand for grabbable Items and a pointing hand for a currently available Direct action; unavailable Direct actions retain the open hand. Holding Shift previews an admitted effective Default action with the pointing hand; Ctrl (also Ctrl+Shift) previews filling its queue with the Queue cursor. Modifier changes update a stationary pointer and change no command admission. An Item with a running job ordinarily shows the turning Wait hourglass; an available explicit Shift/Ctrl shortcut previews Action/Queue before that hover cue; its ordinary click and drag behavior remains available according to engine admission. During dragging, cursor feedback uses the engine drop preview for Merge, Swap and Reject while dragging; Move and same-location drops retain the right-hand pinch. Pending drop confirmation shows Wait only over the canvas while accepted generations remain unsettled. The dismissible background around Detail and the Board cheat picker uses a return arrow only on that exact background, never inside the panel. Admitted right-button Pan takes priority, and directional edge-navigation arrows have lower priority than a held Item. References from recipes, inputs or outputs open the same standard single-line Detail as Simple, and Studio/MCP can still inspect and edit the Item. Author it through `create_item`, `edit_item` or `edit_items`; their canonical schemas expose the same `ui` enum.
 
 Item `progress: "hidden" | "default"` controls only the progress indicator on the Board. Every stored Item requires this field; new Items start at `"default"`. `"hidden"` suppresses Board progress, independently of `ui`. Item Detail progress and timers remain visible under their ordinary rules. Studio, `create_item`, `edit_item` and `edit_items` author the same root field.
 
@@ -54,9 +54,9 @@ A Reset Space outcome can replace an instance's Board while the player is elsewh
 
 ## Lines
 
-Hint: Line Trigger, Default Line, Job Queue
+Hint: Line Definition, Production Binding, Default Production, Job Queue
 
-An Item owns standalone Lines with availability Conditions, inputs, weight, Outcomes and presentation. Optional Production rows reference these definitions and own duration, Default, visibility, UI and Influences. Interval, Lifetime and existing Units depletion instead reference candidate Line UIDs. They select one eligible definition by weight and execute immediately once inputs are ready, with no additional work duration. Several independent uses can share one definition.
+An Item owns standalone Lines with a name, description, Artwork, availability Conditions, inputs, weight and Outcomes. A definition has no duration, Default, player interface, visibility or Influences. Optional `production: { maxQueueSize, lines }` supplies manual uses: each row has its own immutable `uid`, local `lineUid`, `runtimeMs`, Default, visibility, interface and Influences. Several uses can share one definition. Interval, Lifetime and existing Units depletion instead reference local Line UIDs directly; those references add no work duration or Production settings.
 
 For visible Lines on a `default` UI Item, actively choose fitting Artwork for `line.artwork` instead of leaving this optional field empty by default. It gives the Line a visual backdrop in Item Detail and makes its production row look substantially better in the game.
 
@@ -64,9 +64,9 @@ Production `ui` is independent of Item `ui`. Default shows inputs; Simple hides 
 
 Mark a Production row Default when it is the intended engine selection and direct Board action. At most one row is authored Default; a standalone Line has no Default flag.
 
-Production requests can wait for missing materials and Autofill. Its `maxQueueSize` counts active and pending work across the owner. Timer-only consumers retain capacity one. Timer selection and admission retain their normal readiness policy; once material arrives, an atomic instant attempt settles without a timed Job. Blocked output keeps the attempt pending without partial input/Unit spending. On termination, loose-kill finishes accepted work while kill-switch cancels it. Other removal does not invoke ending Lines.
+Only Production owns Jobs, queued requests, material buffers and Autofill deliveries. Its requests can wait for missing materials, and `production.maxQueueSize` counts active and pending work across the owner. A zero-duration Production still uses normal dispatch and settlement. Timer consumers instead attempt input-free or Units-only Lines atomically. An unavailable or blocked Interval attempt consumes that pulse; it never creates a waiting request, Job, buffer or delivery. Lifetime fires once at positive-to-zero and does not remove its owner or retry at zero. Explicit Outcomes decide what that reaction changes.
 
-Use `consume` for ingredients: completion or abort destroys them without triggering terminal Lines. Use `reserve` for tools: the same instance returns near the producer, so leave a free cell or completion waits.
+Use `consume` for ingredients: completion or abort destroys them without automatically firing their Lifetime or Units reactions. Use `reserve` for tools: the same instance returns near the producer, so leave a free cell or completion waits.
 
 ## Merges
 
@@ -82,9 +82,9 @@ A receiver-owned Space Merge transports any dragged Item to a Space or its Inven
 
 Hint: Stack Restore Sleeping Item Temporary Transformation In Stack
 
-Use `{ type: "stack", itemUid, enable: alwaysConditionUid, disable: neverConditionUid }` as an Outcome, or Merge target `{ effect: "stack", result: itemUid }`, to preserve the exact owner/receiver asleep and create one fresh active form with its own defaults. Restore is `{ type: "restore", enable: alwaysConditionUid, disable: neverConditionUid }` or target `{ effect: "restore" }`. It retires the active form, aborts its own work normally, and returns its immediate preserved predecessor at the active form's current location. With no predecessor, Restore removes the form. Nested transformations are LIFO; at most 64 forms include the active top. Merge source costs and all results settle atomically. Lines use the ordinary queue; an external target Stack can pause a busy producer.
+Use `{ type: "stack", itemUid, enable: alwaysConditionUid, disable: neverConditionUid }` as an Outcome, or Merge target `{ effect: "stack", result: itemUid }`, to preserve the exact owner/receiver asleep and create one fresh active form with its own defaults. Restore is `{ type: "restore", enable: alwaysConditionUid, disable: neverConditionUid }` or target `{ effect: "restore" }`. It retires the active form, aborts its own work normally, and returns its immediate preserved predecessor at the active form's current location. With no predecessor, Restore removes the form. Nested transformations are LIFO; at most 64 forms include the active top. Merge source costs and all results settle atomically. Production uses the ordinary queue; timer-selected Lines execute atomically. An external target Stack can pause a busy producer.
 
-The sleeping root's own Lifetime, Interval, queued starts and Job progress/completion freeze, including a Job already ready for output. Held material keeps normal spoilage and can abort that preserved Job; accepted deliveries still reach the original input, but sleep admits no new demand. Restore never refunds consumed material, recreates spoiled material or resets preserved Units/timers. A restored exhausted form follows normal termination immediately. Each form owns separate Inventory rooms; sleeping owners' rooms remain alive with normal simulation. Permanent removal, consumption or Replace destroys the attached sleeping chain; use another Stack for a reversible transformation.
+The sleeping root's own Lifetime, Interval, queued starts and Job progress/completion freeze, including a Job already ready for output. Held material's own Lifetime reactions continue; an explicit removal can affect its accepted work. Accepted deliveries still reach the original input, but sleep admits no new demand. Restore never refunds consumed material, recreates spoiled material or resets preserved Units/timers. Restore preserves remaining Units and Lifetime; a spent Lifetime does not restart or fire again merely because its owner is restored. Each form owns separate Inventory rooms; sleeping owners' rooms remain alive with normal simulation. Permanent removal, consumption or Replace destroys the attached sleeping chain; use another Stack for a reversible transformation.
 
 Normal exists/count/range queries hide sleeping forms and their held production contents, even across Spaces. Live Board contents of their Inventory rooms remain queryable. An in-stack Rule has no query: it observes exact sleeping ancestry, including held material and its live Inventory rooms; an active top with predecessors is not itself sleeping. Use the Rule in a named Condition bound to Line Enable or Disable, for example an interior workshop disabled while its house sleeps. Lifetime has no separate inline rules. No Condition bypasses mandatory sleeping-root pause.
 
@@ -94,11 +94,19 @@ Every Outcome retains its captured exact owner. Stack → Move does not move the
 
 Hint: Item Outcome, Move Outcome, Space Outcome, Reset Space Outcome, Roll Order
 
-Line and Merge Outcomes create Items, stack or restore their exact owner, move their existing owner, navigate the player to a named global Space, Previous Space, or Inventory, or explicitly rebuild an instance with a Reset Space outcome. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after its removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `spaceUid` remain in the origin Space even after navigation; an explicit Item `spaceUid` drops on that Board around a present return portal (exact origin Space first, then `previous`, then Board center) without navigating, retaining origin-based rules and ordinary pending/discard policies. Optional `position: { x, y }` requires explicit `spaceUid` and `placement: "drop"`, overrides that portal/center origin and first uses ordinary nearest-empty placement for the complete quantity. Each newly placed identity then checks the originally addressed cell in order for a standard directional Merge (source rule first, then receiver Space transport). No matching rule leaves placement unchanged; matching-rule rejection rolls back the owning settlement. This check never swaps or searches neighboring occupants. A Reset Space outcome (`type: "space-reset", spaceUid`) rebuilds the exact captured origin instance; optional `targetSpaceUid` instead targets that definition's global instance. Rebuild preserves instance identity and changes its active definition.
+Line and Merge Outcomes create Items, explicitly remove, stack or restore their exact owner, move their existing owner, navigate the player to a named global Space, Previous Space, or Inventory, or explicitly rebuild an instance with a Reset Space outcome. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after an explicit removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `spaceUid` remain in the origin Space even after navigation; an explicit Item `spaceUid` drops on that Board around a present return portal (exact origin Space first, then `previous`, then Board center) without navigating, retaining origin-based rules and ordinary pending/discard policies. Optional `position: { x, y }` requires explicit `spaceUid` and `placement: "drop"`, overrides that portal/center origin and first uses ordinary nearest-empty placement for the complete quantity. Each newly placed identity then checks the originally addressed cell in order for a standard directional Merge (source rule first, then receiver Space transport). No matching rule leaves placement unchanged; matching-rule rejection rolls back the owning settlement. This check never swaps or searches neighboring occupants. A Reset Space outcome (`type: "space-reset", spaceUid`) rebuilds the exact captured origin instance; optional `targetSpaceUid` instead targets that definition's global instance. Rebuild preserves instance identity and changes its active definition.
 
 Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns a Space Merge; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
 
-One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and outcome Rules may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
+One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and Outcome Conditions may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
+
+## Explicit removal
+
+Hint: Remove Outcome, Exact Owner, Lifetime, Units Depletion
+
+`RemoveOutcomeSchema` is `{ type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }`. It removes the operation's captured exact owner, with no selector, target Item UID or quantity. A Line attached to a Campfire can explicitly remove that Campfire; it cannot use this Outcome to select some other nearby Item.
+
+Lifetime and Units reaching zero are events, not implicit removal. If a spent Item should disappear, author Remove in its reaction. Without it, the owner can remain with its other capabilities. Stack instead preserves the exact owner asleep; Restore returns that preserved form. An earlier transformation never retargets a later Remove to a newly created replacement.
 
 ## Rules
 
@@ -106,13 +114,13 @@ Hint: Item Query, Enable/Disable, Line Selection
 
 Rules test Item queries with `exists`, exact `count`, or inclusive `range`. A count range requires at least one of optional `min` and `max`; an omitted bound is unbounded (`min: 2` means ≥2, `max: 10` means ≤10). Both bounds must be nonnegative integers, with `max >= min` when both are present. Input and outcome quantities still require both positive bounds. Board query distances use Chebyshev steps (diagonals count) within the owner's Space: `any` includes the whole Space and its own cell, `self` is its cell, `close` one step, `near-close` one or two, `near` exactly two, and `far` any positive distance excluding Self. Rule-only `ConditionQuerySchema` additionally accepts `distance: "spaces"`, displayed as Spaces: all matching live identities across every Space, including item-owned Inventories and the querying item. Material and Units inputs use Board-only `QuerySchema` and reject `spaces`; Move distances remain Board-local.
 
-Conditions count each matching live identity once at its physical origin, including Input, Job-consumed and reserved material through its owner (also nested ownership); deliveries and departed terminal owners retain their canonical Board origin. Moving material into a building does not make it cease to exist. Use `spaces` to check possession across normal movement/storage. Stack is an explicit exception: sleeping forms and their held production contents are absent, while live Inventory-room contents remain present. Use `any` when local presence must survive Autofill into the querying building; `far` excludes that building’s cell. Material Autofill and unit payers still select only direct Board items; Autofill always excludes its own runtime identity and never takes another producer’s held material.
+Conditions count each matching live identity once at its physical origin, including Input, Job-consumed and reserved material through its owner (also nested ownership); deliveries retain their canonical Board origin. Moving material into a building does not make it cease to exist. Use `spaces` to check possession across normal movement/storage. Stack is an explicit exception: sleeping forms and their held production contents are absent, while live Inventory-room contents remain present. Use `any` when local presence must survive Autofill into the querying building; `far` excludes that building’s cell. Material Autofill and unit payers still select only direct Board items; Autofill always excludes its own runtime identity and never takes another producer’s held material.
 
-Lines require four named Condition UIDs: `enable`, `disable`, `show` and `hide`. A Line can run only when its Enable Condition passes and its Disable Condition does not. It is visible only when its Show Condition passes and its Hide Condition does not. Disable and Hide are vetoes. There are no boolean availability/visibility defaults or inline Line Rules. A selected gate Condition may affect both new work and work already running.
+Lines require two named Condition UIDs: `enable` and `disable`. A Line can run only when Enable passes and Disable does not. Each Production binding separately requires `show` and `hide`; Show must pass and Hide must not for that binding to be visible. Disable and Hide are vetoes in their respective roles. There are no boolean availability/visibility flags or inline Line Rules. Line gates can affect new Production work and work already running; hiding a binding only changes its presentation.
 
 A named RuleSet combines anonymous Rules with **AND**. A named Condition combines its RuleSet references with **OR**. Primitive `not` reverses one Rule; reference `not` reverses the whole RuleSet. A Rule may be `constant`, `exists`, `count`, `range`, `in-stack`, `illumination` or `time`. Hints belong to individual Rules and explain the observed fact before NOT; negation preserves that explanation.
 
-For an ordinary recipe, choose an authored true constant Condition for Enable and Show and an authored false constant Condition for Disable and Hide. Discover exact UIDs with `condition_collection` and inspect their definitions with `condition_read`; a name such as Always is not a runtime keyword. Saving a Condition used by a Line changes that shared requirement.
+For an ordinary recipe, put an authored true constant Condition on the Line's Enable and a false constant Condition on its Disable. Put true on the Production binding's Show and false on Hide. Discover exact UIDs with `condition_collection` and inspect their definitions with `condition_read`; a name such as Always is not a runtime keyword. Saving a Condition used by a Line changes that shared requirement.
 
 Optional Production `influences` assigns ordered unique named Influence UIDs. Active duration multipliers combine first, then signed adjustments apply to that use’s base duration. The result rounds up and clamps at zero; an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts; live Line availability still controls current progress.
 
@@ -133,28 +141,34 @@ const lampCondition = {
   ]
 };
 const lampAvailability = {
-  enable: lampConditionUid, disable: neverConditionUid,
+  enable: lampConditionUid, disable: neverConditionUid
+};
+const lampVisibility = {
   show: alwaysConditionUid, hide: neverConditionUid
 };
 ```
 
-Persist the RuleSets and Condition in the project catalogues, retaining peer definitions. Then put the four availability/visibility references on the Line while preserving its inputs and outcomes.
+Persist the RuleSets and Condition in the project catalogues, retaining peer definitions. Put `lampAvailability` on the Line while preserving its inputs and outcomes. Put `lampVisibility` on each intended Production binding while retaining its UID, Line reference and duration.
 
-Outcome sets and individual Outcomes require named `enable`/`disable` Condition references, with availability `enable && !disable`. Set gates run before weighted selection; leaf gates run after the roll succeeds. A rejected leaf is discarded without rerolling. All gates use the operation's pinned Runtime and captured origin. Lifetime alone retains its inline Rules: conditions inside `when` combine with AND, every Enable must pass, and an active Disable vetoes it. Its base `enable` applies only when it has no inline Enable rules.
+Outcome sets and individual Outcomes require named `enable`/`disable` Condition references, with availability `enable && !disable`. Set gates run before weighted selection; leaf gates run after the roll succeeds. A rejected leaf is discarded without rerolling. All gates use the operation's pinned Runtime and captured origin. Lifetime and Interval have no inline rules or enable flags. Their candidate Lines carry the availability Conditions.
 
 Item definitions have no global instance cap. To limit a building's creation, gate its production Line with an `exists` or `count` query over the intended reach. Use `spaces` for presence across all Spaces and Inventories, or a Board distance for a local condition. The rule observes live identities; it does not reserve future outcomes.
 
 ## Units
 
-Hint: Item Units, Units Input, Merge Spend, Item Termination
+Hint: Item Units, Units Input, Merge Spend, Depletion Reaction, Remove
 
-`units.amount` is finite supply per Item instance; outcome `quantity` creates separate instances. Lines author whole-Item delivery (`materials`: consume or reserve) and Unit payment (`units`: spend from owner `self` or queried Board `target`) as **separate inputs**, each with its own query and distance. Every Units input explicitly needs `units.cost` and `units.from`; there is no payment default. A self Units input uses the owner's UID and `distance: "self"` (bound on save); do not embed Unit cost in `materials`. A recipe can consume Wood and spend one owner Unit, while a Lumber camp can spend a nearby Tree Unit without consuming the Tree. Merge `spend` removes one Unit from source or target. Zero triggers termination; Serakki's Tree then produces a seed.
+`units.amount` is finite supply per Item instance; outcome `quantity` creates separate instances. Lines author whole-Item delivery (`materials`: consume or reserve) and Unit payment (`units`: spend from owner `self` or queried Board `target`) as **separate inputs**, each with its own query and distance. Every Units input explicitly needs `units.cost` and `units.from`; there is no payment default. A self Units input uses the owner's UID and `distance: "self"` (bound on save); do not embed Unit cost in `materials`. A recipe can consume Wood and spend one owner Unit, while a Lumber camp can spend a nearby Tree Unit without consuming the Tree. Merge `spend` removes one Unit from source or target. A positive-to-zero change triggers the Item's `units.lines` response once; it does not implicitly delete the Item. Use explicit Item outputs and a Remove Outcome for a depleted resource that should leave a replacement. A blocked reaction consumes that event without partially applying its Line or retrying on later Ticks. For a self-paid Production, its captured depletion response runs after successful completion or explicit player cancellation; successful completion settles the earned output first, while nested destructive cleanup discards the receipt without running it.
 
 ## Lifetime and Interval
 
 Hint: Interval, Lifetime
 
-`interval` is duration plus a unique ordered `lines` UID list; `lifetime` is likewise finite duration plus its own candidate list. Both clocks continue in ordinary held storage, independently of Line availability, and freeze only for their exact sleeping form. An Interval pulse outside Board earns no catch-up work. Each consumer chooses one eligible Line by definition weight and adds no work duration. Lifetime expiry and existing Units depletion use the common terminal policy.
+`interval: { intervalMs, lines }` and `lifetime: { durationMs, lines }` each contain only a duration of at least 100 ms and a unique ordered pool of local Line UIDs. Their clocks continue in ordinary held storage, independently of Line availability, and freeze for their exact sleeping form. A Condition on a candidate Line does not pause either clock.
+
+Each Interval pulse chooses one eligible Line by definition weight and attempts it atomically. Input-free Lines and Units-only payments are supported; material inputs require Production and are rejected in timer pools. If no Line is available or the chosen attempt is blocked, that pulse is skipped without a fallback choice, partial payment, queued request, Job, buffer or delivery. A pulse outside the Board earns no catch-up work.
+
+Lifetime fires only on its positive-to-zero transition. It chooses and attempts one eligible Line once, with the same atomic input-free/Units-only boundary. An unavailable or blocked reaction consumes the event; remaining at zero never retries it. The owner remains unless an explicit Outcome removes or transforms it. Its Interval continues and its Production stays open under their own requirements after Lifetime reaches zero. There are no death scans, termination modes, work-draining phases or automatic removal at zero.
 
 ## Background playlists
 
@@ -208,7 +222,7 @@ const washBrush = {
 
 ## A portable container with separate Item and player routes
 
-Schemas: `MergeSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `CompleteItemLineSchema`.
+Schemas: `MergeSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `LineSchema`, `ProductionSchema`.
 
 ```js
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };
@@ -230,9 +244,18 @@ const leaveBag = {
     type: 'guaranteed', outcome: [{ type: 'space', space: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
+const enterBagProduction = {
+  uid: openBagProductionUid, lineUid: enterBag.uid,
+  runtimeMs: 0, default: true, ui: 'simple',
+  show: alwaysConditionUid, hide: neverConditionUid
+};
+const leaveBagProduction = {
+  ...enterBagProduction,
+  uid: lookOutsideProductionUid, lineUid: leaveBag.uid
+};
 ```
 
-Put `bagTransport` in the bag Merge array and `enterBag` in its Lines; add a Production row with its own UID, `lineUid: enterBag.uid`, runtime zero, intended Default and Show/Hide Conditions. Do the same for `leaveBag` on the Inventory window Item. Keep only one Default per Item Production.
+Put `bagTransport` in the bag Merge array, `enterBag` in its `lines`, and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport`, `leaveBag` and `leaveBagProduction` on the Inventory window Item in their corresponding fields. Keep only one Default per Item Production; retain existing peer definitions and bindings when replacing arrays.
 
 **Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.
 
@@ -248,11 +271,11 @@ const notifyHome = {
 };
 ```
 
-**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (selected Space definition). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Merge against a different occupant at the authored address. Keep at least one free cell for one output even if its Merge consumes it. No matching rule retains ordinary placement; a matching Merge that cannot settle blocks the whole operation for retry. Placement-born merges and nested Move/terminal interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Space can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` to drop around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Space reset; capacity still matters. Omitting `spaceUid` uses the captured physical origin, even when a preceding outcome navigates the player. Discover the actual home Space UID from project reads. To emit once, give the producer one Unit and a Line input spending one self Unit, rather than relying on room revisits to reset state. The marker must have a consumer in its destination Space.
+**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (selected Space definition). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Merge against a different occupant at the authored address. Keep at least one free cell for one output even if its Merge consumes it. No matching rule retains ordinary placement; a matching Merge that cannot settle blocks the owning attempt. Production may await its result under normal completion policy, while a blocked timer event is consumed without automatic retry. Placement-born merges and nested Move/reaction interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Space can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` to drop around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Space reset; capacity still matters. Omitting `spaceUid` uses the captured physical origin, even when a preceding outcome navigates the player. Discover the actual home Space UID from project reads. To emit once, use a one-shot Lifetime response, or explicitly Remove the producer as part of its intended Production result. Spending a last Unit alone does not remove it; room revisits do not reset its state. The marker must have a consumer in its destination Space.
 
 ## An interval actor retires when that marker arrives
 
-Schemas: `CompleteItemLineSchema`, `InputSchema`, `RuleSetSchema`, `ConditionSchema`, `QuerySchema`. Give actor and marker `units: { amount: 1 }`; configure the actor's `interval.intervalMs` (at least 100 ms) and `interval.lines` candidate list. Preserve its other fields. Here `actorUid` is that actor definition, and the marker must be on its Board at a positive distance.
+Schemas: `LineSchema`, `InputSchema`, `RuleSetSchema`, `ConditionSchema`, `QuerySchema`, `RemoveOutcomeSchema`. Give the marker one Unit and an input-free `units.lines` response with a Remove Outcome if it should disappear when spent. Configure the actor's `interval.intervalMs` (at least 100 ms) and `interval.lines` candidate list. Preserve its other fields. The marker must be on the actor's Board at a positive distance.
 
 ```js
 const noticeQuery = { selector: { type: 'item', itemUid: noticeUid }, distance: 'far' };
@@ -260,13 +283,14 @@ const retire = {
   uid: 'line:task-finished', title: 'Task finished',
   enable: noticePresentConditionUid, disable: neverConditionUid,
   input: [
-    { type: 'units', units: { cost: 1, from: 'target' }, query: noticeQuery },
-    { type: 'units', units: { cost: 1, from: 'self' },
-      query: { selector: { type: 'item', itemUid: actorUid }, distance: 'self' } }
-  ]
+    { type: 'units', units: { cost: 1, from: 'target' }, query: noticeQuery }
+  ],
+  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
+    type: 'guaranteed', outcome: [{ type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }]
+  }] }]
 };
 ```
 
-First author `noticePresentConditionUid` with an exists Rule over noticeQuery. Add retire to the actor’s definitions and its UID to `interval.lines`. For competing movement Lines use that Condition as Disable, preserving existing veto alternatives. The instant attempt spends marker and owner Units atomically; omit Outcome when nothing is produced.
+First author `noticePresentConditionUid` with an exists Rule over noticeQuery. Add retire to the actor’s definitions and its UID to `interval.lines`. For competing movement Lines use that Condition as Disable, preserving existing veto alternatives. The instant attempt pays the marker Unit and explicitly removes the actor. An absent Outcome would leave the actor in place; zero Units does not substitute for Remove.
 
-**Pitfall:** a pulse chooses one eligible Line, not a fallback sequence. Gate required facts before selection. Timers add no work duration; Production supplies duration separately. Query counts observe identities rather than remaining Units. A depleted loose-kill owner can remain while accepted work settles, so inspect Runtime before claiming disappearance. Omit an absent Outcome table instead of saving an empty array.
+**Pitfall:** a pulse chooses one eligible Line, not a fallback sequence. Gate required facts before selection. This Units-only Line pays and settles in its pulse without creating a request, Job, buffer or delivery. Production supplies work duration separately. Query counts observe identities rather than remaining Units; explicit removal is what makes the actor disappear, so verify the resulting Runtime. Omit an absent Outcome table instead of saving an empty array.

@@ -1,8 +1,8 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -201,7 +201,7 @@ it("round-trips 64 exact forms, mutable predecessor state and independent rooms 
 			location: {
 				scope: "input",
 				ownerItemId: originalId,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -281,7 +281,7 @@ it.each([
 			location: {
 				scope: "input",
 				ownerItemId: "holder",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -304,7 +304,7 @@ it.each([
 	const intent = {
 		id: "work:sleeping",
 		ownerItemId: "sleeping",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:forge:run",
 		}),

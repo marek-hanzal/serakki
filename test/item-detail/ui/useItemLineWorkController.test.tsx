@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 import { Deferred, Effect } from "effect";
 import { act } from "react";
@@ -55,7 +55,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 				{
 					id: "latest",
 					ownerItemId: "owner:a",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "production:a",
 					}),
@@ -63,7 +63,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 				{
 					id: "foreign-owner",
 					ownerItemId: "owner:b",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "production:a",
 					}),
@@ -71,7 +71,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 				{
 					id: "other-line",
 					ownerItemId: "owner:a",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "production:b",
 					}),
@@ -82,7 +82,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 	});
 	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:a",
 		}),
@@ -120,14 +120,14 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 			...runtime,
 			jobs: runtime.jobs.map((job) => ({
 				...job,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "other",
 				}),
 			})),
 			jobQueue: runtime.jobQueue.map((request) => ({
 				...request,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "other",
 				}),
@@ -170,7 +170,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 	});
 	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:a",
 		}),
@@ -240,7 +240,7 @@ it("retains exact Abort settlement and mutual admission across job, metadata and
 	await act(async () => readFn().clearFn());
 	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:a",
 		}),
@@ -257,7 +257,7 @@ it("retires stored callbacks on owner, line, job, disabled and session replaceme
 		},
 		{
 			...base,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "production:b",
 			}),

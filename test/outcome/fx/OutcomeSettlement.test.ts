@@ -17,9 +17,13 @@ import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalItemRuntimeFx";
+import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 
 describe("Outcome settlement", () => {
 	it("retains the complete mixed roll and owner origin while only publishing the last Space", () => {
@@ -163,7 +167,9 @@ describe("Outcome settlement", () => {
 				spaceUid: "home",
 			}),
 		});
-		expect(result.transition.events).toEqual([
+		expect(
+			result.transition.events.filter((event) => event.type === "current-space:changed"),
+		).toEqual([
 			{
 				type: "current-space:changed",
 				previousSpace: readSpaceInstanceIdFn({
@@ -192,7 +198,15 @@ describe("Outcome settlement", () => {
 			type: "guaranteed",
 			outcome: [
 				{
+					type: "remove",
+					...constantOutcomeConditions,
+				},
+				{
 					...itemOutcome,
+					quantity: {
+						min: 2,
+						max: 2,
+					},
 					...constantOutcomeConditions,
 				},
 				spaceFn({
@@ -315,8 +329,174 @@ describe("Outcome settlement", () => {
 		]);
 	});
 
-	it("Space-only expiry still reports disappearance and uses the captured removed-owner origin", () => {
+	it("strict Remove blocks earned Production with no return capacity, then returns each captured reservation once", () => {
 		const outcome = tableFn([
+			{
+				type: "playlist",
+				playlistUid: "ambient",
+				...constantOutcomeConditions,
+			},
+			{
+				type: "remove",
+				...constantOutcomeConditions,
+			},
+			spaceFn({
+				type: "space",
+				spaceUid: "room-2",
+			}),
+		]);
+		const config = configFn(outcome, 2);
+		config.items.owner!.lines[0]!.input = [
+			{
+				type: "materials",
+				mode: "reserve",
+				quantity: {
+					min: 2,
+					max: 2,
+				},
+				query: {
+					distance: "far",
+					selector: {
+						type: "item",
+						itemUid: "reward",
+					},
+				},
+			},
+		];
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnOwnerFx();
+				for (const id of [
+					"reservation:a",
+					"reservation:b",
+				]) {
+					const material = yield* spawnItemFx({
+						id,
+						itemUid: "reward",
+						location: {
+							...origin,
+							position: {
+								x: 1,
+								y: 0,
+							},
+						},
+					});
+					yield* bufferInputMaterialForTestFx({
+						ownerItemId: "owner-live",
+						executionUid: readItemLineUseUidFn({
+							type: "production",
+							uid: "run",
+						}),
+						inputIndex: 0,
+						sourceItemId: material.id,
+						sourceItemRevision: material.revision,
+					});
+				}
+				const blocker = yield* spawnItemFx({
+					id: "blocker",
+					itemUid: "reward",
+					location: {
+						...origin,
+						position: {
+							x: 1,
+							y: 0,
+						},
+					},
+				});
+				yield* enqueueDefaultLineFx({
+					ownerItemId: "owner-live",
+				});
+				yield* runTickRuntimeByFx({
+					elapsedMs: 100,
+				});
+				const transitions = yield* CommittedTransitionsFx;
+				const before = yield* transitions.read;
+				const job = before.runtime.jobs.find((job) => job.ownerItemId === "owner-live");
+				if (job === undefined) throw new Error("Expected the blocked earned Production.");
+				expect(job.remainingMs).toBe(0);
+				expect(before.runtime.currentPlaylistUid).toBeUndefined();
+				for (const id of [
+					"reservation:a",
+					"reservation:b",
+				])
+					expect(
+						before.runtime.items.find((item) => item.id === id)?.location,
+					).toMatchObject({
+						scope: "reserved",
+						jobId: job.id,
+					});
+				const rejected = yield* modifyRuntimeFx((runtime) =>
+					Effect.gen(function* () {
+						const completion = yield* completeJobTransitionFx({
+							jobId: job.id,
+							runtime,
+						});
+						return [
+							undefined,
+							completion.runtime,
+							completion.facts,
+						] as const;
+					}),
+				).pipe(Effect.result);
+				expect(rejected).toMatchObject({
+					_tag: "Failure",
+					failure: {
+						_tag: "PlacementUnavailableError",
+					},
+				});
+				expect(yield* transitions.read).toBe(before);
+				yield* removeRuntimeItemForTestFx({
+					itemId: blocker.id,
+					revision: blocker.revision,
+				});
+				yield* runTickRuntimeByFx({
+					elapsedMs: 100,
+				});
+				return yield* transitions.read;
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(result.runtime.items.map((item) => item.id).sort()).toEqual([
+			"reservation:a",
+			"reservation:b",
+		]);
+		expect(result.runtime.items.map((item) => item.location)).toEqual([
+			origin,
+			{
+				...origin,
+				position: {
+					x: 1,
+					y: 0,
+				},
+			},
+		]);
+		expect(result.runtime.jobs).toEqual([]);
+		expect(result.runtime.jobQueue).toEqual([]);
+		expect(result.runtime.currentPlaylistUid).toBe("ambient");
+		expect(result.runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
+		);
+		expect(result.events.filter((event) => event.type === "item:placed")).toHaveLength(2);
+		expect(result.events.filter((event) => event.type === "job:completed")).toHaveLength(1);
+		expect(result.events.filter((event) => event.type === "job:aborted")).toEqual([]);
+		expect(
+			result.events.filter(
+				(event) => event.type === "item:removed" && event.snapshot.id === "owner-live",
+			),
+		).toHaveLength(1);
+	});
+
+	it("explicit Remove uses the exact owner while later navigation keeps its captured origin", () => {
+		const outcome = tableFn([
+			{
+				type: "remove",
+				...constantOutcomeConditions,
+			},
 			spaceFn({
 				type: "space",
 				spaceUid: "room-2",
@@ -324,24 +504,22 @@ describe("Outcome settlement", () => {
 		]);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx();
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const expired = yield* settleTerminalItemRuntimeFx({
-							cause: "expired",
-							item: owner,
-							origin,
-							outcome,
-							randomSeed: "expiry",
-							runtime,
-						});
-						return [
-							undefined,
-							expired.runtime,
-							expired.facts,
-						] as const;
-					}),
-				);
+				yield* spawnOwnerFx();
+				const unrelated = yield* spawnItemFx({
+					id: "same-definition",
+					itemUid: "owner",
+					location: {
+						...origin,
+						position: {
+							x: 1,
+							y: 0,
+						},
+					},
+				});
+				yield* settleFx(outcome);
+				expect((yield* readRuntimeFx()).items).toEqual([
+					unrelated,
+				]);
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({
@@ -349,7 +527,7 @@ describe("Outcome settlement", () => {
 				}),
 			),
 		);
-		expect(result.runtime.items).toHaveLength(0);
+		expect(result.runtime.items).toHaveLength(1);
 		expect(result.runtime.currentSpace).toBe(
 			readSpaceInstanceIdFn({
 				spaceUid: "room-2",
@@ -364,8 +542,12 @@ describe("Outcome settlement", () => {
 		});
 	});
 
-	it("reports disappearance when a later template erases the expiry Item output", () => {
+	it("reports explicit removal while a later reset erases same-transaction Item output", () => {
 		const outcome = tableFn([
+			{
+				type: "remove",
+				...constantOutcomeConditions,
+			},
 			{
 				...itemOutcome,
 				...constantOutcomeConditions,
@@ -398,24 +580,8 @@ describe("Outcome settlement", () => {
 		};
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx();
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const expired = yield* settleTerminalItemRuntimeFx({
-							cause: "expired",
-							item: owner,
-							origin,
-							outcome,
-							randomSeed: "expiry-template",
-							runtime,
-						});
-						return [
-							undefined,
-							expired.runtime,
-							expired.facts,
-						] as const;
-					}),
-				);
+				yield* spawnOwnerFx();
+				yield* settleFx(outcome);
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({

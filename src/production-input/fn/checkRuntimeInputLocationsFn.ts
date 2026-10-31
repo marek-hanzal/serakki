@@ -7,9 +7,9 @@ import type { InputOwnerMissingIssueSchema } from "~/production-input/schema/Inp
 import type { InputSelectorMismatchIssueSchema } from "~/production-input/schema/InputSelectorMismatchIssueSchema";
 import type { InputSlotInvalidIssueSchema } from "~/production-input/schema/InputSlotInvalidIssueSchema";
 import type { InputLocationSchema } from "~/item-location/schema/InputLocationSchema";
-import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
-import type { LineInputClosedIssueSchema } from "~/line-execution/schema/LineInputClosedIssueSchema";
-import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
+import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
+import type { LineInputClosedIssueSchema } from "~/production-job/schema/LineInputClosedIssueSchema";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -76,7 +76,7 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 			continue;
 		}
 
-		const line = readItemLineExecutionFn({
+		const line = readItemLineUseFn({
 			item: owner.item,
 			executionUid: location.executionUid,
 		});

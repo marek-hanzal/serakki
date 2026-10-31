@@ -15,6 +15,7 @@ import {
 	Map as MapIcon,
 	Shuffle,
 	Sparkles,
+	Trash2,
 } from "lucide-react";
 import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
@@ -62,6 +63,17 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "restore",
+					...conditions,
+				}),
+		},
+		{
+			id: "remove",
+			label: "Remove",
+			description: "Remove the exact Item that runs this outcome.",
+			icon: <Trash2 className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "remove",
 					...conditions,
 				}),
 		},
@@ -208,9 +220,8 @@ export const OutcomeList = ({
 			<StudioFormSectionDivider
 				description={
 					<Markdown>
-						Choose what this group does: create Items, move an Item or the player, stack
-						or restore a form, replace a Board, or change the music. Each result can
-						have its own conditions.
+						Choose what happens when this roll succeeds. Each result can have its own
+						conditions.
 					</Markdown>
 				}
 				title="Outcomes"

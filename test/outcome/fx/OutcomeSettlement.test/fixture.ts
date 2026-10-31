@@ -16,6 +16,7 @@ import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
+import type { EngineFact } from "~/game-event/type/EngineFact";
 
 export const origin = {
 	scope: "board" as const,
@@ -260,7 +261,7 @@ export const settleFx = (outcome: OutcomeTableSchema.Type) =>
 		return yield* modifyRuntimeFx((runtime) =>
 			Effect.gen(function* () {
 				const resolved = yield* resolveOutcomeTableFx({
-					ownerItemId: "test-outcome-owner",
+					ownerItemId: "owner-live",
 					origin,
 					outcome,
 				});
@@ -271,6 +272,15 @@ export const settleFx = (outcome: OutcomeTableSchema.Type) =>
 				return [
 					placement,
 					placement.type === "block" ? runtime : placement.runtime,
+					placement.type === "block" || placement.effects.length === 0
+						? []
+						: [
+								{
+									type: "outcome:applied",
+									originItemId: "owner-live",
+									effects: placement.effects,
+								} satisfies EngineFact,
+							],
 				] as const;
 			}),
 		);

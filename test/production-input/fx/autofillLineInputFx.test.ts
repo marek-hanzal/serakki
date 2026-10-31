@@ -1,11 +1,11 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { expect, it } from "vitest";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { autofillLineInputsFx } from "~test/support/autofillLineInputsFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
@@ -18,7 +18,7 @@ import {
 
 const target = {
 	ownerItemId: "runtime:workshop",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:workshop:build",
 	}),

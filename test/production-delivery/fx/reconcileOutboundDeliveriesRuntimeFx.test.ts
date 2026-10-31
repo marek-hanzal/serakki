@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -100,7 +100,7 @@ const createDeliveriesFx = Effect.gen(function* () {
 					target: {
 						kind: "line-input" as const,
 						ownerItemId: first ? "runtime:a" : "runtime:a:b",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: first ? "b:c" : "c",
 						}),

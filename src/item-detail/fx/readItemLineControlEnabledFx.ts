@@ -2,7 +2,7 @@ import { Effect } from "effect";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readItemLineControlEnabledFx {
@@ -20,7 +20,7 @@ export const readItemLineControlEnabledFx = Effect.fn("readItemLineControlEnable
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
 	if (owner === undefined || owner.location.scope !== "board") return false;
-	const line = readItemLineExecutionFn({
+	const line = readItemLineUseFn({
 		item: owner.item,
 		executionUid,
 	});

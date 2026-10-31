@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -9,7 +9,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
 	boardFn,
 	configFn,
@@ -102,7 +102,7 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 	expect(result.runtime.jobs).toEqual([]);
 });
 
-it("an exhausted form can be pushed but Restore subjects its preserved zero lifetime to ordinary death", () => {
+it("Restore preserves an exhausted predecessor without replaying its one-shot Lifetime", () => {
 	const config = configFn();
 	const state = originalStateFn();
 	state.items[1].schedule = {
@@ -121,6 +121,9 @@ it("an exhausted form can be pushed but Restore subjects its preserved zero life
 				location: boardFn(0),
 			});
 			yield* mergeFx("antidote", top.id);
+			yield* runTickRuntimeByFx({
+				elapsedMs: 100,
+			});
 			return {
 				asleep,
 				after: yield* readRuntimeFx(),
@@ -135,7 +138,17 @@ it("an exhausted form can be pushed but Restore subjects its preserved zero life
 	expect(
 		result.asleep.items.find(({ id }) => id === "original")?.schedule?.remainingDurationMs,
 	).toBe(0);
-	expect(result.after.items).toEqual([]);
+	expect(result.after.items.map(({ id }) => id)).toEqual([
+		"original",
+	]);
+	expect(result.after.items[0]).toMatchObject({
+		location: boardFn(1),
+		remainingUnits: 2,
+		mergeSequence: 5,
+		schedule: {
+			remainingDurationMs: 0,
+		},
+	});
 	expect(result.after.jobs).toEqual([]);
 });
 
@@ -224,7 +237,7 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 			id: "job:parent",
 			ownerItemId: "parent",
 			lineUid: "line:forge:run",
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:forge:run",
 			}),

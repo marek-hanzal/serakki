@@ -46,8 +46,6 @@ export const resolveActionUnitFx = Effect.fn("resolveActionUnitFx")(function* ({
 	return resolveActionUnitFn({
 		cost: units.cost,
 		payer: item,
-		ownerItemId,
 		reservedUnits,
-		runtime,
 	});
 });

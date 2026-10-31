@@ -1,13 +1,13 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createConfig, type OutputPath } from "./conditionalOutputReplay.test/fixture";
@@ -48,7 +48,7 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 			if (path !== "expiry")
 				yield* startLineFx({
 					ownerItemId: "runtime:1",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:producer:temporary",
 					}),
@@ -56,7 +56,7 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 			if (path === "immediate-depletion")
 				yield* enqueueLineFx({
 					ownerItemId: "runtime:1",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "spend",
 					}),
@@ -98,7 +98,7 @@ it.each<OutputPath>([
 	).toEqual(split);
 });
 
-it("later expiry completion sees an earlier lifetime job outcome", () => {
+it("a later one-shot Lifetime attempt sees an earlier Lifetime output", () => {
 	expect(
 		run(
 			"expiry",

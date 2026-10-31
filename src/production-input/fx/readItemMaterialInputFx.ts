@@ -5,8 +5,8 @@ import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIn
 import { InputMaterialNotFoundError } from "~/production-input/error/InputMaterialNotFoundError";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineExecutionNotFoundError } from "~/line-execution/error/LineExecutionNotFoundError";
-import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
+import { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 
 export namespace readItemMaterialInputFx {
@@ -27,13 +27,13 @@ export const readItemMaterialInputFx = Effect.fn("readItemMaterialInputFx")(func
 	executionUid,
 	ownerItemId,
 }: readItemMaterialInputFx.Props) {
-	const line = readItemLineExecutionFn({
+	const line = readItemLineUseFn({
 		item,
 		executionUid,
 	});
 	if (line === undefined) {
 		return yield* Effect.fail(
-			new LineExecutionNotFoundError({
+			new ItemLineUseNotFoundError({
 				itemId: ownerItemId,
 				executionUid,
 			}),

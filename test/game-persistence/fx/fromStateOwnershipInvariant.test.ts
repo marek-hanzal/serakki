@@ -1,9 +1,9 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -44,7 +44,7 @@ const bufferedFn = (id: string, ownerItemId: string): StateSchema.Type["items"][
 	location: {
 		scope: "input",
 		ownerItemId,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:forge:run",
 		}),
@@ -86,7 +86,7 @@ it.each([
 				id: "job:cyclic",
 				ownerItemId: "runtime:a",
 				lineUid: "line:forge:run",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),

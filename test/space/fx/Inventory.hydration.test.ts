@@ -115,7 +115,7 @@ it("rejects uninitialized named global references across navigation and physical
 	).toEqual([
 		"currentSpace",
 		"previousSpace",
-		"items.0.location.origin.space",
+		"items.0.location.space",
 		"items.1.location.space",
 		"items.2.location.origin.space",
 		"items.2.location.returnFrom.space",

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -14,9 +14,9 @@ import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { whenFx } from "~/production-condition/fx/whenFx";
-import { resolveJobRunnableFx } from "~/line-execution/fx/resolveJobRunnableFx";
-import { createJobRunnableSnapshotFx } from "~/line-execution/fx/createJobRunnableSnapshotFx";
-import { resolveLineRunFx } from "~/line-execution/fx/resolveLineRunFx";
+import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
+import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	boardFn,
@@ -181,7 +181,7 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 	].map((ownerItemId) => ({
 		...jobFn(`job:${ownerItemId}`, ownerItemId),
 		lineUid: "enabled-in-stack",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "enabled-in-stack",
 		}),
@@ -224,7 +224,7 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 			});
 			const enabled = yield* resolveLineRunFx({
 				ownerItemId: "deep",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "enabled-in-stack",
 				}),
@@ -232,7 +232,7 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 			});
 			const disabled = yield* resolveLineRunFx({
 				ownerItemId: "deep",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "disabled-in-stack",
 				}),
@@ -240,7 +240,7 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 			});
 			const awake = yield* resolveLineRunFx({
 				ownerItemId: "top",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "disabled-in-stack",
 				}),

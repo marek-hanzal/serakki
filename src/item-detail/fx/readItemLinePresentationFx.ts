@@ -2,8 +2,8 @@ import { Effect } from "effect";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
-import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
+import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readItemLinePresentationFx {
@@ -24,7 +24,7 @@ export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx"
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
 	if (owner === undefined || owner.location.scope !== "board") return false;
-	const line = readItemLineExecutionFn({
+	const line = readItemLineUseFn({
 		item: owner.item,
 		executionUid,
 	});

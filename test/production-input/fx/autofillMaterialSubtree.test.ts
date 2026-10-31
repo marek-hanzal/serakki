@@ -1,14 +1,14 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
-import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
-import { readEffectiveLineFn } from "~/line-execution/fn/readEffectiveLineFn";
-import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
+import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
+import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import {
 	configFn,
 	originFn,
@@ -25,7 +25,7 @@ const dispatchFx = Effect.fn("dispatchFx")(function* (lineUid: string | null = n
 	const before = yield* readRuntimeFx();
 	yield* enqueueLineFx({
 		ownerItemId: "receiver",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "recycle",
 		}),
@@ -59,7 +59,7 @@ const settleDeliveryFx = Effect.fn("settleDeliveryFx")(function* (lineUid: strin
 	expect(stored.items.find(({ id }) => id === "source")?.location).toMatchObject({
 		scope: "input",
 		ownerItemId: "receiver",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "recycle",
 		}),
@@ -222,7 +222,7 @@ it.each([
 			expect(
 				yield* withdrawLineInputFx({
 					ownerItemId: "receiver",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "recycle",
 					}),

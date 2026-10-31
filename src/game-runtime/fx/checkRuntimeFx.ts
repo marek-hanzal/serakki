@@ -22,8 +22,8 @@ import { indexGridLocationClaimsFn } from "~/item-location/fn/indexGridLocationC
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { checkRuntimeDeliveriesFn } from "~/production-delivery/fn/checkRuntimeDeliveriesFn";
 import { checkRuntimeInputLocationsFn } from "~/production-input/fn/checkRuntimeInputLocationsFn";
-import { checkRuntimeJobsFn } from "~/line-execution/fn/checkRuntimeJobsFn";
-import { checkRuntimeDefaultLinesFn } from "~/line-execution/fn/checkRuntimeDefaultLinesFn";
+import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
+import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
 import { RuntimeStackMaxDepth } from "~/game-runtime/constant/RuntimeStackMaxDepth";
 import type { ItemStackIssueSchema } from "~/game-runtime/schema/ItemStackIssueSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -297,6 +297,12 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 			...itemIdIssues,
 			...checkRuntimeOwnershipCyclesFn(runtime),
 			...checkRuntimeItemStacksFn(runtime),
+			...runtime.items
+				.filter((item) => item.location.scope === "terminal")
+				.map((item) => ({
+					type: RuntimeCheckIssueEnumSchema.enum.TransientItemLocation,
+					itemId: item.id,
+				})),
 			...checkRuntimeItemSchedulesFn(runtime),
 			...defaultLineIssues,
 			...inputLocationIssues,

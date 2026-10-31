@@ -1,7 +1,10 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import {
+	createLine,
+	createOutput,
+} from "~test/game-config-validation/support/gameValidationTestSource";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createClockConfig } from "../clockSchedule.test/fixture";
 
@@ -26,26 +29,31 @@ export const spawnFx = (
 		},
 	});
 
-const materialLine = createLine({uid: "pulse",input: [
-		{
-			type: "materials",
-			mode: "consume",
-			quantity: {
-				min: 1,
-				max: 1,
+const pulseLine = {
+	...createLine({
+		uid: "pulse",
+		outcome: createOutput([
+			{
+				itemUid: "result",
 			},
-			query: {
-				distance: "far",
-				selector: {
-					type: "item",
-					itemUid: "permit",
-				},
-			},
-		},
-	]});
+		]),
+	}),
+	enable: "condition:clock:permit",
+};
 
 export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
-	const base = createClockConfig({lines:[materialLine],interval:{intervalMs: 100,lines:["pulse"]}});
+	const base = createClockConfig({
+		production: undefined,
+		lines: [
+			pulseLine,
+		],
+		interval: {
+			intervalMs: 100,
+			lines: [
+				"pulse",
+			],
+		},
+	});
 	return GameConfigSchema.parse({
 		...base,
 		items: {
@@ -56,7 +64,10 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 			},
 			result: {
 				...base.items.result,
-				lifetime: {durationMs: 1000,lines:[]},
+				lifetime: {
+					durationMs: 1000,
+					lines: [],
+				},
 			},
 		},
 	});

@@ -9,8 +9,8 @@ import { applyInputMaterialStorePlanFx } from "~/production-input/fx/applyInputM
 import { planInputMaterialStoreFn } from "~/production-input/fn/planInputMaterialStoreFn";
 import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
-import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
-import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
+import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
@@ -118,7 +118,7 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 		const line =
 			owner === undefined
 				? undefined
-				: readItemLineExecutionFn({
+				: readItemLineUseFn({
 						item: owner.item,
 						executionUid: target.executionUid,
 					});

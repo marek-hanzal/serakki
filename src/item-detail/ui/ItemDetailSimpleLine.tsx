@@ -2,14 +2,14 @@ import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemSimpleDefaultControls } from "~/item-detail/ui/ItemSimpleDefaultControls";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 
 interface ItemDetailSimpleLineProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly disabled: boolean;
 	readonly stale: boolean;
 	readonly target: ItemDetailControl.Target;
-	readonly line?: LineExecutionDefinition;
+	readonly line?: ItemLineUse;
 }
 
 /** A Simple recipe needs only its named action below the Item description. */

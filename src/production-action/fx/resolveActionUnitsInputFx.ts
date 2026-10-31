@@ -77,9 +77,7 @@ export const resolveActionUnitsInputFx = Effect.fn("resolveActionUnitsInputFx")(
 		const units = resolveActionUnitFn({
 			cost: input.units.cost,
 			payer: input.units.from === UnitSourceSchema.enum.Self ? owner : target,
-			ownerItemId,
 			reservedUnits,
-			runtime,
 		});
 		if (!units.ready || units.plan === undefined) continue;
 		return {

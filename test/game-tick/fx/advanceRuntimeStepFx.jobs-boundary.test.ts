@@ -1,11 +1,11 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import type { attemptJobCompletionFx } from "~/line-execution/fx/attemptJobCompletionFx";
+import type { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { config, jobFn, runtimeFn } from "./advanceRuntimeStepFx.jobs.test/fixtures";
 
@@ -15,7 +15,7 @@ const { completeMock } = vi.hoisted(() => ({
 			(props: attemptJobCompletionFx.Props) => Effect.Effect<attemptJobCompletionFx.Result>
 		>(),
 }));
-vi.mock("~/line-execution/fx/attemptJobCompletionFx", () => ({
+vi.mock("~/production-job/fx/attemptJobCompletionFx", () => ({
 	attemptJobCompletionFx: completeMock,
 }));
 
@@ -116,7 +116,7 @@ it("uses fresh jobs after completion mutations, preserves blocked work, and excl
 			jobId: `job:${index}`,
 			ownerItemId: `owner:${index}`,
 			itemUid: "workshop",
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:workshop:build",
 			}),

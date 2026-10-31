@@ -59,7 +59,6 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 					itemUid: "producer",
 					line: {
 						...line,
-						default: false,
 					},
 				},
 				{
@@ -76,7 +75,6 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 					itemUid: "producer",
 					line: {
 						...line,
-						default: false,
 					},
 				},
 			],

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -6,14 +6,14 @@ import {
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
-import { existsWhen } from "~test/line-execution/support/lineTestRuntime";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { existsWhen } from "~test/production-job/support/lineTestRuntime";
 
 export const createFixedStepTestConfig = () => {
 	const base = createJobTestConfig();
@@ -184,14 +184,14 @@ export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(
 	});
 	yield* startLineFx({
 		ownerItemId: dependent.id,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:dependent:run",
 		}),
 	});
 	yield* startLineFx({
 		ownerItemId: enabler.id,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:enabler:run",
 		}),

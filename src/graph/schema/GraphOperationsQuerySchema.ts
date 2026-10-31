@@ -3,8 +3,8 @@ import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsS
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
-import { LineTriggerEnumSchema } from "~/line-execution/schema/LineTriggerEnumSchema";
-import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
+import { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
+import { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
 import { OutcomeEnumSchema } from "~/outcome/schema/OutcomeEnumSchema";
 const NumericRangeSchema = z
 	.object({
@@ -125,7 +125,7 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				])
 				.optional(),
 			trigger: LineTriggerEnumSchema.optional(),
-			terminationCause: TerminationCauseSchema.optional(),
+			terminationCause: LineUseCauseSchema.optional(),
 			default: z.boolean().optional(),
 			showConditionUid: IdSchema.optional(),
 			hideConditionUid: IdSchema.optional(),

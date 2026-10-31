@@ -88,14 +88,6 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 								}
 								value={item.production?.maxQueueSize ?? "No Production configured"}
 							/>
-							<DetailFact
-								label="Termination mode"
-								value={
-									item.terminationMode === "kill-switch"
-										? "Stop immediately"
-										: "Wait for output"
-								}
-							/>
 						</FactList>
 						<div className="grid min-w-0 grid-cols-2 items-start gap-x-8">
 							<StudioMusicSelection resourceUid={item.music} />

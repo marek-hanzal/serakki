@@ -3,7 +3,7 @@ import {
 	constantProductionConditions,
 } from "~test/condition/support/constantConditions";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
@@ -27,7 +27,7 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 vi.mock("~/item-detail/fx/readItemLineControlEnabledFx", () => ({
 	readItemLineControlEnabledFx: () => Effect.succeed(true),
 }));
-vi.mock("~/line-execution/fx/setLineSelectionFx", () => ({
+vi.mock("~/production-job/fx/setLineSelectionFx", () => ({
 	setLineSelectionFx: mocks.selectFx,
 }));
 beforeEach(() => {
@@ -40,7 +40,7 @@ afterEach(async () => {
 export const base: useItemLineDefaultController.Props = {
 	ownerItemId: "owner:a",
 	productionUid: "production:a",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "production:a",
 	}),
@@ -102,7 +102,7 @@ export const runtime = {
 	jobQueue: [
 		{
 			ownerItemId: "owner:a",
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "production:a",
 			}),

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -155,7 +155,7 @@ const fixtureFn = (scope: "input" | "board") => {
 					: {
 							scope: "input",
 							ownerItemId: "owner",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:owner",
 							}),
@@ -165,7 +165,7 @@ const fixtureFn = (scope: "input" | "board") => {
 			itemFn("other", "log", {
 				scope: "input",
 				ownerItemId: "owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:owner",
 				}),
@@ -174,7 +174,7 @@ const fixtureFn = (scope: "input" | "board") => {
 			itemFn("child", "permit", {
 				scope: "input",
 				ownerItemId: "source",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:passive",
 				}),

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -35,7 +35,7 @@ const bufferedItem = ({ id, inputIndex }: { id: string; inputIndex: number }) =>
 		location: {
 			scope: "input",
 			ownerItemId: owner.id,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:workshop:build",
 			}),
@@ -95,7 +95,7 @@ describe("resolveInputRunFx", () => {
 			resolveInputRunFx({
 				input: workshopLine.input[0],
 				inputIndex: 0,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:workshop:build",
 				}),

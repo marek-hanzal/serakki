@@ -9,9 +9,9 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
@@ -387,7 +387,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						boardLocal: match(outcome)
 							.with(
 								{
-									type: P.union("move", "stack", "restore"),
+									type: P.union("move", "stack", "restore", "remove"),
 								},
 								() => true,
 							)
@@ -426,6 +426,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								key: owner.slice("item:".length),
 								field: "type",
 								edgeKind: "restore-outcome" as const,
+							}),
+						)
+						.with(
+							{
+								type: "remove",
+							},
+							() => ({
+								kind: "item" as const,
+								key: owner.slice("item:".length),
+								field: "type",
+								edgeKind: "remove-outcome" as const,
 							}),
 						)
 						.with(
@@ -563,7 +574,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	}: {
 		item: ItemSchema.Type;
 		line: LineSchema.Type;
-		execution: LineExecutionDefinition | undefined;
+		execution: ItemLineUse | undefined;
 		source: Source;
 		owner: string;
 		base: Source;
@@ -705,7 +716,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		);
 	};
 	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
-		const executions = readItemLineExecutionsFn({
+		const executions = readItemLineUsesFn({
 			item,
 		});
 		for (const [lineIndex, line] of item.lines.entries()) {

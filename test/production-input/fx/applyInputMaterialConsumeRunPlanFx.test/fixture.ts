@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
@@ -59,7 +59,7 @@ export const createConsumeFixtureFn = () => {
 		location: {
 			scope: "input" as const,
 			ownerItemId: owner.id,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:workshop:build",
 			}),
@@ -106,7 +106,7 @@ export const createConsumeFixtureFn = () => {
 		id: "job",
 		ownerItemId: owner.id,
 		lineUid: "line:workshop:build",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:workshop:build",
 		}),

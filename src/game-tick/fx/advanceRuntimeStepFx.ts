@@ -2,20 +2,17 @@ import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmospher
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
-import { isLineAdmissionOpenFn } from "~/line-execution/fn/isLineAdmissionOpenFn";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import { settleTerminalItemsFx } from "~/item-terminal/fx/settleTerminalItemsFx";
 import { Effect } from "effect";
 
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { advanceDeliveriesRuntimeFx } from "~/production-delivery/fx/advanceDeliveriesRuntimeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { attemptJobCompletionFx } from "~/line-execution/fx/attemptJobCompletionFx";
-import { attemptQueuedLineStartFx } from "~/line-execution/fx/attemptQueuedLineStartFx";
-import { resolveJobsStepRunnableFx } from "~/line-execution/fx/resolveJobsStepRunnableFx";
-import type { JobSchema } from "~/line-execution/schema/JobSchema";
+import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
+import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
+import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
@@ -29,21 +26,6 @@ const sortJobsFn = (jobs: readonly JobSchema.Type[]) =>
 	[
 		...jobs,
 	].sort((first, second) => first.id.localeCompare(second.id));
-
-const readReadyMaterialJobIdsFn = (runtime: RuntimeSchema.Type) =>
-	new Set(
-		runtime.items.flatMap((item) => {
-			if (item.schedule?.remainingDurationMs !== 0 && item.remainingUnits !== 0) return [];
-			if (
-				item.location.scope !== LocationScopeEnumSchema.enum.Job &&
-				item.location.scope !== LocationScopeEnumSchema.enum.Reserved
-			)
-				return [];
-			return [
-				item.location.jobId,
-			];
-		}),
-	);
 
 const indexJobsFn = (jobs: readonly JobSchema.Type[]) => {
 	const jobsById = new Map<IdSchema.Type, JobSchema.Type>();
@@ -87,7 +69,7 @@ const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 	} as const;
 });
 
-/** Retains intent order; a start, its terminal outcome, or useful delivery claims one pass. */
+/** Retains intent order; a start or useful delivery claims one pass. */
 const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(function* (
 	runtime: RuntimeSchema.Type,
 ) {
@@ -100,15 +82,6 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 		if (handledOwnerItemIds.has(request.ownerItemId)) continue;
 		const owner = draft.items.find((item) => item.id === request.ownerItemId);
 		if (owner?.location.scope === "stack") continue;
-		if (
-			owner?.schedule?.remainingDurationMs === 0 &&
-			owner.item.terminationMode === "kill-switch" &&
-			!isLineAdmissionOpenFn({
-				owner,
-				executionUid: request.executionUid,
-			})
-		)
-			continue;
 
 		const dispatched = yield* dispatchQueueRequestFx(request.id, draft);
 		if (
@@ -131,11 +104,10 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 /**
  * Advances one canonical fixed simulation step from one shared step-start snapshot.
  *
- * Schedule eligibility is frozen at step start. Queue-only owners then dispatch
+ * Schedule eligibility is frozen at step start. Production owners then dispatch
  * before job identities and runnable decisions are frozen in stable id order.
  * Later completions may remove those identities but cannot change who earned
- * this step. A completion tied with newly ready material wins; material that was
- * already ready at the boundary blocks its job until expiry can settle. Navigation
+ * this step. Authored timer effects then mutate their exact identities. Navigation
  * history settles once after the whole step, before the next replayed step.
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
@@ -144,12 +116,10 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	const sleepingAtStepStart = new Set(
 		stepStart.items.filter((item) => item.location.scope === "stack").map((item) => item.id),
 	);
-	// Queue admission may trigger terminal work. New scheduled
-	// identities earn time only from the next boundary, regardless of that output path.
+	// New scheduled identities earn time from the next boundary only.
 	const boundaryStart = yield* dispatchIdleQueueRequestsFx(stepStart);
 	const deliveryStart = yield* advanceDeliveriesRuntimeFx(boundaryStart.runtime);
 	const jobs = sortJobsFn(deliveryStart.runtime.jobs);
-	const readyMaterialJobIds = readReadyMaterialJobIdsFn(deliveryStart.runtime);
 	const runnableByJobId = yield* resolveJobsStepRunnableFx({
 		jobs,
 		runtime: deliveryStart.runtime,
@@ -187,11 +157,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		const liveJob = jobsById.get(job.id);
 		if (liveJob === undefined || liveJob.remainingMs !== 0) continue;
 		const liveOwner = draft.items.find((item) => item.id === liveJob.ownerItemId);
-		if (
-			sleepingAtStepStart.has(liveJob.ownerItemId) ||
-			liveOwner?.location.scope === "stack" ||
-			readyMaterialJobIds.has(liveJob.id)
-		)
+		if (sleepingAtStepStart.has(liveJob.ownerItemId) || liveOwner?.location.scope === "stack")
 			continue;
 		const completion = yield* attemptJobCompletionFx({
 			jobId: liveJob.id,
@@ -233,14 +199,6 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		facts.push(...dispatched.facts);
 	}
 
-	const expired = yield* settleTerminalItemsFx(draft);
-	draft = expired.runtime;
-	facts.push(...expired.facts);
-	if (expired.facts.length > 0) {
-		const dispatched = yield* dispatchIdleQueueRequestsFx(draft);
-		draft = dispatched.runtime;
-		facts.push(...dispatched.facts);
-	}
 	return {
 		facts,
 		runtime: settleRuntimeNavigationFn({

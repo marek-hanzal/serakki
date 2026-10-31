@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
@@ -20,6 +20,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 				const result = yield* forceRemoveRuntimeItemFx({
+					overflow: "discard",
 					item: owner,
 					origin: boardFn(0),
 					runtime,
@@ -90,6 +91,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 		Effect.runSync(
 			Effect.gen(function* () {
 				const result = yield* forceRemoveRuntimeItemFx({
+					overflow: "discard",
 					item: owner,
 					origin: boardFn(0),
 					runtime,
@@ -139,6 +141,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 				const result = yield* forceRemoveRuntimeItemFx({
+					overflow: "discard",
 					item: owner,
 					origin: boardFn(0),
 					runtime: draft,
@@ -181,7 +184,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 			target: {
 				kind: "line-input",
 				ownerItemId: owner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:stored-water",
 				}),
@@ -203,6 +206,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 				const result = yield* forceRemoveRuntimeItemFx({
+					overflow: "discard",
 					item: owner,
 					origin: boardFn(0),
 					runtime: draft,
@@ -241,6 +245,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 		let identities = 0;
 		const result = Effect.runSyncExit(
 			forceRemoveRuntimeItemFx({
+				overflow: "discard",
 				item: owner,
 				origin: boardFn(0),
 				runtime,

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -316,7 +316,7 @@ export const setup = async ({
 										location: {
 											scope: "input" as const,
 											ownerItemId: ownerId,
-											executionUid: readLineExecutionUidFn({
+											executionUid: readItemLineUseUidFn({
 												type: "production",
 												uid: "production:main",
 											}),

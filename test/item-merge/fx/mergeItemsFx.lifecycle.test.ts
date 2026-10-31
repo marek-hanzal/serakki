@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -336,7 +336,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 						? {
 								scope: "input" as const,
 								ownerItemId: "runtime:owner",
-								executionUid: readLineExecutionUidFn({
+								executionUid: readItemLineUseUidFn({
 									type: "production",
 									uid: "line:owner",
 								}),
@@ -385,7 +385,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 										id: "job:owner",
 										ownerItemId: "runtime:owner",
 										lineUid: "line:owner",
-										executionUid: readLineExecutionUidFn({
+										executionUid: readItemLineUseUidFn({
 											type: "production",
 											uid: "line:owner",
 										}),
@@ -448,7 +448,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 									id: "job:source",
 									ownerItemId: "runtime:source",
 									lineUid: "line:source",
-									executionUid: readLineExecutionUidFn({
+									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:source",
 									}),
@@ -463,7 +463,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 								{
 									id: "request:source",
 									ownerItemId: "runtime:source",
-									executionUid: readLineExecutionUidFn({
+									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:source",
 									}),
@@ -540,7 +540,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 					itemUid: "child",
 					location: {
 						inputIndex: 0,
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:source",
 						}),
@@ -571,7 +571,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 					jobQueue: [
 						{
 							id: "request:unrelated",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:child",
 							}),
@@ -579,7 +579,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 						},
 						{
 							id: "request:child",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:child",
 							}),
@@ -658,7 +658,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 						id: "job:target",
 						ownerItemId: "runtime:target",
 						lineUid: "line:target",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:target",
 						}),
@@ -754,7 +754,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 						location: {
 							scope: "input",
 							ownerItemId: "runtime:source",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:source",
 							}),
@@ -799,7 +799,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 				).toEqual({
 					scope: "input",
 					ownerItemId: "runtime:source",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:source",
 					}),
@@ -850,7 +850,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 						target: {
 							kind: "line-input" as const,
 							ownerItemId: "runtime:source",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:source",
 							}),
@@ -907,7 +907,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		).toEqual({
 			scope: "input",
 			ownerItemId: "runtime:source",
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:source",
 			}),
@@ -1187,7 +1187,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 						location: {
 							scope: "input",
 							ownerItemId: "runtime:target",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:target",
 							}),

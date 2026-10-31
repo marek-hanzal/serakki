@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -8,7 +8,7 @@ import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inv
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 
 it("room destruction during first material admission discards later allocations and terminates the producer start", () => {
 	const config = inventoryTestConfigFn();
@@ -127,7 +127,7 @@ it("room destruction during first material admission discards later allocations 
 			location: {
 				scope: "input",
 				ownerItemId: "producer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "consume-buffers",
 				}),
@@ -140,7 +140,7 @@ it("room destruction during first material admission discards later allocations 
 			location: {
 				scope: "input",
 				ownerItemId: "producer",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "consume-buffers",
 				}),
@@ -159,7 +159,7 @@ it("room destruction during first material admission discards later allocations 
 			location: {
 				scope: "input",
 				ownerItemId: "first-material",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "stash",
 				}),

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -22,7 +22,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		running: false,
 		primaryAction: {
 			kind: "enqueue-default-line",
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:default",
 			}),

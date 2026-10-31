@@ -1,6 +1,6 @@
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import type { LineTriggerEnumSchema } from "~/line-execution/schema/LineTriggerEnumSchema";
-import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
+import type { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
+import type { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
 
 export type GraphDiscoveryOperation = {
 	readonly id: string;
@@ -16,7 +16,7 @@ export type GraphDiscoveryOperation = {
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
 			readonly trigger?: LineTriggerEnumSchema.Type;
-			readonly terminationCause?: TerminationCauseSchema.Type;
+			readonly terminationCause?: LineUseCauseSchema.Type;
 			readonly weight: number;
 			readonly showConditionUid?: string;
 			readonly hideConditionUid?: string;

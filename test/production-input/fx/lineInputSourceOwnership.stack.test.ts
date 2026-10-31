@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
@@ -60,7 +60,7 @@ it("rejects material admission for work in any stack form while keeping independ
 		id: "interior-job",
 		ownerItemId: "interior",
 		lineUid: "line:workshop:build",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:workshop:build",
 		}),
@@ -94,7 +94,7 @@ it("rejects material admission for work in any stack form while keeping independ
 			{
 				id: "sleeping-request",
 				ownerItemId: "sleeping",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:workshop:build",
 				}),

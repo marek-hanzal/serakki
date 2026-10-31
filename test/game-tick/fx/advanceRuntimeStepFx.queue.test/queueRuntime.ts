@@ -1,13 +1,13 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { JobQueueRequestSchema } from "~/line-execution/schema/JobQueueRequestSchema";
+import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
 
 const base = createJobTestConfig(4);
 const forge = base.items.forge;
@@ -160,7 +160,7 @@ export const requestFn = (
 ): JobQueueRequestSchema.Type => ({
 	id,
 	ownerItemId,
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: lineUid,
 	}),
@@ -193,7 +193,7 @@ export const bufferFn = (id = "buffer:older") =>
 	itemFn(id, "tool", {
 		scope: "input",
 		ownerItemId: "owner:a",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:older",
 		}),

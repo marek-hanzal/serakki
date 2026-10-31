@@ -2,20 +2,18 @@ import { z } from "zod";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSchema";
 
-/** One finite active-time countdown to item termination. */
+/** One active-time countdown that attempts a Line once, without implicit removal. */
 export const LifetimeSchema = z
 	.object({
 		durationMs: TimeSchema.min(100),
-		lines: LineReferencesSchema
-			.default([])
-			.describe(
-				"Line definitions eligible when this lifetime ends, without an additional work delay.",
-			),
+		lines: LineReferencesSchema.default([]).describe(
+			"Local Line definitions eligible when this lifetime ends. Immediate reactions accept no Material inputs; Unit inputs are supported.",
+		),
 	})
 	.strict()
 	.meta({
 		id: "LifetimeSchema",
-		description: "One finite lifetime and its eligible ending Lines.",
+		description: "One active-time countdown and its one-shot Line pool.",
 	});
 export type LifetimeSchema = typeof LifetimeSchema;
 export namespace LifetimeSchema {

@@ -1,23 +1,62 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
-import { existsWhen } from "~test/line-execution/support/lineTestRuntime";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import {
+	createLine,
+	createOutput,
+} from "~test/game-config-validation/support/gameValidationTestSource";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
 const ownerItemId = "runtime:clock";
 
 describe("Clock schedule boundaries", () => {
-	it("pauses lifetime through rules while interval phase and accepted production continue", () => {
+	it("keeps elapsed timers independent of paused Production conditions", () => {
 		const config = createClockConfig({
-			lifetime: {durationMs: 1000,lines:[]},
-			interval: {intervalMs: 250,lines:[]},
+			lifetime: {
+				durationMs: 1000,
+				lines: [],
+			},
+			interval: {
+				intervalMs: 250,
+				lines: [],
+			},
+			lines: [
+				{
+					...createLine({
+						uid: "b",
+					}),
+					enable: "condition:clock:permit",
+				},
+			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "b",
+						lineUid: "b",
+						runtimeMs: 600,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnClockItemFx();
 				const permit = yield* spawnClockItemFx("permit", 5);
+				yield* enqueueLineFx({
+					ownerItemId,
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "b",
+					}),
+				});
 				const running = yield* tickClockFx(300);
 				yield* removeRuntimeItemForTestFx({
 					itemId: permit.id,
@@ -25,11 +64,10 @@ describe("Clock schedule boundaries", () => {
 				});
 				const paused = yield* tickClockFx(300);
 				yield* spawnClockItemFx("permit", 5);
-				const resumed = yield* tickClockFx(100);
 				return {
 					running,
 					paused,
-					resumed,
+					resumed: yield* tickClockFx(100),
 				};
 			}).pipe(
 				useGameFx({
@@ -43,34 +81,46 @@ describe("Clock schedule boundaries", () => {
 			remainingIntervalMs: 200,
 			remainingDurationMs: 700,
 		});
+		expect(result.running.jobs[0].remainingMs).toBe(300);
 		expect(result.paused.items.find((item) => item.id === ownerItemId)?.schedule).toMatchObject(
 			{
 				remainingIntervalMs: 150,
-				remainingDurationMs: 700,
+				remainingDurationMs: 400,
 			},
 		);
-		expect(result.paused.jobs).toMatchObject([
-			{
-				remainingMs: 100,
-			},
-		]);
+		expect(result.paused.jobs[0].remainingMs).toBe(300);
 		expect(
 			result.resumed.items.find((item) => item.id === ownerItemId)?.schedule,
 		).toMatchObject({
 			remainingIntervalMs: 50,
-			remainingDurationMs: 600,
+			remainingDurationMs: 300,
 		});
-		expect(result.resumed.jobs).toHaveLength(1);
+		expect(result.resumed.jobs[0].remainingMs).toBe(200);
 	});
 
-	it("consumes pulses while interval line rules reject admission", () => {
+	it("consumes rejected pulses and immediately applies a later eligible Line without queued work", () => {
 		const config = createClockConfig({
-			lifetime: {durationMs: 1000,lines:[]},
-			interval: {intervalMs: 250,lines:[]},
+			production: undefined,
+			lifetime: {
+				durationMs: 1000,
+				lines: [],
+			},
+			interval: {
+				intervalMs: 250,
+				lines: [
+					"conditional",
+				],
+			},
 			lines: [
 				{
-					...createLine({uid: "conditional"}),
-
+					...createLine({
+						uid: "conditional",
+						outcome: createOutput([
+							{
+								itemUid: "result",
+							},
+						]),
+					}),
 					enable: "condition:clock:permit",
 				},
 			],
@@ -80,10 +130,9 @@ describe("Clock schedule boundaries", () => {
 				yield* spawnClockItemFx();
 				const rejected = yield* tickClockFx(300);
 				yield* spawnClockItemFx("permit", 5);
-				const admitted = yield* tickClockFx(200);
 				return {
 					rejected,
-					admitted,
+					admitted: yield* tickClockFx(200),
 				};
 			}).pipe(
 				useGameFx({
@@ -94,18 +143,25 @@ describe("Clock schedule boundaries", () => {
 		expect(
 			result.rejected.items.find((item) => item.id === ownerItemId)?.schedule,
 		).toMatchObject({
-			remainingDurationMs: 1000,
+			remainingDurationMs: 700,
 			remainingIntervalMs: 200,
 			pulseSequence: 1,
 		});
-		expect(result.rejected.jobs).toHaveLength(0);
+		expect(result.rejected.items.some((item) => item.item.uid === "result")).toBe(false);
 		expect(
 			result.admitted.items.find((item) => item.id === ownerItemId)?.schedule,
 		).toMatchObject({
-			remainingDurationMs: 1000,
+			remainingDurationMs: 500,
 			remainingIntervalMs: 250,
 			pulseSequence: 2,
 		});
-		expect(result.admitted.jobs).toHaveLength(1);
+		expect(result.admitted.items.filter((item) => item.item.uid === "result")).toHaveLength(1);
+		for (const runtime of [
+			result.rejected,
+			result.admitted,
+		]) {
+			expect(runtime.jobs).toEqual([]);
+			expect(runtime.jobQueue).toEqual([]);
+		}
 	});
 });

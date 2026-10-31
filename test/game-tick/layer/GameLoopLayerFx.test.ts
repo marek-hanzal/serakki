@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
@@ -12,7 +12,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { GameLoopLayerFx } from "~/game-tick/layer/GameLoopLayerFx";
 import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -40,7 +40,7 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -131,7 +131,7 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: "runtime:loop-forge",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -181,7 +181,7 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),

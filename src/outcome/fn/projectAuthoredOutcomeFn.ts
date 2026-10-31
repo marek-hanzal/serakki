@@ -25,6 +25,7 @@ const projectOutcomeFn = (
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Stack
 	| OutcomeProjection.Restore
+	| OutcomeProjection.Remove
 	| OutcomeProjection.Playlist =>
 	match(outcome)
 		.returnType<
@@ -34,6 +35,7 @@ const projectOutcomeFn = (
 			| OutcomeProjection.SpaceReset
 			| OutcomeProjection.Stack
 			| OutcomeProjection.Restore
+			| OutcomeProjection.Remove
 			| OutcomeProjection.Playlist
 		>()
 		.with(
@@ -55,6 +57,17 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: "restore",
+				enable: outcome.enable,
+				disable: outcome.disable,
+				activeRuleHints: [],
+			}),
+		)
+		.with(
+			{
+				type: "remove",
+			},
+			(outcome) => ({
+				type: "remove",
 				enable: outcome.enable,
 				disable: outcome.disable,
 				activeRuleHints: [],

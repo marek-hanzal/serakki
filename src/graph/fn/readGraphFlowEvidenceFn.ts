@@ -209,6 +209,12 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
+						type: "remove",
+					},
+					() => "Outcome: remove the exact owner; no Item is produced",
+				)
+				.with(
+					{
 						type: "playlist",
 					},
 					() => `Command: change background playlist to ${labelFn(nodes, output.to)}`,

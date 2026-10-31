@@ -25,9 +25,8 @@ const simpleItem = ({
 		...MergeSchema.Type[],
 	];
 }) => ({
-	terminationMode: terminationOutcome === undefined ? undefined : "kill-switch",
 	lines:
-		terminationOutcome === undefined
+		terminationOutcome === undefined && units === undefined
 			? []
 			: [
 					{
@@ -36,7 +35,29 @@ const simpleItem = ({
 						title: "Termination",
 						weight: 1,
 						input: [],
-						outcome: terminationOutcome,
+						outcome: (
+							terminationOutcome ?? [
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [],
+								},
+							]
+						).map((set) => ({
+							...set,
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											...constantOutcomeConditions,
+										},
+									],
+								},
+								...set.roll,
+							],
+						})),
 					},
 				],
 
@@ -49,12 +70,9 @@ const simpleItem = ({
 			? undefined
 			: {
 					...units,
-					lines:
-						terminationOutcome === undefined
-							? units.lines
-							: [
-									`termination:${id}`,
-								],
+					lines: units.lines ?? [
+						`termination:${id}`,
+					],
 				},
 	artwork: {
 		scale: 0.8,

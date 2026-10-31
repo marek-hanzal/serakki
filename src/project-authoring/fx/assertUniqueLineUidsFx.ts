@@ -15,7 +15,11 @@ export const assertUniqueLineUidsFx = Effect.fn("assertUniqueLineUidsFx")(functi
 		provenance: {
 			itemSourceById: new Map(),
 		},
-	}).filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.LineDuplicateUid || code === DiagnosticCodeEnumSchema.enum.ProductionDuplicateUid);
+	}).filter(
+		({ code }) =>
+			code === DiagnosticCodeEnumSchema.enum.LineDuplicateUid ||
+			code === DiagnosticCodeEnumSchema.enum.ProductionDuplicateUid,
+	);
 	if (diagnostics.length > 0)
 		return yield* Effect.fail(
 			new ProjectRepositoryError({

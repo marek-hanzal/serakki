@@ -18,10 +18,10 @@ const engineCommands = vi.hoisted(() => ({
 }));
 const failStop = vi.fn<Game["failStopFn"]>();
 
-vi.mock("~/line-execution/fx/enqueueDefaultLineFx", () => ({
+vi.mock("~/production-job/fx/enqueueDefaultLineFx", () => ({
 	enqueueDefaultLineFx: (props: unknown) => engineCommands.enqueue(props),
 }));
-vi.mock("~/line-execution/fx/fillDefaultLineQueueFx", () => ({
+vi.mock("~/production-job/fx/fillDefaultLineQueueFx", () => ({
 	fillDefaultLineQueueFx: (props: unknown) => engineCommands.fill(props),
 }));
 

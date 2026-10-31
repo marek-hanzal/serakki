@@ -19,8 +19,14 @@ const config = GameConfigSchema.parse({
 		...base.items,
 		owner: {
 			...base.items.owner,
-			lifetime: {durationMs: 5000,lines:[]},
-			interval: {intervalMs: 2500,lines:[]},
+			lifetime: {
+				durationMs: 5000,
+				lines: [],
+			},
+			interval: {
+				intervalMs: 2500,
+				lines: [],
+			},
 		},
 	},
 });
@@ -113,7 +119,7 @@ it("settles committed material expiry against a sleeping producer and never resu
 	expect(result.restored.items.some((item) => item.item.uid === "product")).toBe(false);
 });
 
-it("keeps blocked sleeping material expiry at zero across save/load and restore, then aborts once space is available", () => {
+it("keeps a fired blocked material alive across sleep, save/load and restore without retrying or pausing Production", () => {
 	const blocked = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startMaterialJobFx();
@@ -188,10 +194,15 @@ it("keeps blocked sleeping material expiry at zero across save/load and restore,
 			yield* runTickRuntimeByFx({
 				elapsedMs: 100,
 			});
+			const settled = yield* readRuntimeFx();
+			yield* runTickRuntimeByFx({
+				elapsedMs: 800,
+			});
 			return {
 				reloaded,
 				restored,
-				settled: yield* readRuntimeFx(),
+				settled,
+				completed: yield* readRuntimeFx(),
 			};
 		}).pipe(
 			useGameFx({
@@ -206,16 +217,19 @@ it("keeps blocked sleeping material expiry at zero across save/load and restore,
 	for (const runtime of [
 		result.reloaded,
 		result.restored,
+		result.settled,
 	]) {
-		expect(runtime.jobs).toEqual(blocked.runtime.jobs);
 		expect(
 			runtime.items.find((item) => item.id === "input")?.schedule?.remainingDurationMs,
 		).toBe(0);
 		expect(runtime.items.some((item) => item.item.uid === "residue")).toBe(false);
 	}
+	expect(result.reloaded.jobs[0].remainingMs).toBe(1000);
+	expect(result.restored.jobs[0].remainingMs).toBe(900);
+	expect(result.settled.jobs[0].remainingMs).toBe(800);
 	expect(result.restored.items.find((item) => item.id === "owner")?.location).toEqual(boardFn(0));
-	expect(result.settled.jobs).toEqual([]);
-	expect(result.settled.items.some((item) => item.id === "input")).toBe(false);
-	expect(result.settled.items.filter((item) => item.item.uid === "residue")).toHaveLength(1);
-	expect(result.settled.items.some((item) => item.item.uid === "product")).toBe(false);
+	expect(result.completed.jobs).toEqual([]);
+	expect(result.completed.items.some((item) => item.id === "input")).toBe(false);
+	expect(result.completed.items.some((item) => item.item.uid === "residue")).toBe(false);
+	expect(result.completed.items.filter((item) => item.item.uid === "product")).toHaveLength(1);
 });

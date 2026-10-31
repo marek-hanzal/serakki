@@ -1,10 +1,10 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { Effect } from "effect";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -123,7 +123,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 									itemUid: "owner",
 									jobId: "job:event:planned",
 									ownerItemId: "owner:event:planned",
-									executionUid: readLineExecutionUidFn({
+									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:event:planned",
 									}),

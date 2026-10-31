@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -39,7 +39,7 @@ export const boardFn = (x = 0): BoardLocationSchema.Type => ({
 export const inputFn = (ownerItemId: string): LocationSchema.Type => ({
 	scope: "input",
 	ownerItemId,
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line",
 	}),
@@ -59,7 +59,7 @@ export const jobFn = (id: string, ownerItemId: string) => ({
 	id,
 	ownerItemId,
 	lineUid: "line",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line",
 	}),

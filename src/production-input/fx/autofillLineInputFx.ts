@@ -1,11 +1,9 @@
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readBoardItemLineFx } from "~/line-execution/fx/readBoardItemLineFx";
-import { isItemProductionAdmissionOpenFn } from "~/line-execution/fn/isItemProductionAdmissionOpenFn";
-import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
-import { LineInputClosedError } from "~/line-execution/error/LineInputClosedError";
-import { ItemProductionControlUnavailableError } from "~/line-execution/error/ItemProductionControlUnavailableError";
+import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
+import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
+import { LineInputClosedError } from "~/production-job/error/LineInputClosedError";
 import { readItemMaterialInputFx } from "~/production-input/fx/readItemMaterialInputFx";
 import { autofillLineInputsRuntimeFx } from "~/production-input/fx/autofillLineInputsRuntimeFx";
 
@@ -31,13 +29,6 @@ export const autofillLineInputFx = Effect.fn("autofillLineInputFx")(function* (
 				...props,
 				item: owner.item,
 			});
-			if (!isItemProductionAdmissionOpenFn(owner))
-				return yield* Effect.fail(
-					new ItemProductionControlUnavailableError({
-						ownerItemId: owner.id,
-						reason: "expired",
-					}),
-				);
 			if (
 				isLineInputClosedFn({
 					...props,

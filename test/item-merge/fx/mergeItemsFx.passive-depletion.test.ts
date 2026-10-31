@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -79,6 +79,7 @@ const runDepletion = (blockReturn = false) => {
 							},
 						],
 					},
+					...base.items.source.lines,
 				],
 				production: {
 					maxQueueSize: 1,
@@ -138,7 +139,7 @@ const runDepletion = (blockReturn = false) => {
 				location: {
 					scope: "input",
 					ownerItemId: "source",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line",
 					}),
@@ -157,7 +158,7 @@ const runDepletion = (blockReturn = false) => {
 			location: {
 				scope: "input",
 				ownerItemId: "source",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
 				}),
@@ -219,16 +220,19 @@ it.each([
 	});
 	expect(after.events).toContainEqual(
 		expect.objectContaining({
-			type: "item:depleted",
+			type: "item:disappeared",
 			itemUid: "source",
 		}),
 	);
 });
-it("rolls back source depletion when its two buffered items cannot fit on the Board", () => {
+it("consumes a blocked Unit reaction without partially removing or returning its buffered Items", () => {
 	const { before, after, drop } = runDepletion(true);
-	expect(drop).toMatchObject({
-		kind: "reject",
-		reason: "blocked",
-	});
-	expect(after).toBe(before);
+	expect(drop.kind).toBe("merge");
+	expect(after.runtime.items.find((item) => item.id === "source")?.remainingUnits).toBe(0);
+	expect(after.runtime.items.filter((item) => item.location.scope === "input")).toEqual(
+		before.runtime.items.filter((item) => item.location.scope === "input"),
+	);
+	expect(after.runtime.jobs).toEqual([]);
+	expect(after.runtime.jobQueue).toEqual([]);
+	expect(after.events.some((event) => event.type === "item:removed")).toBe(false);
 });

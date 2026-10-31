@@ -126,15 +126,6 @@ export const adversarialConfigFn = () => {
 		max: 3,
 		query: queryFn("B", "near-close"),
 	};
-	const enable = [
-		{
-			type: "enable",
-			when: [
-				absent,
-				exists,
-			],
-		},
-	];
 	const mixedOutcome = [
 		{
 			weight: 7,
@@ -225,7 +216,6 @@ export const adversarialConfigFn = () => {
 				units: {
 					amount: 20,
 				},
-				terminationMode: "kill-switch",
 				lifetime: {
 					durationMs: 500,
 				},

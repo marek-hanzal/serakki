@@ -6,19 +6,13 @@ export namespace resolveInputMaterialFn {
 	export interface Props {
 		readonly input: MaterialSchema.Type;
 		readonly storedQuantity: NonNegativeIntegerSchema.Type;
-		/** Supply whose terminal lifecycle has not started; omission uses all stored roots. */
-		readonly usableQuantity?: NonNegativeIntegerSchema.Type;
 	}
 }
 
-/** Resolves usable supply independently of the roots still occupying a material slot. */
-export const resolveInputMaterialFn = ({
-	input,
-	storedQuantity,
-	usableQuantity = storedQuantity,
-}: resolveInputMaterialFn.Props) => {
+/** Resolves the stored material cohort and its remaining capacity. */
+export const resolveInputMaterialFn = ({ input, storedQuantity }: resolveInputMaterialFn.Props) => {
 	const required = input.quantity;
-	const ready = usableQuantity >= required.min;
+	const ready = storedQuantity >= required.min;
 	const maxStoredQuantity = required.max;
 
 	return {
@@ -27,8 +21,8 @@ export const resolveInputMaterialFn = ({
 		required,
 		storedQuantity,
 		maxStoredQuantity,
-		runQuantity: ready ? Math.min(usableQuantity, required.max ?? usableQuantity) : 0,
-		missingQuantity: Math.max(0, required.min - usableQuantity),
+		runQuantity: ready ? Math.min(storedQuantity, required.max ?? storedQuantity) : 0,
+		missingQuantity: Math.max(0, required.min - storedQuantity),
 		availableCapacity:
 			maxStoredQuantity === undefined
 				? undefined

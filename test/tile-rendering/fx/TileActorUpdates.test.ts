@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 // @vitest-environment jsdom
 
@@ -100,7 +100,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		running: false,
 		primaryAction: {
 			kind: "enqueue-default-line" as const,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:enter",
 			}),

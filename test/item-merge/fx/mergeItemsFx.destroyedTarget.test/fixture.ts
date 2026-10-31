@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -16,7 +16,7 @@ import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 const move = OutcomeTableSchema.parse([
 	{
@@ -242,7 +242,7 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	// The player enters the source's Inventory and returns through its ordinary exit.
 	yield* enqueueLineFx({
 		ownerItemId: "moving",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "open",
 		}),
@@ -254,7 +254,7 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	const exit = inside.items.find((item) => item.item.uid === "result")!;
 	yield* enqueueLineFx({
 		ownerItemId: exit.id,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "home",
 		}),
@@ -285,7 +285,7 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	});
 	yield* enqueueLineFx({
 		ownerItemId: "moving",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "wander",
 		}),

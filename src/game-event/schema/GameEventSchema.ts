@@ -112,6 +112,8 @@ const jobAbortedEventSchema = z
 			"owner-removed",
 			"material-expired",
 			"material-depleted",
+			"material-transformed",
+			"material-removed",
 			"player-cancelled",
 		]),
 	})

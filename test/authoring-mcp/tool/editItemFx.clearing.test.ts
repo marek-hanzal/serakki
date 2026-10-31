@@ -42,7 +42,10 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 			item: {
 				...initial.config.itemById.get("water")!,
 				music: "music:assigned",
-				terminationMode: "kill-switch",
+				lifetime: {
+					durationMs: 1000,
+					lines: [],
+				},
 				production: {
 					maxQueueSize: 7,
 					lines: [],
@@ -61,7 +64,7 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 				revision: project.revision,
 				patch: {
 					music: null,
-					terminationMode: null,
+					lifetime: null,
 					title: "Renamed",
 				},
 			}),
@@ -79,7 +82,7 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 	if (saved === null) throw new Error("Expected edited project.");
 	const {
 		music: _music,
-		terminationMode: _terminationMode,
+		lifetime: _lifetime,
 		...expected
 	} = project.config.itemById.get("water")!;
 	expect(saved.config.itemById.get("water")).toEqual({
@@ -87,7 +90,7 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		title: "Renamed",
 	});
 	expect(Object.hasOwn(saved.config.itemById.get("water")!, "music")).toBe(false);
-	expect(Object.hasOwn(saved.config.itemById.get("water")!, "terminationMode")).toBe(false);
+	expect(Object.hasOwn(saved.config.itemById.get("water")!, "lifetime")).toBe(false);
 	expect(notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 	await expect(
 		Effect.runPromise(

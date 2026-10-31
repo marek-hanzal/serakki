@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -9,8 +9,8 @@ import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
@@ -90,7 +90,7 @@ it("replaces one space and its full ownership tree while retaining another space
 			yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: "runtime:forge",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -121,7 +121,7 @@ it("replaces one space and its full ownership tree while retaining another space
 								location: {
 									scope: "input" as const,
 									ownerItemId: "buffer-owner",
-									executionUid: readLineExecutionUidFn({
+									executionUid: readItemLineUseUidFn({
 										type: "production",
 										uid: "line:forge:run",
 									}),
@@ -140,7 +140,7 @@ it("replaces one space and its full ownership tree while retaining another space
 									target: {
 										kind: "line-input" as const,
 										ownerItemId: "buffer-owner",
-										executionUid: readLineExecutionUidFn({
+										executionUid: readItemLineUseUidFn({
 											type: "production",
 											uid: "line:forge:run",
 										}),
@@ -172,7 +172,7 @@ it("replaces one space and its full ownership tree while retaining another space
 						location: {
 							scope: "input",
 							ownerItemId: buffered.id,
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "water:buffer",
 							}),
@@ -184,7 +184,7 @@ it("replaces one space and its full ownership tree while retaining another space
 					{
 						id: "queued-forge",
 						ownerItemId: "runtime:forge",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:forge:run",
 						}),
@@ -385,7 +385,7 @@ it("replaces one space and its full ownership tree while retaining another space
 	);
 });
 
-it("discards a self-depleted or departed owner and its active job when replacing its origin space", () => {
+it("discards a self-depleted owner and its active Job when replacing its Space", () => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
@@ -473,7 +473,7 @@ it("discards a self-depleted or departed owner and its active job when replacing
 			});
 			yield* startLineFx({
 				ownerItemId: "runtime:forge",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -492,41 +492,9 @@ it("discards a self-depleted or departed owner and its active job when replacing
 			yield* assertRuntimeFx({
 				runtime: transition.runtime,
 			});
-			const departed = {
-				...before,
-				items: before.items.map((item) =>
-					item.id === "runtime:forge" && item.location.scope === "board"
-						? {
-								...item,
-								location: {
-									scope: "terminal" as const,
-									origin: item.location,
-								},
-							}
-						: item,
-				),
-				jobs: before.jobs.map((job) => ({
-					...job,
-					terminalCause: undefined,
-				})),
-			} satisfies RuntimeSchema.Type;
-			yield* assertRuntimeFx({
-				runtime: departed,
-			});
-			const departedTransition = yield* resetSpaceRuntimeFx({
-				runtime: departed,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				spaceUid: "replacement",
-			});
-			yield* assertRuntimeFx({
-				runtime: departedTransition.runtime,
-			});
 			return {
 				before,
 				transition,
-				departedTransition,
 			};
 		}).pipe(
 			useGameFx({
@@ -541,7 +509,6 @@ it("discards a self-depleted or departed owner and its active job when replacing
 	expect(result.before.jobs).toHaveLength(1);
 	for (const transition of [
 		result.transition,
-		result.departedTransition,
 	]) {
 		expect(transition.removed.map((item) => item.id)).toContain("runtime:forge");
 		expect(transition.runtime.items.map((item) => item.item.uid)).toEqual([

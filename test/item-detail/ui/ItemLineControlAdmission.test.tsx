@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
@@ -10,10 +10,10 @@ import { applyOutcomeRollFx } from "~/outcome/fx/applyOutcomeRollFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 
-import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
-import { cancelItemJobFx } from "~/line-execution/fx/cancelItemJobFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
+import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { setup } from "./ItemLineControlAdmission.test/fixture";
 
 it.each([
@@ -83,7 +83,7 @@ it.each([
 							}).pipe(Effect.asVoid)
 						: startLineFx({
 								ownerItemId: f.ownerId,
-								executionUid: readLineExecutionUidFn({
+								executionUid: readItemLineUseUidFn({
 									type: "production",
 									uid: "production:main",
 								}),
@@ -104,7 +104,7 @@ it.each([
 					.querySelector('[data-ui="ItemSimpleDefaultLine"]')
 					?.getAttribute("data-line-uid"),
 			).toBe(
-				readLineExecutionUidFn({
+				readItemLineUseUidFn({
 					type: "production",
 					uid: "production:alternate",
 				}),
@@ -138,7 +138,7 @@ it("rejects connected Make, Input, Default and Clear intents superseded before R
 			f.game.runFx(
 				enqueueLineFx({
 					ownerItemId: f.ownerId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "production:main",
 					}),
@@ -217,7 +217,7 @@ it("preserves exact accepted Job/material when connected Stop is superseded befo
 			f.game.runFx(
 				startLineFx({
 					ownerItemId: f.ownerId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "production:main",
 					}),
@@ -275,7 +275,7 @@ it("keeps accepted Stop and Clear usable after a later Influence overflows new w
 		f.game.runFx(
 			startLineFx({
 				ownerItemId: f.ownerId,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "production:main",
 				}),
@@ -286,7 +286,7 @@ it("keeps accepted Stop and Clear usable after a later Influence overflows new w
 		f.game.runFx(
 			enqueueLineFx({
 				ownerItemId: f.ownerId,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "production:main",
 				}),
@@ -345,7 +345,7 @@ it("rejects connected Stop after a valid Space outcome closes Detail before Reac
 		f.game.runFx(
 			startLineFx({
 				ownerItemId: f.ownerId,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "production:main",
 				}),

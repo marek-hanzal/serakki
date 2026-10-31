@@ -74,6 +74,9 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 							{
 								type: "restore",
 							},
+							{
+								type: "remove",
+							},
 							(outcome) =>
 								Effect.gen(function* () {
 									if (
@@ -88,18 +91,36 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 										})).active
 									)
 										return undefined;
-									return outcome.type === "stack"
-										? ({
+									return match(outcome)
+										.with(
+											{
 												type: "stack",
-												ownerItemId,
-												itemUid: outcome.itemUid,
-												lineUid,
-												mergeActionId,
-											} satisfies ResolvedOutcome.Stack)
-										: ({
+											},
+											(outcome) =>
+												({
+													type: "stack",
+													ownerItemId,
+													itemUid: outcome.itemUid,
+													lineUid,
+													mergeActionId,
+												}) satisfies ResolvedOutcome.Stack,
+										)
+										.with(
+											{
 												type: "restore",
-												ownerItemId,
-											} satisfies ResolvedOutcome.Restore);
+											},
+											{
+												type: "remove",
+											},
+											(outcome) =>
+												({
+													type: outcome.type,
+													ownerItemId,
+												}) satisfies
+													| ResolvedOutcome.Restore
+													| ResolvedOutcome.Remove,
+										)
+										.exhaustive();
 								}),
 						)
 						.with(

@@ -16,25 +16,31 @@ Hint: Space Outcome, Space Merge, Inventory Destination, Reset Space Outcome
 
 A Space outcome navigates the player to its selected instance. A Reset Space outcome rebuilds an instance without navigating. Receiver-owned Space Merge transports Items independently.
 
-- **Both:** Give the portal Line a Space outcome and its Item a receiver-owned Space Merge. Point both at the same named global Space or Inventory Space UID. Resetting the transport destination in that Merge would erase the moved Item.
+- **Both:** Give a Line a Space outcome, expose it through a Production binding, and give its Item a receiver-owned Space Merge. Point both at the same named global Space or Inventory Space UID. Resetting the transport destination in that Merge would erase the moved Item.
 - **Player only:** Keep the Space outcome and omit receiver-owned Space Merge. The portal provides no general dragged-Item transport, as useful for equipment-restricted dungeons.
 - **Split route:** Deliberately give player and Items different destinations for a puzzle. Configure each return route separately.
 
 ## Adventure Scenes: Switches, Doors and Time Travel
 
-These patterns use ordinary Item states and recipes. They are drawn from Serakki Mini's library and mine; the names and Space UIDs belong to that game, not to the engine.
+These patterns use ordinary Item states and recipes. They are inspired by Serakki Mini's library and mine; the names and Space UIDs belong to that game, not to the engine. The compositions below use the current standalone Line and Production model.
 
 ### A lever opens a secret door
 
-Create separate Off/On lever Items. Give each one Unit and `Wait for output`; its instant Default recipe spends one Self Unit and creates the opposite state. Mini's Closed/Open Sliding Bookcase Items each have a disabled 0.1-second Lifetime. An Enable rule checks for the opposite lever state anywhere on the same Board. Expiry removes the old Bookcase and a Guaranteed local drop creates the other state in the same cell. Leave Target space empty so the outcome uses the departed Bookcase position; visually, one bookcase opens or closes. The Open Bookcase also has a Direct Default recipe with a Space outcome to enter the archive. The Closed version has no travel recipe. These Item variants hold the switch and doorway states without a separate quest flag.
+Create separate Off/On lever Items. Each offers an instant Default Production binding to a Line whose Outcomes explicitly Remove the current lever and create the opposite state. Put Remove first when the old cell must be freed for the replacement; item outputs retain the captured origin.
+
+Give the Closed/Open Bookcase variants a short Interval with input-free Lines gated by the opposite lever state. The selected Line explicitly Removes the old Bookcase and creates the other state at that origin. A Condition belongs to the Line, not to a paused Lifetime. The Open Bookcase can additionally offer a Direct Default Production binding with a Space outcome to enter the archive; the Closed version has no travel binding. These Item states carry the switch and doorway state without a separate quest flag.
 
 ### A time lever transforms selected room objects
 
-Mini's Past/Present/Future selectors each offer three-second recipes that consume seven current room objects and one Self Unit. One Guaranteed roll creates the next selector plus the seven objects in their new age. Set Target space to the room's Space UID and choose Drop origin X/Y for each result; these are placement origins, not reserved cells. Use Enable rules and hints for prerequisites such as the repaired clock. Line interface Simple hides the delivery list while keeping its requirements. Mini uses separate recipes to preserve the lamp's switch state. For a reward such as a key taken from a book, keep separate Item states and recipes so revisiting an age does not recreate the reward. Unlisted belongings stay untouched. This is a change of Item states, not a change to the game clock.
+A Past/Present/Future selector can offer three-second Production bindings whose Lines consume the chosen room objects. One Guaranteed roll explicitly Removes the current selector and creates its next state plus the selected objects in their new age. Set Target space and Drop origin X/Y for each placed result; these are placement origins, not reservations. Use a named Enable Condition and its hints for prerequisites such as a repaired clock.
+
+Production interface Simple hides the delivery list while retaining the Line's requirements. Keep separate recipes or Item states to preserve a lamp's switch state or whether a book's key was taken, so revisiting an age does not recreate a reward. Unlisted belongings stay untouched. This changes Item states, not the game clock; neither spending a last Unit nor reaching Lifetime zero implicitly removes the selector.
 
 ### A conditional change without a Board countdown
 
-Give the waiting Item one Unit, Wait for output, no Lifetime, and a short Interval. Its zero-duration interval line checks the condition, spends one Self Unit and drops the replacement. Mini's mine siding uses a 0.3-second check for a lit Lamp Item to reveal the supply cart. There is no Board Interval progress bar; without Lifetime or a positive-duration job, this waiting state has no countdown bar. A nonzero job duration would show job progress. The rule checks the specific lit Item, not its visual glow or atmosphere brightness. Add a separate reverse state if the change should be reversible.
+Give the waiting Item a short Interval and reference an input-free Line whose Enable Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its Outcomes explicitly Remove the waiting Item and create the revealed supply cart.
+
+There is no Interval work duration, Job or Board progress bar. A missing Condition or blocked result skips that pulse; the next pulse evaluates fresh facts. Use a separate reverse state and Line if the change should be reversible. The Condition observes the selected lit Item, not its artwork's glow; use an illumination Rule if actual incident light is the requirement.
 
 ## Wandering Through Portals
 
@@ -54,8 +60,8 @@ A Gateway can offer portals to farms, mines, shops, or tents. For a variable far
 
 Hint: Inventory and Previous Space outcomes, Space Merge, Board Space, Move Outcome
 
-1. Give the container a Line with a Space outcome targeting Inventory and a Space; this opens its own room.
-2. Put an exit Item in that Space with a `space: "previous"` Line outcome to return the player.
+1. Give the container a Line with a Space outcome targeting Inventory and a Space, then add a zero-duration Default Production binding to it; this opens its own room.
+2. Put an exit Item in that Space with a `space: "previous"` Line outcome and its own Default Production binding to return the player.
 3. Give the container a receiver-owned Space Merge targeting Inventory with the same Space, so dragged Items enter that room.
 4. Give the exit Item a receiver-owned Space Merge to Previous Space, so dragged Items can leave. Without previous navigation, player return does nothing and Item transport rejects the drop.
 
@@ -71,25 +77,25 @@ For a key puzzle, route the player through a portal Line while its Space Merge s
 
 A Chest or loot-carrying creature can wander with Move, turning a fixed puzzle into an interception problem; its Inventory stays with that instance.
 
-For a timed room, give an Item finite Lifetime and an `item-termination` Line whose Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
+For a timed room, give an Item finite Lifetime and put the UID of an input-free Line in `lifetime.lines`. Its Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
 
 ## Timed World Transitions
 
 Hint: Lifetime, Item Termination, Rules, Reset Space Outcome
 
-For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Give it mutually exclusive `item-termination` Lines: enable the good result when the marker exists, and disable the bad result under that condition. Their Reset Space outcomes can remake the chosen Space into dawn or disaster. Without exclusive Rules, weights choose the ending by chance.
+For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Put mutually exclusive local Line UIDs in its `lifetime.lines` pool: use the success Condition as Enable for the good result and Disable for the bad result. Their Reset Space outcomes can remake the chosen Space into dawn or disaster. Without mutually exclusive Conditions, the available definitions' weights choose the ending by chance.
 
 ## Interdependent Production Chains
 
 Hint: Line Inputs, Item Outcomes, Jobs, Rules, Board Capacity
 
-Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, runtime, and outputs; Jobs coordinate them, while Rules and Interval can gate or automate steps. An authored dependency does not transport Items by itself, so plan where outputs land.
+Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, availability Conditions and outputs. Production bindings supply duration, Default and visibility, and their Jobs coordinate the work. Interval can independently perform input-free or Units-only actions; it cannot collect physical ingredients or enqueue a material recipe. An authored dependency does not transport Items by itself, so plan where outputs land.
 
 ## Alternative Production Routes
 
 Hint: Line Inputs, Runtime, Item Outcomes, Directional Merge, Lifetime
 
-Give one producer several Lines for the same product with different inputs, runtimes, and equipment cycles. Serakki's Copper Mine spends a Candle for slower extraction; its faster route spends a lit Lantern and returns an Empty Lantern. A Candle can refill it, while an unused lit Lantern eventually goes out. Both routes spend a mine Unit: the player chooses simpler preparation or faster production with upkeep.
+Give one producer several Lines for the same product with different inputs and equipment cycles, then bind each through Production with its intended duration. Serakki's Copper Mine spends a Candle for slower extraction; its faster route spends a lit Lantern and returns an Empty Lantern. A Candle can refill it, while an unused lit Lantern eventually goes out. Both routes spend a mine Unit: the player chooses simpler preparation or faster production with upkeep.
 
 ## Item-Based Costs and Gates
 
@@ -103,55 +109,55 @@ Tiers are an optional authoring convention, not an engine rank. Ordinary work mi
 
 Hint: Item Line, Material Input, Units Input, Item Outcome, Directional Merge
 
-There is no dedicated Quest system. A Quest Item can own a Line that requires requested goods, spends its own Unit when the Job starts, and produces rewards on completion. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
+There is no dedicated Quest system. A Quest Item can offer a Production binding whose Line requires the requested goods and produces rewards on completion. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
 
 ## Merge-Based Resource Bundles
 
 Hint: Explicit Merge, Target Replacement, Line Outcome, Board Capacity
 
-Merges can form upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a Wood Stack. Since Items do not stack automatically, bundles free Board cells and act as higher-value resources. Give each bundle a Line to split it again; authors choose how many tiers and which producers accept them. Splitting needs room for every component.
+Merges can form upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a Wood Stack. Since Items do not stack automatically, bundles free Board cells and act as higher-value resources. Give each bundle a Production binding to a Line that splits it again; authors choose how many tiers and which producers accept them. Splitting needs room for every component.
 
 ## Perishable Supply and Packaging
 
 Hint: Lifetime, Item Termination, Directional Merge, Target Replacement
 
-Perishability belongs to the authored Item state. Lifetime can turn goods into spoiled variants; packaging through Merge can give them a longer lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
+Perishability belongs to the authored Item state. A one-shot Lifetime Line can explicitly Remove goods and create spoiled variants; packaging through Merge can give the new state a longer Lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
 
-## Preservation by Proximity
+## Preservation as Item States
 
-Hint: Lifetime, Disable Rule, Item Query, Item Termination
+Hint: Lifetime, Cooling, Refrigeration, Packaging, Item State
 
-To make a perishable Item react to preservation, give its Lifetime a Disable Rule whose `exists` query finds a cooling Item at `close` distance. For example, placing an Icebox beside Raw Game Meat pauses the meat's spoilage clock. Moving the Icebox away resumes the same remaining Lifetime; expiry can still select a termination Line that produces Spoiled Raw Game Meat. The meat keeps its identity and time already spent, so the player can protect supplies temporarily without repackaging or resetting their freshness.
+Lifetime has no Enable/Disable filter or proximity-based pause. Model preservation through explicit Item states: a Merge can turn raw food into a chilled or packaged variant with a longer Lifetime or no timer. Give each state its own intended ending Line references. This creates the new state's normal lifecycle; do not describe it as suspending and later resuming the old Item's remaining freshness. A Condition on an ending Line controls that result, not the countdown itself.
 
 ## Hands-On Crafting Chains
 
 Hint: Directional Merge, Source Action, Target Replacement, Item Outcome
 
-Build a manual recipe as a sequence of Item states and directional Merges. For a stew, the player gathers wood, lights a prepared hearth, heats a water-filled pot, chops harvested vegetables on a cutting board, and adds them with meat obtained by hunting. Each step can consume an ingredient and replace the receiving Item with its next state; reusable tools can survive. The intermediate Items make preparation, order, and required supplies visible on the Board. A Lifetime timer or Line can add a waiting step if cooking should take time.
+Build a manual recipe as a sequence of Item states and directional Merges. For a stew, the player gathers wood, lights a prepared hearth, heats a water-filled pot, chops harvested vegetables on a cutting board, and adds them with meat obtained by hunting. Each step can consume an ingredient and replace the receiving Item with its next state; reusable tools can survive. The intermediate Items make preparation, order, and required supplies visible on the Board. A Lifetime timer can schedule a later change, or a Production binding can supply work time when cooking should require a Job.
 
 ## Prepared Resource Loops
 
 Hint: Merge, Units Input, Item Termination, Line Trigger
 
-Prepare a finite resource by hand, then let a nearby producer repeatedly spend its Units through a `target` input, manually or at Interval pulses. On depletion, a terminal Line can create an empty version to prepare again. In Serakki, Compost and Corn Kernels prepare an Empty Corn Field; a nearby Corn Farm spends the planted field's Units, then depletion returns the empty field. Sheep Pen and Sheep Farm use the same restocking cycle.
+Prepare a finite resource by hand, then let a nearby producer repeatedly spend its Units through a `target` Units input, manually through Production or directly at Interval pulses. Keep every input on an Interval candidate Units-only; it cannot collect material Items. On depletion, a `units.lines` reaction can explicitly Remove the spent state and create an empty version to prepare again. In Serakki, Compost and Corn Kernels prepare an Empty Corn Field; a nearby Corn Farm spends the planted field's Units, then depletion returns the empty field. Sheep Pen and Sheep Farm use the same restocking cycle.
 
 ## Prospecting and Resource Renewal
 
 Hint: Units Depletion, Item Termination, Line Inputs, Reserve, Weighted Outcomes
 
-Finite deposits can lead to exploration rather than endless extraction. Serakki's Copper Mine depletes into an Empty Mine; with reusable Resource research, the player can spend that site's last Unit and work time to establish a new Copper or Iron Mine. For additional deposits, author an exploration Line that requires scouting work, time, or nearby terrain and may find a source—or nothing. The Line still creates an Item outcome, but the player has to organize the search and choose where to invest rather than receiving free resources on a timer.
+Finite deposits can lead to exploration rather than endless extraction. A Copper Mine can use a Units reaction to Remove itself and create an Empty Mine; with reusable Resource research, the player can spend that site's last Unit and work time to establish a new Copper or Iron Mine. For additional deposits, author an exploration Line requiring scouting work or nearby terrain and bind it through Production for the intended work time and may find a source—or nothing. The Line still creates an Item outcome, but the player has to organize the search and choose where to invest rather than receiving free resources on a timer.
 
 ## Triggered Production Bursts
 
 Hint: Directional Merge, Target Replacement, Interval, Weighted Outcome Sets, Lifetime
 
-A one-time payment can turn an Item into a temporary producer. In Serakki, dragging a Coin onto Well With Beer creates Wishing Well With Beer: its interval Line draws weighted beer-related outputs until lifetime expiry returns an Empty Well. The same pattern suits a ritual, festival, or reward fountain; duration and weights shape the event.
+A one-time payment can turn an Item into a temporary producer. In Serakki, dragging a Coin onto Well With Beer creates Wishing Well With Beer: its Interval Line draws weighted beer-related outputs, while its one-shot Lifetime Line explicitly Removes the temporary Well and creates an Empty Well. The same pattern suits a ritual, festival, or reward fountain; duration and weights shape the event.
 
 ## Autonomous Behavior
 
-Hint: clock-interval, Move Outcome, Directional Merge, Distance Query
+Hint: Interval, Move Outcome, Directional Merge, Distance Query
 
-Use weighted `clock-interval` Lines, Move, Rules, and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger the Wolf's matching directional Merge to produce bones or meat. Other Lines can react to nearby Items without a collision.
+Use a weighted pool of local Lines in `interval.lines`, Move Outcomes, named Conditions and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger the Wolf's matching directional Merge to produce bones or meat. Other Lines can react to nearby Items without a collision.
 
 Tune encounters through Interval, Line weights, Move distance, and Board layout. A Move randomly chooses among eligible cells; weighting its Line does not favor a particular target, and it may find no destination at all. Check the scenario on a live Board, and give essential encounters a deliberate route or player action instead of relying on a lucky collision.
 
@@ -159,31 +165,31 @@ Tune encounters through Interval, Line weights, Move distance, and Board layout.
 
 Hint: Directional Merge, Target Replacement, Lifetime, Item Termination
 
-A trap can buy time without removing a threat permanently. In Serakki, a Ghost merged onto an Empty Bed becomes a Haunted Bed, which releases the Ghost and Bed after its Lifetime. A Bed With Teddy Bear holds the Ghost longer before releasing both. The prepared target determines the length of the safe window; the player still needs a plan for what escapes later. Move can make such an encounter happen when the wandering source lands on a matching target.
+A trap can buy time without removing a threat permanently. In Serakki, a Ghost merged onto an Empty Bed becomes a Haunted Bed, whose Lifetime Line explicitly Removes the Haunted Bed and creates the Ghost and Bed. A Bed With Teddy Bear holds the Ghost longer before releasing both. The prepared target determines the length of the safe window; the player still needs a plan for what escapes later. Move can make such an encounter happen when the wandering source lands on a matching target.
 
 ## Cascading Consequences
 
-Hint: Directional Merge, Move Outcome, Item Outcome, Lifetime, Weighted clock-interval Lines, Rules
+Hint: Directional Merge, Move Outcome, Item Outcome, Lifetime, Weighted Interval Lines, Rules
 
-One interaction can solve an immediate problem and create a delayed one. In Serakki, a Bear merged onto a Beehive becomes Bear Chased By Bees; after its Lifetime it becomes a Sick Bear. A lower-weight interval Line can emit Disease, unlocking sickness behavior in nearby Sheep; eventual remains occupy the Board too. The Bear's Move may trigger its Beehive Merge through collision. A treatment Line or hand-crafted herb cure can contain the resulting disease.
+One interaction can solve an immediate problem and create a delayed one. In Serakki, a Bear merged onto a Beehive becomes Bear Chased By Bees; its Lifetime Line can explicitly Remove that state and create a Sick Bear. A lower-weight interval Line can emit Disease, unlocking sickness behavior in nearby Sheep; eventual remains occupy the Board too. The Bear's Move may trigger its Beehive Merge through collision. A treatment Line or hand-crafted herb cure can contain the resulting disease.
 
 ## Primitive Combat and Wounded States
 
 Hint: Directional Merge, Source/Target Units Spend, Target Replacement, Lifetime, Weighted Termination Lines
 
-Combat can be an authored interaction rather than a separate system. Dragging a Bow onto a Bear can spend one Bow Unit as ammunition and one Bear Unit as health; depletion can run the Bear's terminal outcome. A Sword Merge can instead replace the Bear with a Wounded Bear, changing its behavior and threat. Give that state finite Lifetime and weighted `item-termination` Lines: one may produce rotten meat when it dies, another may recreate a healthy Bear. A replacement with Units inherits the target's already spent Units, so choose the wounded variant's supply deliberately.
+Combat can be an authored interaction rather than a separate system. Dragging a Bow onto a Bear can spend one Bow Unit as ammunition and one Bear Unit as health; depletion can run the Bear's `units.lines` reaction. Include Remove if that reaction should kill the Bear. A Sword Merge can instead replace the Bear with a Wounded Bear, changing its behavior and threat. Give that state finite Lifetime and weighted local Line references in `lifetime.lines`: one may produce rotten meat when it dies, another may recreate a healthy Bear. Each selected Lifetime Line must explicitly Remove the wounded state if it should be replaced. A replacement with Units inherits the target's already spent Units, so choose the wounded variant's supply deliberately.
 
 ## Pollution and Reactive Production
 
-Hint: Item Outcome, Move Outcome, Weighted clock-interval Lines, Units Input, Distance Query, Disable Condition
+Hint: Item Outcome, Move Outcome, Weighted Interval Lines, Units Input, Distance Query, Disable Condition
 
-A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift uses Move to relocate the same cloud; a rarer dispersal spends its Unit without replacement. Nearby farms can query for pollution and disable production through their Line's Disable Condition. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
+A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution weighted Lines in `interval.lines`: a common drift uses Move to relocate the same cloud, while a rarer dispersal uses Remove on that exact cloud. Nearby farms can query for pollution and disable production through their Line's Disable Condition. This creates a reason to build a purifier whose Production-bound Line consumes nearby pollution, possibly requiring a filter or other supply.
 
 ## Waste Management
 
 Hint: Item Outcomes, Interval, Item Termination, Line Inputs, Board Capacity
 
-Production, animals, and accidents can leave physical waste on the Board: Serakki includes Bio-Waste, Waste, Toxic Waste, and Clutter. Even harmless debris occupies cells needed for work and new Items. For a small domestic example, a Beagle Puppy tearing a pillow periodically scatters Cotton Wool and Cotton Fabric, then returns to its ordinary state when its lifetime ends. Give such byproducts a deliberate fate: collection, reuse as materials, processing in a dedicated building, or disposal. Waste can become a useful secondary supply chain; leaving it unmanaged makes space and cleanup part of the economic challenge.
+Production, animals, and accidents can leave physical waste on the Board: Serakki includes Bio-Waste, Waste, Toxic Waste, and Clutter. Even harmless debris occupies cells needed for work and new Items. For a small domestic example, a Beagle Puppy tearing a pillow periodically scatters Cotton Wool and Cotton Fabric, then uses an explicit Remove-and-create Lifetime response to return to its ordinary state. Give such byproducts a deliberate fate: collection, reuse as materials, processing in a dedicated building, or disposal. Waste can become a useful secondary supply chain; leaving it unmanaged makes space and cleanup part of the economic challenge.
 
 ## Escalating Hazards
 
@@ -197,9 +203,9 @@ Give a hazard an interval Line that creates more of itself; weights or chance ro
 
 Hint: graph_search, graph_connections, graph_operations, graph_path, graph_flow, graph_traverse, graph_batch, graph_schema_json
 
-Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords/aliases. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations without a root node, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Lines expose four authored Condition UIDs through `enableConditionUid`, `disableConditionUid`, `showConditionUid` and `hideConditionUid` filters. Their `line-condition` edges retain the exact gate in `conditionField`; follow `condition-ruleset` and then `rule-reference` to inspect Item queries. Graph never evaluates these gates or expands shared queries into fake direct Line-to-Item edges. The `enable` boolean filter applies only to Lifetime. Bound duration Influences add `line-influence` reference edges with zero-based `influenceIndex`; use `participant: "influence:<UID>"` and `role: "reference"` to find their Lines. Follow `influence-condition` and `condition-ruleset` to inspect requirements. Graph reports the Line’s authored base duration and never determines Influence activity or effective duration.
+Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords/aliases. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations without a root node, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Line definitions expose `enableConditionUid` and `disableConditionUid`. Production-backed operations separately expose `showConditionUid`, `hideConditionUid`, Default and base duration from their consumer. An unbound definition has no execution timing, Default or visibility settings. Compact summaries distinguish the definition's `lineUid` from optional `consumer` and `executionUid`; operation references remain opaque and snapshot-bound. The `line-condition` edges retain the exact gate in `conditionField`; follow `condition-ruleset` and `rule-reference` to inspect Item queries. Graph does not evaluate these gates or invent direct Line-to-Item edges. Lifetime has no enable boolean filter or inline rules. Production Influences add `line-influence` reference edges with zero-based `influenceIndex`; use `participant: "influence:<UID>"` and `role: "reference"` to find their uses. Follow `influence-condition` and `condition-ruleset` for requirements. Graph never determines Influence activity or effective duration.
 
-Outcome sets and leaves each bind required `enable`/`disable` Condition UIDs. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Merge, including termination Lines and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Use `participant: "condition:<UID>"` with `role: "reference"` to discover owners, then follow the shared Condition/RuleSet relationships for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Lifetime alone retains inline rules.
+Outcome sets and leaves each bind required `enable`/`disable` Condition UIDs. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Merge, including Lifetime/Units reactions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Use `participant: "condition:<UID>"` with `role: "reference"` to discover owners, then follow the shared Condition/RuleSet relationships for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains duration and candidate Line references, without inline rules.
 
 `graph_path` follows structural relationships, potentially through a shared owner or backwards along a production edge. `graph_flow` instead binds each directed source/output step to the same operation and exposes its scoped rules, scheduling context and stochastic facts. Neither evaluates inventory, rule satisfaction, consumption state or gameplay feasibility. Disabled operations, zero-chance branches and missing references remain inspectable. A Move outcome moves an existing instance, so output participation does not by itself prove production.
 
@@ -253,8 +259,8 @@ Choose a named homeland Space as the initial global destination; point shared re
 
 ## Order-driven Production
 
-Hint: clock-interval, Order Item, Line Inputs
+Hint: Production, Order Item, Line Inputs
 
-Represent a product request as a physical Order Item. Require it alongside materials on a `clock-interval` Line—for example, a corn Order, water, and seeds. Gate production on the Line. When inputs exist, the Job claims and consumes the Order; otherwise that pulse leaves no queued request and the next pulse tries again. This controls automation without a complex queue UI.
+Represent a product request as a physical Order Item. Require it alongside materials on a Line, then expose that recipe through Production—for example, a corn Order, water and seeds. The player starts the Production request; its queue and Autofill can wait for those physical inputs, and the accepted Job consumes the Order under ordinary material rules. An Interval cannot collect or buffer this recipe's materials. For autonomous repeated spending, model the supplies as finite Units and use the Units-only loop described above.
 
 Authored destinations select named Space UIDs and operation meaning. Exact runtime instance IDs are opaque strings returned by live reads; never invent numeric destinations.

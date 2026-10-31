@@ -4,7 +4,6 @@ import {
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { createExpiryLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -15,7 +14,7 @@ import {
 	removeInventoryItemFx,
 } from "~test/space/support/inventoryTestConfig";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 describe("Inventory settlement", () => {
@@ -113,14 +112,45 @@ describe("Inventory settlement", () => {
 		});
 	});
 
-	it("expiry cannot create a room after destroying its owner", () => {
+	it("a Lifetime Line cannot create an Inventory after explicitly removing its owner", () => {
 		const config = inventoryTestConfigFn();
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
-			lines: [],
+			lines: [
+				"expiry:warehouse",
+			],
 		};
 		config.items.warehouse!.lines.push(
-			createExpiryLine(config.items.warehouse!.lines[0]!.outcome!, "expiry:warehouse"),
+			LineSchema.parse({
+				...constantLineConditions,
+				uid: "expiry:warehouse",
+				title: "Close the warehouse",
+				input: [],
+				outcome: [
+					{
+						...constantOutcomeConditions,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										...constantOutcomeConditions,
+									},
+									{
+										type: "space",
+										space: {
+											type: "inventory",
+											spaceUid: "room",
+										},
+										...constantOutcomeConditions,
+									},
+								],
+							},
+						],
+					},
+				],
+			}),
 		);
 		const state = inventoryStateFn([
 			{

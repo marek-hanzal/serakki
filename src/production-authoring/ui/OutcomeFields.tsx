@@ -394,6 +394,12 @@ export const OutcomeFields = ({
 				)
 				.with(
 					{
+						type: "remove",
+					},
+					() => null,
+				)
+				.with(
+					{
 						type: "playlist",
 					},
 					(outcome) => (

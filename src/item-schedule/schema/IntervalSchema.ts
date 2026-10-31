@@ -2,18 +2,18 @@ import { z } from "zod";
 import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 
-/** Repeated active-time admission of weighted interval lines. */
+/** One atomic weighted Line attempt at each active-time pulse. */
 export const IntervalSchema = z
 	.object({
 		intervalMs: TimeSchema.min(100),
-		lines: LineReferencesSchema
-			.default([])
-			.describe("Line definitions eligible at each pulse, without an additional work delay."),
+		lines: LineReferencesSchema.default([]).describe(
+			"Local Line definitions eligible at each pulse. Immediate reactions accept no Material inputs; Unit inputs are supported.",
+		),
 	})
 	.strict()
 	.meta({
 		id: "IntervalSchema",
-		description: "A recurring item interval; its lines own admission rules.",
+		description: "A recurring item interval with immediate Line attempts and no work queue.",
 	});
 export type IntervalSchema = typeof IntervalSchema;
 export namespace IntervalSchema {

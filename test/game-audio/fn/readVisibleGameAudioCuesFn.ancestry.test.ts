@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -132,7 +132,7 @@ it("captures nested input ancestry before removal without requiring that identit
 				location: {
 					scope: "input",
 					ownerItemId: "outer-live",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "outer-line",
 					}),
@@ -145,7 +145,7 @@ it("captures nested input ancestry before removal without requiring that identit
 				location: {
 					scope: "input",
 					ownerItemId: "inner-live",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "inner-line",
 					}),

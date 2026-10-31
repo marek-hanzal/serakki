@@ -11,7 +11,6 @@ export const readSectionForPathFn = (path: ReadonlyArray<PropertyKey>): SectionI
 		.with("merge", () => "merges")
 		.with("lifetime", () => "lifetime")
 		.with("interval", () => "interval")
-		.with("terminationMode", () => "identity")
 		.with("lines", () => "lines")
 		.with("production", () => "production")
 		.otherwise(() => "identity");

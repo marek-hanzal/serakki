@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
@@ -27,7 +27,7 @@ const state = vi.hoisted(() => ({
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
-vi.mock("~/line-execution/fx/enqueueDefaultLineFx", () => ({
+vi.mock("~/production-job/fx/enqueueDefaultLineFx", () => ({
 	enqueueDefaultLineFx: state.enqueueFx,
 }));
 
@@ -50,7 +50,7 @@ afterEach(async () => {
 
 const base = {
 	ownerItemId: "owner:a",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "production:a",
 	}),
@@ -133,7 +133,7 @@ it("retires old start callbacks on Default, owner, disabled state, Game replacem
 	for (const props of [
 		{
 			...base,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "production:b",
 			}),
@@ -185,7 +185,7 @@ it("retains accepted settlement across metadata, Default and readiness changes",
 	};
 	await renderFn({
 		...base,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:b",
 		}),
@@ -203,7 +203,7 @@ it("retains accepted settlement across metadata, Default and readiness changes",
 	state.enqueueFx.mockReturnValue(Effect.void);
 	await renderFn({
 		...base,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "production:b",
 		}),

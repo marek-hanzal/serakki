@@ -2,7 +2,7 @@ import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import { connectMcpClient, createMcpHarness } from "../support/createMcpHarness";
 
 export const toolJsonFn = <T>(result: { content?: unknown; isError?: unknown }): T => {

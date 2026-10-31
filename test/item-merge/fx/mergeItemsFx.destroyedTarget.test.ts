@@ -12,18 +12,50 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it.each([
 	"consume",
 	"spend",
 ] as const)(
-	"stops target effects after source %s destroys the entire containing Inventory",
+	"settles source %s destruction of its containing Inventory in operation order",
 	(action) => {
 		const current = structuredClone(config);
+		current.spaces.find((space) => space.uid === "room")!.width = 4;
 		current.items.source.units = {
 			amount: 1,
-			lines: [],
+			lines: [
+				"remove",
+			],
 		};
+		current.items.source.lines.push(
+			LineSchema.parse({
+				...constantLineConditions,
+				uid: "remove",
+				title: "Remove",
+				input: [],
+				outcome: [
+					{
+						...constantOutcomeConditions,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										...constantOutcomeConditions,
+									},
+								],
+							},
+						],
+					},
+				],
+			}),
+		);
 		current.items.source.merge = [
 			{
 				target: {
@@ -92,7 +124,21 @@ it.each([
 			}),
 		);
 		expect(result.after.events.filter((event) => event.type === "item:merged")).toHaveLength(1);
+		// The projection suppresses spawn effects destroyed in the same transaction.
+		// The removed target still proves whether replacement ran before room teardown.
 		expect(result.after.events.some((event) => event.type === "item:spawned")).toBe(false);
+		const targetId = result.before.runtime.items.find((item) => item.item.uid === "target")!.id;
+		expect(
+			result.after.events.find(
+				(event) => event.type === "item:removed" && event.snapshot.id === targetId,
+			),
+		).toMatchObject({
+			snapshot: {
+				item: {
+					uid: action === "spend" ? "output" : "target",
+				},
+			},
+		});
 		expect(result.hydrated.items.map((item) => item.id)).toEqual([
 			"portal",
 		]);

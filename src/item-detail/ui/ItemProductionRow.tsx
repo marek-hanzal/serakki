@@ -1,6 +1,6 @@
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { ReactNode } from "react";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 
@@ -8,7 +8,7 @@ interface ItemProductionRowProps {
 	readonly activateFn?: () => void;
 	readonly disabled: boolean;
 	readonly pending: boolean;
-	readonly line: LineExecutionDefinition;
+	readonly line: ItemLineUse;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
 	readonly leadingControl?: ReactNode;

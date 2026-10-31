@@ -20,38 +20,46 @@ const waterOutput = createOutput([
 ]);
 
 describe("forceDeleteFx", () => {
-	it("clears Lifetime rule references and expiry line, retaining owners after their final line is removed", () => {
+	it("clears every consumer binding when its referenced definition is force-deleted, retaining the owner", () => {
 		const clock = {
 			...createProducerItem({
 				id: "clock",
+				lines: [
+					createExpiryLine(waterOutput, "expiry:clock"),
+				],
 			}),
 			lifetime: {
-				enable: true,
 				durationMs: 1000,
-				rules: [
-					{
-						type: "enable",
-						when: [
-							{
-								type: "exists",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-							},
-						],
-					},
+				lines: [
+					"expiry:clock",
 				],
 			},
 			interval: {
 				intervalMs: 1000,
+				lines: [
+					"expiry:clock",
+				],
 			},
-			lines: [
-				createExpiryLine(waterOutput, "expiry:clock"),
-			],
+			units: {
+				amount: 1,
+				lines: [
+					"expiry:clock",
+				],
+			},
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "production:clock",
+						lineUid: "expiry:clock",
+						runtimeMs: 1000,
+						default: false,
+						ui: "default",
+						show: "condition:always",
+						hide: "condition:never",
+					},
+				],
+			},
 		};
 		const config = GameConfigSchema.parse({
 			...studioTestConfig,
@@ -67,11 +75,21 @@ describe("forceDeleteFx", () => {
 			}),
 		);
 		expect(result.config.itemById.get("clock")).toMatchObject({
-			lifetime: expect.objectContaining({
-				rules: [],
-			}),
+			lifetime: {
+				durationMs: 1000,
+				lines: [],
+			},
+			units: {
+				amount: 1,
+				lines: [],
+			},
+			production: {
+				maxQueueSize: 1,
+				lines: [],
+			},
 			interval: {
 				intervalMs: 1000,
+				lines: [],
 			},
 			lines: [],
 		});
@@ -160,7 +178,6 @@ describe("forceDeleteFx", () => {
 					count: 1,
 				},
 			],
-			removedLifetimeRules: [],
 			removedLines: [
 				{
 					ownerItemUid: "producer",

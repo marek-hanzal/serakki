@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { describe, expect, it } from "vitest";
 
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
@@ -59,7 +59,7 @@ describe("delivery invariant snapshot indexes", () => {
 				id: "job",
 				ownerItemId: closed.id,
 				lineUid: "line",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
 				}),

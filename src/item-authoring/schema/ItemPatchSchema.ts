@@ -21,7 +21,6 @@ export const ItemPatchSchema = z
 		merge: editableFields.merge.nullable(),
 		lifetime: editableFields.lifetime.nullable(),
 		interval: editableFields.interval.nullable(),
-		terminationMode: editableFields.terminationMode.nullable(),
 		production: editableFields.production.nullable(),
 		lines: editableFields.lines.removeDefault().optional(),
 	} satisfies Record<keyof typeof editableFields, z.ZodType>)

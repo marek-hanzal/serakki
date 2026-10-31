@@ -1,4 +1,5 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { describe } from "vitest";
 import { resolveActionUnitFx } from "~/production-action/fx/resolveActionUnitFx";
 import {
@@ -79,6 +80,56 @@ describe("item units / readiness and selection", () => {
 					itemId,
 				});
 		}
+		const queued = run(
+			Effect.gen(function* () {
+				const payer = yield* spawnItemFx({
+					id: "queued-payer",
+					itemUid: "units:self-well",
+					location: board(1),
+				});
+				yield* enqueueLineFx({
+					ownerItemId: payer.id,
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:self-well:water",
+					}),
+				});
+				const runtime = yield* readRuntimeFx();
+				return {
+					...runtime,
+					items: runtime.items.map((item) =>
+						item.id === payer.id
+							? {
+									...item,
+									remainingUnits: 1,
+								}
+							: item,
+					),
+				};
+			}),
+		);
+		expect(queued.jobs).toEqual([]);
+		expect(queued.jobQueue).toHaveLength(1);
+		expect(
+			Effect.runSync(
+				resolveActionUnitFx({
+					ownerItemId: "other-actor",
+					targetItemId: "queued-payer",
+					units: {
+						from: "target",
+						cost: 1,
+					},
+					reservedUnits: new Map(),
+					runtime: queued,
+				}),
+			),
+		).toEqual({
+			ready: true,
+			plan: {
+				itemId: "queued-payer",
+				cost: 1,
+			},
+		});
 	});
 	it("keeps a line unready when aggregate self costs exceed remaining units", () => {
 		const resolution = run(
@@ -90,7 +141,7 @@ describe("item units / readiness and selection", () => {
 				});
 				return yield* readLineRunFx({
 					ownerItemId: owner.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:overdrawn:work",
 					}),
@@ -118,7 +169,7 @@ describe("item units / readiness and selection", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:double-target:work",
 					}),
@@ -130,7 +181,9 @@ describe("item units / readiness and selection", () => {
 			}),
 		);
 
-		expect(result.runtime.items.some((item) => item.id === result.tree.id)).toBe(false);
+		expect(
+			result.runtime.items.find((item) => item.id === result.tree.id)?.remainingUnits,
+		).toBe(0);
 		expect(result.runtime.jobs).toHaveLength(1);
 	});
 	it("reserves target units across inputs and selects the next eligible target", () => {
@@ -153,7 +206,7 @@ describe("item units / readiness and selection", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:double-target:saplings",
 					}),
@@ -168,15 +221,7 @@ describe("item units / readiness and selection", () => {
 				.filter((item) => item.item.uid === "units:sapling")
 				.every((item) => item.remainingUnits === 0),
 		).toBe(true);
-		expect(
-			runtime.jobQueue.filter(
-				(request) =>
-					request.executionUid ===
-					readLineExecutionUidFn({
-						type: "units",
-						uid: "line:sapling:depletion",
-					}),
-			),
-		).toHaveLength(2);
+		expect(runtime.jobQueue).toEqual([]);
+		expect(runtime.items.filter((item) => item.item.uid === "item:seed")).toHaveLength(2);
 	});
 });

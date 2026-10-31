@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -20,7 +20,7 @@ export const materialFn = (
 	location: {
 		scope: "input",
 		ownerItemId,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: lineUid,
 		}),
@@ -156,7 +156,7 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 				id: "active",
 				ownerItemId: firstOwner.id,
 				lineUid: "c",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "c",
 				}),

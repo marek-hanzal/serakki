@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -79,7 +79,7 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 	].map((index) => ({
 		id: `request:${index}`,
 		ownerItemId: `owner:${index}`,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:workshop:build",
 		}),
@@ -123,7 +123,7 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 		jobId: `job:${index}`,
 		ownerItemId: `owner:${index}`,
 		itemUid: "workshop",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:workshop:build",
 		}),
@@ -136,7 +136,7 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 		jobId: job.id,
 		ownerItemId: job.ownerItemId,
 		itemUid: "workshop",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: job.lineUid,
 		}),

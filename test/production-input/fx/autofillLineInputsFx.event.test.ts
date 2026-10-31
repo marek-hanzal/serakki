@@ -1,11 +1,11 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Stream } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { readGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -37,7 +37,7 @@ describe("autofillLineInputsFx transition", () => {
 				if (mode === "queue")
 					yield* enqueueLineFx({
 						ownerItemId: "runtime:workshop",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:workshop:build",
 						}),
@@ -56,7 +56,7 @@ describe("autofillLineInputsFx transition", () => {
 					yield* autofillLineInputFx({
 						inputIndex: 0,
 						ownerItemId: "runtime:workshop",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:workshop:build",
 						}),
@@ -76,7 +76,7 @@ describe("autofillLineInputsFx transition", () => {
 						}),
 						itemUid: "workshop",
 						ownerItemId: "runtime:workshop",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:workshop:build",
 						}),
@@ -94,7 +94,7 @@ describe("autofillLineInputsFx transition", () => {
 					expect(
 						yield* autofillLineInputFx({
 							ownerItemId: "runtime:workshop",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:workshop:build",
 							}),

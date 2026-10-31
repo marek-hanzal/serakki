@@ -19,7 +19,7 @@ The densest islands have local maps:
 | Island | Domains | Map |
 | --- | --- | --- |
 | Runtime and session | Runtime, events, Tick, persistence, playable and installed Game | [`src/game-runtime/README.md`](src/game-runtime/README.md) |
-| Production | Condition, input, Line definitions, Production uses, execution, delivery and Outcomes | [`src/production-line/README.md`](src/production-line/README.md) |
+| Production | Line definitions, shared evaluation, timed Production, delivery, immediate reactions and Outcomes | [`src/production-line/README.md`](src/production-line/README.md) |
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](src/game-scene/README.md) |
 | Player entry | Tutorial, practice sessions, authored letter and entry preference | [`src/game-onboarding/README.md`](src/game-onboarding/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](src/game-config/README.md) |
@@ -47,7 +47,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `simulation-time` | Immutable fixed simulation quantum | [`src/simulation-time/constant/SimulationStepMs.ts`](src/simulation-time/constant/SimulationStepMs.ts) |
 | `game-time` | Game-minute clock advancement and derived day/night and special-phase facts | [`readGameTimeFn`](src/game-time/fn/readGameTimeFn.ts), [`advanceGameTimeFn`](src/game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | Fixed-step budget, replay and lifecycle advancement | [`src/game-tick/fx/advanceRuntimeStepFx.ts`](src/game-tick/fx/advanceRuntimeStepFx.ts) |
-| `item-schedule` | Independent Lifetime and Interval evaluation, lifetime across storage, saved phase/selection and owner/material expiry | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](src/item-schedule/fx/advanceItemSchedulesFx.ts) |
+| `item-schedule` | Lifetime across storage, saved Interval phase and atomic pulse attempts without Jobs | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](src/item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](src/game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save execution scope and fail-stop lifecycle | [`src/game-session/fx/createGameSessionFx.ts`](src/game-session/fx/createGameSessionFx.ts) |
 | `playable-game` | Package-independent live Game capability and resource URLs | [`src/playable-game/type/PlayableGame.ts`](src/playable-game/type/PlayableGame.ts) |
@@ -77,7 +77,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `outcome` | Typed Item/Move/Space/Space-reset/Playlist outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-action` | Immediate action admission, inputs and unit settlement | [`src/production-action/fx/resolveActionRuleFx.ts`](src/production-action/fx/resolveActionRuleFx.ts) |
 | `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fx/resolveInputRunFx.ts`](src/production-input/fx/resolveInputRunFx.ts) |
-| `production-line` | Line definitions, rules, reads and run planning | [`src/production-line/README.md`](src/production-line/README.md) |
+| `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](src/production-line/README.md) |
 | `production-job` | Queue, reservation, start, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](src/production-job/fx/enqueueLineFx.ts) |
 | `production-delivery` | Outbound allocation, travel, reconciliation and settlement | [`src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts`](src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts) |
 | `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](src/production-authoring/ui/LineFields.tsx) |

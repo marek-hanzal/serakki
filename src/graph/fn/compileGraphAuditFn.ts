@@ -31,6 +31,7 @@ export const compileGraphAuditFn = (
 					"move-outcome",
 					"playlist-outcome",
 					"restore-outcome",
+					"remove-outcome",
 					"merge-restore",
 					() => true,
 				)

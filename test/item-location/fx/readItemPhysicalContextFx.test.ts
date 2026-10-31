@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,7 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createTemporaryMaterialLifecycleTestConfig } from "~test/item-schedule/fx/temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
@@ -108,7 +108,7 @@ describe("readItemPhysicalContextFx", () => {
 				});
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: material.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "buffer",
 					}),
@@ -123,7 +123,7 @@ describe("readItemPhysicalContextFx", () => {
 					return yield* Effect.die(new Error("Missing material."));
 				yield* bufferInputMaterialForTestFx({
 					ownerItemId: "owner",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:owner",
 					}),
@@ -133,7 +133,7 @@ describe("readItemPhysicalContextFx", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: "owner",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:owner",
 					}),

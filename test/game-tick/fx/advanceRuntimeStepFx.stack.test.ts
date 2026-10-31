@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -125,7 +125,7 @@ it("freezes sleeping queues, running and ready Jobs and own clocks while tops, r
 				location: {
 					scope: "input" as const,
 					ownerItemId: "owner:0",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:buffer",
 					}),
@@ -150,7 +150,7 @@ it("freezes sleeping queues, running and ready Jobs and own clocks while tops, r
 			{
 				id: "waiting",
 				ownerItemId: "owner:4",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:workshop:build",
 				}),

@@ -4,14 +4,14 @@ import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
 import { ItemSimpleDefaultControls } from "~/item-detail/ui/ItemSimpleDefaultControls";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 
 interface ItemDetailSimpleDefaultLineProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly disabled: boolean;
 	readonly stale: boolean;
 	readonly target: ItemDetailControl.Target;
-	readonly line: LineExecutionDefinition;
+	readonly line: ItemLineUse;
 }
 
 /** A detailed Line adds its cost and description to Simple facts, without full-view job controls. */

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -17,7 +17,7 @@ import type { GameSession } from "~/game-session/type/GameSession";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const originalWindow = globalThis.window;
 const runRendererEffectFn = <Value>(effect: Effect.Effect<Value>) => Effect.runSync(effect);
@@ -184,7 +184,7 @@ describe("Game diagnostics", () => {
 					{
 						id: "request:water:1",
 						ownerItemId: "runtime:item:well",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:water",
 						}),
@@ -201,7 +201,7 @@ describe("Game diagnostics", () => {
 					queueAdded: [
 						{
 							requestId: "request:water:1",
-							executionUid: readLineExecutionUidFn({
+							executionUid: readItemLineUseUidFn({
 								type: "production",
 								uid: "line:water",
 							}),
@@ -301,7 +301,7 @@ describe("Game diagnostics", () => {
 									target: {
 										kind: "line-input",
 										ownerItemId: "runtime:item:upgrade",
-										executionUid: readLineExecutionUidFn({
+										executionUid: readItemLineUseUidFn({
 											type: "production",
 											uid: "line:upgrade",
 										}),

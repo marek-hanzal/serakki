@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -173,7 +173,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			...itemFn(`material:${index}`, "material", {
 				scope: "input",
 				ownerItemId: owner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:reserve",
 				}),
@@ -229,7 +229,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 		id: "job",
 		ownerItemId: owner.id,
 		lineUid: "line:reserve",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:reserve",
 		}),

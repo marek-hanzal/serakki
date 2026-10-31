@@ -9,7 +9,7 @@ import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabi
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 const games: PlayableGame[] = [];

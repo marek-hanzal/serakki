@@ -1,23 +1,23 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
-import { resolveLineRunFx } from "~/line-execution/fx/resolveLineRunFx";
-import { isItemProductionAdmissionOpenFn } from "~/line-execution/fn/isItemProductionAdmissionOpenFn";
-import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
+import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
+import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
+import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
 
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { JobSchema } from "~/line-execution/schema/JobSchema";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
-import type { LineExecutionDefinition } from "~/line-execution/type/LineExecutionDefinition";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 
 export namespace readItemLineInputsFx {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly line: LineExecutionDefinition;
+		readonly line: ItemLineUse;
 		readonly runtime: RuntimeSchema.Type;
 	}
 
@@ -111,11 +111,11 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 			} else continue;
 			const lifetimeActive =
 				item.schedule?.remainingDurationMs !== undefined &&
-				item.item.lifetime !== undefined;
+				item.item.lifetime !== undefined &&
+				item.schedule.remainingDurationMs > 0;
 			const intervalActive =
 				item.schedule?.remainingIntervalMs !== undefined &&
-				item.item.interval !== undefined &&
-				item.schedule.remainingDurationMs !== 0;
+				item.item.interval !== undefined;
 			if (!lifetimeActive && !intervalActive) continue;
 			const kind = lifetimeActive ? "expiry" : "cycle";
 			const remaining = lifetimeActive

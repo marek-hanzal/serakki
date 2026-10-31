@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { sourceLocation } from "~test/production-input/support/inputRuntimeTestConfig";
 import { Effect } from "effect";
@@ -206,11 +206,11 @@ it("returns multiple claims in runtime order from current owners or exact fallba
 	const reconciled = Effect.runSync(
 		reconcileOutboundDeliveriesRuntimeFx({
 			runtime,
-			returnLineUidsByOwnerItemId: new Map([
+			returnExecutionUidsByOwnerItemId: new Map([
 				[
 					producer.id,
 					new Set([
-						readLineExecutionUidFn({
+						readItemLineUseUidFn({
 							type: "production",
 							uid: lineUid,
 						}),

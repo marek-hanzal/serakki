@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -8,17 +8,16 @@ import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
-import { removeItemRuntimeTransitionFx } from "~/item-interaction/fx/removeItemRuntimeTransitionFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 
 const startProps = {
 	ownerItemId: "runtime:forge",
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: "line:forge:run",
 	}),
@@ -88,84 +87,6 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 });
 
 describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
-	it("cancels pending termination work when an unrelated removal deletes its owner", () => {
-		const config = createJobTestConfig();
-		const terminalConfig = {
-			...config,
-			items: {
-				...config.items,
-				forge: {
-					...config.items.forge,
-					units: {
-						amount: 1,
-						lines: [
-							"line:forge:run",
-						],
-					},
-					lines: config.items.forge.lines.map((line) => ({
-						...line,
-						input: [],
-					})),
-				},
-			},
-		};
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnItemFx({
-					id: "runtime:forge",
-					itemUid: "forge",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				});
-				const runtime = yield* readRuntimeFx();
-				const withWork = {
-					...runtime,
-					items: runtime.items.map((item) =>
-						item.id === owner.id
-							? {
-									...item,
-									remainingUnits: 0,
-								}
-							: item,
-					),
-					jobQueue: [
-						{
-							id: "request:termination",
-							ownerItemId: owner.id,
-							executionUid: readLineExecutionUidFn({
-								type: "units",
-								uid: "line:forge:run",
-							}),
-							terminalCause: "depleted" as const,
-						},
-					],
-					jobs: [],
-				};
-				return yield* removeItemRuntimeTransitionFx({
-					itemId: owner.id,
-					revision: owner.revision,
-					runtime: withWork,
-				});
-			}).pipe(
-				useGameFx({
-					config: terminalConfig,
-				}),
-			),
-		);
-		expect(result.runtime.items.some((item) => item.id === "runtime:forge")).toBe(false);
-		expect(result.runtime.jobQueue).toEqual([]);
-		expect(result.runtime.jobs).toEqual([]);
-		expect(result.events.filter((event) => event.type === "job:aborted")).toEqual([]);
-	});
-
 	it("rejects removing an owner with active and queued work", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {

@@ -1,7 +1,7 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { sourceLocation } from "~test/production-input/support/inputRuntimeTestConfig";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { JobSchema } from "~/line-execution/schema/JobSchema";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { outboundFn, owner } from "../advanceDeliveriesRuntimeFx.test/fixtures";
 
 export const lineUid = "line:workshop:build";
@@ -63,7 +63,7 @@ export const storedFn = (id: string, expired = false) =>
 		location: {
 			scope: "input",
 			ownerItemId: producer.id,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: lineUid,
 			}),
@@ -75,7 +75,7 @@ export const jobFn = (ownerItemId: string, lineUid: string): JobSchema.Type => (
 	id: `job:${ownerItemId}:${lineUid}`,
 	ownerItemId,
 	lineUid,
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: lineUid,
 	}),

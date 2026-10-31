@@ -39,12 +39,44 @@ export const createConfigFn = (
 ) => {
 	const replacement = itemFn(sameDefinition ? "old" : "new", {
 		...timer,
-		lines:
-			timer.interval === undefined
+		lines: [
+			...(timer.lifetime === undefined
 				? []
 				: [
-						LineSchema.parse({...constantLineConditions,uid: "pulse",title: "Pulse",input: []}),
-					],
+						LineSchema.parse({
+							...constantLineConditions,
+							uid: "remove",
+							title: "Remove",
+							input: [],
+							outcome: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "remove",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					]),
+			...(timer.interval === undefined
+				? []
+				: [
+						LineSchema.parse({
+							...constantLineConditions,
+							uid: "pulse",
+							title: "Pulse",
+							input: [],
+						}),
+					]),
+		],
 	});
 	return GameConfigSchema.parse({
 		...constantConditions,
@@ -106,7 +138,8 @@ export const createConfigFn = (
 			],
 		},
 		items: {
-			mover: itemFn("mover", {merge: [
+			mover: itemFn("mover", {
+				merge: [
 					{
 						action: "consume",
 						effect: "replace",
@@ -116,7 +149,14 @@ export const createConfigFn = (
 						},
 						result: replacement.uid,
 					},
-				],lines:[LineSchema.parse({...constantLineConditions,uid: "move",title: "Move",input: [],outcome: OutcomeTableSchema.parse([
+				],
+				lines: [
+					LineSchema.parse({
+						...constantLineConditions,
+						uid: "move",
+						title: "Move",
+						input: [],
+						outcome: OutcomeTableSchema.parse([
 							{
 								weight: 1,
 								...constantOutcomeConditions,
@@ -133,12 +173,35 @@ export const createConfigFn = (
 									},
 								],
 							},
-						])})],production:{maxQueueSize:1,lines:[{uid:"move",lineUid:"move",runtimeMs:100,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]}}),
+						]),
+					}),
+				],
+				production: {
+					maxQueueSize: 1,
+					lines: [
+						{
+							uid: "move",
+							lineUid: "move",
+							runtimeMs: 100,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
+			}),
 			old: sameDefinition
 				? replacement
 				: itemFn("old", {
-						lifetime: {durationMs: 10000,lines:[]},
-						interval: {intervalMs: 10000,lines:[]},
+						lifetime: {
+							durationMs: 10000,
+							lines: [],
+						},
+						interval: {
+							intervalMs: 10000,
+							lines: [],
+						},
 					}),
 			...(sameDefinition
 				? {}

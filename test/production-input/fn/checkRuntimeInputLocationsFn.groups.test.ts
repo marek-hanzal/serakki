@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -21,7 +21,7 @@ describe("input-buffer snapshot grouping", () => {
 		const groups = [
 			{
 				ownerItemId: "a|b",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "c",
 				}),
@@ -33,7 +33,7 @@ describe("input-buffer snapshot grouping", () => {
 			},
 			{
 				ownerItemId: "a",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "b|c",
 				}),
@@ -45,7 +45,7 @@ describe("input-buffer snapshot grouping", () => {
 			},
 			{
 				ownerItemId: "a|b",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "c",
 				}),

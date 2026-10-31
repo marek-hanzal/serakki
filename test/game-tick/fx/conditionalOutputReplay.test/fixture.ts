@@ -38,7 +38,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();
 	const producer = base.items.producer;
 	const line = producer.lines[0];
-	return GameConfigSchema.parse({
+	const config = GameConfigSchema.parse({
 		...base,
 		ruleSets: [
 			...base.ruleSets,
@@ -234,4 +234,20 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			},
 		},
 	});
+	const endingLines = [
+		config.items.temporaryPlain.lines[0],
+		config.items.temporaryOutput.lines[0],
+		config.items.payer.lines[0],
+		...config.items.producer.lines.filter(
+			(definition) => definition.uid === "producer:termination",
+		),
+	];
+	for (const ending of endingLines)
+		for (const set of ending.outcome ?? [])
+			for (const roll of set.roll)
+				roll.outcome.unshift({
+					type: "remove",
+					...constantOutcomeConditions,
+				});
+	return config;
 };

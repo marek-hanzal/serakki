@@ -6,7 +6,7 @@ import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { configFn, itemFn, lineFn, outputFn } from "../fn/compileGraphFactsFn.test/fixtures";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
-it("counts Move-only lines as behavior without inventing producers", async () => {
+it("counts command-only Lines as behavior without inventing producers", async () => {
 	const move = [
 		{
 			weight: 1,
@@ -87,6 +87,28 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 						lineFn("empty"),
 					],
 				}),
+				remover: itemFn("remover", {
+					lines: [
+						lineFn("clear", {
+							outcome: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "remove",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					],
+				}),
 				product: itemFn("product"),
 			}),
 		),
@@ -134,12 +156,14 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 		"mover",
 		"mixed",
 		"dj",
+		"remover",
 	])
 		expect(behavior.matches.map((match) => match.nodeId)).not.toContain(`item:${uid}`);
 	expect(behavior.matches.map((match) => match.nodeId)).toContain("item:passive");
 	for (const uid of [
 		"mover",
 		"dj",
+		"remover",
 	])
 		expect(unproduced.matches.map((match) => match.nodeId)).toContain(`item:${uid}`);
 	const mover = unproduced.matches.find((match) => match.nodeId === "item:mover")!;

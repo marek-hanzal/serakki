@@ -18,13 +18,11 @@ const fixtureFn = () => {
 		{
 			...first,
 			uid: "second",
-			default: false,
 			title: "Second",
 		},
 		{
 			...first,
 			uid: "third",
-			default: false,
 			title: "Third",
 		},
 	];

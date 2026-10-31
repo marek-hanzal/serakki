@@ -1,20 +1,23 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createConfigFn, readCheckedFx, setupFx } from "./replacementSchedule.test/fixture";
 
-it("does not age a fresh disabled Lifetime using the replaced definition's enable state", () => {
+it("does not retroactively age a fresh Lifetime or implicitly remove its surviving owner", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "mover",
-				executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "move",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -30,12 +33,15 @@ it("does not age a fresh disabled Lifetime using the replaced definition's enabl
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
-					lifetime: {durationMs: 100,lines:[]},
+					lifetime: {
+						durationMs: 100,
+						lines: [],
+					},
 				}),
 			}),
 		),
 	);
-	for (const transition of result) {
+	for (const [index, transition] of result.entries()) {
 		expect(transition.runtime.items).toHaveLength(1);
 		expect(transition.runtime.items[0]).toMatchObject({
 			id: "target",
@@ -43,10 +49,12 @@ it("does not age a fresh disabled Lifetime using the replaced definition's enabl
 				uid: "new",
 			},
 			schedule: {
-				remainingDurationMs: 100,
+				remainingDurationMs: index === 0 ? 100 : 0,
 			},
 		});
-		expect(transition.events.some((event) => event.type === "item:expired")).toBe(false);
+		expect(transition.events.filter((event) => event.type === "item:expired")).toHaveLength(
+			index === 0 ? 0 : 1,
+		);
 	}
 });
 
@@ -61,7 +69,10 @@ it.each([
 				const before = yield* setupFx;
 				yield* enqueueLineFx({
 					ownerItemId: "mover",
-					executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "move",
+					}),
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -79,14 +90,19 @@ it.each([
 				});
 				const second = yield* readCheckedFx;
 				expect(second.runtime.items).toEqual([]);
-				expect(second.events.filter((event) => event.type === "item:expired")).toHaveLength(
-					1,
-				);
+				expect(
+					second.events.filter((event) => event.type === "item:disappeared"),
+				).toHaveLength(1);
 			}).pipe(
 				useGameFx({
 					config: createConfigFn(
 						{
-							lifetime: {durationMs: 100,lines:[]},
+							lifetime: {
+								durationMs: 100,
+								lines: [
+									"remove",
+								],
+							},
 						},
 						sameDefinition,
 					),
@@ -102,7 +118,10 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 			yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "mover",
-				executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "move",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -119,16 +138,17 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 			});
 			const second = yield* readCheckedFx;
 			expect(second.runtime.items[0]?.schedule?.pulseSequence).toBe(1);
-			expect(second.runtime.jobs).toHaveLength(1);
-			expect(second.runtime.jobs[0]).toMatchObject({
-				ownerItemId: "target",
-				lineUid: "pulse",executionUid:readLineExecutionUidFn({type:"production",uid:"pulse"}),
-				remainingMs: 1000,
-			});
+			expect(second.runtime.jobs).toEqual([]);
+			expect(second.runtime.jobQueue).toEqual([]);
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
-					interval: {intervalMs: 100,lines:[]},
+					interval: {
+						intervalMs: 100,
+						lines: [
+							"pulse",
+						],
+					},
 				}),
 			}),
 		),
@@ -155,11 +175,18 @@ it("ages a replacement normally when it already existed before the step", () => 
 			});
 			const after = yield* readCheckedFx;
 			expect(after.runtime.items).toEqual([]);
-			expect(after.events.filter((event) => event.type === "item:expired")).toHaveLength(1);
+			expect(after.events.filter((event) => event.type === "item:disappeared")).toHaveLength(
+				1,
+			);
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
-					lifetime: {durationMs: 100,lines:[]},
+					lifetime: {
+						durationMs: 100,
+						lines: [
+							"remove",
+						],
+					},
 				}),
 			}),
 		),
@@ -169,8 +196,14 @@ it("ages a replacement normally when it already existed before the step", () => 
 it("transport still ages the preserved schedule using its step-start physical rule context", () => {
 	const config = createConfigFn({});
 	delete config.items.mover!.merge;
-	config.items.mover!.lifetime = {durationMs: 500,lines:[]};
-	config.items.mover!.interval = {intervalMs: 200,lines:[]};
+	config.items.mover!.lifetime = {
+		durationMs: 500,
+		lines: [],
+	};
+	config.items.mover!.interval = {
+		intervalMs: 200,
+		lines: [],
+	};
 	config.items.old!.merge = [
 		{
 			action: "space",
@@ -186,7 +219,10 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			const before = yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "mover",
-				executionUid:readLineExecutionUidFn({type:"production",uid:"move"}),
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "move",
+				}),
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -213,7 +249,7 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			expect(
 				second.runtime.items.find((item) => item.id === "mover")?.schedule,
 			).toMatchObject({
-				remainingDurationMs: 400,
+				remainingDurationMs: 300,
 				remainingIntervalMs: 200,
 				pulseSequence: 1,
 			});

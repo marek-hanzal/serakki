@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -18,8 +18,8 @@ import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import { JobOwnerBusyError } from "~/line-execution/error/JobOwnerBusyError";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const originalWindow = globalThis.window;
 const ownerItemId = "runtime:item:depleted-owner";
@@ -89,7 +89,7 @@ describe("Game fatal-state diagnostics", () => {
 					itemUid: ownerDefinition.uid,
 					jobId: "job:last",
 					ownerItemId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:finite:work",
 					}),
@@ -134,7 +134,7 @@ describe("Game fatal-state diagnostics", () => {
 						id: "job:last",
 						ownerItemId,
 						lineUid: "line:finite:work",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:finite:work",
 						}),
@@ -145,7 +145,7 @@ describe("Game fatal-state diagnostics", () => {
 				jobQueue: requestIds.map((id) => ({
 					id,
 					ownerItemId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:finite:work",
 					}),

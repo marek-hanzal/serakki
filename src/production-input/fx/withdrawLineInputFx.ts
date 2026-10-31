@@ -6,7 +6,7 @@ import { LineInputEmptyError } from "~/production-input/error/LineInputEmptyErro
 import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { readItemMaterialInputFx } from "~/production-input/fx/readItemMaterialInputFx";
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
-import { readBoardItemLineFx } from "~/line-execution/fx/readBoardItemLineFx";
+import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { returnBufferedLineItemsFx } from "./returnBufferedLineItemsFx";
 
@@ -78,7 +78,7 @@ export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
 			const clearedRequestCount = runtime.jobQueue.length - remainingRequests.length;
 			// Targeted Autofill owns pending deliveries without creating queue intent.
 			const nextRuntime = yield* reconcileOutboundDeliveriesRuntimeFx({
-				returnLineUidsByOwnerItemId: new Map([
+				returnExecutionUidsByOwnerItemId: new Map([
 					[
 						ownerItemId,
 						new Set([

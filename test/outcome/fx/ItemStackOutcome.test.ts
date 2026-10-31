@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -22,7 +22,7 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it("queued Stack and Restore keep later Move bound to their original owner while ordinary later outputs still settle", () => {
@@ -115,7 +115,7 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 		Effect.gen(function* () {
 			yield* enqueueLineFx({
 				ownerItemId: "original",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "stack-owner",
 				}),
@@ -128,7 +128,7 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 			const top = yield* activeFx("result");
 			yield* enqueueLineFx({
 				ownerItemId: top.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "restore-owner",
 				}),
@@ -207,7 +207,7 @@ it("empty Restore from an ordinary queued outcome removes its exact owner and fr
 		Effect.gen(function* () {
 			yield* enqueueLineFx({
 				ownerItemId: "original",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "empty-restore",
 				}),

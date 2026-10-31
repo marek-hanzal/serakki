@@ -1,16 +1,16 @@
-import { readItemLineExecutionsFn } from "~/line-execution/fn/readItemLineExecutionsFn";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { Effect, Option, Result } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { resolveActiveJobStatusFx } from "~/line-execution/fx/resolveActiveJobStatusFx";
-import type { JobStatusEnumSchema } from "~/line-execution/schema/JobStatusEnumSchema";
-import type { JobQueueRequestSchema } from "~/line-execution/schema/JobQueueRequestSchema";
-import { narrowLineOwnerItemFn } from "~/line-execution/fn/narrowLineOwnerItemFn";
+import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
+import type { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
+import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
+import { narrowLineOwnerItemFn } from "~/production-job/fn/narrowLineOwnerItemFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
-import { resolveLineStartFx } from "~/line-execution/fx/resolveLineStartFx";
+import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
-import { assertLineEnqueueConditionsFx } from "~/line-execution/fx/assertLineEnqueueConditionsFx";
+import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
@@ -59,7 +59,7 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 	readonly workLineUids: ReadonlySet<IdSchema.Type>;
 }) {
 	const visibleLineUids = new Set<IdSchema.Type>();
-	for (const line of readItemLineExecutionsFn({
+	for (const line of readItemLineUsesFn({
 		item: lineOwner,
 	})) {
 		if (!workLineUids.has(line.uid)) continue;
@@ -98,10 +98,7 @@ const readQueuedLineSupplyStatusFx = Effect.fn("readQueuedLineSupplyStatusFx")(f
 			candidate.executionUid === request.executionUid && candidate.materialSelected,
 	);
 	if (selected !== undefined)
-		return selected.id === request.id &&
-			start.run.ready &&
-			!start.hasPendingDeliveries &&
-			!start.hasExpiredInput
+		return selected.id === request.id && start.run.ready && !start.hasPendingDeliveries
 			? ("inputs-ready" as const)
 			: ("waiting-inputs" as const);
 	const coverage = yield* readLineInputAutofillCoverageFx({

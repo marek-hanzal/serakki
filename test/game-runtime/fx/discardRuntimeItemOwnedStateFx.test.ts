@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const config = createJobTestConfig();
@@ -36,7 +36,7 @@ const passiveChild = {
 	location: {
 		scope: "input" as const,
 		ownerItemId: root.id,
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:forge:run",
 		}),
@@ -116,7 +116,7 @@ it("clears a leaf's explicit-null Default and still reconciles an unrelated outb
 			target: {
 				kind: "line-input" as const,
 				ownerItemId: "departed-owner",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -200,7 +200,7 @@ it("rejects active or queued work anywhere beneath the discarded ownership tree"
 		const busyEntry = {
 			id: busyId,
 			ownerItemId: passiveChild.id,
-			executionUid: readLineExecutionUidFn({
+			executionUid: readItemLineUseUidFn({
 				type: "production",
 				uid: "line:missing",
 			}),

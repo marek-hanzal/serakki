@@ -1,4 +1,4 @@
-import { ListMusic, Map as MapIcon } from "lucide-react";
+import { ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
 import { match } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -11,6 +11,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const itemUids = new Set<IdSchema.Type>();
 	const spaces: string[] = [];
 	const playlists: string[] = [];
+	const removals: string[] = [];
 	for (const { outcome, label } of entries) {
 		match(outcome)
 			.with(
@@ -19,6 +20,14 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 				},
 				() => {
 					playlists.push(label);
+				},
+			)
+			.with(
+				{
+					type: "remove",
+				},
+				() => {
+					removals.push(label);
 				},
 			)
 			.with(
@@ -67,6 +76,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 		],
 		spaces,
 		playlists,
+		removals,
 	};
 };
 
@@ -116,6 +126,15 @@ export const OutcomeOption = ({
 				>
 					<ListMusic className="size-4" />
 					{playlist}
+				</span>
+			))}
+			{previews.removals.map((label, index) => (
+				<span
+					key={`remove:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<Trash2 className="size-4" />
+					{label}
 				</span>
 			))}
 		</StudioCollectionOption>

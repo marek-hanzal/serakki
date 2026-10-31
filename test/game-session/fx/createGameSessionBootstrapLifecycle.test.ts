@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -6,9 +6,9 @@ import { beforeEach, vi } from "vitest";
 import { TestClock } from "effect/testing";
 
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 
 const bootstrap = vi.hoisted(
 	(): {
@@ -139,7 +139,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				yield* preparation.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:forge:run",
 						}),

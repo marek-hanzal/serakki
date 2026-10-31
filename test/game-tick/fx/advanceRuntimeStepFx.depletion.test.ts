@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -10,8 +10,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
-import { createJobTestConfig } from "~test/line-execution/support/jobTestConfig";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 it("does not announce a queued job erased by another job's template outcome in the same step", () => {
 	const base = createJobTestConfig();
@@ -90,7 +90,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 			}
 			yield* enqueueLineFx({
 				ownerItemId: "owner:a",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:forge:run",
 				}),
@@ -103,7 +103,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 						id: "job:b",
 						ownerItemId: "owner:b",
 						lineUid: "line:forge:run",
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: "line:forge:run",
 						}),

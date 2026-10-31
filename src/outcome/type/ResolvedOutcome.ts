@@ -13,8 +13,13 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.SpaceReset
 	| ResolvedOutcome.Playlist
 	| ResolvedOutcome.Stack
-	| ResolvedOutcome.Restore;
+	| ResolvedOutcome.Restore
+	| ResolvedOutcome.Remove;
 export namespace ResolvedOutcome {
+	export interface Remove {
+		readonly type: "remove";
+		readonly ownerItemId: IdSchema.Type;
+	}
 	export interface Stack {
 		readonly type: "stack";
 		readonly lineUid?: IdSchema.Type;

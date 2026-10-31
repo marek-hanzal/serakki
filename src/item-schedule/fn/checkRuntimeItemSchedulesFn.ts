@@ -2,7 +2,7 @@ import type { ItemScheduleIssueSchema } from "~/item-schedule/schema/ItemSchedul
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-/** Validates phase/lifetime against the immutable schedule, including exhausted saved owners. */
+/** Validates phase/lifetime against the immutable schedule, including saved countdowns whose one-shot stimulus already fired. */
 export const checkRuntimeItemSchedulesFn = (
 	runtime: RuntimeSchema.Type,
 ): ItemScheduleIssueSchema.Type[] => {

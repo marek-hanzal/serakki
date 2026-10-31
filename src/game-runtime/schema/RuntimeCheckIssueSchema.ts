@@ -4,18 +4,17 @@ import { z } from "zod";
 import { ItemScheduleIssueSchema } from "~/item-schedule/schema/ItemScheduleIssueSchema";
 
 import { DeliveryTargetIssueSchema } from "~/production-delivery/schema/DeliveryTargetIssueSchema";
-import { DuplicateJobIdIssueSchema } from "~/line-execution/schema/DuplicateJobIdIssueSchema";
-import { JobLineMissingIssueSchema } from "~/line-execution/schema/JobLineMissingIssueSchema";
-import { JobTerminalCauseInvalidIssueSchema } from "~/line-execution/schema/JobTerminalCauseInvalidIssueSchema";
-import { JobOwnerMissingIssueSchema } from "~/line-execution/schema/JobOwnerMissingIssueSchema";
-import { JobOwnerMultipleActiveIssueSchema } from "~/line-execution/schema/JobOwnerMultipleActiveIssueSchema";
-import { JobOwnerNotOnGridIssueSchema } from "~/line-execution/schema/JobOwnerNotOnGridIssueSchema";
-import { JobDetachedOwnerInvalidIssueSchema } from "~/line-execution/schema/JobDetachedOwnerInvalidIssueSchema";
-import { JobQueueExceededIssueSchema } from "~/line-execution/schema/JobQueueExceededIssueSchema";
-import { JobConsumedMaterialStateIssueSchema } from "~/line-execution/schema/JobConsumedMaterialStateIssueSchema";
-import { JobMaterialInputIssueSchema } from "~/line-execution/schema/JobMaterialInputIssueSchema";
-import { JobMaterialOrphanIssueSchema } from "~/line-execution/schema/JobMaterialOrphanIssueSchema";
-import { JobTimeInvalidIssueSchema } from "~/line-execution/schema/JobTimeInvalidIssueSchema";
+import { DuplicateJobIdIssueSchema } from "~/production-job/schema/DuplicateJobIdIssueSchema";
+import { JobLineMissingIssueSchema } from "~/production-job/schema/JobLineMissingIssueSchema";
+import { JobOwnerMissingIssueSchema } from "~/production-job/schema/JobOwnerMissingIssueSchema";
+import { JobOwnerMultipleActiveIssueSchema } from "~/production-job/schema/JobOwnerMultipleActiveIssueSchema";
+import { JobOwnerNotOnGridIssueSchema } from "~/production-job/schema/JobOwnerNotOnGridIssueSchema";
+import { TransientItemLocationIssueSchema } from "./TransientItemLocationIssueSchema";
+import { JobQueueExceededIssueSchema } from "~/production-job/schema/JobQueueExceededIssueSchema";
+import { JobConsumedMaterialStateIssueSchema } from "~/production-job/schema/JobConsumedMaterialStateIssueSchema";
+import { JobMaterialInputIssueSchema } from "~/production-job/schema/JobMaterialInputIssueSchema";
+import { JobMaterialOrphanIssueSchema } from "~/production-job/schema/JobMaterialOrphanIssueSchema";
+import { JobTimeInvalidIssueSchema } from "~/production-job/schema/JobTimeInvalidIssueSchema";
 import { InputCapacityExceededIssueSchema } from "~/production-input/schema/InputCapacityExceededIssueSchema";
 import { InputLineMissingIssueSchema } from "~/production-input/schema/InputLineMissingIssueSchema";
 import { InputOwnerMissingIssueSchema } from "~/production-input/schema/InputOwnerMissingIssueSchema";
@@ -27,8 +26,8 @@ import { ItemStackIssueSchema } from "./ItemStackIssueSchema";
 import { ItemUnitsIssueSchema } from "./ItemUnitsIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
 import { LocationUnavailableIssueSchema } from "./LocationUnavailableIssueSchema";
-import { DefaultLineIssueSchema } from "~/line-execution/schema/DefaultLineIssueSchema";
-import { LineInputClosedIssueSchema } from "~/line-execution/schema/LineInputClosedIssueSchema";
+import { DefaultLineIssueSchema } from "~/production-job/schema/DefaultLineIssueSchema";
+import { LineInputClosedIssueSchema } from "~/production-job/schema/LineInputClosedIssueSchema";
 import { CurrentPlaylistMissingIssueSchema } from "./CurrentPlaylistMissingIssueSchema";
 
 /**
@@ -42,9 +41,8 @@ export const RuntimeCheckIssueSchema = z
 		JobOwnerMissingIssueSchema,
 		JobOwnerMultipleActiveIssueSchema,
 		JobOwnerNotOnGridIssueSchema,
-		JobDetachedOwnerInvalidIssueSchema,
+		TransientItemLocationIssueSchema,
 		JobLineMissingIssueSchema,
-		JobTerminalCauseInvalidIssueSchema,
 		JobQueueExceededIssueSchema,
 		JobTimeInvalidIssueSchema,
 		JobMaterialOrphanIssueSchema,

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -11,9 +11,9 @@ import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
-import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
+import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 
 it("keeps queued material identities intact, uses idle alternatives, and retries after clearing their queue", () => {
 	const workshop = inputRuntimeTestConfig.items.workshop;
@@ -47,16 +47,12 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 					},
 				],
 				production: {
-					maxQueueSize: 1,
+					...workshop.production!,
 					lines: [
 						{
+							...workshop.production!.lines[0],
 							uid: "recycle",
 							lineUid: "recycle",
-							runtimeMs: 0,
-							default: false,
-							ui: "default",
-							show: "condition:always",
-							hide: "condition:never",
 						},
 					],
 				},
@@ -82,14 +78,14 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "receiver",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "recycle",
 				}),
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "queued",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:workshop:build",
 				}),

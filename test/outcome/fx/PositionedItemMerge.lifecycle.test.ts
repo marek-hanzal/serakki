@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -6,8 +6,8 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
-import { cancelItemJobFx } from "~/line-execution/fx/cancelItemJobFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
@@ -150,7 +150,7 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 			])
 				yield* enqueueLineFx({
 					ownerItemId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: lineUid,
 					}),

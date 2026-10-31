@@ -128,9 +128,7 @@ const readStudioGameDiagnosticTargetsFn = (
 	].flatMap((itemUid) => {
 		const item = project.config.itemById.get(itemUid);
 		const pathSection =
-			item === undefined
-				? undefined
-				: readSectionForPathFn(diagnostic.path.slice(2));
+			item === undefined ? undefined : readSectionForPathFn(diagnostic.path.slice(2));
 		return item === undefined
 			? []
 			: [

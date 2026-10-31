@@ -62,6 +62,19 @@ export const readOutcomePresentationFn = ({
 		)
 		.with(
 			{
+				type: "remove",
+			},
+			() => ({
+				label: "Remove",
+				searchTerms: [
+					"remove",
+					"owner",
+				],
+				summary: "Remove this exact Item",
+			}),
+		)
+		.with(
+			{
 				type: "playlist",
 			},
 			(value) => {

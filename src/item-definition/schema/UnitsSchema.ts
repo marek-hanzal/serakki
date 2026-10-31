@@ -6,8 +6,8 @@ import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema
 /**
  * Finite unit supply of one concrete item instance, such as health, resource stock, or uses.
  *
- * An exhausted item follows the shared depletion lifecycle when its units reach zero. The optional
- * outcome is emitted exactly once from the depleted item's board origin.
+ * Reaching zero can trigger one referenced Line. The chosen Outcomes, rather than
+ * the Unit value itself, decide whether the Item stays, changes form or disappears.
  */
 export const UnitsSchema = z
 	.object({
@@ -17,11 +17,9 @@ export const UnitsSchema = z
 		amount: PositiveIntegerSchema.describe(
 			"The positive number of units owned by every fresh item instance.",
 		),
-		lines: LineReferencesSchema
-			.default([])
-			.describe(
-				"Line definitions eligible when this Item exhausts its Unit supply.",
-			),
+		lines: LineReferencesSchema.default([]).describe(
+			"Local Line definitions eligible at Unit depletion. Immediate reactions accept no Material inputs; Unit inputs are supported.",
+		),
 	})
 	.strict()
 	.meta({

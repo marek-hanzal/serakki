@@ -4,8 +4,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readDeliveryTravelDurationMsFn } from "~/production-delivery/fn/readDeliveryTravelDurationMsFn";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
-import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
-import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
+import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -18,7 +18,7 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 
 export namespace reconcileOutboundDeliveriesRuntimeFx {
 	export interface Props {
-		readonly returnLineUidsByOwnerItemId?: ReadonlyMap<
+		readonly returnExecutionUidsByOwnerItemId?: ReadonlyMap<
 			IdSchema.Type,
 			ReadonlySet<IdSchema.Type>
 		>;
@@ -46,7 +46,7 @@ const countStoredSlotRootsFn = (
 const readReconciliationLookupsFn = (runtime: RuntimeSchema.Type) => {
 	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	const storedQuantityBySlot = new Map<string, number>();
-	const closedLineUidsByOwnerItemId = new Map<IdSchema.Type, Set<IdSchema.Type>>();
+	const closedExecutionUidsByOwnerItemId = new Map<IdSchema.Type, Set<IdSchema.Type>>();
 	let duplicateItemIds = false;
 	for (const item of runtime.items) {
 		if (itemsById.has(item.id)) duplicateItemIds = true;
@@ -60,14 +60,15 @@ const readReconciliationLookupsFn = (runtime: RuntimeSchema.Type) => {
 		storedQuantityBySlot.set(key, (storedQuantityBySlot.get(key) ?? 0) + 1);
 	}
 	for (const job of runtime.jobs) {
-		const lines = closedLineUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
+		const lines =
+			closedExecutionUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
 		lines.add(job.executionUid);
-		closedLineUidsByOwnerItemId.set(job.ownerItemId, lines);
+		closedExecutionUidsByOwnerItemId.set(job.ownerItemId, lines);
 	}
 	return {
 		itemsById,
 		storedQuantityBySlot,
-		closedLineUidsByOwnerItemId,
+		closedExecutionUidsByOwnerItemId,
 		duplicateItemIds,
 	};
 };
@@ -84,7 +85,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 	"reconcileOutboundDeliveriesRuntimeFx",
 )(function* ({
 	returnFromByOwnerItemId,
-	returnLineUidsByOwnerItemId,
+	returnExecutionUidsByOwnerItemId,
 	runtime,
 }: reconcileOutboundDeliveriesRuntimeFx.Props) {
 	const outbound = runtime.items.filter(
@@ -112,13 +113,14 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		const line =
 			owner === undefined
 				? undefined
-				: readItemLineExecutionFn({
+				: readItemLineUseFn({
 						item: owner.item,
 						executionUid: target.executionUid,
 					});
 		let retained = false;
 		const returnRequested =
-			returnLineUidsByOwnerItemId?.get(target.ownerItemId)?.has(target.executionUid) === true;
+			returnExecutionUidsByOwnerItemId?.get(target.ownerItemId)?.has(target.executionUid) ===
+			true;
 		const ownerAcceptsInput =
 			owner?.location.scope === LocationScopeEnumSchema.enum.Board ||
 			owner?.location.scope === "stack";
@@ -138,7 +140,8 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 							executionUid: line.uid,
 							runtime: nextRuntime,
 						})
-					: indexed.closedLineUidsByOwnerItemId.get(owner.id)?.has(line.uid) === true)
+					: indexed.closedExecutionUidsByOwnerItemId.get(owner.id)?.has(line.uid) ===
+						true)
 			) {
 				const key = JSON.stringify([
 					owner.id,

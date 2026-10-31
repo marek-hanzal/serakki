@@ -2,7 +2,7 @@ import { constantProductionConditions } from "~test/condition/support/constantCo
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { ItemMutationReceiptSchema } from "~/authoring-mcp/schema/ItemMutationReceiptSchema";
-import { createJobTestConfig, jobTestResources } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import {
 	cleanupMcpHarnesses,

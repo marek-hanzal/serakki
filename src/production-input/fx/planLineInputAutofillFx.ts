@@ -4,8 +4,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
-import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
-import { readBoardItemLineFx } from "~/line-execution/fx/readBoardItemLineFx";
+import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
+import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
@@ -34,7 +34,7 @@ export namespace planLineInputAutofillFx {
 	export interface Result {
 		readonly entry: readonly Entry[];
 		readonly remainingMissingQuantity: number;
-		/** Raw per-slot counts from this read, before claim expiry, source exclusions or allocation. */
+		/** Raw per-slot counts from this read, before source exclusions or allocation. */
 		readonly materialByInputIndex: ReadonlyMap<number, MaterialCounts>;
 	}
 }
@@ -102,14 +102,8 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 			ownerItemId,
 			runtime,
 		});
-		const usableQuantity = storedItems.filter(
-			(item) => item.schedule?.remainingDurationMs !== 0,
-		).length;
-		const incomingQuantity = includeIncomingDeliveries
-			? deliveryClaims.filter(({ delivery }) => delivery.schedule?.remainingDurationMs !== 0)
-					.length
-			: 0;
-		// Expired roots still own capacity until terminal settlement removes them.
+		const storedQuantity = storedItems.length;
+		const incomingQuantity = includeIncomingDeliveries ? deliveryClaims.length : 0;
 		// Coverage may ignore in-flight supply, never its already admitted claims.
 		const occupiedQuantity = storedItems.length + deliveryClaims.length;
 		const closed =
@@ -147,7 +141,7 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 			),
 			maxQuantity: input.quantity.max ?? Infinity,
 			minQuantity: input.quantity.min,
-			plannedQuantity: usableQuantity + incomingQuantity,
+			plannedQuantity: storedQuantity + incomingQuantity,
 			occupiedQuantity,
 		});
 	}

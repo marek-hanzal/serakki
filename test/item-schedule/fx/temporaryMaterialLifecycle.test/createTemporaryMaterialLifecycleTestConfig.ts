@@ -83,7 +83,15 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 			],
 		},
 		items: {
-			owner: {...baseItem("owner"),lines:[{...constantLineConditions,uid: "line:owner",title: "Temporary material",description: "Consumes one or two temporary materials.",input: [
+			owner: {
+				...baseItem("owner"),
+				lines: [
+					{
+						...constantLineConditions,
+						uid: "line:owner",
+						title: "Temporary material",
+						description: "Consumes one or two temporary materials.",
+						input: [
 							{
 								type: "materials",
 								query: {
@@ -99,11 +107,68 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 								},
 								mode: "consume",
 							},
-						],outcome: guaranteedOutput("product")}],production:{maxQueueSize:2,lines:[{uid:"line:owner",lineUid:"line:owner",runtimeMs:runtimeMs,default:false,ui:"default",show:"condition:always",hide:"condition:never"}]}},
-			temporary: {...baseItem("temporary"),lines:[{...constantLineConditions,uid: "expiry:temporary",title: "Expiry",description: "Expiry",input: [],outcome: guaranteedOutput("residue")}],lifetime:{durationMs: 600,lines:["expiry:temporary"]}},
-			residue: {...baseItem("residue"),lines:[]},
-			product: {...baseItem("product"),lines:[]},
-			blocker: {...baseItem("blocker"),lines:[]},
+						],
+						outcome: guaranteedOutput("product"),
+					},
+				],
+				production: {
+					maxQueueSize: 2,
+					lines: [
+						{
+							uid: "line:owner",
+							lineUid: "line:owner",
+							runtimeMs: runtimeMs,
+							default: false,
+							ui: "default",
+							show: "condition:always",
+							hide: "condition:never",
+						},
+					],
+				},
+			},
+			temporary: {
+				...baseItem("temporary"),
+				lines: [
+					{
+						...constantLineConditions,
+						uid: "expiry:temporary",
+						title: "Expiry",
+						description: "Expiry",
+						input: [],
+						outcome: guaranteedOutput("residue").map((set) => ({
+							...set,
+							roll: set.roll.map((roll) => ({
+								...roll,
+								outcome: [
+									{
+										type: "remove",
+										...constantOutcomeConditions,
+									},
+									...roll.outcome,
+								],
+							})),
+						})),
+					},
+				],
+				lifetime: {
+					durationMs: 600,
+					lines: [
+						"expiry:temporary",
+					],
+				},
+			},
+			residue: {
+				...baseItem("residue"),
+				lines: [],
+			},
+			product: {
+				...baseItem("product"),
+				lines: [],
+			},
+			blocker: {
+				...baseItem("blocker"),
+				lines: [],
+			},
 		},
 		spaces: [
 			{

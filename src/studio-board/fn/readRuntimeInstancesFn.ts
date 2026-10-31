@@ -2,7 +2,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import type { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
-import { readItemTerminalStateFn } from "~/item-terminal/fn/readItemTerminalStateFn";
 
 /** Projects one canonical snapshot, retaining real location scopes and explicit absent identities. */
 export const readRuntimeInstancesFn = (
@@ -27,7 +26,6 @@ export const readRuntimeInstancesFn = (
 				location: item.location,
 				remainingUnits: readItemRemainingUnitsFn(item) ?? null,
 				remainingDurationMs: item.schedule?.remainingDurationMs ?? null,
-				termination: readItemTerminalStateFn(item) ?? null,
 			})),
 		missingItemIds: [
 			...(requested ?? []),

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -327,7 +327,7 @@ it("resolves held identities through physical ownership without making them Boar
 			item("buffer", {
 				scope: "input",
 				ownerItemId: "self",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
 				}),
@@ -346,7 +346,7 @@ it("resolves held identities through physical ownership without making them Boar
 			item("nested", {
 				scope: "input",
 				ownerItemId: "reserved",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "nested-line",
 				}),
@@ -355,7 +355,7 @@ it("resolves held identities through physical ownership without making them Boar
 			item("remote-buffer", {
 				scope: "input",
 				ownerItemId: "remote",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
 				}),
@@ -367,7 +367,7 @@ it("resolves held identities through physical ownership without making them Boar
 				id: "job",
 				ownerItemId: "local",
 				lineUid: "line",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line",
 				}),

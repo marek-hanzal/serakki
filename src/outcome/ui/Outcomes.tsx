@@ -15,7 +15,8 @@ type NonItemOutcome =
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Playlist
 	| OutcomeProjection.Stack
-	| OutcomeProjection.Restore;
+	| OutcomeProjection.Restore
+	| OutcomeProjection.Remove;
 
 // Keep the caller's concrete Item subtype for its render callbacks; a generic match loses it.
 const isItemOutcomeFn = <Item extends OutcomeProjection.Item>(
@@ -124,6 +125,12 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 					type: "restore",
 				},
 				() => <>{translate("Restore predecessor")}</>,
+			)
+			.with(
+				{
+					type: "remove",
+				},
+				() => <>{translate("Remove")}</>,
 			)
 			.with(
 				{

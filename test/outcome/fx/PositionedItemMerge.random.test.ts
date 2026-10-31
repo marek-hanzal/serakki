@@ -4,7 +4,8 @@ import {
 } from "~test/condition/support/constantConditions";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { Effect, Random } from "effect";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import * as LineSelection from "~/production-line/fx/selectLineFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -166,7 +167,6 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 						"c",
 					],
 				},
-				terminationMode: "kill-switch",
 				lines: [
 					"a",
 					"b",
@@ -178,6 +178,10 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 						title: uid,
 						input: [],
 						outcome: tableFn([
+							{
+								type: "remove",
+								...constantOutcomeConditions,
+							},
 							{
 								...dropFn(),
 								position: undefined,
@@ -192,53 +196,71 @@ it("replays weighted terminal selection for a fresh one-unit source on every rej
 	const selected: string[][] = [];
 	const identities = new Set<string>();
 	let entropy = 0;
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnFx("target", "target", 1);
-			const store = yield* CommittedTransitionsFx;
-			const before = yield* store.read;
-			const merge = yield* MergeRuntimeFx;
-			for (let attempt = 0; attempt < 8; attempt += 1) {
-				const rejection = yield* applyFx([
-					dropFn(),
-					{
-						...dropFn(9),
-						position: undefined,
-					},
-				]).pipe(
-					Effect.provideService(MergeRuntimeFx, {
-						applyFx: (props) =>
-							Effect.gen(function* () {
-								identities.add(props.source.id);
-								const result = yield* merge.applyFx(props);
-								selected.push(
-									result.runtime.jobQueue.map((request) => request.executionUid),
-								);
-								return result;
-							}),
-					}),
-					Random.withSeed("terminal-retry"),
-					Effect.result,
-				);
-				expect(rejection).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "PlacementUnavailableError",
-					},
-				});
-				expect(yield* store.read).toBe(before);
-			}
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `fresh-${entropy++}`),
+	const selectLineFx = LineSelection.selectLineFx;
+	const selection = vi.spyOn(LineSelection, "selectLineFx").mockImplementation((props) =>
+		selectLineFx(props).pipe(
+			Effect.tap((line) =>
+				Effect.sync(() =>
+					selected.push(
+						line === undefined
+							? []
+							: [
+									line.uid,
+								],
+					),
+				),
 			),
 		),
 	);
+	try {
+		Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnFx("target", "target", 1);
+				const store = yield* CommittedTransitionsFx;
+				const before = yield* store.read;
+				const merge = yield* MergeRuntimeFx;
+				for (let attempt = 0; attempt < 8; attempt += 1) {
+					const rejection = yield* applyFx([
+						dropFn(),
+						{
+							...dropFn(9),
+							position: undefined,
+						},
+					]).pipe(
+						Effect.provideService(MergeRuntimeFx, {
+							applyFx: (props) =>
+								Effect.gen(function* () {
+									identities.add(props.source.id);
+									const result = yield* merge.applyFx(props);
+									return result;
+								}),
+						}),
+						Random.withSeed("terminal-retry"),
+						Effect.result,
+					);
+					expect(rejection).toMatchObject({
+						_tag: "Failure",
+						failure: {
+							_tag: "PlacementUnavailableError",
+						},
+					});
+					expect(yield* store.read).toBe(before);
+				}
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+				Effect.provideService(
+					RuntimeIdentityFx,
+					Effect.sync(() => `fresh-${entropy++}`),
+				),
+			),
+		);
+	} finally {
+		selection.mockRestore();
+	}
 	expect(identities.size).toBe(8);
+	expect(selected).toHaveLength(8);
 	expect(selected[0]).toHaveLength(1);
 	for (const line of selected) expect(line).toEqual(selected[0]);
 });

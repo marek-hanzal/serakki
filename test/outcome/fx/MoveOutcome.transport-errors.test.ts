@@ -1,5 +1,8 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit, Random } from "effect";
 import { expect, it } from "vitest";
@@ -11,7 +14,8 @@ import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import {
 	createConfigFn,
 	spawnFx,
@@ -43,8 +47,24 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 		uid: "blocker",
 		lifetime: {
 			durationMs: 300,
-			lines: [],
+			lines: [
+				"blocker-expiry",
+			],
 		},
+		lines: [
+			LineSchema.parse({
+				...constantLineConditions,
+				uid: "blocker-expiry",
+				title: "Expire",
+				input: [],
+				outcome: tableFn([
+					{
+						type: "remove",
+						...constantOutcomeConditions,
+					},
+				]),
+			}),
+		],
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -54,7 +74,7 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 			yield* spawnFx("blocker", "blocker", 2);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "run",
 				}),

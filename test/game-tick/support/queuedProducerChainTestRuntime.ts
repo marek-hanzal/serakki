@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -9,7 +9,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import { Effect } from "effect";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -199,21 +199,21 @@ const config = GameConfigSchema.parse({
 export const owners = {
 	A: {
 		ownerItemId: "runtime:producer:A",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:producerA:run",
 		}),
 	},
 	B: {
 		ownerItemId: "runtime:producer:B",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:producerB:run",
 		}),
 	},
 	C: {
 		ownerItemId: "runtime:producer:C",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "line:producerC:run",
 		}),

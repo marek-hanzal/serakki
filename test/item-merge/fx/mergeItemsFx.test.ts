@@ -1,4 +1,3 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
@@ -378,7 +377,7 @@ describe("mergeItemsFx", () => {
 		expect(result.after).toEqual(result.before);
 	});
 
-	it("queues the source termination line after its last spent unit", () => {
+	it("settles the source Unit reaction immediately after its last spent unit", () => {
 		const result = Effect.runSync(
 			runMergeFx().pipe(
 				useGameFx({
@@ -393,24 +392,11 @@ describe("mergeItemsFx", () => {
 				}),
 			),
 		);
-		expect(
-			result.after.items.find((item) => item.id === "runtime:source")?.remainingUnits,
-		).toBe(0);
-		expect(result.after.jobQueue).toMatchObject([
-			{
-				ownerItemId: "runtime:source",
-				executionUid: readLineExecutionUidFn({
-					type: "units",
-					uid: "termination:source",
-				}),
-			},
-		]);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: "job:queued",
-				ownerItemId: "runtime:source",
-			}),
-		);
+		expect(result.after.items.some((item) => item.id === "runtime:source")).toBe(false);
+		expect(result.after.items.some((item) => item.item.uid === "output")).toBe(true);
+		expect(result.after.jobs).toEqual([]);
+		expect(result.after.jobQueue).toEqual([]);
+		expect(result.transition.events.some((event) => event.type === "job:queued")).toBe(false);
 	});
 
 	it("spends one real unit from a Spend merge target", () => {
@@ -451,7 +437,7 @@ describe("mergeItemsFx", () => {
 		]);
 	});
 
-	it("queues the target termination line after its last spent unit", () => {
+	it("settles the target Unit reaction immediately after its last spent unit", () => {
 		const result = Effect.runSync(
 			runMergeFx().pipe(
 				useGameFx({
@@ -466,24 +452,11 @@ describe("mergeItemsFx", () => {
 				}),
 			),
 		);
-		expect(
-			result.after.items.find((item) => item.id === "runtime:target")?.remainingUnits,
-		).toBe(0);
-		expect(result.after.jobQueue).toMatchObject([
-			{
-				ownerItemId: "runtime:target",
-				executionUid: readLineExecutionUidFn({
-					type: "units",
-					uid: "termination:target",
-				}),
-			},
-		]);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: "job:queued",
-				ownerItemId: "runtime:target",
-			}),
-		);
+		expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
+		expect(result.after.items.some((item) => item.item.uid === "output")).toBe(true);
+		expect(result.after.jobs).toEqual([]);
+		expect(result.after.jobQueue).toEqual([]);
+		expect(result.transition.events.some((event) => event.type === "job:queued")).toBe(false);
 	});
 
 	it("rejects a Spend target without Units without changing runtime", () => {

@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	Effect,
 	board,
@@ -10,7 +10,7 @@ import {
 	startLineFx,
 } from "./itemUnits.test/fixture";
 
-it("resolves idle depletion while preserving the exact owner with remaining units", () => {
+it("preserves exact owner and depleted payer identities when their Lines do not remove them", () => {
 	const result = run(
 		Effect.gen(function* () {
 			const owner = yield* spawnItemFx({
@@ -57,7 +57,7 @@ it("resolves idle depletion while preserving the exact owner with remaining unit
 			}
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "line:mixed-unit:work",
 				}),
@@ -74,5 +74,7 @@ it("resolves idle depletion while preserving the exact owner with remaining unit
 	expect(owners.find((item) => item.id === result.owner.id)).toMatchObject({
 		remainingUnits: 1,
 	});
-	expect(result.runtime.items.some((item) => item.item.uid === "units:empty")).toBe(false);
+	expect(
+		result.runtime.items.find((item) => item.item.uid === "units:empty")?.remainingUnits,
+	).toBe(0);
 });

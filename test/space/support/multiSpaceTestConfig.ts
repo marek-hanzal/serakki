@@ -263,7 +263,19 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					title: "Expiry",
 					description: "Expiry",
 					input: [],
-					outcome: guaranteedOutput("log"),
+					outcome: guaranteedOutput("log").map((set) => ({
+						...set,
+						roll: set.roll.map((roll) => ({
+							...roll,
+							outcome: [
+								{
+									type: "remove",
+									...constantOutcomeConditions,
+								},
+								...roll.outcome,
+							],
+						})),
+					})),
 				},
 			],
 			lifetime: {

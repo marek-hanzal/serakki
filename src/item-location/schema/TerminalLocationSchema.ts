@@ -3,7 +3,7 @@ import { z } from "zod";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 
-/** A departed job owner retained only to finish work from its former Board origin. */
+/** An unpublished Stack/Restore candidate retaining its exact physical origin. */
 export const TerminalLocationSchema = z
 	.object({
 		scope: LocationScopeEnumSchema.extract([
@@ -14,7 +14,8 @@ export const TerminalLocationSchema = z
 	.strict()
 	.meta({
 		id: "TerminalLocationSchema",
-		description: "A departed job owner and its retained Board origin.",
+		description:
+			"An unpublished Stack/Restore candidate; commit and hydration reject this location.",
 	});
 
 export type TerminalLocationSchema = typeof TerminalLocationSchema;

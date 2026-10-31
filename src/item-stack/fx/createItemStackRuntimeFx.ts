@@ -19,12 +19,12 @@ import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnava
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
-import { attemptTerminalItemFx } from "~/item-terminal/fx/attemptTerminalItemFx";
-import { readItemTerminalStateFn } from "~/item-terminal/fn/readItemTerminalStateFn";
 import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
-import { abortJobRuntimeFx } from "~/line-execution/fx/abortJobRuntimeFx";
+import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
+import { match, P } from "ts-pattern";
 
-/** Board transformations keep their cell; terminal material uses the ordinary nearest-free drop. */
+/** Board transformations keep their cell; held transformations use the ordinary nearest-free drop. */
 const readActivationLocationFx = Effect.fn("readActivationLocationFx")(function* ({
 	item,
 	origin,
@@ -223,16 +223,6 @@ const applyRestoreFx = Effect.fn("applyRestoreFx")(function* (
 			previousLocation: predecessor.location,
 			location: awakened.location,
 		});
-		if (readItemTerminalStateFn(awakened) !== undefined) {
-			const terminal = yield* attemptTerminalItemFx({
-				itemId: awakened.id,
-				runtime: draft,
-			});
-			if (terminal.type !== "blocked") {
-				draft = terminal.runtime;
-				facts.push(...terminal.facts);
-			}
-		}
 	}
 	return {
 		runtime: draft,
@@ -247,18 +237,79 @@ export const createItemStackRuntimeFx = Effect.fn("createItemStackRuntimeFx")(fu
 	let reportedOverflow = false;
 	const applyFx = Effect.fn("ItemStack.applyFx")(function* (props: ItemStackFx.Props) {
 		const item = props.runtime.items.find((candidate) => candidate.id === props.ownerItemId);
-		if (
-			item === undefined ||
-			(item.location.scope !== "board" && item.location.scope !== "terminal")
-		)
+		if (item === undefined || item.location.scope === "stack")
 			return {
 				runtime: props.runtime,
 				facts: [],
 			} satisfies ItemStackFx.Result;
-		const origin = item.location.scope === "board" ? item.location : item.location.origin;
+		const { origin } = yield* readItemPhysicalContextFx({
+			item,
+			runtime: props.runtime,
+		});
+		// A held material leaves its slot before its parent Job aborts. The unpublished
+		// origin keeps this exact form alive until Stack/Restore owns its next location.
+		const held = item.location.scope !== "board" && item.location.scope !== "terminal";
+		let prepared = held
+			? {
+					...props.runtime,
+					items: props.runtime.items.map((candidate) =>
+						candidate.id === item.id
+							? {
+									...candidate,
+									location: {
+										scope: "terminal" as const,
+										origin,
+									},
+								}
+							: candidate,
+					),
+				}
+			: props.runtime;
+		const facts: EngineFact[] = [];
+		const parentJobId = match(item.location)
+			.with(
+				{
+					scope: P.union("job", "reserved"),
+				},
+				(location) => location.jobId,
+			)
+			.otherwise(() => undefined);
+		if (parentJobId !== undefined && prepared.jobs.some((job) => job.id === parentJobId)) {
+			const aborted = yield* abortJobRuntimeFx({
+				jobId: parentJobId,
+				reason: "material-transformed",
+				overflow: props.overflow,
+				runtime: prepared,
+			});
+			prepared = aborted.runtime;
+			facts.push(...aborted.facts);
+		}
+		const candidateProps = {
+			...props,
+			runtime: prepared,
+		};
 		return yield* Effect.gen(function* () {
-			if (props.type === "stack") return yield* applyStackFx(props, item, origin);
-			return yield* applyRestoreFx(props, item, origin);
+			const result = yield* match(candidateProps)
+				.with(
+					{
+						type: "stack",
+					},
+					(operation) => applyStackFx(operation, item, origin),
+				)
+				.with(
+					{
+						type: "restore",
+					},
+					(operation) => applyRestoreFx(operation, item, origin),
+				)
+				.exhaustive();
+			return {
+				...result,
+				facts: [
+					...facts,
+					...result.facts,
+				],
+			};
 		}).pipe(
 			Effect.catchTag("ItemStackDepthExceededError", (error) =>
 				Effect.gen(function* () {

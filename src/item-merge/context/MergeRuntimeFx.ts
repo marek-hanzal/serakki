@@ -1,4 +1,4 @@
-import type { LineExecutionNotFoundError } from "~/line-execution/error/LineExecutionNotFoundError";
+import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
@@ -16,10 +16,10 @@ import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundErro
 import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
 import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
-import type { JobOwnerBusyError } from "~/line-execution/error/JobOwnerBusyError";
-import type { JobNotFoundError } from "~/line-execution/error/JobNotFoundError";
-import type { JobNotReadyError } from "~/line-execution/error/JobNotReadyError";
-import type { JobQueueFullError } from "~/line-execution/error/JobQueueFullError";
+import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import type { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
+import type { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
+import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import type { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
@@ -56,7 +56,7 @@ export type MergeRuntimeError =
 	| ItemUnitsUnavailableError
 	| PlacementUnavailableError
 	| LineNotFoundError
-	| LineExecutionNotFoundError
+	| ItemLineUseNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
 	| InputRunPlanInvalidError

@@ -1,6 +1,4 @@
-import { Markdown } from "~/ui/ui/Markdown";
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
-import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
@@ -56,39 +54,6 @@ export const IdentitySection = () => {
 								)}
 							</form.AppField>
 						</div>
-						<form.AppField name="terminationMode">
-							{(field) => (
-								<StudioChoiceControl
-									label="Termination mode"
-									value={field.state.value ?? "loose-kill"}
-									options={[
-										{
-											value: "loose-kill",
-											label: "Wait for output",
-											description: (
-												<Markdown>
-													{
-														"When Lifetime or Units run out, let the Item finish the work it has already accepted. It can then run one of the jobs you added for that ending. If there is no room for the result, it waits until space is available."
-													}
-												</Markdown>
-											),
-										},
-										{
-											value: "kill-switch",
-											label: "Stop immediately",
-											description: (
-												<Markdown>
-													{
-														"When Lifetime or Units run out, cancel the Item's current and queued jobs. It can still run one of the jobs you added for that ending before it disappears."
-													}
-												</Markdown>
-											),
-										},
-									]}
-									onChangeFn={field.handleChange}
-								/>
-							)}
-						</form.AppField>
 					</div>
 					<form.AppField name="music">
 						{(field) => (

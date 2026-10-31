@@ -1,4 +1,4 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -11,8 +11,8 @@ import { describe, expect, it } from "vitest";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { autofillLineInputsFx } from "~test/support/autofillLineInputsFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
-import { setLineSelectionFx } from "~/line-execution/fx/setLineSelectionFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -252,7 +252,7 @@ const state = ({
 const queueRequest = (id: string, ownerItemId: string, lineUid: string) => ({
 	id,
 	ownerItemId,
-	executionUid: readLineExecutionUidFn({
+	executionUid: readItemLineUseUidFn({
 		type: "production",
 		uid: lineUid,
 	}),
@@ -269,7 +269,7 @@ describe("line input source ownership", () => {
 					id: workerRunRequestId,
 					ownerItemId: workerOwnerItemId,
 					lineUid: workerRunLineUid,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: workerRunLineUid,
 					}),
@@ -288,7 +288,7 @@ describe("line input source ownership", () => {
 				const before = yield* readRuntimeFx();
 				const autofill = yield* autofillLineInputsFx({
 					ownerItemId: upgradeOwnerItemId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: upgradeLineUid,
 					}),
@@ -345,7 +345,7 @@ describe("line input source ownership", () => {
 		expect(issues.issues).toEqual([]);
 		expect(runtime.jobs).toEqual([
 			expect.objectContaining({
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: workerRunLineUid,
 				}),
@@ -365,7 +365,7 @@ describe("line input source ownership", () => {
 			Effect.gen(function* () {
 				yield* autofillLineInputsFx({
 					ownerItemId: upgradeOwnerItemId,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: upgradeLineUid,
 					}),
@@ -374,7 +374,7 @@ describe("line input source ownership", () => {
 				const enqueue = yield* Effect.result(
 					enqueueLineFx({
 						ownerItemId: workerOwnerItemId,
-						executionUid: readLineExecutionUidFn({
+						executionUid: readItemLineUseUidFn({
 							type: "production",
 							uid: workerRunLineUid,
 						}),

@@ -1,7 +1,5 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
 
@@ -13,7 +11,6 @@ export const referenceNames = [
 	"outbound-origin",
 	"returning-origin",
 	"returnFrom",
-	"terminal-origin",
 ] as const;
 
 const originFn = (space: string, x: number) => ({
@@ -24,32 +21,6 @@ const originFn = (space: string, x: number) => ({
 		y: 0,
 	},
 });
-
-const departOwnerFn = (state: StateSchema.Type, config: GameConfigSchema.Type, space: string) => {
-	config.items.warehouse!.units = {
-		amount: 1,
-		lines: [],
-	};
-	state.items[0]!.remainingUnits = 0;
-	state.items[0]!.location = {
-		scope: "terminal",
-		origin: originFn(space, 0),
-	};
-	state.jobs = [
-		{
-			id: "departed-job",
-			ownerItemId: "first",
-			lineUid: "enter",
-			executionUid: readLineExecutionUidFn({
-				type: "production",
-				uid: "enter",
-			}),
-			durationMs: 100,
-			remainingMs: 100,
-			terminalCause: "depleted",
-		},
-	];
-};
 
 export const referenceStateFn = (reference: (typeof referenceNames)[number], space: string) => {
 	const config = inventoryTestConfigFn();
@@ -117,7 +88,7 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 				target: {
 					kind: "line-input",
 					ownerItemId: "second",
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "enter",
 					}),
@@ -166,17 +137,6 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 			];
 			itemId = "cargo";
 			break;
-		case "terminal-origin":
-			departOwnerFn(state, config, space);
-			path = [
-				"items",
-				0,
-				"location",
-				"origin",
-				"space",
-			];
-			itemId = "first";
-			break;
 	}
 	return {
 		state,
@@ -192,7 +152,7 @@ export const reservedStateFn = (space: string) => {
 	state.currentSpace = space;
 	state.previousSpace = space;
 
-	departOwnerFn(state, config, space);
+	state.items[0]!.location = originFn(space, 0);
 	state.items[1]!.location = originFn(space, 1);
 	state.items[2]!.location = {
 		scope: "delivery",

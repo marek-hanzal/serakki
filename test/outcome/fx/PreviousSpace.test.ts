@@ -8,7 +8,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { enqueueDefaultLineFx } from "~/line-execution/fx/enqueueDefaultLineFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import {
 	itemOutcome,
 	tableFn,
@@ -213,7 +213,9 @@ describe("Previous Space", () => {
 				spaceUid: "room-7",
 			}),
 		});
-		expect(result.returned.events).toEqual([
+		expect(
+			result.returned.events.filter((event) => event.type === "current-space:changed"),
+		).toEqual([
 			{
 				type: "current-space:changed",
 				previousSpace: readSpaceInstanceIdFn({

@@ -1,15 +1,15 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig, prepareJobLineFx } from "~test/line-execution/support/jobTestConfig";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { startLineFx } from "~test/line-execution/support/startLineTestFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 import { emitCompletedEventFx } from "./createGameSession.test/fixture";
@@ -64,7 +64,7 @@ describe("createGameSessionFx / callback ordering", () => {
 								itemUid: "owner",
 								jobId: "job:combined",
 								ownerItemId: "owner:combined",
-								executionUid: readLineExecutionUidFn({
+								executionUid: readItemLineUseUidFn({
 									type: "production",
 									uid: "line:combined",
 								}),
@@ -140,7 +140,7 @@ describe("createGameSessionFx / callback ordering", () => {
 								itemUid: "owner",
 								jobId: "job:nested:current",
 								ownerItemId: "owner:nested",
-								executionUid: readLineExecutionUidFn({
+								executionUid: readItemLineUseUidFn({
 									type: "production",
 									uid: "line:nested",
 								}),
@@ -197,7 +197,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			await session.runFn(
 				startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:forge:run",
 					}),
@@ -206,7 +206,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			await session.runFn(
 				enqueueLineFx({
 					ownerItemId: owner.id,
-					executionUid: readLineExecutionUidFn({
+					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: "line:forge:run",
 					}),

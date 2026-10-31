@@ -1,5 +1,8 @@
-import { readLineExecutionUidFn } from "~/line-execution/fn/readLineExecutionUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import {
@@ -9,8 +12,8 @@ import {
 } from "~test/space/support/inventoryTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { clearItemJobQueueFx } from "~/line-execution/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/line-execution/fx/enqueueLineFx";
+import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const materialLineFn = (uid: string, itemUid: string) =>
@@ -78,11 +81,38 @@ export const returningInventoryConfigFn = (expires = false) => {
 		amount: 5,
 		lines: [],
 	};
-	if (expires)
+	if (expires) {
+		config.items.warehouse!.lines.push(
+			LineSchema.parse({
+				...constantLineConditions,
+				uid: "remove",
+				title: "Remove",
+				input: [],
+				outcome: [
+					{
+						...constantOutcomeConditions,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										...constantOutcomeConditions,
+									},
+								],
+							},
+						],
+					},
+				],
+			}),
+		);
 		config.items.warehouse!.lifetime = {
 			durationMs: 100,
-			lines: [],
+			lines: [
+				"remove",
+			],
 		};
+	}
 	return config;
 };
 
@@ -134,7 +164,7 @@ export const returningInventoryStateFn = () => {
 			location: {
 				scope: "input",
 				ownerItemId: "material",
-				executionUid: readLineExecutionUidFn({
+				executionUid: readItemLineUseUidFn({
 					type: "production",
 					uid: "hold",
 				}),
@@ -184,14 +214,14 @@ export const returningInventoryStateFn = () => {
 export const prepareReturningInventoryMaterialFx = Effect.gen(function* () {
 	yield* enqueueLineFx({
 		ownerItemId: "producer",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "work",
 		}),
 	});
 	yield* autofillLineInputFx({
 		ownerItemId: "producer",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "work",
 		}),
@@ -200,7 +230,7 @@ export const prepareReturningInventoryMaterialFx = Effect.gen(function* () {
 	yield* mergeInventoryItemsFx("producer", "first");
 	yield* clearItemJobQueueFx({
 		ownerItemId: "producer",
-		executionUid: readLineExecutionUidFn({
+		executionUid: readItemLineUseUidFn({
 			type: "production",
 			uid: "work",
 		}),

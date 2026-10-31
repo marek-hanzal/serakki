@@ -3,8 +3,8 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { LineRuleBlockerSchema } from "~/line-execution/schema/LineRuleBlockerSchema";
-import { JobStatusEnumSchema } from "~/line-execution/schema/JobStatusEnumSchema";
+import { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
+import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
 
 const AdmissionBlockerSchema = z.union([
 	LineRuleBlockerSchema,
@@ -14,7 +14,6 @@ const AdmissionBlockerSchema = z.union([
 			"queue-full",
 			"owner-busy",
 			"pending-delivery",
-			"expired-input",
 			"enqueue-conditions",
 			"invalid-runtime",
 		]),
@@ -66,10 +65,6 @@ export const BoardLineStatusSchema = z
 						LineRuleBlockerSchema,
 						z.strictObject({
 							type: z.literal("sleeping-owner"),
-						}),
-						z.strictObject({
-							type: z.literal("expired-material"),
-							itemId: IdSchema,
 						}),
 					]),
 				),

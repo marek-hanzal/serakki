@@ -4,8 +4,8 @@ import type { DeliveryTargetIssueSchema } from "~/production-delivery/schema/Del
 import { DeliveryTargetIssueReasonEnumSchema } from "~/production-delivery/schema/DeliveryTargetIssueReasonEnumSchema";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
-import { isLineInputClosedFn } from "~/line-execution/fn/isLineInputClosedFn";
-import { readItemLineExecutionFn } from "~/line-execution/fn/readItemLineExecutionFn";
+import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
+import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { narrowDeliveryRuntimeItemFn } from "~/game-runtime/fn/narrowDeliveryRuntimeItemFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -83,7 +83,7 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.OwnerNotOnBoard));
 			continue;
 		}
-		const line = readItemLineExecutionFn({
+		const line = readItemLineUseFn({
 			item: owner.item,
 			executionUid: target.executionUid,
 		});
