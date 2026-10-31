@@ -11,6 +11,7 @@ import {
 	Result,
 } from "effect";
 import { lock as acquireLock } from "proper-lockfile";
+import { isMatching } from "ts-pattern";
 
 import { FilesystemWriteError } from "../error/FilesystemWriteError";
 import type { FilesystemWrite } from "../service/FilesystemWrite";
@@ -46,7 +47,12 @@ const lockErrorFn = (lock: string, message: string, cause: unknown) =>
 	});
 
 const isAlreadyReleasedFn = (cause: unknown) =>
-	typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ERELEASED";
+	isMatching(
+		{
+			code: "ERELEASED",
+		},
+		cause,
+	);
 
 const failInternalFx = (
 	operation: FilesystemWriteError["operation"],

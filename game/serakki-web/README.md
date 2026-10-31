@@ -18,7 +18,7 @@ and `agent-gear`). The website reads the source sidecars whose titles are also
 retained in Serapack resource metadata. Missing or duplicate required titles
 stop the build; unused Images are allowed. UIDs remain resource identities.
 Rendition sizing belongs to the website.
-The gallery consumes compiled Item titles, default Artwork layers and scale.
+The gallery consumes compiled Item titles, the Artwork selected by each Item's Material, and authored scale.
 
 The website selects exactly one Space definition with each title:
 

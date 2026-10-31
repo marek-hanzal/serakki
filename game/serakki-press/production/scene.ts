@@ -63,7 +63,7 @@ export const SceneSchema = z
 			scene.camera,
 			scene.pointer,
 		]) {
-			if (track[0]!.atMs !== 0 || track.at(-1)!.atMs !== scene.durationMs)
+			if (track[0]?.atMs !== 0 || track.at(-1)?.atMs !== scene.durationMs)
 				context.addIssue({
 					code: "custom",
 					message: "Camera and pointer tracks must cover the whole scene.",
