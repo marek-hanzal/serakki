@@ -16,6 +16,7 @@ interface StudioCollectionSelectorProps extends useStudioCollectionSelectorContr
 	readonly navigationHeader?: ReactNode;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
 	readonly renderItemPreviewFn?: (index: number) => ReactNode;
+	readonly renderSelectedItemDescriptionFn?: (index: number) => ReactNode;
 	readonly renderSelectedItemPreviewFn?: (index: number | undefined) => ReactNode;
 }
 
@@ -40,6 +41,7 @@ export const StudioCollectionSelector = ({
 	removeDisabled = false,
 	renderItemContentFn,
 	renderItemPreviewFn,
+	renderSelectedItemDescriptionFn,
 	renderSelectedItemPreviewFn,
 	focusRequest,
 }: StudioCollectionSelectorProps) => {
@@ -146,6 +148,7 @@ export const StudioCollectionSelector = ({
 					)}
 				</div>
 			</nav>
+			{activeIndex === undefined ? null : renderSelectedItemDescriptionFn?.(activeIndex)}
 		</>
 	);
 	return (

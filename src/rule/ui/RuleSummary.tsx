@@ -22,7 +22,7 @@ type Props =
 
 interface SentenceFragment {
 	readonly text: string;
-	readonly emphasis?: "value" | "operator";
+	readonly emphasis?: "value" | "measure" | "operator";
 }
 
 const numberTextFn = (value: number): string => (Number.isFinite(value) ? String(value) : "—");
@@ -62,6 +62,10 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 		text,
 		emphasis: "value",
 	});
+	const measureFn = (text: string): SentenceFragment => ({
+		text,
+		emphasis: "measure",
+	});
 	const itemFn = (uid: string) =>
 		valueFn(config.itemById.get(uid)?.title ?? (uid === "" ? "—" : `missing Item: ${uid}`));
 	return match(rule)
@@ -90,8 +94,9 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 			({ query }) => [
 				itemFn(query.selector.itemUid),
 				{
-					text: ` is present ${ConditionDistancePresentation[query.distance].phrase}`,
+					text: " is present ",
 				},
+				valueFn(ConditionDistancePresentation[query.distance].phrase),
 			],
 		)
 		.with(
@@ -104,9 +109,13 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				},
 				itemFn(query.selector.itemUid),
 				{
-					text: ` ${ConditionDistancePresentation[query.distance].phrase} equals `,
+					text: " ",
 				},
-				valueFn(numberTextFn(count)),
+				valueFn(ConditionDistancePresentation[query.distance].phrase),
+				{
+					text: " equals ",
+				},
+				measureFn(numberTextFn(count)),
 			],
 		)
 		.with(
@@ -119,9 +128,13 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				},
 				itemFn(query.selector.itemUid),
 				{
-					text: ` ${ConditionDistancePresentation[query.distance].phrase} is `,
+					text: " ",
 				},
-				valueFn(rangeTextFn(min, max)),
+				valueFn(ConditionDistancePresentation[query.distance].phrase),
+				{
+					text: " is ",
+				},
+				measureFn(rangeTextFn(min, max)),
 				{
 					text: " (inclusive)",
 				},
@@ -135,7 +148,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				{
 					text: "light at the starting cell is ",
 				},
-				valueFn(rangeTextFn(min, max)),
+				measureFn(rangeTextFn(min, max)),
 				{
 					text: " (inclusive)",
 				},
@@ -151,17 +164,17 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 							{
 								text: "game time is exactly ",
 							},
-							valueFn(timeTextFn(min)),
+							measureFn(timeTextFn(min)),
 						]
 					: [
 							{
 								text: "game time is between ",
 							},
-							valueFn(timeTextFn(min)),
+							measureFn(timeTextFn(min)),
 							{
 								text: " and ",
 							},
-							valueFn(timeTextFn(max)),
+							measureFn(timeTextFn(max)),
 							{
 								text: ` (inclusive${min > max ? "; across midnight" : ""})`,
 							},
@@ -201,7 +214,15 @@ export const readRuleSentenceFn = (
 				.with("value", () => (
 					<strong
 						key={index}
-						className="font-semibold tabular-nums text-foreground"
+						className="text-sm font-semibold tabular-nums text-foreground"
+					>
+						{text}
+					</strong>
+				))
+				.with("measure", () => (
+					<strong
+						key={index}
+						className="text-base font-semibold tabular-nums text-accent"
 					>
 						{text}
 					</strong>
@@ -209,7 +230,7 @@ export const readRuleSentenceFn = (
 				.with("operator", () => (
 					<strong
 						key={index}
-						className="font-semibold text-accent"
+						className="text-sm font-semibold text-accent"
 					>
 						{text}
 					</strong>

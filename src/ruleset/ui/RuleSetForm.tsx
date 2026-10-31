@@ -11,7 +11,7 @@ import { RuleFields, readRuleAddOptionsFn, readRuleLabelFn } from "~/rule/ui/Rul
 import { useRuleSetFormController } from "~/ruleset/ui/useRuleSetFormController";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
-import { RuleSummary, readRuleSentenceFn } from "~/rule/ui/RuleSummary";
+import { readRuleSentenceFn } from "~/rule/ui/RuleSummary";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -30,6 +30,7 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 	const draft = useRuleSetFormController(props);
 	const [section, setSectionFn] = useState<"rules" | "delete">("rules");
 	const rules = draft.value.rules;
+	const ruleSentences = rules.map((rule) => readRuleSentenceFn(rule, project.config));
 	const [focusRequest, setFocusRequestFn] =
 		useState<useStudioCollectionSelectorController.FocusRequest>();
 	const consumers = project.config.conditions.filter((condition) =>
@@ -167,18 +168,13 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 								}
 							/>
 						</StudioFormCard>
-						<RuleSummary ruleSet={draft.value} />
 						<StudioCollectionSelector
 							label="Rules"
 							focusRequest={focusRequest}
 							dataUi="RuleSetRules"
 							count={rules.length}
-							itemLabelFn={(index) => {
-								const rule = rules[index];
-								return rule === undefined
-									? `Rule ${index + 1}`
-									: `Rule ${index + 1} — ${readRuleSentenceFn(rule, project.config).text}`;
-							}}
+							itemLabelFn={(index) => `Rule ${index + 1}`}
+							itemMetaFn={(index) => ruleSentences[index]?.text}
 							itemSearchTermsFn={(index) => {
 								const rule = rules[index];
 								return rule === undefined
@@ -187,6 +183,24 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 											readRuleLabelFn(rule),
 										];
 							}}
+							renderItemContentFn={(index, label) => (
+								<div className="grid min-w-0 flex-1 gap-1 py-0.5">
+									<span className="text-sm font-semibold text-foreground">
+										{label}
+									</span>
+									<p className="text-xs leading-6 text-muted [overflow-wrap:anywhere]">
+										{ruleSentences[index]?.content}
+									</p>
+								</div>
+							)}
+							renderSelectedItemDescriptionFn={(index) => (
+								<p
+									className="pl-9 text-xs leading-6 text-muted [overflow-wrap:anywhere]"
+									data-ui="RuleSelectedDescription"
+								>
+									{ruleSentences[index]?.content}
+								</p>
+							)}
 							addOptions={readRuleAddOptionsFn((rule) =>
 								draft.editFn({
 									rules: [
