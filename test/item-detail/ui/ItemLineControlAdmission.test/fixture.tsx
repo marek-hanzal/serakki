@@ -1,3 +1,7 @@
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
@@ -69,13 +73,15 @@ export const setup = async ({
 	ui = "default",
 	lineUi = "default",
 	hint,
+	detachedProduction,
 }: {
 	readonly blocker?: "disable" | "hide" | "duration-overflow";
 	readonly ui?: "default" | "simple" | "direct";
 	readonly lineUi?: "default" | "simple";
 	readonly hint?: string;
+	readonly detachedProduction?: "binding" | "capability";
 } = {}) => {
-	const config = prepareGameConfigFn(
+	let config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			...constantConditions,
 			ruleSets: [
@@ -236,12 +242,15 @@ export const setup = async ({
 											]
 										: undefined,
 							},
-							...(ui !== "default"
+							...(ui !== "default" || detachedProduction !== undefined
 								? [
 										{
 											...constantProductionConditions,
 											uid: "production:alternate",
-											lineUid: "alternate",
+											lineUid:
+												detachedProduction === undefined
+													? "alternate"
+													: "main",
 											runtimeMs: 1_000,
 										},
 									]
@@ -263,6 +272,32 @@ export const setup = async ({
 									},
 								},
 							],
+							outcome:
+								detachedProduction === undefined
+									? undefined
+									: [
+											{
+												...constantLineConditions,
+												weight: 1,
+												roll: [
+													{
+														type: "guaranteed",
+														outcome: [
+															{
+																...constantLineConditions,
+																type: "item",
+																itemUid: "ore",
+																quantity: {
+																	min: 12,
+																	max: 12,
+																},
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
 							disable:
 								blocker === "disable"
 									? "condition:nearby-flag"
@@ -285,25 +320,17 @@ export const setup = async ({
 			},
 		}),
 	);
-	const session = await createTestGameSession({
+	let session = await createTestGameSession({
 		config,
 		tickIntervalMs: 60000,
 		startPaused: true,
 	});
 	await Effect.runPromise(session.runFx(startFx()));
-	const game = Effect.runSync(
-		createGameEngineResourceFx({
-			...session,
-			config,
-			resources: [],
-			getResourceUrlFn: (id) => id,
-		}),
-	).game;
-	const ownerId = game.getSnapshotFn().items.find((item) => item.item.uid === "owner")!.id;
-	const oreId = game.getSnapshotFn().items.find((item) => item.item.uid === "ore")!.id;
+	const ownerId = session.getSnapshotFn().items.find((item) => item.item.uid === "owner")!.id;
+	const oreId = session.getSnapshotFn().items.find((item) => item.item.uid === "ore")!.id;
 	// A partially filled slot permits both delivery and withdrawal from the same connected control.
 	Effect.runSync(
-		game.runFx(
+		session.runFx(
 			modifyRuntimeFx((runtime) =>
 				Effect.succeed([
 					undefined,
@@ -330,6 +357,90 @@ export const setup = async ({
 			),
 		),
 	);
+	if (detachedProduction !== undefined) {
+		await session.runFn(
+			startLineFx({
+				ownerItemId: ownerId,
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "production:main",
+				}),
+			}),
+		);
+		await session.runFn(
+			setLineSelectionFx({
+				ownerItemId: ownerId,
+				productionUid: "production:alternate",
+				selection: "default",
+			}),
+		);
+		await session.runFn(
+			modifyRuntimeFx((runtime) =>
+				Effect.succeed([
+					undefined,
+					{
+						...runtime,
+						jobs: runtime.jobs.map((job) => ({
+							...job,
+							remainingMs: 0,
+						})),
+					},
+				] as const),
+			),
+		);
+		const state = StateSchema.parse(
+			JSON.parse(
+				JSON.stringify(
+					fromRuntimeFn({
+						runtime: session.getSnapshotFn(),
+					}),
+				),
+			),
+		);
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+		const { itemById, ...sourceConfig } = config;
+		const owner = itemById.get("owner");
+		if (owner === undefined) throw new Error("Missing fixture owner definition.");
+		const production = owner.production;
+		if (production === undefined)
+			throw new Error("Detached Job fixture requires initial Production.");
+		config = prepareGameConfigFn(
+			GameConfigSchema.parse({
+				...sourceConfig,
+				items: {
+					...Object.fromEntries(itemById),
+					owner: {
+						...owner,
+						production:
+							detachedProduction === "capability"
+								? undefined
+								: {
+										...production,
+										lines: production.lines.filter(
+											(entry) => entry.uid !== "production:main",
+										),
+									},
+					},
+				},
+			}),
+		);
+		if (detachedProduction === "capability")
+			delete state.defaultProductionByOwnerItemId?.[ownerId];
+		session = await createTestGameSession({
+			config,
+			state,
+			tickIntervalMs: 60000,
+			startPaused: true,
+		});
+	}
+	const game = Effect.runSync(
+		createGameEngineResourceFx({
+			...session,
+			config,
+			resources: [],
+			getResourceUrlFn: (id) => id,
+		}),
+	).game;
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});

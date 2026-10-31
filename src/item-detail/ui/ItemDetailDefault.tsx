@@ -19,7 +19,9 @@ interface ItemDetailDefaultProps {
 /** Derive the intro budget beside its measured row reserve; inherited variables would freeze it. */
 export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetailDefaultProps) => {
 	const header = useItemDetailLayoutController({
-		firstLineUid: stale ? undefined : detail.lines[0]?.uid,
+		firstLineUid: stale
+			? undefined
+			: (detail.lines[0]?.uid ?? detail.detachedJobs[0]?.executionUid),
 	});
 	const { translateItemFn } = useGamePackTranslation();
 	const { translate } = useGameTranslation();
@@ -30,7 +32,7 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 			{...readDataUiFn({
 				dataUi: "ItemDetailDefault",
 				state: {
-					hasLines: !stale && detail.lines.length > 0,
+					hasLines: !stale && (detail.lines.length > 0 || detail.detachedJobs.length > 0),
 					measured: header.measured,
 				},
 			})}
@@ -61,6 +63,7 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 				<ItemLines
 					key={`${target.kind}:${target.kind === "runtime" ? target.itemId : target.itemUid}`}
 					lines={detail.lines}
+					detachedJobs={detail.detachedJobs}
 					allowDefaultSelection={detail.ui === "default"}
 					disabledLineUids={detail.disabledLineUids}
 					lineRuntimeMs={detail.lineRuntimeMs}

@@ -1,3 +1,5 @@
+import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
+import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
@@ -430,3 +432,90 @@ it("rejects connected Stop after a valid Space outcome closes Detail before Reac
 		"job",
 	);
 });
+
+it.each([
+	"binding",
+	"capability",
+] as const)(
+	"keeps a hydrated accepted Job visible and stoppable after removing its %s",
+	async (detachedProduction) => {
+		const f = await setup({
+			detachedProduction,
+		});
+		const before = f.game.getSnapshotFn();
+		const job = before.jobs[0];
+		if (job === undefined) throw new Error("Expected hydrated ready Job.");
+		expect(job).toMatchObject({
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "production:main",
+			}),
+			lineUid: "main",
+			durationMs: 1000,
+			remainingMs: 0,
+		});
+		const validity = f.game.readFn(
+			checkRuntimeFx({
+				runtime: before,
+			}),
+		);
+		if (validity._tag === "Failure") throw validity.cause;
+		expect(validity.value.issues).toEqual([]);
+		const completion = f.game.readFn(
+			attemptJobCompletionFx({
+				jobId: job.id,
+				runtime: before,
+			}),
+		);
+		if (completion._tag === "Failure") throw completion.cause;
+		expect(completion.value.type).toBe("blocked");
+		expect(completion.value.runtime).toBe(before);
+		const queue = f.game.readFn(
+			readItemDetailQueueFx({
+				itemId: f.ownerId,
+				runtime: before,
+			}),
+		);
+		if (queue._tag === "Failure") throw queue.cause;
+		expect(queue.value).toMatchObject({
+			kind: "available",
+			active: [
+				{
+					jobId: job.id,
+					executionUid: job.executionUid,
+					status: "awaiting-outcome",
+				},
+			],
+		});
+		const defaultSelection = {
+			...before.defaultProductionByOwnerItemId,
+		};
+		expect(defaultSelection[f.ownerId]).toBe(
+			detachedProduction === "capability" ? undefined : "production:alternate",
+		);
+		const enqueue = await Effect.runPromiseExit(
+			f.game.runFx(
+				enqueueLineFx({
+					ownerItemId: f.ownerId,
+					executionUid: job.executionUid,
+				}),
+			),
+		);
+		expect(enqueue._tag).toBe("Failure");
+		expect(f.game.getSnapshotFn()).toBe(before);
+		await f.renderFn();
+		const stop = f.buttonFn('[data-ui="ItemDetachedJob"] [data-ui="ItemLineAbort"]');
+		const row = stop.closest<HTMLElement>('[data-ui="ItemProductionRow"]');
+		expect(row?.getAttribute("data-line-uid")).toBe(job.executionUid);
+		expect(row?.getAttribute("data-ui-clickable")).toBe("false");
+		expect(
+			row?.querySelector('[data-ui="ItemLineActiveCount"]')?.getAttribute("data-ui-running"),
+		).toBe("false");
+		expect(row?.textContent).toContain("Main");
+		expect(row?.querySelector('[data-action="toggle default production line"]')).toBeNull();
+		await act(async () => stop.click());
+		expect(f.game.getSnapshotFn().jobs).toEqual([]);
+		expect(f.game.getSnapshotFn().defaultProductionByOwnerItemId).toEqual(defaultSelection);
+		expect(f.game.getSnapshotFn().items.some((item) => item.id === f.oreId)).toBe(false);
+	},
+);

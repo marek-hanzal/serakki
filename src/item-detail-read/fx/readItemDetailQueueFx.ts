@@ -119,12 +119,17 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 }: readItemDetailQueueFx.Props) {
 	const owner = runtime.items.find((candidate) => candidate.id === itemId);
 	if (owner === undefined) return unavailable;
-	const lineOwner = narrowLineOwnerItemFn(owner.item);
-	if (Option.isNone(lineOwner)) return unavailable;
 	const allActive = runtime.jobs.filter((job) => job.ownerItemId === owner.id);
+	const lineOwner = narrowLineOwnerItemFn(owner.item);
+	if (Option.isNone(lineOwner) && allActive.length === 0) return unavailable;
+	const boundLineUids = new Set(
+		readItemLineUsesFn({
+			item: owner.item,
+		}).map((line) => line.uid),
+	);
 	const allRequests = runtime.jobQueue.filter((request) => request.ownerItemId === owner.id);
 	const visibleWorkLineUids = yield* readVisibleWorkLineUidsFx({
-		lineOwner: lineOwner.value,
+		lineOwner: owner.item,
 		owner,
 		runtime,
 		workLineUids: new Set([
@@ -133,7 +138,10 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 		]),
 	});
 	const active = yield* Effect.forEach(
-		allActive.filter((job) => visibleWorkLineUids.has(job.executionUid)),
+		allActive.filter(
+			(job) =>
+				visibleWorkLineUids.has(job.executionUid) || !boundLineUids.has(job.executionUid),
+		),
 		(job) =>
 			resolveActiveJobStatusFx({
 				job,

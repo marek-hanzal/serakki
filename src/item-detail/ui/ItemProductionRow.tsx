@@ -8,7 +8,10 @@ interface ItemProductionRowProps {
 	readonly activateFn?: () => void;
 	readonly disabled: boolean;
 	readonly pending: boolean;
-	readonly line: ItemLineUse;
+	readonly line: Pick<
+		ItemLineUse,
+		"uid" | "lineUid" | "title" | "description" | "artwork" | "ui"
+	>;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
 	readonly leadingControl?: ReactNode;

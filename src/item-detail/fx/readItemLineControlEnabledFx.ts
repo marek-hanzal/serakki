@@ -9,6 +9,7 @@ export namespace readItemLineControlEnabledFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
+		readonly jobId?: IdSchema.Type;
 	}
 }
 
@@ -16,14 +17,28 @@ export namespace readItemLineControlEnabledFx {
 export const readItemLineControlEnabledFx = Effect.fn("readItemLineControlEnabledFx")(function* ({
 	ownerItemId,
 	executionUid,
+	jobId,
 }: readItemLineControlEnabledFx.Props) {
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
 	if (owner === undefined || owner.location.scope !== "board") return false;
-	const line = readItemLineUseFn({
-		item: owner.item,
-		executionUid,
-	});
+	const job =
+		jobId === undefined
+			? undefined
+			: runtime.jobs.find(
+					(candidate) =>
+						candidate.id === jobId &&
+						candidate.ownerItemId === ownerItemId &&
+						candidate.executionUid === executionUid,
+				);
+	if (jobId !== undefined && job === undefined) return false;
+	const line =
+		job === undefined
+			? readItemLineUseFn({
+					item: owner.item,
+					executionUid,
+				})
+			: owner.item.lines.find((definition) => definition.uid === job.lineUid);
 	if (line === undefined) return false;
 	return (yield* evaluateConditionGateFx({
 		allow: line.enable,

@@ -7,6 +7,7 @@ import { Info, Star } from "lucide-react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
@@ -244,8 +245,60 @@ const ItemLine = ({
 	);
 };
 
+/** Accepted work retains only its captured identity and controls; it is not a new Production binding. */
+const DetachedJob = ({
+	job,
+	ownerItemId,
+	disabled,
+	status,
+}: {
+	readonly job: useItemDetailSceneController.DetachedJob;
+	readonly ownerItemId?: IdSchema.Type;
+	readonly disabled: boolean;
+	readonly status?: readItemLineStatusesFn.Status;
+}) => {
+	const present = useIsPresent();
+	return (
+		<motion.div
+			{...linePresenceMotion}
+			layout="position"
+			className="overflow-hidden border-t border-line first:border-t-0"
+			data-ui="ItemDetachedJob"
+			inert={!present}
+		>
+			<ItemProductionRow
+				line={{
+					...job.line,
+					uid: job.executionUid,
+					lineUid: job.line.uid,
+					ui: "default",
+				}}
+				disabled
+				pending={false}
+				colorAvailable={!job.ruleDisabled}
+				ruleDisabled={job.ruleDisabled}
+				inputs={null}
+				actions={
+					<ItemLineWorkControls
+						canActivate={false}
+						playReady={false}
+						runtimeMs={job.durationMs}
+						ownerItemId={ownerItemId}
+						executionUid={job.executionUid}
+						jobId={job.jobId}
+						queued={0}
+						running={status?.state === "running"}
+						disabled={disabled || !present || job.ruleDisabled}
+					/>
+				}
+			/>
+		</motion.div>
+	);
+};
+
 export const ItemLines = ({
 	lines,
+	detachedJobs,
 	allowDefaultSelection,
 	disabledLineUids,
 	lineRuntimeMs,
@@ -258,6 +311,7 @@ export const ItemLines = ({
 	makeDisabled,
 }: {
 	readonly lines: readonly ItemLineUse[];
+	readonly detachedJobs: readonly useItemDetailSceneController.DetachedJob[];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
 	readonly lineRuntimeMs: Readonly<Record<string, ItemLineUse["runtimeMs"] | undefined>>;
@@ -293,7 +347,20 @@ export const ItemLines = ({
 						status={statuses.find((status) => status.executionUid === line.uid)}
 					/>
 				))}
-				{lines.length > 0 ? (
+				{detachedJobs.map((job) => (
+					<DetachedJob
+						key={`job:${job.jobId}`}
+						job={job}
+						status={statuses.find(
+							(status) =>
+								status.executionUid === job.executionUid &&
+								status.jobId === job.jobId,
+						)}
+						ownerItemId={ownerItemId}
+						disabled={disabled}
+					/>
+				))}
+				{lines.length > 0 || detachedJobs.length > 0 ? (
 					<motion.div
 						key="end"
 						{...linePresenceMotion}

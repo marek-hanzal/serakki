@@ -25,16 +25,25 @@ import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProdu
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 
 export namespace useItemDetailSceneController {
+	export interface DetachedJob {
+		readonly jobId: string;
+		readonly executionUid: string;
+		readonly line: LineSchema.Type;
+		readonly durationMs: number;
+		readonly ruleDisabled: boolean;
+	}
 	export interface Props {
 		readonly target: ItemDetailControl.Target;
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
 		readonly itemUid: string;
 		readonly lines: readonly ItemLineUse[];
+		readonly detachedJobs: readonly DetachedJob[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
 		readonly lineRuntimeMs: Readonly<Record<string, TimeSchema.Type | undefined>>;
@@ -189,6 +198,47 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 	};
 });
 
+/** Accepted Jobs retain their captured definition and time even after their admitting binding disappears. */
+const readDetachedJobsFx = Effect.fn("readDetachedJobsFx")(function* ({
+	owner,
+	runtime,
+	productionLines,
+}: {
+	readonly owner?: RuntimeItemSchema.Type;
+	readonly runtime: RuntimeSchema.Type;
+	readonly productionLines: readonly ItemLineUse[];
+}) {
+	const detachedJobs: useItemDetailSceneController.DetachedJob[] = [];
+	if (owner === undefined || owner.item.ui !== "default") return detachedJobs;
+	for (const job of runtime.jobs) {
+		if (
+			job.ownerItemId !== owner.id ||
+			productionLines.some((line) => line.uid === job.executionUid)
+		)
+			continue;
+		const line = owner.item.lines.find((definition) => definition.uid === job.lineUid);
+		if (line === undefined) continue;
+		let enabled = false;
+		if (owner.location.scope === "board") {
+			enabled = (yield* evaluateConditionGateFx({
+				allow: line.enable,
+				veto: line.disable,
+				origin: owner.location,
+				subjectItemId: owner.id,
+				runtime,
+			})).active;
+		}
+		detachedJobs.push({
+			jobId: job.id,
+			executionUid: job.executionUid,
+			line,
+			durationMs: job.durationMs,
+			ruleDisabled: !enabled,
+		});
+	}
+	return detachedJobs;
+});
+
 /** Keeps identity and basic authored facts together for the exact visible item. */
 export const useItemDetailSceneController = ({
 	target,
@@ -269,6 +319,14 @@ export const useItemDetailSceneController = ({
 			}
 			const lifetimeDurationMs = item.lifetime?.durationMs;
 			const activeJob = runtime.jobs.find((job) => job.ownerItemId === runtimeItem?.id);
+			const detachedJobs = game.readFn(
+				readDetachedJobsFx({
+					owner: finalSnapshot === undefined ? runtimeItem : undefined,
+					runtime,
+					productionLines,
+				}),
+			);
+			if (Exit.isFailure(detachedJobs)) throw detachedJobs.cause;
 			return {
 				itemUid: item.uid,
 				defaultLine,
@@ -279,6 +337,7 @@ export const useItemDetailSceneController = ({
 				defaultLineBlockingHint: defaultLineState?.blockingHint,
 				defaultLinePlayReady: defaultLineState?.playReady ?? false,
 				lines: displayedLines.map((state) => state.line),
+				detachedJobs: detachedJobs.value,
 				lineRuntimeMs: Object.fromEntries(
 					displayedLines.map((state) => [
 						state.line.uid,

@@ -87,6 +87,14 @@ export const useItemLineWorkController = ({
 							!(yield* readItemLineControlEnabledFx({
 								ownerItemId: command.target.ownerItemId,
 								executionUid,
+								jobId: match(command)
+									.with(
+										{
+											type: "abort",
+										},
+										({ target }) => target.jobId,
+									)
+									.otherwise(() => undefined),
 							}))
 						)
 							return;
@@ -178,6 +186,7 @@ export const useItemLineWorkController = ({
 					ownerItemId,
 					executionUid,
 					defaultOnly,
+					jobId,
 				})
 			)
 				return;
