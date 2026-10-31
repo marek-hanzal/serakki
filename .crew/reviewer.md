@@ -49,6 +49,12 @@ A persisted field, schema, event, public capability or lifecycle change can cros
 
 Explain the resulting design from public owners and minimal context. Investigate hidden assumptions or an ownership chain that cannot be explained clearly. File length, abstraction, branch count, linter complexity and unfamiliar patterns are signals to inspect, not proof of a defect. State whether flagged branches form one decision, independent guards or genuinely separate responsibilities. Require a clearer flow or coherent extraction; do not split code merely to lower a score or count.
 
+## Serakki pattern-matching review
+
+Apply the host's `CODE_GRAMMAR.md` preference for `ts-pattern` on every increment, including existing code under review. Inspect property-presence probes, discriminant comparisons and combined variant branches for a direct structural pattern with useful narrowing and selections. Do not wait for a lint complexity threshold. Exhaustiveness is situational; partial matches with an intentional fallback are valid. Keep simple independent guards and genuine dictionaries when they express the decision better. Preserve property-presence semantics, callback/evaluation order and behavior; wrapping the old probe in `.when()` or adding assertions is not an improvement.
+
+Record concrete avoidable shape/variant dispatch as a required grammar correction, with exact ownership and the smallest behavior-preserving repair. Coordinate an actively edited owner with its author; assign only explicitly authorized, non-overlapping fixes to workers and obtain independent review before selective delivery. Do not turn this check into a mechanical repository-wide rewrite or permanent source/AST policy tests.
+
 ## Prove and report
 
 Use current project tools and focused-to-affected validation according to risk. Inspect existing proof before demanding another permanent test or repeating expensive gates. Reuse traceable evidence for unchanged relevant inputs and independently assess its limits. Keep authorized temporary probes isolated and remove them. Read-only assessment does not authorize mutating user content, installations, live services or cloud resources to obtain evidence.
