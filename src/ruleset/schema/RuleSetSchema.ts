@@ -9,7 +9,10 @@ export const RuleSetSchema = z
 	.object({
 		uid: IdSchema,
 		title: TitleSchema,
-		rules: z.array(RuleSchema).min(1).describe("Rules combined with AND in authored order."),
+		rules: z
+			.array(RuleSchema)
+			.min(1, "Add at least one Rule before saving this RuleSet.")
+			.describe("Rules combined with AND in authored order."),
 	})
 	.strict()
 	.meta({

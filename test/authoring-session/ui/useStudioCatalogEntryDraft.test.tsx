@@ -44,7 +44,7 @@ vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
 		}),
 }));
 
-it("rebuilds a confirmed catalogue edit from the fresh Project without dropping an externally added peer", async () => {
+it("rejects invalid Save attempts and rebases a confirmed catalogue edit without dropping a fresh peer", async () => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	current = {
 		projectId: "catalogue-draft",
@@ -108,9 +108,25 @@ it("rebuilds a confirmed catalogue edit from the fresh Project without dropping 
 		await act(async () => root.render(<Probe />));
 		await act(async () =>
 			readFn().editFn({
+				title: "",
+			}),
+		);
+		expect(readFn().canSave).toBe(true);
+		expect(readFn().error).toBeUndefined();
+		await act(async () => {
+			expect(await readFn().saveFn()).toBe(false);
+		});
+		expect(writes).toHaveLength(0);
+		expect(replaceConfigFn).not.toHaveBeenCalled();
+		expect(readFn().value.title).toBe("");
+		expect(readFn().dirty).toBe(true);
+		expect(readFn().error).toBeDefined();
+		await act(async () =>
+			readFn().editFn({
 				title: "Local material",
 			}),
 		);
+		expect(readFn().error).toBeUndefined();
 		const fresh = {
 			...current,
 			revision: 2,

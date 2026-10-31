@@ -12,9 +12,7 @@ import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { Scrollable } from "~/ui/ui/Scrollable";
 
-type Props = {
-	readonly error?: string;
-} & (
+type Props =
 	| {
 			readonly ruleSet: RuleSetSchema.Type;
 			readonly condition?: never;
@@ -22,8 +20,7 @@ type Props = {
 	| {
 			readonly condition: ConditionSchema.Type;
 			readonly ruleSet?: never;
-	  }
-);
+	  };
 
 const numberTextFn = (value: number): string =>
 	Number.isFinite(value) ? String(value) : "set a number";
@@ -181,7 +178,7 @@ const conditionBodyFn = (condition: ConditionSchema.Type, config: GameConfig): R
 		);
 	});
 
-/** Prose projects the draft, never Board state; the fixed viewport also contains validation feedback. */
+/** Prose describes the editable draft; Save owns validation feedback. */
 export const RuleSummary = (props: Props) => {
 	const { config } = useStudioProject();
 	const empty =
@@ -203,14 +200,6 @@ export const RuleSummary = (props: Props) => {
 				className="h-28 rounded-lg border border-line bg-surface-raised px-3 py-2 [scrollbar-gutter:stable]"
 				data-ui="RuleSummaryContent"
 			>
-				{props.error === undefined ? null : (
-					<p
-						className="mb-1 text-xs leading-5 text-danger"
-						data-ui="RuleSummaryValidationError"
-					>
-						Draft incomplete: {props.error}
-					</p>
-				)}
 				<p className="text-sm leading-6 text-muted [overflow-wrap:anywhere]">
 					{empty ? (
 						emptyText

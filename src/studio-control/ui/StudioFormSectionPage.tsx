@@ -113,7 +113,9 @@ export const StudioFormSectionPage = (props: Props) => {
 	const saving = props.draft === undefined ? props.saving : props.draft.pending;
 	const saveFn = props.draft === undefined ? props.saveFn : props.draft.saveFn;
 	const saveEnabled =
-		props.draft === undefined ? props.saveEnabled : props.draft.dirty && props.draft.canSave;
+		props.draft === undefined
+			? props.saveEnabled
+			: (props.draft.isNew || props.draft.dirty) && props.draft.canSave;
 	const discardLetterEnabled =
 		props.draft === undefined ? (props.discardLetterEnabled ?? true) : props.draft.isNew;
 	const draftDiscardFn = props.draft?.discardFn;

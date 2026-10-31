@@ -20,7 +20,7 @@ export const ConditionSchema = z
 					})
 					.strict(),
 			)
-			.min(1)
+			.min(1, "Add at least one RuleSet before saving this Condition.")
 			.describe("RuleSet results combined with OR after each reference's optional negation."),
 	})
 	.strict()

@@ -51,10 +51,6 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 			attempt: (current?.attempt ?? 0) + 1,
 		}));
 	};
-	const validationError =
-		draft.dirty && !draft.validation.success
-			? draft.validation.error.issues[0]?.message
-			: undefined;
 	return (
 		<StudioFormSectionPage
 			draft={draft}
@@ -170,10 +166,7 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 								}
 							/>
 						</StudioFormCard>
-						<RuleSummary
-							ruleSet={draft.value}
-							error={validationError}
-						/>
+						<RuleSummary ruleSet={draft.value} />
 						<StudioCollectionSelector
 							label="Rules"
 							focusRequest={focusRequest}

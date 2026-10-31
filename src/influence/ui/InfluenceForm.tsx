@@ -47,10 +47,6 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 			project.config.conditions,
 		],
 	);
-	const validationError =
-		draft.dirty && !draft.validation.success
-			? draft.validation.error.issues[0]?.message
-			: undefined;
 	return (
 		<StudioFormSectionPage
 			draft={draft}
@@ -186,14 +182,6 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 								</ButtonLink>
 							)}
 						</StudioFormCard>
-						{validationError === undefined ? null : (
-							<p
-								className="text-sm text-danger"
-								data-ui="InfluenceValidationError"
-							>
-								{validationError}
-							</p>
-						)}
 						<StudioFormCard>
 							<StudioFormSectionDivider title="Duration" />
 							<StudioChoiceControl

@@ -75,10 +75,6 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 			attempt: (current?.attempt ?? 0) + 1,
 		}));
 	};
-	const validationError =
-		draft.dirty && !draft.validation.success
-			? draft.validation.error.issues[0]?.message
-			: undefined;
 	return (
 		<StudioFormSectionPage
 			draft={draft}
@@ -196,10 +192,7 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 								}
 							/>
 						</StudioFormCard>
-						<RuleSummary
-							condition={draft.value}
-							error={validationError}
-						/>
+						<RuleSummary condition={draft.value} />
 						<StudioCollectionSelector
 							label="RuleSet alternatives"
 							focusRequest={focusRequest}

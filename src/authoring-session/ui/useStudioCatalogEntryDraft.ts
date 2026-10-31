@@ -285,7 +285,7 @@ export const useStudioCatalogEntryDraft = <
 		dirty,
 		pending,
 		missing: missing && action.active?.kind !== "delete",
-		canSave: session.canSave && validation.success,
+		canSave: session.canSave,
 		error,
 		confirmation: session.confirmation,
 		saveFn,
