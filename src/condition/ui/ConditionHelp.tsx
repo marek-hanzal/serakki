@@ -27,11 +27,11 @@ Use **+** to add an alternative, choose its RuleSet, then use the arrows to put 
 
 A RuleSet is shared: editing its individual checks and hints also affects other Conditions which use it.
 
-## NOT reverses the whole group
+## Require the opposite of a group
 
-Suppose **Warm and dry** requires warmth AND dry ground. Without NOT, both are needed. With **NOT**, this alternative passes when the place is **too cold or too wet**. It does not require both checks to fail.
+Suppose **Warm and dry** requires warmth AND dry ground. **Must be met** requires both. **Must not be met** accepts a place that is **too cold or too wet**. This does not require both checks to fail. The generated sentence marks the reversed group as **NOT**.
 
-This differs from turning on NOT for an individual Rule inside the RuleSet. The sentence in the form shows which groups must pass and which must not.
+This applies to the whole RuleSet. The same choice on an individual Rule reverses only that one check.
 
 ## Hints come from the Rules
 

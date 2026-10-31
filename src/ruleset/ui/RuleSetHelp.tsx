@@ -40,9 +40,9 @@ For example, a minimum of **0.1** can require some light to work by. A maximum o
 
 Use these checks together for something like **Daylight work**: the clock must be between **06:00 and 18:00**, and there must be enough light at the work site. Neither check needs you to choose an Item.
 
-## NOT asks for the opposite
+## Require the opposite
 
-An **Item exists** Rule for a campfire passes when the fire is found. Turn on **NOT** and it passes when no matching fire is found instead. NOT changes this one Rule, not the rest of the group.
+An **Item exists** Rule for a campfire requires the fire to be found when **Must be met** is selected. Choose **Must not be met** to require no matching fire instead. The generated description writes this as **NOT**; it reverses this one Rule, not the rest of the group.
 
 ## Write hints for the player
 

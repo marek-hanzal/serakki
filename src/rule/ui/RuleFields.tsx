@@ -357,17 +357,17 @@ export const RuleFields = ({
 			data-ui="RuleFields"
 		>
 			<StudioChoiceControl
-				label="Result"
-				description="Turn on NOT to require the opposite."
+				label="This requirement…"
+				description="Choose whether this requirement must hold or whether you need the opposite. The description marks the opposite as NOT."
 				value={value.not ? "not" : "direct"}
 				options={[
 					{
 						value: "direct",
-						label: "Use result",
+						label: "Must be met",
 					},
 					{
 						value: "not",
-						label: "NOT result",
+						label: "Must not be met",
 					},
 				]}
 				onChangeFn={(polarity) =>

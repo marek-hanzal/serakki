@@ -288,17 +288,17 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 											}
 										/>
 										<StudioChoiceControl
-											label="Result"
-											description="Require this whole group to fail instead of pass."
+											label="This requirement…"
+											description="Applies to the whole group. The opposite means at least one of its Rules is not met."
 											value={reference.not ? "not" : "direct"}
 											options={[
 												{
 													value: "direct",
-													label: "Use result",
+													label: "Must be met",
 												},
 												{
 													value: "not",
-													label: "NOT result",
+													label: "Must not be met",
 												},
 											]}
 											onChangeFn={(polarity) =>
