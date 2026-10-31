@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 import { commitMergeDropFx } from "~/item-interaction/fx/commitMergeDropFx";
 import { commitMoveDropFx } from "~/item-interaction/fx/commitMoveDropFx";
@@ -35,7 +35,13 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* ({
 			kind: DropItemResultKind.Reject,
 			reason: preflight.reason,
 			itemId: sourceItemId,
-			...(target.kind === "slot" && target.occupant !== null
+			...(isMatching(
+				{
+					kind: "slot",
+					occupant: P.nonNullable,
+				},
+				target,
+			)
 				? {
 						targetItemId: target.occupant.itemId,
 					}
