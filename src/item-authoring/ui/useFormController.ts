@@ -5,7 +5,7 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~/authoring-session/fn/isStudioWriteConflictFn";
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
 import { createId } from "@paralleldrive/cuid2";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
@@ -464,10 +464,13 @@ export const useFormController = ({
 			(location.routeId === resolvePath(studioEntry, "./items/$itemUid/form", "preserve") ||
 				location.routeId ===
 					resolvePath(studioEntry, "./items/$itemUid/form/$sectionId", "preserve")) &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			"itemUid" in location.params &&
-			location.params.itemUid === initialItem.uid,
+			isMatching(
+				{
+					projectId: project.projectId,
+					itemUid: initialItem.uid,
+				},
+				location.params,
+			),
 		saveFn: saveDraftFn,
 	});
 	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveItemResult));

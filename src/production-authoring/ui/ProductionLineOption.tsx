@@ -9,6 +9,7 @@ import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
+import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 
 /** Keeps authored order and deduplicates references independently on each side. */
 const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
@@ -17,6 +18,7 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
 	const resetDefinitions = new Set<string>();
 	const playlists = new Set<string | undefined>();
+	const actions: string[] = [];
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
 	for (const itemUid of readLineConditionItemUidsFn(line, config)) inputs.add(itemUid);
 	for (const set of line.outcome ?? []) {
@@ -41,7 +43,17 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 						{
 							type: "restore",
 						},
-						() => {},
+						(outcome) => {
+							actions.push(
+								readOutcomePresentationFn({
+									outcome,
+									spaces: config.spaces,
+									playlists: config.music?.playlists,
+									readItemLabelFn: (itemUid, fallback) =>
+										config.itemById.get(itemUid)?.title || fallback,
+								}).label,
+							);
+						},
 					)
 					.with(
 						{
@@ -102,6 +114,7 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 		}
 	}
 	return {
+		actions,
 		playlists: [
 			...playlists,
 		],
@@ -155,7 +168,7 @@ export const ProductionLineOption = ({
 	readonly items: GameConfig["itemById"];
 }) => {
 	const project = useStudioProject();
-	const { inputs, outputs, spaces, resetDefinitions, playlists } = readItemSidesFn(
+	const { inputs, outputs, spaces, resetDefinitions, playlists, actions } = readItemSidesFn(
 		line,
 		project.config,
 	);
@@ -175,6 +188,9 @@ export const ProductionLineOption = ({
 				/>
 				<ArrowRight className="size-4 shrink-0 text-subtle" />
 				<span className="flex min-w-0 items-center justify-end gap-2">
+					{actions.length === 0 ? null : (
+						<span className="text-xs text-subtle">{actions.join(" · ")}</span>
+					)}
 					{playlists.map((uid) => (
 						<span
 							key={uid ?? ""}
@@ -211,7 +227,8 @@ export const ProductionLineOption = ({
 						emptyLabel={
 							spaces.length === 0 &&
 							resetDefinitions.length === 0 &&
-							playlists.length === 0
+							playlists.length === 0 &&
+							actions.length === 0
 								? "No outcomes"
 								: ""
 						}

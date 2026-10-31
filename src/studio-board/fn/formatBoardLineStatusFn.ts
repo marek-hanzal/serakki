@@ -47,8 +47,7 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 			`    Inputs by zero-based index: ${line.inputs.length === 0 ? "none" : JSON.stringify(line.inputs)}.`,
 		);
 		for (const blocker of line.ruleBlockers)
-			if ("hint" in blocker && blocker.hint !== undefined)
-				output.push(`    Rule blocker: ${blocker.hint}`);
+			if (blocker.hint !== undefined) output.push(`    Rule blocker: ${blocker.hint}`);
 	}
 	output.push("Current status only; each action rechecks the live runtime on admission.");
 	return output.join("\n");

@@ -1,9 +1,13 @@
+import { isMatching, P } from "ts-pattern";
+
 const readErrorMessageFn = (error: unknown) => {
 	if (
-		typeof error === "object" &&
-		error !== null &&
-		"message" in error &&
-		typeof error.message === "string"
+		isMatching(
+			{
+				message: P.string,
+			},
+			error,
+		)
 	) {
 		return error.message;
 	}
