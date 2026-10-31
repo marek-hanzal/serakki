@@ -394,7 +394,7 @@ Within one committed batch, `item:moved` owns that identity's relocation sound: 
 
 Committed gameplay SFX play only for facts rooted in the currently presented Space at that commit. Each fact retains its physical Space at emission, before later movement, removal or ownership changes in the same replay. Owner-based and internally held facts capture this Space explicitly; Board-location facts already carry it. Audio never reconstructs event history from the two endpoint snapshots. Hidden Spaces continue simulating silently. Space navigation itself remains audible, and direct presentation SFX still follow visible player interaction.
 
-Committed lifecycle events remain composable audio facts. Lifetime emits `item:expired` on its positive-to-zero transition, even when its Line is absent or blocked. Expiry does not imply removal.
+Committed lifecycle events remain composable audio facts. Lifetime records `item:expired` on its positive-to-zero transition, even when its Line is absent or blocked. Central publication suppresses expiry, birth and removal for an identity that was created and retired entirely between the transaction's endpoint snapshots. An expiry for an already published or final surviving identity remains public. Expiry does not imply removal.
 
 An explicit Remove reports `removed` lifecycle settlement and visible disappearance independently of a later Drop Outcome. Merge removal keeps its own known replacement semantics. Source consumption and internal consumed material remain inputs to another action and do not manufacture disappearance. Audio observes only the final committed facts; rejected drafts and already-zero timers replay none of these events.
 

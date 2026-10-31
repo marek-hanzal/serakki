@@ -182,7 +182,12 @@ export const projectCommittedEngineFactsFn = ({
 		const candidate = candidates[index];
 		// A same-commit birth and death never exposed its identity to subscribers.
 		if (
-			candidate.type === "lifecycle:settled" &&
+			isMatching(
+				{
+					type: P.union("lifecycle:settled", GameEventEnumSchema.enum.ItemExpired),
+				},
+				candidate,
+			) &&
 			!previousIds.has(candidate.itemId) &&
 			!finalItemsById.has(candidate.itemId)
 		)
