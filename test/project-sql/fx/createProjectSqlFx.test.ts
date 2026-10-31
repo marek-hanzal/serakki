@@ -140,9 +140,11 @@ it("keeps arbitrary agent SQL read-only, bounded and lossless across rejection a
 			]),
 		).toBe('{"literal":"x\'; DROP TABLE items; --\\n","nullable":null,"boolean":1}');
 		expect(await query("SELECT uid FROM items WHERE 0")).toBe("");
-		expect(await query("SELECT 9223372036854775807 AS big,x'00ff' AS bytes")).toBe(
-			'{"big":"9223372036854775807","bytes":"00ff"}',
-		);
+		expect(
+			await query(
+				"SELECT 9223372036854775807 AS big,x'00ff' AS bytes,x'' AS empty_bytes,NULL AS absent",
+			),
+		).toBe('{"big":"9223372036854775807","bytes":"00ff","empty_bytes":"","absent":null}');
 		for (const sql of [
 			"DELETE FROM items RETURNING uid",
 			"PRAGMA query_only=OFF",

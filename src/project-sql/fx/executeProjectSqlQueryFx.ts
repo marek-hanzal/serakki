@@ -96,6 +96,12 @@ export const executeProjectSqlQueryFx = (
 								);
 						}
 						const values = columns.map((_, index) => {
+							// The SQLite JS wrapper maps zero-byte BLOBs to null; retain the raw SQL type.
+							if (
+								capi.sqlite3_column_type(statement, index) === capi.SQLITE_BLOB &&
+								capi.sqlite3_column_bytes(statement, index) === 0
+							)
+								return "";
 							const value = capi.sqlite3_column_js(statement, index);
 							if (value === undefined)
 								throw new Error("SQLite returned an unsupported value.");

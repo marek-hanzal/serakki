@@ -44,6 +44,12 @@ files:
     to: node_modules/@resvg/resvg-wasm
     filter:
       - '**/*'
+  - from: node_modules/@sqlite.org/sqlite-wasm
+    to: node_modules/@sqlite.org/sqlite-wasm
+    filter:
+      - package.json
+      - dist/node.mjs
+      - dist/sqlite3.wasm
   - from: .out/desktop/build
     to: app
     filter:

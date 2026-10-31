@@ -1,5 +1,6 @@
 import sqlite3InitModule, { type Database, type Sqlite3Static } from "@sqlite.org/sqlite-wasm";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import { ProjectSqlDefinition } from "~/project-sql/constant/ProjectSqlDefinition";
@@ -71,20 +72,30 @@ export const createProjectSqlFx = Effect.fn("createProjectSqlFx")(function* () {
 								);
 								try {
 									for (const operation of facts.operations) {
-										const use =
-											operation.kind === "line"
-												? operation.execution
-												: undefined;
+										const fields = match(operation)
+											.with(
+												{
+													kind: "line",
+												},
+												({ data, execution }) => ({
+													lineUid: data.uid,
+													executionUid: execution?.uid ?? null,
+													executionType: execution?.type ?? null,
+												}),
+											)
+											.otherwise(() => ({
+												lineUid: null,
+												executionUid: null,
+												executionType: null,
+											}));
 										operations
 											.bind([
 												operation.id,
 												operation.owner,
 												operation.kind,
-												operation.kind === "line"
-													? operation.data.uid
-													: null,
-												use?.uid ?? null,
-												use?.type ?? null,
+												fields.lineUid,
+												fields.executionUid,
+												fields.executionType,
 												JSON.stringify(operation.source),
 												JSON.stringify(operation),
 											])

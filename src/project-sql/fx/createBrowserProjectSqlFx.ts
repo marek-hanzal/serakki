@@ -17,9 +17,15 @@ export const createBrowserProjectSqlFx = createProjectSqlClientFx(
 					},
 				),
 			);
-			const worker = new Worker(bootstrap, {
-				type: "module",
-			});
+			let worker: Worker;
+			try {
+				worker = new Worker(bootstrap, {
+					type: "module",
+				});
+			} catch (cause) {
+				URL.revokeObjectURL(bootstrap);
+				throw cause;
+			}
 			return {
 				postMessageFn: (request) => worker.postMessage(request),
 				subscribeFn: (replyFn, failFn) => {

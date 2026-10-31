@@ -1,4 +1,5 @@
 import { Effect, Semaphore } from "effect";
+import { match } from "ts-pattern";
 import { ProjectSqlError } from "~/project-sql/error/ProjectSqlError";
 import type { ProjectSql } from "~/project-sql/type/ProjectSql";
 
@@ -62,13 +63,25 @@ export const createProjectSqlClientFx = Effect.fn("createProjectSqlClientFx")(fu
 					resumeFn: (response) => {
 						pending = undefined;
 						resume(
-							response.status === "success"
-								? Effect.succeed(response.text)
-								: Effect.fail(
-										new ProjectSqlError({
-											message: response.message,
-										}),
-									),
+							match(response)
+								.with(
+									{
+										status: "success",
+									},
+									({ text }) => Effect.succeed(text),
+								)
+								.with(
+									{
+										status: "error",
+									},
+									({ message }) =>
+										Effect.fail(
+											new ProjectSqlError({
+												message,
+											}),
+										),
+								)
+								.exhaustive(),
 						);
 					},
 				};
