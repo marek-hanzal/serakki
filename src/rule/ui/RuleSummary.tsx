@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -276,21 +276,30 @@ const conditionBodyFn = (condition: ConditionSchema.Type, config: GameConfig): R
 /** Prose describes the editable draft; Save owns validation feedback. */
 export const RuleSummary = (props: Props) => {
 	const { config } = useStudioProject();
-	const empty =
-		props.ruleSet === undefined
-			? props.condition.ruleSets.length === 0
-			: props.ruleSet.rules.length === 0;
-	const sentence = empty ? (
-		"—"
-	) : (
-		<>
-			<span className="font-medium text-foreground">Passes when </span>
-			{props.ruleSet === undefined
-				? conditionBodyFn(props.condition, config)
-				: ruleSetBodyFn(props.ruleSet, config)}
-			.
-		</>
-	);
+	const body = match(props)
+		.with(
+			{
+				ruleSet: P.select(P.not(undefined)),
+			},
+			(ruleSet) => (ruleSet.rules.length === 0 ? undefined : ruleSetBodyFn(ruleSet, config)),
+		)
+		.with(
+			{
+				condition: P.select(),
+			},
+			(condition) =>
+				condition.ruleSets.length === 0 ? undefined : conditionBodyFn(condition, config),
+		)
+		.exhaustive();
+	const sentence =
+		body === undefined ? (
+			"—"
+		) : (
+			<>
+				<span className="font-medium text-foreground">Passes when </span>
+				{body}.
+			</>
+		);
 	return (
 		<p
 			className="min-w-0 text-sm leading-6 text-muted data-[ui-wrap=false]:truncate"
