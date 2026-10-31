@@ -11,6 +11,7 @@ import { RuleFields, readRuleAddOptionsFn, readRuleLabelFn } from "~/rule/ui/Rul
 import { useRuleSetFormController } from "~/ruleset/ui/useRuleSetFormController";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
+import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -169,14 +170,10 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 								}
 							/>
 						</StudioFormCard>
-						{validationError === undefined ? null : (
-							<p
-								className="text-sm text-danger"
-								data-ui="RuleSetValidationError"
-							>
-								{validationError}
-							</p>
-						)}
+						<RuleSummary
+							ruleSet={draft.value}
+							error={validationError}
+						/>
 						<StudioCollectionSelector
 							label="Rules"
 							focusRequest={focusRequest}

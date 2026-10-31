@@ -19,6 +19,7 @@ import { useConditionFormController } from "~/condition/ui/useConditionFormContr
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
+import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -194,39 +195,11 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 									})
 								}
 							/>
-							<div
-								className="rounded-lg border border-line bg-surface-raised p-4"
-								data-ui="ConditionExplanation"
-							>
-								<p className="mb-2 text-sm font-semibold">
-									At least one alternative must pass
-								</p>
-								<p className="text-sm leading-6 text-muted">
-									{references.length === 0
-										? "Add a RuleSet to define the first alternative."
-										: references
-												.map((reference) => {
-													const title =
-														project.config.ruleSets.find(
-															({ uid }) =>
-																uid === reference.ruleSetUid,
-														)?.title ?? "Choose a RuleSet";
-													return reference.not
-														? `“${title}” does not pass`
-														: `“${title}” passes`;
-												})
-												.join(" OR ") + "."}
-								</p>
-							</div>
 						</StudioFormCard>
-						{validationError === undefined ? null : (
-							<p
-								className="text-sm text-danger"
-								data-ui="ConditionValidationError"
-							>
-								{validationError}
-							</p>
-						)}
+						<RuleSummary
+							condition={draft.value}
+							error={validationError}
+						/>
 						<StudioCollectionSelector
 							label="RuleSet alternatives"
 							focusRequest={focusRequest}
