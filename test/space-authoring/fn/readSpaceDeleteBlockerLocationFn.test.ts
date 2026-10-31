@@ -132,9 +132,9 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		itemById: new Map(),
 		start: {
 			time: 720,
-			currentSpaceUid: "initial",
+			currentSpaceUid: "second",
 			initialSpaceUids: [
-				"initial",
+				"second",
 			],
 		},
 	};
@@ -145,7 +145,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		}),
 	).toEqual({
 		kind: "board",
-		space: "initial",
+		space: "second",
 	});
 	expect(
 		readSpaceDeleteBlockerLocationFn({
