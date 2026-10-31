@@ -13,6 +13,8 @@ export namespace saveProjectConfigFx {
 		readonly config: GameConfigSchema.Type;
 		readonly expectedRevision: number;
 		readonly projectId: string;
+		/** Runs after admitted persistence, before publication; failure cannot roll back the commit. */
+		readonly onCommittedFn?: () => Promise<void>;
 	}
 }
 
@@ -21,6 +23,7 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 	config: candidate,
 	expectedRevision,
 	projectId,
+	onCommittedFn,
 }: saveProjectConfigFx.Props) {
 	const config = yield* Effect.try({
 		try: () => GameConfigSchema.parse(candidate),
@@ -70,9 +73,15 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 					expectedRevision,
 					projectId,
 				});
-				yield* publishStudioProjectFx(projectId, {
+				const publicationFx = publishStudioProjectFx(projectId, {
 					commit,
 				});
+				// Deletion leaves its canonical detail before publication can retire that reader.
+				yield* onCommittedFn === undefined
+					? publicationFx
+					: Effect.promise(() =>
+							admission.isNavigationBlockedFn() ? Promise.resolve() : onCommittedFn(),
+						).pipe(Effect.onExit(() => publicationFx));
 				return prepared.config;
 			}),
 		),

@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readItemSpaceReferencesFn } from "~/game-config-validation/fn/readItemSpaceReferencesFn";
 import { useSpaceCommands } from "~/space-authoring/ui/useSpaceCommands";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 export namespace useSpacesController {
 	export interface Output {
@@ -32,24 +34,51 @@ export const useSpacesController = (): useSpacesController.Output => {
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const allSpaces = project.config.spaces ?? [];
-	const usedSpaceUids = new Set(project.config.start.initialSpaceUids);
-	for (const item of project.config.itemById.values())
-		for (const reference of readItemSpaceReferencesFn(item))
-			usedSpaceUids.add(reference.spaceUid);
-	const spaces = allSpaces
-		.filter(
-			(space) =>
-				(filter === "all" || !usedSpaceUids.has(space.uid)) &&
-				`${space.title} ${space.uid}`
-					.toLocaleLowerCase()
-					.includes(query.toLocaleLowerCase()),
-		)
-		.sort(
-			(a, b) =>
-				a.title.localeCompare(b.title, undefined, {
-					sensitivity: "base",
-				}) || a.uid.localeCompare(b.uid),
-		);
+	const usedSpaceUids = useMemo(() => {
+		const used = new Set(project.config.start.initialSpaceUids);
+		for (const item of project.config.itemById.values())
+			for (const reference of readItemSpaceReferencesFn(item)) used.add(reference.spaceUid);
+		return used;
+	}, [
+		project.config.start.initialSpaceUids,
+		project.config.itemById,
+	]);
+	const search = useDebouncedSearchQuery(query);
+	const searchFn = useMemo(
+		() =>
+			createFuzzySearchFn({
+				candidates: [
+					...(project.config.spaces ?? []),
+				]
+					.sort(
+						(a, b) =>
+							a.title.localeCompare(b.title, undefined, {
+								sensitivity: "base",
+							}) || a.uid.localeCompare(b.uid),
+					)
+					.map((space) => ({
+						value: space,
+						terms: [
+							space.title,
+						],
+						identityTerms: [
+							space.uid,
+						],
+					})),
+			}),
+		[
+			project.config.spaces,
+		],
+	);
+	const spaces = useMemo(
+		() => searchFn(search).filter(({ uid }) => filter === "all" || !usedSpaceUids.has(uid)),
+		[
+			searchFn,
+			search,
+			filter,
+			usedSpaceUids,
+		],
+	);
 	return {
 		projectId: project.projectId,
 		query,

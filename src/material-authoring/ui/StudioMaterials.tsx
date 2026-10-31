@@ -19,6 +19,8 @@ import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 const materialFilters = [
 	{
@@ -132,7 +134,7 @@ export const StudioMaterials = createClientOnlyFn(() => {
 	const preview = useMaterialCatalogPreviewController();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const search = query.trim().toLocaleLowerCase();
+	const search = useDebouncedSearchQuery(query).trim();
 	const itemCounts = useMemo(() => {
 		const counts = new Map<string, number>();
 		for (const item of project.config.itemById.values()) {
@@ -143,15 +145,27 @@ export const StudioMaterials = createClientOnlyFn(() => {
 	}, [
 		project.config.itemById,
 	]);
-	const materials = useMemo(
+	const searchFn = useMemo(
 		() =>
-			project.config.materials.filter(
-				({ uid, title }) =>
-					(filter === "all" || !itemCounts.has(uid)) &&
-					`${title} ${uid}`.toLocaleLowerCase().includes(search),
-			),
+			createFuzzySearchFn({
+				candidates: project.config.materials.map((material) => ({
+					value: material,
+					terms: [
+						material.title,
+					],
+					identityTerms: [
+						material.uid,
+					],
+				})),
+			}),
 		[
 			project.config.materials,
+		],
+	);
+	const materials = useMemo(
+		() => searchFn(search).filter(({ uid }) => filter === "all" || !itemCounts.has(uid)),
+		[
+			searchFn,
 			search,
 			filter,
 			itemCounts,

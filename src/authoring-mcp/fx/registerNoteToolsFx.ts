@@ -11,6 +11,7 @@ import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 const NoteCollectionInputSchema = z
 	.object({
@@ -29,7 +30,7 @@ const NoteCollectionInputSchema = z
 		query: z
 			.string()
 			.optional()
-			.describe("Optional case-insensitive search across complete note content."),
+			.describe("Optional fuzzy search across complete note content."),
 	})
 	.strict()
 	.meta({
@@ -144,15 +145,23 @@ const readNoteCollectionTextFn = (
 	input: NoteCollectionInputSchema.Type,
 	project: ProjectPayloadSchema.Type,
 ) => {
-	const query = input.query?.trim().toLowerCase();
-	const matches = notes.filter(
+	const query = input.query?.trim() ?? "";
+	const linkedNotes = notes.filter(
 		(note) =>
 			(input.itemUid === undefined || note.itemUids.includes(input.itemUid)) &&
-			(input.resourceUid === undefined || note.resourceUids.includes(input.resourceUid)) &&
-			(query === undefined ||
-				query.length === 0 ||
-				note.content.toLowerCase().includes(query)),
+			(input.resourceUid === undefined || note.resourceUids.includes(input.resourceUid)),
 	);
+	const matches =
+		query === ""
+			? linkedNotes
+			: createFuzzySearchFn({
+					candidates: linkedNotes.map((note) => ({
+						value: note,
+						terms: [
+							note.content,
+						],
+					})),
+				})(query);
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageNotes = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
 	const hasPreviousPage = input.page > 1;
@@ -235,7 +244,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find Notes newest first with previews, IDs and timestamps. Link filters intersect with content search before pagination. Full text: note_detail.",
+				"List Notes newest first, or search complete content by fuzzy relevance, with previews, IDs and timestamps. Link filters intersect with search before pagination. Full text: note_detail.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteCollectionInputSchema),
 		},
 		async (input) =>

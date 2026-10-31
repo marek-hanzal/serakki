@@ -60,6 +60,8 @@
 	--color-modal-backdrop: var(--ak-modal-backdrop);
 	--color-selection: var(--ak-selection);
 	--color-selection-hover: var(--ak-selection-hover);
+	--color-menu-hover: var(--ak-menu-hover);
+	--color-menu-selected-hover: var(--ak-menu-selected-hover);
 	--color-foreground: var(--ak-foreground);
 	--color-paper: var(--serakki-paper);
 	--color-ink: var(--serakki-ink);
@@ -158,6 +160,8 @@
 		);
 	--ak-selection: #302139;
 	--ak-selection-hover: #3b2948;
+	--ak-menu-hover: color-mix(in srgb, var(--ak-accent) 18%, var(--ak-surface-raised));
+	--ak-menu-selected-hover: var(--ak-secondary-selected);
 	--ak-studio-background: var(--ak-surface);
 	--ak-foreground: #fcf6ff;
 	--ak-muted: #bdaecc;

@@ -8,6 +8,8 @@ export const ConditionHelp = {
 			<Markdown>{`
 ## Offer alternative ways to pass
 
+Saved Conditions open in read-only **Detail**. Choose **Edit** to change one, or **Delete** to inspect its references before removal. Save and Discard return from the editor to Detail.
+
 A Condition passes when **at least one** of its RuleSets passes. This is what **OR** means. Name the Condition after the requirement it represents, such as **Enough light**.
 
 For example, **Enough light** could offer **Lit reading lamp nearby** OR **Burning campfire nearby**. Either source is enough; the player does not need both.
@@ -41,7 +43,7 @@ Put the most helpful alternative first. For example, offer the nearby reading la
 
 NOT changes the answer but keeps the explanation of what actually happened. You do not need a second copy of every hint for a negated group.
 
-**Save** keeps this named Condition ready to reuse. A Line chooses Conditions for **Enable**, **Disable**, **Show** and **Hide**. Changing a shared Condition changes the requirement everywhere it is selected. Influences can also refer to Conditions, but their changes are not yet applied in gameplay.
+**Save** keeps this named Condition ready to reuse. A Line chooses Conditions for **Enable**, **Disable**, **Show** and **Hide**. Outcome sets and individual Outcomes choose **Enable** and **Disable** Conditions. Changing a shared Condition changes the requirement everywhere it is selected. Influences also select Conditions; an assigned Influence changes a Line's duration when its Condition passes at job start.
 `}</Markdown>
 		),
 	},
@@ -51,7 +53,7 @@ NOT changes the answer but keeps the explanation of what actually happened. You 
 			<Markdown>{`
 Delete removes this Condition and its list of alternatives. The referenced RuleSets and their Rules remain available.
 
-If a Line or Influence uses the Condition, deletion is blocked. Follow each listed use, choose a different Condition, and save it first. A Line may use the same Condition in more than one role; the list shows every role you need to replace. For example, point **Read by the hearth → Enable** to **Enough light** before removing **Reading lamp nearby**.
+If a Line, an Outcome table or an Influence uses the Condition, deletion is blocked. Follow each listed use, choose a different Condition, and save it first. Direct Line uses show their roles. Outcome uses link to the owning Line or Merge and show how many references its table contains. For example, point **Read by the hearth → Enable** to **Enough light** before removing **Reading lamp nearby**.
 
 The **Unused** filter shows Conditions with no current references. It is not a history of past use. There is no Undo after deletion.
 `}</Markdown>

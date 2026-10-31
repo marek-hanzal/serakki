@@ -5,6 +5,7 @@ import { useStudioAudioPreview } from "~/audio-authoring/ui/useStudioAudioPrevie
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioProjectSearch } from "~/authoring-session/ui/useStudioProjectSearch";
 import { useStudioResourceImport } from "~/resource-authoring/ui/useStudioResourceImport";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 export namespace useStudioAudioResourceManagerController {
 	export type ResourceType = "music" | "sfx";
@@ -43,6 +44,7 @@ export const useStudioAudioResourceManagerController = ({
 		isImportBlockedFn,
 	});
 	const [query, setQueryFn] = useState("");
+	const searchQuery = useDebouncedSearchQuery(query);
 	const allResources = useMemo(
 		() => project.resources.filter((resource) => resource.type === type),
 		[
@@ -51,11 +53,11 @@ export const useStudioAudioResourceManagerController = ({
 		],
 	);
 	const resources = useMemo(
-		() => search.searchResourcesFn(type, query),
+		() => search.searchResourcesFn(type, searchQuery),
 		[
 			search,
 			type,
-			query,
+			searchQuery,
 		],
 	);
 	const resourceUids = useMemo(

@@ -1,7 +1,7 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, ListMusic, Plus } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -12,23 +12,54 @@ import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 /** Projects the project's named playlists; Music keeps its independent global pool. */
 export const StudioPlaylists = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
-	const all = Object.entries(project.config.music?.playlists ?? {});
-	const playlists = all
-		.filter(([uid, playlist]) =>
-			`${playlist.title} ${uid}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
-		)
-		.sort(
-			([leftUid, left], [rightUid, right]) =>
-				left.title.localeCompare(right.title, undefined, {
-					sensitivity: "base",
-				}) || leftUid.localeCompare(rightUid),
-		);
+	const all = useMemo(
+		() =>
+			Object.entries(project.config.music?.playlists ?? {}).sort(
+				([leftUid, left], [rightUid, right]) =>
+					left.title.localeCompare(right.title, undefined, {
+						sensitivity: "base",
+					}) || leftUid.localeCompare(rightUid),
+			),
+		[
+			project.config.music?.playlists,
+		],
+	);
+	const search = useDebouncedSearchQuery(query);
+	const searchFn = useMemo(
+		() =>
+			createFuzzySearchFn({
+				candidates: all.map(([uid, playlist]) => ({
+					value: [
+						uid,
+						playlist,
+					] as const,
+					terms: [
+						playlist.title,
+					],
+					identityTerms: [
+						uid,
+					],
+				})),
+			}),
+		[
+			all,
+		],
+	);
+	const playlists = useMemo(
+		() => searchFn(search),
+		[
+			searchFn,
+			search,
+		],
+	);
 	const createButton = (
 		<PrimaryButtonLink
 			data-action="create playlist"

@@ -154,27 +154,20 @@ export const LineFields = StudioForm.withFieldGroup({
 									)}
 								</group.AppField>
 							</div>
-							<group.AppField name="ui">
+							<group.AppField name="artwork">
 								{(field) => (
-									<field.ChoiceField
-										label="Line interface"
-										description={
-											<Markdown>
-												{
-													"**Default** shows the inputs. **Simple** hides them while keeping the line and its work controls visible.\n\nInputs are still required and consumed normally. This setting applies in both full and single-line Item Detail."
-												}
-											</Markdown>
+									<ResourceReferenceControl
+										label="Artwork"
+										clearLabel="Clear"
+										emptyLabel="No artwork matches this search."
+										resourceType="artwork"
+										optional
+										value={field.state.value ?? ""}
+										error={readStudioFieldErrorFn(field.state.meta.errors)}
+										onBlurFn={field.handleBlur}
+										onChangeFn={(value) =>
+											field.handleChange(value || undefined)
 										}
-										options={[
-											{
-												label: "Default",
-												value: "default",
-											},
-											{
-												label: "Simple",
-												value: "simple",
-											},
-										]}
 									/>
 								)}
 							</group.AppField>
@@ -194,6 +187,30 @@ export const LineFields = StudioForm.withFieldGroup({
 								)}
 							</group.AppField>
 							<div className="flex min-w-0 items-end justify-between gap-3">
+								<group.AppField name="ui">
+									{(field) => (
+										<field.ChoiceField
+											label="Line interface"
+											description={
+												<Markdown>
+													{
+														"**Default** shows the inputs. **Simple** hides them while keeping the line and its work controls visible.\n\nInputs are still required and consumed normally. This setting applies in both full and single-line Item Detail."
+													}
+												</Markdown>
+											}
+											options={[
+												{
+													label: "Default",
+													value: "default",
+												},
+												{
+													label: "Simple",
+													value: "simple",
+												},
+											]}
+										/>
+									)}
+								</group.AppField>
 								<group.Subscribe
 									selector={(state) => ({
 										trigger: state.values.trigger,
@@ -255,23 +272,6 @@ export const LineFields = StudioForm.withFieldGroup({
 									}
 								</group.Subscribe>
 							</div>
-							<group.AppField name="artwork">
-								{(field) => (
-									<ResourceReferenceControl
-										label="Artwork"
-										clearLabel="Clear"
-										emptyLabel="No artwork matches this search."
-										resourceType="artwork"
-										optional
-										value={field.state.value ?? ""}
-										error={readStudioFieldErrorFn(field.state.meta.errors)}
-										onBlurFn={field.handleBlur}
-										onChangeFn={(value) =>
-											field.handleChange(value || undefined)
-										}
-									/>
-								)}
-							</group.AppField>
 						</div>
 						<group.AppField name="description">
 							{(field) => (
@@ -327,7 +327,7 @@ export const LineFields = StudioForm.withFieldGroup({
 					<StudioFormSectionDivider
 						title="Influences"
 						description={
-							<Markdown>{`Choose shared Influences with **+**. Each appears only once on this Line. The bin removes the assignment, keeping the shared definition.
+							<Markdown>{`Add a slot with **+**, then choose a shared Influence in its selector. You can change that selection in the same slot. Each Influence appears only once on this Line. The bin removes the slot, keeping the shared definition.
 
 An Influence changes the production time only when its Condition passes. For example, the same **Pollution** Influence can slow several crop recipes near smoke.
 

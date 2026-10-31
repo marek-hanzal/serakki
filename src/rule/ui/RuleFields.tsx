@@ -18,8 +18,8 @@ import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 const ruleTypes = [
 	{
 		value: "constant",
-		label: "Constant",
-		description: "Always pass or never pass.",
+		label: "Fixed result",
+		description: "Make this requirement always met or never met.",
 		icon: <CircleCheck className="size-5" />,
 	},
 	{
@@ -138,18 +138,18 @@ const RulePredicateFields = ({
 			},
 			(rule) => (
 				<StudioChoiceControl
-					label="Constant value"
+					label="Requirement is met"
 					error={readStudioFormValidationErrorFn(validationIssues, "value")}
-					description="Use True to always pass, or False to never pass."
+					description="This result does not depend on the game. Choosing 'Must not be met' reverses it."
 					value={rule.value ? "true" : "false"}
 					options={[
 						{
 							value: "true",
-							label: "True",
+							label: "Always",
 						},
 						{
 							value: "false",
-							label: "False",
+							label: "Never",
 						},
 					]}
 					onChangeFn={(selected) =>

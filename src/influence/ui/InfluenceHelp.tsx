@@ -8,6 +8,8 @@ export const InfluenceHelp = {
 			<Markdown>{`
 ## Name a change you want to reuse
 
+Saved Influences open in read-only **Detail**. Choose **Edit** to change one, or **Delete** to inspect its references before removal. Save and Discard return from the editor to Detail.
+
 An Influence pairs a **Condition** with a reusable **change**. Give it a name that explains the idea, such as **Frost**, **Blessing** or **Pollution**. Wherever it is used, the change applies only when its Condition passes.
 
 For example, frost might make a journey take longer, while a shrine might make a jump cost fewer Units. Each place must support the kind of change you choose: a time change affects duration, while a Unit change affects a cost or quantity.
@@ -48,7 +50,7 @@ When several time changes apply to the same duration, their multipliers are mult
 
 **Save** stores the name, Condition and change together. Editing a shared Influence changes its settings everywhere it is used.
 
-To use an Influence, open a Line and choose it with **+** in **Influences**. For example, attach **Pollution** to several crop recipes, then let its Condition detect nearby smoke. Each recipe keeps its own base production time while sharing the slowdown.
+To use an Influence, open a Line, add a slot with **+** in **Influences**, then choose the Influence in that slot's selector. For example, attach **Pollution** to several crop recipes, then let its Condition detect nearby smoke. Each recipe keeps its own base production time while sharing the slowdown.
 
 Only the Influences assigned to that Line can change its duration. The game checks their Conditions when a job starts and keeps the resulting duration for that job, even if the smoke later clears. **Enable** and **Disable** still control whether work may run; an Influence changes the duration rather than granting permission.
 

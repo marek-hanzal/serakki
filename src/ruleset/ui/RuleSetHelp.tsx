@@ -8,6 +8,8 @@ export const RuleSetHelp = {
 			<Markdown>{`
 ## One group of requirements
 
+Saved RuleSets open in read-only **Detail**. Choose **Edit** to change one, or **Delete** to inspect its references before removal. Save and Discard return from the editor to Detail.
+
 A RuleSet answers one question: **does every Rule in this group pass?** Give the group a name you will recognize when choosing it in a Condition.
 
 For example, **Ready to cook** might require a burning campfire nearby **and** at least two potatoes. Having the potatoes without the fire is not enough. This is what **AND** means.
@@ -20,7 +22,7 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 
 | Rule | What it checks |
 | --- | --- |
-| Constant | Always True or always False. Use these for ordinary Always and Never requirements. |
+| Fixed result | The requirement is always met or never met, regardless of what happens in the game. Choose **Always** or **Never**. |
 | Item exists | Whether the chosen Item can be found in the selected search area. |
 | Exact item count | Whether there are exactly this many matching Items. **0** means none may be present. |
 | Item count range | Whether the count falls between the chosen limits, including both ends. Leave one end empty for “at least” or “at most”. |
@@ -36,7 +38,7 @@ Choose the Item and search area for an Item check. The search-area menu explains
 
 For example, a minimum of **0.1** can require some light to work by. A maximum of **0** requires darkness. These are relative light levels, not percentages: **0** is no light, and a strong light can go above **1**. A glowing picture or bloom does not count as a light source on its own.
 
-**Time of day** follows the game's clock, not time spent waiting in real life. Enter **6** or **06:00** for six in the morning. Both ends are included: **06:00–18:00** accepts that daytime window, while **22:00–06:00** crosses midnight and accepts the night. Equal times match only that exact time; use a Constant True Rule if you want all day.
+**Time of day** follows the game's clock, not time spent waiting in real life. Enter **6** or **06:00** for six in the morning. Both ends are included: **06:00–18:00** accepts that daytime window, while **22:00–06:00** crosses midnight and accepts the night. Equal times match only that exact time; use **Fixed result → Always** if you want all day.
 
 Use these checks together for something like **Daylight work**: the clock must be between **06:00 and 18:00**, and there must be enough light at the work site. Neither check needs you to choose an Item.
 

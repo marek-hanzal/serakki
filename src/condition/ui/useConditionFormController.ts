@@ -107,7 +107,7 @@ export const useConditionFormController = ({
 			location.routeId ===
 				resolvePath(
 					studioEntry,
-					identity.isNew ? "./conditions/new" : "./conditions/$conditionUid/detail",
+					identity.isNew ? "./conditions/new" : "./conditions/$conditionUid/form",
 					"preserve",
 				) &&
 			isMatching(
@@ -139,6 +139,7 @@ export const useConditionFormController = ({
 		listLocation: locations.list,
 		detailLocation: locations.detail,
 		ownsRouteFn,
+		returnToDetail: true,
 	});
 	return draft;
 };

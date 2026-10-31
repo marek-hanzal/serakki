@@ -1,13 +1,2 @@
-import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-export const Route = createFileRoute("/my/studio/$projectId/rulesets/$ruleSetUid/detail")({}).lazy(
-	async () => {
-		const { createStudioProjectIdRuleSetsRuleSetUidDetailViewFn } = await import(
-			"~/studio-entry/ui/createStudioProjectIdRuleSetsRuleSetUidDetailViewFn"
-		);
-		return createLazyRoute("/my/studio/$projectId/rulesets/$ruleSetUid/detail")(
-			createStudioProjectIdRuleSetsRuleSetUidDetailViewFn(
-				"/my/studio/$projectId/rulesets/$ruleSetUid",
-			),
-		);
-	},
-);
+import { createFileRoute } from "@tanstack/react-router";
+export const Route = createFileRoute("/my/studio/$projectId/rulesets/$ruleSetUid/detail")({});

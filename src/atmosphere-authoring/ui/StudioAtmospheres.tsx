@@ -1,6 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, CloudOff, CloudSun, Plus, SearchX } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -14,6 +14,8 @@ import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 const atmosphereFilters = [
 	{
@@ -36,14 +38,40 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const spaceCounts = new Map<string, number>();
-	for (const { atmosphereUid } of project.config.spaces ?? [])
-		spaceCounts.set(atmosphereUid, (spaceCounts.get(atmosphereUid) ?? 0) + 1);
-	const search = query.trim().toLocaleLowerCase();
-	const atmospheres = project.config.atmospheres.filter(
-		({ uid, title }) =>
-			(filter === "all" || !spaceCounts.has(uid)) &&
-			`${title} ${uid}`.toLocaleLowerCase().includes(search),
+	const spaceCounts = useMemo(() => {
+		const counts = new Map<string, number>();
+		for (const { atmosphereUid } of project.config.spaces ?? [])
+			counts.set(atmosphereUid, (counts.get(atmosphereUid) ?? 0) + 1);
+		return counts;
+	}, [
+		project.config.spaces,
+	]);
+	const search = useDebouncedSearchQuery(query).trim();
+	const searchFn = useMemo(
+		() =>
+			createFuzzySearchFn({
+				candidates: project.config.atmospheres.map((atmosphere) => ({
+					value: atmosphere,
+					terms: [
+						atmosphere.title,
+					],
+					identityTerms: [
+						atmosphere.uid,
+					],
+				})),
+			}),
+		[
+			project.config.atmospheres,
+		],
+	);
+	const atmospheres = useMemo(
+		() => searchFn(search).filter(({ uid }) => filter === "all" || !spaceCounts.has(uid)),
+		[
+			searchFn,
+			search,
+			filter,
+			spaceCounts,
+		],
 	);
 	const emptyState = match({
 		hasAtmospheres: project.config.atmospheres.length > 0,

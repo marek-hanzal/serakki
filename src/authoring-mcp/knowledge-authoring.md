@@ -156,7 +156,7 @@ Create, edit and cell edits use serialized input; their exact schemas are `urn:s
 
 Hint: note_collection note_detail create_note edit_note delete_note expectedUpdatedAtMs updatedAtMs Markdown links resourceUids itemUids
 
-Notes live in the authoring snapshot and are excluded from compiled game directories; Note writes do not reset Board runtime. `note_collection` lists newest first with bounded previews, exact IDs and freshness timestamps. Item/resource relationship filters intersect with case-insensitive content search before pagination. Linked Items show immutable UIDs and titles; linked resources show IDs and semantic types. `note_detail` returns complete Markdown, all links and timestamps as formatted text.
+Notes live in the authoring snapshot and are excluded from compiled game directories; Note writes do not reset Board runtime. `note_collection` lists newest first without a query, or by canonical Fuse relevance when searching complete content, with bounded previews, exact IDs and freshness timestamps. Exact Item/resource relationship filters intersect with content search before pagination. Linked Items show immutable UIDs and titles; linked resources show IDs and semantic types. `note_detail` returns complete Markdown, all links and timestamps as formatted text.
 
 Creation supplies Markdown and both complete unique lists of existing Item/resource UIDs; use `[]` for no links. Editing replaces content and both entire link lists, so a previously linked UID omitted from its list becomes unlinked. Editing/deletion require `expectedUpdatedAtMs` copied exactly from the preceding `note_detail` or `note_collection` read. Stale timestamps reject; reread before merging an update. Successful creation/edit reports identity and the new timestamp.
 

@@ -1,6 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListChecks, ArrowRight, Plus, SearchX, Unplug } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
@@ -8,13 +8,14 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { Markdown } from "~/ui/ui/Markdown";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 const ruleSetFilters = [
 	{
@@ -48,22 +49,50 @@ export const StudioRuleSets = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const usedRuleSetUids = new Set<string>();
-	for (const condition of project.config.conditions)
-		for (const { ruleSetUid } of condition.ruleSets) usedRuleSetUids.add(ruleSetUid);
-	const search = query.trim().toLocaleLowerCase();
-	const entries = project.config.ruleSets
-		.filter(
-			({ uid, title }) =>
-				(filter === "all" || !usedRuleSetUids.has(uid)) &&
-				`${title} ${uid}`.toLocaleLowerCase().includes(search),
-		)
-		.sort(
-			(left, right) =>
-				left.title.localeCompare(right.title, undefined, {
-					sensitivity: "base",
-				}) || left.uid.localeCompare(right.uid),
-		);
+	const usedRuleSetUids = useMemo(() => {
+		const used = new Set<string>();
+		for (const condition of project.config.conditions)
+			for (const { ruleSetUid } of condition.ruleSets) used.add(ruleSetUid);
+		return used;
+	}, [
+		project.config.conditions,
+	]);
+	const search = useDebouncedSearchQuery(query).trim();
+	const searchFn = useMemo(
+		() =>
+			createFuzzySearchFn({
+				candidates: [
+					...project.config.ruleSets,
+				]
+					.sort(
+						(left, right) =>
+							left.title.localeCompare(right.title, undefined, {
+								sensitivity: "base",
+							}) || left.uid.localeCompare(right.uid),
+					)
+					.map((ruleSet) => ({
+						value: ruleSet,
+						terms: [
+							ruleSet.title,
+						],
+						identityTerms: [
+							ruleSet.uid,
+						],
+					})),
+			}),
+		[
+			project.config.ruleSets,
+		],
+	);
+	const entries = useMemo(
+		() => searchFn(search).filter(({ uid }) => filter === "all" || !usedRuleSetUids.has(uid)),
+		[
+			searchFn,
+			search,
+			filter,
+			usedRuleSetUids,
+		],
+	);
 	const emptyState = match({
 		total: project.config.ruleSets.length,
 		filter,
@@ -182,7 +211,6 @@ export const StudioRuleSets = createClientOnlyFn(() => {
 									>
 										<span className="truncate">{entry.title}</span>
 									</ButtonLink>
-									<RuleSummary ruleSet={entry} />
 								</div>
 								<ArrowRight className="size-4 text-muted" />
 							</li>

@@ -15,6 +15,8 @@ import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 import { readConditionUsesFn } from "~/condition/fn/readConditionUsesFn";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 const conditionFilters = [
 	{
@@ -36,7 +38,7 @@ const conditionHelp = {
 	content: (
 		<Markdown>
 			{
-				"**A Condition gives a group of alternatives one name.** Its RuleSets are joined with **OR**: any one of them can satisfy the Condition. The Rules inside each RuleSet still all need to hold together.\n\nFor example, **Can dry herbs** might accept **Warm sun** or **Lit kiln**. You can reuse that Condition without describing both alternatives again.\n\n**All** shows the whole catalog. **Unused** shows Conditions that no Line or Influence currently refers to. Each Line counts as one use, even when it selects the same Condition for several roles."
+				"**A Condition gives a group of alternatives one name.** Its RuleSets are joined with **OR**: any one of them can satisfy the Condition. The Rules inside each RuleSet still all need to hold together.\n\nFor example, **Can dry herbs** might accept **Warm sun** or **Lit kiln**. You can reuse that Condition without describing both alternatives again.\n\n**All** shows the whole catalog. **Unused** shows Conditions with no references from Lines, Outcome tables or Influences. Each direct Line use, each Outcome table and each Influence counts once, even when it selects the same Condition in several places."
 			}
 		</Markdown>
 	),
@@ -60,19 +62,42 @@ export const StudioConditions = createClientOnlyFn(() => {
 			project.config,
 		],
 	);
-	const search = query.trim().toLocaleLowerCase();
-	const entries = project.config.conditions
-		.filter(
-			({ uid, title }) =>
-				(filter === "all" || uses.get(uid)?.length === 0) &&
-				`${title} ${uid}`.toLocaleLowerCase().includes(search),
-		)
-		.sort(
-			(left, right) =>
-				left.title.localeCompare(right.title, undefined, {
-					sensitivity: "base",
-				}) || left.uid.localeCompare(right.uid),
-		);
+	const search = useDebouncedSearchQuery(query).trim();
+	const searchFn = useMemo(
+		() =>
+			createFuzzySearchFn({
+				candidates: [
+					...project.config.conditions,
+				]
+					.sort(
+						(left, right) =>
+							left.title.localeCompare(right.title, undefined, {
+								sensitivity: "base",
+							}) || left.uid.localeCompare(right.uid),
+					)
+					.map((condition) => ({
+						value: condition,
+						terms: [
+							condition.title,
+						],
+						identityTerms: [
+							condition.uid,
+						],
+					})),
+			}),
+		[
+			project.config.conditions,
+		],
+	);
+	const entries = useMemo(
+		() => searchFn(search).filter(({ uid }) => filter === "all" || uses.get(uid)?.length === 0),
+		[
+			searchFn,
+			search,
+			filter,
+			uses,
+		],
+	);
 	const emptyState = match({
 		total: project.config.conditions.length,
 		filter,
@@ -96,7 +121,7 @@ export const StudioConditions = createClientOnlyFn(() => {
 			() => ({
 				icon: SearchX,
 				title: "No unused conditions",
-				description: "Every Condition is used by a Line or Influence.",
+				description: "Every Condition is used by a Line, Outcome table or Influence.",
 			}),
 		)
 		.otherwise(() => ({

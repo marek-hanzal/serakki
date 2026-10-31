@@ -11,7 +11,6 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
-import { readInfluenceUsesFn } from "~/influence/fn/readInfluenceUsesFn";
 
 export namespace useInfluenceFormController {
 	export interface Props {
@@ -21,10 +20,7 @@ export namespace useInfluenceFormController {
 	export type Draft = Omit<InfluenceSchema.Type, "modifier"> & {
 		readonly modifier?: InfluenceSchema.Type["modifier"];
 	};
-	export interface Output {
-		readonly draft: useStudioCatalogEntryDraft.Output<Draft>;
-		readonly consumers: ReadonlyArray<readInfluenceUsesFn.Use>;
-	}
+	export interface Output extends useStudioCatalogEntryDraft.Output<Draft> {}
 }
 
 /** Binds one catalogue definition to the shared revision-pinned Studio draft lifetime. */
@@ -110,7 +106,7 @@ export const useInfluenceFormController = ({
 			location.routeId ===
 				resolvePath(
 					studioEntry,
-					identity.isNew ? "./influences/new" : "./influences/$influenceUid/detail",
+					identity.isNew ? "./influences/new" : "./influences/$influenceUid/form",
 					"preserve",
 				) &&
 			isMatching(
@@ -145,16 +141,7 @@ export const useInfluenceFormController = ({
 		listLocation: locations.list,
 		detailLocation: locations.detail,
 		ownsRouteFn,
+		returnToDetail: true,
 	});
-	const consumers = useMemo(
-		() => readInfluenceUsesFn(identity.uid, project.config),
-		[
-			identity.uid,
-			project.config,
-		],
-	);
-	return {
-		draft,
-		consumers,
-	};
+	return draft;
 };

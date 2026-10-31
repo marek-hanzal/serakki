@@ -13,7 +13,7 @@
 
 @media (hover: hover) and (pointer: fine) {
 	.ak-action-menu-option:not(:disabled):not([data-ui-selected="true"]):hover {
-		background-color: var(--ak-surface-raised);
+		background-color: var(--ak-menu-hover);
 	}
 }
 

@@ -1,27 +1,16 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import {
-	Clock3,
-	Plus,
-	ShieldAlert,
-	ShieldCheck,
-	Sparkles,
-	Trash2,
-	Workflow,
-	X,
-} from "lucide-react";
-import { useMemo, useState } from "react";
+import { Clock3, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { useMemo } from "react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { InfluenceHelp } from "~/influence/ui/InfluenceHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
-import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useInfluenceFormController } from "~/influence/ui/useInfluenceFormController";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
@@ -31,17 +20,13 @@ import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ActionMenu } from "~/ui/ui/ActionMenu";
-import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
-import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
-import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 /** Authors one reusable conditional modifier without giving the definition its own runtime state. */
 export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormController.Props) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const { draft, consumers } = useInfluenceFormController(props);
-	const [section, setSectionFn] = useState<"general" | "delete">("general");
+	const draft = useInfluenceFormController(props);
 	const modifier = draft.value.modifier;
 	const options = useMemo(
 		() =>
@@ -96,13 +81,24 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 			draft={draft}
 			rootCard={false}
 			leading={
-				<StudioHistoryBackButton
-					from={studioEntry}
-					to="./influences"
-					params={{
-						projectId: project.projectId,
-					}}
-				/>
+				draft.isNew ? (
+					<StudioHistoryBackButton
+						from={studioEntry}
+						to="./influences"
+						params={{
+							projectId: project.projectId,
+						}}
+					/>
+				) : (
+					<StudioHistoryBackButton
+						from={studioEntry}
+						to="./influences/$influenceUid/detail"
+						params={{
+							projectId: project.projectId,
+							influenceUid: draft.value.uid,
+						}}
+					/>
+				)
 			}
 			title={
 				<h1 className="text-xl font-semibold">
@@ -110,35 +106,8 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 				</h1>
 			}
 			secondaryNavigation={
-				<StudioSectionBar help={<StudioPageHelp {...InfluenceHelp[section]} />}>
-					<StudioSectionShortcutNavigation
-						dataUi="InfluenceSection"
-						value={section}
-						onChangeFn={setSectionFn}
-						enabled={!draft.pending}
-						options={
-							draft.isNew
-								? [
-										{
-											value: "general",
-											label: "General",
-											shortcut: "g",
-										},
-									]
-								: [
-										{
-											value: "general",
-											label: "General",
-											shortcut: "g",
-										},
-										{
-											value: "delete",
-											label: "Delete",
-											shortcut: "d",
-										},
-									]
-						}
-					/>
+				<StudioSectionBar help={<StudioPageHelp {...InfluenceHelp.general} />}>
+					<span className="py-3 font-semibold">General</span>
 				</StudioSectionBar>
 			}
 		>
@@ -146,207 +115,154 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 				className="grid gap-4"
 				data-ui="InfluenceForm"
 			>
-				{section === "delete" ? (
-					<StudioFormCard>
-						<StudioFormSection title="Delete Influence">
-							<Status
-								icon={consumers.length > 0 ? ShieldAlert : ShieldCheck}
-								size="large"
-								variant="flat"
-								title={
-									consumers.length > 0
-										? "This Influence is used"
-										: "This Influence can be deleted"
-								}
-								description={
-									consumers.length > 0
-										? "Remove its references from these Lines first."
-										: "This Influence will be permanently removed from the project."
-								}
-								action={
-									consumers.length > 0 ? undefined : (
-										<DangerButton
-											data-action={`delete influence ${draft.value.uid}`}
-											disabled={draft.pending || draft.missing}
-											onClick={() => void draft.deleteFn()}
-										>
-											Delete
-										</DangerButton>
-									)
-								}
-							/>
-							{consumers.map(({ item, line }) => (
-								<div
-									key={line.uid}
-									className="ak-list-row flex items-center gap-3 p-4"
-								>
-									<Workflow className="size-5 shrink-0 text-accent" />
-									<LineEditLink
-										itemUid={item.uid}
-										lineUid={line.uid}
-										sectionId={readLineSectionFn(line)}
-									>
-										{item.title} · {line.title}
-									</LineEditLink>
-								</div>
-							))}
-						</StudioFormSection>
-					</StudioFormCard>
-				) : (
-					<>
-						<StudioFormCard>
-							<StudioTextControl
-								name="influence-title"
-								label="Name"
-								error={readStudioFormValidationErrorFn(
-									draft.validationIssues,
-									"title",
-								)}
-								clearLabel="Clear"
-								description="A recognizable name for this positive or negative influence."
-								value={draft.value.title}
-								onChangeFn={(title) =>
-									draft.editFn({
-										title,
-									})
-								}
-							/>
-							<StudioSearchCombobox
-								label="Condition"
-								error={readStudioFormValidationErrorFn(
-									draft.validationIssues,
-									"conditionUid",
-								)}
-								clearLabel="Clear"
-								description="Choose when this Influence should apply."
-								value={draft.value.conditionUid}
-								options={options}
-								displaySelectedLabel
-								required
-								emptyLabel="No Conditions found."
-								placeholder="Choose a Condition…"
-								renderPreviewFn={() => null}
-								onChangeFn={(conditionUid) =>
-									draft.editFn({
-										conditionUid,
-									})
-								}
-							/>
-						</StudioFormCard>
-						<StudioFormCard>
-							<StudioFormSectionDivider
-								title="Change"
-								action={
-									modifier === undefined ? (
-										<ActionMenu
-											options={addOptions}
-											renderTriggerFn={(menuProps) => (
-												<StudioIconButton
-													{...menuProps}
-													type="button"
-													data-action="add influence change"
-													title="Add a change"
-												>
-													<Plus className="size-5" />
-												</StudioIconButton>
-											)}
-										/>
-									) : (
+				<StudioFormCard>
+					<StudioTextControl
+						name="influence-title"
+						label="Name"
+						error={readStudioFormValidationErrorFn(draft.validationIssues, "title")}
+						clearLabel="Clear"
+						description="A recognizable name for this positive or negative influence."
+						value={draft.value.title}
+						onChangeFn={(title) =>
+							draft.editFn({
+								title,
+							})
+						}
+					/>
+					<StudioSearchCombobox
+						label="Condition"
+						error={readStudioFormValidationErrorFn(
+							draft.validationIssues,
+							"conditionUid",
+						)}
+						clearLabel="Clear"
+						description="Choose when this Influence should apply."
+						value={draft.value.conditionUid}
+						options={options}
+						displaySelectedLabel
+						required
+						emptyLabel="No Conditions found."
+						placeholder="Choose a Condition…"
+						renderPreviewFn={() => null}
+						onChangeFn={(conditionUid) =>
+							draft.editFn({
+								conditionUid,
+							})
+						}
+					/>
+				</StudioFormCard>
+				<StudioFormCard>
+					<StudioFormSectionDivider
+						title="Change"
+						action={
+							modifier === undefined ? (
+								<ActionMenu
+									options={addOptions}
+									renderTriggerFn={(menuProps) => (
 										<StudioIconButton
+											{...menuProps}
 											type="button"
-											data-action="remove influence change"
-											title="Remove change"
-											onClick={() =>
-												draft.editFn({
-													modifier: undefined,
-												})
-											}
-										>
-											<Trash2 className="size-4" />
-										</StudioIconButton>
-									)
-								}
-							/>
-							{match(modifier)
-								.with(undefined, () => (
-									<StudioValueField
-										as="div"
-										label="Change"
-										labelVisible={false}
-										error={readStudioFormValidationErrorFn(
-											draft.validationIssues,
-											"modifier",
-										)}
-									>
-										<Status
-											dataUi="InfluenceChangeEmpty"
-											icon={Sparkles}
-											size="large"
-											variant="flat"
+											data-action="add influence change"
 											title="Add a change"
-										/>
-									</StudioValueField>
-								))
-								.with(
-									{
-										type: "duration-multiplier",
-									},
-									(current) => (
-										<StudioNumberControl
-											name="influence-multiplier"
-											label="Duration multiplier"
-											error={readStudioFormValidationErrorFn(
-												draft.validationIssues,
-												"modifier",
-												"multiplier",
-											)}
-											clearLabel="Clear"
-											description="A positive factor: 0.5 halves duration, 1 leaves it unchanged, and 2 doubles it."
-											min={0.001}
-											step={0.01}
-											value={current.multiplier}
-											onChangeFn={(multiplier) =>
-												draft.editFn({
-													modifier: {
-														...current,
-														multiplier,
-													},
-												})
-											}
-										/>
-									),
-								)
-								.with(
-									{
-										type: "duration-adjustment",
-									},
-									(current) => (
-										<StudioSecondsControl
-											name="influence-adjustment"
-											label="Time adjustment (seconds)"
-											error={readStudioFormValidationErrorFn(
-												draft.validationIssues,
-												"modifier",
-												"adjustMs",
-											)}
-											clearLabel="Clear"
-											description="A negative value shortens duration; a positive value lengthens it."
-											value={current.adjustMs / 1000}
-											onChangeFn={(seconds) =>
-												draft.editFn({
-													modifier: {
-														...current,
-														adjustMs: Math.round(seconds * 1000),
-													},
-												})
-											}
-										/>
-									),
-								)
-								.exhaustive()}
-						</StudioFormCard>
-					</>
-				)}
+										>
+											<Plus className="size-5" />
+										</StudioIconButton>
+									)}
+								/>
+							) : (
+								<StudioIconButton
+									type="button"
+									data-action="remove influence change"
+									title="Remove change"
+									onClick={() =>
+										draft.editFn({
+											modifier: undefined,
+										})
+									}
+								>
+									<Trash2 className="size-4" />
+								</StudioIconButton>
+							)
+						}
+					/>
+					{match(modifier)
+						.with(undefined, () => (
+							<StudioValueField
+								as="div"
+								label="Change"
+								labelVisible={false}
+								error={readStudioFormValidationErrorFn(
+									draft.validationIssues,
+									"modifier",
+								)}
+							>
+								<Status
+									dataUi="InfluenceChangeEmpty"
+									icon={Sparkles}
+									size="large"
+									variant="flat"
+									title="Add a change"
+								/>
+							</StudioValueField>
+						))
+						.with(
+							{
+								type: "duration-multiplier",
+							},
+							(current) => (
+								<StudioNumberControl
+									name="influence-multiplier"
+									label="Duration multiplier"
+									error={readStudioFormValidationErrorFn(
+										draft.validationIssues,
+										"modifier",
+										"multiplier",
+									)}
+									clearLabel="Clear"
+									description="A positive factor: 0.5 halves duration, 1 leaves it unchanged, and 2 doubles it."
+									min={0.001}
+									step={0.01}
+									value={current.multiplier}
+									onChangeFn={(multiplier) =>
+										draft.editFn({
+											modifier: {
+												...current,
+												multiplier,
+											},
+										})
+									}
+								/>
+							),
+						)
+						.with(
+							{
+								type: "duration-adjustment",
+							},
+							(current) => (
+								<StudioSecondsControl
+									name="influence-adjustment"
+									label="Time adjustment (seconds)"
+									error={readStudioFormValidationErrorFn(
+										draft.validationIssues,
+										"modifier",
+										"adjustMs",
+									)}
+									clearLabel="Clear"
+									description="A negative value shortens duration; a positive value lengthens it."
+									value={current.adjustMs / 1000}
+									onChangeFn={(seconds) =>
+										draft.editFn({
+											modifier: {
+												...current,
+												adjustMs: Math.round(seconds * 1000),
+											},
+										})
+									}
+								/>
+							),
+						)
+						.exhaustive()}
+				</StudioFormCard>
 			</div>
 		</StudioFormSectionPage>
 	);

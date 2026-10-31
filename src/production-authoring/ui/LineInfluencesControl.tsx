@@ -1,87 +1,130 @@
 import { Sparkles } from "lucide-react";
+import { useMemo } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
-import { Status } from "~/ui/ui/Status";
 
 interface LineInfluencesControlProps {
-	readonly value: LineSchema.Type["influences"];
+	readonly value: ProductionDraft.Line["influences"];
 	readonly error?: string;
-	readonly onChangeFn: (value: LineSchema.Type["influences"]) => void;
+	readonly onChangeFn: (value: ProductionDraft.Line["influences"]) => void;
 }
 
 /** Edits only a Line's bindings; shared Influence settings remain in their own catalog. */
 export const LineInfluencesControl = ({ value, error, onChangeFn }: LineInfluencesControlProps) => {
 	const project = useStudioProject();
 	const references = value ?? [];
-	const addOptions = project.config.influences
-		.filter(({ uid }) => !references.includes(uid))
-		.map((influence) => ({
-			id: influence.uid,
-			label: influence.title,
-			description: readInfluenceChangeLabelFn(influence.modifier),
-			icon: <Sparkles className="size-5" />,
-			onSelectFn: () =>
-				onChangeFn([
-					...references,
+	const validationIssues = useFormValidationIssues(value);
+	const focusRequest = useFormValidationFocus(value);
+	const options = useMemo(
+		() =>
+			project.config.influences.map((influence) => ({
+				id: influence.uid,
+				label: influence.title,
+				meta: readInfluenceChangeLabelFn(influence.modifier),
+				terms: [
+					influence.title,
 					influence.uid,
-				]),
-		}));
+				],
+			})),
+		[
+			project.config.influences,
+		],
+	);
+	const onEditFn = (edit: editStudioCollectionFn.Edit<string>) => {
+		const next = editStudioCollectionFn(references, edit);
+		onChangeFn(next.length === 0 ? undefined : next);
+	};
 	return (
 		<div
 			className="grid min-w-0 gap-4"
 			data-ui="LineInfluencesControl"
 		>
 			<StudioCollectionSelector
+				dataUi="StudioLineInfluencesCollection"
 				label="Influences"
 				error={error}
+				focusRequest={focusRequest}
 				count={references.length}
-				itemLabelFn={(index) =>
-					project.config.influences.find(({ uid }) => uid === references[index])?.title ??
-					"Influence not found."
-				}
+				itemLabelFn={(index) => {
+					const title = project.config.influences.find(
+						({ uid }) => uid === references[index],
+					)?.title;
+					return `Influence ${index + 1} — ${title ?? "Choose an Influence"}`;
+				}}
 				itemSearchTermsFn={(index) => [
 					references[index] ?? "",
 				]}
-				addOptions={addOptions}
-				onRemoveFn={(index) => {
-					const next = references.filter((_, current) => current !== index);
-					onChangeFn(next.length === 0 ? undefined : next);
-				}}
+				onAddFn={() =>
+					onEditFn({
+						type: "append",
+						value: "",
+					})
+				}
+				onRemoveFn={(index) =>
+					onEditFn({
+						type: "remove",
+						index,
+					})
+				}
 			>
 				{(index) => {
+					const reference = references[index] ?? "";
 					const influence = project.config.influences.find(
-						({ uid }) => uid === references[index],
+						({ uid }) => uid === reference,
 					);
-					if (influence === undefined) return null;
 					const condition = project.config.conditions.find(
-						({ uid }) => uid === influence.conditionUid,
+						({ uid }) => uid === influence?.conditionUid,
 					);
 					return (
-						<FactList>
-							<Fact
-								label="Condition"
-								value={condition?.title ?? "Condition not found."}
+						<div className="grid min-w-0 gap-4">
+							<StudioSearchCombobox
+								label="Influence"
+								clearLabel="Clear"
+								value={reference}
+								options={options.filter(
+									({ id }) => id === reference || !references.includes(id),
+								)}
+								displaySelectedLabel
+								required
+								emptyLabel="No available Influences found."
+								placeholder="Choose an Influence…"
+								renderPreviewFn={() => (
+									<Sparkles className="size-4 shrink-0 text-accent" />
+								)}
+								error={readStudioFormValidationErrorFn(validationIssues, index)}
+								onChangeFn={(influenceUid) =>
+									onEditFn({
+										type: "replace",
+										index,
+										value: influenceUid,
+									})
+								}
 							/>
-							<Fact
-								label="Change"
-								value={readInfluenceChangeLabelFn(influence.modifier)}
-							/>
-						</FactList>
+							{influence === undefined ? null : (
+								<FactList>
+									<Fact
+										label="Condition"
+										value={condition?.title ?? "Condition not found."}
+									/>
+									<Fact
+										label="Change"
+										value={readInfluenceChangeLabelFn(influence.modifier)}
+									/>
+								</FactList>
+							)}
+						</div>
 					);
 				}}
 			</StudioCollectionSelector>
-			{references.length === 0 ? (
-				<Status
-					icon={Sparkles}
-					size="large"
-					variant="flat"
-					title="No Influences"
-				/>
-			) : null}
 		</div>
 	);
 };

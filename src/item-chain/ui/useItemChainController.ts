@@ -3,6 +3,7 @@ import type { useStudioSelectController } from "~/studio-control/ui/useStudioSel
 import { readItemChainQueryFn } from "~/graph/fn/readItemChainQueryFn";
 import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
 import { type StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 export namespace useItemChainController {
 	export interface Props {
@@ -11,6 +12,7 @@ export namespace useItemChainController {
 	export interface Output {
 		readonly depth: string;
 		readonly search: string;
+		readonly searchQuery: string;
 		readonly depthOptions: readonly useStudioSelectController.Option<string>[];
 		readonly state: StudioGraphQueryState;
 		readonly changeDepthFn: (depth: string) => void;
@@ -24,6 +26,7 @@ export const useItemChainController = ({
 }: useItemChainController.Props): useItemChainController.Output => {
 	const [depth, setDepthFn] = useState("5");
 	const [search, setSearchFn] = useState("");
+	const searchQuery = useDebouncedSearchQuery(search);
 	const query = useMemo(
 		() => readItemChainQueryFn(itemUid, Number(depth)),
 		[
@@ -35,6 +38,7 @@ export const useItemChainController = ({
 	return {
 		depth,
 		search,
+		searchQuery,
 		depthOptions: Array.from(
 			{
 				length: 12,

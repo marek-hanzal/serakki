@@ -51,7 +51,7 @@ export const ItemChain = ({
 						<ItemChainResult
 							result={result}
 							itemUid={itemUid}
-							search={controller.search}
+							search={controller.searchQuery}
 						/>
 					) : (
 						<ItemChainPaths result={result} />

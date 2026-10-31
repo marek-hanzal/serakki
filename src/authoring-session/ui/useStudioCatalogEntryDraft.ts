@@ -40,6 +40,8 @@ export namespace useStudioCatalogEntryDraft {
 		readonly listLocation: ParsedLocation;
 		readonly detailLocation: ParsedLocation;
 		readonly ownsRouteFn: (location: BlockerLocation) => boolean;
+		/** Explicit Save/Discard exits the editor; leave-guard callbacks retain their own destination. */
+		readonly returnToDetail?: boolean;
 	}
 	export interface State {
 		readonly isNew: boolean;
@@ -82,6 +84,7 @@ export const useStudioCatalogEntryDraft = <
 	listLocation,
 	detailLocation,
 	ownsRouteFn,
+	returnToDetail = false,
 }: useStudioCatalogEntryDraft.Props<Draft, Value>): useStudioCatalogEntryDraft.Output<Draft> => {
 	const project = useStudioProject();
 	const identity = `${commandName}:${project.projectId}:${uid}`;
@@ -257,13 +260,15 @@ export const useStudioCatalogEntryDraft = <
 	const saveFn = useCallback(async () => {
 		if (!navigation.canActFn()) return false;
 		const saved = await saveDraftFn(navigation.canActFn);
-		if (saved && isCurrentFn() && isNew) await navigation.navigateFn(detailLocation, true);
+		if (!saved || !isCurrentFn()) return saved;
+		if (isNew || returnToDetail) await navigation.navigateFn(detailLocation, true);
 		return saved;
 	}, [
 		navigation,
 		saveDraftFn,
 		isCurrentFn,
 		isNew,
+		returnToDetail,
 		detailLocation,
 	]);
 	const deleteFn = useCallback(async () => {
@@ -277,11 +282,16 @@ export const useStudioCatalogEntryDraft = <
 	const discardFn = useCallback(() => {
 		if (!navigation.canActFn()) return;
 		clearDraftFn();
-		if (missing) void openListFn();
+		if (missing || (isNew && returnToDetail)) void openListFn();
+		else if (returnToDetail) void navigation.navigateFn(detailLocation, true);
 	}, [
 		navigation.canActFn,
 		clearDraftFn,
 		missing,
+		isNew,
+		returnToDetail,
+		navigation.navigateFn,
+		detailLocation,
 		openListFn,
 	]);
 	useStudioUnsavedChangesRegistration({

@@ -102,7 +102,7 @@ export const useRuleSetFormController = ({
 			location.routeId ===
 				resolvePath(
 					studioEntry,
-					identity.isNew ? "./rulesets/new" : "./rulesets/$ruleSetUid/detail",
+					identity.isNew ? "./rulesets/new" : "./rulesets/$ruleSetUid/form",
 					"preserve",
 				) &&
 			isMatching(
@@ -134,6 +134,7 @@ export const useRuleSetFormController = ({
 		listLocation: locations.list,
 		detailLocation: locations.detail,
 		ownsRouteFn,
+		returnToDetail: true,
 	});
 	return draft;
 };

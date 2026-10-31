@@ -15,6 +15,8 @@ import { Markdown } from "~/ui/ui/Markdown";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 const influenceFilters = [
 	{
@@ -48,7 +50,7 @@ export const StudioInfluences = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const search = query.trim().toLocaleLowerCase();
+	const search = useDebouncedSearchQuery(query).trim();
 	const usesByUid = useMemo(
 		() =>
 			new Map(
@@ -61,15 +63,44 @@ export const StudioInfluences = createClientOnlyFn(() => {
 			project.config,
 		],
 	);
-	const entries = project.config.influences
-		.filter(({ uid, title }) => `${title} ${uid}`.toLocaleLowerCase().includes(search))
-		.filter(({ uid }) => filter === "all" || (usesByUid.get(uid)?.length ?? 0) === 0)
-		.sort(
-			(left, right) =>
-				left.title.localeCompare(right.title, undefined, {
-					sensitivity: "base",
-				}) || left.uid.localeCompare(right.uid),
-		);
+	const searchFn = useMemo(
+		() =>
+			createFuzzySearchFn({
+				candidates: [
+					...project.config.influences,
+				]
+					.sort(
+						(left, right) =>
+							left.title.localeCompare(right.title, undefined, {
+								sensitivity: "base",
+							}) || left.uid.localeCompare(right.uid),
+					)
+					.map((influence) => ({
+						value: influence,
+						terms: [
+							influence.title,
+						],
+						identityTerms: [
+							influence.uid,
+						],
+					})),
+			}),
+		[
+			project.config.influences,
+		],
+	);
+	const entries = useMemo(
+		() =>
+			searchFn(search).filter(
+				({ uid }) => filter === "all" || (usesByUid.get(uid)?.length ?? 0) === 0,
+			),
+		[
+			searchFn,
+			search,
+			filter,
+			usesByUid,
+		],
+	);
 	const createButton = (
 		<PrimaryButtonLink
 			data-action="create influence"

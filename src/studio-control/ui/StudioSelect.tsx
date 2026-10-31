@@ -87,7 +87,7 @@ export const StudioSelect = <Value extends string>({
 							return (
 								<button
 									data-action={`select ${actionLabel.toLowerCase()} ${option.value}`}
-									className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold data-[ui-selected=false]:enabled:hover:bg-surface-raised data-[ui-selected=true]:enabled:hover:bg-selection-hover disabled:cursor-not-allowed disabled:opacity-50 data-[ui-selected=false]:text-foreground data-[ui-selected=true]:bg-selection data-[ui-selected=true]:text-accent"
+									className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold data-[ui-selected=false]:enabled:hover:bg-menu-hover data-[ui-selected=true]:enabled:hover:bg-menu-selected-hover disabled:cursor-not-allowed disabled:opacity-50 data-[ui-selected=false]:text-foreground data-[ui-selected=true]:bg-selection data-[ui-selected=true]:text-accent"
 									disabled={disabled || option.disabled}
 									key={option.value}
 									onClick={() => chooseFn(option.value)}
