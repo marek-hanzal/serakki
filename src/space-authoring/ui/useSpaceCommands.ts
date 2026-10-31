@@ -4,6 +4,7 @@ import { Cause, Exit, Option } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
+import { isMatching, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
@@ -94,21 +95,25 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 				"preserve",
 			);
 			if (
-				!router
-					.matchRoutes(router.state.location)
-					.some(
-						(match) =>
-							"projectId" in match.params &&
-							match.params.projectId === project.projectId &&
-							((command === "copy" && match.routeId === listId) ||
-								(match.routeId === detailId &&
-									"spaceUid" in match.params &&
-									match.params.spaceUid === spaceUid &&
-									"sectionId" in match.params &&
-									(command === "delete"
-										? match.params.sectionId === "delete"
-										: match.params.sectionId !== "delete"))),
-					)
+				!router.matchRoutes(router.state.location).some(
+					(match) =>
+						isMatching(
+							{
+								projectId: project.projectId,
+							},
+							match.params,
+						) &&
+						((command === "copy" && match.routeId === listId) ||
+							(match.routeId === detailId &&
+								isMatching(
+									{
+										spaceUid,
+										sectionId:
+											command === "delete" ? "delete" : P.not("delete"),
+									},
+									match.params,
+								))),
+				)
 			)
 				return;
 			const controller = new AbortController();
