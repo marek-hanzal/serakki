@@ -104,55 +104,75 @@ const DeleteSection = ({ condition }: { readonly condition: ConditionSchema.Type
 								{
 									type: "outcome",
 								},
-								({ item, owner, occurrences }) => (
-									<div
-										key={JSON.stringify([
-											"outcome",
-											item.uid,
-											owner.type,
-											owner.type === "line"
-												? owner.line.uid
-												: owner.mergeIndex,
-										])}
-										className="ak-list-row flex items-center gap-3 p-4"
-									>
-										<Workflow className="size-5 shrink-0 text-accent" />
-										<div className="grid min-w-0 gap-1">
-											{owner.type === "line" ? (
-												<LineEditLink
-													itemUid={item.uid}
-													lineUid={owner.line.uid}
-													sectionId={readLineSectionFn(owner.line)}
-												>
-													{item.title} · {owner.line.title}
-												</LineEditLink>
-											) : (
-												<ButtonLink
-													data-action={`edit item ${item.uid} merge ${owner.mergeIndex + 1}`}
-													from={studioEntry}
-													to="./items/$itemUid/form/$sectionId"
-													params={{
-														projectId: project.projectId,
-														itemUid: item.uid,
-														sectionId: "merges",
-													}}
-													search={{
-														merge: owner.mergeIndex,
-													}}
-													className="min-h-0 w-fit justify-start border-0 p-0 text-left hover:text-accent"
-												>
-													{item.title} · Merge {owner.mergeIndex + 1}
-												</ButtonLink>
-											)}
-											<span className="text-sm text-muted">
-												Outcomes · {occurrences.length}{" "}
-												{occurrences.length === 1
-													? "reference"
-													: "references"}
-											</span>
+								({ item, owner, occurrences }) => {
+									const { identity, link } = match(owner)
+										.with(
+											{
+												type: "line",
+											},
+											({ line }) => ({
+												identity: line.uid,
+												link: (
+													<LineEditLink
+														itemUid={item.uid}
+														lineUid={line.uid}
+														sectionId={readLineSectionFn(line)}
+													>
+														{item.title} · {line.title}
+													</LineEditLink>
+												),
+											}),
+										)
+										.with(
+											{
+												type: "merge",
+											},
+											({ mergeIndex }) => ({
+												identity: mergeIndex,
+												link: (
+													<ButtonLink
+														data-action={`edit item ${item.uid} merge ${mergeIndex + 1}`}
+														from={studioEntry}
+														to="./items/$itemUid/form/$sectionId"
+														params={{
+															projectId: project.projectId,
+															itemUid: item.uid,
+															sectionId: "merges",
+														}}
+														search={{
+															merge: mergeIndex,
+														}}
+														className="min-h-0 w-fit justify-start border-0 p-0 text-left hover:text-accent"
+													>
+														{item.title} · Merge {mergeIndex + 1}
+													</ButtonLink>
+												),
+											}),
+										)
+										.exhaustive();
+									return (
+										<div
+											key={JSON.stringify([
+												"outcome",
+												item.uid,
+												owner.type,
+												identity,
+											])}
+											className="ak-list-row flex items-center gap-3 p-4"
+										>
+											<Workflow className="size-5 shrink-0 text-accent" />
+											<div className="grid min-w-0 gap-1">
+												{link}
+												<span className="text-sm text-muted">
+													Outcomes · {occurrences.length}{" "}
+													{occurrences.length === 1
+														? "reference"
+														: "references"}
+												</span>
+											</div>
 										</div>
-									</div>
-								),
+									);
+								},
 							)
 							.with(
 								{
