@@ -1,0 +1,36 @@
+import { Worker } from "node:worker_threads";
+import { Effect } from "effect";
+import { ProjectSqlError } from "~/project-sql/error/ProjectSqlError";
+import { createProjectSqlClientFx } from "~/project-sql/fx/createProjectSqlClientFx";
+import { NodeProjectSqlWorkerUrl } from "~/project-sql/worker/NodeProjectSqlWorkerUrl";
+import type { ProjectSql } from "~/project-sql/type/ProjectSql";
+
+export const createNodeProjectSqlFx = createProjectSqlClientFx(
+	Effect.try({
+		try: (): ProjectSql.Host => {
+			const worker = new Worker(NodeProjectSqlWorkerUrl, {
+				execArgv: NodeProjectSqlWorkerUrl.pathname.endsWith(".ts")
+					? [
+							"--import",
+							import.meta.resolve("tsx"),
+						]
+					: [],
+			});
+			return {
+				postMessageFn: (request) => worker.postMessage(request),
+				subscribeFn: (replyFn, failFn) => {
+					worker.on("message", replyFn);
+					worker.on("error", (error) => failFn(error.message));
+					worker.on("exit", (code) => failFn(`SQL worker exited (${code}).`));
+				},
+				terminateFn: async () => {
+					await worker.terminate();
+				},
+			};
+		},
+		catch: (cause) =>
+			new ProjectSqlError({
+				message: `SQL worker could not start: ${String(cause)}`,
+			}),
+	}),
+);

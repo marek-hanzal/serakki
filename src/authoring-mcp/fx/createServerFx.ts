@@ -11,6 +11,9 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { registerGraphToolsFx } from "~/authoring-mcp/fx/registerGraphToolsFx";
+import { registerSqlToolsFx } from "~/authoring-mcp/fx/registerSqlToolsFx";
+import { createNodeProjectSqlFx } from "~/project-sql/fx/createNodeProjectSqlFx";
+import type { ProjectSql } from "~/project-sql/type/ProjectSql";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 // Register the output-only receipt for schema discovery; no tool input imports it.
@@ -612,6 +615,48 @@ export const createServerFx = Effect.fn("createServerFx")(
 				catch: (cause) => cause,
 			});
 			const graph = yield* createProjectGraphFx();
+			const sql = yield* createNodeProjectSqlFx;
+			const sqlAdmission = yield* Semaphore.make(1);
+			let sqlSource:
+				| {
+						readonly token: symbol;
+						readonly source: ProjectSql.Source;
+				  }
+				| undefined;
+			const readSqlSourceFx = () =>
+				sqlAdmission.withPermits(1)(
+					Effect.gen(function* () {
+						const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
+						const previous =
+							sqlSource?.source.projectId === projectId ? sqlSource : undefined;
+						const next = yield* repository.readProjectSnapshotFx(
+							projectId,
+							previous?.token,
+						);
+						if (next === null)
+							return yield* Effect.fail(
+								new Error(`The open Studio project ${projectId} no longer exists.`),
+							);
+						if (next.status === "unchanged") {
+							if (previous !== undefined && previous.token === next.token)
+								return previous.source;
+							return yield* Effect.die(
+								"An unchanged SQL source requires its known repository token.",
+							);
+						}
+						sqlSource = {
+							token: next.token,
+							source: {
+								projectId: next.project.projectId,
+								revision: next.project.revision,
+								config: next.project.config,
+							},
+						};
+						return sqlSource.source;
+					}),
+				);
+			const executeSqlFx = (command: ProjectSql.Command) =>
+				readSqlSourceFx().pipe(Effect.flatMap((source) => sql.executeFx(source, command)));
 			const knowledge = yield* createKnowledgeFx({
 				overview: knowledgeOverview,
 				authoring: knowledgeAuthoring,
@@ -717,7 +762,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									maxToolInputElements: McpInputLimits.toolElements,
 									instructions:
-										"Tools target the open Studio project. Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Use discovered IDs and current revision/timestamp guards. Large write tools accept serialized JSON in input.",
+										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Use discovered IDs and current revision/timestamp guards. Large write tools accept serialized JSON in input.",
 								},
 							);
 							const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -1836,12 +1881,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 									runToolFn,
 								}),
 							);
+							yield* restoreFx(
+								registerSqlToolsFx({
+									server,
+									executeSqlFx,
+									runToolFn,
+								}),
+							);
 							return server;
 						}),
 					),
 			);
 			// The SDK's Promise factory shares the listener-owned runtime with tool callbacks.
 			return {
+				closeSqlFx: sql.closeFx,
+				closeSqlSyncFn: sql.closeSyncFn,
 				create: ({ requestInfo }: { readonly requestInfo?: Request }) =>
 					runPromiseFn(createRequestServerFx(requestInfo), requestInfo?.signal),
 			} as const;

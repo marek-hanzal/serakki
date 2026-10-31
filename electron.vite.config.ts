@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
 import { nodeImageAssetsPlugin } from "./src/application-build/plugin/nodeImageAssetsPlugin.ts";
+import { nodeProjectSqlAssetsPlugin } from "./src/application-build/plugin/nodeProjectSqlAssetsPlugin.ts";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),
@@ -13,6 +14,7 @@ export default defineConfig({
 	main: {
 		plugins: [
 			nodeImageAssetsPlugin(),
+			nodeProjectSqlAssetsPlugin(),
 		],
 		resolve: {
 			alias: sourceAlias,
@@ -28,6 +30,7 @@ export default defineConfig({
 					"fflate",
 					/^@jsquash\//,
 					"@resvg/resvg-wasm",
+					"@sqlite.org/sqlite-wasm",
 				],
 				input: {
 					index: resolve("electron/main/index.ts"),

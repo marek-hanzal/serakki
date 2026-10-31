@@ -31,6 +31,7 @@
 		"@noble/hashes": "2.2.0",
 		"@paralleldrive/cuid2": "^3.3.0",
 		"@resvg/resvg-wasm": "2.6.2",
+		"@sqlite.org/sqlite-wasm": "3.54.1-build1",
 		"@stripe/stripe-js": "10.1.0",
 		"@swaggerexpert/json-pointer": "3.0.2",
 		"@tanstack/react-form": "^1.33.5",

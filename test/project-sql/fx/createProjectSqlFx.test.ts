@@ -1,0 +1,173 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import {
+	configFn,
+	itemFn,
+	lineFn,
+	outputFn,
+} from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
+import { constantProductionConditions } from "~test/condition/support/constantConditions";
+
+it("preserves shared Line use and leaf Outcome multiplicity without counting relationship edges as outputs", async () => {
+	const config = prepareGameConfigFn(
+		configFn({
+			A: itemFn("A", {
+				lines: [
+					lineFn("shared", {
+						outcome: outputFn("B"),
+					}),
+					lineFn("unused", {
+						outcome: outputFn("B"),
+					}),
+				],
+				production: {
+					lines: [
+						{
+							...constantProductionConditions,
+							uid: "first",
+							lineUid: "shared",
+							runtimeMs: 100,
+						},
+						{
+							...constantProductionConditions,
+							uid: "second",
+							lineUid: "shared",
+							runtimeMs: 200,
+						},
+					],
+				},
+			}),
+			B: itemFn("B"),
+		}),
+	);
+	const owner = await Effect.runPromise(createProjectSqlFx());
+	try {
+		await Effect.runPromise(
+			owner.handleFx({
+				requestId: 1,
+				kind: "publish",
+				source: {
+					projectId: "test",
+					revision: 1,
+					config,
+				},
+			}),
+		);
+		const schema = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 2,
+				kind: "schema",
+			}),
+		);
+		expect(schema).toContain("line_uses");
+		expect(schema).toContain("Columns: operation_id");
+		const rows = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 3,
+				kind: "query",
+				format: "jsonl",
+				params: [
+					"A",
+				],
+				query: `SELECT i.uid,(SELECT count(*) FROM lines WHERE item_uid=i.uid) AS definitions,
+			(SELECT count(*) FROM line_uses u JOIN lines l ON l.uid=u.line_uid WHERE l.item_uid=i.uid) AS uses,
+			(SELECT count(*) FROM outcomes) AS leaves,
+			(SELECT sum(quantity_min) FROM outcomes) AS minimum,
+			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
+			}),
+		);
+		expect(JSON.parse(rows)).toMatchObject({
+			uid: "A",
+			definitions: 2,
+			uses: 2,
+			leaves: 3,
+			minimum: 3,
+		});
+		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
+		const raw = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 4,
+				kind: "query",
+				format: "jsonl",
+				query: "SELECT json FROM lines WHERE uid=?",
+				params: [
+					"shared",
+				],
+			}),
+		);
+		expect(JSON.parse(JSON.parse(raw).json).outcome[0].roll[0].outcome[0].itemUid).toBe("B");
+	} finally {
+		await Effect.runPromise(owner.closeFx);
+	}
+});
+
+it("keeps arbitrary agent SQL read-only, bounded and lossless across rejection and timeout", async () => {
+	const owner = await Effect.runPromise(createProjectSqlFx());
+	let sequence = 0;
+	const query = (sql: string, params: Array<string | number | boolean | null> = []) =>
+		Effect.runPromise(
+			owner.handleFx({
+				requestId: ++sequence,
+				kind: "query",
+				format: "jsonl",
+				query: sql,
+				params,
+			}),
+		);
+	try {
+		await Effect.runPromise(
+			owner.handleFx({
+				requestId: ++sequence,
+				kind: "publish",
+				source: {
+					projectId: "test",
+					revision: 1,
+					config: prepareGameConfigFn(
+						configFn({
+							A: itemFn("A"),
+						}),
+					),
+				},
+			}),
+		);
+		expect(
+			await query("SELECT ? AS literal,? AS nullable,? AS boolean; -- ; ignored\n", [
+				"x'; DROP TABLE items; --\n",
+				null,
+				true,
+			]),
+		).toBe('{"literal":"x\'; DROP TABLE items; --\\n","nullable":null,"boolean":1}');
+		expect(await query("SELECT uid FROM items WHERE 0")).toBe("");
+		expect(await query("SELECT 9223372036854775807 AS big,x'00ff' AS bytes")).toBe(
+			'{"big":"9223372036854775807","bytes":"00ff"}',
+		);
+		for (const sql of [
+			"DELETE FROM items RETURNING uid",
+			"PRAGMA query_only=OFF",
+			"ATTACH ':memory:' AS other",
+			"CREATE TABLE surprise(x)",
+			"BEGIN",
+			"SELECT 1; SELECT 2",
+			"SELECT load_extension('x')",
+			"WITH x AS (SELECT 1) DELETE FROM items RETURNING uid",
+			"SELECT 1 AS x,2 AS x",
+			"SELECT randomblob(1000000000)",
+			"SELECT zeroblob(4194304) AS bytes",
+			"SELECT printf('%300000s','x') AS too_large",
+			"WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<1001) SELECT x FROM n",
+			"SELECT ? AS missing",
+			"SELECT 1\0; DELETE FROM items",
+		])
+			await expect(query(sql)).rejects.toThrow();
+		await expect(
+			query(
+				"WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n",
+			),
+		).rejects.toThrow(/5 second/);
+		expect(await query("SELECT COUNT(*) AS remaining FROM items")).toBe('{"remaining":1}');
+	} finally {
+		await Effect.runPromise(owner.closeFx);
+	}
+}, 10_000);
