@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793402226156,
+	"revision": 1793402226157,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -762,6 +762,384 @@
 						"hintFalse": "Bring a burning campfire closer."
 					}
 				]
+			},
+			{
+				"uid": "7c256642-a603-589f-b202-fa7adda8ce9f",
+				"title": "Inn Carpenter — Saw two planks disable",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+							},
+							"distance": "far"
+						},
+						"type": "range",
+						"min": 6,
+						"not": false,
+						"hintTrue": "Use or send away some of the existing supplies first."
+					}
+				]
+			},
+			{
+				"uid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
+				"title": "Healing workshop — Prepare a Healing Kit disable",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "healing-unlocked"
+							},
+							"distance": "far"
+						},
+						"type": "exists",
+						"not": false,
+						"hintTrue": "Kit prepared. No more packing needed."
+					}
+				]
+			},
+			{
+				"uid": "d0a0e926-8654-577f-a62d-3a91efc09396",
+				"title": "Healing workshop — Prepare a Healing Kit hide",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "healing-complete"
+							},
+							"distance": "far"
+						},
+						"type": "exists",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "0e63783b-2204-5f10-9b66-1e0f278af213",
+				"title": "Healing workshop — Cure the bear availability",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "healing-unlocked"
+							},
+							"distance": "far"
+						},
+						"type": "exists",
+						"not": false,
+						"hintFalse": "Make a Healing Kit first, then click Cure to help the bear."
+					}
+				]
+			},
+			{
+				"uid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
+				"title": "Healing workshop — Cure the bear disable",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "healing-complete"
+							},
+							"distance": "far"
+						},
+						"type": "exists",
+						"not": false,
+						"hintTrue": "Bear healed. Job done."
+					}
+				]
+			},
+			{
+				"uid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
+				"title": "Woodland Tree — Gather two logs disable",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+							},
+							"distance": "far"
+						},
+						"type": "range",
+						"min": 6,
+						"not": false,
+						"hintTrue": "Use or send away some of the existing supplies first."
+					}
+				]
+			},
+			{
+				"uid": "fab14530-cb91-520c-b317-8950f35d1dba",
+				"title": "Woodland Beehive — Collect beeswax disable",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ow8akld4d75sswi5wgkbcl25"
+							},
+							"distance": "far"
+						},
+						"type": "range",
+						"min": 3,
+						"not": false,
+						"hintTrue": "Use or send away some of the existing supplies first."
+					}
+				]
+			},
+			{
+				"uid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
+				"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "qo5hsoqmfmud38gjgqnproro"
+							},
+							"distance": "far"
+						},
+						"type": "range",
+						"min": 8,
+						"not": false,
+						"hintTrue": "Use or send away some of the existing supplies first."
+					}
+				]
+			},
+			{
+				"uid": "d3b4350e-061e-5223-803f-9b99db631831",
+				"title": "Inn Loom — Spin two balls of yarn disable",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "qo5hsoqmfmud38gjgqnproro"
+							},
+							"distance": "far"
+						},
+						"type": "range",
+						"min": 6,
+						"not": false,
+						"hintTrue": "Use or send away some of the existing supplies first."
+					}
+				]
+			},
+			{
+				"uid": "34343e58-6274-506a-ae17-967abaf17f61",
+				"title": "Forest — Gather wood availability",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "vx30zo9tn3xq258f2ota02m2"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 2,
+						"not": false,
+						"hintFalse": "There is enough loose timber for now."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+							},
+							"distance": "spaces"
+						},
+						"type": "count",
+						"count": 0,
+						"not": false,
+						"hintFalse": "Your journey is complete."
+					}
+				]
+			},
+			{
+				"uid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
+				"title": "Stone Deposit — Gather stone availability",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "hw8np1ssdcbeotg4d2adm06a"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 1,
+						"not": false,
+						"hintFalse": "There is enough loose stone for now."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+							},
+							"distance": "spaces"
+						},
+						"type": "count",
+						"count": 0,
+						"not": false,
+						"hintFalse": "Your journey is complete."
+					}
+				]
+			},
+			{
+				"uid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
+				"title": "Krušné hory — Explore the silver seam availability",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "hj6quq65z4hqngyciqowyt7g"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "The founder is already here. Establish the town in this valley."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "sr2x2xttp2e9wbxkodwsn957"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "The founder is already here. Establish the town in this valley."
+					}
+				]
+			},
+			{
+				"uid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
+				"title": "Joachimsthal Silver Mines — Mine silver ore availability",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "dsxhi03t9worja0cneczpf29"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 1,
+						"not": false,
+						"hintFalse": "Smelt the ore already waiting on the Board."
+					}
+				]
+			},
+			{
+				"uid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
+				"title": "Mint — Smelt silver availability",
+				"rules": [
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "inid28dy9jvxhabt910clc03"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "b3jjfitl405m7l1wtwoxju4t"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y7ewsb47rx0i4xjqd826oocw"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "d0r61m5nhqt4g4zgna2xww18"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "qvshp0ar5y9jfqw6rgosvftb"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+					},
+					{
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "tqpznayz7wxhikc5ktn3woj8"
+							},
+							"distance": "spaces"
+						},
+						"type": "range",
+						"max": 0,
+						"not": false,
+						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+					}
+				]
 			}
 		],
 		"conditions": [
@@ -791,6 +1169,146 @@
 				"ruleSets": [
 					{
 						"ruleSetUid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "b5f4b188-81b4-5901-9227-18bcfac64390",
+				"title": "Inn Carpenter — Saw two planks disable",
+				"ruleSets": [
+					{
+						"ruleSetUid": "7c256642-a603-589f-b202-fa7adda8ce9f",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "f51959d3-0369-55dc-a77f-8b22fcd65d11",
+				"title": "Healing workshop — Prepare a Healing Kit disable",
+				"ruleSets": [
+					{
+						"ruleSetUid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "be21a4ae-2d75-5839-a62e-25641609e40b",
+				"title": "Healing workshop — Prepare a Healing Kit hide",
+				"ruleSets": [
+					{
+						"ruleSetUid": "d0a0e926-8654-577f-a62d-3a91efc09396",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "76797749-1428-5834-b674-5141cc253320",
+				"title": "Healing workshop — Cure the bear availability",
+				"ruleSets": [
+					{
+						"ruleSetUid": "0e63783b-2204-5f10-9b66-1e0f278af213",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "94577ad2-1657-5c9b-b65e-545ab50f6da0",
+				"title": "Healing workshop — Cure the bear disable",
+				"ruleSets": [
+					{
+						"ruleSetUid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
+				"title": "Woodland Tree — Gather two logs disable",
+				"ruleSets": [
+					{
+						"ruleSetUid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
+				"title": "Woodland Beehive — Collect beeswax disable",
+				"ruleSets": [
+					{
+						"ruleSetUid": "fab14530-cb91-520c-b317-8950f35d1dba",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "6905343f-d863-5b71-83ca-649abf80b54c",
+				"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
+				"ruleSets": [
+					{
+						"ruleSetUid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "75e971ff-f788-5c9c-9634-bb4cc4a17e74",
+				"title": "Inn Loom — Spin two balls of yarn disable",
+				"ruleSets": [
+					{
+						"ruleSetUid": "d3b4350e-061e-5223-803f-9b99db631831",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
+				"title": "Forest — Gather wood availability",
+				"ruleSets": [
+					{
+						"ruleSetUid": "34343e58-6274-506a-ae17-967abaf17f61",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "f22172f1-e6ba-5855-86e8-72ab0869c549",
+				"title": "Stone Deposit — Gather stone availability",
+				"ruleSets": [
+					{
+						"ruleSetUid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "834d9956-68ce-5021-b734-b28ce04586d0",
+				"title": "Krušné hory — Explore the silver seam availability",
+				"ruleSets": [
+					{
+						"ruleSetUid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
+				"title": "Joachimsthal Silver Mines — Mine silver ore availability",
+				"ruleSets": [
+					{
+						"ruleSetUid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "e7efa191-a2be-5133-85db-789386b071ef",
+				"title": "Mint — Smelt silver availability",
+				"ruleSets": [
+					{
+						"ruleSetUid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
 						"not": false
 					}
 				]
@@ -1390,8 +1908,10 @@
 						"terminationCause": "expired",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -1416,8 +1936,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -1446,8 +1965,10 @@
 						"terminationCause": "expired",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -1472,8 +1993,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -1517,8 +2037,10 @@
 						"terminationCause": "expired",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -1543,8 +2065,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -1620,8 +2141,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b5f4b188-81b4-5901-9227-18bcfac64390",
 						"runtimeMs": 4000,
 						"input": [
 							{
@@ -1661,25 +2184,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Use or send away some of the existing supplies first.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 6
-									}
-								],
-								"type": "disable"
 							}
 						]
 					}
@@ -1822,8 +2326,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 3000,
 						"input": [
 							{
@@ -1879,8 +2385,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					},
 					{
 						"uid": "studio-production-stone-plan",
@@ -1891,8 +2396,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": false,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 4000,
 						"input": [
 							{
@@ -1948,8 +2455,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -2221,8 +2727,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 4000,
 						"input": [
 							{
@@ -2277,8 +2785,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -2313,8 +2820,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -2337,8 +2846,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -2426,8 +2934,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 5000,
 						"input": [],
 						"outcome": [
@@ -2452,8 +2962,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -2563,8 +3072,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -2587,8 +3098,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -2623,8 +3133,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -2647,8 +3159,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -2825,8 +3336,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": false,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "be21a4ae-2d75-5839-a62e-25641609e40b",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "f51959d3-0369-55dc-a77f-8b22fcd65d11",
 						"runtimeMs": 3000,
 						"input": [
 							{
@@ -2892,39 +3405,6 @@
 									}
 								]
 							}
-						],
-						"rules": [
-							{
-								"hint": "Kit prepared. No more packing needed.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "healing-unlocked"
-											},
-											"distance": "far"
-										},
-										"type": "exists"
-									}
-								],
-								"type": "disable"
-							},
-							{
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "healing-complete"
-											},
-											"distance": "far"
-										},
-										"type": "exists"
-									}
-								],
-								"type": "hide"
-							}
 						]
 					},
 					{
@@ -2936,8 +3416,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": false,
-						"show": true,
-						"enable": false,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "76797749-1428-5834-b674-5141cc253320",
+						"disable": "94577ad2-1657-5c9b-b65e-545ab50f6da0",
 						"runtimeMs": 1000,
 						"input": [
 							{
@@ -2977,40 +3459,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Make a Healing Kit first, then click Cure to help the bear.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "healing-unlocked"
-											},
-											"distance": "far"
-										},
-										"type": "exists"
-									}
-								],
-								"type": "enable"
-							},
-							{
-								"hint": "Bear healed. Job done.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "healing-complete"
-											},
-											"distance": "far"
-										},
-										"type": "exists"
-									}
-								],
-								"type": "disable"
 							}
 						]
 					}
@@ -3062,8 +3510,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 3000,
 						"input": [],
 						"outcome": [
@@ -3088,8 +3538,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -3141,8 +3590,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
 						"runtimeMs": 2500,
 						"input": [],
 						"outcome": [
@@ -3166,25 +3617,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Use or send away some of the existing supplies first.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 6
-									}
-								],
-								"type": "disable"
 							}
 						]
 					}
@@ -3336,8 +3768,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
 						"runtimeMs": 3000,
 						"input": [],
 						"outcome": [
@@ -3361,25 +3795,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Use or send away some of the existing supplies first.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "ow8akld4d75sswi5wgkbcl25"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 3
-									}
-								],
-								"type": "disable"
 							}
 						]
 					}
@@ -3490,8 +3905,10 @@
 						"trigger": "clock-interval",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -3511,8 +3928,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -3613,8 +4029,10 @@
 						"terminationCause": "expired",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -3649,8 +4067,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -3681,8 +4098,10 @@
 						"terminationCause": "expired",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -3717,8 +4136,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -3877,8 +4295,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 4000,
 						"input": [],
 						"outcome": [
@@ -3903,8 +4323,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -3935,8 +4354,10 @@
 						"terminationCause": "expired",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -3981,8 +4402,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -4036,8 +4456,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 5000,
 						"input": [
 							{
@@ -4092,8 +4514,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -4157,8 +4578,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "6905343f-d863-5b71-83ca-649abf80b54c",
 						"runtimeMs": 3000,
 						"input": [
 							{
@@ -4198,25 +4621,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Use or send away some of the existing supplies first.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "qo5hsoqmfmud38gjgqnproro"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 8
-									}
-								],
-								"type": "disable"
 							}
 						]
 					}
@@ -4290,8 +4694,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "75e971ff-f788-5c9c-9634-bb4cc4a17e74",
 						"runtimeMs": 5000,
 						"input": [
 							{
@@ -4331,25 +4737,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Use or send away some of the existing supplies first.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "qo5hsoqmfmud38gjgqnproro"
-											},
-											"distance": "far"
-										},
-										"type": "range",
-										"min": 6
-									}
-								],
-								"type": "disable"
 							}
 						]
 					}
@@ -4401,8 +4788,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 3000,
 						"input": [
 							{
@@ -4458,8 +4847,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					},
 					{
 						"uid": "production-stone-plan",
@@ -4470,8 +4858,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": false,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 4000,
 						"input": [
 							{
@@ -4527,8 +4917,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
@@ -4771,8 +5160,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 700,
 						"input": [],
 						"outcome": [
@@ -4796,42 +5187,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "There is enough loose timber for now.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "vx30zo9tn3xq258f2ota02m2"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 2
-									}
-								],
-								"type": "enable"
-							},
-							{
-								"hint": "Your journey is complete.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-											},
-											"distance": "spaces"
-										},
-										"type": "count",
-										"count": 0
-									}
-								],
-								"type": "enable"
 							}
 						]
 					}
@@ -4889,8 +5244,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "f22172f1-e6ba-5855-86e8-72ab0869c549",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 700,
 						"input": [],
 						"outcome": [
@@ -4914,42 +5271,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "There is enough loose stone for now.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "hw8np1ssdcbeotg4d2adm06a"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 1
-									}
-								],
-								"type": "enable"
-							},
-							{
-								"hint": "Your journey is complete.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-											},
-											"distance": "spaces"
-										},
-										"type": "count",
-										"count": 0
-									}
-								],
-								"type": "enable"
 							}
 						]
 					}
@@ -4998,8 +5319,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "834d9956-68ce-5021-b734-b28ce04586d0",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 1200,
 						"input": [],
 						"outcome": [
@@ -5033,36 +5356,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "The founder is already here. Establish the town in this valley.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "hj6quq65z4hqngyciqowyt7g"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "sr2x2xttp2e9wbxkodwsn957"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									}
-								],
-								"type": "enable"
 							}
 						]
 					}
@@ -5176,8 +5469,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 1500,
 						"input": [],
 						"outcome": [
@@ -5201,25 +5496,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Smelt the ore already waiting on the Board.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "dsxhi03t9worja0cneczpf29"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 1
-									}
-								],
-								"type": "enable"
 							}
 						]
 					}
@@ -5349,8 +5625,10 @@
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
-						"show": true,
-						"enable": true,
+						"show": "25087924-443a-4c8d-9144-d67404a945e6",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "e7efa191-a2be-5133-85db-789386b071ef",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 1600,
 						"input": [
 							{
@@ -5390,91 +5668,6 @@
 										]
 									}
 								]
-							}
-						],
-						"rules": [
-							{
-								"hint": "Strike the waiting silver ingot, then follow the coin overseas.",
-								"when": [
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "inid28dy9jvxhabt910clc03"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "b3jjfitl405m7l1wtwoxju4t"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "y7ewsb47rx0i4xjqd826oocw"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "d0r61m5nhqt4g4zgna2xww18"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "qvshp0ar5y9jfqw6rgosvftb"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									},
-									{
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "tqpznayz7wxhikc5ktn3woj8"
-											},
-											"distance": "spaces"
-										},
-										"type": "range",
-										"max": 0
-									}
-								],
-								"type": "enable"
 							}
 						]
 					}
@@ -5605,8 +5798,10 @@
 						"terminationCause": "expired",
 						"weight": 1,
 						"default": false,
-						"show": false,
-						"enable": true,
+						"show": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"runtimeMs": 0,
 						"input": [],
 						"outcome": [
@@ -5666,8 +5861,7 @@
 									}
 								]
 							}
-						],
-						"rules": []
+						]
 					}
 				]
 			},
