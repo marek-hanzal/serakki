@@ -1,6 +1,8 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Sparkles, ArrowRight, Plus, SearchX, Unplug } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { readInfluenceUsesFn } from "~/influence/fn/readInfluenceUsesFn";
+import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -34,7 +36,7 @@ const influenceHelp = {
 	content: (
 		<Markdown>
 			{
-				"**An Influence names a change that applies when its Condition passes.** Keep a shared idea in one definition and use it wherever that kind of change is supported.\n\nFor example, **Frost** could lengthen a journey. A shrine could instead reduce a jump's Unit cost once a matching cost change is available. The place using an Influence decides which kinds of change it accepts.\n\n**All** shows the whole catalog. These definitions are not yet connected to gameplay, so every Influence currently appears under **Unused**."
+				"**An Influence names a change that applies when its Condition passes.** Keep a shared idea in one definition and use it wherever that kind of change is supported.\n\nFor example, attach **Pollution** to several crop recipes to make them take longer near smoke. A shrine could instead reduce a jump's Unit cost once a matching cost change is available. The place using an Influence decides which kinds of change it accepts.\n\n**All** shows the whole catalog. **Unused** shows Influences that no saved Line references. Each Line counts as one use, even when its Condition currently fails. Remove those references before deleting an Influence."
 			}
 		</Markdown>
 	),
@@ -47,9 +49,21 @@ export const StudioInfluences = createClientOnlyFn(() => {
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const search = query.trim().toLocaleLowerCase();
-	// Influences have no authored consumers yet, so All and Unused contain the same entries.
+	const usesByUid = useMemo(
+		() =>
+			new Map(
+				project.config.influences.map(({ uid }) => [
+					uid,
+					readInfluenceUsesFn(uid, project.config),
+				]),
+			),
+		[
+			project.config,
+		],
+	);
 	const entries = project.config.influences
 		.filter(({ uid, title }) => `${title} ${uid}`.toLocaleLowerCase().includes(search))
+		.filter(({ uid }) => filter === "all" || (usesByUid.get(uid)?.length ?? 0) === 0)
 		.sort(
 			(left, right) =>
 				left.title.localeCompare(right.title, undefined, {
@@ -122,7 +136,7 @@ export const StudioInfluences = createClientOnlyFn(() => {
 						description={
 							project.config.influences.length === 0
 								? "Create your first Influence."
-								: "Try a different search."
+								: "Try a different search or filter."
 						}
 						action={project.config.influences.length === 0 ? createButton : undefined}
 					/>
@@ -152,9 +166,10 @@ export const StudioInfluences = createClientOnlyFn(() => {
 										<span className="truncate">{entry.title}</span>
 									</ButtonLink>
 									<p className="text-sm text-muted">
-										{entry.modifier.type === "duration-multiplier"
-											? `Duration × ${entry.modifier.multiplier}`
-											: `Duration ${entry.modifier.adjustMs >= 0 ? "+" : "−"}${Math.abs(entry.modifier.adjustMs) / 1000} s`}
+										{readInfluenceChangeLabelFn(entry.modifier)}
+										{" · "}
+										{usesByUid.get(entry.uid)?.length ?? 0}{" "}
+										{usesByUid.get(entry.uid)?.length === 1 ? "use" : "uses"}
 									</p>
 								</div>
 								<ArrowRight className="size-4 text-muted" />

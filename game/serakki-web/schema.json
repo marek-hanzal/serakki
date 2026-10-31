@@ -3573,6 +3573,14 @@
 					"description": "The Condition that vetoes availability when it passes.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
+				"influences": {
+					"description": "Reusable duration Influences evaluated when this line starts; an absent or empty list uses the base duration.",
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					},
+					"uniqueItems": true
+				},
 				"runtimeMs": {
 					"description": "The runtime of this product line in milliseconds; zero completes immediately.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"

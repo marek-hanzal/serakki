@@ -17,7 +17,7 @@ export const CompleteItemLineSchema = z
 		...LineAuthoringSchema.meta(),
 		id: "CompleteItemLineSchema",
 		description:
-			"A complete production line authoring value without its immutable UID. Enable, Disable, Show and Hide each require a named Condition UID. The trigger and weight default to manual and 1.",
+			"A complete production line authoring value without its immutable UID. Enable, Disable, Show and Hide each require a named Condition UID. Optional influences assigns unique Influence UIDs that conditionally change the base duration when a job starts. The trigger and weight default to manual and 1.",
 	});
 
 export type CompleteItemLineSchema = typeof CompleteItemLineSchema;

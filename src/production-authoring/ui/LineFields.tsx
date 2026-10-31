@@ -1,7 +1,7 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { Star } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
@@ -19,6 +19,10 @@ import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
+import { LineInfluencesControl } from "~/production-authoring/ui/LineInfluencesControl";
+import { RuleSummary } from "~/rule/ui/RuleSummary";
+import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
+import { Tooltip } from "~/ui/ui/Tooltip";
 
 const defaultLine: ProductionDraft.Line = {
 	uid: "",
@@ -86,6 +90,42 @@ export const LineFields = StudioForm.withFieldGroup({
 				project.config.conditions,
 			],
 		);
+		const renderConditionOptionFn = useCallback(
+			(option: StudioSearchOption) => {
+				const title = (
+					<span className="block min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+						{option.label}
+					</span>
+				);
+				const condition = project.config.conditions.find(({ uid }) => uid === option.id);
+				if (condition === undefined) return title;
+				return (
+					<Tooltip
+						placement="right-start"
+						contentClassName="z-60 w-128"
+						content={
+							<div
+								className="grid gap-2"
+								data-ui="ConditionOptionPreview"
+							>
+								<p className="text-sm font-semibold text-foreground">
+									{condition.title}
+								</p>
+								<RuleSummary
+									condition={condition}
+									wrap
+								/>
+							</div>
+						}
+					>
+						{title}
+					</Tooltip>
+				);
+			},
+			[
+				project.config.conditions,
+			],
+		);
 		return (
 			<div
 				className="grid gap-[var(--ak-viewport-gap)]"
@@ -146,7 +186,7 @@ export const LineFields = StudioForm.withFieldGroup({
 										description={
 											<Markdown>
 												{
-													"How long one job takes. A duration of zero finishes on the next game update."
+													"The base time for one job, before its active Influences apply. The final time is captured when the job starts. A duration of zero finishes on the next game update."
 												}
 											</Markdown>
 										}
@@ -273,6 +313,7 @@ export const LineFields = StudioForm.withFieldGroup({
 										emptyLabel="No Conditions found."
 										placeholder="Choose a Condition…"
 										renderPreviewFn={() => null}
+										renderOptionContentFn={renderConditionOptionFn}
 										error={readStudioFieldErrorFn(field.state.meta.errors)}
 										onBlurFn={field.handleBlur}
 										onChangeFn={field.handleChange}
@@ -281,6 +322,29 @@ export const LineFields = StudioForm.withFieldGroup({
 							</group.AppField>
 						))}
 					</div>
+				</StudioFormCard>
+				<StudioFormCard>
+					<StudioFormSectionDivider
+						title="Influences"
+						description={
+							<Markdown>{`Choose shared Influences with **+**. Each appears only once on this Line. The bin removes the assignment, keeping the shared definition.
+
+An Influence changes the production time only when its Condition passes. For example, the same **Pollution** Influence can slow several crop recipes near smoke.
+
+Multipliers combine first, then fixed time adjustments are added. The result cannot be negative and is captured when a job starts; later changes do not change that job's duration. With no Influences, the Line uses its base production time.
+
+Create and edit shared definitions in **Logic → Influences**.`}</Markdown>
+						}
+					/>
+					<group.AppField name="influences">
+						{(field) => (
+							<LineInfluencesControl
+								value={field.state.value}
+								error={readStudioFieldErrorFn(field.state.meta.errors)}
+								onChangeFn={field.handleChange}
+							/>
+						)}
+					</group.AppField>
 				</StudioFormCard>
 				<StudioRootCard
 					className="min-w-0 gap-[var(--ak-viewport-gap)]"

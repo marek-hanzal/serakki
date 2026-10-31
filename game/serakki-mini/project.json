@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793404013611,
+	"revision": 1793404013612,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -90786,6 +90786,9 @@
 						"show": "25087924-443a-4c8d-9144-d67404a945e6",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"runtimeMs": 8000,
+						"influences": [
+							"68c9b221-9ab4-4cc5-8ac2-8377edfff71d"
+						],
 						"input": [
 							{
 								"type": "materials",

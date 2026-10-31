@@ -21,6 +21,7 @@ import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
+import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 
 const LineFlag = ({
 	checked,
@@ -55,7 +56,7 @@ const LineRuntime = ({ runtimeMs }: { readonly runtimeMs: number }) => (
 				content={
 					<Markdown>
 						{
-							"How long one run takes. A duration of zero finishes on the next game update."
+							"The base time for one job, before its active Influences apply. The final time is captured when the job starts. A duration of zero finishes on the next game update."
 						}
 					</Markdown>
 				}
@@ -215,6 +216,50 @@ export const ProductionLineDetail = ({
 					})}
 				</FactList>
 			</section>
+			{(line.influences?.length ?? 0) > 0 ? (
+				<section data-ui="StudioLineInfluencesDetail">
+					<FactList columns={1}>
+						<Fact
+							label="Influences"
+							value={
+								<div className="grid gap-2">
+									{line.influences?.map((influenceUid) => {
+										const influence = project.config.influences.find(
+											({ uid }) => uid === influenceUid,
+										);
+										if (influence === undefined)
+											return (
+												<span key={influenceUid}>Influence not found.</span>
+											);
+										return (
+											<div
+												key={influenceUid}
+												className="flex min-w-0 items-baseline gap-3"
+											>
+												<ButtonLink
+													data-action={`open influence ${influenceUid}`}
+													from={studioEntry}
+													to="./influences/$influenceUid/detail"
+													params={{
+														projectId: project.projectId,
+														influenceUid,
+													}}
+													className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
+												>
+													{influence.title}
+												</ButtonLink>
+												<span className="text-muted">
+													{readInfluenceChangeLabelFn(influence.modifier)}
+												</span>
+											</div>
+										);
+									})}
+								</div>
+							}
+						/>
+					</FactList>
+				</section>
+			) : null}
 		</StudioRootCard>
 	);
 };

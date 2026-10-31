@@ -1,5 +1,14 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Clock3, Plus, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
+import {
+	Clock3,
+	Plus,
+	ShieldAlert,
+	ShieldCheck,
+	Sparkles,
+	Trash2,
+	Workflow,
+	X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -24,12 +33,14 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ActionMenu } from "~/ui/ui/ActionMenu";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
+import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
+import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 /** Authors one reusable conditional modifier without giving the definition its own runtime state. */
 export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormController.Props) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const draft = useInfluenceFormController(props);
+	const { draft, consumers } = useInfluenceFormController(props);
 	const [section, setSectionFn] = useState<"general" | "delete">("general");
 	const modifier = draft.value.modifier;
 	const options = useMemo(
@@ -139,21 +150,46 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 					<StudioFormCard>
 						<StudioFormSection title="Delete Influence">
 							<Status
-								icon={ShieldCheck}
+								icon={consumers.length > 0 ? ShieldAlert : ShieldCheck}
 								size="large"
 								variant="flat"
-								title="Delete this Influence"
-								description="This Influence will be permanently removed from the project."
+								title={
+									consumers.length > 0
+										? "This Influence is used"
+										: "This Influence can be deleted"
+								}
+								description={
+									consumers.length > 0
+										? "Remove its references from these Lines first."
+										: "This Influence will be permanently removed from the project."
+								}
 								action={
-									<DangerButton
-										data-action={`delete influence ${draft.value.uid}`}
-										disabled={draft.pending || draft.missing}
-										onClick={() => void draft.deleteFn()}
-									>
-										Delete
-									</DangerButton>
+									consumers.length > 0 ? undefined : (
+										<DangerButton
+											data-action={`delete influence ${draft.value.uid}`}
+											disabled={draft.pending || draft.missing}
+											onClick={() => void draft.deleteFn()}
+										>
+											Delete
+										</DangerButton>
+									)
 								}
 							/>
+							{consumers.map(({ item, line }) => (
+								<div
+									key={line.uid}
+									className="ak-list-row flex items-center gap-3 p-4"
+								>
+									<Workflow className="size-5 shrink-0 text-accent" />
+									<LineEditLink
+										itemUid={item.uid}
+										lineUid={line.uid}
+										sectionId={readLineSectionFn(line)}
+									>
+										{item.title} · {line.title}
+									</LineEditLink>
+								</div>
+							))}
 						</StudioFormSection>
 					</StudioFormCard>
 				) : (

@@ -48,7 +48,11 @@ When several time changes apply to the same duration, their multipliers are mult
 
 **Save** stores the name, Condition and change together. Editing a shared Influence changes its settings everywhere it is used.
 
-These definitions are not yet connected to gameplay, so saving an Influence alone does not change a running game. Every saved Influence currently appears under **Unused**.
+To use an Influence, open a Line and choose it with **+** in **Influences**. For example, attach **Pollution** to several crop recipes, then let its Condition detect nearby smoke. Each recipe keeps its own base production time while sharing the slowdown.
+
+Only the Influences assigned to that Line can change its duration. The game checks their Conditions when a job starts and keeps the resulting duration for that job, even if the smoke later clears. **Enable** and **Disable** still control whether work may run; an Influence changes the duration rather than granting permission.
+
+**Unused** shows Influences with no saved Line assignments. An assigned Influence counts as used even when its Condition does not currently pass.
 `}</Markdown>
 		),
 	},
@@ -59,6 +63,8 @@ These definitions are not yet connected to gameplay, so saving an Influence alon
 Delete removes this Influence's name and change. Its Condition and RuleSets stay in the project, so other definitions can keep using them.
 
 For example, deleting **Pollution** leaves the **Smoke nearby** Condition available for another Influence.
+
+If a Line uses the Influence, deletion is blocked. Follow a listed Line, remove the Influence with its bin, and save that Item first. Removing this assignment leaves the shared Influence available for the other recipes that still need it.
 
 There is no Undo after deletion. If you only want a different name, Condition or change, edit the Influence and save it instead.
 `}</Markdown>

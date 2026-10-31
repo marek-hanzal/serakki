@@ -9,8 +9,9 @@ import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistance
 import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
-type Props =
+type Props = (
 	| {
 			readonly ruleSet: RuleSetSchema.Type;
 			readonly condition?: never;
@@ -18,7 +19,10 @@ type Props =
 	| {
 			readonly condition: ConditionSchema.Type;
 			readonly ruleSet?: never;
-	  };
+	  }
+) & {
+	readonly wrap?: boolean;
+};
 
 interface SentenceFragment {
 	readonly text: string;
@@ -289,8 +293,13 @@ export const RuleSummary = (props: Props) => {
 	);
 	return (
 		<p
-			className="min-w-0 truncate text-sm leading-6 text-muted"
-			data-ui="RuleSummary"
+			className="min-w-0 text-sm leading-6 text-muted data-[ui-wrap=false]:truncate"
+			{...readDataUiFn({
+				dataUi: "RuleSummary",
+				state: {
+					wrap: props.wrap ?? false,
+				},
+			})}
 		>
 			{sentence}
 		</p>
