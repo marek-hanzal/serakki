@@ -1,5 +1,5 @@
 import { readItemSpaceReferencesFn } from "~/game-config-validation/fn/readItemSpaceReferencesFn";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -336,7 +336,15 @@ const validateConditionCatalogReferencesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	for (const [setIndex, ruleSet] of config.ruleSets.entries()) {
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-			if (!("query" in rule)) continue;
+			if (
+				!isMatching(
+					{
+						query: P.any,
+					},
+					rule,
+				)
+			)
+				continue;
 			diagnostics.push(
 				...validateWhenReferenceFn({
 					config,

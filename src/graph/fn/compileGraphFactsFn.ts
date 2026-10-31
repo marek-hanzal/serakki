@@ -1,6 +1,6 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
@@ -836,7 +836,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			index,
 		]);
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-			if (!("query" in rule)) continue;
+			if (
+				!isMatching(
+					{
+						query: P.any,
+					},
+					rule,
+				)
+			)
+				continue;
 			const source = [
 				"ruleSets",
 				index,
