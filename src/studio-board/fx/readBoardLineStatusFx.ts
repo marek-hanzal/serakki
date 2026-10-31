@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { LineRunUnavailableError } from "~/production-line/error/LineRunUnavailableError";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -83,9 +83,12 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 	const jobs = yield* Effect.forEach(queue?.jobs ?? [], (job) =>
 		Effect.gen(function* () {
 			const materials = runtime.items.filter(
-				(item) =>
-					(item.location.scope === "job" || item.location.scope === "reserved") &&
-					item.location.jobId === job.id,
+				isMatching({
+					location: {
+						scope: P.union("job", "reserved"),
+						jobId: job.id,
+					},
+				}),
 			);
 			const consumed = materials.filter((item) => item.location.scope === "job").length;
 			const blockers = yield* readJobRunBlockersFx({
@@ -161,26 +164,37 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 					inputIndex,
 					type: resolution.type,
 					ready: resolution.ready,
-					...(resolution.type === "materials"
-						? {
-								missingQuantity: resolution.missingQuantity,
-							}
-						: {}),
+					...match(resolution)
+						.with(
+							{
+								type: "materials",
+							},
+							({ missingQuantity }) => ({
+								missingQuantity,
+							}),
+						)
+						.otherwise(() => ({})),
 				}));
 				for (const input of inputs) {
 					if (input.ready) continue;
-					const missingQuantity = input.missingQuantity ?? 0;
 					startBlockers.push(
-						input.type === "materials" && missingQuantity > 0
-							? {
-									type: "missing-material",
-									inputIndex: input.inputIndex,
-									missingQuantity,
-								}
-							: {
-									type: "input-unavailable",
-									inputIndex: input.inputIndex,
+						match(input)
+							.returnType<(typeof startBlockers)[number]>()
+							.with(
+								{
+									type: "materials",
+									missingQuantity: P.number.gt(0),
 								},
+								({ inputIndex, missingQuantity }) => ({
+									type: "missing-material",
+									inputIndex,
+									missingQuantity,
+								}),
+							)
+							.otherwise(({ inputIndex }) => ({
+								type: "input-unavailable",
+								inputIndex,
+							})),
 					);
 				}
 				if (jobs.length > 0)
