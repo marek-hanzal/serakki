@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -43,7 +44,7 @@ describe("replayRuntimeStepsFx", () => {
 									outcome: [
 										{
 											weight: 1,
-											rules: [],
+											...constantOutcomeConditions,
 											roll: [
 												{
 													type: "guaranteed",
@@ -51,7 +52,7 @@ describe("replayRuntimeStepsFx", () => {
 														{
 															type: "space-reset",
 															spaceUid: "empty",
-															rules: [],
+															...constantOutcomeConditions,
 														},
 													],
 												},

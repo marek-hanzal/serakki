@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
-import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
+import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const SpaceResetOutcomeSchema = z
@@ -12,7 +12,7 @@ export const SpaceResetOutcomeSchema = z
 		targetSpaceUid: IdSchema.optional().describe(
 			"Optional explicit Board space replaced by this definition; omission uses the outcome origin space.",
 		),
-		rules: z.array(OutcomeRuleSchema),
+		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

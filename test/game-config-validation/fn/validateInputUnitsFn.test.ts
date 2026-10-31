@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -234,7 +235,7 @@ describe("validateInputUnitsFn", () => {
 					outcome: [
 						{
 							weight: 1,
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -245,7 +246,7 @@ describe("validateInputUnitsFn", () => {
 												type: "space",
 												spaceUid: "remote",
 											},
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -282,7 +283,7 @@ describe("validateInputUnitsFn", () => {
 					outcome: [
 						{
 							weight: 1,
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -293,7 +294,7 @@ describe("validateInputUnitsFn", () => {
 												type: "space",
 												spaceUid: "remote",
 											},
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},

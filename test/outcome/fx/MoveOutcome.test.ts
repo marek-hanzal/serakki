@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -24,7 +25,7 @@ const locationFn = (x: number, y: number) => ({
 const move = {
 	type: "move" as const,
 	distance: "close" as const,
-	rules: [],
+	...constantOutcomeConditions,
 };
 const tableFn = (
 	outcomes: readonly OutcomeSchema.Type[] = [
@@ -34,7 +35,7 @@ const tableFn = (
 	OutcomeTableSchema.parse([
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -500,7 +501,7 @@ describe("Move outcome", () => {
 										max: 2,
 									},
 									placement: "drop",
-									rules: [],
+									...constantOutcomeConditions,
 								},
 							]),
 						},

@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
@@ -26,7 +27,7 @@ const cascadeConfigFn = (moves = false) =>
 							{
 								type: "move",
 								distance: "close",
-								rules: [],
+								...constantOutcomeConditions,
 							} satisfies OutcomeSchema.Type,
 						]
 					: []),
@@ -37,7 +38,7 @@ const cascadeConfigFn = (moves = false) =>
 						type: "space",
 						spaceUid: "room-7",
 					},
-					rules: [],
+					...constantOutcomeConditions,
 				},
 			]),
 		},

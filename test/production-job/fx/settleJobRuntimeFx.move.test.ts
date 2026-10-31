@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Random } from "effect";
@@ -89,14 +90,14 @@ it.each([
 			{
 				type: "move",
 				distance: "close",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			...(ownerState === "sleeping"
 				? [
 						{
 							type: "stack" as const,
 							itemUid: "walker",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					]
 				: []),
@@ -108,7 +109,7 @@ it.each([
 					max: 1,
 				},
 				placement: "drop",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 		]);
 		let identity = 0;

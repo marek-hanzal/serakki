@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readLineRuleBlockersFn } from "~/production-line/fn/readLineRuleBlockersFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -18,7 +18,7 @@ export const resolveLiveJobRulesFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly subjectItemId: IdSchema.Type;
 }) {
-	const gate = yield* evaluateLineGateFx({
+	const gate = yield* evaluateConditionGateFx({
 		allow: line.enable,
 		veto: line.disable,
 		origin,

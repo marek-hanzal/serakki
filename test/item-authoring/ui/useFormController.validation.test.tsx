@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { useAtomValue } from "@effect/atom-react";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -31,7 +32,7 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 		readFn().form.setFieldValue("lines[0].outcome", [
 			{
 				weight: 1,
-				rules: [],
+				...constantOutcomeConditions,
 				roll: [],
 			},
 		]),

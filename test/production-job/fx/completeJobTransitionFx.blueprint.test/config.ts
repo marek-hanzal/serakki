@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
@@ -112,7 +113,7 @@ const guaranteedOutput = (
 ) =>
 	OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed" as const,
@@ -121,7 +122,7 @@ const guaranteedOutput = (
 						itemUid: itemId,
 						quantity,
 						placement,
-						rules: [],
+						...constantOutcomeConditions,
 					})),
 				},
 			],

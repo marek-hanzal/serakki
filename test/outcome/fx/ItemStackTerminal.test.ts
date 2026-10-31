@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -45,12 +48,12 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 						min: 1,
 						max: 1,
 					},
-					rules: [],
+					...constantOutcomeConditions,
 				},
 				{
 					type: "stack",
 					itemUid: "result",
-					rules: [],
+					...constantOutcomeConditions,
 				},
 			]),
 		}),
@@ -162,7 +165,7 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 			outcome: tableFn([
 				{
 					type: "restore",
-					rules: [],
+					...constantOutcomeConditions,
 				},
 			]),
 		}),

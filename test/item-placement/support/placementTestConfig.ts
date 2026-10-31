@@ -1,4 +1,7 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -131,12 +134,10 @@ export const configuredDrop = ({
 	itemId,
 	placement,
 	quantity,
-	rules = [],
 }: {
 	itemId: string;
 	placement: ItemOutcomeSchema.Type["placement"];
 	quantity: number;
-	rules?: ItemOutcomeSchema.Type["rules"];
 }) => {
 	return {
 		type: "item" as const,
@@ -146,7 +147,7 @@ export const configuredDrop = ({
 			min: quantity,
 			max: quantity,
 		},
-		rules,
+		...constantOutcomeConditions,
 	} satisfies ItemOutcomeSchema.Type;
 };
 
@@ -159,7 +160,7 @@ export const configuredOutput = (
 	return [
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					outcome,

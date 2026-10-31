@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -27,7 +30,7 @@ it("commits a production template reset without resurrecting captured reserved m
 	config.items.forge!.lines[0]!.outcome = [
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -35,7 +38,7 @@ it("commits a production template reset without resurrecting captured reserved m
 						{
 							type: "space-reset",
 							spaceUid: "empty",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -89,7 +92,7 @@ it("does not publish a line spawn erased by the owner's depletion Space", () => 
 	config.items.forge!.lines[0]!.outcome = [
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -102,7 +105,7 @@ it("does not publish a line spawn erased by the owner's depletion Space", () => 
 								max: 1,
 							},
 							placement: "drop",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -126,7 +129,7 @@ it("does not publish a line spawn erased by the owner's depletion Space", () => 
 		outcome: [
 			{
 				weight: 1,
-				rules: [],
+				...constantOutcomeConditions,
 				roll: [
 					{
 						type: "guaranteed",
@@ -134,7 +137,7 @@ it("does not publish a line spawn erased by the owner's depletion Space", () => 
 							{
 								type: "space-reset",
 								spaceUid: "empty",
-								rules: [],
+								...constantOutcomeConditions,
 							},
 						],
 					},
@@ -187,7 +190,7 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 	config.items.forge!.lines[0]!.outcome = [
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -200,7 +203,7 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 								max: 1,
 							},
 							placement: "drop",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -224,7 +227,7 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 		outcome: [
 			{
 				weight: 1,
-				rules: [],
+				...constantOutcomeConditions,
 				roll: [
 					{
 						type: "guaranteed",
@@ -237,7 +240,7 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 									max: 1,
 								},
 								placement: "drop",
-								rules: [],
+								...constantOutcomeConditions,
 							},
 						],
 					},

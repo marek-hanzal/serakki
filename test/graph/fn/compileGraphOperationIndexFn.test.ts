@@ -27,17 +27,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							outcome: [
 								{
 									...outputFn("product")[0],
-									rules: [
-										{
-											type: "enable",
-											when: [
-												{
-													type: "exists",
-													query: queryFn("guard"),
-												},
-											],
-										},
-									],
+									enable: "guard-condition",
 								},
 							],
 						}),
@@ -94,9 +84,12 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		"owner:item:A",
 		"reference:condition:condition:always",
 		"reference:condition:condition:always",
+		"reference:condition:condition:always",
 		"reference:condition:condition:never",
 		"reference:condition:condition:never",
-		"reference:item:guard",
+		"reference:condition:condition:never",
+		"reference:condition:condition:never",
+		"reference:condition:guard-condition",
 	]);
 	expect(
 		rolesFn(
@@ -203,6 +196,10 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 	).toEqual([
 		"output",
 		"owner",
+		"reference",
+		"reference",
+		"reference",
+		"reference",
 		"reference",
 		"reference",
 		"reference",

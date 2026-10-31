@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -36,7 +37,7 @@ const line = (uid: string, runtimeMs: number, space: SpaceDestinationSchema.Type
 
 	outcome: [
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -44,7 +45,7 @@ const line = (uid: string, runtimeMs: number, space: SpaceDestinationSchema.Type
 						{
 							type: "space",
 							space,
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},

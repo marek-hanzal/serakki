@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
@@ -224,7 +225,7 @@ export const guaranteedMergeOutput = ({
 } = {}): OutcomeTableSchema.Type => [
 	{
 		weight: 1,
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed",
@@ -237,7 +238,7 @@ export const guaranteedMergeOutput = ({
 							min: quantity,
 							max: quantity,
 						},
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -248,7 +249,7 @@ export const guaranteedMergeOutput = ({
 export const weightedMergeOutput = (): OutcomeTableSchema.Type => [
 	{
 		weight: 1,
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed",
@@ -261,7 +262,7 @@ export const weightedMergeOutput = (): OutcomeTableSchema.Type => [
 							min: 2,
 							max: 2,
 						},
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -269,7 +270,7 @@ export const weightedMergeOutput = (): OutcomeTableSchema.Type => [
 	},
 	{
 		weight: 1,
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed",
@@ -282,7 +283,7 @@ export const weightedMergeOutput = (): OutcomeTableSchema.Type => [
 							min: 2,
 							max: 2,
 						},
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},

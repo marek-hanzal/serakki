@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
+import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 /** Suspend the exact outcome owner beneath one fresh form. */
 export const StackOutcomeSchema = z
 	.object({
 		type: z.literal("stack"),
 		itemUid: IdSchema.describe("The Item definition of the fresh active form."),
-		rules: z.array(OutcomeRuleSchema),
+		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

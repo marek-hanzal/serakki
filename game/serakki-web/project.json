@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793402226158,
+	"revision": 1793453901260,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1742,7 +1742,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -1755,11 +1754,14 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "replace",
@@ -1774,7 +1776,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -1787,11 +1788,14 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "remove"
@@ -1917,7 +1921,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -1930,11 +1933,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -1974,7 +1980,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -1987,11 +1992,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -2046,7 +2054,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2059,11 +2066,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -2166,7 +2176,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2179,11 +2188,14 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -2366,7 +2378,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2379,11 +2390,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					},
@@ -2436,7 +2450,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2449,11 +2462,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -2547,7 +2563,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2560,7 +2575,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -2570,7 +2586,8 @@
 													"max": 3
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -2580,11 +2597,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "remove"
@@ -2626,7 +2646,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2639,11 +2658,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "replace",
@@ -2766,7 +2788,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2779,11 +2800,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -2829,7 +2853,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2840,11 +2863,14 @@
 													"type": "inventory",
 													"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
 												},
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -2943,7 +2969,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -2956,11 +2981,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -3081,7 +3109,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3092,11 +3119,14 @@
 													"type": "inventory",
 													"spaceUid": "ng1z600etliyugp5d98dfioq"
 												},
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -3142,7 +3172,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3153,11 +3182,14 @@
 													"type": "space",
 													"spaceUid": "jachymov-opening"
 												},
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -3223,7 +3255,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3236,7 +3267,8 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -3246,15 +3278,17 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							},
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3267,7 +3301,8 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -3277,11 +3312,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "keep"
@@ -3379,7 +3417,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3392,7 +3429,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -3402,11 +3440,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					},
@@ -3444,7 +3485,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3457,11 +3497,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -3522,7 +3565,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3535,11 +3577,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -3602,7 +3647,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3615,11 +3659,14 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -3724,7 +3771,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3737,11 +3783,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "keep"
@@ -3780,7 +3829,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3793,11 +3841,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -3871,7 +3922,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3884,11 +3934,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "replace",
@@ -3917,7 +3970,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -3925,11 +3977,14 @@
 											{
 												"type": "move",
 												"distance": "close",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4041,7 +4096,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4054,7 +4108,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -4064,11 +4119,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4110,7 +4168,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4123,7 +4180,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -4133,11 +4191,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4164,7 +4225,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4177,11 +4237,14 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "keep"
@@ -4210,7 +4273,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4223,11 +4285,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "replace",
@@ -4307,7 +4372,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4320,11 +4384,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4366,7 +4433,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4379,7 +4445,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -4389,7 +4456,8 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -4399,11 +4467,14 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4498,7 +4569,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4511,11 +4581,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4606,7 +4679,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4619,11 +4691,14 @@
 													"max": 4
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4649,7 +4724,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4662,11 +4736,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "replace",
@@ -4722,7 +4799,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4735,11 +4811,14 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4831,7 +4910,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4844,11 +4922,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					},
@@ -4901,7 +4982,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4914,11 +4994,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -4982,7 +5065,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -4995,11 +5077,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "replace",
@@ -5172,7 +5257,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5185,11 +5269,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -5256,7 +5343,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5269,11 +5355,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -5331,7 +5420,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5344,7 +5432,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -5354,11 +5443,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -5421,7 +5513,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5435,15 +5526,18 @@
 												},
 												"placement": "drop",
 												"spaceUid": "jachymov-opening",
-												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "replace",
@@ -5481,7 +5575,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5494,11 +5587,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -5537,7 +5633,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5551,11 +5646,12 @@
 												},
 												"placement": "drop",
 												"spaceUid": "jachymov-opening",
-												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -5566,15 +5662,18 @@
 												},
 												"placement": "drop",
 												"spaceUid": "jachymov-opening",
-												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 2
-												}
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "keep"
@@ -5653,7 +5752,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5666,11 +5764,14 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -5810,7 +5911,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5824,11 +5924,12 @@
 												},
 												"placement": "drop",
 												"spaceUid": "jachymov-opening",
-												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 1
-												}
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -5839,11 +5940,12 @@
 												},
 												"placement": "drop",
 												"spaceUid": "jachymov-opening",
-												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 0
-												}
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
 											{
 												"type": "item",
@@ -5854,15 +5956,18 @@
 												},
 												"placement": "drop",
 												"spaceUid": "jachymov-opening",
-												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 0
-												}
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						]
 					}
@@ -5914,7 +6019,6 @@
 						"outcome": [
 							{
 								"weight": 1,
-								"rules": [],
 								"roll": [
 									{
 										"type": "guaranteed",
@@ -5923,11 +6027,14 @@
 												"type": "space-reset",
 												"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
 												"targetSpaceUid": "jachymov-opening",
-												"rules": []
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
-								]
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
 						"effect": "keep"

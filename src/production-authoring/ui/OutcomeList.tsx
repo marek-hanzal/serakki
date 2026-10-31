@@ -1,6 +1,8 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { match, P } from "ts-pattern";
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
 import {
@@ -30,161 +32,172 @@ import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const readOutcomeAddOptionsFn = (
-	inventorySpaceUid: string | undefined,
-	onSelectFn: (outcome: ProductionDraft.Outcome) => void,
-): readonly ActionMenuOption[] => [
-	{
-		id: "stack",
-		label: "Stack",
-		description: "Preserve this exact Item asleep beneath a fresh active form.",
-		icon: <Layers className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "stack",
-				itemUid: "",
-				rules: [],
-			}),
-	},
-	{
-		id: "restore",
-		label: "Restore",
-		description: "Retire this form and restore its predecessor. Without one, remove this Item.",
-		icon: <Undo2 className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "restore",
-				rules: [],
-			}),
-	},
-	{
-		id: "move",
-		label: "Move",
-		description: "Move this item to a random nearby cell, merging with eligible occupants.",
-		icon: <Footprints className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "move",
-				distance: "near-close",
-				rules: [],
-			}),
-	},
-	{
-		id: "drop-local",
-		label: "Drop - Local",
-		description: "Place items in nearby empty cells beside the producer.",
-		icon: <MapPin className="size-5" />,
-		onSelectFn: () => onSelectFn(structuredClone(DraftDefaults.itemOutcome)),
-	},
-	{
-		id: "drop-random",
-		label: "Drop - Random",
-		description: "Place items near random cells on the current Board.",
-		icon: <Shuffle className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				...structuredClone(DraftDefaults.itemOutcome),
-				placement: "random",
-			}),
-	},
-	{
-		id: "space",
-		label: "Space",
-		description: "Enter the shared global instance of a named Space.",
-		icon: <MapIcon className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "space",
-				space: {
+	catalog: Pick<GameConfig, "spaces" | "conditions" | "ruleSets">,
+	onSelectFn: (outcome: OutcomeSchema.Type) => void,
+): readonly ActionMenuOption[] => {
+	const inventorySpaceUid = catalog.spaces[0]?.uid;
+	const conditions = {
+		enable: readConstantConditionUidFn(true, catalog) ?? "",
+		disable: readConstantConditionUidFn(false, catalog) ?? "",
+	};
+	return [
+		{
+			id: "stack",
+			label: "Stack",
+			description: "Preserve this exact Item asleep beneath a fresh active form.",
+			icon: <Layers className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "stack",
+					itemUid: "",
+					...conditions,
+				}),
+		},
+		{
+			id: "restore",
+			label: "Restore",
+			description:
+				"Retire this form and restore its predecessor. Without one, remove this Item.",
+			icon: <Undo2 className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "restore",
+					...conditions,
+				}),
+		},
+		{
+			id: "move",
+			label: "Move",
+			description: "Move this item to a random nearby cell, merging with eligible occupants.",
+			icon: <Footprints className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "move",
+					distance: "near-close",
+					...conditions,
+				}),
+		},
+		{
+			id: "drop-local",
+			label: "Drop - Local",
+			description: "Place items in nearby empty cells beside the producer.",
+			icon: <MapPin className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					...structuredClone(DraftDefaults.itemOutcome),
+					...conditions,
+				}),
+		},
+		{
+			id: "drop-random",
+			label: "Drop - Random",
+			description: "Place items near random cells on the current Board.",
+			icon: <Shuffle className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					...structuredClone(DraftDefaults.itemOutcome),
+					...conditions,
+					placement: "random",
+				}),
+		},
+		{
+			id: "space",
+			label: "Space",
+			description: "Enter the shared global instance of a named Space.",
+			icon: <MapIcon className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
 					type: "space",
-					spaceUid: inventorySpaceUid ?? "",
-				},
-				rules: [],
-			}),
-	},
-	{
-		id: "space-previous",
-		label: "Previous Space",
-		description: "Return to the last space left. Without history, this outcome does nothing.",
-		icon: <History className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "space",
-				space: "previous",
-				rules: [],
-			}),
-	},
-	{
-		id: "space-inventory",
-		label: "Inventory",
-		description:
-			"Open this Item's own storage area. The first time it is opened, the selected Space supplies its size and starting Items.",
-		icon: <Sparkles className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "space",
-				space: {
-					type: "inventory",
-					spaceUid: inventorySpaceUid ?? "",
-				},
-				rules: [],
-			}),
-	},
-	{
-		id: "space-reset",
-		label: "Reset Space",
-		description:
-			"Replace the Board where this action happens with a Space, or choose a different Space to replace.",
-		icon: <MapIcon className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "space-reset",
-				spaceUid: "",
-				rules: [],
-			}),
-	},
-	{
-		id: "playlist",
-		label: "Playlist",
-		description: "Change the game's background playlist with a smooth crossfade.",
-		icon: <ListMusic className="size-5" />,
-		onSelectFn: () =>
-			onSelectFn({
-				type: "playlist",
-				rules: [],
-			}),
-	},
-];
+					space: {
+						type: "space",
+						spaceUid: inventorySpaceUid ?? "",
+					},
+					...conditions,
+				}),
+		},
+		{
+			id: "space-previous",
+			label: "Previous Space",
+			description:
+				"Return to the last space left. Without history, this outcome does nothing.",
+			icon: <History className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "space",
+					space: "previous",
+					...conditions,
+				}),
+		},
+		{
+			id: "space-inventory",
+			label: "Inventory",
+			description:
+				"Open this Item's own storage area. The first time it is opened, the selected Space supplies its size and starting Items.",
+			icon: <Sparkles className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "space",
+					space: {
+						type: "inventory",
+						spaceUid: inventorySpaceUid ?? "",
+					},
+					...conditions,
+				}),
+		},
+		{
+			id: "space-reset",
+			label: "Reset Space",
+			description:
+				"Replace the Board where this action happens with a Space, or choose a different Space to replace.",
+			icon: <MapIcon className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "space-reset",
+					spaceUid: "",
+					...conditions,
+				}),
+		},
+		{
+			id: "playlist",
+			label: "Playlist",
+			description: "Change the game's background playlist with a smooth crossfade.",
+			icon: <ListMusic className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "playlist",
+					...conditions,
+				}),
+		},
+	];
+};
 
 export const OutcomeList = ({
-	initialRuleIndex,
-	initialWhenIndex,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (outcomes: ProductionDraft.Outcome[]) => void;
-	readonly initialRuleIndex?: number;
-	readonly initialWhenIndex?: number;
-	readonly value: ProductionDraft.Outcome[];
+	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
+	readonly value: OutcomeSchema.Type[];
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
-	const items = project.config.itemById ?? {};
+	const items = project.config.itemById;
 
 	const validationIssues = useFormValidationIssues(value);
 	const invalidOutcomeFocus = useFormValidationFocus(value);
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
 			outcome,
+			conditions: project.config.conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
 		}),
 	);
-	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Outcome>) =>
+	const onEditFn = (edit: editStudioCollectionFn.Edit<OutcomeSchema.Type>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
-	const addOptions = readOutcomeAddOptionsFn(project.config.spaces?.[0]?.uid, (outcome) =>
+	const addOptions = readOutcomeAddOptionsFn(project.config, (outcome) =>
 		onEditFn({
 			type: "append",
 			value: outcome,
@@ -266,12 +279,6 @@ export const OutcomeList = ({
 			>
 				{(index) => (
 					<OutcomeFields
-						initialRuleIndex={
-							index === initialOutcomeIndex ? initialRuleIndex : undefined
-						}
-						initialWhenIndex={
-							index === initialOutcomeIndex ? initialWhenIndex : undefined
-						}
 						value={value[index]}
 						onChangeFn={(next) =>
 							onEditFn({

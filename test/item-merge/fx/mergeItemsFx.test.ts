@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -182,7 +183,7 @@ describe("mergeItemsFx", () => {
 							outcome: [
 								{
 									weight: 1,
-									rules: [],
+									...constantOutcomeConditions,
 									roll: [
 										{
 											type: "guaranteed",
@@ -190,7 +191,7 @@ describe("mergeItemsFx", () => {
 												{
 													type: "move",
 													distance: "close",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 											],
 										},

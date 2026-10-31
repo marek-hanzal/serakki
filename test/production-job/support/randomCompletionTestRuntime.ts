@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -67,7 +68,7 @@ export const createRandomCompletionConfig = () => {
 						outcome: [
 							{
 								weight: 1,
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -80,7 +81,7 @@ export const createRandomCompletionConfig = () => {
 													min: 1,
 													max: 3,
 												},
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},
@@ -88,7 +89,7 @@ export const createRandomCompletionConfig = () => {
 							},
 							{
 								weight: 1,
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -101,7 +102,7 @@ export const createRandomCompletionConfig = () => {
 													min: 1,
 													max: 3,
 												},
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

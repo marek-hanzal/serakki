@@ -16,6 +16,8 @@ import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 
 export namespace evaluateConditionFx {
@@ -23,7 +25,11 @@ export namespace evaluateConditionFx {
 		readonly conditionUid: IdSchema.Type;
 		readonly origin?: BoardLocationSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
+		/** Pre-effect context may contain a newborn origin/subject absent from the pinned facts. */
+		readonly contextRuntime?: RuntimeSchema.Type;
 	}
+
+	export type Error = ConditionEvaluationError | ItemNotFoundError | SpaceNotFoundError;
 
 	export interface Result {
 		readonly active: boolean;
@@ -45,6 +51,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	origin,
 	subjectItemId,
 	runtime,
+	contextRuntime,
 	conditionUid,
 	ruleSetUid,
 	ruleIndex,
@@ -108,7 +115,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 							ruleIndex,
 							reason: "missing-origin",
 						});
-					const { illuminance } = yield* readTileLightingFx(origin).pipe(
+					const { illuminance } = yield* readTileLightingFx(origin, contextRuntime).pipe(
 						Effect.mapError((error) =>
 							match(error)
 								.with(P.instanceOf(z.ZodError), invalidOriginFn)
@@ -217,6 +224,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	conditionUid,
 	origin,
 	subjectItemId,
+	contextRuntime,
 }: evaluateConditionFx.Props) {
 	const config = yield* GameConfigFx;
 	const condition = config.conditions.find(({ uid }) => uid === conditionUid);
@@ -276,7 +284,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 						reason: "missing-origin",
 					});
 				const geometry = yield* readBoardGeometryFx({
-					runtime,
+					runtime: contextRuntime ?? runtime,
 					space: origin.space,
 				});
 				if (
@@ -303,7 +311,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 					});
 				yield* readRuntimeItemByIdFx({
 					itemId: subjectItemId,
-					runtime,
+					runtime: contextRuntime ?? runtime,
 				});
 				subjectValidated = true;
 			}
@@ -321,6 +329,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			origin,
 			subjectItemId,
 			runtime,
+			contextRuntime,
 		}).pipe(
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),

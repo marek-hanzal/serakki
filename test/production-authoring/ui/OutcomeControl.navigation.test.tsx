@@ -30,6 +30,9 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
 		config: {
 			items: {},
+			itemById: new Map(),
+			conditions: [],
+			ruleSets: [],
 			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
@@ -63,40 +66,36 @@ vi.mock("~/studio-control/ui/StudioSearchCombobox", () => ({
 			value,
 		),
 }));
+vi.mock("~/condition/ui/ConditionControl", () => ({
+	ConditionControl: ({
+		label,
+		value,
+		onChangeFn,
+	}: {
+		label: string;
+		value: string;
+		onChangeFn: (uid: string) => void;
+	}) =>
+		createElement(
+			"button",
+			{
+				"data-label": label,
+				onClick: () => onChangeFn("condition:updated"),
+			},
+			value,
+		),
+}));
 
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("focuses and edits a set rule without changing the selected set's drops", async () => {
-	const condition = (itemUid: string) => ({
-		type: "exists",
-		query: {
-			distance: "far",
-			selector: {
-				type: "item",
-				itemUid,
-			},
-		},
-	});
+it("edits a set's Condition without changing the selected set's outcomes", async () => {
 	const value = OutcomeTableSchema.parse([
 		{
 			weight: 1,
-			rules: [
-				{
-					type: "enable",
-					when: [
-						condition("other"),
-					],
-				},
-				{
-					type: "disable",
-					when: [
-						condition("other"),
-						condition("permit"),
-					],
-				},
-			],
+			enable: "condition:set-enable",
+			disable: "condition:set-disable",
 			roll: [
 				{
 					type: "guaranteed",
@@ -109,7 +108,8 @@ it("focuses and edits a set rule without changing the selected set's drops", asy
 								max: 1,
 							},
 							placement: "drop",
-							rules: [],
+							enable: "condition:leaf-enable",
+							disable: "condition:leaf-disable",
 						},
 					],
 				},
@@ -127,21 +127,19 @@ it("focuses and edits a set rule without changing the selected set's drops", asy
 					index={0}
 					showWeight={false}
 					value={value}
-					initialRuleIndex={1}
-					initialWhenIndex={1}
 					onChangeFn={onChangeFn}
 				/>,
 			),
 		);
-		const rules = container.querySelector('[data-ui="StudioRulesCollection"]');
-		expect(rules?.querySelector('[data-label="Selected item"]')?.textContent).toBe("permit");
-		await act(async () =>
-			rules?.querySelector<HTMLButtonElement>('[data-ui="StudioCollectionRemove"]')?.click(),
+		const disable = container.querySelector<HTMLButtonElement>(
+			'[data-ui="OutcomeConditionsControl"] [data-label="Disable"]',
 		);
+		expect(disable?.textContent).toBe("condition:set-disable");
+		if (disable === null) throw new Error("Missing set Disable Condition.");
+		await act(async () => disable.click());
 		const next = onChangeFn.mock.lastCall?.[0];
-		expect(next.rules).toEqual([
-			value.rules[0],
-		]);
+		expect(next.enable).toBe(value.enable);
+		expect(next.disable).toBe("condition:updated");
 		expect(next.roll).toBe(value.roll);
 	} finally {
 		await act(async () => root.unmount());

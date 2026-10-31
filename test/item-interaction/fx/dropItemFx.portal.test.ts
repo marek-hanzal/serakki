@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -63,7 +64,7 @@ const portalConfig = GameConfigSchema.parse({
 					outcome: [
 						{
 							weight: 1,
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -74,7 +75,7 @@ const portalConfig = GameConfigSchema.parse({
 												type: "space",
 												spaceUid: "room-7",
 											},
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},

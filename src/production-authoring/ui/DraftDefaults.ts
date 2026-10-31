@@ -3,6 +3,8 @@ import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 
 const itemOutcome = {
 	type: "item",
@@ -12,10 +14,11 @@ const itemOutcome = {
 		max: 1,
 	},
 	placement: "drop",
-	rules: [],
-} satisfies ProductionDraft.Outcome;
+	enable: "",
+	disable: "",
+} satisfies ItemOutcomeSchema.Type;
 
-const drops: ProductionDraft.Outcome[] = [];
+const drops: OutcomeSchema.Type[] = [];
 
 const rolls = {
 	guaranteed: {
@@ -84,7 +87,8 @@ export const DraftDefaults = {
 	outcome: [
 		{
 			weight: 1,
-			rules: [],
+			enable: "",
+			disable: "",
 			roll: [],
 		},
 	] satisfies ProductionDraft.OutcomeTable,

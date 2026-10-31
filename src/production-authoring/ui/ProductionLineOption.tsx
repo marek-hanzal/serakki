@@ -10,6 +10,8 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
+import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 /** Keeps authored order and deduplicates references independently on each side. */
 const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
@@ -22,9 +24,11 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
 	for (const itemUid of readLineConditionItemUidsFn(line, config)) inputs.add(itemUid);
 	for (const set of line.outcome ?? []) {
-		for (const rule of set.rules)
-			for (const when of rule.when)
-				if (when.type !== "in-stack") outputs.add(when.query.selector.itemUid);
+		for (const itemUid of readConditionItemUidsFn(
+			OutcomeConditionFields.map((field) => set[field]),
+			config,
+		))
+			outputs.add(itemUid);
 		for (const roll of set.roll) {
 			for (const outcome of roll.outcome) {
 				match(outcome)
@@ -47,6 +51,7 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 							actions.push(
 								readOutcomePresentationFn({
 									outcome,
+									conditions: config.conditions,
 									spaces: config.spaces,
 									playlists: config.music?.playlists,
 									readItemLabelFn: (itemUid, fallback) =>
@@ -108,9 +113,11 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 					.exhaustive();
 			}
 			for (const drop of roll.outcome)
-				for (const rule of drop.rules)
-					for (const when of rule.when)
-						if (when.type !== "in-stack") outputs.add(when.query.selector.itemUid);
+				for (const itemUid of readConditionItemUidsFn(
+					OutcomeConditionFields.map((field) => drop[field]),
+					config,
+				))
+					outputs.add(itemUid);
 		}
 	}
 	return {

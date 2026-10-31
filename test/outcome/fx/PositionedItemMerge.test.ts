@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -312,12 +313,39 @@ it("does not resurrect later quantity identities destroyed by a nested Space res
 				type: "space-reset",
 				spaceUid: "empty",
 				targetSpaceUid: "remote",
-				rules: [],
+				...constantOutcomeConditions,
+				disable: "condition:source-in-stack",
 			},
 		]),
 	});
 	const config = GameConfigSchema.parse({
 		...base,
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:source-in-stack",
+				title: "Exact spawned source is sleeping",
+				rules: [
+					{
+						type: "in-stack",
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:source-in-stack",
+				title: "Exact spawned source is sleeping",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:source-in-stack",
+						not: false,
+					},
+				],
+			},
+		],
 		spaces: [
 			...base.spaces,
 			{

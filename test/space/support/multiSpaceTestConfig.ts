@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -19,7 +20,7 @@ const baseItem = ({ id }: { id: string }) => ({
 
 const guaranteedOutput = (itemId: string) => [
 	{
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed" as const,
@@ -32,7 +33,7 @@ const guaranteedOutput = (itemId: string) => [
 							max: 1,
 						},
 						placement: "drop" as const,
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},

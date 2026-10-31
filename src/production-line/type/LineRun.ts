@@ -1,7 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
-import type { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import type { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 /** Internal snapshot-derived readiness and exact mutation plan for one product line. */
 export namespace LineRun {
@@ -17,7 +17,7 @@ export namespace LineRun {
 		readonly lineUid: IdSchema.Type;
 		readonly show: boolean;
 		readonly enable: boolean;
-		readonly availability: evaluateLineGateFx.Result;
+		readonly availability: evaluateConditionGateFx.Result;
 		readonly runtimeMs: TimeSchema.Type | undefined;
 		readonly input: readonly InputRun.Resolution[];
 		readonly ready: boolean;

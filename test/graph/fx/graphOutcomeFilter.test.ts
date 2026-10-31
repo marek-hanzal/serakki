@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -27,7 +28,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -35,16 +36,16 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 									{
 										type: "move",
 										distance: "near-close",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 									{
 										type: "playlist",
 										playlistUid: "global",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 									{
 										type: "playlist",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

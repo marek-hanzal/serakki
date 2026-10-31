@@ -41,7 +41,14 @@ export const compileGraphAuditFn = (
 		connected.add(edge.to);
 		if (
 			match(edge.kind)
-				.with("rule-reference", "line-condition", "line-influence", () => true)
+				.with(
+					"rule-reference",
+					"line-condition",
+					"line-influence",
+					"outcome-set-condition",
+					"outcome-condition",
+					() => true,
+				)
 				.otherwise(() => false)
 		) {
 			if (edge.operationId !== undefined) {

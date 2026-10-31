@@ -4,7 +4,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readItemLinePresentationFx {
 	export interface Props {
@@ -38,7 +38,7 @@ export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx"
 		})?.uid !== lineUid
 	)
 		return false;
-	return (yield* evaluateLineGateFx({
+	return (yield* evaluateConditionGateFx({
 		allow: line.show,
 		veto: line.hide,
 		origin: owner.location,

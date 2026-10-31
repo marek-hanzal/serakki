@@ -1,23 +1,9 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
+import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { match, P } from "ts-pattern";
-
-const readRuleItemUidsFn = (rules: ReadonlyArray<ProductionDraft.Rule>): ReadonlyArray<string> =>
-	rules.flatMap(({ when }) =>
-		when.flatMap((condition) =>
-			match(condition)
-				.with(
-					{
-						query: P.select(),
-					},
-					(query) => [
-						query.selector.itemUid,
-					],
-				)
-				.otherwise(() => []),
-		),
-	);
 
 /** Indexes authored references only; it never expands the related items' own capabilities. */
 export const readCapabilityRelatedTermsFn = (
@@ -67,9 +53,17 @@ export const readCapabilityRelatedTermsFn = (
 	const outcomes = sets.flatMap(({ roll }) => roll.flatMap(({ outcome }) => outcome));
 	const ids = new Set([
 		...inputs,
-		...readRuleItemUidsFn(sets.flatMap(({ rules }) => rules)),
-		...outcomes.flatMap((outcome) => [
-			...match(outcome)
+		...readConditionItemUidsFn(
+			[
+				...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
+				...outcomes.flatMap((outcome) =>
+					OutcomeConditionFields.map((field) => outcome[field]),
+				),
+			],
+			config,
+		),
+		...outcomes.flatMap((outcome) =>
+			match(outcome)
 				.with(
 					{
 						type: P.union("item", "stack"),
@@ -79,8 +73,7 @@ export const readCapabilityRelatedTermsFn = (
 					],
 				)
 				.otherwise(() => []),
-			...readRuleItemUidsFn(outcome.rules),
-		]),
+		),
 	]);
 	return [
 		...new Set(

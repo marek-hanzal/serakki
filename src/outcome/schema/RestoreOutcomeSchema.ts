@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
+import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 /** Retire the exact outcome owner and restore its immediate sleeping predecessor. */
 export const RestoreOutcomeSchema = z
 	.object({
 		type: z.literal("restore"),
-		rules: z.array(OutcomeRuleSchema),
+		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

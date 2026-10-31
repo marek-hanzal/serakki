@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -22,7 +23,7 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 
 const outcome = [
 	{
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed" as const,
@@ -35,7 +36,7 @@ const outcome = [
 							max: 1,
 						},
 						placement: "drop" as const,
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -191,7 +192,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 					],
 					outcome: [
 						{
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -204,7 +205,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 												max: 1,
 											},
 											placement: "drop",
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},

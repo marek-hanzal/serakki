@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -51,7 +52,7 @@ const config = {
 const reset: OutcomeSchema.Type = {
 	type: "space-reset",
 	spaceUid: "next",
-	rules: [],
+	...constantOutcomeConditions,
 };
 const item: OutcomeSchema.Type = {
 	type: "item",
@@ -61,7 +62,7 @@ const item: OutcomeSchema.Type = {
 		max: 1,
 	},
 	placement: "random",
-	rules: [],
+	...constantOutcomeConditions,
 };
 const applyFx = (outcome: OutcomeSchema.Type[]) =>
 	modifyRuntimeFx((runtime) =>
@@ -82,7 +83,7 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 				outcome: OutcomeTableSchema.parse([
 					{
 						weight: 1,
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -285,7 +286,7 @@ it("a missing global destination rolls back earlier placements without publishin
 							type: "space",
 							spaceUid: "missing",
 						},
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				]),
 			);

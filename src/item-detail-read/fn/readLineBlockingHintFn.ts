@@ -1,5 +1,5 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import type { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readLineBlockingHintFn {
 	export interface Result {
@@ -13,7 +13,7 @@ export const readLineBlockingHintFn = ({
 	gate,
 	visible,
 }: {
-	readonly gate: evaluateLineGateFx.Result;
+	readonly gate: evaluateConditionGateFx.Result;
 	readonly visible: boolean;
 }): readLineBlockingHintFn.Result | undefined => {
 	if (!visible || gate.active) return undefined;

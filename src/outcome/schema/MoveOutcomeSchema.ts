@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DistanceSchema } from "~/item-location/schema/DistanceSchema";
-import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
+import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 /** Move the outcome owner within its Board, or merge into an eligible occupied cell. */
 export const MoveOutcomeSchema = z
@@ -10,7 +10,7 @@ export const MoveOutcomeSchema = z
 			"Any",
 			"Self",
 		]),
-		rules: z.array(OutcomeRuleSchema),
+		...OutcomeConditionsSchema.shape,
 	})
 	.strict()
 	.meta({

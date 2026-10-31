@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit, Random } from "effect";
 import { expect, it } from "vitest";
@@ -33,7 +34,7 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 				max: 2,
 			},
 			placement: "drop",
-			rules: [],
+			...constantOutcomeConditions,
 		},
 	]);
 	config.items.blocker = {

@@ -1,14 +1,16 @@
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 
 import { match } from "ts-pattern";
 
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 export namespace readOutcomePresentationFn {
 	export interface Output {
-		readonly outcome: ProductionDraft.Outcome;
+		readonly outcome: OutcomeSchema.Type;
 		readonly label: string;
 		readonly searchTerms: readonly string[];
 		readonly summary: string;
@@ -18,17 +20,17 @@ export namespace readOutcomePresentationFn {
 /** Owns the Studio-facing identity, search and compact summary for one authored outcome. */
 export const readOutcomePresentationFn = ({
 	outcome,
+	conditions,
 	spaces,
 	playlists,
 	readItemLabelFn,
 }: {
-	readonly outcome: ProductionDraft.Outcome;
+	readonly outcome: OutcomeSchema.Type;
+	readonly conditions: readonly ConditionSchema.Type[];
 	readonly spaces: readonly SpaceSchema.Type[] | undefined;
 	readonly playlists?: MusicSchema.Type["playlists"];
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 }): readOutcomePresentationFn.Output => {
-	const ruleLabel = outcome.rules.length === 1 ? "rule" : "rules";
-	const ruleSummary = outcome.rules.length === 0 ? "" : ` · ${outcome.rules.length} ${ruleLabel}`;
 	const presentation = match(outcome)
 		.with(
 			{
@@ -41,7 +43,7 @@ export const readOutcomePresentationFn = ({
 					value.itemUid,
 					readItemLabelFn(value.itemUid, ""),
 				],
-				summary: `Fresh form · Preserve this Item asleep${ruleSummary}`,
+				summary: "Fresh form · Preserve this Item asleep",
 			}),
 		)
 		.with(
@@ -55,7 +57,7 @@ export const readOutcomePresentationFn = ({
 					"stack",
 					"predecessor",
 				],
-				summary: `Retire this form · Remove if no predecessor${ruleSummary}`,
+				summary: "Retire this form · Remove if no predecessor",
 			}),
 		)
 		.with(
@@ -72,7 +74,7 @@ export const readOutcomePresentationFn = ({
 					searchTerms: [
 						label,
 					],
-					summary: `Playlist${ruleSummary}`,
+					summary: "Playlist",
 				};
 			},
 		)
@@ -91,7 +93,7 @@ export const readOutcomePresentationFn = ({
 					.with("near-close", () => "1–2 cells away")
 					.with("near", () => "2 cells away")
 					.with("far", () => "Any other cell")
-					.exhaustive()}${ruleSummary}`,
+					.exhaustive()}`,
 			}),
 		)
 		.with(
@@ -112,7 +114,7 @@ export const readOutcomePresentationFn = ({
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.spaceUid === undefined ? "" : ` · ${spaces?.find(({ uid }) => uid === value.spaceUid)?.title ?? value.spaceUid}`}${position}${ruleSummary}`,
+					summary: `${quantity} · ${placement}${value.spaceUid === undefined ? "" : ` · ${spaces?.find(({ uid }) => uid === value.spaceUid)?.title ?? value.spaceUid}`}${position}`,
 				};
 			},
 		)
@@ -126,13 +128,13 @@ export const readOutcomePresentationFn = ({
 					label,
 					searchTerms: [
 						label,
-						...(typeof value.space === "object"
-							? [
-									value.space.spaceUid,
-								]
-							: []),
+						...match(value.space)
+							.with("previous", () => [])
+							.otherwise(({ spaceUid }) => [
+								spaceUid,
+							]),
 					],
-					summary: `${label}${ruleSummary}`,
+					summary: label,
 				};
 			},
 		)
@@ -158,7 +160,7 @@ export const readOutcomePresentationFn = ({
 									`Space ${value.targetSpaceUid}`,
 								]),
 					],
-					summary: `Reset Space${target}${ruleSummary}`,
+					summary: `Reset Space${target}`,
 				};
 			},
 		)
@@ -166,5 +168,12 @@ export const readOutcomePresentationFn = ({
 	return {
 		outcome,
 		...presentation,
+		searchTerms: [
+			...presentation.searchTerms,
+			...OutcomeConditionFields.flatMap((field) => [
+				outcome[field],
+				conditions.find(({ uid }) => uid === outcome[field])?.title ?? "",
+			]),
+		],
 	};
 };

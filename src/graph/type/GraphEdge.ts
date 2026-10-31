@@ -4,6 +4,7 @@ import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import type { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import type { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 export interface GraphEdge {
 	readonly id: string;
@@ -15,6 +16,7 @@ export interface GraphEdge {
 	readonly source: readonly (string | number)[];
 	readonly annotations: {
 		readonly conditionField?: (typeof LineConditionFields)[number];
+		readonly outcomeConditionField?: (typeof OutcomeConditionFields)[number];
 		readonly influenceIndex?: number;
 		readonly not?: boolean;
 		readonly input?: InputSchema.Type;

@@ -1,31 +1,39 @@
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { Effect } from "effect";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { resolveOutcomeRulesEnabledFx } from "./resolveOutcomeRulesEnabledFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 export const resolveSpaceOutcomeFx = Effect.fn("resolveSpaceOutcomeFx")(function* ({
 	outcome,
 	ownerItemId,
 	origin,
+	contextRuntime,
 }: {
 	readonly ownerItemId: IdSchema.Type;
 	readonly outcome: SpaceOutcomeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
+	readonly contextRuntime?: RuntimeSchema.Type;
 }) {
+	const runtime = yield* readRuntimeFx();
 	if (
-		!(yield* resolveOutcomeRulesEnabledFx({
+		!(yield* evaluateConditionGateFx({
 			origin,
-			rules: outcome.rules,
+			allow: outcome.enable,
+			veto: outcome.disable,
+			runtime,
 			subjectItemId: ownerItemId,
-		}))
+
+			contextRuntime,
+		})).active
 	)
 		return undefined;
 	if (outcome.space === "previous") {
-		const space = (yield* (yield* RuntimeFx).read).previousSpace;
+		const space = runtime.previousSpace;
 		return space === undefined
 			? undefined
 			: ({

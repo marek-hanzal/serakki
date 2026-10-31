@@ -1,4 +1,7 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
@@ -68,7 +71,7 @@ const config = GameConfigSchema.parse({
 const createSet = (itemId: string, weight = 1): RollSetSchema.Type => {
 	return {
 		weight,
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed",
@@ -81,7 +84,7 @@ const createSet = (itemId: string, weight = 1): RollSetSchema.Type => {
 							max: 1,
 						},
 						placement: "drop",
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},

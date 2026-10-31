@@ -1,4 +1,4 @@
-import { isMatching, P } from "ts-pattern";
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -96,20 +96,7 @@ const factsFn = (count: number) =>
 							outcome: [
 								{
 									...outputFn("D")[0],
-									rules: Array.from(
-										{
-											length: count,
-										},
-										() => ({
-											type: "enable",
-											when: [
-												{
-													type: "exists",
-													query: queryFn("B"),
-												},
-											],
-										}),
-									),
+									enable: "unselected-guard",
 								},
 							],
 						}),
@@ -125,7 +112,7 @@ const factsFn = (count: number) =>
 							result: "C",
 							outcome: [
 								{
-									rules: [],
+									...constantOutcomeConditions,
 									roll: [
 										{
 											type: "guaranteed",
@@ -154,7 +141,7 @@ const factsFn = (count: number) =>
 	);
 
 describe("compact graph discovery", () => {
-	it("keeps selected discovery constant as hydrated rules, prose and unselected outcomes grow", () => {
+	it("keeps selected discovery constant as prose and unselected outcomes grow", () => {
 		const small = factsFn(1);
 		const large = factsFn(300);
 		const compact = readGraphDiscoveryFn(resultFn(small), "snapshot", small);
@@ -385,21 +372,16 @@ it("retains target-paid unit selection distance without leaking enclosing outcom
 		unitFrom: "self",
 	});
 	const outcomeGuard = facts.edges.find(
-		(edge) => edge.kind === "rule-reference" && edge.annotations.outcome?.type === "item",
+		(edge) =>
+			edge.kind === "outcome-condition" &&
+			edge.annotations.outcomeIndex === 0 &&
+			edge.annotations.outcomeConditionField === "enable",
 	)!;
 	expect(outcomeGuard).toBeDefined();
 	const guard = result.edges.find((edge) => edge.id === outcomeGuard.id)!;
-	const condition = outcomeGuard.annotations.condition;
-	expect(guard.metadata.distance).toBe(
-		isMatching(
-			{
-				query: P._,
-			},
-			condition,
-		)
-			? condition.query.distance
-			: undefined,
-	);
+	expect(guard.metadata.outcomeConditionField).toBe("enable");
+	expect(guard.metadata).not.toHaveProperty("distance");
+	expect(guard.metadata).not.toHaveProperty("boardLocal");
 	expect(guard.metadata).not.toHaveProperty("quantityMin");
 	expect(guard.metadata).not.toHaveProperty("quantityMax");
 });

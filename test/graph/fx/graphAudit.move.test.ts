@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -9,7 +10,7 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 	const move = [
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -17,7 +18,7 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 						{
 							type: "move",
 							distance: "near-close",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -33,14 +34,14 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 						lineFn("switch-music", {
 							outcome: [
 								{
-									rules: [],
+									...constantOutcomeConditions,
 									roll: [
 										{
 											type: "guaranteed",
 											outcome: [
 												{
 													type: "playlist",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -67,7 +68,7 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 							outcome: [
 								{
 									weight: 1,
-									rules: [],
+									...constantOutcomeConditions,
 									roll: [
 										{
 											type: "guaranteed",

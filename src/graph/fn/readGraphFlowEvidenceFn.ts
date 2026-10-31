@@ -8,6 +8,7 @@ import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySch
 import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 const quantityFn = ({ min, max }: MaterialQuantitySchema.Type): string =>
 	min === max ? `×${min}` : `×${min}–${max ?? "∞"}`;
@@ -207,13 +208,18 @@ export const readGraphFlowEvidenceFn = (
 	const roll = rollIndex === undefined ? undefined : set?.roll[rollIndex];
 	if (set !== undefined && setIndex !== undefined) {
 		facts.push(
-			`Output set ${setIndex + 1}/${table?.length}; relative weight=${set.weight}; weighted selection of one rule-eligible set`,
+			`Output set ${setIndex + 1}/${table?.length}; relative weight=${set.weight}; weighted selection of one Condition-eligible set`,
 		);
-		facts.push(...rulesFn(`Output set ${setIndex + 1}`, set.rules, nodes));
+		facts.push(
+			...OutcomeConditionFields.map(
+				(field) =>
+					`Output set ${setIndex + 1} ${field} Condition: ${labelFn(nodes, `condition:${set[field]}`)}`,
+			),
+		);
 	}
 	if (roll !== undefined && rollIndex !== undefined) {
 		facts.push(
-			`Roll ${rollIndex + 1}/${set?.roll.length}: ${roll.type}${roll.type === "chance" ? `; chance=${roll.chance}` : ""}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${roll.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own rules`,
+			`Roll ${rollIndex + 1}/${set?.roll.length}: ${roll.type}${roll.type === "chance" ? `; chance=${roll.chance}` : ""}; outcome ${outcomeIndex === undefined ? "?" : outcomeIndex + 1}/${roll.outcome.length}; every roll in the selected set is evaluated; outcomes share this roll and keep their own Condition gates`,
 		);
 	}
 	if (outcome !== undefined) {
@@ -267,7 +273,12 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.exhaustive(),
 		);
-		facts.push(...rulesFn("Selected outcome", outcome.rules, nodes));
+		facts.push(
+			...OutcomeConditionFields.map(
+				(field) =>
+					`Selected outcome ${field} Condition: ${labelFn(nodes, `condition:${outcome[field]}`)}`,
+			),
+		);
 	}
 	return {
 		fromRole,

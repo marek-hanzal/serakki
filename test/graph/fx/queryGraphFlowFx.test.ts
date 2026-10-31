@@ -1,3 +1,7 @@
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
@@ -42,44 +46,63 @@ const readFn = (
 	);
 
 it("keeps each production input bound to its own outputs and never follows owners, rules or reverse edges", async () => {
-	const config = configFn({
-		factory: itemFn("factory", {
-			lines: [
-				lineFn("recycle", {
-					input: [
-						materialFn("raw"),
-					],
-					outcome: outputFn("scrap"),
-				}),
-				lineFn("smelt", {
-					input: [
-						materialFn("fuel"),
-					],
-					outcome: [
+	const config = configFn(
+		{
+			factory: itemFn("factory", {
+				lines: [
+					lineFn("recycle", {
+						input: [
+							materialFn("raw"),
+						],
+						outcome: outputFn("scrap"),
+					}),
+					lineFn("smelt", {
+						input: [
+							materialFn("fuel"),
+						],
+						outcome: [
+							{
+								...outputFn("product")[0],
+								enable: "marker-condition",
+							},
+						],
+					}),
+				],
+			}),
+			raw: itemFn("raw"),
+			scrap: itemFn("scrap"),
+			fuel: itemFn("fuel"),
+			product: itemFn("product"),
+			marker: itemFn("marker"),
+		},
+		{
+			ruleSets: [
+				...constantConditions.ruleSets,
+				{
+					uid: "marker-guard",
+					title: "Marker guard",
+					rules: [
 						{
-							...outputFn("product")[0],
-							rules: [
-								{
-									type: "enable",
-									when: [
-										{
-											type: "exists",
-											query: queryFn("marker"),
-										},
-									],
-								},
-							],
+							type: "exists",
+							query: queryFn("marker"),
 						},
 					],
-				}),
+				},
 			],
-		}),
-		raw: itemFn("raw"),
-		scrap: itemFn("scrap"),
-		fuel: itemFn("fuel"),
-		product: itemFn("product"),
-		marker: itemFn("marker"),
-	});
+			conditions: [
+				...constantConditions.conditions,
+				{
+					uid: "marker-condition",
+					title: "Marker condition",
+					ruleSets: [
+						{
+							ruleSetUid: "marker-guard",
+						},
+					],
+				},
+			],
+		},
+	);
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	for (const [from, to] of [
 		[
@@ -122,7 +145,9 @@ it("keeps each production input bound to its own outputs and never follows owner
 		"item:fuel",
 	]);
 	expect(
-		produced.flows[0].steps[0].evidence.facts.some((note) => note.includes("item:marker")),
+		produced.flows[0].steps[0].evidence.facts.some((note) =>
+			note.includes("condition:marker-condition"),
+		),
 	).toBe(true);
 });
 
@@ -219,7 +244,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 				lineFn("parallel", {
 					outcome: [
 						{
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								chanceFn(0),
 								chanceFn(0.25),

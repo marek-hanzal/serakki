@@ -19,7 +19,7 @@ import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
 import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProductionAdmissionOpenFn";
@@ -100,7 +100,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 		item: owner,
 		runtime,
 	});
-	const visibility = yield* evaluateLineGateFx({
+	const visibility = yield* evaluateConditionGateFx({
 		allow: line.show,
 		veto: line.hide,
 		origin,
@@ -119,7 +119,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 			queueReady: false,
 			playReady: false,
 		};
-	const availability = yield* evaluateLineGateFx({
+	const availability = yield* evaluateConditionGateFx({
 		allow: line.enable,
 		veto: line.disable,
 		origin,

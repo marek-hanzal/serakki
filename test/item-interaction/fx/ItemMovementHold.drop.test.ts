@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -81,7 +82,7 @@ describe("held item drop", () => {
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -89,7 +90,7 @@ describe("held item drop", () => {
 									{
 										type: "move",
 										distance: "close",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

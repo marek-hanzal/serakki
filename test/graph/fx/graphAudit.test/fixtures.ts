@@ -1,4 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { constantConditions } from "~test/condition/support/constantConditions";
 import {
 	configFn,
 	expiryLineFn,
@@ -8,6 +9,34 @@ import {
 	queryFn,
 } from "../../fn/compileGraphFactsFn.test/fixtures";
 import { projectFn } from "../createProjectGraphFx.test/fixtures";
+
+const referenceCatalog = {
+	ruleSets: [
+		...constantConditions.ruleSets,
+		{
+			uid: "reference-guard",
+			title: "Reference guard",
+			rules: [
+				{
+					type: "exists",
+					query: queryFn("reference"),
+				},
+			],
+		},
+	],
+	conditions: [
+		...constantConditions.conditions,
+		{
+			uid: "reference-guard",
+			title: "Reference guard",
+			ruleSets: [
+				{
+					ruleSetUid: "reference-guard",
+				},
+			],
+		},
+	],
+};
 
 export const auditProjectFn = () => ({
 	...projectFn([]),
@@ -20,17 +49,7 @@ export const auditProjectFn = () => ({
 							outcome: [
 								{
 									...outputFn("middle")[0],
-									rules: [
-										{
-											type: "disable",
-											when: [
-												{
-													type: "exists",
-													query: queryFn("reference"),
-												},
-											],
-										},
-									],
+									disable: "reference-guard",
 								},
 							],
 						}),
@@ -84,6 +103,7 @@ export const auditProjectFn = () => ({
 				}),
 			},
 			{
+				...referenceCatalog,
 				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",
@@ -184,17 +204,7 @@ export const factualAuditProjectFn = () => ({
 								outcome: [
 									{
 										...outcome[0],
-										rules: [
-											{
-												type: "disable",
-												when: [
-													{
-														type: "exists",
-														query: queryFn("reference"),
-													},
-												],
-											},
-										],
+										disable: "reference-guard",
 										weight: 1,
 										roll: [
 											{
@@ -274,6 +284,7 @@ export const factualAuditProjectFn = () => ({
 				}),
 			},
 			{
+				...referenceCatalog,
 				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",

@@ -10,10 +10,12 @@ import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
 import type { PointLight } from "~/lighting/type/PointLight";
 import { LightingLocationError } from "~/lighting/error/LightingLocationError";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-/** Incident light at a canonical cell center. Image silhouettes/contact shadows and visual fades never become gameplay state. */
+/** Context supplies Space geometry/environment; the pinned Runtime supplies clock and local sources. */
 export const readTileLightingFx = Effect.fn("readTileLightingFx")(function* (
 	location: BoardLocationSchema.Type,
+	contextRuntime?: RuntimeSchema.Type,
 ) {
 	const parsed = BoardLocationSchema.safeParse(location);
 	if (!parsed.success) return yield* Effect.fail(parsed.error);
@@ -21,7 +23,7 @@ export const readTileLightingFx = Effect.fn("readTileLightingFx")(function* (
 	const runtime = yield* readRuntimeFx();
 	const { space, position } = parsed.data;
 	const geometry = yield* readBoardGeometryFx({
-		runtime,
+		runtime: contextRuntime ?? runtime,
 		space,
 	});
 	if (
@@ -60,7 +62,7 @@ export const readTileLightingFx = Effect.fn("readTileLightingFx")(function* (
 	const atmosphere = sampleAtmosphereEnvironmentFn(
 		readSpaceAtmosphereFn({
 			config,
-			runtime,
+			runtime: contextRuntime ?? runtime,
 			space,
 		}),
 		runtime.time,

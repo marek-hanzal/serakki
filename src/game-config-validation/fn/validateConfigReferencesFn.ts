@@ -16,6 +16,8 @@ import { LineConditionFields } from "~/production-line/constant/LineConditionFie
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 
@@ -217,6 +219,36 @@ const validateLineReferencesFn = ({
 	];
 };
 
+const validateOutcomeConditionsFn = ({
+	config,
+	gates,
+	path,
+	source,
+}: {
+	config: GameConfig;
+	gates: OutcomeConditionsSchema.Type;
+	path: DiagnosticPathSchema.Type;
+	source?: string;
+}): GameDiagnosticsSchema.Type =>
+	OutcomeConditionFields.flatMap((field) =>
+		config.conditions.some(({ uid }) => uid === gates[field])
+			? []
+			: [
+					{
+						code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+						severity: DiagnosticSeverityEnumSchema.enum.Error,
+						path: [
+							...path,
+							field,
+						],
+						source,
+						message: `Outcome ${field} references missing Condition ${gates[field]}.`,
+						reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+						referenceId: gates[field],
+					} satisfies GameDiagnosticSchema.Type,
+				],
+	);
+
 const validateOutcomeFn = ({
 	config,
 	drop,
@@ -265,26 +297,14 @@ const validateOutcomeFn = ({
 		});
 	}
 
-	const ruleDiagnostics = drop.rules.map((rule, ruleIndex) =>
-		rule.when.map((when, whenIndex) =>
-			validateWhenReferenceFn({
-				config,
-				when,
-				path: [
-					...path,
-					"rules",
-					ruleIndex,
-					"when",
-					whenIndex,
-				],
-				source,
-			}),
-		),
-	);
-
 	return [
 		...diagnostics,
-		...ruleDiagnostics.flat(2),
+		...validateOutcomeConditionsFn({
+			config,
+			gates: drop,
+			path,
+			source,
+		}),
 	];
 };
 
@@ -302,25 +322,17 @@ const validateOutcomeReferencesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
 	for (const [setIndex, set] of outcome.entries()) {
-		for (const [ruleIndex, rule] of set.rules.entries()) {
-			for (const [whenIndex, when] of rule.when.entries()) {
-				diagnostics.push(
-					...validateWhenReferenceFn({
-						config,
-						when,
-						source,
-						path: [
-							...path,
-							setIndex,
-							"rules",
-							ruleIndex,
-							"when",
-							whenIndex,
-						],
-					}),
-				);
-			}
-		}
+		diagnostics.push(
+			...validateOutcomeConditionsFn({
+				config,
+				gates: set,
+				path: [
+					...path,
+					setIndex,
+				],
+				source,
+			}),
+		);
 		for (const [rollIndex, roll] of set.roll.entries()) {
 			for (const [dropIndex, drop] of roll.outcome.entries()) {
 				diagnostics.push(

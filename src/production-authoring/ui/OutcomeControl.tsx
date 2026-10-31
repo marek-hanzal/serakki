@@ -12,6 +12,8 @@ import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptio
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
+import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 /** Removing the last set removes the optional outcome table from its owner. */
 const editOutcomeSetsFn = (
@@ -41,8 +43,7 @@ interface OutcomeControlProps {
 export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const project = useStudioProject();
 
-	const { outcomeSetIndex, outcomeRollIndex, outcomeIndex, ruleIndex, whenIndex } =
-		useFormSession();
+	const { outcomeSetIndex, outcomeRollIndex, outcomeIndex } = useFormSession();
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const validationIssues = useFormValidationIssues(value);
 	const sets = value ?? [];
@@ -50,6 +51,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: set.roll.flatMap((roll) => roll.outcome),
+			conditions: project.config.conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
@@ -74,7 +76,14 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 					const label = readLeadingRollLabelFn(sets[index], collections[index].entries);
 					return `Outcome set ${index + 1} — ${label || "No outcome configured."}`;
 				}}
-				itemSearchTermsFn={(index) => collections[index].searchTerms}
+				itemSearchTermsFn={(index) => [
+					...collections[index].searchTerms,
+					...OutcomeConditionFields.flatMap((field) => [
+						sets[index][field],
+						project.config.conditions.find(({ uid }) => uid === sets[index][field])
+							?.title ?? "",
+					]),
+				]}
 				renderItemContentFn={(index, label) => (
 					<OutcomeOption
 						label={label}
@@ -86,7 +95,11 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 				onAddFn={() =>
 					onEditFn({
 						type: "append",
-						value: structuredClone(DraftDefaults.outcome[0]),
+						value: {
+							...structuredClone(DraftDefaults.outcome[0]),
+							enable: readConstantConditionUidFn(true, project.config) ?? "",
+							disable: readConstantConditionUidFn(false, project.config) ?? "",
+						},
 					})
 				}
 				onDuplicateFn={(index) =>
@@ -108,8 +121,6 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 					const set = sets[index];
 					return set === undefined ? null : (
 						<RollSetControl
-							initialRuleIndex={index === outcomeSetIndex ? ruleIndex : undefined}
-							initialWhenIndex={index === outcomeSetIndex ? whenIndex : undefined}
 							index={index}
 							showWeight={sets.length > 1}
 							initialRollIndex={

@@ -34,7 +34,25 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 								mode: "consume",
 							},
 						],
-						outcome: outputFn("result"),
+						outcome: [
+							{
+								...outputFn("result")[0],
+								enable: "global",
+								disable: "global",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												...outputFn("result")[0].roll[0].outcome[0],
+												enable: "global",
+												disable: "global",
+											},
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),
@@ -222,6 +240,51 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		}),
 	);
 	expect(influenceFlow).toMatchObject({
+		status: "no",
+		flows: [],
+	});
+	const outcomeReferences = await Effect.runPromise(
+		published.discoveryFx({
+			kind: "operations",
+			participant: "condition:global",
+			role: "reference",
+		}),
+	);
+	expect(outcomeReferences.operations).toHaveLength(1);
+	expect(
+		outcomeReferences.matches
+			?.filter(
+				({ edgeKind }) =>
+					edgeKind === "outcome-set-condition" || edgeKind === "outcome-condition",
+			)
+			.map(({ metadata }) => metadata),
+	).toEqual([
+		{
+			alternative: false,
+			outcomeConditionField: "disable",
+		},
+		{
+			alternative: false,
+			outcomeConditionField: "enable",
+		},
+		{
+			alternative: false,
+			outcomeConditionField: "disable",
+		},
+		{
+			alternative: false,
+			outcomeConditionField: "enable",
+		},
+	]);
+	expect(
+		await Effect.runPromise(
+			published.discoveryFx({
+				kind: "flow",
+				from: "condition:global",
+				to: "item:result",
+			}),
+		),
+	).toMatchObject({
 		status: "no",
 		flows: [],
 	});

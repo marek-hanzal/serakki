@@ -51,6 +51,7 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 			config: {
 				...project.config,
 				ruleSets: [
+					...project.config.ruleSets,
 					{
 						uid: "catalog-references",
 						title: "Catalog references",

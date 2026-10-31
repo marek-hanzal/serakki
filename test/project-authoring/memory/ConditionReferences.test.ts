@@ -9,6 +9,8 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import { readConditionUsesFn } from "~/condition/fn/readConditionUsesFn";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it("preserves named catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
 	const config = GameConfigSchema.parse({
@@ -50,6 +52,18 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 					},
 				],
 			},
+			...[
+				"outcome-only",
+				"merge-only",
+			].map((uid) => ({
+				uid,
+				title: uid,
+				ruleSets: [
+					{
+						ruleSetUid: "water-present",
+					},
+				],
+			})),
 		],
 		items: {
 			...studioTestPayload.config.items,
@@ -66,6 +80,54 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 						hide: "has-water",
 						influences: [
 							"water-speed",
+						],
+						outcome: [
+							{
+								enable: "outcome-only",
+								disable: "has-water",
+								weight: 1,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "restore",
+												enable: "has-water",
+												disable: "outcome-only",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
+				merge: [
+					{
+						action: "use",
+						effect: "keep",
+						target: {
+							type: "item",
+							itemUid: "water",
+						},
+						outcome: [
+							{
+								enable: "has-water",
+								disable: "merge-only",
+								weight: 1,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "restore",
+												enable: "has-water",
+												disable: "has-water",
+											},
+										],
+									},
+								],
+							},
 						],
 					},
 				],
@@ -113,6 +175,78 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 	expect(saved.ruleSets).toEqual(config.ruleSets);
 	expect(saved.conditions).toEqual(config.conditions);
 	expect(saved.influences).toEqual(config.influences);
+	expect(readConditionUsesFn("outcome-only", created.config)).toMatchObject([
+		{
+			type: "outcome",
+			owner: {
+				type: "line",
+				line: {
+					uid: "line:water",
+				},
+			},
+			occurrences: [
+				{
+					scope: "set",
+					setIndex: 0,
+					field: "enable",
+					path: [
+						"items",
+						"water",
+						"lines",
+						0,
+						"outcome",
+						0,
+						"enable",
+					],
+				},
+				{
+					scope: "outcome",
+					setIndex: 0,
+					rollIndex: 0,
+					outcomeIndex: 0,
+					field: "disable",
+					path: [
+						"items",
+						"water",
+						"lines",
+						0,
+						"outcome",
+						0,
+						"roll",
+						0,
+						"outcome",
+						0,
+						"disable",
+					],
+				},
+			],
+		},
+	]);
+	expect(readConditionUsesFn("merge-only", created.config)).toMatchObject([
+		{
+			type: "outcome",
+			owner: {
+				type: "merge",
+				mergeIndex: 0,
+			},
+			occurrences: [
+				{
+					scope: "set",
+					setIndex: 0,
+					field: "disable",
+					path: [
+						"items",
+						"water",
+						"merge",
+						0,
+						"outcome",
+						0,
+						"disable",
+					],
+				},
+			],
+		},
+	]);
 	for (const patch of [
 		{
 			ruleSets: [],
@@ -120,6 +254,12 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 		{
 			conditions: [],
 		},
+		...[
+			"outcome-only",
+			"merge-only",
+		].map((conditionUid) => ({
+			conditions: config.conditions.filter(({ uid }) => uid !== conditionUid),
+		})),
 		{
 			influences: [],
 		},
@@ -164,6 +304,30 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			},
 			path: "influences.1",
 		},
+		{
+			linePatch: {
+				outcome: config.items.water.lines[0].outcome?.map((set) => ({
+					...set,
+					enable: "missing-condition",
+				})),
+			},
+			path: "outcome.0.enable",
+		},
+		{
+			linePatch: {
+				outcome: config.items.water.lines[0].outcome?.map((set) => ({
+					...set,
+					roll: set.roll.map((roll) => ({
+						...roll,
+						outcome: roll.outcome.map((outcome) => ({
+							...outcome,
+							disable: "missing-condition",
+						})),
+					})),
+				})),
+			},
+			path: "outcome.0.roll.0.outcome.0.disable",
+		},
 	]) {
 		await expect(
 			Effect.runPromise(
@@ -173,10 +337,10 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 					item: {
 						...config.items.water,
 						lines: [
-							{
+							LineSchema.parse({
 								...config.items.water.lines[0],
 								...linePatch,
-							},
+							}),
 						],
 					},
 				}),

@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -19,7 +20,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			createLine({
 				outcome: OutcomeTableSchema.parse([
 					{
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -36,7 +37,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 											x: 1,
 											y: 1,
 										},
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

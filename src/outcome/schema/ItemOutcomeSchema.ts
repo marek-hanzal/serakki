@@ -6,7 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
-import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
+import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
 const BaseItemOutcomeSchema = z
 	.object({
@@ -33,15 +33,7 @@ const BaseItemOutcomeSchema = z
 		spaceUid: IdSchema.optional().describe(
 			"Optional destination world space; omission drops around the outcome origin. An explicit destination drops around position when supplied, otherwise around a present return portal or its Board center, without navigation. Random placement uses the destination Board's cells.",
 		),
-		/**
-		 * Rules evaluated after this outcome is selected by a successful roll.
-		 *
-		 * Every `enable` rule must pass and any applicable `disable` rule prevents
-		 * this outcome from being emitted. Rejection does not reroll or replace it.
-		 */
-		rules: z
-			.array(OutcomeRuleSchema)
-			.describe("Rules evaluated after this outcome is selected by a successful roll."),
+		...OutcomeConditionsSchema.shape,
 	})
 	.strict();
 
@@ -69,7 +61,7 @@ export const ItemOutcomeSchema = z
 	.meta({
 		id: "ItemOutcomeSchema",
 		description:
-			"A canonical game item, quantity, board-placement strategy, and rules for a successful roll's outcome.",
+			"A canonical game item, quantity, board-placement strategy, and Condition references for a successful roll's outcome.",
 	});
 
 export type ItemOutcomeSchema = typeof ItemOutcomeSchema;

@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -305,22 +308,6 @@ it("uses the captured exact owner for outcome set and candidate rules sharing th
 		}),
 		itemFn("held", inputFn("sleeping")),
 	]);
-	const enable = {
-		type: "enable",
-		when: [
-			{
-				type: "in-stack",
-			},
-		],
-	};
-	const disable = {
-		type: "disable",
-		when: [
-			{
-				type: "in-stack",
-			},
-		],
-	};
 	const candidates = [
 		{
 			type: "item",
@@ -358,17 +345,15 @@ it("uses the captured exact owner for outcome set and candidate rules sharing th
 	];
 	const enabled = OutcomeTableSchema.parse([
 		{
-			rules: [
-				enable,
-			],
+			...constantOutcomeConditions,
+			enable: "condition:in-stack",
 			roll: [
 				{
 					type: "guaranteed",
 					outcome: candidates.map((candidate) => ({
 						...candidate,
-						rules: [
-							enable,
-						],
+						...constantOutcomeConditions,
+						enable: "condition:in-stack",
 					})),
 				},
 			],
@@ -376,15 +361,14 @@ it("uses the captured exact owner for outcome set and candidate rules sharing th
 	]);
 	const disabled = OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
 					outcome: candidates.map((candidate) => ({
 						...candidate,
-						rules: [
-							disable,
-						],
+						...constantOutcomeConditions,
+						disable: "condition:in-stack",
 					})),
 				},
 			],
@@ -413,6 +397,7 @@ it("uses the captured exact owner for outcome set and candidate rules sharing th
 			}
 			return resolved;
 		}).pipe(
+			Effect.provideService(GameConfigFx, config),
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),
 			}),

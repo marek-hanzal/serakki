@@ -5,12 +5,71 @@ import { projectAuthoredOutcomeFn } from "~/outcome/fn/projectAuthoredOutcomeFn"
 import { Outcomes } from "~/outcome/ui/Outcomes";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
-import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
+import { match, P } from "ts-pattern";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
+import { Fact } from "~/ui/ui/Fact";
+import { FactList } from "~/ui/ui/FactList";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
 import { SpaceDetailReference } from "~/space-authoring/ui/SpaceDetailReference";
+
+const OutcomeConditionsDetail = ({
+	value,
+}: {
+	readonly value: Partial<OutcomeConditionsSchema.Type>;
+}) => {
+	const project = useStudioProject();
+	const studioEntry = useStudioEntry();
+	return match(value)
+		.with(
+			{
+				enable: P.string,
+				disable: P.string,
+			},
+			(conditions) => (
+				<div data-ui="StudioOutcomeConditionsDetail">
+					<FactList>
+						{OutcomeConditionFields.map((field) => {
+							const conditionUid = conditions[field];
+							const condition = project.config.conditions.find(
+								({ uid }) => uid === conditionUid,
+							);
+							return (
+								<Fact
+									key={field}
+									label={field === "enable" ? "Enable" : "Disable"}
+									value={
+										condition === undefined ? (
+											"Condition not found."
+										) : (
+											<ButtonLink
+												data-action={`open condition ${conditionUid}`}
+												from={studioEntry}
+												to="./conditions/$conditionUid/detail"
+												params={{
+													projectId: project.projectId,
+													conditionUid,
+												}}
+												className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
+											>
+												{condition.title}
+											</ButtonLink>
+										)
+									}
+								/>
+							);
+						})}
+					</FactList>
+				</div>
+			),
+		)
+		.otherwise(() => null);
+};
 
 /** Renders canonical authored outcome through the shared outcome presentation. */
 export const OutcomeDetail = ({
@@ -54,13 +113,12 @@ export const OutcomeDetail = ({
 					project.config.spaces,
 					project.config.music?.playlists,
 				)}
-				renderItemDetailFn={(item) =>
-					item.rules.length === 0 ? null : (
-						<div className="ml-24">
-							<RulesDetail rules={item.rules} />
-						</div>
-					)
-				}
+				renderItemDetailFn={(item) => (
+					<div className="ml-24">
+						<OutcomeConditionsDetail value={item} />
+					</div>
+				)}
+				renderNonItemDetailFn={(outcome) => <OutcomeConditionsDetail value={outcome} />}
 				renderItemFn={(item, eyebrow) => (
 					<DetailReference
 						eyebrow={eyebrow}
@@ -68,21 +126,19 @@ export const OutcomeDetail = ({
 						description={item.placement === "random" ? "Random" : "Drop"}
 					/>
 				)}
-				renderSetDetailFn={(set) =>
-					set.rules === undefined || set.rules.length === 0 ? null : (
-						<div className="mb-3 grid gap-3">
-							<StudioFormSectionDivider
-								title="Rules"
-								variant="secondary"
-							/>
-							<RulesDetail rules={set.rules} />
-							<StudioFormSectionDivider
-								title="Items"
-								variant="secondary"
-							/>
-						</div>
-					)
-				}
+				renderSetDetailFn={(set) => (
+					<div className="mb-3 grid gap-3">
+						<StudioFormSectionDivider
+							title="Conditions"
+							variant="secondary"
+						/>
+						<OutcomeConditionsDetail value={set} />
+						<StudioFormSectionDivider
+							title="Outcomes"
+							variant="secondary"
+						/>
+					</div>
+				)}
 				renderSpaceReferenceFn={(spaceUid, label) => (
 					<SpaceDetailReference spaceUid={spaceUid}>{label}</SpaceDetailReference>
 				)}

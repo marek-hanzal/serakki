@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -39,7 +42,7 @@ export const createFixedStepTestConfig = () => {
 						input: [],
 						outcome: [
 							{
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -52,7 +55,7 @@ export const createFixedStepTestConfig = () => {
 													max: 1,
 												},
 												placement: "drop",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

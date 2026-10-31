@@ -1,8 +1,10 @@
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Array, Effect, Option, pipe, Random } from "effect";
 
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
-import { resolveOutcomeRulesEnabledFx } from "./resolveOutcomeRulesEnabledFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
@@ -10,6 +12,7 @@ export namespace selectRollSetFx {
 	export interface Props {
 		readonly set: OutcomeTableSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
+		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
 	}
 }
@@ -22,16 +25,22 @@ export namespace selectRollSetFx {
 export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
 	set,
 	origin,
+	contextRuntime,
 	subjectItemId,
 }: selectRollSetFx.Props) {
+	const runtime = yield* readRuntimeFx();
 	const available: RollSetSchema.Type[] = [];
 	for (const candidate of set) {
 		if (
-			yield* resolveOutcomeRulesEnabledFx({
+			(yield* evaluateConditionGateFx({
 				origin,
-				rules: candidate.rules,
+				allow: candidate.enable,
+				veto: candidate.disable,
+				runtime,
 				subjectItemId,
-			})
+
+				contextRuntime,
+			})).active
 		)
 			available.push(candidate);
 	}

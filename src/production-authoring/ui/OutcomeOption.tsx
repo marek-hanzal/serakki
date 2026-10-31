@@ -70,7 +70,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	};
 };
 
-/** Renders the parent's projection without resolving labels or interpreting rules a second time. */
+/** Renders the parent's authored projection without resolving labels or requirements itself. */
 export const OutcomeOption = ({
 	label,
 	entries,

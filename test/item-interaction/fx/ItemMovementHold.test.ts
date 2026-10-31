@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -38,7 +41,7 @@ describe("player movement hold", () => {
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -46,7 +49,7 @@ describe("player movement hold", () => {
 									{
 										type: "move",
 										distance: "close",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 									{
 										type: "item",
@@ -56,7 +59,7 @@ describe("player movement hold", () => {
 											max: 1,
 										},
 										placement: "drop",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

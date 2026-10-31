@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -123,7 +124,7 @@ export const config = GameConfigSchema.parse({
 						{
 							type: "move",
 							distance: "close",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					]),
 				}),
@@ -143,7 +144,7 @@ export const config = GameConfigSchema.parse({
 							type: "space-reset",
 							targetSpaceUid: "initial",
 							spaceUid: "cleared",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					]),
 				},
@@ -179,7 +180,7 @@ export const config = GameConfigSchema.parse({
 								max: 1,
 							},
 							placement: "drop",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					]),
 				}),
@@ -210,7 +211,7 @@ export const config = GameConfigSchema.parse({
 								max: 1,
 							},
 							placement: "drop",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					]),
 				}),

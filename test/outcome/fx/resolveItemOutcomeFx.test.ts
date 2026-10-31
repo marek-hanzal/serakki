@@ -1,4 +1,7 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -10,8 +13,75 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveItemOutcomeFx } from "~/outcome/fx/resolveItemOutcomeFx";
 
+const missingPermitWhen = {
+	type: "exists" as const,
+	query: {
+		distance: "far" as const,
+		selector: {
+			type: "item" as const,
+			itemUid: "permit",
+		},
+	},
+};
+const sourceExistsWhen = {
+	type: "exists" as const,
+	query: {
+		distance: "self" as const,
+		selector: {
+			type: "item" as const,
+			itemUid: "source",
+		},
+	},
+};
+
 const config = GameConfigSchema.parse({
 	...constantConditions,
+	ruleSets: [
+		...constantConditions.ruleSets,
+		{
+			uid: "ruleset:permit",
+			title: "Permit nearby",
+			rules: [
+				{
+					...missingPermitWhen,
+					not: false,
+				},
+			],
+		},
+		{
+			uid: "ruleset:source",
+			title: "Source present",
+			rules: [
+				{
+					...sourceExistsWhen,
+					not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		...constantConditions.conditions,
+		{
+			uid: "condition:permit",
+			title: "Permit nearby",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:permit",
+					not: false,
+				},
+			],
+		},
+		{
+			uid: "condition:source",
+			title: "Source present",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:source",
+					not: false,
+				},
+			],
+		},
+	],
 	materials: [
 		"artwork:source",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -46,6 +116,16 @@ const config = GameConfigSchema.parse({
 		],
 	},
 	items: {
+		permit: {
+			uid: "permit",
+			title: "Permit",
+			progress: "default",
+			artwork: {
+				scale: 0.8,
+				materialUid: "artwork:source",
+			},
+			lines: [],
+		},
 		source: {
 			maxQueueSize: 1,
 			lines: [],
@@ -89,28 +169,6 @@ const createOriginFx = () => {
 	});
 };
 
-const missingPermitWhen = {
-	type: "exists" as const,
-	query: {
-		distance: "far" as const,
-		selector: {
-			type: "item" as const,
-			itemUid: "permit",
-		},
-	},
-};
-
-const sourceExistsWhen = {
-	type: "exists" as const,
-	query: {
-		distance: "self" as const,
-		selector: {
-			type: "item" as const,
-			itemUid: "source",
-		},
-	},
-};
-
 describe("resolveItemOutcomeFx", () => {
 	it("composes every enable gate with every disable veto", () => {
 		const result = Effect.runSync(
@@ -125,20 +183,8 @@ describe("resolveItemOutcomeFx", () => {
 							min: 1,
 							max: 1,
 						},
-						rules: [
-							{
-								type: "enable",
-								when: [
-									sourceExistsWhen,
-								],
-							},
-							{
-								type: "disable",
-								when: [
-									missingPermitWhen,
-								],
-							},
-						],
+						enable: "condition:source",
+						disable: "condition:permit",
 					},
 					origin: {
 						scope: "board",
@@ -157,20 +203,8 @@ describe("resolveItemOutcomeFx", () => {
 							min: 1,
 							max: 1,
 						},
-						rules: [
-							{
-								type: "enable",
-								when: [
-									sourceExistsWhen,
-								],
-							},
-							{
-								type: "disable",
-								when: [
-									sourceExistsWhen,
-								],
-							},
-						],
+						enable: "condition:source",
+						disable: "condition:source",
 					},
 					origin: {
 						scope: "board",
@@ -216,14 +250,8 @@ describe("resolveItemOutcomeFx", () => {
 							min: 2,
 							max: 4,
 						},
-						rules: [
-							{
-								type: "enable",
-								when: [
-									missingPermitWhen,
-								],
-							},
-						],
+						enable: "condition:permit",
+						disable: "condition:never",
 					},
 					origin: {
 						scope: "board",
@@ -242,7 +270,7 @@ describe("resolveItemOutcomeFx", () => {
 							min: 2,
 							max: 4,
 						},
-						rules: [],
+						...constantOutcomeConditions,
 					},
 					origin: {
 						scope: "board",

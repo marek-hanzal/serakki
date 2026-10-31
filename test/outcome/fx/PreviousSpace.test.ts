@@ -39,7 +39,6 @@ describe("Previous Space", () => {
 						spaceFn("previous"),
 						{
 							...itemOutcome,
-							rules: [],
 						},
 					]),
 				);
@@ -317,7 +316,6 @@ describe("Previous Space", () => {
 						spaceFn("previous"),
 						{
 							...itemOutcome,
-							rules: [],
 						},
 					]),
 				).pipe(Effect.result);

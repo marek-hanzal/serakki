@@ -27,6 +27,8 @@ export const readItemConnectionQueryFn = (
 			"rule-reference",
 			"line-condition",
 			"line-influence",
+			"outcome-set-condition",
+			"outcome-condition",
 		])
 		.with("inputs", "required-by", () => [
 			"line-material",

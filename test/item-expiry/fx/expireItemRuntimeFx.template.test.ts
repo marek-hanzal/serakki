@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -45,7 +46,7 @@ it("uses expiry entry ancestry when its owner and buffers did not exist in the a
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -53,7 +54,7 @@ it("uses expiry entry ancestry when its owner and buffers did not exist in the a
 									{
 										type: "space-reset",
 										spaceUid: "empty",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

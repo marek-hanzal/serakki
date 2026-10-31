@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -31,7 +32,7 @@ const simpleItem = (id: string) => ({
 
 const outcome = (itemId: string) => [
 	{
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed" as const,
@@ -44,7 +45,7 @@ const outcome = (itemId: string) => [
 							max: 1,
 						},
 						placement: "drop" as const,
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},

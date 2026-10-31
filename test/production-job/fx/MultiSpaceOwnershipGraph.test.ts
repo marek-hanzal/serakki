@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { Effect } from "effect";
@@ -47,7 +48,7 @@ const createConfig = () => {
 					enable: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 					outcome: [
 						{
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -60,7 +61,7 @@ const createConfig = () => {
 												max: 1,
 											},
 											placement: "drop",
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},

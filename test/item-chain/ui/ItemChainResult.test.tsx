@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -27,7 +30,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			max: 2,
 		},
 		placement: "drop",
-		rules: [],
+		...constantOutcomeConditions,
 	});
 	const first: GraphEdge = {
 		id: "first",

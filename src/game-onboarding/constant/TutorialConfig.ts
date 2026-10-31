@@ -164,7 +164,8 @@ const items = {
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
 						roll: [
 							{
 								type: "guaranteed",
@@ -172,7 +173,8 @@ const items = {
 									{
 										type: "move",
 										distance: "close",
-										rules: [],
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
 									},
 								],
 							},
@@ -240,7 +242,8 @@ const items = {
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
 						roll: [
 							{
 								type: "guaranteed",
@@ -253,7 +256,8 @@ const items = {
 											max: 1,
 										},
 										placement: "drop",
-										rules: [],
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
 									},
 									{
 										type: "item",
@@ -263,7 +267,8 @@ const items = {
 											max: 1,
 										},
 										placement: "drop",
-										rules: [],
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
 									},
 								],
 							},
@@ -359,7 +364,8 @@ const items = {
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
 						roll: [
 							{
 								type: "guaranteed",
@@ -372,7 +378,8 @@ const items = {
 											max: 1,
 										},
 										placement: "drop",
-										rules: [],
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
 									},
 								],
 							},
@@ -410,7 +417,8 @@ const items = {
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
 						roll: [
 							{
 								type: "guaranteed",
@@ -421,7 +429,8 @@ const items = {
 											type: "space",
 											spaceUid: TutorialPortal.woodlandSpaceUid,
 										},
-										rules: [],
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
 									},
 								],
 							},
@@ -459,7 +468,8 @@ const items = {
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
 						roll: [
 							{
 								type: "guaranteed",
@@ -470,7 +480,8 @@ const items = {
 											type: "space",
 											spaceUid: TutorialPortal.campSpaceUid,
 										},
-										rules: [],
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
 									},
 								],
 							},

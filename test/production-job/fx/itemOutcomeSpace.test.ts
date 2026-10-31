@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -33,27 +34,11 @@ it("remote output drops around a present return portal while navigation and rule
 			type: "space",
 			spaceUid: "room-9",
 		},
-		rules: [],
+		...constantOutcomeConditions,
 	});
 	const remote = output.find((outcome) => outcome.type === "item" && outcome.spaceUid === "room");
 	if (remote?.type !== "item") throw new Error("Expected remote Item outcome");
-	remote.rules = [
-		{
-			type: "enable",
-			when: [
-				{
-					type: "exists",
-					query: {
-						distance: "self",
-						selector: {
-							type: "item",
-							itemUid: "warehouse",
-						},
-					},
-				},
-			],
-		},
-	];
+	remote.enable = "condition:warehouse-at-origin";
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
 			yield* enqueueDefaultLineFx({
@@ -222,30 +207,14 @@ it("places random output on the addressed Board after navigation while rules kee
 	const remote = output[0]!;
 	if (remote.type !== "item") throw new Error("Expected Item outcome");
 	remote.placement = "random";
-	remote.rules = [
-		{
-			type: "enable",
-			when: [
-				{
-					type: "exists",
-					query: {
-						distance: "self",
-						selector: {
-							type: "item",
-							itemUid: "warehouse",
-						},
-					},
-				},
-			],
-		},
-	];
+	remote.enable = "condition:warehouse-at-origin";
 	output.unshift({
 		type: "space",
 		space: {
 			type: "space",
 			spaceUid: "room-9",
 		},
-		rules: [],
+		...constantOutcomeConditions,
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {

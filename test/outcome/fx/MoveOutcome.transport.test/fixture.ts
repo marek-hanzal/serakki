@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -28,7 +29,7 @@ export const createConfigFn = (
 			{
 				type: "move",
 				distance: "close",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 		]),
 		width,

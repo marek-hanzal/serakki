@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
@@ -14,7 +17,7 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 export const move = {
 	type: "move",
 	distance: "close",
-	rules: [],
+	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 	const base = createMergeTestConfig({
@@ -40,7 +43,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 									max: 1,
 								},
 								placement: "drop",
-								rules: [],
+								...constantOutcomeConditions,
 							} satisfies OutcomeSchema.Type,
 						]
 					: []),
@@ -56,7 +59,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 						type: "space",
 						spaceUid: "room-7",
 					},
-					rules: [],
+					...constantOutcomeConditions,
 				},
 			]),
 		},

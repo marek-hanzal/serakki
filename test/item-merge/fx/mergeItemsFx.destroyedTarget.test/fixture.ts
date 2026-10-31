@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { Effect } from "effect";
@@ -16,7 +19,7 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 const move = OutcomeTableSchema.parse([
 	{
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed",
@@ -24,7 +27,7 @@ const move = OutcomeTableSchema.parse([
 					{
 						type: "move",
 						distance: "close",
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -48,7 +51,7 @@ const base = createMergeTestConfig({
 const table = (space: unknown) =>
 	OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -56,7 +59,7 @@ const table = (space: unknown) =>
 						{
 							type: "space",
 							space,
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},

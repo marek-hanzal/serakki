@@ -10,7 +10,7 @@ import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineI
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
 interface ItemDetailQueueRequest {
@@ -64,7 +64,7 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 			item: owner,
 			runtime,
 		});
-		const visibility = yield* evaluateLineGateFx({
+		const visibility = yield* evaluateConditionGateFx({
 			allow: line.show,
 			veto: line.hide,
 			origin,

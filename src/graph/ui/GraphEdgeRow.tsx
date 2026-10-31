@@ -13,6 +13,7 @@ import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 const GraphOperationDetails = ({
 	operation,
@@ -265,6 +266,10 @@ export const GraphEdgeRow = ({
 			? operation.data.outcome
 			: undefined;
 	const set = annotations.setIndex === undefined ? undefined : table?.[annotations.setIndex];
+	const selectedOutcome =
+		annotations.rollIndex === undefined || annotations.outcomeIndex === undefined
+			? undefined
+			: set?.roll[annotations.rollIndex]?.outcome[annotations.outcomeIndex];
 	const unitPayer =
 		annotations.input?.units === undefined || operation === undefined
 			? undefined
@@ -324,6 +329,9 @@ export const GraphEdgeRow = ({
 					{annotations.conditionField === undefined
 						? null
 						: ` · ${annotations.conditionField}`}
+					{annotations.outcomeConditionField === undefined
+						? null
+						: ` · ${annotations.outcomeConditionField}`}
 					{annotations.influenceIndex === undefined
 						? null
 						: ` · ${annotations.influenceIndex + 1}`}
@@ -431,18 +439,39 @@ export const GraphEdgeRow = ({
 						{operation.kind === "lifetime" && operation.data.rules.length > 0 ? (
 							<RulesDetail rules={operation.data.rules} />
 						) : null}
-						{set === undefined || set.rules.length === 0 ? null : (
-							<div>
-								<p className="mb-1 font-semibold">Output set</p>
-								<RulesDetail rules={set.rules} />
-							</div>
-						)}
-						{annotations.outcome === undefined ||
-						annotations.outcome.rules.length === 0 ? null : (
-							<div>
-								<p className="mb-1 font-semibold">Outcome</p>
-								<RulesDetail rules={annotations.outcome.rules} />
-							</div>
+						{[
+							{
+								label: "Output set",
+								gates: set,
+							},
+							{
+								label: "Outcome",
+								gates: selectedOutcome,
+							},
+						].map(({ label, gates }) =>
+							gates === undefined ? null : (
+								<div key={label}>
+									<p className="mb-1 font-semibold">{label}</p>
+									<DetailFacts>
+										{OutcomeConditionFields.map((field) => (
+											<DetailFact
+												key={field}
+												label={`${field[0]?.toUpperCase()}${field.slice(1)} Condition`}
+												value={
+													<GraphNodeReference
+														id={`condition:${gates[field]}`}
+														node={nodes.find(
+															(node) =>
+																node.id ===
+																`condition:${gates[field]}`,
+														)}
+													/>
+												}
+											/>
+										))}
+									</DetailFacts>
+								</div>
+							),
 						)}
 					</div>
 				</details>

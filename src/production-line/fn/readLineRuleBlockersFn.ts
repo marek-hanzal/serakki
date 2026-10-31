@@ -1,4 +1,4 @@
-import type { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import type { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
 
@@ -8,7 +8,7 @@ export const readLineRuleBlockersFn = ({
 	gate,
 }: {
 	readonly line: Pick<LineSchema.Type, "enable" | "disable">;
-	readonly gate: evaluateLineGateFx.Result;
+	readonly gate: evaluateConditionGateFx.Result;
 }): LineRuleBlockerSchema.Type[] => {
 	const blockers: LineRuleBlockerSchema.Type[] = [];
 	if (gate.veto.active)

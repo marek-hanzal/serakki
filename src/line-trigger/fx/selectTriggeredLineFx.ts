@@ -3,7 +3,7 @@ import { Effect, Random } from "effect";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
@@ -30,7 +30,7 @@ export const selectTriggeredLineFx = Effect.fn("selectTriggeredLineFx")(function
 	for (const line of item.item.lines) {
 		if (line.trigger !== trigger) continue;
 		if (trigger === "item-termination" && line.terminationCause !== terminationCause) continue;
-		const gate = yield* evaluateLineGateFx({
+		const gate = yield* evaluateConditionGateFx({
 			allow: line.enable,
 			veto: line.disable,
 			origin: boardOrigin,

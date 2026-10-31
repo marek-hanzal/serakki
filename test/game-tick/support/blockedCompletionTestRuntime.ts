@@ -1,4 +1,7 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -48,7 +51,7 @@ export const createBlockedCompletionTestConfig = () => {
 						uid: "line:blocked-forge:run",
 						outcome: [
 							{
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -61,7 +64,7 @@ export const createBlockedCompletionTestConfig = () => {
 													max: 1,
 												},
 												placement: "drop",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

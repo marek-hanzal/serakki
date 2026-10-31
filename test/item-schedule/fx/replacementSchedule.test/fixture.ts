@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -125,7 +126,7 @@ export const createConfigFn = (
 						outcome: OutcomeTableSchema.parse([
 							{
 								weight: 1,
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -133,7 +134,7 @@ export const createConfigFn = (
 											{
 												type: "move",
 												distance: "close",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

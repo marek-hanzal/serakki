@@ -2,7 +2,7 @@ import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSche
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
-import type { OutcomeRuleSchema } from "~/outcome/schema/OutcomeRuleSchema";
+
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 
@@ -13,18 +13,21 @@ export namespace OutcomeProjection {
 		readonly itemUid: IdSchema.Type;
 		readonly title: string;
 		readonly activeRuleHints: readonly string[];
-		readonly rules?: readonly OutcomeRuleSchema.Type[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 	export interface Restore {
 		readonly type: "restore";
 		readonly activeRuleHints: readonly string[];
-		readonly rules?: readonly OutcomeRuleSchema.Type[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 	export interface Move {
 		readonly type: "move";
 		readonly distance: MoveOutcomeSchema.Type["distance"];
 		readonly activeRuleHints: readonly string[];
-		readonly rules?: readonly OutcomeRuleSchema.Type[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 	export interface Item {
 		readonly type: "item";
@@ -39,7 +42,8 @@ export namespace OutcomeProjection {
 
 	export interface AuthoredItem extends Item {
 		readonly placement: PlacementSchema.Type;
-		readonly rules: readonly OutcomeRuleSchema.Type[];
+		readonly enable: IdSchema.Type;
+		readonly disable: IdSchema.Type;
 	}
 
 	export interface Space {
@@ -47,7 +51,8 @@ export namespace OutcomeProjection {
 		readonly space: SpaceDestinationSchema.Type;
 		readonly spaceTitle?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly rules?: readonly OutcomeRuleSchema.Type[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 
 	export interface SpaceReset {
@@ -56,7 +61,8 @@ export namespace OutcomeProjection {
 		readonly targetSpaceUid?: string;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly rules?: readonly OutcomeRuleSchema.Type[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 
 	export interface Playlist {
@@ -64,7 +70,8 @@ export namespace OutcomeProjection {
 		readonly playlistUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
-		readonly rules?: readonly OutcomeRuleSchema.Type[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 
 	export type Roll<Item> =
@@ -96,7 +103,8 @@ export namespace OutcomeProjection {
 
 	export interface Set<Item> {
 		readonly activeRuleHints: readonly string[];
-		readonly rules?: readonly OutcomeRuleSchema.Type[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 		readonly weight: number;
 		readonly roll: readonly Roll<Item>[];
 	}

@@ -1,12 +1,13 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
-import { configFn, itemFn, lineFn, queryFn } from "./compileGraphFactsFn.test/fixtures";
+import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 
-it("preserves Stack roles and rule provenance without inventing a Restore producer", () => {
+it("preserves Stack roles and Condition provenance without inventing a Restore producer", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
@@ -15,20 +16,8 @@ it("preserves Stack roles and rule provenance without inventing a Restore produc
 						lineFn("transform", {
 							outcome: [
 								{
-									rules: [
-										{
-											type: "enable",
-											when: [
-												{
-													type: "in-stack",
-												},
-												{
-													type: "exists",
-													query: queryFn("food"),
-												},
-											],
-										},
-									],
+									...constantOutcomeConditions,
+									enable: "stack-guard",
 									roll: [
 										{
 											type: "guaranteed",
@@ -36,11 +25,11 @@ it("preserves Stack roles and rule provenance without inventing a Restore produc
 												{
 													type: "stack",
 													itemUid: "fed",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 												{
 													type: "restore",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -115,26 +104,22 @@ it("preserves Stack roles and rule provenance without inventing a Restore produc
 			"type",
 		],
 	});
-	expect(facts.edges.filter(({ kind }) => kind === "rule-reference")).toMatchObject([
-		{
-			to: "item:food",
-			source: [
-				"items",
-				"wolf",
-				"lines",
-				0,
-				"outcome",
-				0,
-				"rules",
-				0,
-				"when",
-				1,
-				"query",
-				"selector",
-				"itemUid",
-			],
-		},
-	]);
+	expect(
+		facts.edges.find(
+			({ kind, to }) => kind === "outcome-set-condition" && to === "condition:stack-guard",
+		),
+	).toMatchObject({
+		to: "condition:stack-guard",
+		source: [
+			"items",
+			"wolf",
+			"lines",
+			0,
+			"outcome",
+			0,
+			"enable",
+		],
+	});
 	const transformations = index.operations.filter(({ operation }) => operation.kind === "merge");
 	expect(
 		transformations.map(({ operation, outputs }) => [
@@ -209,7 +194,7 @@ it("preserves Stack roles and rule provenance without inventing a Restore produc
 		index.nodes,
 	);
 	expect(evidence.facts).toContain(
-		"Output set 1 rule 1: enable when ALL (exact subject belongs to a sleeping form) AND (food [item:food]; distance=far; quantity > 0)",
+		"Output set 1 enable Condition: stack-guard [condition:stack-guard] (missing)",
 	);
 	expect(
 		facts.edges.some(

@@ -158,6 +158,39 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 		Effect.gen(function* () {
 			yield* startFx();
 			const local = yield* readTileLightingFx(location);
+			const pinned = yield* readRuntimeFx();
+			const captured = yield* readTileLightingFx(location, {
+				...pinned,
+				time: 0,
+				items: [],
+				spaceUidByInstance: {
+					...pinned.spaceUidByInstance,
+					[location.space]: "b",
+				},
+			});
+			expect(captured.time).toBe(pinned.time);
+			expect(captured.contributions).toEqual(local.contributions);
+			expect(captured.ambient.blue).toBe(0.2);
+			const contextCell = yield* readTileLightingFx(
+				{
+					...location,
+					position: {
+						x: 3,
+						y: 1,
+					},
+				},
+				{
+					...pinned,
+					spaceUidByInstance: {
+						...pinned.spaceUidByInstance,
+						[location.space]: "b",
+					},
+				},
+			);
+			expect(contextCell.location.position).toEqual({
+				x: 3,
+				y: 1,
+			});
 			expect(local.contributions).toHaveLength(1);
 			expect(local.contributions[0]?.distance).toBe(1);
 			expect(local.ambient).toEqual({

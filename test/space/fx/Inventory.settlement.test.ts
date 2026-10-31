@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { createExpiryLine } from "~test/game-config-validation/support/gameValidationTestSource";
@@ -31,7 +34,7 @@ describe("Inventory settlement", () => {
 
 				outcome: [
 					{
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -44,7 +47,7 @@ describe("Inventory settlement", () => {
 											min: 1,
 											max: 1,
 										},
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

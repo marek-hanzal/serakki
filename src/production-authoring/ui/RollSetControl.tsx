@@ -4,11 +4,9 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { RollList } from "~/production-authoring/ui/RollList";
-import { RulesControl } from "~/production-authoring/ui/RulesControl";
+import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
 
 export const RollSetControl = ({
-	initialRuleIndex,
-	initialWhenIndex,
 	index,
 	showWeight,
 	initialRollIndex,
@@ -21,8 +19,6 @@ export const RollSetControl = ({
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (set: ProductionDraft.RollSet) => void;
-	readonly initialRuleIndex?: number;
-	readonly initialWhenIndex?: number;
 	readonly value: ProductionDraft.RollSet;
 }) => {
 	const validationIssues = useFormValidationIssues(value);
@@ -49,33 +45,25 @@ export const RollSetControl = ({
 					}
 				/>
 			) : null}
-			<RulesControl
-				initialRuleIndex={initialRollIndex === undefined ? initialRuleIndex : undefined}
-				initialWhenIndex={initialRollIndex === undefined ? initialWhenIndex : undefined}
-				rules={value.rules}
-				showBranchEnd={false}
-				label="Set rules"
-				description={
-					<Markdown>
-						Choose the conditions that allow this set of results to be chosen. If no set
-						is available, this action has no extra results.
-					</Markdown>
-				}
-				allowedTypes={[
-					"enable",
-					"disable",
-				]}
-				onChangeFn={(rules) =>
+			<OutcomeConditionsControl
+				value={value}
+				validationIssues={validationIssues}
+				onChangeFn={(conditions) =>
 					onChangeFn({
 						...value,
-						rules,
+						...conditions,
 					})
+				}
+				description={
+					<Markdown>
+						{
+							"**Enable** must pass and **Disable** must fail for this set to enter weighted selection. Disable wins. If no set qualifies, the action has no extra results.\n\nUse an always-true Condition for Enable and an always-false Condition for Disable when this set needs no extra requirement."
+						}
+					</Markdown>
 				}
 			/>
 			<RollList
 				index={index}
-				initialRuleIndex={initialRuleIndex}
-				initialWhenIndex={initialWhenIndex}
 				initialRollIndex={initialRollIndex}
 				initialOutcomeIndex={initialOutcomeIndex}
 				value={value}

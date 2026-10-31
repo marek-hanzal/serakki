@@ -44,7 +44,8 @@ const projectOutcomeFn = (
 				type: "stack",
 				itemUid: outcome.itemUid,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
-				rules: outcome.rules,
+				enable: outcome.enable,
+				disable: outcome.disable,
 				activeRuleHints: [],
 			}),
 		)
@@ -54,7 +55,8 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: "restore",
-				rules: outcome.rules,
+				enable: outcome.enable,
+				disable: outcome.disable,
 				activeRuleHints: [],
 			}),
 		)
@@ -69,7 +71,8 @@ const projectOutcomeFn = (
 					outcome.playlistUid === undefined
 						? undefined
 						: playlists?.[outcome.playlistUid]?.title,
-				rules: outcome.rules,
+				enable: outcome.enable,
+				disable: outcome.disable,
 				activeRuleHints: [],
 			}),
 		)
@@ -80,7 +83,8 @@ const projectOutcomeFn = (
 			(outcome) => ({
 				type: "move",
 				distance: outcome.distance,
-				rules: outcome.rules,
+				enable: outcome.enable,
+				disable: outcome.disable,
 				activeRuleHints: [],
 			}),
 		)
@@ -97,7 +101,8 @@ const projectOutcomeFn = (
 							targetSpaceUid: outcome.targetSpaceUid,
 						}),
 				title: spaces.find((definition) => definition.uid === outcome.spaceUid)?.title,
-				rules: outcome.rules,
+				enable: outcome.enable,
+				disable: outcome.disable,
 				activeRuleHints: [],
 			}),
 		)
@@ -105,7 +110,7 @@ const projectOutcomeFn = (
 			{
 				type: "space",
 			},
-			({ space, rules }) => ({
+			({ space, enable, disable }) => ({
 				type: "space",
 				space,
 				...(typeof space === "object"
@@ -115,7 +120,8 @@ const projectOutcomeFn = (
 							)?.title,
 						}
 					: {}),
-				rules,
+				enable,
+				disable,
 				activeRuleHints: [],
 			}),
 		)
@@ -140,7 +146,8 @@ const projectOutcomeFn = (
 					: {
 							position: outcome.position,
 						}),
-				rules: outcome.rules,
+				enable: outcome.enable,
+				disable: outcome.disable,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 			}),
 		)
@@ -155,7 +162,8 @@ export const projectAuthoredOutcomeFn = (
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	table?.map((set) => ({
 		activeRuleHints: [],
-		rules: set.rules,
+		enable: set.enable,
+		disable: set.disable,
 		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {
 			const outcome = roll.outcome.map((outcome) =>
 				projectOutcomeFn(outcome, items, spaces, playlists),

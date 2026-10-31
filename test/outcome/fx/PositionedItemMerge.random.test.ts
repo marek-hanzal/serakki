@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -33,7 +36,7 @@ it("replays nested Move merge randomness against two fresh participants across r
 					{
 						type: "move",
 						distance: "close",
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				]),
 			},
@@ -60,7 +63,7 @@ it("replays nested Move merge randomness against two fresh participants across r
 						},
 					].map((space) => ({
 						weight: 1,
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -68,7 +71,7 @@ it("replays nested Move merge randomness against two fresh participants across r
 									{
 										type: "space",
 										space,
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

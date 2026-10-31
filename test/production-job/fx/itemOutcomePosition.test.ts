@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -61,30 +62,14 @@ it.each([
 			x: 8,
 			y: 4,
 		};
-		positioned.rules = [
-			{
-				type: "enable",
-				when: [
-					{
-						type: "exists",
-						query: {
-							distance: "self",
-							selector: {
-								type: "item",
-								itemUid: "warehouse",
-							},
-						},
-					},
-				],
-			},
-		];
+		positioned.enable = "condition:warehouse-at-origin";
 		output.unshift({
 			type: "space",
 			space: {
 				type: "space",
 				spaceUid: "room-9",
 			},
-			rules: [],
+			...constantOutcomeConditions,
 		});
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
@@ -176,7 +161,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		type: "space-reset",
 		spaceUid: "small",
 		targetSpaceUid: "room",
-		rules: [],
+		...constantOutcomeConditions,
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {

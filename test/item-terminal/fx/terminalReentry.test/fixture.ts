@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -36,7 +37,7 @@ const outputFn = (itemUid: string) =>
 	OutcomeTableSchema.parse([
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -49,7 +50,7 @@ const outputFn = (itemUid: string) =>
 								max: 1,
 							},
 							placement: "drop",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},

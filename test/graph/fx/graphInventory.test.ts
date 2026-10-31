@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -19,7 +20,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					lineFn("entry", {
 						outcome: [
 							{
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -27,7 +28,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 											{
 												type: "space",
 												space,
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -31,7 +34,7 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 			max: 1,
 		},
 		placement: "drop" as const,
-		rules: [],
+		...constantOutcomeConditions,
 	};
 	config.items.target.lines = [
 		LineSchema.parse({
@@ -45,12 +48,12 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 				{
 					type: "stack",
 					itemUid: "result",
-					rules: [],
+					...constantOutcomeConditions,
 				},
 				{
 					type: "move",
 					distance: "far",
-					rules: [],
+					...constantOutcomeConditions,
 				},
 				itemOutput,
 			]),
@@ -67,12 +70,12 @@ it("queued Stack and Restore keep later Move bound to their original owner while
 			outcome: tableFn([
 				{
 					type: "restore",
-					rules: [],
+					...constantOutcomeConditions,
 				},
 				{
 					type: "move",
 					distance: "far",
-					rules: [],
+					...constantOutcomeConditions,
 				},
 				{
 					...itemOutput,
@@ -150,7 +153,7 @@ it("empty Restore from an ordinary queued outcome removes its exact owner and fr
 			outcome: tableFn([
 				{
 					type: "restore",
-					rules: [],
+					...constantOutcomeConditions,
 				},
 			]),
 		}),
@@ -204,11 +207,11 @@ it.each([
 			? {
 					type,
 					itemUid: "result",
-					rules: [],
+					...constantOutcomeConditions,
 				}
 			: {
 					type,
-					rules: [],
+					...constantOutcomeConditions,
 				};
 	const outcome = tableFn([
 		action,
@@ -220,7 +223,7 @@ it.each([
 				min: 8,
 				max: 8,
 			},
-			rules: [],
+			...constantOutcomeConditions,
 		},
 	]);
 	const result = Effect.runSync(

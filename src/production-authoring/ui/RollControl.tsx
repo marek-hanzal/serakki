@@ -9,16 +9,12 @@ const readChancePercentFn = (chance: number) => Number((chance * 100).toFixed(6)
 const readChanceFn = (chancePercent: number) => chancePercent / 100;
 
 export const RollControl = ({
-	initialRuleIndex,
-	initialWhenIndex,
 	initialOutcomeIndex,
 	onChangeFn,
 	value: roll,
 }: {
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (roll: ProductionDraft.Roll) => void;
-	readonly initialRuleIndex?: number;
-	readonly initialWhenIndex?: number;
 	readonly value: ProductionDraft.Roll;
 }) => {
 	const validationIssues = useFormValidationIssues(roll);
@@ -31,7 +27,7 @@ export const RollControl = ({
 					description={
 						<Markdown>
 							{
-								"How likely this group of results is to happen. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own rules."
+								"How likely this group of results is to happen. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own Enable or Disable Condition."
 							}
 						</Markdown>
 					}
@@ -49,8 +45,6 @@ export const RollControl = ({
 				/>
 			) : null}
 			<OutcomeList
-				initialRuleIndex={initialRuleIndex}
-				initialWhenIndex={initialWhenIndex}
 				value={roll.outcome}
 				initialOutcomeIndex={initialOutcomeIndex}
 				onChangeFn={(outcome) =>

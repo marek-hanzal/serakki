@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -41,7 +42,7 @@ export const dropFn = (quantity = 1) =>
 			x: 1,
 			y: 0,
 		},
-		rules: [],
+		...constantOutcomeConditions,
 	}) satisfies ItemOutcomeSchema.Type;
 export const replaceRule = {
 	target: {

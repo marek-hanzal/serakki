@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
@@ -106,7 +107,7 @@ export const createOutput = (
 ) =>
 	OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -118,7 +119,7 @@ export const createOutput = (
 							max: 1,
 						},
 						placement,
-						rules: [],
+						...constantOutcomeConditions,
 					})),
 				},
 			],

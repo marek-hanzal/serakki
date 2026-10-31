@@ -23,7 +23,7 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -396,7 +396,7 @@ export const setup = async ({
 		if (owner.location.scope !== "board") throw new Error("Expected Board owner.");
 		const line = owner.item.lines[0]!;
 		const availability = game.readFn(
-			evaluateLineGateFx({
+			evaluateConditionGateFx({
 				allow: line.enable,
 				veto: line.disable,
 				origin: owner.location,
@@ -405,7 +405,7 @@ export const setup = async ({
 			}),
 		);
 		const visibility = game.readFn(
-			evaluateLineGateFx({
+			evaluateConditionGateFx({
 				allow: line.show,
 				veto: line.hide,
 				origin: owner.location,

@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -144,7 +145,7 @@ export const inventoryTestConfigFn = () =>
 
 						outcome: [
 							{
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -155,7 +156,7 @@ export const inventoryTestConfigFn = () =>
 													type: "inventory",
 													spaceUid: "room",
 												},
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

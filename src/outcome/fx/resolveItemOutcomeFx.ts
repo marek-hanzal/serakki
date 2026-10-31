@@ -1,8 +1,10 @@
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
-import { resolveOutcomeRulesEnabledFx } from "./resolveOutcomeRulesEnabledFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { rollQuantityFx } from "./rollQuantityFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
@@ -10,18 +12,25 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* ({
 	outcome,
 	origin,
+	contextRuntime,
 	subjectItemId,
 }: {
 	readonly outcome: ItemOutcomeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
+	readonly contextRuntime?: RuntimeSchema.Type;
 	readonly subjectItemId?: IdSchema.Type;
 }) {
+	const runtime = yield* readRuntimeFx();
 	if (
-		!(yield* resolveOutcomeRulesEnabledFx({
+		!(yield* evaluateConditionGateFx({
 			origin,
-			rules: outcome.rules,
+			allow: outcome.enable,
+			veto: outcome.disable,
+			runtime,
 			subjectItemId,
-		}))
+
+			contextRuntime,
+		})).active
 	)
 		return undefined;
 	return {

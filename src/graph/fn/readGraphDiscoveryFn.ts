@@ -94,6 +94,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				: {
 						conditionField: annotations.conditionField,
 					}),
+			...(annotations.outcomeConditionField === undefined
+				? {}
+				: {
+						outcomeConditionField: annotations.outcomeConditionField,
+					}),
 			...(annotations.influenceIndex === undefined
 				? {}
 				: {

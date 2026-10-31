@@ -4,7 +4,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { DefaultLineQueueUnavailableError } from "~/production-job/error/DefaultLineQueueUnavailableError";
 import { narrowLineOwnerItemFn } from "~/production-line/fn/narrowLineOwnerItemFn";
 import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -46,7 +46,7 @@ export const readDefaultLineQueueTargetFx = Effect.fn("readDefaultLineQueueTarge
 	}
 	// Off-Board owners retain the ordinary command admission and its rejection precedence.
 	if (owner.location.scope !== "board") return line;
-	const gate = yield* evaluateLineGateFx({
+	const gate = yield* evaluateConditionGateFx({
 		allow: line.show,
 		veto: line.hide,
 		origin: owner.location,

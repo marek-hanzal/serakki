@@ -22,22 +22,14 @@ export namespace ProductionDraft {
 		};
 	}[Type];
 
-	export type Outcome<Value extends OutcomeSchema.Type = OutcomeSchema.Type> =
-		Value extends OutcomeSchema.Type
-			? Omit<Value, "rules"> & {
-					readonly rules: Rule<"enable" | "disable">[];
-				}
-			: never;
-
 	export type Roll<Value extends RollSchema.Type = RollSchema.Type> =
 		Value extends RollSchema.Type
 			? Omit<Value, "outcome"> & {
-					readonly outcome: Outcome[];
+					readonly outcome: OutcomeSchema.Type[];
 				}
 			: never;
 
-	export type RollSet = Omit<RollSetSchema.Type, "rules" | "roll"> & {
-		readonly rules: Rule<"enable" | "disable">[];
+	export type RollSet = Omit<RollSetSchema.Type, "roll"> & {
 		readonly roll: Roll[];
 	};
 

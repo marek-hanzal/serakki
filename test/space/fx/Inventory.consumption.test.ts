@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -58,7 +61,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 
 			outcome: [
 				{
-					rules: [],
+					...constantOutcomeConditions,
 					roll: [
 						{
 							type: "guaranteed",
@@ -71,7 +74,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 										min: 1,
 										max: 1,
 									},
-									rules: [],
+									...constantOutcomeConditions,
 								},
 							],
 						},

@@ -1,10 +1,40 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 export const fixtureFn = () => {
 	const config = inventoryTestConfigFn();
+	config.ruleSets.push({
+		uid: "ruleset:warehouse-at-origin",
+		title: "Warehouse at the physical source",
+		rules: [
+			{
+				type: "exists",
+				query: {
+					distance: "self",
+					selector: {
+						type: "item",
+						itemUid: "warehouse",
+					},
+				},
+				not: false,
+			},
+		],
+	});
+	config.conditions.push({
+		uid: "condition:warehouse-at-origin",
+		title: "Warehouse at the physical source",
+		ruleSets: [
+			{
+				ruleSetUid: "ruleset:warehouse-at-origin",
+				not: false,
+			},
+		],
+	});
 	config.spaces![0]!.width = 3;
 	config.items.warehouse!.lines = [
 		LineSchema.parse({
@@ -18,7 +48,7 @@ export const fixtureFn = () => {
 
 			outcome: [
 				{
-					rules: [],
+					...constantOutcomeConditions,
 					roll: [
 						{
 							type: "guaranteed",
@@ -30,7 +60,7 @@ export const fixtureFn = () => {
 										min: 1,
 										max: 1,
 									},
-									rules: [],
+									...constantOutcomeConditions,
 								},
 								{
 									type: "item",
@@ -40,7 +70,7 @@ export const fixtureFn = () => {
 										min: 2,
 										max: 2,
 									},
-									rules: [],
+									...constantOutcomeConditions,
 								},
 							],
 						},

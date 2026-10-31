@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -38,7 +39,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 						outcome: [
 							{
 								weight: 1,
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -46,7 +47,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 											{
 												type: "space-reset",
 												spaceUid: "empty",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

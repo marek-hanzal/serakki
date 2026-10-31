@@ -82,7 +82,7 @@ A receiver-owned Space Merge transports any dragged Item to a Space or its Inven
 
 Hint: Stack Restore Sleeping Item Temporary Transformation In Stack
 
-Use `{ type: "stack", itemUid, rules: [] }` as an Outcome, or Merge target `{ effect: "stack", result: itemUid }`, to preserve the exact owner/receiver asleep and create one fresh active form with its own defaults. Restore is `{ type: "restore", rules: [] }` or target `{ effect: "restore" }`. It retires the active form, aborts its own work normally, and returns its immediate preserved predecessor at the active form's current location. With no predecessor, Restore removes the form. Nested transformations are LIFO; at most 64 forms include the active top. Merge source costs and all results settle atomically. Lines use the ordinary queue; an external target Stack can pause a busy producer.
+Use `{ type: "stack", itemUid, enable: alwaysConditionUid, disable: neverConditionUid }` as an Outcome, or Merge target `{ effect: "stack", result: itemUid }`, to preserve the exact owner/receiver asleep and create one fresh active form with its own defaults. Restore is `{ type: "restore", enable: alwaysConditionUid, disable: neverConditionUid }` or target `{ effect: "restore" }`. It retires the active form, aborts its own work normally, and returns its immediate preserved predecessor at the active form's current location. With no predecessor, Restore removes the form. Nested transformations are LIFO; at most 64 forms include the active top. Merge source costs and all results settle atomically. Lines use the ordinary queue; an external target Stack can pause a busy producer.
 
 The sleeping root's own Lifetime, Interval, queued starts and Job progress/completion freeze, including a Job already ready for output. Held material keeps normal spoilage and can abort that preserved Job; accepted deliveries still reach the original input, but sleep admits no new demand. Restore never refunds consumed material, recreates spoiled material or resets preserved Units/timers. A restored exhausted form follows normal termination immediately. Each form owns separate Inventory rooms; sleeping owners' rooms remain alive with normal simulation. Permanent removal, consumption or Replace destroys the attached sleeping chain; use another Stack for a reversible transformation.
 
@@ -140,7 +140,7 @@ const lampAvailability = {
 
 Persist the RuleSets and Condition in the project catalogues, retaining peer definitions. Then put the four availability/visibility references on the Line while preserving its inputs and outcomes.
 
-Immediate actions, Lifetime, outcome sets and individual outcomes retain their inline `enable`/`disable` rules. Conditions inside one inline Rule's `when` combine with **AND**; all inline Enable rules must pass, and any active Disable rule vetoes the action. Lifetime uses its own base `enable` only when it has no inline Enable rules. Outcome rules have no base field. These inline rules are separate from the named Line Conditions.
+Outcome sets and individual Outcomes require named `enable`/`disable` Condition references, with availability `enable && !disable`. Set gates run before weighted selection; leaf gates run after the roll succeeds. A rejected leaf is discarded without rerolling. All gates use the operation's pinned Runtime and captured origin. Lifetime alone retains its inline Rules: conditions inside `when` combine with AND, every Enable must pass, and an active Disable vetoes it. Its base `enable` applies only when it has no inline Enable rules.
 
 Item definitions have no global instance cap. To limit a building's creation, gate its production Line with an `exists` or `count` query over the intended reach. Use `spaces` for presence across all Spaces and Inventories, or a Board distance for a local condition. The rule observes live identities; it does not reserve future outcomes.
 
@@ -160,7 +160,7 @@ Hint: Interval, Lifetime
 
 Hint: Playlist Outcome, Music
 
-`PlaylistOutcomeSchema` authors `{ type: 'playlist', playlistUid, rules: [] }`. `playlistUid` selects an exact named entry from `music.playlists`; omit it to return to the global `music.playlist`. The outcome changes one global, save-backed playlist selection when it settles. Audio smoothly crossfades to a random song from the new pool and continues ordinary shuffled playback. It is not a temporary Item-detail request. Selecting the current pool does not restart it. Referenced playlists must exist and cannot be deleted until their outcome references are removed.
+`PlaylistOutcomeSchema` authors `{ type: 'playlist', playlistUid, enable: alwaysConditionUid, disable: neverConditionUid }`. `playlistUid` selects an exact named entry from `music.playlists`; omit it to return to the global `music.playlist`. The outcome changes one global, save-backed playlist selection when it settles. Audio smoothly crossfades to a random song from the new pool and continues ordinary shuffled playback. It is not a temporary Item-detail request. Selecting the current pool does not restart it. Referenced playlists must exist and cannot be deleted until their outcome references are removed.
 
 # Cookbook: concrete compound behavior
 
@@ -172,14 +172,14 @@ Schemas: `OutcomeTableSchema`, `MoveOutcomeSchema`, `roll.GuaranteedSchema`, `ro
 
 ```js
 const weightedMove = [[70, 'close'], [25, 'near'], [5, 'far']].map(([weight, distance]) => ({
-  weight, rules: [],
-  roll: [{ type: 'guaranteed', outcome: [{ type: 'move', distance, rules: [] }] }]
+  weight, enable: alwaysConditionUid, disable: neverConditionUid,
+  roll: [{ type: 'guaranteed', outcome: [{ type: 'move', distance, enable: alwaysConditionUid, disable: neverConditionUid }] }]
 }));
 const oneOrTwoHops = [{
-  weight: 1, rules: [],
+  weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
   roll: [
-    { type: 'guaranteed', outcome: [{ type: 'move', distance: 'close', rules: [] }] },
-    { type: 'chance', chance: 0.5, outcome: [{ type: 'move', distance: 'close', rules: [] }] }
+    { type: 'guaranteed', outcome: [{ type: 'move', distance: 'close', enable: alwaysConditionUid, disable: neverConditionUid }] },
+    { type: 'chance', chance: 0.5, outcome: [{ type: 'move', distance: 'close', enable: alwaysConditionUid, disable: neverConditionUid }] }
   ]
 }];
 ```
@@ -195,10 +195,10 @@ const washBrush = {
   target: { type: 'item', itemUid: waterUid },
   action: 'consume', effect: 'replace', result: dirtyWaterUid,
   outcome: [{
-    weight: 1, rules: [],
+    weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
     roll: [{ type: 'guaranteed', outcome: [{
       type: 'item', itemUid: cleanBrushUid,
-      quantity: { min: 1, max: 1 }, placement: 'drop', rules: []
+      quantity: { min: 1, max: 1 }, placement: 'drop', enable: alwaysConditionUid, disable: neverConditionUid
     }] }]
   }]
 };
@@ -218,8 +218,8 @@ const enterBag = {
   enable: alwaysConditionUid, disable: neverConditionUid,
   show: alwaysConditionUid, hide: neverConditionUid,
   runtimeMs: 0, input: [],
-  outcome: [{ weight: 1, rules: [], roll: [{
-    type: 'guaranteed', outcome: [{ type: 'space', space: destination, rules: [] }]
+  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
+    type: 'guaranteed', outcome: [{ type: 'space', space: destination, enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
 const windowTransport = { action: 'space', space: 'previous', effect: 'keep' };
@@ -228,8 +228,8 @@ const leaveBag = {
   enable: alwaysConditionUid, disable: neverConditionUid,
   show: alwaysConditionUid, hide: neverConditionUid,
   runtimeMs: 0, input: [],
-  outcome: [{ weight: 1, rules: [], roll: [{
-    type: 'guaranteed', outcome: [{ type: 'space', space: 'previous', rules: [] }]
+  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
+    type: 'guaranteed', outcome: [{ type: 'space', space: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
 ```
@@ -246,7 +246,7 @@ Schema: `ItemOutcomeSchema`.
 const notifyHome = {
   type: 'item', itemUid: noticeUid,
   quantity: { min: 1, max: 1 }, placement: 'drop', spaceUid: homeSpaceUid,
-  position: { x: 2, y: 1 }, rules: []
+  position: { x: 2, y: 1 }, enable: alwaysConditionUid, disable: neverConditionUid
 };
 ```
 

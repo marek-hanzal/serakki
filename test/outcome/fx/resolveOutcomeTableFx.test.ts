@@ -1,4 +1,7 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -14,8 +17,45 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
+const missingPermitWhen = {
+	type: "exists" as const,
+	query: {
+		distance: "far" as const,
+		selector: {
+			type: "item" as const,
+			itemUid: "permit",
+		},
+	},
+};
+
 const config = GameConfigSchema.parse({
 	...constantConditions,
+	ruleSets: [
+		...constantConditions.ruleSets,
+		{
+			uid: "ruleset:permit",
+			title: "Permit nearby",
+			rules: [
+				{
+					...missingPermitWhen,
+					not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		...constantConditions.conditions,
+		{
+			uid: "condition:permit",
+			title: "Permit nearby",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:permit",
+					not: false,
+				},
+			],
+		},
+	],
 	materials: [
 		"artwork:source",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -50,6 +90,16 @@ const config = GameConfigSchema.parse({
 		],
 	},
 	items: {
+		permit: {
+			uid: "permit",
+			title: "Permit",
+			progress: "default",
+			artwork: {
+				scale: 0.8,
+				materialUid: "artwork:source",
+			},
+			lines: [],
+		},
 		source: {
 			maxQueueSize: 1,
 			lines: [],
@@ -100,19 +150,22 @@ const createDrop = ({
 		min: 1,
 		max: 1,
 	},
-	rules = [],
+	enable = constantOutcomeConditions.enable,
+	disable = constantOutcomeConditions.disable,
 }: {
 	itemId: string;
 	placement?: OutcomeSchema.Type["placement"];
 	quantity?: OutcomeSchema.Type["quantity"];
-	rules?: OutcomeSchema.Type["rules"];
+	enable?: string;
+	disable?: string;
 }): OutcomeSchema.Type => {
 	return {
 		type: "item",
 		itemUid: itemId,
 		placement,
 		quantity,
-		rules,
+		enable,
+		disable,
 	};
 };
 
@@ -148,30 +201,22 @@ const chanceRoll = ({
 const createRollSet = ({
 	roll,
 	weight,
-	rules = [],
+	enable = constantOutcomeConditions.enable,
+	disable = constantOutcomeConditions.disable,
 }: {
 	roll: RollSchema.Type;
 	weight?: number;
-	rules?: RollSetSchema.Type["rules"];
+	enable?: string;
+	disable?: string;
 }): RollSetSchema.Type => {
 	return {
 		weight: weight ?? 1,
-		rules,
+		enable,
+		disable,
 		roll: [
 			roll,
 		],
 	};
-};
-
-const missingPermitWhen = {
-	type: "exists" as const,
-	query: {
-		distance: "far" as const,
-		selector: {
-			type: "item" as const,
-			itemUid: "permit",
-		},
-	},
 };
 
 describe("resolveOutcomeTableFx", () => {
@@ -272,14 +317,8 @@ describe("resolveOutcomeTableFx", () => {
 										min: 2,
 										max: 4,
 									},
-									rules: [
-										{
-											type: "enable",
-											when: [
-												missingPermitWhen,
-											],
-										},
-									],
+									enable: "condition:permit",
+									disable: "condition:never",
 								}),
 								createDrop({
 									itemId: "item:accepted",
@@ -292,14 +331,8 @@ describe("resolveOutcomeTableFx", () => {
 								{
 									type: "playlist",
 									playlistUid: "blocked",
-									rules: [
-										{
-											type: "enable",
-											when: [
-												missingPermitWhen,
-											],
-										},
-									],
+									enable: "condition:permit",
+									disable: "condition:never",
 								},
 							),
 						}),
@@ -336,14 +369,6 @@ describe("resolveOutcomeTableFx", () => {
 		false,
 		true,
 	])("filters unavailable sets before selection (all blocked: %s)", (allBlocked) => {
-		const rules: RollSetSchema.Type["rules"] = [
-			{
-				type: "enable",
-				when: [
-					missingPermitWhen,
-				],
-			},
-		];
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
@@ -359,7 +384,7 @@ describe("resolveOutcomeTableFx", () => {
 					outcome: [
 						createRollSet({
 							weight: 1,
-							rules: allBlocked ? rules : [],
+							enable: allBlocked ? "condition:permit" : "condition:always",
 							roll: guaranteedRoll(
 								createDrop({
 									itemId: "item:normal",
@@ -368,7 +393,7 @@ describe("resolveOutcomeTableFx", () => {
 						}),
 						createRollSet({
 							weight: 99,
-							rules,
+							enable: "condition:permit",
 							roll: chanceRoll({
 								chance: 0.5,
 								outcome: createDrop({

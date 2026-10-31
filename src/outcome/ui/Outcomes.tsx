@@ -1,13 +1,29 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Info } from "lucide-react";
 import { twMerge } from "tailwind-merge";
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import type { ReactNode } from "react";
 
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 
 type OutcomesVariant = "compact" | "studio-tree";
+
+type NonItemOutcome =
+	| OutcomeProjection.Move
+	| OutcomeProjection.Space
+	| OutcomeProjection.SpaceReset
+	| OutcomeProjection.Playlist
+	| OutcomeProjection.Stack
+	| OutcomeProjection.Restore;
+
+// Keep the caller's concrete Item subtype for its render callbacks; a generic match loses it.
+const isItemOutcomeFn = <Item extends OutcomeProjection.Item>(
+	outcome: Item | NonItemOutcome,
+): outcome is Item =>
+	isMatching({
+		type: "item",
+	})(outcome);
 
 const moveDistanceLabels = {
 	close: "Close",
@@ -75,12 +91,14 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	roll,
 	renderItemDetailFn,
+	renderNonItemDetailFn,
 	renderItemFn,
 	renderSpaceReferenceFn,
 	variant,
 }: {
 	readonly roll: OutcomeProjection.Roll<Item>;
 	readonly renderItemDetailFn?: (item: Item) => ReactNode;
+	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
 	readonly variant: OutcomesVariant;
@@ -89,15 +107,7 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 
 	const renderSpaceFn = (spaceUid: string, label: ReactNode) =>
 		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
-	const renderNonItemFn = (
-		item:
-			| OutcomeProjection.Move
-			| OutcomeProjection.Space
-			| OutcomeProjection.SpaceReset
-			| OutcomeProjection.Playlist
-			| OutcomeProjection.Stack
-			| OutcomeProjection.Restore,
-	): ReactNode =>
+	const renderNonItemFn = (item: NonItemOutcome): ReactNode =>
 		match(item)
 			.with(
 				{
@@ -223,7 +233,16 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 			data-roll-kind={roll.kind}
 		>
 			{roll.outcome.map((item, index) =>
-				item.type !== "item" ? (
+				isItemOutcomeFn(item) ? (
+					<OutcomeItem
+						key={index}
+						item={item}
+						eyebrow={eyebrow}
+						renderItemDetailFn={renderItemDetailFn}
+						renderItemFn={renderItemFn}
+						variant={variant}
+					/>
+				) : (
 					<div
 						key={index}
 						data-ui="NonItemOutcome"
@@ -241,16 +260,8 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 								{hint}
 							</p>
 						))}
+						{renderNonItemDetailFn?.(item)}
 					</div>
-				) : (
-					<OutcomeItem
-						key={index}
-						item={item}
-						eyebrow={eyebrow}
-						renderItemDetailFn={renderItemDetailFn}
-						renderItemFn={renderItemFn}
-						variant={variant}
-					/>
 				),
 			)}
 		</div>
@@ -262,6 +273,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	emptyLabel,
 	outcome,
 	renderItemDetailFn,
+	renderNonItemDetailFn,
 	renderItemFn,
 	renderSetDetailFn,
 	renderSpaceReferenceFn,
@@ -270,6 +282,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	readonly emptyLabel?: ReactNode;
 	readonly outcome: readonly OutcomeProjection.Set<Item>[];
 	readonly renderItemDetailFn?: (item: Item) => ReactNode;
+	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly renderSetDetailFn?: (set: OutcomeProjection.Set<Item>) => ReactNode;
 	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
@@ -331,6 +344,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 										key={`${roll.kind}:${rollIndex}`}
 										roll={roll}
 										renderItemDetailFn={renderItemDetailFn}
+										renderNonItemDetailFn={renderNonItemDetailFn}
 										renderItemFn={renderItemFn}
 										renderSpaceReferenceFn={renderSpaceReferenceFn}
 										variant={variant}

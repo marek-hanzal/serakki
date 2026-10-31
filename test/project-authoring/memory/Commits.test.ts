@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -146,7 +147,7 @@ it("rejects global line collisions and changed broken Space references while all
 				outcome: [
 					{
 						weight: 1,
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -154,7 +155,7 @@ it("rejects global line collisions and changed broken Space references while all
 									{
 										type: "space-reset",
 										spaceUid: "not-authored",
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},
@@ -224,7 +225,7 @@ it("rejects global line collisions and changed broken Space references while all
 						outcome: [
 							{
 								weight: 1,
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -232,12 +233,12 @@ it("rejects global line collisions and changed broken Space references while all
 											{
 												type: "space-reset",
 												spaceUid: "initial",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 											{
 												type: "playlist",
 												playlistUid: "ambient",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},
@@ -314,7 +315,7 @@ it("rejects global line collisions and changed broken Space references while all
 							uid: "bad-playlist-line",
 							outcome: [
 								{
-									rules: [],
+									...constantOutcomeConditions,
 									weight: 1,
 									roll: [
 										{
@@ -323,7 +324,7 @@ it("rejects global line collisions and changed broken Space references while all
 												{
 													type: "playlist",
 													playlistUid: "missing",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 											],
 										},

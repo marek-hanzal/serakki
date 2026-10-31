@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -12,6 +13,7 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const createFiniteItem = (id: string) =>
 	ItemSchema.parse({
@@ -22,21 +24,42 @@ const createFiniteItem = (id: string) =>
 		},
 	});
 
-const diagnostics = async (items: Record<string, unknown>) =>
-	(
+const diagnostics = async (
+	items: Record<string, unknown>,
+	catalogs: Pick<GameConfigSchema.Type, "ruleSets" | "conditions"> = {
+		ruleSets: [],
+		conditions: [],
+	},
+) => {
+	const source = createRootSource({
+		items,
+	});
+	return (
 		await Effect.runPromise(
 			compileGameSourcesFx([
-				createRootSource({
-					items,
-				}),
+				{
+					...source,
+					value: {
+						...source.value,
+						ruleSets: [
+							...(source.value.ruleSets ?? []),
+							...catalogs.ruleSets,
+						],
+						conditions: [
+							...(source.value.conditions ?? []),
+							...catalogs.conditions,
+						],
+					},
+				},
 			]),
 		)
 	).diagnostics.filter(({ code }) => code.startsWith("units:"));
+};
 
 const chanceOutput = (itemUid: string, chance: number) =>
 	OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "chance",
@@ -50,7 +73,7 @@ const chanceOutput = (itemUid: string, chance: number) =>
 								max: 1,
 							},
 							placement: "drop",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -85,25 +108,42 @@ describe("validateUnitRenewalFn", () => {
 				itemUid: units.uid,
 			},
 		]);
-		const conditionalSet: RollSetSchema.Type = {
-			...output[0],
-			rules: [
+		const liveRequirement = {
+			ruleSets: [
 				{
-					type: "enable" as const,
-					when: [
+					uid: "ruleset:units-present",
+					title: "Finite Item present",
+					rules: [
 						{
-							type: "exists" as const,
+							type: "exists",
 							query: {
 								distance: "far",
 								selector: {
-									type: "item" as const,
+									type: "item",
 									itemUid: units.uid,
 								},
 							},
+							not: false,
 						},
 					],
 				},
 			],
+			conditions: [
+				{
+					uid: "condition:units-present",
+					title: "Finite Item present",
+					ruleSets: [
+						{
+							ruleSetUid: "ruleset:units-present",
+							not: false,
+						},
+					],
+				},
+			],
+		} satisfies Pick<GameConfigSchema.Type, "ruleSets" | "conditions">;
+		const conditionalSet: RollSetSchema.Type = {
+			...output[0],
+			enable: "condition:units-present",
 		};
 		const producer = createProducerItem({
 			id: "item:producer",
@@ -112,10 +152,13 @@ describe("validateUnitRenewalFn", () => {
 			],
 		});
 		expect(
-			await diagnostics({
-				[units.uid]: units,
-				[producer.uid]: producer,
-			}),
+			await diagnostics(
+				{
+					[units.uid]: units,
+					[producer.uid]: producer,
+				},
+				liveRequirement,
+			),
 		).toEqual([
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.UnitRenewalStochastic,
@@ -129,11 +172,45 @@ describe("validateUnitRenewalFn", () => {
 			],
 		});
 		expect(
-			await diagnostics({
-				[units.uid]: units,
-				[fallback.uid]: fallback,
-			}),
+			await diagnostics(
+				{
+					[units.uid]: units,
+					[fallback.uid]: fallback,
+				},
+				liveRequirement,
+			),
 		).toEqual([]);
+		for (const gate of [
+			{
+				enable: "condition:never",
+			},
+			{
+				disable: "condition:always",
+			},
+		]) {
+			const disabled = createProducerItem({
+				id: producer.uid,
+				outcome: [
+					{
+						...conditionalSet,
+						...gate,
+					},
+				],
+			});
+			expect(
+				await diagnostics(
+					{
+						[units.uid]: units,
+						[disabled.uid]: disabled,
+					},
+					liveRequirement,
+				),
+			).toEqual([
+				expect.objectContaining({
+					code: DiagnosticCodeEnumSchema.enum.UnitRenewalMissing,
+				}),
+			]);
+		}
 	});
 
 	it("warns when recreation is only stochastic", async () => {

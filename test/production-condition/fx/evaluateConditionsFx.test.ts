@@ -3,10 +3,15 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { evaluateConditionsFx } from "~/production-condition/fx/evaluateConditionsFx";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
-import { resolveOutcomeRulesEnabledFx } from "~/outcome/fx/resolveOutcomeRulesEnabledFx";
-import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import {
+	lineRunRuntime,
+	lineRunTestConfig,
+} from "~test/production-line/support/lineRunTestRuntime";
 
 const origin = {
 	scope: "board",
@@ -93,35 +98,36 @@ it("evaluates matching conjunctions at the captured origin, not the viewed space
 	expect(readFn).toHaveBeenCalledTimes(2);
 });
 
-it("stops outcome rule evaluation after a failed enable gate before a later disable rule", () => {
+it("pins both permission and veto to the explicit runtime instead of reading ambient state", () => {
 	const runtime = lineRunRuntime({
 		permit: true,
 	});
-	const readFn = vi.fn(() => runtime);
-	const enabled = Effect.runSync(
-		resolveOutcomeRulesEnabledFx({
+	const readFn = vi.fn(() =>
+		lineRunRuntime({
+			blocker: true,
+		}),
+	);
+	const gate = Effect.runSync(
+		evaluateConditionGateFx({
 			origin,
-			rules: [
-				{
-					type: "enable",
-					when: [
-						permit,
-						blocker,
-					],
-				},
-				{
-					type: "disable",
-					when: [
-						permit,
-					],
-				},
-			],
+			allow: "condition:blocker",
+			veto: "condition:permit",
+			runtime,
 		}).pipe(
+			Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)),
 			Effect.provideService(RuntimeFx, {
 				read: Effect.sync(readFn),
 			}),
 		),
 	);
-	expect(enabled).toBe(false);
-	expect(readFn).toHaveBeenCalledTimes(2);
+	expect(gate).toMatchObject({
+		active: false,
+		allow: {
+			active: false,
+		},
+		veto: {
+			active: true,
+		},
+	});
+	expect(readFn).not.toHaveBeenCalled();
 });

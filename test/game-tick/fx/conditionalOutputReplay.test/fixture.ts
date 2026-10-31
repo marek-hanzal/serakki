@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
@@ -7,7 +10,7 @@ export type OutputPath = "expiry" | "line" | "deferred-depletion" | "immediate-d
 const outcome = (itemId: string, conditional = false) => [
 	{
 		weight: 1,
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed",
@@ -20,25 +23,10 @@ const outcome = (itemId: string, conditional = false) => [
 							max: 1,
 						},
 						placement: "drop",
-						rules: conditional
-							? [
-									{
-										type: "enable",
-										when: [
-											{
-												type: "exists",
-												query: {
-													distance: "far",
-													selector: {
-														type: "item",
-														itemUid: "blocker",
-													},
-												},
-											},
-										],
-									},
-								]
-							: [],
+						...constantOutcomeConditions,
+						enable: conditional
+							? "condition:blocker"
+							: constantOutcomeConditions.enable,
 					},
 				],
 			},
@@ -52,6 +40,39 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const line = producer.lines[0];
 	return GameConfigSchema.parse({
 		...base,
+		ruleSets: [
+			...base.ruleSets,
+			{
+				uid: "ruleset:blocker",
+				title: "Blocker present",
+				rules: [
+					{
+						type: "exists",
+						not: false,
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "blocker",
+							},
+						},
+					},
+				],
+			},
+		],
+		conditions: [
+			...base.conditions,
+			{
+				uid: "condition:blocker",
+				title: "Blocker present",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:blocker",
+						not: false,
+					},
+				],
+			},
+		],
 		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",

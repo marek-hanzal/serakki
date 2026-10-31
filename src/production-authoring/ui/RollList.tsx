@@ -42,8 +42,6 @@ const readRollAddOptionsFn = (
 ];
 
 export const RollList = ({
-	initialRuleIndex,
-	initialWhenIndex,
 	index,
 	initialRollIndex,
 	initialOutcomeIndex,
@@ -54,8 +52,6 @@ export const RollList = ({
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (set: ProductionDraft.RollSet) => void;
-	readonly initialRuleIndex?: number;
-	readonly initialWhenIndex?: number;
 	readonly value: ProductionDraft.RollSet;
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
@@ -66,6 +62,7 @@ export const RollList = ({
 	const rollSummaries = value.roll.map((roll) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: roll.outcome,
+			conditions: project.config.conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
@@ -88,7 +85,7 @@ export const RollList = ({
 				description={
 					<Markdown>
 						{
-							"Each roll is a group of results. All rolls in the chosen outcome set are checked separately.\n\n- **Guaranteed:** no chance check; its results happen if their rules allow them.\n- **Chance:** one chance check decides whether to try all the results in that group.\n\nFor example, a Key and Map in one 20% roll appear together when that chance succeeds, unless either result is blocked by its own rules."
+							"Each roll is a group of results. All rolls in the chosen outcome set are checked separately.\n\n- **Guaranteed:** no chance check; its results happen if their Enable and Disable Conditions allow them.\n- **Chance:** one chance check decides whether to try all the results in that group.\n\nFor example, a Key and Map in one 20% roll appear together when that chance succeeds, unless either result is blocked by its own Conditions."
 						}
 					</Markdown>
 				}
@@ -140,12 +137,6 @@ export const RollList = ({
 			>
 				{(rollIndex) => (
 					<RollControl
-						initialRuleIndex={
-							rollIndex === initialRollIndex ? initialRuleIndex : undefined
-						}
-						initialWhenIndex={
-							rollIndex === initialRollIndex ? initialWhenIndex : undefined
-						}
 						value={value.roll[rollIndex]}
 						initialOutcomeIndex={
 							rollIndex === initialRollIndex ? initialOutcomeIndex : undefined

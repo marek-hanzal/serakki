@@ -286,11 +286,13 @@ import { Route as DesktopStudioProjectIdArtworkResourceUidDetailRouteImport } fr
 import { Route as DesktopStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/edit"
 import { Route as DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
 import { Route as DesktopStudioProjectIdConditionsConditionUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/conditions/$conditionUid/detail"
+import { Route as DesktopStudioProjectIdConditionsConditionUidFormRouteImport } from "./@routes/desktop/studio/$projectId/conditions/$conditionUid/form"
 import { Route as DesktopStudioProjectIdCursorsCursorIdDeleteRouteImport } from "./@routes/desktop/studio/$projectId/cursors/$cursorId/delete"
 import { Route as DesktopStudioProjectIdCursorsCursorIdEditRouteImport } from "./@routes/desktop/studio/$projectId/cursors/$cursorId/edit"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail"
 import { Route as DesktopStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/edit"
 import { Route as DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/influences/$influenceUid/detail"
+import { Route as DesktopStudioProjectIdInfluencesInfluenceUidFormRouteImport } from "./@routes/desktop/studio/$projectId/influences/$influenceUid/form"
 import { Route as DesktopStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/detail"
 import { Route as DesktopStudioProjectIdItemsItemUidFormRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/form"
 import { Route as DesktopStudioProjectIdMaterialsMaterialUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/materials/$materialUid/detail"
@@ -301,6 +303,7 @@ import { Route as DesktopStudioProjectIdProjectDetailSectionIdRouteImport } from
 import { Route as DesktopStudioProjectIdProjectFormIndexRouteImport } from "./@routes/desktop/studio/$projectId/project/form/index"
 import { Route as DesktopStudioProjectIdProjectFormSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/project/form/$sectionId"
 import { Route as DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/rulesets/$ruleSetUid/detail"
+import { Route as DesktopStudioProjectIdRulesetsRuleSetUidFormRouteImport } from "./@routes/desktop/studio/$projectId/rulesets/$ruleSetUid/form"
 import { Route as DesktopStudioProjectIdSfxResourceUidSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
 import { Route as DesktopStudioProjectIdSpacesSpaceUidFormRouteImport } from "./@routes/desktop/studio/$projectId/spaces/$spaceUid/form"
 import { Route as DesktopStudioProjectIdSpacesNewSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/spaces/new/$sectionId"
@@ -308,11 +311,13 @@ import { Route as MyStudioProjectIdArtworkResourceUidDetailRouteImport } from ".
 import { Route as MyStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/edit"
 import { Route as MyStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./@routes/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
 import { Route as MyStudioProjectIdConditionsConditionUidDetailRouteImport } from "./@routes/my/studio/$projectId/conditions/$conditionUid/detail"
+import { Route as MyStudioProjectIdConditionsConditionUidFormRouteImport } from "./@routes/my/studio/$projectId/conditions/$conditionUid/form"
 import { Route as MyStudioProjectIdCursorsCursorIdDeleteRouteImport } from "./@routes/my/studio/$projectId/cursors/$cursorId/delete"
 import { Route as MyStudioProjectIdCursorsCursorIdEditRouteImport } from "./@routes/my/studio/$projectId/cursors/$cursorId/edit"
 import { Route as MyStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/detail"
 import { Route as MyStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/edit"
 import { Route as MyStudioProjectIdInfluencesInfluenceUidDetailRouteImport } from "./@routes/my/studio/$projectId/influences/$influenceUid/detail"
+import { Route as MyStudioProjectIdInfluencesInfluenceUidFormRouteImport } from "./@routes/my/studio/$projectId/influences/$influenceUid/form"
 import { Route as MyStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/detail"
 import { Route as MyStudioProjectIdItemsItemUidFormRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/form"
 import { Route as MyStudioProjectIdMaterialsMaterialUidDetailRouteImport } from "./@routes/my/studio/$projectId/materials/$materialUid/detail"
@@ -323,6 +328,7 @@ import { Route as MyStudioProjectIdProjectDetailSectionIdRouteImport } from "./@
 import { Route as MyStudioProjectIdProjectFormIndexRouteImport } from "./@routes/my/studio/$projectId/project/form/index"
 import { Route as MyStudioProjectIdProjectFormSectionIdRouteImport } from "./@routes/my/studio/$projectId/project/form/$sectionId"
 import { Route as MyStudioProjectIdRulesetsRuleSetUidDetailRouteImport } from "./@routes/my/studio/$projectId/rulesets/$ruleSetUid/detail"
+import { Route as MyStudioProjectIdRulesetsRuleSetUidFormRouteImport } from "./@routes/my/studio/$projectId/rulesets/$ruleSetUid/form"
 import { Route as MyStudioProjectIdSfxResourceUidSectionIdRouteImport } from "./@routes/my/studio/$projectId/sfx/$resourceUid/$sectionId"
 import { Route as MyStudioProjectIdSpacesSpaceUidFormRouteImport } from "./@routes/my/studio/$projectId/spaces/$spaceUid/form"
 import { Route as MyStudioProjectIdSpacesNewSectionIdRouteImport } from "./@routes/my/studio/$projectId/spaces/new/$sectionId"
@@ -330,11 +336,13 @@ import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailRouteImport }
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
 import { Route as StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
 import { Route as StudioDemoStudioProjectIdConditionsConditionUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/conditions/$conditionUid/detail"
+import { Route as StudioDemoStudioProjectIdConditionsConditionUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/conditions/$conditionUid/form"
 import { Route as StudioDemoStudioProjectIdCursorsCursorIdDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/$cursorId/delete"
 import { Route as StudioDemoStudioProjectIdCursorsCursorIdEditRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/$cursorId/edit"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/edit"
 import { Route as StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/influences/$influenceUid/detail"
+import { Route as StudioDemoStudioProjectIdInfluencesInfluenceUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/influences/$influenceUid/form"
 import { Route as StudioDemoStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/detail"
 import { Route as StudioDemoStudioProjectIdItemsItemUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/form"
 import { Route as StudioDemoStudioProjectIdMaterialsMaterialUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/materials/$materialUid/detail"
@@ -345,6 +353,7 @@ import { Route as StudioDemoStudioProjectIdProjectDetailSectionIdRouteImport } f
 import { Route as StudioDemoStudioProjectIdProjectFormIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/project/form/index"
 import { Route as StudioDemoStudioProjectIdProjectFormSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/project/form/$sectionId"
 import { Route as StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail"
+import { Route as StudioDemoStudioProjectIdRulesetsRuleSetUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form"
 import { Route as StudioDemoStudioProjectIdSfxResourceUidSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
 import { Route as StudioDemoStudioProjectIdSpacesSpaceUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/$spaceUid/form"
 import { Route as StudioDemoStudioProjectIdSpacesNewSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/new/$sectionId"
@@ -353,14 +362,20 @@ import { Route as DesktopStudioProjectIdArtworkResourceUidDetailDeleteRouteImpor
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail/notes"
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailOverviewRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail/overview"
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailUsageRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail/usage"
+import { Route as DesktopStudioProjectIdConditionsConditionUidDetailIndexRouteImport } from "./@routes/desktop/studio/$projectId/conditions/$conditionUid/detail/index"
+import { Route as DesktopStudioProjectIdConditionsConditionUidDetailDeleteRouteImport } from "./@routes/desktop/studio/$projectId/conditions/$conditionUid/detail/delete"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailIndexRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail/index"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailDeleteRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail/delete"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailNotesRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail/notes"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailOverviewRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail/overview"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailUsageRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail/usage"
+import { Route as DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport } from "./@routes/desktop/studio/$projectId/influences/$influenceUid/detail/index"
+import { Route as DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport } from "./@routes/desktop/studio/$projectId/influences/$influenceUid/detail/delete"
 import { Route as DesktopStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/detail/index"
 import { Route as DesktopStudioProjectIdItemsItemUidDetailSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
 import { Route as DesktopStudioProjectIdItemsItemUidFormSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
+import { Route as DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport } from "./@routes/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/index"
+import { Route as DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport } from "./@routes/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
 import { Route as DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 import { Route as DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail/index"
@@ -368,14 +383,20 @@ import { Route as MyStudioProjectIdArtworkResourceUidDetailDeleteRouteImport } f
 import { Route as MyStudioProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail/notes"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailOverviewRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail/overview"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailUsageRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail/usage"
+import { Route as MyStudioProjectIdConditionsConditionUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/conditions/$conditionUid/detail/index"
+import { Route as MyStudioProjectIdConditionsConditionUidDetailDeleteRouteImport } from "./@routes/my/studio/$projectId/conditions/$conditionUid/detail/delete"
 import { Route as MyStudioProjectIdImagesResourceUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/detail/index"
 import { Route as MyStudioProjectIdImagesResourceUidDetailDeleteRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/detail/delete"
 import { Route as MyStudioProjectIdImagesResourceUidDetailNotesRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/detail/notes"
 import { Route as MyStudioProjectIdImagesResourceUidDetailOverviewRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/detail/overview"
 import { Route as MyStudioProjectIdImagesResourceUidDetailUsageRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/detail/usage"
+import { Route as MyStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/influences/$influenceUid/detail/index"
+import { Route as MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport } from "./@routes/my/studio/$projectId/influences/$influenceUid/detail/delete"
 import { Route as MyStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/detail/index"
 import { Route as MyStudioProjectIdItemsItemUidDetailSectionIdRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/detail/$sectionId"
 import { Route as MyStudioProjectIdItemsItemUidFormSectionIdRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/form/$sectionId"
+import { Route as MyStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/rulesets/$ruleSetUid/detail/index"
+import { Route as MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport } from "./@routes/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
 import { Route as MyStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport } from "./@routes/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 import { Route as MyStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport } from "./@routes/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail/index"
@@ -383,14 +404,20 @@ import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRouteIm
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailOverviewRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailUsageRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage"
+import { Route as StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/conditions/$conditionUid/detail/index"
+import { Route as StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail/index"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail/delete"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailNotesRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail/notes"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailOverviewRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail/overview"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailUsageRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
+import { Route as StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/influences/$influenceUid/detail/index"
+import { Route as StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete"
 import { Route as StudioDemoStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/detail/index"
 import { Route as StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
 import { Route as StudioDemoStudioProjectIdItemsItemUidFormSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
+import { Route as StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/index"
+import { Route as StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
 import { Route as StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 import { Route as StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
 
@@ -1963,6 +1990,12 @@ const DesktopStudioProjectIdConditionsConditionUidDetailRoute =
     path: "/detail",
     getParentRoute: () => DesktopStudioProjectIdConditionsConditionUidRoute,
   } as any)
+const DesktopStudioProjectIdConditionsConditionUidFormRoute =
+  DesktopStudioProjectIdConditionsConditionUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => DesktopStudioProjectIdConditionsConditionUidRoute,
+  } as any)
 const DesktopStudioProjectIdCursorsCursorIdDeleteRoute =
   DesktopStudioProjectIdCursorsCursorIdDeleteRouteImport.update({
     id: "/delete",
@@ -1991,6 +2024,12 @@ const DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute =
   DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteImport.update({
     id: "/detail",
     path: "/detail",
+    getParentRoute: () => DesktopStudioProjectIdInfluencesInfluenceUidRoute,
+  } as any)
+const DesktopStudioProjectIdInfluencesInfluenceUidFormRoute =
+  DesktopStudioProjectIdInfluencesInfluenceUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
     getParentRoute: () => DesktopStudioProjectIdInfluencesInfluenceUidRoute,
   } as any)
 const DesktopStudioProjectIdItemsItemUidDetailRoute =
@@ -2053,6 +2092,12 @@ const DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute =
     path: "/detail",
     getParentRoute: () => DesktopStudioProjectIdRulesetsRuleSetUidRoute,
   } as any)
+const DesktopStudioProjectIdRulesetsRuleSetUidFormRoute =
+  DesktopStudioProjectIdRulesetsRuleSetUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => DesktopStudioProjectIdRulesetsRuleSetUidRoute,
+  } as any)
 const DesktopStudioProjectIdSfxResourceUidSectionIdRoute =
   DesktopStudioProjectIdSfxResourceUidSectionIdRouteImport.update({
     id: "/$resourceUid/$sectionId",
@@ -2095,6 +2140,12 @@ const MyStudioProjectIdConditionsConditionUidDetailRoute =
     path: "/detail",
     getParentRoute: () => MyStudioProjectIdConditionsConditionUidRoute,
   } as any)
+const MyStudioProjectIdConditionsConditionUidFormRoute =
+  MyStudioProjectIdConditionsConditionUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => MyStudioProjectIdConditionsConditionUidRoute,
+  } as any)
 const MyStudioProjectIdCursorsCursorIdDeleteRoute =
   MyStudioProjectIdCursorsCursorIdDeleteRouteImport.update({
     id: "/delete",
@@ -2123,6 +2174,12 @@ const MyStudioProjectIdInfluencesInfluenceUidDetailRoute =
   MyStudioProjectIdInfluencesInfluenceUidDetailRouteImport.update({
     id: "/detail",
     path: "/detail",
+    getParentRoute: () => MyStudioProjectIdInfluencesInfluenceUidRoute,
+  } as any)
+const MyStudioProjectIdInfluencesInfluenceUidFormRoute =
+  MyStudioProjectIdInfluencesInfluenceUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
     getParentRoute: () => MyStudioProjectIdInfluencesInfluenceUidRoute,
   } as any)
 const MyStudioProjectIdItemsItemUidDetailRoute =
@@ -2185,6 +2242,12 @@ const MyStudioProjectIdRulesetsRuleSetUidDetailRoute =
     path: "/detail",
     getParentRoute: () => MyStudioProjectIdRulesetsRuleSetUidRoute,
   } as any)
+const MyStudioProjectIdRulesetsRuleSetUidFormRoute =
+  MyStudioProjectIdRulesetsRuleSetUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => MyStudioProjectIdRulesetsRuleSetUidRoute,
+  } as any)
 const MyStudioProjectIdSfxResourceUidSectionIdRoute =
   MyStudioProjectIdSfxResourceUidSectionIdRouteImport.update({
     id: "/$resourceUid/$sectionId",
@@ -2228,6 +2291,12 @@ const StudioDemoStudioProjectIdConditionsConditionUidDetailRoute =
     path: "/detail",
     getParentRoute: () => StudioDemoStudioProjectIdConditionsConditionUidRoute,
   } as any)
+const StudioDemoStudioProjectIdConditionsConditionUidFormRoute =
+  StudioDemoStudioProjectIdConditionsConditionUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => StudioDemoStudioProjectIdConditionsConditionUidRoute,
+  } as any)
 const StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute =
   StudioDemoStudioProjectIdCursorsCursorIdDeleteRouteImport.update({
     id: "/delete",
@@ -2256,6 +2325,12 @@ const StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute =
   StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteImport.update({
     id: "/detail",
     path: "/detail",
+    getParentRoute: () => StudioDemoStudioProjectIdInfluencesInfluenceUidRoute,
+  } as any)
+const StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute =
+  StudioDemoStudioProjectIdInfluencesInfluenceUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
     getParentRoute: () => StudioDemoStudioProjectIdInfluencesInfluenceUidRoute,
   } as any)
 const StudioDemoStudioProjectIdItemsItemUidDetailRoute =
@@ -2318,6 +2393,12 @@ const StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute =
     path: "/detail",
     getParentRoute: () => StudioDemoStudioProjectIdRulesetsRuleSetUidRoute,
   } as any)
+const StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute =
+  StudioDemoStudioProjectIdRulesetsRuleSetUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => StudioDemoStudioProjectIdRulesetsRuleSetUidRoute,
+  } as any)
 const StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute =
   StudioDemoStudioProjectIdSfxResourceUidSectionIdRouteImport.update({
     id: "/$resourceUid/$sectionId",
@@ -2366,6 +2447,20 @@ const DesktopStudioProjectIdArtworkResourceUidDetailUsageRoute =
     path: "/usage",
     getParentRoute: () => DesktopStudioProjectIdArtworkResourceUidDetailRoute,
   } as any)
+const DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute =
+  DesktopStudioProjectIdConditionsConditionUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      DesktopStudioProjectIdConditionsConditionUidDetailRoute,
+  } as any)
+const DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute =
+  DesktopStudioProjectIdConditionsConditionUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () =>
+      DesktopStudioProjectIdConditionsConditionUidDetailRoute,
+  } as any)
 const DesktopStudioProjectIdImagesResourceUidDetailIndexRoute =
   DesktopStudioProjectIdImagesResourceUidDetailIndexRouteImport.update({
     id: "/",
@@ -2396,6 +2491,20 @@ const DesktopStudioProjectIdImagesResourceUidDetailUsageRoute =
     path: "/usage",
     getParentRoute: () => DesktopStudioProjectIdImagesResourceUidDetailRoute,
   } as any)
+const DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute =
+  DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute,
+  } as any)
+const DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute =
+  DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () =>
+      DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute,
+  } as any)
 const DesktopStudioProjectIdItemsItemUidDetailIndexRoute =
   DesktopStudioProjectIdItemsItemUidDetailIndexRouteImport.update({
     id: "/",
@@ -2413,6 +2522,18 @@ const DesktopStudioProjectIdItemsItemUidFormSectionIdRoute =
     id: "/$sectionId",
     path: "/$sectionId",
     getParentRoute: () => DesktopStudioProjectIdItemsItemUidFormRoute,
+  } as any)
+const DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute =
+  DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute,
+  } as any)
+const DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute =
+  DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () => DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute,
   } as any)
 const DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute =
   DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport.update({
@@ -2456,6 +2577,18 @@ const MyStudioProjectIdArtworkResourceUidDetailUsageRoute =
     path: "/usage",
     getParentRoute: () => MyStudioProjectIdArtworkResourceUidDetailRoute,
   } as any)
+const MyStudioProjectIdConditionsConditionUidDetailIndexRoute =
+  MyStudioProjectIdConditionsConditionUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => MyStudioProjectIdConditionsConditionUidDetailRoute,
+  } as any)
+const MyStudioProjectIdConditionsConditionUidDetailDeleteRoute =
+  MyStudioProjectIdConditionsConditionUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () => MyStudioProjectIdConditionsConditionUidDetailRoute,
+  } as any)
 const MyStudioProjectIdImagesResourceUidDetailIndexRoute =
   MyStudioProjectIdImagesResourceUidDetailIndexRouteImport.update({
     id: "/",
@@ -2486,6 +2619,18 @@ const MyStudioProjectIdImagesResourceUidDetailUsageRoute =
     path: "/usage",
     getParentRoute: () => MyStudioProjectIdImagesResourceUidDetailRoute,
   } as any)
+const MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute =
+  MyStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => MyStudioProjectIdInfluencesInfluenceUidDetailRoute,
+  } as any)
+const MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute =
+  MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () => MyStudioProjectIdInfluencesInfluenceUidDetailRoute,
+  } as any)
 const MyStudioProjectIdItemsItemUidDetailIndexRoute =
   MyStudioProjectIdItemsItemUidDetailIndexRouteImport.update({
     id: "/",
@@ -2503,6 +2648,18 @@ const MyStudioProjectIdItemsItemUidFormSectionIdRoute =
     id: "/$sectionId",
     path: "/$sectionId",
     getParentRoute: () => MyStudioProjectIdItemsItemUidFormRoute,
+  } as any)
+const MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute =
+  MyStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => MyStudioProjectIdRulesetsRuleSetUidDetailRoute,
+  } as any)
+const MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute =
+  MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () => MyStudioProjectIdRulesetsRuleSetUidDetailRoute,
   } as any)
 const MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute =
   MyStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport.update({
@@ -2551,6 +2708,22 @@ const StudioDemoStudioProjectIdArtworkResourceUidDetailUsageRoute =
     getParentRoute: () =>
       StudioDemoStudioProjectIdArtworkResourceUidDetailRoute,
   } as any)
+const StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute =
+  StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      StudioDemoStudioProjectIdConditionsConditionUidDetailRoute,
+  } as any)
+const StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute =
+  StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRouteImport.update(
+    {
+      id: "/delete",
+      path: "/delete",
+      getParentRoute: () =>
+        StudioDemoStudioProjectIdConditionsConditionUidDetailRoute,
+    } as any,
+  )
 const StudioDemoStudioProjectIdImagesResourceUidDetailIndexRoute =
   StudioDemoStudioProjectIdImagesResourceUidDetailIndexRouteImport.update({
     id: "/",
@@ -2581,6 +2754,22 @@ const StudioDemoStudioProjectIdImagesResourceUidDetailUsageRoute =
     path: "/usage",
     getParentRoute: () => StudioDemoStudioProjectIdImagesResourceUidDetailRoute,
   } as any)
+const StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute =
+  StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute,
+  } as any)
+const StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute =
+  StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport.update(
+    {
+      id: "/delete",
+      path: "/delete",
+      getParentRoute: () =>
+        StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute,
+    } as any,
+  )
 const StudioDemoStudioProjectIdItemsItemUidDetailIndexRoute =
   StudioDemoStudioProjectIdItemsItemUidDetailIndexRouteImport.update({
     id: "/",
@@ -2598,6 +2787,20 @@ const StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute =
     id: "/$sectionId",
     path: "/$sectionId",
     getParentRoute: () => StudioDemoStudioProjectIdItemsItemUidFormRoute,
+  } as any)
+const StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute =
+  StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute,
+  } as any)
+const StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute =
+  StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () =>
+      StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute,
   } as any)
 const StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute =
   StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport.update({
@@ -2887,12 +3090,14 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
   "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/desktop/studio/$projectId/conditions/$conditionUid/detail": typeof DesktopStudioProjectIdConditionsConditionUidDetailRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail": typeof DesktopStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  "/desktop/studio/$projectId/conditions/$conditionUid/form": typeof DesktopStudioProjectIdConditionsConditionUidFormRoute
   "/desktop/studio/$projectId/cursors/$cursorId/delete": typeof DesktopStudioProjectIdCursorsCursorIdDeleteRoute
   "/desktop/studio/$projectId/cursors/$cursorId/edit": typeof DesktopStudioProjectIdCursorsCursorIdEditRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
-  "/desktop/studio/$projectId/influences/$influenceUid/detail": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  "/desktop/studio/$projectId/influences/$influenceUid/form": typeof DesktopStudioProjectIdInfluencesInfluenceUidFormRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/desktop/studio/$projectId/items/$itemUid/form": typeof DesktopStudioProjectIdItemsItemUidFormRouteWithChildren
   "/desktop/studio/$projectId/materials/$materialUid/detail": typeof DesktopStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -2900,19 +3105,22 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/playlists/$playlistUid/detail": typeof DesktopStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/desktop/studio/$projectId/project/detail/$sectionId": typeof DesktopStudioProjectIdProjectDetailSectionIdRoute
   "/desktop/studio/$projectId/project/form/$sectionId": typeof DesktopStudioProjectIdProjectFormSectionIdRoute
-  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/form": typeof DesktopStudioProjectIdRulesetsRuleSetUidFormRoute
   "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId": typeof DesktopStudioProjectIdSfxResourceUidSectionIdRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/form": typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/desktop/studio/$projectId/spaces/new/$sectionId": typeof DesktopStudioProjectIdSpacesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail": typeof MyStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
   "/my/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof MyStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/my/studio/$projectId/conditions/$conditionUid/detail": typeof MyStudioProjectIdConditionsConditionUidDetailRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail": typeof MyStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  "/my/studio/$projectId/conditions/$conditionUid/form": typeof MyStudioProjectIdConditionsConditionUidFormRoute
   "/my/studio/$projectId/cursors/$cursorId/delete": typeof MyStudioProjectIdCursorsCursorIdDeleteRoute
   "/my/studio/$projectId/cursors/$cursorId/edit": typeof MyStudioProjectIdCursorsCursorIdEditRoute
   "/my/studio/$projectId/images/$resourceUid/detail": typeof MyStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/images/$resourceUid/edit": typeof MyStudioProjectIdImagesResourceUidEditRoute
-  "/my/studio/$projectId/influences/$influenceUid/detail": typeof MyStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail": typeof MyStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  "/my/studio/$projectId/influences/$influenceUid/form": typeof MyStudioProjectIdInfluencesInfluenceUidFormRoute
   "/my/studio/$projectId/items/$itemUid/detail": typeof MyStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/my/studio/$projectId/items/$itemUid/form": typeof MyStudioProjectIdItemsItemUidFormRouteWithChildren
   "/my/studio/$projectId/materials/$materialUid/detail": typeof MyStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -2920,19 +3128,22 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/playlists/$playlistUid/detail": typeof MyStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/my/studio/$projectId/project/detail/$sectionId": typeof MyStudioProjectIdProjectDetailSectionIdRoute
   "/my/studio/$projectId/project/form/$sectionId": typeof MyStudioProjectIdProjectFormSectionIdRoute
-  "/my/studio/$projectId/rulesets/$ruleSetUid/detail": typeof MyStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail": typeof MyStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  "/my/studio/$projectId/rulesets/$ruleSetUid/form": typeof MyStudioProjectIdRulesetsRuleSetUidFormRoute
   "/my/studio/$projectId/sfx/$resourceUid/$sectionId": typeof MyStudioProjectIdSfxResourceUidSectionIdRoute
   "/my/studio/$projectId/spaces/$spaceUid/form": typeof MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/my/studio/$projectId/spaces/new/$sectionId": typeof MyStudioProjectIdSpacesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/form": typeof StudioDemoStudioProjectIdConditionsConditionUidFormRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/delete": typeof StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/edit": typeof StudioDemoStudioProjectIdCursorsCursorIdEditRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail": typeof StudioDemoStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
-  "/studio-demo/studio/$projectId/influences/$influenceUid/detail": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  "/studio-demo/studio/$projectId/influences/$influenceUid/form": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail": typeof StudioDemoStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/items/$itemUid/form": typeof StudioDemoStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/materials/$materialUid/detail": typeof StudioDemoStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -2940,7 +3151,8 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/playlists/$playlistUid/detail": typeof StudioDemoStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/studio-demo/studio/$projectId/project/detail/$sectionId": typeof StudioDemoStudioProjectIdProjectDetailSectionIdRoute
   "/studio-demo/studio/$projectId/project/form/$sectionId": typeof StudioDemoStudioProjectIdProjectFormSectionIdRoute
-  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute
   "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/form": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/spaces/new/$sectionId": typeof StudioDemoStudioProjectIdSpacesNewSectionIdRoute
@@ -2954,47 +3166,65 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/notes": typeof DesktopStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/overview": typeof DesktopStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/usage": typeof DesktopStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete": typeof DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/delete": typeof DesktopStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/notes": typeof DesktopStudioProjectIdImagesResourceUidDetailNotesRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/overview": typeof DesktopStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/usage": typeof DesktopStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail/delete": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId": typeof DesktopStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/desktop/studio/$projectId/items/$itemUid/form/$sectionId": typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/delete": typeof MyStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/notes": typeof MyStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/overview": typeof MyStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/usage": typeof MyStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail/delete": typeof MyStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/my/studio/$projectId/images/$resourceUid/detail/delete": typeof MyStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/my/studio/$projectId/images/$resourceUid/detail/notes": typeof MyStudioProjectIdImagesResourceUidDetailNotesRoute
   "/my/studio/$projectId/images/$resourceUid/detail/overview": typeof MyStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/my/studio/$projectId/images/$resourceUid/detail/usage": typeof MyStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail/delete": typeof MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/my/studio/$projectId/items/$itemUid/detail/$sectionId": typeof MyStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/my/studio/$projectId/items/$itemUid/form/$sectionId": typeof MyStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdImagesResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/": typeof DesktopStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail/": typeof DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/": typeof DesktopStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail/": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/": typeof DesktopStudioProjectIdItemsItemUidDetailIndexRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/": typeof MyStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail/": typeof MyStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/my/studio/$projectId/images/$resourceUid/detail/": typeof MyStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail/": typeof MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/my/studio/$projectId/items/$itemUid/detail/": typeof MyStudioProjectIdItemsItemUidDetailIndexRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail/": typeof MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/": typeof StudioDemoStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail/": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/": typeof StudioDemoStudioProjectIdItemsItemUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
@@ -3207,52 +3437,52 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/spaces": typeof StudioDemoStudioProjectIdSpacesIndexRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
   "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/desktop/studio/$projectId/conditions/$conditionUid/detail": typeof DesktopStudioProjectIdConditionsConditionUidDetailRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/form": typeof DesktopStudioProjectIdConditionsConditionUidFormRoute
   "/desktop/studio/$projectId/cursors/$cursorId/delete": typeof DesktopStudioProjectIdCursorsCursorIdDeleteRoute
   "/desktop/studio/$projectId/cursors/$cursorId/edit": typeof DesktopStudioProjectIdCursorsCursorIdEditRoute
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
-  "/desktop/studio/$projectId/influences/$influenceUid/detail": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/form": typeof DesktopStudioProjectIdInfluencesInfluenceUidFormRoute
   "/desktop/studio/$projectId/items/$itemUid/form": typeof DesktopStudioProjectIdItemsItemUidFormRouteWithChildren
   "/desktop/studio/$projectId/materials/$materialUid/detail": typeof DesktopStudioProjectIdMaterialsMaterialUidDetailRoute
   "/desktop/studio/$projectId/music/$resourceUid/$sectionId": typeof DesktopStudioProjectIdMusicResourceUidSectionIdRoute
   "/desktop/studio/$projectId/playlists/$playlistUid/detail": typeof DesktopStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/desktop/studio/$projectId/project/detail/$sectionId": typeof DesktopStudioProjectIdProjectDetailSectionIdRoute
   "/desktop/studio/$projectId/project/form/$sectionId": typeof DesktopStudioProjectIdProjectFormSectionIdRoute
-  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/form": typeof DesktopStudioProjectIdRulesetsRuleSetUidFormRoute
   "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId": typeof DesktopStudioProjectIdSfxResourceUidSectionIdRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/form": typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/desktop/studio/$projectId/spaces/new/$sectionId": typeof DesktopStudioProjectIdSpacesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
   "/my/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof MyStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/my/studio/$projectId/conditions/$conditionUid/detail": typeof MyStudioProjectIdConditionsConditionUidDetailRoute
+  "/my/studio/$projectId/conditions/$conditionUid/form": typeof MyStudioProjectIdConditionsConditionUidFormRoute
   "/my/studio/$projectId/cursors/$cursorId/delete": typeof MyStudioProjectIdCursorsCursorIdDeleteRoute
   "/my/studio/$projectId/cursors/$cursorId/edit": typeof MyStudioProjectIdCursorsCursorIdEditRoute
   "/my/studio/$projectId/images/$resourceUid/edit": typeof MyStudioProjectIdImagesResourceUidEditRoute
-  "/my/studio/$projectId/influences/$influenceUid/detail": typeof MyStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/my/studio/$projectId/influences/$influenceUid/form": typeof MyStudioProjectIdInfluencesInfluenceUidFormRoute
   "/my/studio/$projectId/items/$itemUid/form": typeof MyStudioProjectIdItemsItemUidFormRouteWithChildren
   "/my/studio/$projectId/materials/$materialUid/detail": typeof MyStudioProjectIdMaterialsMaterialUidDetailRoute
   "/my/studio/$projectId/music/$resourceUid/$sectionId": typeof MyStudioProjectIdMusicResourceUidSectionIdRoute
   "/my/studio/$projectId/playlists/$playlistUid/detail": typeof MyStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/my/studio/$projectId/project/detail/$sectionId": typeof MyStudioProjectIdProjectDetailSectionIdRoute
   "/my/studio/$projectId/project/form/$sectionId": typeof MyStudioProjectIdProjectFormSectionIdRoute
-  "/my/studio/$projectId/rulesets/$ruleSetUid/detail": typeof MyStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/form": typeof MyStudioProjectIdRulesetsRuleSetUidFormRoute
   "/my/studio/$projectId/sfx/$resourceUid/$sectionId": typeof MyStudioProjectIdSfxResourceUidSectionIdRoute
   "/my/studio/$projectId/spaces/$spaceUid/form": typeof MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/my/studio/$projectId/spaces/new/$sectionId": typeof MyStudioProjectIdSpacesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/form": typeof StudioDemoStudioProjectIdConditionsConditionUidFormRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/delete": typeof StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/edit": typeof StudioDemoStudioProjectIdCursorsCursorIdEditRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
-  "/studio-demo/studio/$projectId/influences/$influenceUid/detail": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/form": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form": typeof StudioDemoStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/materials/$materialUid/detail": typeof StudioDemoStudioProjectIdMaterialsMaterialUidDetailRoute
   "/studio-demo/studio/$projectId/music/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdMusicResourceUidSectionIdRoute
   "/studio-demo/studio/$projectId/playlists/$playlistUid/detail": typeof StudioDemoStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/studio-demo/studio/$projectId/project/detail/$sectionId": typeof StudioDemoStudioProjectIdProjectDetailSectionIdRoute
   "/studio-demo/studio/$projectId/project/form/$sectionId": typeof StudioDemoStudioProjectIdProjectFormSectionIdRoute
-  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute
   "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/form": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/spaces/new/$sectionId": typeof StudioDemoStudioProjectIdSpacesNewSectionIdRoute
@@ -3266,47 +3496,65 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/notes": typeof DesktopStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/overview": typeof DesktopStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/usage": typeof DesktopStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete": typeof DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/delete": typeof DesktopStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/notes": typeof DesktopStudioProjectIdImagesResourceUidDetailNotesRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/overview": typeof DesktopStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/usage": typeof DesktopStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail/delete": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId": typeof DesktopStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/desktop/studio/$projectId/items/$itemUid/form/$sectionId": typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/delete": typeof MyStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/notes": typeof MyStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/overview": typeof MyStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/usage": typeof MyStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail/delete": typeof MyStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/my/studio/$projectId/images/$resourceUid/detail/delete": typeof MyStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/my/studio/$projectId/images/$resourceUid/detail/notes": typeof MyStudioProjectIdImagesResourceUidDetailNotesRoute
   "/my/studio/$projectId/images/$resourceUid/detail/overview": typeof MyStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/my/studio/$projectId/images/$resourceUid/detail/usage": typeof MyStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail/delete": typeof MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/my/studio/$projectId/items/$itemUid/detail/$sectionId": typeof MyStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/my/studio/$projectId/items/$itemUid/form/$sectionId": typeof MyStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdImagesResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail": typeof DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailIndexRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail": typeof MyStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail": typeof MyStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/my/studio/$projectId/images/$resourceUid/detail": typeof MyStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail": typeof MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/my/studio/$projectId/items/$itemUid/detail": typeof MyStudioProjectIdItemsItemUidDetailIndexRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail": typeof MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail": typeof StudioDemoStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail": typeof StudioDemoStudioProjectIdItemsItemUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -3586,12 +3834,14 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
   "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/desktop/studio/$projectId/conditions/$conditionUid/detail": typeof DesktopStudioProjectIdConditionsConditionUidDetailRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail": typeof DesktopStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  "/desktop/studio/$projectId/conditions/$conditionUid/form": typeof DesktopStudioProjectIdConditionsConditionUidFormRoute
   "/desktop/studio/$projectId/cursors/$cursorId/delete": typeof DesktopStudioProjectIdCursorsCursorIdDeleteRoute
   "/desktop/studio/$projectId/cursors/$cursorId/edit": typeof DesktopStudioProjectIdCursorsCursorIdEditRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
-  "/desktop/studio/$projectId/influences/$influenceUid/detail": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  "/desktop/studio/$projectId/influences/$influenceUid/form": typeof DesktopStudioProjectIdInfluencesInfluenceUidFormRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/desktop/studio/$projectId/items/$itemUid/form": typeof DesktopStudioProjectIdItemsItemUidFormRouteWithChildren
   "/desktop/studio/$projectId/materials/$materialUid/detail": typeof DesktopStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -3599,19 +3849,22 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/playlists/$playlistUid/detail": typeof DesktopStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/desktop/studio/$projectId/project/detail/$sectionId": typeof DesktopStudioProjectIdProjectDetailSectionIdRoute
   "/desktop/studio/$projectId/project/form/$sectionId": typeof DesktopStudioProjectIdProjectFormSectionIdRoute
-  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/form": typeof DesktopStudioProjectIdRulesetsRuleSetUidFormRoute
   "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId": typeof DesktopStudioProjectIdSfxResourceUidSectionIdRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/form": typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/desktop/studio/$projectId/spaces/new/$sectionId": typeof DesktopStudioProjectIdSpacesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail": typeof MyStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
   "/my/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof MyStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/my/studio/$projectId/conditions/$conditionUid/detail": typeof MyStudioProjectIdConditionsConditionUidDetailRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail": typeof MyStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  "/my/studio/$projectId/conditions/$conditionUid/form": typeof MyStudioProjectIdConditionsConditionUidFormRoute
   "/my/studio/$projectId/cursors/$cursorId/delete": typeof MyStudioProjectIdCursorsCursorIdDeleteRoute
   "/my/studio/$projectId/cursors/$cursorId/edit": typeof MyStudioProjectIdCursorsCursorIdEditRoute
   "/my/studio/$projectId/images/$resourceUid/detail": typeof MyStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/images/$resourceUid/edit": typeof MyStudioProjectIdImagesResourceUidEditRoute
-  "/my/studio/$projectId/influences/$influenceUid/detail": typeof MyStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail": typeof MyStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  "/my/studio/$projectId/influences/$influenceUid/form": typeof MyStudioProjectIdInfluencesInfluenceUidFormRoute
   "/my/studio/$projectId/items/$itemUid/detail": typeof MyStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/my/studio/$projectId/items/$itemUid/form": typeof MyStudioProjectIdItemsItemUidFormRouteWithChildren
   "/my/studio/$projectId/materials/$materialUid/detail": typeof MyStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -3619,19 +3872,22 @@ export interface FileRoutesById {
   "/my/studio/$projectId/playlists/$playlistUid/detail": typeof MyStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/my/studio/$projectId/project/detail/$sectionId": typeof MyStudioProjectIdProjectDetailSectionIdRoute
   "/my/studio/$projectId/project/form/$sectionId": typeof MyStudioProjectIdProjectFormSectionIdRoute
-  "/my/studio/$projectId/rulesets/$ruleSetUid/detail": typeof MyStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail": typeof MyStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  "/my/studio/$projectId/rulesets/$ruleSetUid/form": typeof MyStudioProjectIdRulesetsRuleSetUidFormRoute
   "/my/studio/$projectId/sfx/$resourceUid/$sectionId": typeof MyStudioProjectIdSfxResourceUidSectionIdRoute
   "/my/studio/$projectId/spaces/$spaceUid/form": typeof MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/my/studio/$projectId/spaces/new/$sectionId": typeof MyStudioProjectIdSpacesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRoute
-  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/form": typeof StudioDemoStudioProjectIdConditionsConditionUidFormRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/delete": typeof StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/edit": typeof StudioDemoStudioProjectIdCursorsCursorIdEditRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail": typeof StudioDemoStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
-  "/studio-demo/studio/$projectId/influences/$influenceUid/detail": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  "/studio-demo/studio/$projectId/influences/$influenceUid/form": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail": typeof StudioDemoStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/items/$itemUid/form": typeof StudioDemoStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/materials/$materialUid/detail": typeof StudioDemoStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -3639,7 +3895,8 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/playlists/$playlistUid/detail": typeof StudioDemoStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/studio-demo/studio/$projectId/project/detail/$sectionId": typeof StudioDemoStudioProjectIdProjectDetailSectionIdRoute
   "/studio-demo/studio/$projectId/project/form/$sectionId": typeof StudioDemoStudioProjectIdProjectFormSectionIdRoute
-  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute
   "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/form": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/spaces/new/$sectionId": typeof StudioDemoStudioProjectIdSpacesNewSectionIdRoute
@@ -3653,47 +3910,65 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/notes": typeof DesktopStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/overview": typeof DesktopStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/usage": typeof DesktopStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete": typeof DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/delete": typeof DesktopStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/notes": typeof DesktopStudioProjectIdImagesResourceUidDetailNotesRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/overview": typeof DesktopStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/usage": typeof DesktopStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail/delete": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId": typeof DesktopStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/desktop/studio/$projectId/items/$itemUid/form/$sectionId": typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/delete": typeof MyStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/notes": typeof MyStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/overview": typeof MyStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/usage": typeof MyStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail/delete": typeof MyStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/my/studio/$projectId/images/$resourceUid/detail/delete": typeof MyStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/my/studio/$projectId/images/$resourceUid/detail/notes": typeof MyStudioProjectIdImagesResourceUidDetailNotesRoute
   "/my/studio/$projectId/images/$resourceUid/detail/overview": typeof MyStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/my/studio/$projectId/images/$resourceUid/detail/usage": typeof MyStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail/delete": typeof MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/my/studio/$projectId/items/$itemUid/detail/$sectionId": typeof MyStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/my/studio/$projectId/items/$itemUid/form/$sectionId": typeof MyStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdImagesResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdImagesResourceUidDetailUsageRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/": typeof DesktopStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/desktop/studio/$projectId/conditions/$conditionUid/detail/": typeof DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/": typeof DesktopStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/desktop/studio/$projectId/influences/$influenceUid/detail/": typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/": typeof DesktopStudioProjectIdItemsItemUidDetailIndexRoute
+  "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/": typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/": typeof MyStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/my/studio/$projectId/conditions/$conditionUid/detail/": typeof MyStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/my/studio/$projectId/images/$resourceUid/detail/": typeof MyStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/my/studio/$projectId/influences/$influenceUid/detail/": typeof MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/my/studio/$projectId/items/$itemUid/detail/": typeof MyStudioProjectIdItemsItemUidDetailIndexRoute
+  "/my/studio/$projectId/rulesets/$ruleSetUid/detail/": typeof MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/": typeof StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/": typeof StudioDemoStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/influences/$influenceUid/detail/": typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/": typeof StudioDemoStudioProjectIdItemsItemUidDetailIndexRoute
+  "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/": typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -3973,11 +4248,13 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
     | "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/desktop/studio/$projectId/conditions/$conditionUid/detail"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/form"
     | "/desktop/studio/$projectId/cursors/$cursorId/delete"
     | "/desktop/studio/$projectId/cursors/$cursorId/edit"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/influences/$influenceUid/detail"
+    | "/desktop/studio/$projectId/influences/$influenceUid/form"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
     | "/desktop/studio/$projectId/items/$itemUid/form"
     | "/desktop/studio/$projectId/materials/$materialUid/detail"
@@ -3986,6 +4263,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/project/detail/$sectionId"
     | "/desktop/studio/$projectId/project/form/$sectionId"
     | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/desktop/studio/$projectId/spaces/$spaceUid/form"
     | "/desktop/studio/$projectId/spaces/new/$sectionId"
@@ -3993,11 +4271,13 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/my/studio/$projectId/conditions/$conditionUid/detail"
+    | "/my/studio/$projectId/conditions/$conditionUid/form"
     | "/my/studio/$projectId/cursors/$cursorId/delete"
     | "/my/studio/$projectId/cursors/$cursorId/edit"
     | "/my/studio/$projectId/images/$resourceUid/detail"
     | "/my/studio/$projectId/images/$resourceUid/edit"
     | "/my/studio/$projectId/influences/$influenceUid/detail"
+    | "/my/studio/$projectId/influences/$influenceUid/form"
     | "/my/studio/$projectId/items/$itemUid/detail"
     | "/my/studio/$projectId/items/$itemUid/form"
     | "/my/studio/$projectId/materials/$materialUid/detail"
@@ -4006,6 +4286,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/project/detail/$sectionId"
     | "/my/studio/$projectId/project/form/$sectionId"
     | "/my/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/my/studio/$projectId/spaces/$spaceUid/form"
     | "/my/studio/$projectId/spaces/new/$sectionId"
@@ -4013,11 +4294,13 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/form"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/influences/$influenceUid/detail"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/form"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail"
     | "/studio-demo/studio/$projectId/items/$itemUid/form"
     | "/studio-demo/studio/$projectId/materials/$materialUid/detail"
@@ -4026,6 +4309,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/project/detail/$sectionId"
     | "/studio-demo/studio/$projectId/project/form/$sectionId"
     | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
     | "/studio-demo/studio/$projectId/spaces/new/$sectionId"
@@ -4039,47 +4323,65 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/delete"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/notes"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/overview"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/desktop/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/my/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/my/studio/$projectId/images/$resourceUid/detail/delete"
     | "/my/studio/$projectId/images/$resourceUid/detail/notes"
     | "/my/studio/$projectId/images/$resourceUid/detail/overview"
     | "/my/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/my/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/my/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/my/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/detail/"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/"
+    | "/desktop/studio/$projectId/influences/$influenceUid/detail/"
     | "/desktop/studio/$projectId/items/$itemUid/detail/"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/"
+    | "/my/studio/$projectId/conditions/$conditionUid/detail/"
     | "/my/studio/$projectId/images/$resourceUid/detail/"
+    | "/my/studio/$projectId/influences/$influenceUid/detail/"
     | "/my/studio/$projectId/items/$itemUid/detail/"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/detail/"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/detail/"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
@@ -4292,52 +4594,52 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/spaces"
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
     | "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
-    | "/desktop/studio/$projectId/conditions/$conditionUid/detail"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/form"
     | "/desktop/studio/$projectId/cursors/$cursorId/delete"
     | "/desktop/studio/$projectId/cursors/$cursorId/edit"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
-    | "/desktop/studio/$projectId/influences/$influenceUid/detail"
+    | "/desktop/studio/$projectId/influences/$influenceUid/form"
     | "/desktop/studio/$projectId/items/$itemUid/form"
     | "/desktop/studio/$projectId/materials/$materialUid/detail"
     | "/desktop/studio/$projectId/music/$resourceUid/$sectionId"
     | "/desktop/studio/$projectId/playlists/$playlistUid/detail"
     | "/desktop/studio/$projectId/project/detail/$sectionId"
     | "/desktop/studio/$projectId/project/form/$sectionId"
-    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/desktop/studio/$projectId/spaces/$spaceUid/form"
     | "/desktop/studio/$projectId/spaces/new/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
-    | "/my/studio/$projectId/conditions/$conditionUid/detail"
+    | "/my/studio/$projectId/conditions/$conditionUid/form"
     | "/my/studio/$projectId/cursors/$cursorId/delete"
     | "/my/studio/$projectId/cursors/$cursorId/edit"
     | "/my/studio/$projectId/images/$resourceUid/edit"
-    | "/my/studio/$projectId/influences/$influenceUid/detail"
+    | "/my/studio/$projectId/influences/$influenceUid/form"
     | "/my/studio/$projectId/items/$itemUid/form"
     | "/my/studio/$projectId/materials/$materialUid/detail"
     | "/my/studio/$projectId/music/$resourceUid/$sectionId"
     | "/my/studio/$projectId/playlists/$playlistUid/detail"
     | "/my/studio/$projectId/project/detail/$sectionId"
     | "/my/studio/$projectId/project/form/$sectionId"
-    | "/my/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/my/studio/$projectId/spaces/$spaceUid/form"
     | "/my/studio/$projectId/spaces/new/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
-    | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/form"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
-    | "/studio-demo/studio/$projectId/influences/$influenceUid/detail"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/form"
     | "/studio-demo/studio/$projectId/items/$itemUid/form"
     | "/studio-demo/studio/$projectId/materials/$materialUid/detail"
     | "/studio-demo/studio/$projectId/music/$resourceUid/$sectionId"
     | "/studio-demo/studio/$projectId/playlists/$playlistUid/detail"
     | "/studio-demo/studio/$projectId/project/detail/$sectionId"
     | "/studio-demo/studio/$projectId/project/form/$sectionId"
-    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
     | "/studio-demo/studio/$projectId/spaces/new/$sectionId"
@@ -4351,47 +4653,65 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/delete"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/notes"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/overview"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/desktop/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/my/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/my/studio/$projectId/images/$resourceUid/detail/delete"
     | "/my/studio/$projectId/images/$resourceUid/detail/notes"
     | "/my/studio/$projectId/images/$resourceUid/detail/overview"
     | "/my/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/my/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/my/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/my/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
+    | "/desktop/studio/$projectId/influences/$influenceUid/detail"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail"
     | "/my/studio/$projectId/artwork/$resourceUid/detail"
+    | "/my/studio/$projectId/conditions/$conditionUid/detail"
     | "/my/studio/$projectId/images/$resourceUid/detail"
+    | "/my/studio/$projectId/influences/$influenceUid/detail"
     | "/my/studio/$projectId/items/$itemUid/detail"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/detail"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/detail"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail"
   id:
     | "__root__"
     | "/"
@@ -4671,11 +4991,13 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
     | "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/desktop/studio/$projectId/conditions/$conditionUid/detail"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/form"
     | "/desktop/studio/$projectId/cursors/$cursorId/delete"
     | "/desktop/studio/$projectId/cursors/$cursorId/edit"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/influences/$influenceUid/detail"
+    | "/desktop/studio/$projectId/influences/$influenceUid/form"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
     | "/desktop/studio/$projectId/items/$itemUid/form"
     | "/desktop/studio/$projectId/materials/$materialUid/detail"
@@ -4684,6 +5006,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/project/detail/$sectionId"
     | "/desktop/studio/$projectId/project/form/$sectionId"
     | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/desktop/studio/$projectId/spaces/$spaceUid/form"
     | "/desktop/studio/$projectId/spaces/new/$sectionId"
@@ -4691,11 +5014,13 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/my/studio/$projectId/conditions/$conditionUid/detail"
+    | "/my/studio/$projectId/conditions/$conditionUid/form"
     | "/my/studio/$projectId/cursors/$cursorId/delete"
     | "/my/studio/$projectId/cursors/$cursorId/edit"
     | "/my/studio/$projectId/images/$resourceUid/detail"
     | "/my/studio/$projectId/images/$resourceUid/edit"
     | "/my/studio/$projectId/influences/$influenceUid/detail"
+    | "/my/studio/$projectId/influences/$influenceUid/form"
     | "/my/studio/$projectId/items/$itemUid/detail"
     | "/my/studio/$projectId/items/$itemUid/form"
     | "/my/studio/$projectId/materials/$materialUid/detail"
@@ -4704,6 +5029,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/project/detail/$sectionId"
     | "/my/studio/$projectId/project/form/$sectionId"
     | "/my/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/my/studio/$projectId/spaces/$spaceUid/form"
     | "/my/studio/$projectId/spaces/new/$sectionId"
@@ -4711,11 +5037,13 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/form"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/influences/$influenceUid/detail"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/form"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail"
     | "/studio-demo/studio/$projectId/items/$itemUid/form"
     | "/studio-demo/studio/$projectId/materials/$materialUid/detail"
@@ -4724,6 +5052,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/project/detail/$sectionId"
     | "/studio-demo/studio/$projectId/project/form/$sectionId"
     | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form"
     | "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
     | "/studio-demo/studio/$projectId/spaces/new/$sectionId"
@@ -4737,47 +5066,65 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/delete"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/notes"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/overview"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/desktop/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/my/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/my/studio/$projectId/images/$resourceUid/detail/delete"
     | "/my/studio/$projectId/images/$resourceUid/detail/notes"
     | "/my/studio/$projectId/images/$resourceUid/detail/overview"
     | "/my/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/my/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/my/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/my/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/"
+    | "/desktop/studio/$projectId/conditions/$conditionUid/detail/"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/"
+    | "/desktop/studio/$projectId/influences/$influenceUid/detail/"
     | "/desktop/studio/$projectId/items/$itemUid/detail/"
+    | "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/"
+    | "/my/studio/$projectId/conditions/$conditionUid/detail/"
     | "/my/studio/$projectId/images/$resourceUid/detail/"
+    | "/my/studio/$projectId/influences/$influenceUid/detail/"
     | "/my/studio/$projectId/items/$itemUid/detail/"
+    | "/my/studio/$projectId/rulesets/$ruleSetUid/detail/"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/"
+    | "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/"
+    | "/studio-demo/studio/$projectId/influences/$influenceUid/detail/"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/"
+    | "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -6756,6 +7103,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailRouteImport
       parentRoute: typeof DesktopStudioProjectIdConditionsConditionUidRoute
     }
+    "/desktop/studio/$projectId/conditions/$conditionUid/form": {
+      id: "/desktop/studio/$projectId/conditions/$conditionUid/form"
+      path: "/form"
+      fullPath: "/desktop/studio/$projectId/conditions/$conditionUid/form"
+      preLoaderRoute: typeof DesktopStudioProjectIdConditionsConditionUidFormRouteImport
+      parentRoute: typeof DesktopStudioProjectIdConditionsConditionUidRoute
+    }
     "/desktop/studio/$projectId/cursors/$cursorId/delete": {
       id: "/desktop/studio/$projectId/cursors/$cursorId/delete"
       path: "/delete"
@@ -6789,6 +7143,13 @@ declare module "@tanstack/react-router" {
       path: "/detail"
       fullPath: "/desktop/studio/$projectId/influences/$influenceUid/detail"
       preLoaderRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteImport
+      parentRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidRoute
+    }
+    "/desktop/studio/$projectId/influences/$influenceUid/form": {
+      id: "/desktop/studio/$projectId/influences/$influenceUid/form"
+      path: "/form"
+      fullPath: "/desktop/studio/$projectId/influences/$influenceUid/form"
+      preLoaderRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidFormRouteImport
       parentRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidRoute
     }
     "/desktop/studio/$projectId/items/$itemUid/detail": {
@@ -6861,6 +7222,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteImport
       parentRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidRoute
     }
+    "/desktop/studio/$projectId/rulesets/$ruleSetUid/form": {
+      id: "/desktop/studio/$projectId/rulesets/$ruleSetUid/form"
+      path: "/form"
+      fullPath: "/desktop/studio/$projectId/rulesets/$ruleSetUid/form"
+      preLoaderRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidFormRouteImport
+      parentRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidRoute
+    }
     "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId": {
       id: "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
       path: "/$resourceUid/$sectionId"
@@ -6910,6 +7278,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdConditionsConditionUidDetailRouteImport
       parentRoute: typeof MyStudioProjectIdConditionsConditionUidRoute
     }
+    "/my/studio/$projectId/conditions/$conditionUid/form": {
+      id: "/my/studio/$projectId/conditions/$conditionUid/form"
+      path: "/form"
+      fullPath: "/my/studio/$projectId/conditions/$conditionUid/form"
+      preLoaderRoute: typeof MyStudioProjectIdConditionsConditionUidFormRouteImport
+      parentRoute: typeof MyStudioProjectIdConditionsConditionUidRoute
+    }
     "/my/studio/$projectId/cursors/$cursorId/delete": {
       id: "/my/studio/$projectId/cursors/$cursorId/delete"
       path: "/delete"
@@ -6943,6 +7318,13 @@ declare module "@tanstack/react-router" {
       path: "/detail"
       fullPath: "/my/studio/$projectId/influences/$influenceUid/detail"
       preLoaderRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailRouteImport
+      parentRoute: typeof MyStudioProjectIdInfluencesInfluenceUidRoute
+    }
+    "/my/studio/$projectId/influences/$influenceUid/form": {
+      id: "/my/studio/$projectId/influences/$influenceUid/form"
+      path: "/form"
+      fullPath: "/my/studio/$projectId/influences/$influenceUid/form"
+      preLoaderRoute: typeof MyStudioProjectIdInfluencesInfluenceUidFormRouteImport
       parentRoute: typeof MyStudioProjectIdInfluencesInfluenceUidRoute
     }
     "/my/studio/$projectId/items/$itemUid/detail": {
@@ -7015,6 +7397,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailRouteImport
       parentRoute: typeof MyStudioProjectIdRulesetsRuleSetUidRoute
     }
+    "/my/studio/$projectId/rulesets/$ruleSetUid/form": {
+      id: "/my/studio/$projectId/rulesets/$ruleSetUid/form"
+      path: "/form"
+      fullPath: "/my/studio/$projectId/rulesets/$ruleSetUid/form"
+      preLoaderRoute: typeof MyStudioProjectIdRulesetsRuleSetUidFormRouteImport
+      parentRoute: typeof MyStudioProjectIdRulesetsRuleSetUidRoute
+    }
     "/my/studio/$projectId/sfx/$resourceUid/$sectionId": {
       id: "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
       path: "/$resourceUid/$sectionId"
@@ -7064,6 +7453,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidRoute
     }
+    "/studio-demo/studio/$projectId/conditions/$conditionUid/form": {
+      id: "/studio-demo/studio/$projectId/conditions/$conditionUid/form"
+      path: "/form"
+      fullPath: "/studio-demo/studio/$projectId/conditions/$conditionUid/form"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidFormRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidRoute
+    }
     "/studio-demo/studio/$projectId/cursors/$cursorId/delete": {
       id: "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
       path: "/delete"
@@ -7097,6 +7493,13 @@ declare module "@tanstack/react-router" {
       path: "/detail"
       fullPath: "/studio-demo/studio/$projectId/influences/$influenceUid/detail"
       preLoaderRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidRoute
+    }
+    "/studio-demo/studio/$projectId/influences/$influenceUid/form": {
+      id: "/studio-demo/studio/$projectId/influences/$influenceUid/form"
+      path: "/form"
+      fullPath: "/studio-demo/studio/$projectId/influences/$influenceUid/form"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidFormRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidRoute
     }
     "/studio-demo/studio/$projectId/items/$itemUid/detail": {
@@ -7169,6 +7572,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidRoute
     }
+    "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form": {
+      id: "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form"
+      path: "/form"
+      fullPath: "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/form"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidFormRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidRoute
+    }
     "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId": {
       id: "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
       path: "/$resourceUid/$sectionId"
@@ -7225,6 +7635,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdArtworkResourceUidDetailUsageRouteImport
       parentRoute: typeof DesktopStudioProjectIdArtworkResourceUidDetailRoute
     }
+    "/desktop/studio/$projectId/conditions/$conditionUid/detail/": {
+      id: "/desktop/studio/$projectId/conditions/$conditionUid/detail/"
+      path: "/"
+      fullPath: "/desktop/studio/$projectId/conditions/$conditionUid/detail/"
+      preLoaderRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailIndexRouteImport
+      parentRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailRoute
+    }
+    "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete": {
+      id: "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete"
+      path: "/delete"
+      fullPath: "/desktop/studio/$projectId/conditions/$conditionUid/detail/delete"
+      preLoaderRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailDeleteRouteImport
+      parentRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailRoute
+    }
     "/desktop/studio/$projectId/images/$resourceUid/detail/": {
       id: "/desktop/studio/$projectId/images/$resourceUid/detail/"
       path: "/"
@@ -7260,6 +7684,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdImagesResourceUidDetailUsageRouteImport
       parentRoute: typeof DesktopStudioProjectIdImagesResourceUidDetailRoute
     }
+    "/desktop/studio/$projectId/influences/$influenceUid/detail/": {
+      id: "/desktop/studio/$projectId/influences/$influenceUid/detail/"
+      path: "/"
+      fullPath: "/desktop/studio/$projectId/influences/$influenceUid/detail/"
+      preLoaderRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport
+      parentRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute
+    }
+    "/desktop/studio/$projectId/influences/$influenceUid/detail/delete": {
+      id: "/desktop/studio/$projectId/influences/$influenceUid/detail/delete"
+      path: "/delete"
+      fullPath: "/desktop/studio/$projectId/influences/$influenceUid/detail/delete"
+      preLoaderRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport
+      parentRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute
+    }
     "/desktop/studio/$projectId/items/$itemUid/detail/": {
       id: "/desktop/studio/$projectId/items/$itemUid/detail/"
       path: "/"
@@ -7280,6 +7718,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
       preLoaderRoute: typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRouteImport
       parentRoute: typeof DesktopStudioProjectIdItemsItemUidFormRoute
+    }
+    "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/": {
+      id: "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/"
+      path: "/"
+      fullPath: "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/"
+      preLoaderRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport
+      parentRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute
+    }
+    "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete": {
+      id: "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
+      path: "/delete"
+      fullPath: "/desktop/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
+      preLoaderRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport
+      parentRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute
     }
     "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": {
       id: "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
@@ -7330,6 +7782,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdArtworkResourceUidDetailUsageRouteImport
       parentRoute: typeof MyStudioProjectIdArtworkResourceUidDetailRoute
     }
+    "/my/studio/$projectId/conditions/$conditionUid/detail/": {
+      id: "/my/studio/$projectId/conditions/$conditionUid/detail/"
+      path: "/"
+      fullPath: "/my/studio/$projectId/conditions/$conditionUid/detail/"
+      preLoaderRoute: typeof MyStudioProjectIdConditionsConditionUidDetailIndexRouteImport
+      parentRoute: typeof MyStudioProjectIdConditionsConditionUidDetailRoute
+    }
+    "/my/studio/$projectId/conditions/$conditionUid/detail/delete": {
+      id: "/my/studio/$projectId/conditions/$conditionUid/detail/delete"
+      path: "/delete"
+      fullPath: "/my/studio/$projectId/conditions/$conditionUid/detail/delete"
+      preLoaderRoute: typeof MyStudioProjectIdConditionsConditionUidDetailDeleteRouteImport
+      parentRoute: typeof MyStudioProjectIdConditionsConditionUidDetailRoute
+    }
     "/my/studio/$projectId/images/$resourceUid/detail/": {
       id: "/my/studio/$projectId/images/$resourceUid/detail/"
       path: "/"
@@ -7365,6 +7831,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdImagesResourceUidDetailUsageRouteImport
       parentRoute: typeof MyStudioProjectIdImagesResourceUidDetailRoute
     }
+    "/my/studio/$projectId/influences/$influenceUid/detail/": {
+      id: "/my/studio/$projectId/influences/$influenceUid/detail/"
+      path: "/"
+      fullPath: "/my/studio/$projectId/influences/$influenceUid/detail/"
+      preLoaderRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport
+      parentRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailRoute
+    }
+    "/my/studio/$projectId/influences/$influenceUid/detail/delete": {
+      id: "/my/studio/$projectId/influences/$influenceUid/detail/delete"
+      path: "/delete"
+      fullPath: "/my/studio/$projectId/influences/$influenceUid/detail/delete"
+      preLoaderRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport
+      parentRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailRoute
+    }
     "/my/studio/$projectId/items/$itemUid/detail/": {
       id: "/my/studio/$projectId/items/$itemUid/detail/"
       path: "/"
@@ -7385,6 +7865,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/my/studio/$projectId/items/$itemUid/form/$sectionId"
       preLoaderRoute: typeof MyStudioProjectIdItemsItemUidFormSectionIdRouteImport
       parentRoute: typeof MyStudioProjectIdItemsItemUidFormRoute
+    }
+    "/my/studio/$projectId/rulesets/$ruleSetUid/detail/": {
+      id: "/my/studio/$projectId/rulesets/$ruleSetUid/detail/"
+      path: "/"
+      fullPath: "/my/studio/$projectId/rulesets/$ruleSetUid/detail/"
+      preLoaderRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport
+      parentRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailRoute
+    }
+    "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete": {
+      id: "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
+      path: "/delete"
+      fullPath: "/my/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
+      preLoaderRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport
+      parentRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailRoute
     }
     "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": {
       id: "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
@@ -7435,6 +7929,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdArtworkResourceUidDetailUsageRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdArtworkResourceUidDetailRoute
     }
+    "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/": {
+      id: "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/"
+      path: "/"
+      fullPath: "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRoute
+    }
+    "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete": {
+      id: "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete"
+      path: "/delete"
+      fullPath: "/studio-demo/studio/$projectId/conditions/$conditionUid/detail/delete"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRoute
+    }
     "/studio-demo/studio/$projectId/images/$resourceUid/detail/": {
       id: "/studio-demo/studio/$projectId/images/$resourceUid/detail/"
       path: "/"
@@ -7470,6 +7978,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdImagesResourceUidDetailUsageRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdImagesResourceUidDetailRoute
     }
+    "/studio-demo/studio/$projectId/influences/$influenceUid/detail/": {
+      id: "/studio-demo/studio/$projectId/influences/$influenceUid/detail/"
+      path: "/"
+      fullPath: "/studio-demo/studio/$projectId/influences/$influenceUid/detail/"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute
+    }
+    "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete": {
+      id: "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete"
+      path: "/delete"
+      fullPath: "/studio-demo/studio/$projectId/influences/$influenceUid/detail/delete"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute
+    }
     "/studio-demo/studio/$projectId/items/$itemUid/detail/": {
       id: "/studio-demo/studio/$projectId/items/$itemUid/detail/"
       path: "/"
@@ -7490,6 +8012,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
       preLoaderRoute: typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdItemsItemUidFormRoute
+    }
+    "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/": {
+      id: "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/"
+      path: "/"
+      fullPath: "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute
+    }
+    "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete": {
+      id: "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
+      path: "/delete"
+      fullPath: "/studio-demo/studio/$projectId/rulesets/$ruleSetUid/detail/delete"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute
     }
     "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": {
       id: "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
@@ -7678,14 +8214,35 @@ const DesktopStudioProjectIdBoardRouteWithChildren =
     DesktopStudioProjectIdBoardRouteChildren,
   )
 
+interface DesktopStudioProjectIdConditionsConditionUidDetailRouteChildren {
+  DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute
+  DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute
+}
+
+const DesktopStudioProjectIdConditionsConditionUidDetailRouteChildren: DesktopStudioProjectIdConditionsConditionUidDetailRouteChildren =
+  {
+    DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute:
+      DesktopStudioProjectIdConditionsConditionUidDetailDeleteRoute,
+    DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute:
+      DesktopStudioProjectIdConditionsConditionUidDetailIndexRoute,
+  }
+
+const DesktopStudioProjectIdConditionsConditionUidDetailRouteWithChildren =
+  DesktopStudioProjectIdConditionsConditionUidDetailRoute._addFileChildren(
+    DesktopStudioProjectIdConditionsConditionUidDetailRouteChildren,
+  )
+
 interface DesktopStudioProjectIdConditionsConditionUidRouteChildren {
-  DesktopStudioProjectIdConditionsConditionUidDetailRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailRoute
+  DesktopStudioProjectIdConditionsConditionUidDetailRoute: typeof DesktopStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  DesktopStudioProjectIdConditionsConditionUidFormRoute: typeof DesktopStudioProjectIdConditionsConditionUidFormRoute
 }
 
 const DesktopStudioProjectIdConditionsConditionUidRouteChildren: DesktopStudioProjectIdConditionsConditionUidRouteChildren =
   {
     DesktopStudioProjectIdConditionsConditionUidDetailRoute:
-      DesktopStudioProjectIdConditionsConditionUidDetailRoute,
+      DesktopStudioProjectIdConditionsConditionUidDetailRouteWithChildren,
+    DesktopStudioProjectIdConditionsConditionUidFormRoute:
+      DesktopStudioProjectIdConditionsConditionUidFormRoute,
   }
 
 const DesktopStudioProjectIdConditionsConditionUidRouteWithChildren =
@@ -7813,14 +8370,35 @@ const DesktopStudioProjectIdImagesRouteWithChildren =
     DesktopStudioProjectIdImagesRouteChildren,
   )
 
+interface DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteChildren {
+  DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
+  DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
+}
+
+const DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteChildren: DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteChildren =
+  {
+    DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute:
+      DesktopStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute,
+    DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute:
+      DesktopStudioProjectIdInfluencesInfluenceUidDetailIndexRoute,
+  }
+
+const DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren =
+  DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute._addFileChildren(
+    DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteChildren,
+  )
+
 interface DesktopStudioProjectIdInfluencesInfluenceUidRouteChildren {
-  DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute
+  DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  DesktopStudioProjectIdInfluencesInfluenceUidFormRoute: typeof DesktopStudioProjectIdInfluencesInfluenceUidFormRoute
 }
 
 const DesktopStudioProjectIdInfluencesInfluenceUidRouteChildren: DesktopStudioProjectIdInfluencesInfluenceUidRouteChildren =
   {
     DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute:
-      DesktopStudioProjectIdInfluencesInfluenceUidDetailRoute,
+      DesktopStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren,
+    DesktopStudioProjectIdInfluencesInfluenceUidFormRoute:
+      DesktopStudioProjectIdInfluencesInfluenceUidFormRoute,
   }
 
 const DesktopStudioProjectIdInfluencesInfluenceUidRouteWithChildren =
@@ -8086,14 +8664,35 @@ const DesktopStudioProjectIdProjectRouteWithChildren =
     DesktopStudioProjectIdProjectRouteChildren,
   )
 
+interface DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteChildren {
+  DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
+  DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
+}
+
+const DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteChildren: DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteChildren =
+  {
+    DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute:
+      DesktopStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute,
+    DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute:
+      DesktopStudioProjectIdRulesetsRuleSetUidDetailIndexRoute,
+  }
+
+const DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren =
+  DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute._addFileChildren(
+    DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteChildren,
+  )
+
 interface DesktopStudioProjectIdRulesetsRuleSetUidRouteChildren {
-  DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute
+  DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  DesktopStudioProjectIdRulesetsRuleSetUidFormRoute: typeof DesktopStudioProjectIdRulesetsRuleSetUidFormRoute
 }
 
 const DesktopStudioProjectIdRulesetsRuleSetUidRouteChildren: DesktopStudioProjectIdRulesetsRuleSetUidRouteChildren =
   {
     DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute:
-      DesktopStudioProjectIdRulesetsRuleSetUidDetailRoute,
+      DesktopStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren,
+    DesktopStudioProjectIdRulesetsRuleSetUidFormRoute:
+      DesktopStudioProjectIdRulesetsRuleSetUidFormRoute,
   }
 
 const DesktopStudioProjectIdRulesetsRuleSetUidRouteWithChildren =
@@ -8468,14 +9067,35 @@ const MyStudioProjectIdBoardRouteWithChildren =
     MyStudioProjectIdBoardRouteChildren,
   )
 
+interface MyStudioProjectIdConditionsConditionUidDetailRouteChildren {
+  MyStudioProjectIdConditionsConditionUidDetailDeleteRoute: typeof MyStudioProjectIdConditionsConditionUidDetailDeleteRoute
+  MyStudioProjectIdConditionsConditionUidDetailIndexRoute: typeof MyStudioProjectIdConditionsConditionUidDetailIndexRoute
+}
+
+const MyStudioProjectIdConditionsConditionUidDetailRouteChildren: MyStudioProjectIdConditionsConditionUidDetailRouteChildren =
+  {
+    MyStudioProjectIdConditionsConditionUidDetailDeleteRoute:
+      MyStudioProjectIdConditionsConditionUidDetailDeleteRoute,
+    MyStudioProjectIdConditionsConditionUidDetailIndexRoute:
+      MyStudioProjectIdConditionsConditionUidDetailIndexRoute,
+  }
+
+const MyStudioProjectIdConditionsConditionUidDetailRouteWithChildren =
+  MyStudioProjectIdConditionsConditionUidDetailRoute._addFileChildren(
+    MyStudioProjectIdConditionsConditionUidDetailRouteChildren,
+  )
+
 interface MyStudioProjectIdConditionsConditionUidRouteChildren {
-  MyStudioProjectIdConditionsConditionUidDetailRoute: typeof MyStudioProjectIdConditionsConditionUidDetailRoute
+  MyStudioProjectIdConditionsConditionUidDetailRoute: typeof MyStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  MyStudioProjectIdConditionsConditionUidFormRoute: typeof MyStudioProjectIdConditionsConditionUidFormRoute
 }
 
 const MyStudioProjectIdConditionsConditionUidRouteChildren: MyStudioProjectIdConditionsConditionUidRouteChildren =
   {
     MyStudioProjectIdConditionsConditionUidDetailRoute:
-      MyStudioProjectIdConditionsConditionUidDetailRoute,
+      MyStudioProjectIdConditionsConditionUidDetailRouteWithChildren,
+    MyStudioProjectIdConditionsConditionUidFormRoute:
+      MyStudioProjectIdConditionsConditionUidFormRoute,
   }
 
 const MyStudioProjectIdConditionsConditionUidRouteWithChildren =
@@ -8600,14 +9220,35 @@ const MyStudioProjectIdImagesRouteWithChildren =
     MyStudioProjectIdImagesRouteChildren,
   )
 
+interface MyStudioProjectIdInfluencesInfluenceUidDetailRouteChildren {
+  MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
+  MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
+}
+
+const MyStudioProjectIdInfluencesInfluenceUidDetailRouteChildren: MyStudioProjectIdInfluencesInfluenceUidDetailRouteChildren =
+  {
+    MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute:
+      MyStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute,
+    MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute:
+      MyStudioProjectIdInfluencesInfluenceUidDetailIndexRoute,
+  }
+
+const MyStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren =
+  MyStudioProjectIdInfluencesInfluenceUidDetailRoute._addFileChildren(
+    MyStudioProjectIdInfluencesInfluenceUidDetailRouteChildren,
+  )
+
 interface MyStudioProjectIdInfluencesInfluenceUidRouteChildren {
-  MyStudioProjectIdInfluencesInfluenceUidDetailRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailRoute
+  MyStudioProjectIdInfluencesInfluenceUidDetailRoute: typeof MyStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  MyStudioProjectIdInfluencesInfluenceUidFormRoute: typeof MyStudioProjectIdInfluencesInfluenceUidFormRoute
 }
 
 const MyStudioProjectIdInfluencesInfluenceUidRouteChildren: MyStudioProjectIdInfluencesInfluenceUidRouteChildren =
   {
     MyStudioProjectIdInfluencesInfluenceUidDetailRoute:
-      MyStudioProjectIdInfluencesInfluenceUidDetailRoute,
+      MyStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren,
+    MyStudioProjectIdInfluencesInfluenceUidFormRoute:
+      MyStudioProjectIdInfluencesInfluenceUidFormRoute,
   }
 
 const MyStudioProjectIdInfluencesInfluenceUidRouteWithChildren =
@@ -8862,14 +9503,35 @@ const MyStudioProjectIdProjectRouteWithChildren =
     MyStudioProjectIdProjectRouteChildren,
   )
 
+interface MyStudioProjectIdRulesetsRuleSetUidDetailRouteChildren {
+  MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
+  MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
+}
+
+const MyStudioProjectIdRulesetsRuleSetUidDetailRouteChildren: MyStudioProjectIdRulesetsRuleSetUidDetailRouteChildren =
+  {
+    MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute:
+      MyStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute,
+    MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute:
+      MyStudioProjectIdRulesetsRuleSetUidDetailIndexRoute,
+  }
+
+const MyStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren =
+  MyStudioProjectIdRulesetsRuleSetUidDetailRoute._addFileChildren(
+    MyStudioProjectIdRulesetsRuleSetUidDetailRouteChildren,
+  )
+
 interface MyStudioProjectIdRulesetsRuleSetUidRouteChildren {
-  MyStudioProjectIdRulesetsRuleSetUidDetailRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailRoute
+  MyStudioProjectIdRulesetsRuleSetUidDetailRoute: typeof MyStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  MyStudioProjectIdRulesetsRuleSetUidFormRoute: typeof MyStudioProjectIdRulesetsRuleSetUidFormRoute
 }
 
 const MyStudioProjectIdRulesetsRuleSetUidRouteChildren: MyStudioProjectIdRulesetsRuleSetUidRouteChildren =
   {
     MyStudioProjectIdRulesetsRuleSetUidDetailRoute:
-      MyStudioProjectIdRulesetsRuleSetUidDetailRoute,
+      MyStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren,
+    MyStudioProjectIdRulesetsRuleSetUidFormRoute:
+      MyStudioProjectIdRulesetsRuleSetUidFormRoute,
   }
 
 const MyStudioProjectIdRulesetsRuleSetUidRouteWithChildren =
@@ -9219,14 +9881,35 @@ const StudioDemoStudioProjectIdBoardRouteWithChildren =
     StudioDemoStudioProjectIdBoardRouteChildren,
   )
 
+interface StudioDemoStudioProjectIdConditionsConditionUidDetailRouteChildren {
+  StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute
+  StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute
+}
+
+const StudioDemoStudioProjectIdConditionsConditionUidDetailRouteChildren: StudioDemoStudioProjectIdConditionsConditionUidDetailRouteChildren =
+  {
+    StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute:
+      StudioDemoStudioProjectIdConditionsConditionUidDetailDeleteRoute,
+    StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute:
+      StudioDemoStudioProjectIdConditionsConditionUidDetailIndexRoute,
+  }
+
+const StudioDemoStudioProjectIdConditionsConditionUidDetailRouteWithChildren =
+  StudioDemoStudioProjectIdConditionsConditionUidDetailRoute._addFileChildren(
+    StudioDemoStudioProjectIdConditionsConditionUidDetailRouteChildren,
+  )
+
 interface StudioDemoStudioProjectIdConditionsConditionUidRouteChildren {
-  StudioDemoStudioProjectIdConditionsConditionUidDetailRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRoute
+  StudioDemoStudioProjectIdConditionsConditionUidDetailRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidDetailRouteWithChildren
+  StudioDemoStudioProjectIdConditionsConditionUidFormRoute: typeof StudioDemoStudioProjectIdConditionsConditionUidFormRoute
 }
 
 const StudioDemoStudioProjectIdConditionsConditionUidRouteChildren: StudioDemoStudioProjectIdConditionsConditionUidRouteChildren =
   {
     StudioDemoStudioProjectIdConditionsConditionUidDetailRoute:
-      StudioDemoStudioProjectIdConditionsConditionUidDetailRoute,
+      StudioDemoStudioProjectIdConditionsConditionUidDetailRouteWithChildren,
+    StudioDemoStudioProjectIdConditionsConditionUidFormRoute:
+      StudioDemoStudioProjectIdConditionsConditionUidFormRoute,
   }
 
 const StudioDemoStudioProjectIdConditionsConditionUidRouteWithChildren =
@@ -9354,14 +10037,35 @@ const StudioDemoStudioProjectIdImagesRouteWithChildren =
     StudioDemoStudioProjectIdImagesRouteChildren,
   )
 
+interface StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteChildren {
+  StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute
+  StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute
+}
+
+const StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteChildren: StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteChildren =
+  {
+    StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute:
+      StudioDemoStudioProjectIdInfluencesInfluenceUidDetailDeleteRoute,
+    StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute:
+      StudioDemoStudioProjectIdInfluencesInfluenceUidDetailIndexRoute,
+  }
+
+const StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren =
+  StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute._addFileChildren(
+    StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteChildren,
+  )
+
 interface StudioDemoStudioProjectIdInfluencesInfluenceUidRouteChildren {
-  StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute
+  StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren
+  StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute: typeof StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute
 }
 
 const StudioDemoStudioProjectIdInfluencesInfluenceUidRouteChildren: StudioDemoStudioProjectIdInfluencesInfluenceUidRouteChildren =
   {
     StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute:
-      StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRoute,
+      StudioDemoStudioProjectIdInfluencesInfluenceUidDetailRouteWithChildren,
+    StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute:
+      StudioDemoStudioProjectIdInfluencesInfluenceUidFormRoute,
   }
 
 const StudioDemoStudioProjectIdInfluencesInfluenceUidRouteWithChildren =
@@ -9630,14 +10334,35 @@ const StudioDemoStudioProjectIdProjectRouteWithChildren =
     StudioDemoStudioProjectIdProjectRouteChildren,
   )
 
+interface StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteChildren {
+  StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute
+  StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute
+}
+
+const StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteChildren: StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteChildren =
+  {
+    StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute:
+      StudioDemoStudioProjectIdRulesetsRuleSetUidDetailDeleteRoute,
+    StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute:
+      StudioDemoStudioProjectIdRulesetsRuleSetUidDetailIndexRoute,
+  }
+
+const StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren =
+  StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute._addFileChildren(
+    StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteChildren,
+  )
+
 interface StudioDemoStudioProjectIdRulesetsRuleSetUidRouteChildren {
-  StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute
+  StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren
+  StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute: typeof StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute
 }
 
 const StudioDemoStudioProjectIdRulesetsRuleSetUidRouteChildren: StudioDemoStudioProjectIdRulesetsRuleSetUidRouteChildren =
   {
     StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute:
-      StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRoute,
+      StudioDemoStudioProjectIdRulesetsRuleSetUidDetailRouteWithChildren,
+    StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute:
+      StudioDemoStudioProjectIdRulesetsRuleSetUidFormRoute,
   }
 
 const StudioDemoStudioProjectIdRulesetsRuleSetUidRouteWithChildren =

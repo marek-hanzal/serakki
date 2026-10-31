@@ -472,6 +472,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 			ownerItemId: owner.id,
 			// The interaction happens at the receiver, even when its identity was removed.
 			origin: target.location,
+			contextRuntime: runtime,
 			outcome: rule.outcome,
 			mergeActionId: `merge:${ruleIndex}:${owner.mergeSequence ?? 0}`,
 		});

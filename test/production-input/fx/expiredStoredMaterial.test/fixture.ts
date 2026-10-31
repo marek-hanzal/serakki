@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -141,7 +142,7 @@ export const config = GameConfigSchema.parse({
 					terminationCause: "expired" as const,
 					outcome: OutcomeTableSchema.parse([
 						{
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -154,7 +155,7 @@ export const config = GameConfigSchema.parse({
 												min: 2,
 												max: 2,
 											},
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},

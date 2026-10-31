@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
@@ -19,13 +20,13 @@ const fixedDrop = (itemUid: string, quantity = 1) => ({
 		max: quantity,
 		min: quantity,
 	},
-	rules: [],
+	...constantOutcomeConditions,
 });
 
 const guaranteedOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
 	OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					outcome: itemUids.map((itemUid) => fixedDrop(itemUid)),
@@ -38,7 +39,7 @@ const guaranteedOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
 const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
 	OutcomeTableSchema.parse(
 		itemUids.map((itemUid) => ({
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					outcome: [

@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -22,7 +23,7 @@ export const placeDropForTestFx = Effect.fn("placeDropForTestFx")(function* ({
 		output: [
 			{
 				weight: 1,
-				rules: [],
+				...constantOutcomeConditions,
 				roll: [
 					{
 						outcome: [

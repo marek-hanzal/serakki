@@ -8,8 +8,10 @@ import type { GraphFacts } from "~/graph/type/GraphFacts";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 type Source = readonly (string | number)[];
 type Rules = readonly RuleSchema.Type[];
@@ -323,6 +325,32 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			}
 		}
 	};
+	const outcomeConditionsFn = (
+		owner: string,
+		operationId: string,
+		gates: OutcomeConditionsSchema.Type,
+		path: Source,
+		kind: "outcome-set-condition" | "outcome-condition",
+		annotations: GraphEdge["annotations"],
+	) => {
+		for (const outcomeConditionField of OutcomeConditionFields) {
+			const source = [
+				...path,
+				outcomeConditionField,
+			];
+			edgeFn(
+				owner,
+				nodeFn("condition", gates[outcomeConditionField], source),
+				kind,
+				source,
+				operationId,
+				{
+					...annotations,
+					outcomeConditionField,
+				},
+			);
+		}
+	};
 	const outcomeFn = (
 		owner: string,
 		operationId: string,
@@ -345,14 +373,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				setWeight: set.weight,
 				alternative: (table?.length ?? 0) > 1,
 			};
-			rulesFn(
+			outcomeConditionsFn(
 				owner,
 				operationId,
-				set.rules,
-				[
-					...setPath,
-					"rules",
-				],
+				set,
+				setPath,
+				"outcome-set-condition",
 				setAnnotations,
 			);
 			for (const [rollIndex, roll] of set.roll.entries()) {
@@ -537,15 +563,16 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							annotations,
 						);
 
-					rulesFn(
+					outcomeConditionsFn(
 						owner,
 						operationId,
-						outcome.rules,
-						[
-							...outcomePath,
-							"rules",
-						],
-						annotations,
+						outcome,
+						outcomePath,
+						"outcome-condition",
+						{
+							...rollAnnotations,
+							outcomeIndex,
+						},
 					);
 				}
 			}

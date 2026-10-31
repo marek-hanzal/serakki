@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -29,7 +32,7 @@ export const createTickFailureTestConfig = () => {
 						input: [],
 						outcome: [
 							{
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
@@ -42,7 +45,7 @@ export const createTickFailureTestConfig = () => {
 													max: 1,
 												},
 												placement: "drop",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

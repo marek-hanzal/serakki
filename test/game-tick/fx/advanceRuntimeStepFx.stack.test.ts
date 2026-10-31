@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { expect, it } from "vitest";
@@ -194,14 +197,14 @@ it("defers a form restored during completion until the next step for both ready 
 						uid: "line:restore",
 						outcome: [
 							{
-								rules: [],
+								...constantOutcomeConditions,
 								roll: [
 									{
 										type: "guaranteed",
 										outcome: [
 											{
 												type: "restore",
-												rules: [],
+												...constantOutcomeConditions,
 											},
 										],
 									},

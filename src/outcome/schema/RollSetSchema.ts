@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
-import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
+import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 import { RollSchema } from "./RollSchema";
 
 /**
  * An alternative non-empty collection of outcome rolls.
  *
- * An outcome filters available sets by their rules, selects one by relative weight,
+ * An outcome filters available sets by their enable/disable Conditions, selects one by relative weight,
  * then evaluates every roll in that set. No available set means no outcome.
  */
 export const RollSetSchema = z
@@ -20,9 +20,7 @@ export const RollSetSchema = z
 		weight: PositiveIntegerSchema.default(1).describe(
 			"The positive relative weight used to select this roll set.",
 		),
-		rules: z
-			.array(OutcomeRuleSchema)
-			.describe("Availability rules evaluated before this set enters weighted selection."),
+		...OutcomeConditionsSchema.shape,
 		/**
 		 * One or more rolls evaluated after this set is selected.
 		 */

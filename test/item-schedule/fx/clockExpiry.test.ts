@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
@@ -383,7 +386,7 @@ describe("Clock expiry settlement", () => {
 	it("keeps blocked expiry atomic and preserves its random outcome across retries", () => {
 		const outcome = OutcomeTableSchema.parse([
 			{
-				rules: [],
+				...constantOutcomeConditions,
 				roll: [
 					{
 						type: "guaranteed",
@@ -396,7 +399,7 @@ describe("Clock expiry settlement", () => {
 									max: 3,
 								},
 								placement: "random",
-								rules: [],
+								...constantOutcomeConditions,
 							},
 						],
 					},

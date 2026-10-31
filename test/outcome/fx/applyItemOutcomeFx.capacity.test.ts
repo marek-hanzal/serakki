@@ -24,7 +24,6 @@ const hugeQuantity = 4_294_967_296;
 const outcome = tableFn([
 	{
 		...itemOutcome,
-		rules: [],
 		placement: "random",
 		quantity: {
 			min: hugeQuantity,

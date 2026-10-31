@@ -3,6 +3,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 
 export const queryFn = (itemUid: string, distance = "far") => ({
@@ -41,7 +42,7 @@ export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) 
 	});
 export const outputFn = (itemUid: string) => [
 	{
-		rules: [],
+		...constantOutcomeConditions,
 		roll: [
 			{
 				type: "guaranteed",
@@ -53,7 +54,7 @@ export const outputFn = (itemUid: string) => [
 							min: 1,
 							max: 1,
 						},
-						rules: [],
+						...constantOutcomeConditions,
 					},
 				],
 			},
@@ -140,7 +141,8 @@ export const adversarialConfigFn = () => {
 	const mixedOutcome = [
 		{
 			weight: 7,
-			rules: enable,
+			...constantOutcomeConditions,
+			enable: "blocked",
 			roll: [
 				{
 					type: "chance",
@@ -154,7 +156,8 @@ export const adversarialConfigFn = () => {
 								max: 4,
 							},
 							placement: "random",
-							rules: enable,
+							...constantOutcomeConditions,
+							enable: "blocked",
 						},
 						{
 							type: "space",
@@ -162,19 +165,14 @@ export const adversarialConfigFn = () => {
 								type: "space",
 								spaceUid: "T",
 							},
-							rules: [
-								{
-									type: "disable",
-									when: [
-										range,
-									],
-								},
-							],
+							...constantOutcomeConditions,
+							disable: "hidden",
 						},
 						{
 							type: "space-reset",
 							spaceUid: "T",
-							rules: enable,
+							...constantOutcomeConditions,
+							enable: "blocked",
 						},
 						{
 							type: "item",
@@ -183,7 +181,7 @@ export const adversarialConfigFn = () => {
 								min: 1,
 								max: 1,
 							},
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -197,7 +195,7 @@ export const adversarialConfigFn = () => {
 								min: 3,
 								max: 3,
 							},
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -205,7 +203,7 @@ export const adversarialConfigFn = () => {
 		},
 		{
 			weight: 2,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -217,7 +215,7 @@ export const adversarialConfigFn = () => {
 								min: 5,
 								max: 8,
 							},
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},

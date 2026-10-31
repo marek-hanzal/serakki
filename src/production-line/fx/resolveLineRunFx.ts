@@ -6,7 +6,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInputRunFx } from "~/production-input/fx/resolveInputRunFx";
 import type { InputRun } from "~/production-input/type/InputRun";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import type { LineRun } from "~/production-line/type/LineRun";
 import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavailableError";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
@@ -88,14 +88,14 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 				lineUid,
 			}),
 		);
-	const availability = yield* evaluateLineGateFx({
+	const availability = yield* evaluateConditionGateFx({
 		allow: line.enable,
 		veto: line.disable,
 		runtime,
 		origin: owner.location,
 		subjectItemId: owner.id,
 	});
-	const visibility = yield* evaluateLineGateFx({
+	const visibility = yield* evaluateConditionGateFx({
 		allow: line.show,
 		veto: line.hide,
 		runtime,

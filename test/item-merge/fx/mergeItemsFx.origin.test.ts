@@ -11,7 +11,6 @@ import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import type { OutcomeRuleSchema } from "~/outcome/schema/OutcomeRuleSchema";
 
 const targetLocation = {
 	scope: "board" as const,
@@ -23,7 +22,16 @@ const targetLocation = {
 		y: 1,
 	},
 };
-const runMergeFx = (rule: MergeSchema.Type) =>
+const runMergeFx = (
+	rule: MergeSchema.Type,
+	config = createMergeTestConfig({
+		board: {
+			width: 9,
+			height: 3,
+		},
+		rule,
+	}),
+) =>
 	Effect.gen(function* () {
 		const source = yield* spawnItemFx({
 			id: "tool",
@@ -53,13 +61,7 @@ const runMergeFx = (rule: MergeSchema.Type) =>
 		return yield* readRuntimeFx();
 	}).pipe(
 		useGameFx({
-			config: createMergeTestConfig({
-				board: {
-					width: 9,
-					height: 3,
-				},
-				rule,
-			}),
+			config,
 		}),
 	);
 
@@ -132,9 +134,29 @@ describe("merge interaction origin", () => {
 	});
 
 	it("evaluates set and result gates at the receiver in the pinned snapshot before removal", () => {
-		const gate = {
-			type: "enable",
-			when: [
+		const outcome = guaranteedMergeOutput();
+		outcome[0].enable = "condition:target-at-origin";
+		outcome[0].roll[0].outcome[0].enable = "condition:target-at-origin";
+		const rule = {
+			target: {
+				type: "item",
+				itemUid: "target",
+			},
+			action: "use",
+			effect: "remove",
+			outcome,
+		} satisfies MergeSchema.Type;
+		const config = createMergeTestConfig({
+			board: {
+				width: 9,
+				height: 3,
+			},
+			rule,
+		});
+		config.ruleSets.push({
+			uid: "ruleset:target-at-origin",
+			title: "Receiver at the captured origin",
+			rules: [
 				{
 					type: "exists",
 					query: {
@@ -144,27 +166,21 @@ describe("merge interaction origin", () => {
 							itemUid: "target",
 						},
 					},
+					not: false,
 				},
 			],
-		} satisfies OutcomeRuleSchema.Type;
-		const outcome = guaranteedMergeOutput();
-		outcome[0].rules = [
-			gate,
-		];
-		outcome[0].roll[0].outcome[0].rules = [
-			gate,
-		];
-		const runtime = Effect.runSync(
-			runMergeFx({
-				target: {
-					type: "item",
-					itemUid: "target",
+		});
+		config.conditions.push({
+			uid: "condition:target-at-origin",
+			title: "Receiver at the captured origin",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:target-at-origin",
+					not: false,
 				},
-				action: "use",
-				effect: "remove",
-				outcome,
-			}),
-		);
+			],
+		});
+		const runtime = Effect.runSync(runMergeFx(rule, config));
 		expect(runtime.items.find((item) => item.id === "receiver")).toBeUndefined();
 		expect(runtime.items.filter((item) => item.item.uid === "output")).toHaveLength(1);
 	});

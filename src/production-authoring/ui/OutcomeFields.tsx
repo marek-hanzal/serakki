@@ -1,6 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { match } from "ts-pattern";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { SpaceDestinationControl } from "~/authoring-form/ui/SpaceDestinationControl";
@@ -19,13 +19,13 @@ import { ListMusic } from "lucide-react";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
-import { RulesControl } from "~/production-authoring/ui/RulesControl";
+import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 
-interface OutcomeFieldProps<Value extends ProductionDraft.Outcome> {
-	readonly onChangeFn: (outcome: ProductionDraft.Outcome) => void;
+interface OutcomeFieldProps<Value extends OutcomeSchema.Type> {
+	readonly onChangeFn: (outcome: OutcomeSchema.Type) => void;
 	readonly value: Value;
 }
 
@@ -33,15 +33,25 @@ const OutcomeTargetSpaceControl = ({
 	onChangeFn,
 	value,
 	description,
-}: OutcomeFieldProps<
-	ProductionDraft.Outcome<ItemOutcomeSchema.Type | SpaceResetOutcomeSchema.Type>
-> & {
+}: OutcomeFieldProps<ItemOutcomeSchema.Type | SpaceResetOutcomeSchema.Type> & {
 	readonly description: ReactNode;
 }) => {
 	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(value);
-	const field = value.type === "item" ? "spaceUid" : "targetSpaceUid";
-	const selected = value.type === "item" ? value.spaceUid : value.targetSpaceUid;
+	const { field, selected } = match(value)
+		.with(
+			{
+				type: "item",
+			},
+			({ spaceUid }) => ({
+				field: "spaceUid",
+				selected: spaceUid,
+			}),
+		)
+		.otherwise(({ targetSpaceUid }) => ({
+			field: "targetSpaceUid",
+			selected: targetSpaceUid,
+		}));
 	return (
 		<StudioSearchCombobox
 			emptyLabel="No matching Spaces"
@@ -68,35 +78,39 @@ const OutcomeTargetSpaceControl = ({
 				})),
 			]}
 			renderPreviewFn={() => null}
-			onChangeFn={(uid) => {
-				if (value.type === "item") {
-					if (uid === "") {
-						const { spaceUid: _space, position: _position, ...next } = value;
-						onChangeFn(next);
-					} else
-						onChangeFn({
-							...value,
-							spaceUid: uid,
-						});
-				} else {
-					if (uid === "") {
-						const { targetSpaceUid: _space, ...next } = value;
-						onChangeFn(next);
-					} else
-						onChangeFn({
-							...value,
-							targetSpaceUid: uid,
-						});
-				}
-			}}
+			onChangeFn={(uid) =>
+				match(value)
+					.with(
+						{
+							type: "item",
+						},
+						(outcome) => {
+							if (uid === "") {
+								const { spaceUid: _space, position: _position, ...next } = outcome;
+								onChangeFn(next);
+							} else
+								onChangeFn({
+									...outcome,
+									spaceUid: uid,
+								});
+						},
+					)
+					.otherwise((outcome) => {
+						if (uid === "") {
+							const { targetSpaceUid: _space, ...next } = outcome;
+							onChangeFn(next);
+						} else
+							onChangeFn({
+								...outcome,
+								targetSpaceUid: uid,
+							});
+					})
+			}
 		/>
 	);
 };
 
-const ItemOutcomeFields = ({
-	onChangeFn,
-	value,
-}: OutcomeFieldProps<ProductionDraft.Outcome<ItemOutcomeSchema.Type>>) => {
+const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
 	const validationIssues = useFormValidationIssues(value);
 	const onChangePositionFn = (axis: "x" | "y", coordinate: number) => {
 		if (value.spaceUid === undefined || value.placement !== "drop") return;
@@ -196,10 +210,7 @@ const ItemOutcomeFields = ({
 	);
 };
 
-const StackOutcomeFields = ({
-	onChangeFn,
-	value,
-}: OutcomeFieldProps<ProductionDraft.Outcome<StackOutcomeSchema.Type>>) => {
+const StackOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<StackOutcomeSchema.Type>) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioItemReferenceControl
@@ -216,10 +227,7 @@ const StackOutcomeFields = ({
 	);
 };
 
-const SpaceOutcomeFields = ({
-	onChangeFn,
-	value,
-}: OutcomeFieldProps<ProductionDraft.Outcome<SpaceOutcomeSchema.Type>>) => {
+const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcomeSchema.Type>) => {
 	const validationIssues = useFormValidationIssues(value);
 	if (value.space === "previous") return null;
 
@@ -238,10 +246,7 @@ const SpaceOutcomeFields = ({
 	);
 };
 
-const MoveOutcomeFields = ({
-	onChangeFn,
-	value,
-}: OutcomeFieldProps<ProductionDraft.Outcome<MoveOutcomeSchema.Type>>) => {
+const MoveOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<MoveOutcomeSchema.Type>) => {
 	const descriptions = {
 		close: "Choose a cell exactly 1 step away, including diagonals.",
 		"near-close": "Choose a cell 1 or 2 steps away, including diagonals.",
@@ -277,7 +282,7 @@ const MoveOutcomeFields = ({
 const SpaceResetOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<ProductionDraft.Outcome<SpaceResetOutcomeSchema.Type>>) => {
+}: OutcomeFieldProps<SpaceResetOutcomeSchema.Type>) => {
 	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(value);
 	return (
@@ -311,7 +316,7 @@ const SpaceResetOutcomeFields = ({
 const PlaylistOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<ProductionDraft.Outcome<PlaylistOutcomeSchema.Type>>) => {
+}: OutcomeFieldProps<PlaylistOutcomeSchema.Type>) => {
 	const project = useStudioProject();
 
 	const validationIssues = useFormValidationIssues(value);
@@ -355,117 +360,112 @@ const PlaylistOutcomeFields = ({
 };
 
 export const OutcomeFields = ({
-	initialRuleIndex,
-	initialWhenIndex,
 	onChangeFn,
 	value,
 }: {
-	readonly onChangeFn: (outcome: ProductionDraft.Outcome) => void;
-	readonly initialRuleIndex?: number;
-	readonly initialWhenIndex?: number;
-	readonly value: ProductionDraft.Outcome;
-}) => (
-	<div className="grid gap-3">
-		{match(value)
-			.with(
-				{
-					type: "stack",
-				},
-				(outcome) => (
-					<StackOutcomeFields
-						value={outcome}
-						onChangeFn={onChangeFn}
-					/>
-				),
-			)
-			.with(
-				{
-					type: "restore",
-				},
-				() => (
+	readonly onChangeFn: (outcome: OutcomeSchema.Type) => void;
+	readonly value: OutcomeSchema.Type;
+}) => {
+	const validationIssues = useFormValidationIssues(value);
+	return (
+		<div className="grid gap-3">
+			{match(value)
+				.with(
+					{
+						type: "stack",
+					},
+					(outcome) => (
+						<StackOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
+				.with(
+					{
+						type: "restore",
+					},
+					() => (
+						<Markdown>
+							Restore the preserved predecessor at this form's current location. If
+							there is no predecessor, remove this form.
+						</Markdown>
+					),
+				)
+				.with(
+					{
+						type: "playlist",
+					},
+					(outcome) => (
+						<PlaylistOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
+				.with(
+					{
+						type: "move",
+					},
+					(outcome) => (
+						<MoveOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
+				.with(
+					{
+						type: "item",
+					},
+					(outcome) => (
+						<ItemOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
+				.with(
+					{
+						type: "space",
+					},
+					(outcome) => (
+						<SpaceOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
+				.with(
+					{
+						type: "space-reset",
+					},
+					(outcome) => (
+						<SpaceResetOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
+				.exhaustive()}
+			<SectionEnd />
+			<OutcomeConditionsControl
+				value={value}
+				validationIssues={validationIssues}
+				description={
 					<Markdown>
-						Restore the preserved predecessor at this form's current location. If there
-						is no predecessor, remove this form.
+						**Enable** must pass and **Disable** must fail after this outcome's roll
+						succeeds. Disable wins. A blocked outcome is skipped; other outcomes can
+						still happen. Nothing is rerolled or chosen in its place.
 					</Markdown>
-				),
-			)
-			.with(
-				{
-					type: "playlist",
-				},
-				(outcome) => (
-					<PlaylistOutcomeFields
-						value={outcome}
-						onChangeFn={onChangeFn}
-					/>
-				),
-			)
-			.with(
-				{
-					type: "move",
-				},
-				(outcome) => (
-					<MoveOutcomeFields
-						value={outcome}
-						onChangeFn={onChangeFn}
-					/>
-				),
-			)
-			.with(
-				{
-					type: "item",
-				},
-				(outcome) => (
-					<ItemOutcomeFields
-						value={outcome}
-						onChangeFn={onChangeFn}
-					/>
-				),
-			)
-			.with(
-				{
-					type: "space",
-				},
-				(outcome) => (
-					<SpaceOutcomeFields
-						value={outcome}
-						onChangeFn={onChangeFn}
-					/>
-				),
-			)
-			.with(
-				{
-					type: "space-reset",
-				},
-				(outcome) => (
-					<SpaceResetOutcomeFields
-						value={outcome}
-						onChangeFn={onChangeFn}
-					/>
-				),
-			)
-			.exhaustive()}
-		<SectionEnd />
-		<RulesControl
-			initialRuleIndex={initialRuleIndex}
-			initialWhenIndex={initialWhenIndex}
-			rules={value.rules}
-			description={
-				<Markdown>
-					Choose when this result is allowed to happen. If its conditions do not allow it,
-					this result is skipped; the other results can still happen.
-				</Markdown>
-			}
-			allowedTypes={[
-				"enable",
-				"disable",
-			]}
-			onChangeFn={(rules) =>
-				onChangeFn({
-					...value,
-					rules,
-				})
-			}
-		/>
-	</div>
-);
+				}
+				onChangeFn={(conditions) =>
+					onChangeFn({
+						...value,
+						...conditions,
+					})
+				}
+			/>
+		</div>
+	);
+};

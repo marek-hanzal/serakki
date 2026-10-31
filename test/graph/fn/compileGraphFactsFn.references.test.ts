@@ -225,7 +225,8 @@ it("retains independent current and assigned Start space provenance", () => {
 });
 
 it("retains all four Line Condition occurrences and keeps Item queries under their RuleSets", () => {
-	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
+	const config = adversarialConfigFn();
+	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const gates = facts.edges.filter(
 		(edge) => edge.kind === "line-condition" && edge.operationId === '["line","A-L"]',
 	);
@@ -325,12 +326,7 @@ it("retains all four Line Condition occurrences and keeps Item queries under the
 	]);
 	expect(rules.every(({ operationId }) => operationId === undefined)).toBe(true);
 	expect(
-		facts.edges.some(
-			(edge) =>
-				edge.kind === "rule-reference" &&
-				edge.source[2] === "lines" &&
-				edge.source[4] === "rules",
-		),
+		facts.edges.some((edge) => edge.kind === "rule-reference" && edge.source[2] === "lines"),
 	).toBe(false);
 	expect(rules[0]?.annotations.condition).toMatchObject({
 		count: 0,
@@ -356,6 +352,88 @@ it("retains all four Line Condition occurrences and keeps Item queries under the
 	expect(shared).toHaveLength(4);
 	expect(new Set(shared.map(({ to }) => to)).size).toBe(2);
 	expect(new Set(shared.map(({ id }) => id)).size).toBe(4);
+	const outcomeGates = facts.edges.filter(
+		(edge) =>
+			edge.operationId === '["line","A-L"]' &&
+			(edge.kind === "outcome-set-condition" || edge.kind === "outcome-condition"),
+	);
+	expect(outcomeGates).toHaveLength(16);
+	expect(new Set(outcomeGates.map(({ id }) => id)).size).toBe(16);
+	expect(outcomeGates).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				from: "item:A",
+				to: "condition:blocked",
+				kind: "outcome-set-condition",
+				source: [
+					"items",
+					"A",
+					"lines",
+					0,
+					"outcome",
+					0,
+					"enable",
+				],
+				annotations: expect.objectContaining({
+					setIndex: 0,
+					outcomeConditionField: "enable",
+				}),
+			}),
+			expect.objectContaining({
+				from: "item:A",
+				to: "condition:blocked",
+				kind: "outcome-condition",
+				source: [
+					"items",
+					"A",
+					"lines",
+					0,
+					"outcome",
+					0,
+					"roll",
+					0,
+					"outcome",
+					0,
+					"enable",
+				],
+				annotations: expect.objectContaining({
+					setIndex: 0,
+					rollIndex: 0,
+					outcomeIndex: 0,
+					outcomeConditionField: "enable",
+					chance: 0,
+				}),
+			}),
+		]),
+	);
+	const indexed = compileGraphOperationIndexFn(facts);
+	expect(
+		indexed.participants.filter(
+			({ edgeId, role }) =>
+				role === "reference" && outcomeGates.some(({ id }) => id === edgeId),
+		),
+	).toHaveLength(16);
+	expect(indexed.outgoing.has("condition:blocked")).toBe(false);
+	for (const operationId of [
+		'["line","A-expiry"]',
+		'["item:A","merge",0]',
+		'["item:A","merge",2]',
+	])
+		expect(
+			facts.edges.filter(
+				(edge) =>
+					edge.operationId === operationId &&
+					(edge.kind === "outcome-set-condition" || edge.kind === "outcome-condition"),
+			),
+		).toHaveLength(4);
+	const owner = config.items.A;
+	if (owner === undefined) throw new Error("Missing graph fixture owner.");
+	owner.lines.reverse();
+	const reordered = compileGraphFactsFn(prepareGameConfigFn(config)).edges.filter(({ id }) =>
+		outcomeGates.some((edge) => edge.id === id),
+	);
+	expect(reordered.map(({ id }) => id)).toEqual(outcomeGates.map(({ id }) => id));
+	expect(reordered.every(({ source }) => source[3] === 1)).toBe(true);
 });
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {

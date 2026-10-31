@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
@@ -15,7 +16,7 @@ import {
 it("blocks compiler publication and supplies field-local form errors for Line and Merge origins outside the assigned Space", async () => {
 	const outcome = OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -32,7 +33,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 								x: 2,
 								y: 1,
 							},
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},
@@ -184,7 +185,7 @@ it("rejects a missing named destination instead of applying the project dimensio
 			createLine({
 				outcome: OutcomeTableSchema.parse([
 					{
-						rules: [],
+						...constantOutcomeConditions,
 						roll: [
 							{
 								type: "guaranteed",
@@ -201,7 +202,7 @@ it("rejects a missing named destination instead of applying the project dimensio
 											x: 2,
 											y: 2,
 										},
-										rules: [],
+										...constantOutcomeConditions,
 									},
 								],
 							},

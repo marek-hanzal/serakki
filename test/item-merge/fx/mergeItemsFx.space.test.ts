@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -419,7 +422,7 @@ describe("receiver-owned Space merge", () => {
 			outcome: [
 				{
 					weight: 1,
-					rules: [],
+					...constantOutcomeConditions,
 					roll: [
 						{
 							type: "guaranteed",
@@ -430,7 +433,7 @@ describe("receiver-owned Space merge", () => {
 										type: "space",
 										spaceUid: "room-9",
 									},
-									rules: [],
+									...constantOutcomeConditions,
 								},
 							],
 						},

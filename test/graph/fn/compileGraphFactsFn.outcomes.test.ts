@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -10,7 +11,7 @@ import {
 	outputFn,
 } from "./compileGraphFactsFn.test/fixtures";
 
-it("does not collapse repeated drops or lose rules inside zero-chance Space and Space outcomes", () => {
+it("does not collapse repeated drops or lose Condition gates inside zero-chance Space and Reset outcomes", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const outputs = facts.edges.filter((edge) => edge.kind === "line-item-outcome");
 	expect(
@@ -88,52 +89,46 @@ it("does not collapse repeated drops or lose rules inside zero-chance Space and 
 		"outcome",
 		0,
 	];
-	const rules = facts.edges.filter((edge) => edge.kind === "rule-reference");
-	for (const path of [
+	for (const [kind, to, path] of [
 		[
-			...tablePath,
-			"rules",
-			0,
-			"when",
-			0,
-			"query",
-			"selector",
-			"itemUid",
+			"outcome-set-condition",
+			"condition:blocked",
+			[
+				...tablePath,
+				"enable",
+			],
 		],
 		[
-			...tablePath,
-			"roll",
-			0,
-			"outcome",
-			1,
-			"rules",
-			0,
-			"when",
-			0,
-			"query",
-			"selector",
-			"itemUid",
+			"outcome-condition",
+			"condition:hidden",
+			[
+				...tablePath,
+				"roll",
+				0,
+				"outcome",
+				1,
+				"disable",
+			],
 		],
 		[
-			...tablePath,
-			"roll",
-			0,
-			"outcome",
-			2,
-			"rules",
-			0,
-			"when",
-			1,
-			"query",
-			"selector",
-			"itemUid",
+			"outcome-condition",
+			"condition:blocked",
+			[
+				...tablePath,
+				"roll",
+				0,
+				"outcome",
+				2,
+				"enable",
+			],
 		],
 	])
-		expect(rules).toEqual(
+		expect(facts.edges).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					source: path,
-					to: "item:B",
+					to,
+					kind,
 				}),
 			]),
 		);
@@ -239,7 +234,7 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 						lineFn("L", {
 							outcome: [
 								{
-									rules: [],
+									...constantOutcomeConditions,
 									roll: [
 										{
 											type: "guaranteed",
@@ -250,12 +245,12 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 														type: "space",
 														spaceUid: "room-7",
 													},
-													rules: [],
+													...constantOutcomeConditions,
 												},
 												{
 													type: "space-reset",
 													spaceUid: "T",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 												{
 													type: "space",
@@ -263,12 +258,12 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 														type: "space",
 														spaceUid: "room-8",
 													},
-													rules: [],
+													...constantOutcomeConditions,
 												},
 												{
 													type: "space-reset",
 													spaceUid: "T",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -327,7 +322,7 @@ it("retains an explicit Space target space without treating it as board-local", 
 						lineFn("L", {
 							outcome: [
 								{
-									rules: [],
+									...constantOutcomeConditions,
 									roll: [
 										{
 											type: "guaranteed",
@@ -336,7 +331,7 @@ it("retains an explicit Space target space without treating it as board-local", 
 													type: "space-reset",
 													spaceUid: "T",
 													targetSpaceUid: "room-12",
-													rules: [],
+													...constantOutcomeConditions,
 												},
 											],
 										},
@@ -440,7 +435,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 				lineFn("return", {
 					outcome: [
 						{
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -448,7 +443,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 										{
 											type: "space",
 											space: "previous",
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},

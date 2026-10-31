@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -16,7 +19,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 const move = {
 	type: "move",
 	distance: "close",
-	rules: [],
+	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const output = {
 	type: "item",
@@ -26,7 +29,7 @@ export const output = {
 		max: 1,
 	},
 	placement: "drop",
-	rules: [],
+	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 const base = createMergeTestConfig({
 	board: {
@@ -45,7 +48,7 @@ const base = createMergeTestConfig({
 				type: "space-reset",
 				spaceUid: "cleared",
 				targetSpaceUid: "cleared",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			output,
 		]),

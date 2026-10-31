@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
-import { evaluateLineGateFx } from "~/production-line/fx/evaluateLineGateFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readItemLineControlEnabledFx {
 	export interface Props {
@@ -25,7 +25,7 @@ export const readItemLineControlEnabledFx = Effect.fn("readItemLineControlEnable
 		lineUid,
 	});
 	if (line === undefined) return false;
-	return (yield* evaluateLineGateFx({
+	return (yield* evaluateConditionGateFx({
 		allow: line.enable,
 		veto: line.disable,
 		origin: owner.location,

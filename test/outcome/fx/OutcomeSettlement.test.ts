@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
@@ -26,7 +27,7 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "ambient",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -34,7 +35,7 @@ describe("Outcome settlement", () => {
 			}),
 			{
 				...itemOutcome,
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -43,7 +44,7 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "night",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 		]);
 		const result = Effect.runSync(
@@ -61,7 +62,7 @@ describe("Outcome settlement", () => {
 						{
 							type: "playlist",
 							playlistUid: "night",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					]),
 				);
@@ -70,7 +71,7 @@ describe("Outcome settlement", () => {
 					tableFn([
 						{
 							type: "playlist",
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					]),
 				);
@@ -160,7 +161,7 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "ambient",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -168,7 +169,7 @@ describe("Outcome settlement", () => {
 			}),
 			{
 				...itemOutcome,
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -203,7 +204,7 @@ describe("Outcome settlement", () => {
 			{
 				type: "playlist",
 				playlistUid: "ambient",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			spaceFn({
 				type: "space",
@@ -331,12 +332,12 @@ describe("Outcome settlement", () => {
 		const outcome = tableFn([
 			{
 				...itemOutcome,
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			{
 				type: "space-reset",
 				spaceUid: "empty",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 		]);
 		const config = {
@@ -413,23 +414,8 @@ describe("Outcome settlement", () => {
 					type: "space",
 					spaceUid: "room-3",
 				},
-				rules: [
-					{
-						type: "enable",
-						when: [
-							{
-								type: "exists",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "reward",
-									},
-								},
-							},
-						],
-					},
-				],
+				enable: "condition:reward",
+				disable: "condition:never",
 			},
 		]);
 		const result = Effect.runSync(

@@ -30,7 +30,8 @@ it("preserves a fractional percent when authoring a rare outcome roll", async ()
 					type: "space",
 					spaceUid: "remote",
 				},
-				rules: [],
+				enable: "condition:always",
+				disable: "condition:never",
 			},
 		],
 	});

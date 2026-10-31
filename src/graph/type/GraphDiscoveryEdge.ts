@@ -17,6 +17,7 @@ export interface GraphDiscoveryEdge {
 		| "boardLocal"
 		| "not"
 		| "conditionField"
+		| "outcomeConditionField"
 		| "influenceIndex"
 	> & {
 		readonly inputType?: "materials" | "units";

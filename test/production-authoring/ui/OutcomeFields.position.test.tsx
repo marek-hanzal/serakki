@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
@@ -23,8 +23,8 @@ vi.mock("~/authoring-form/ui/StudioItemReferenceControl", () => ({
 vi.mock("~/production-authoring/ui/QuantityControl", () => ({
 	QuantityControl: () => null,
 }));
-vi.mock("~/production-authoring/ui/RulesControl", () => ({
-	RulesControl: () => null,
+vi.mock("~/condition/ui/ConditionControl", () => ({
+	ConditionControl: () => null,
 }));
 
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
@@ -32,7 +32,7 @@ import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("retains partial origin edits until both coordinates validate and removes the origin with its target space", async () => {
-	const initial: ProductionDraft.Outcome<ItemOutcomeSchema.Type> = {
+	const initial: ItemOutcomeSchema.Type = {
 		type: "item",
 		itemUid: "ore",
 		placement: "drop",
@@ -41,9 +41,10 @@ it("retains partial origin edits until both coordinates validate and removes the
 			min: 1,
 			max: 1,
 		},
-		rules: [],
+		enable: "condition:always",
+		disable: "condition:never",
 	};
-	let current: ProductionDraft.Outcome = initial;
+	let current: OutcomeSchema.Type = initial;
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);

@@ -9,10 +9,22 @@ import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/Game
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { RollTypeSchema } from "~/outcome/schema/RollTypeSchema";
+import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
+import { readConstantConditionFn } from "~/condition/fn/readConstantConditionFn";
 
 import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
 
 type OutcomeRecreationCertainty = "guaranteed" | "stochastic" | "none";
+
+const readAvailabilityFn = (
+	gate: OutcomeConditionsSchema.Type,
+	constants: ReadonlyMap<IdSchema.Type, boolean | undefined>,
+): OutcomeRecreationCertainty => {
+	const enable = constants.get(gate.enable);
+	const disable = constants.get(gate.disable);
+	if (enable === false || disable === true) return "none";
+	return enable === true && disable === false ? "guaranteed" : "stochastic";
+};
 
 export namespace validateUnitRenewalFn {
 	export interface Props {
@@ -24,6 +36,7 @@ export namespace validateUnitRenewalFn {
 const readItemOutcomeCertaintyFn = (
 	drops: ReadonlyArray<OutcomeSchema.Type>,
 	itemUid: IdSchema.Type,
+	constants: ReadonlyMap<IdSchema.Type, boolean | undefined>,
 ): OutcomeRecreationCertainty => {
 	// This scan revisits each outcome for every finite Item. Measured matching overhead
 	// was material for Mini's complete validation, so keep this inner discriminator native.
@@ -31,14 +44,18 @@ const readItemOutcomeCertaintyFn = (
 		(drop) => (drop.type === "item" || drop.type === "stack") && drop.itemUid === itemUid,
 	);
 	if (matching.length === 0) return "none";
-	return matching.some((drop) => drop.rules.length === 0) ? "guaranteed" : "stochastic";
+	const availability = matching.map((drop) => readAvailabilityFn(drop, constants));
+	if (availability.includes("guaranteed")) return "guaranteed";
+	return availability.includes("stochastic") ? "stochastic" : "none";
 };
 
 const readOutcomeRecreationCertaintyFn = (
 	outcome: OutcomeTableSchema.Type,
 	itemUid: IdSchema.Type,
+	constants: ReadonlyMap<IdSchema.Type, boolean | undefined>,
 ) => {
-	const sets = outcome.map((set) => {
+	const available = outcome.filter((set) => readAvailabilityFn(set, constants) !== "none");
+	const sets = available.map((set) => {
 		const rolls = set.roll.map(
 			(roll): OutcomeRecreationCertainty =>
 				match(roll)
@@ -46,7 +63,8 @@ const readOutcomeRecreationCertaintyFn = (
 						{
 							type: RollTypeSchema.enum.Guaranteed,
 						},
-						(guaranteed) => readItemOutcomeCertaintyFn(guaranteed.outcome, itemUid),
+						(guaranteed) =>
+							readItemOutcomeCertaintyFn(guaranteed.outcome, itemUid, constants),
 					)
 					.with(
 						{
@@ -54,7 +72,11 @@ const readOutcomeRecreationCertaintyFn = (
 						},
 						(chance) => {
 							if (chance.chance === 0) return "none";
-							const drop = readItemOutcomeCertaintyFn(chance.outcome, itemUid);
+							const drop = readItemOutcomeCertaintyFn(
+								chance.outcome,
+								itemUid,
+								constants,
+							);
 							if (drop === "none") return "none";
 							return chance.chance === 1 && drop === "guaranteed"
 								? "guaranteed"
@@ -69,7 +91,10 @@ const readOutcomeRecreationCertaintyFn = (
 		return "none" as const;
 	});
 
-	if (sets.every((set) => set === "guaranteed") && outcome.some((set) => set.rules.length === 0))
+	if (
+		sets.every((set) => set === "guaranteed") &&
+		available.some((set) => readAvailabilityFn(set, constants) === "guaranteed")
+	)
 		return "guaranteed";
 	if (sets.some((set) => set !== "none")) return "stochastic";
 	return "none";
@@ -118,6 +143,15 @@ const strongerCertaintyFn = (
 
 /** Warns when a item with units lacks a deterministic configured recreation path. */
 export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewalFn.Props) => {
+	const constants = new Map(
+		config.conditions.map(
+			(condition) =>
+				[
+					condition.uid,
+					readConstantConditionFn(condition, config.ruleSets),
+				] as const,
+		),
+	);
 	const certainty = new Map<IdSchema.Type, OutcomeRecreationCertainty>();
 	for (const [itemUid, item] of config.itemById) {
 		for (const merge of item.merge ?? []) {
@@ -145,6 +179,7 @@ export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewa
 				const outcomeCertainty = readOutcomeRecreationCertaintyFn(
 					outcome,
 					unitOwnerItemUid,
+					constants,
 				);
 				certainty.set(
 					unitOwnerItemUid,

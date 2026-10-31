@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { useMemo } from "react";
 import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
@@ -12,6 +13,8 @@ import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
+import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 interface SourceGroup {
 	readonly from: string;
@@ -47,9 +50,7 @@ const Node = ({ id, result }: { readonly id: string; readonly result: GraphResul
 	/>
 );
 
-const filterSourcesFn = (sources: readonly SourceGroup[], result: GraphResult, search: string) => {
-	const text = search.trim().toLowerCase();
-	if (text === "") return sources;
+const createSourceSearchFn = (sources: readonly SourceGroup[], result: GraphResult) => {
 	const titles = new Map(
 		result.nodes.map((node) => [
 			node.id,
@@ -62,26 +63,43 @@ const filterSourcesFn = (sources: readonly SourceGroup[], result: GraphResult, s
 			operation,
 		]),
 	);
-	return sources
-		.map((source) => ({
-			...source,
-			edges: source.edges.filter((edge) => {
-				const operation =
-					edge.operationId === undefined ? undefined : operations.get(edge.operationId);
-				return [
-					titles.get(edge.from),
-					titles.get(edge.to),
+	const searchFn = createFuzzySearchFn({
+		candidates: result.edges.map((edge) => {
+			const operation =
+				edge.operationId === undefined ? undefined : operations.get(edge.operationId);
+			return {
+				value: edge.id,
+				terms: [
+					titles.get(edge.from) ?? "",
+					titles.get(edge.to) ?? "",
+					match(operation)
+						.with(
+							{
+								kind: "line",
+							},
+							({ data }) => data.title,
+						)
+						.otherwise((value) => value?.kind ?? ""),
+					GraphEdgeKindLabels[edge.kind],
+				],
+				identityTerms: [
 					edge.from,
 					edge.to,
-					operation?.kind === "line" ? operation.data.title : operation?.kind,
-					GraphEdgeKindLabels[edge.kind],
-				]
-					.join(" ")
-					.toLowerCase()
-					.includes(text);
-			}),
-		}))
-		.filter((source) => source.edges.length > 0);
+				],
+			};
+		}),
+	});
+	return (search: string): readonly SourceGroup[] => {
+		if (search.trim() === "") return sources;
+		const matches = new Set(searchFn(search));
+		// Search chooses occurrences; shortest-step/source grouping retains traversal meaning.
+		return sources
+			.map((source) => ({
+				...source,
+				edges: source.edges.filter((edge) => matches.has(edge.id)),
+			}))
+			.filter((source) => source.edges.length > 0);
+	};
 };
 
 const groupOperationsFn = (edges: readonly GraphEdge[], result: GraphResult) =>
@@ -163,50 +181,70 @@ const OperationSummary = ({
 			{
 				kind: "merge",
 			},
-			({ data, source }) => (
-				<>
-					<h4 className="font-semibold text-foreground">Merge {Number(source[3]) + 1}</h4>
-					<div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-						{data.action === "space" ? "Drop any item onto" : "Drop"}
-						<Node
-							id={operation.owner}
-							result={result}
-						/>
-						{data.action === "space" ? null : (
-							<>
-								<span>onto</span>
-								<Node
-									id={`item:${data.target.itemUid}`}
-									result={result}
-								/>
-							</>
-						)}
-					</div>
-					<p className="text-xs leading-5 text-muted">
-						{data.action === "space"
-							? "Incoming item: transport"
-							: `Dragged item: ${
-									{
-										use: "keep",
-										consume: "consume",
-										spend: "spend 1 Unit",
-									}[data.action]
-								}`}
-						{" · "}
-						{data.action === "space" ? "Receiver" : "Target"}:{" "}
+			({ data, source }) => {
+				const presentation = match(data)
+					.with(
 						{
+							action: "space",
+						},
+						() => ({
+							drop: "Drop any item onto",
+							targetId: undefined,
+							action: "Incoming item: transport",
+							receiver: "Receiver",
+						}),
+					)
+					.otherwise(({ action, target }) => ({
+						drop: "Drop",
+						targetId: `item:${target.itemUid}`,
+						action: `Dragged item: ${
 							{
-								keep: "keep",
-								remove: "remove",
-								replace: "replace",
-								stack: "stack",
-								restore: "restore predecessor",
+								use: "keep",
+								consume: "consume",
 								spend: "spend 1 Unit",
-							}[data.effect]
-						}
-					</p>
-				</>
-			),
+							}[action]
+						}`,
+						receiver: "Target",
+					}));
+				return (
+					<>
+						<h4 className="font-semibold text-foreground">
+							Merge {Number(source[3]) + 1}
+						</h4>
+						<div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+							{presentation.drop}
+							<Node
+								id={operation.owner}
+								result={result}
+							/>
+							{presentation.targetId === undefined ? null : (
+								<>
+									<span>onto</span>
+									<Node
+										id={presentation.targetId}
+										result={result}
+									/>
+								</>
+							)}
+						</div>
+						<p className="text-xs leading-5 text-muted">
+							{presentation.action}
+							{" · "}
+							{presentation.receiver}:{" "}
+							{
+								{
+									keep: "keep",
+									remove: "remove",
+									replace: "replace",
+									stack: "stack",
+									restore: "restore predecessor",
+									spend: "spend 1 Unit",
+								}[data.effect]
+							}
+						</p>
+					</>
+				);
+			},
 		)
 		.with(
 			{
@@ -257,6 +295,14 @@ const Relationship = ({
 	readonly result: GraphResult;
 }) => {
 	const outcome = edge.annotations.outcome;
+	const itemOutcome = match(outcome)
+		.with(
+			{
+				type: "item",
+			},
+			(item) => item,
+		)
+		.otherwise(() => undefined);
 	return (
 		<div
 			className="grid gap-2 py-2"
@@ -271,9 +317,9 @@ const Relationship = ({
 						result={result}
 					/>
 				</div>
-				{outcome?.type !== "item" ? null : (
+				{itemOutcome === undefined ? null : (
 					<span className="shrink-0 text-sm font-semibold tabular-nums">
-						×<QuantityValue quantity={outcome.quantity} />
+						×<QuantityValue quantity={itemOutcome.quantity} />
 					</span>
 				)}
 			</div>
@@ -286,13 +332,15 @@ const Relationship = ({
 							: "Guaranteed"}
 					</span>
 				)}
-				{outcome?.type !== "item" ? null : (
+				{itemOutcome === undefined ? null : (
 					<span>
-						{outcome.placement === "random" ? "Random placement" : "Drop"}
-						{outcome.spaceUid === undefined ? "" : ` · Space ${outcome.spaceUid}`}
-						{outcome.position === undefined
+						{itemOutcome.placement === "random" ? "Random placement" : "Drop"}
+						{itemOutcome.spaceUid === undefined
 							? ""
-							: ` · Origin (${outcome.position.x}, ${outcome.position.y})`}
+							: ` · Space ${itemOutcome.spaceUid}`}
+						{itemOutcome.position === undefined
+							? ""
+							: ` · Origin (${itemOutcome.position.x}, ${itemOutcome.position.y})`}
 					</span>
 				)}
 				{edge.annotations.position === undefined ? null : (
@@ -310,9 +358,18 @@ const Relationship = ({
 					}
 				/>
 			</div>
-			{outcome === undefined || outcome.rules.length === 0 ? null : (
-				<div className="ml-7">
-					<RulesDetail rules={outcome.rules} />
+			{outcome === undefined ? null : (
+				<div className="ml-7 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+					{OutcomeConditionFields.map((field) => (
+						<span key={field}>
+							{field[0]?.toUpperCase()}
+							{field.slice(1)}:{" "}
+							<Node
+								id={`condition:${outcome[field]}`}
+								result={result}
+							/>
+						</span>
+					))}
 				</div>
 			)}
 		</div>
@@ -350,9 +407,7 @@ const OperationResults = ({
 							data-ui="StudioChainOutputSet"
 							data-set-index={setIndex}
 						>
-							{setIndex === undefined ||
-							(!setEdges[0].annotations.alternative &&
-								(set?.rules.length ?? 0) === 0) ? null : (
+							{setIndex === undefined ? null : (
 								<div className="flex flex-wrap items-center gap-2 text-xs text-muted">
 									<span className="font-semibold">
 										{setEdges[0].annotations.alternative
@@ -363,8 +418,19 @@ const OperationResults = ({
 									<span>Weight {setEdges[0].annotations.setWeight}</span>
 								</div>
 							)}
-							{set === undefined || set.rules.length === 0 ? null : (
-								<RulesDetail rules={set.rules} />
+							{set === undefined ? null : (
+								<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+									{OutcomeConditionFields.map((field) => (
+										<span key={field}>
+											{field[0]?.toUpperCase()}
+											{field.slice(1)}:{" "}
+											<Node
+												id={`condition:${set[field]}`}
+												result={result}
+											/>
+										</span>
+									))}
+								</div>
 							)}
 							{Array.from(rolls, ([rollIndex, rollEdges]) => (
 								<div
@@ -411,7 +477,20 @@ export const ItemChainResult = ({
 	readonly itemUid: string;
 	readonly search?: string;
 }) => {
-	const sources = filterSourcesFn(groupSourcesFn(result, `item:${itemUid}`), result, search);
+	const searchFn = useMemo(
+		() => createSourceSearchFn(groupSourcesFn(result, `item:${itemUid}`), result),
+		[
+			result,
+			itemUid,
+		],
+	);
+	const sources = useMemo(
+		() => searchFn(search),
+		[
+			searchFn,
+			search,
+		],
+	);
 	const shown = sources.reduce((count, source) => count + source.edges.length, 0);
 	return (
 		<div

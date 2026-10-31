@@ -1,6 +1,7 @@
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -34,13 +35,13 @@ export const itemOutcome = {
 		max: 1,
 	},
 	placement: "drop",
-	rules: [],
+	...constantOutcomeConditions,
 } as const;
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 	OutcomeTableSchema.parse([
 		{
 			weight: 1,
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -52,7 +53,7 @@ export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type => ({
 	type: "space",
 	space,
-	rules: [],
+	...constantOutcomeConditions,
 });
 const definitionFn = (id: string) => ({
 	uid: id,
@@ -68,6 +69,39 @@ const definitionFn = (id: string) => ({
 export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 	GameConfigSchema.parse({
 		...constantConditions,
+		ruleSets: [
+			...constantConditions.ruleSets,
+			{
+				uid: "ruleset:reward",
+				title: "Reward nearby",
+				rules: [
+					{
+						type: "exists",
+						not: false,
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: "reward",
+							},
+						},
+					},
+				],
+			},
+		],
+		conditions: [
+			...constantConditions.conditions,
+			{
+				uid: "condition:reward",
+				title: "Reward nearby",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:reward",
+						not: false,
+					},
+				],
+			},
+		],
 		materials: [
 			"owner",
 			"reward",

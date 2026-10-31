@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { expect, it } from "vitest";
@@ -16,7 +17,7 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 	};
 	const outcome = OutcomeTableSchema.parse([
 		{
-			rules: [],
+			...constantOutcomeConditions,
 			roll: [
 				{
 					type: "guaranteed",
@@ -24,7 +25,7 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 						{
 							type: "space",
 							space,
-							rules: [],
+							...constantOutcomeConditions,
 						},
 					],
 				},

@@ -94,26 +94,43 @@ it.each([
 
 it("uses live ownership without changing the pinned snapshot for nested outcome conditions", () => {
 	const current = structuredClone(config);
+	current.ruleSets.push({
+		uid: "ruleset:target-close",
+		title: "Target one tile away",
+		rules: [
+			{
+				type: "illumination",
+				min: 0,
+				max: 0,
+				not: false,
+			},
+			{
+				type: "exists",
+				query: {
+					selector: {
+						type: "item",
+						itemUid: "target",
+					},
+					distance: "close",
+				},
+				not: false,
+			},
+		],
+	});
+	current.conditions.push({
+		uid: "condition:target-close",
+		title: "Target one tile away",
+		ruleSets: [
+			{
+				ruleSetUid: "ruleset:target-close",
+				not: false,
+			},
+		],
+	});
 	current.items.source.merge![0].outcome = tableFn([
 		{
 			...output,
-			rules: [
-				{
-					type: "disable",
-					when: [
-						{
-							type: "exists",
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "target",
-								},
-								distance: "close",
-							},
-						},
-					],
-				},
-			],
+			disable: "condition:target-close",
 		},
 	]);
 	const result = Effect.runSync(

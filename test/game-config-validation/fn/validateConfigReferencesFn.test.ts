@@ -1,3 +1,4 @@
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -125,29 +126,20 @@ describe("completed config reference validation", () => {
 			{
 				type: "playlist",
 				playlistUid: "playlist:missing",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			{
 				type: "playlist",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 			{
 				type: "stack",
 				itemUid: "item:missing-stack-form",
-				rules: [
-					{
-						type: "enable",
-						when: [
-							{
-								type: "in-stack",
-							},
-						],
-					},
-				],
+				...constantOutcomeConditions,
 			},
 			{
 				type: "restore",
-				rules: [],
+				...constantOutcomeConditions,
 			},
 		);
 		producer.merge = [
@@ -242,7 +234,7 @@ describe("completed config reference validation", () => {
 		);
 	});
 
-	it("reports selectors authored by Space requirements and availability rules", async () => {
+	it("reports unit selectors and leaf Outcome Condition references at their authored paths", async () => {
 		const portal = {
 			...createItemBase("item:portal"),
 
@@ -255,7 +247,7 @@ describe("completed config reference validation", () => {
 					outcome: [
 						{
 							weight: 1,
-							rules: [],
+							...constantOutcomeConditions,
 							roll: [
 								{
 									type: "guaranteed",
@@ -266,23 +258,8 @@ describe("completed config reference validation", () => {
 												type: "space",
 												spaceUid: "remote",
 											},
-											rules: [
-												{
-													type: "enable" as const,
-													when: [
-														{
-															type: "exists" as const,
-															query: {
-																distance: "far",
-																selector: {
-																	type: "item" as const,
-																	itemUid: "item:missing-rule",
-																},
-															},
-														},
-													],
-												},
-											],
+											...constantOutcomeConditions,
+											enable: "condition:missing-leaf",
 										},
 									],
 								},
@@ -304,7 +281,21 @@ describe("completed config reference validation", () => {
 					referenceId: "item:missing-units",
 				}),
 				expect.objectContaining({
-					referenceId: "item:missing-rule",
+					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+					referenceId: "condition:missing-leaf",
+					path: [
+						"items",
+						portal.uid,
+						"lines",
+						0,
+						"outcome",
+						0,
+						"roll",
+						0,
+						"outcome",
+						0,
+						"enable",
+					],
 				}),
 			]),
 		);
@@ -362,32 +353,19 @@ describe("completed config reference validation", () => {
 		);
 	});
 
-	it("validates selectors authored in output set rules", async () => {
+	it("preserves set and leaf Condition reference paths across termination Lines and Merge outputs", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
 				{
-					...createLine({}),
+					...createLine({
+						trigger: "item-termination",
+					}),
 					outcome: [
 						{
 							weight: 1,
-							rules: [
-								{
-									type: "enable",
-									when: [
-										{
-											type: "exists",
-											query: {
-												distance: "far",
-												selector: {
-													type: "item",
-													itemUid: "item:missing-set-rule",
-												},
-											},
-										},
-									],
-								},
-							],
+							...constantOutcomeConditions,
+							disable: "condition:missing-set",
 							roll: [
 								{
 									type: "guaranteed",
@@ -400,7 +378,7 @@ describe("completed config reference validation", () => {
 												max: 1,
 											},
 											placement: "drop",
-											rules: [],
+											...constantOutcomeConditions,
 										},
 									],
 								},
@@ -410,6 +388,35 @@ describe("completed config reference validation", () => {
 				},
 			],
 		});
+		producer.merge = [
+			{
+				action: "use",
+				effect: "keep",
+				target: {
+					type: "item",
+					itemUid: producer.uid,
+				},
+				outcome: [
+					{
+						...constantOutcomeConditions,
+						enable: "condition:missing-merge-set",
+						weight: 1,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "restore",
+										...constantOutcomeConditions,
+										disable: "condition:missing-merge-leaf",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		];
 		const result = await compileItems({
 			[producer.uid]: producer,
 		});
@@ -423,16 +430,48 @@ describe("completed config reference validation", () => {
 					0,
 					"outcome",
 					0,
-					"rules",
-					0,
-					"when",
-					0,
-					"query",
-					"selector",
-					"itemUid",
+					"disable",
 				],
-				referenceId: "item:missing-set-rule",
+				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+				referenceId: "condition:missing-set",
 			}),
 		);
+		for (const [referenceId, path] of [
+			[
+				"condition:missing-merge-set",
+				[
+					"items",
+					producer.uid,
+					"merge",
+					0,
+					"outcome",
+					0,
+					"enable",
+				],
+			],
+			[
+				"condition:missing-merge-leaf",
+				[
+					"items",
+					producer.uid,
+					"merge",
+					0,
+					"outcome",
+					0,
+					"roll",
+					0,
+					"outcome",
+					0,
+					"disable",
+				],
+			],
+		])
+			expect(result.diagnostics).toContainEqual(
+				expect.objectContaining({
+					referenceId,
+					path,
+					source: "/game/game.json",
+				}),
+			);
 	});
 });
