@@ -53,6 +53,9 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		runtime: {
 			...testGameRuntime,
 			entrySeen: true,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			}),
 			spaceUidByInstance: {
 				[readSpaceInstanceIdFn({
 					spaceUid: "initial",
