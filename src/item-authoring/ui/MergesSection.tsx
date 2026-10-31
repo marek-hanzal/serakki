@@ -34,6 +34,9 @@ const MergeFields = ({
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
+	const { form } = useFormSession();
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	const merges = value ?? [];
 	const updateFn = (index: number, merge: ProductionDraft.Merge) => {
 		const next = [
@@ -105,7 +108,15 @@ const MergeFields = ({
 							merges[index].effect,
 						]}
 						itemRelatedSearchTermsFn={(index) =>
-							readCapabilityRelatedTermsFn(merges[index], project.config, targetItems)
+							readCapabilityRelatedTermsFn(
+								merges[index],
+								project.config,
+								{
+									conditions,
+									ruleSets,
+								},
+								targetItems,
+							)
 						}
 						label="Merges"
 						key={initialSelectedIndex}

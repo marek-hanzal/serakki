@@ -53,7 +53,6 @@ const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>)
 
 export const createTemporaryLifetimeTestConfig = () =>
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"blocker",
 			"result",
@@ -93,18 +92,21 @@ export const createTemporaryLifetimeTestConfig = () =>
 		},
 		items: {
 			blocker: {
+				...constantConditions,
 				...baseItem({
 					id: "blocker",
 				}),
 				lines: [],
 			},
 			result: {
+				...constantConditions,
 				...baseItem({
 					id: "result",
 				}),
 				lines: [],
 			},
 			temporaryPlain: {
+				...constantConditions,
 				...baseItem({
 					id: "temporaryPlain",
 				}),
@@ -115,6 +117,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 				},
 			},
 			temporaryOutput: {
+				...constantConditions,
 				...baseItem({
 					id: "temporaryOutput",
 				}),
@@ -137,6 +140,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 				},
 			},
 			producer: {
+				...constantConditions,
 				...baseItem({
 					id: "producer",
 				}),

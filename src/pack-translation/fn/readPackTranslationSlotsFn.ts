@@ -76,27 +76,29 @@ export const readPackTranslationSlotsFn = (
 					line[field],
 				);
 		}
-	}
-	for (const ruleSet of config.ruleSets) {
-		const hints = new Set<string>();
-		for (const rule of ruleSet.rules) {
-			for (const hint of [
-				rule.hintTrue,
-				rule.hintFalse,
-			]) {
-				if (hint === undefined || hints.has(hint)) continue;
-				hints.add(hint);
-				addFn(
-					{
-						type: "ruleset",
-						ruleSetUid: ruleSet.uid,
-						field: "hint",
-					},
-					`RuleSet: ${ruleSet.title} (${JSON.stringify(ruleSet.uid)}) / Hint`,
-					hint,
-				);
+		for (const ruleSet of item.ruleSets) {
+			const hints = new Set<string>();
+			for (const rule of ruleSet.rules) {
+				for (const hint of [
+					rule.hintTrue,
+					rule.hintFalse,
+				]) {
+					if (hint === undefined || hints.has(hint)) continue;
+					hints.add(hint);
+					addFn(
+						{
+							type: "ruleset",
+							ownerItemUid: itemUid,
+							ruleSetUid: ruleSet.uid,
+							field: "hint",
+						},
+						`${itemRef} / RuleSet: ${ruleSet.title} (${JSON.stringify(ruleSet.uid)}) / Hint`,
+						hint,
+					);
+				}
 			}
 		}
 	}
+
 	return slots;
 };

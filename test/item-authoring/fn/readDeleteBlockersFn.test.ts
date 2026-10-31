@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
@@ -25,12 +26,14 @@ describe("readDeleteBlockersFn", () => {
 			],
 			items: {
 				water: {
+					...constantConditions,
 					...studioTestConfig.items.water,
 					merge: [
 						merge,
 					],
 				},
 				oil: {
+					...constantConditions,
 					...studioTestConfig.items.water,
 					uid: "oil",
 					title: "Oil",

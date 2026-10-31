@@ -45,7 +45,6 @@ const workerRunRequestId = "job:worker:run";
 const upgradeRequestId = "job:upgrade";
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		workerItemId,
 		upgradeItemId,
@@ -83,6 +82,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		[workerItemId]: {
+			...constantConditions,
 			...baseItem(workerItemId),
 			lines: [
 				{
@@ -140,6 +140,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		[upgradeItemId]: {
+			...constantConditions,
 			...baseItem(upgradeItemId),
 			lines: [
 				{
@@ -181,6 +182,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		[fuelItemId]: {
+			...constantConditions,
 			...baseItem(fuelItemId),
 			lines: [],
 		},

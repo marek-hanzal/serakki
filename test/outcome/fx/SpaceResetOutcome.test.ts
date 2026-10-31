@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
@@ -78,6 +79,10 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 				},
 			};
 			const resolved = yield* resolveOutcomeTableFx({
+				definitions: {
+					uid: "test-outcome-owner",
+					...constantConditions,
+				},
 				ownerItemId: "test-outcome-owner",
 				origin,
 				outcome: OutcomeTableSchema.parse([

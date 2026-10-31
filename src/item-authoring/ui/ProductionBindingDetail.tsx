@@ -1,7 +1,7 @@
+import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { ArrowUpRight } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { ProductionBadges } from "~/production-authoring/ui/ProductionBadges";
@@ -19,7 +19,6 @@ export const ProductionBindingDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly production: ProductionSchema.Type;
 }) => {
-	const project = useStudioProject();
 	const line = item.lines.find(({ uid }) => uid === production.lineUid);
 	return (
 		<div
@@ -28,6 +27,12 @@ export const ProductionBindingDetail = ({
 		>
 			<StudioRootCard dataUi="StudioProductionSettingsDetail">
 				<div className="flex min-w-0 items-center gap-2">
+					{production.artwork === undefined ? null : (
+						<StudioResourceThumbnail
+							resourceUid={production.artwork}
+							size="sm"
+						/>
+					)}
 					<LineEditLink
 						itemUid={item.uid}
 						lineUid={production.lineUid}
@@ -51,15 +56,15 @@ export const ProductionBindingDetail = ({
 					<Fact
 						label="Show"
 						value={
-							project.config.conditions.find(({ uid }) => uid === production.show)
-								?.title ?? "Condition not found."
+							item.conditions.find(({ uid }) => uid === production.show)?.title ??
+							"Condition not found."
 						}
 					/>
 					<Fact
 						label="Hide"
 						value={
-							project.config.conditions.find(({ uid }) => uid === production.hide)
-								?.title ?? "Condition not found."
+							item.conditions.find(({ uid }) => uid === production.hide)?.title ??
+							"Condition not found."
 						}
 					/>
 				</FactList>
@@ -70,7 +75,7 @@ export const ProductionBindingDetail = ({
 							value={
 								<div className="grid gap-2">
 									{production.influences?.map((influenceUid) => {
-										const influence = project.config.influences.find(
+										const influence = item.influences.find(
 											({ uid }) => uid === influenceUid,
 										);
 										return (
@@ -89,7 +94,7 @@ export const ProductionBindingDetail = ({
 			</StudioRootCard>
 			{line === undefined ? null : (
 				<ProductionLineDetail
-					itemUid={item.uid}
+					item={item}
 					line={line}
 				/>
 			)}

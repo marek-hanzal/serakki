@@ -56,7 +56,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		config,
 		itemUid,
 	});
-	if (blockers.some(({ path }) => path[0] === "ruleSets"))
+	if (blockers.some(({ forceDeletable }) => !forceDeletable))
 		return yield* Effect.fail(
 			new ProjectRepositoryError({
 				operation: "delete-item",

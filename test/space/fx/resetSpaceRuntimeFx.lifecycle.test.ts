@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -38,6 +41,7 @@ it("replaces one space and its full ownership tree while retaining another space
 		items: {
 			...base.items,
 			water: {
+				...constantConditions,
 				...base.items.water,
 				lines: [
 					{
@@ -409,6 +413,7 @@ it("discards the owner and its active Job when replacing its Space", () => {
 		items: {
 			...base.items,
 			forge: {
+				...constantConditions,
 				...base.items.forge,
 				lines: [
 					{

@@ -1,7 +1,5 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { constantConditions } from "~test/condition/support/constantConditions";
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
@@ -23,7 +21,6 @@ const origin = {
 	},
 };
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [],
 	atmospheres: [
 		{
@@ -99,6 +96,10 @@ describe("selectRollSetFx", () => {
 		const last = createSet("item:last", 1);
 		const result = Effect.runSync(
 			selectRollSetFx({
+				definitions: {
+					uid: "source",
+					...constantConditions,
+				},
 				origin,
 				set: [
 					first,

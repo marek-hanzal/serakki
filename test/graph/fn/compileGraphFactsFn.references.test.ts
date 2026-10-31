@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
@@ -16,73 +17,113 @@ import {
 it("keeps reusable logic as structural occurrences with independent negation and no operations", () => {
 	const config = configFn(
 		{
-			A: itemFn("A"),
-		},
-		{
-			ruleSets: [
-				{
-					uid: "nearby",
-					title: "Nearby",
-					rules: [
-						{
-							type: "exists",
-							query: queryFn("A"),
-							not: true,
-							hintFalse: "Bring A closer.",
-						},
-						{
-							type: "constant",
-							value: true,
-						},
-						{
-							type: "illumination",
-							min: 0,
-							max: 3,
-						},
-						{
-							type: "time",
-							min: 1320,
-							max: 300,
-						},
-					],
-				},
-			],
-			conditions: [
-				{
-					uid: "available",
-					title: "Available",
-					ruleSets: [
-						{
-							ruleSetUid: "nearby",
-							not: false,
-						},
-						{
-							ruleSetUid: "nearby",
-							not: true,
-						},
-					],
-				},
-			],
-			influences: [
-				{
-					uid: "warmth",
-					title: "Warmth",
-					conditionUid: "available",
-					modifier: {
-						type: "duration-multiplier",
-						multiplier: 0.5,
+			A: itemFn("A", {
+				ruleSets: [
+					{
+						uid: "nearby",
+						title: "Nearby",
+						rules: [
+							{
+								type: "exists",
+								query: queryFn("A"),
+								not: true,
+								hintFalse: "Bring A closer.",
+							},
+							{
+								type: "constant",
+								value: true,
+							},
+							{
+								type: "illumination",
+								min: 0,
+								max: 3,
+							},
+							{
+								type: "time",
+								min: 1320,
+								max: 300,
+							},
+						],
 					},
-				},
-			],
+				],
+				conditions: [
+					{
+						uid: "available",
+						title: "Available",
+						ruleSets: [
+							{
+								ruleSetUid: "nearby",
+								not: false,
+							},
+							{
+								ruleSetUid: "nearby",
+								not: true,
+							},
+						],
+					},
+				],
+				influences: [
+					{
+						uid: "warmth",
+						title: "Warmth",
+						conditionUid: "available",
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: 0.5,
+						},
+					},
+				],
+			}),
+			B: itemFn("B", {
+				ruleSets: [
+					{
+						uid: "nearby",
+						title: "B nearby",
+						rules: [
+							{
+								type: "exists",
+								query: queryFn("B"),
+							},
+						],
+					},
+				],
+				conditions: [
+					{
+						uid: "available",
+						title: "B available",
+						ruleSets: [
+							{
+								ruleSetUid: "nearby",
+								not: false,
+							},
+						],
+					},
+				],
+				influences: [
+					{
+						uid: "warmth",
+						title: "B warmth",
+						conditionUid: "available",
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: 2,
+						},
+					},
+				],
+			}),
 		},
+		{},
 	);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
-	const logic = facts.edges.filter((edge) =>
-		[
-			"ruleSets",
-			"conditions",
-			"influences",
-		].includes(String(edge.source[0])),
+	const logic = facts.edges.filter(
+		(edge) =>
+			[
+				"ruleSets",
+				"conditions",
+				"influences",
+			].includes(String(edge.source[2])) &&
+			edge.source[0] === "items" &&
+			edge.source[1] === "A",
 	);
 	expect(
 		logic.map(({ from, to, kind, source, annotations }) => ({
@@ -95,10 +136,16 @@ it("keeps reusable logic as structural occurrences with independent negation and
 	).toEqual(
 		expect.arrayContaining([
 			{
-				from: "ruleset:nearby",
+				from: readGraphLogicIdFn({
+					kind: "ruleset",
+					ownerItemUid: "A",
+					uid: "nearby",
+				}),
 				to: "item:A",
 				kind: "rule-reference",
 				source: [
+					"items",
+					"A",
 					"ruleSets",
 					0,
 					"rules",
@@ -110,10 +157,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				not: true,
 			},
 			{
-				from: "condition:available",
-				to: "ruleset:nearby",
+				from: readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "A",
+					uid: "available",
+				}),
+				to: readGraphLogicIdFn({
+					kind: "ruleset",
+					ownerItemUid: "A",
+					uid: "nearby",
+				}),
 				kind: "condition-ruleset",
 				source: [
+					"items",
+					"A",
 					"conditions",
 					0,
 					"ruleSets",
@@ -123,10 +180,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				not: false,
 			},
 			{
-				from: "condition:available",
-				to: "ruleset:nearby",
+				from: readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "A",
+					uid: "available",
+				}),
+				to: readGraphLogicIdFn({
+					kind: "ruleset",
+					ownerItemUid: "A",
+					uid: "nearby",
+				}),
 				kind: "condition-ruleset",
 				source: [
+					"items",
+					"A",
 					"conditions",
 					0,
 					"ruleSets",
@@ -136,10 +203,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				not: true,
 			},
 			{
-				from: "influence:warmth",
-				to: "condition:available",
+				from: readGraphLogicIdFn({
+					kind: "influence",
+					ownerItemUid: "A",
+					uid: "warmth",
+				}),
+				to: readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "A",
+					uid: "available",
+				}),
 				kind: "influence-condition",
 				source: [
+					"items",
+					"A",
 					"influences",
 					0,
 					"conditionUid",
@@ -153,20 +230,81 @@ it("keeps reusable logic as structural occurrences with independent negation and
 	expect(facts.nodes).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				id: "ruleset:nearby",
+				id: readGraphLogicIdFn({
+					kind: "ruleset",
+					ownerItemUid: "A",
+					uid: "nearby",
+				}),
 				title: "Nearby",
 			}),
 			expect.objectContaining({
-				id: "condition:available",
+				id: readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "A",
+					uid: "available",
+				}),
 				title: "Available",
 			}),
 			expect.objectContaining({
-				id: "influence:warmth",
+				id: readGraphLogicIdFn({
+					kind: "influence",
+					ownerItemUid: "A",
+					uid: "warmth",
+				}),
 				title: "Warmth",
 			}),
 		]),
 	);
 	expect(compileGraphOperationIndexFn(facts).operations).toHaveLength(0);
+	const otherSet = readGraphLogicIdFn({
+		kind: "ruleset",
+		ownerItemUid: "B",
+		uid: "nearby",
+	});
+	const otherCondition = readGraphLogicIdFn({
+		kind: "condition",
+		ownerItemUid: "B",
+		uid: "available",
+	});
+	expect(facts.nodes).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				id: otherSet,
+				title: "B nearby",
+				ownerItemUid: "B",
+				localUid: "nearby",
+			}),
+			expect.objectContaining({
+				id: otherCondition,
+				title: "B available",
+				ownerItemUid: "B",
+				localUid: "available",
+			}),
+		]),
+	);
+	expect(
+		facts.edges.find(({ from, kind }) => from === otherSet && kind === "rule-reference"),
+	).toMatchObject({
+		to: "item:B",
+		source: [
+			"items",
+			"B",
+			"ruleSets",
+			0,
+			"rules",
+			0,
+			"query",
+			"selector",
+			"itemUid",
+		],
+	});
+	expect(
+		facts.edges.find(
+			({ from, kind }) => from === otherCondition && kind === "condition-ruleset",
+		),
+	).toMatchObject({
+		to: otherSet,
+	});
 });
 
 it("retains independent current and assigned Start space provenance", () => {
@@ -262,7 +400,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 	).toEqual([
 		{
 			from: "item:A",
-			to: "condition:blocked",
+			to: readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "blocked",
+			}),
 			source: [
 				"items",
 				"A",
@@ -274,7 +416,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		},
 		{
 			from: "item:A",
-			to: "condition:available",
+			to: readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "available",
+			}),
 			source: [
 				"items",
 				"A",
@@ -286,7 +432,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		},
 		{
 			from: "item:A",
-			to: "condition:hidden",
+			to: readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "hidden",
+			}),
 			source: [
 				"items",
 				"A",
@@ -299,7 +449,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		},
 		{
 			from: "item:A",
-			to: "condition:visible",
+			to: readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "visible",
+			}),
 			source: [
 				"items",
 				"A",
@@ -313,7 +467,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 	]);
 	expect(new Set(gates.map(({ id }) => id)).size).toBe(4);
 	const rules = facts.edges.filter(
-		(edge) => edge.kind === "rule-reference" && edge.source[0] === "ruleSets",
+		(edge) =>
+			edge.kind === "rule-reference" &&
+			edge.source[0] === "items" &&
+			edge.source[1] === "A" &&
+			edge.source[2] === "ruleSets",
 	);
 	expect(
 		rules.map(({ from, to, annotations }) => [
@@ -323,27 +481,47 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		]),
 	).toEqual([
 		[
-			"ruleset:available",
+			readGraphLogicIdFn({
+				kind: "ruleset",
+				ownerItemUid: "A",
+				uid: "available",
+			}),
 			"item:B",
 			"count",
 		],
 		[
-			"ruleset:blocked",
+			readGraphLogicIdFn({
+				kind: "ruleset",
+				ownerItemUid: "A",
+				uid: "blocked",
+			}),
 			"item:B",
 			"count",
 		],
 		[
-			"ruleset:blocked",
+			readGraphLogicIdFn({
+				kind: "ruleset",
+				ownerItemUid: "A",
+				uid: "blocked",
+			}),
 			"item:B",
 			"exists",
 		],
 		[
-			"ruleset:visible",
+			readGraphLogicIdFn({
+				kind: "ruleset",
+				ownerItemUid: "A",
+				uid: "visible",
+			}),
 			"item:B",
 			"exists",
 		],
 		[
-			"ruleset:hidden",
+			readGraphLogicIdFn({
+				kind: "ruleset",
+				ownerItemUid: "A",
+				uid: "hidden",
+			}),
 			"item:B",
 			"range",
 		],
@@ -387,7 +565,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		expect.arrayContaining([
 			expect.objectContaining({
 				from: "item:A",
-				to: "condition:blocked",
+				to: readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "A",
+					uid: "blocked",
+				}),
 				kind: "outcome-set-condition",
 				source: [
 					"items",
@@ -405,7 +587,11 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			}),
 			expect.objectContaining({
 				from: "item:A",
-				to: "condition:blocked",
+				to: readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "A",
+					uid: "blocked",
+				}),
 				kind: "outcome-condition",
 				source: [
 					"items",
@@ -437,7 +623,15 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				role === "reference" && outcomeGates.some(({ id }) => id === edgeId),
 		),
 	).toHaveLength(16);
-	expect(indexed.outgoing.has("condition:blocked")).toBe(false);
+	expect(
+		indexed.outgoing.has(
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "blocked",
+			}),
+		),
+	).toBe(false);
 	for (const operationId of [
 		'["line","A-expiry"]',
 		'["item:A","merge",0]',
@@ -516,7 +710,11 @@ it("retains unresolved authoring references and self output without importing ru
 	);
 	expect(facts.nodes.filter((node) => node.missing).map((node) => node.id)).toEqual([
 		"atmosphere:missing",
-		"condition:missing-condition",
+		readGraphLogicIdFn({
+			kind: "condition",
+			ownerItemUid: "A",
+			uid: "missing-condition",
+		}),
 		"item:missing",
 		"space:missing",
 		"space:room-99",
@@ -553,6 +751,27 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	const config = configFn(
 		{
 			[a]: itemFn(a, {
+				influences: [
+					{
+						uid: "wind",
+						title: "Wind",
+						conditionUid: "condition:always",
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: 0.5,
+						},
+					},
+					{
+						uid: "rain",
+						title: "Rain",
+						conditionUid: "condition:always",
+						modifier: {
+							type: "duration-adjustment",
+							adjustMs: 500,
+						},
+					},
+				],
+
 				lines: [
 					lineFn(l, {
 						outcome: outputFn("B"),
@@ -570,28 +789,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				],
 			}),
 		},
-		{
-			influences: [
-				{
-					uid: "wind",
-					title: "Wind",
-					conditionUid: "condition:always",
-					modifier: {
-						type: "duration-multiplier",
-						multiplier: 0.5,
-					},
-				},
-				{
-					uid: "rain",
-					title: "Rain",
-					conditionUid: "condition:always",
-					modifier: {
-						type: "duration-adjustment",
-						adjustMs: 500,
-					},
-				},
-			],
-		},
+		{},
 	);
 	const boundUid = "P";
 	const collisionUid = JSON.stringify([
@@ -641,6 +839,9 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			...config.items,
 			[a]: {
 				...config.items[a],
+				influences: [
+					...config.items[a]!.influences,
+				].reverse(),
 				lines: [
 					...config.items[a]!.lines,
 				].reverse(),
@@ -652,11 +853,28 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				},
 			},
 		},
-		{
-			influences: config.influences,
-		},
+		{},
 	);
 	const after = compileGraphFactsFn(prepareGameConfigFn(reordered));
+	expect(
+		after.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id),
+	).toEqual(before.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id));
+	expect(
+		after.nodes.find(
+			({ id }) =>
+				id ===
+				readGraphLogicIdFn({
+					kind: "influence",
+					ownerItemUid: a,
+					uid: "wind",
+				}),
+		)?.source,
+	).toEqual([
+		"items",
+		a,
+		"influences",
+		1,
+	]);
 	expect(new Set(before.operations.map((operation) => operation.id)).size).toBe(
 		before.operations.length,
 	);
@@ -714,7 +932,11 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	);
 	expect(influence).toMatchObject({
 		from: `item:${a}`,
-		to: "influence:rain",
+		to: readGraphLogicIdFn({
+			kind: "influence",
+			ownerItemUid: a,
+			uid: "rain",
+		}),
 		source: [
 			"items",
 			a,
@@ -742,7 +964,11 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		),
 	).toMatchObject([
 		{
-			nodeId: "influence:rain",
+			nodeId: readGraphLogicIdFn({
+				kind: "influence",
+				ownerItemUid: a,
+				uid: "rain",
+			}),
 			role: "reference",
 		},
 	]);

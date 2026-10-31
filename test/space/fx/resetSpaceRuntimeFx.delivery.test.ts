@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -29,6 +30,7 @@ it("returns locally admitted deliveries after their transported owner is erased 
 		items: {
 			...inputRuntimeTestConfig.items,
 			portal: {
+				...constantConditions,
 				...inputRuntimeTestConfig.items.stone,
 				uid: "portal",
 				merge: [

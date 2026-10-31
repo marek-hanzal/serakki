@@ -62,6 +62,7 @@ const craftItem = ({
 	readonly outcome?: OutputInput;
 }) =>
 	({
+		...constantConditions,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
@@ -141,6 +142,7 @@ const craftItem = ({
 
 const simpleItem = (id: string) =>
 	({
+		...constantConditions,
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
@@ -155,7 +157,6 @@ const simpleItem = (id: string) =>
 
 /** One canonical parse owns every compact authored fixture builder above. */
 export const craftCompletionConfig = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"craft:ordered-outcome",
 		"craft:random",

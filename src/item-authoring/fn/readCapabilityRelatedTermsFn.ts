@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
@@ -9,6 +10,7 @@ import { match, P } from "ts-pattern";
 export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Merge,
 	config: GameConfig,
+	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 	items: GameConfig["itemById"] = config.itemById,
 ): readonly string[] => {
 	const inputs = match(capability)
@@ -18,7 +20,7 @@ export const readCapabilityRelatedTermsFn = (
 			},
 			(line) => [
 				...line.input.map(({ query }) => query.selector.itemUid),
-				...readLineConditionItemUidsFn(line, config),
+				...readLineConditionItemUidsFn(line, logic),
 			],
 		)
 		.with(
@@ -60,7 +62,7 @@ export const readCapabilityRelatedTermsFn = (
 					OutcomeConditionFields.map((field) => outcome[field]),
 				),
 			],
-			config,
+			logic,
 		),
 		...outcomes.flatMap((outcome) =>
 			match(outcome)

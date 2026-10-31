@@ -8,13 +8,13 @@ export const InfluenceHelp = {
 			<Markdown>{`
 ## Name a change you want to reuse
 
-Saved Influences open in read-only **Detail**. Choose **Edit** to change one, or **Delete** to inspect its references before removal. Save and Discard return from the editor to Detail.
+Influences belong to this Item. Create and edit them in its **Influences** tab. They use Conditions from this Item’s **Conditions** tab, including changes which have not been saved yet.
 
 An Influence pairs a **Condition** with a reusable **change**. Give it a name that explains the idea, such as **Frost**, **Blessing** or **Pollution**. Wherever it is used, the change applies only when its Condition passes.
 
 For example, frost might make a journey take longer, while a shrine might make a jump require fewer materials. Each place must support the kind of change you choose: a time change affects duration, while a quantity change affects a cost or amount.
 
-Choose an existing Condition. Changing a shared Condition also changes what this Influence requires.
+Choose a Condition from this Item. Changing that Condition also changes what this Influence requires; other Items keep their own definitions.
 
 ## Choose a change
 
@@ -48,28 +48,14 @@ When several time changes apply to the same duration, their multipliers are mult
 
 ## Save and reuse
 
-**Save** stores the name, Condition and change together. Editing a shared Influence changes its settings everywhere it is used.
+The Item’s **Save** stores the Influence together with changes in every tab. **Discard** restores the saved Item. Editing an Influence updates all of this Item’s Production bindings which use it; it does not change another Item.
 
 To use an Influence, open an Item’s **Production** binding, add a slot with **+** in **Influences**, then choose the Influence in that slot's selector. For example, attach **Pollution** to several crop recipes, then let its Condition detect nearby smoke. Each recipe keeps its own base production time while sharing the slowdown.
 
 Only the Influences assigned to that Production can change its duration. The game checks their Conditions when a job starts and keeps the resulting duration for that job, even if the smoke later clears. **Enable** and **Disable** still control whether work may run; an Influence changes the duration rather than granting permission.
 
-**Unused** shows Influences with no saved Production assignments. An assigned Influence counts as used even when its Condition does not currently pass.
+Removing an Influence still assigned to a Production binding must be resolved before Save. Removing an assignment keeps the definition available in this Item.
 `}</Markdown>
 		),
 	},
-	delete: {
-		title: "Deleting an Influence",
-		content: (
-			<Markdown>{`
-Delete removes this Influence's name and change. Its Condition and RuleSets stay in the project, so other definitions can keep using them.
-
-For example, deleting **Pollution** leaves the **Smoke nearby** Condition available for another Influence.
-
-If a Production uses the Influence, deletion is blocked. Follow a listed Production binding, remove the Influence with its bin, and save that Item first. Removing this assignment leaves the shared Influence available for the other recipes that still need it.
-
-There is no Undo after deletion. If you only want a different name, Condition or change, edit the Influence and save it instead.
-`}</Markdown>
-		),
-	},
-} satisfies Record<"general" | "delete", StudioPageHelp.Content>;
+} satisfies Record<"general", StudioPageHelp.Content>;

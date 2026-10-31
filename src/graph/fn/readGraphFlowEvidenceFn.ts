@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
@@ -76,10 +77,26 @@ export const readGraphFlowEvidenceFn = (
 							`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${execution.runtimeMs / 1000}; default=${execution.default}`,
 						]),
 				...LineConditionFields.map(
-					(field) => `${field} Condition: ${labelFn(nodes, `condition:${data[field]}`)}`,
+					(field) =>
+						`${field} Condition: ${labelFn(
+							nodes,
+							readGraphLogicIdFn({
+								kind: "condition",
+								ownerItemUid: operation.owner.slice("item:".length),
+								uid: data[field],
+							}),
+						)}`,
 				),
 				...(execution?.influences ?? []).map(
-					(uid, index) => `Influence ${index + 1}: ${labelFn(nodes, `influence:${uid}`)}`,
+					(uid, index) =>
+						`Influence ${index + 1}: ${labelFn(
+							nodes,
+							readGraphLogicIdFn({
+								kind: "influence",
+								ownerItemUid: operation.owner.slice("item:".length),
+								uid,
+							}),
+						)}`,
 				),
 				...data.input.map(
 					(input, index) =>
@@ -144,7 +161,14 @@ export const readGraphFlowEvidenceFn = (
 		facts.push(
 			...OutcomeConditionFields.map(
 				(field) =>
-					`Output set ${setIndex + 1} ${field} Condition: ${labelFn(nodes, `condition:${set[field]}`)}`,
+					`Output set ${setIndex + 1} ${field} Condition: ${labelFn(
+						nodes,
+						readGraphLogicIdFn({
+							kind: "condition",
+							ownerItemUid: operation.owner.slice("item:".length),
+							uid: set[field],
+						}),
+					)}`,
 			),
 		);
 	}
@@ -213,7 +237,14 @@ export const readGraphFlowEvidenceFn = (
 		facts.push(
 			...OutcomeConditionFields.map(
 				(field) =>
-					`Selected outcome ${field} Condition: ${labelFn(nodes, `condition:${outcome[field]}`)}`,
+					`Selected outcome ${field} Condition: ${labelFn(
+						nodes,
+						readGraphLogicIdFn({
+							kind: "condition",
+							ownerItemUid: operation.owner.slice("item:".length),
+							uid: outcome[field],
+						}),
+					)}`,
 			),
 		);
 	}

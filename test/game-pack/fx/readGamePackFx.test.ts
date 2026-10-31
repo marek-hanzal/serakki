@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createHash } from "node:crypto";
 import { Effect, Fiber } from "effect";
@@ -12,7 +11,6 @@ const pack = {
 	serakki: SerakkiAppVersion,
 	projectRevision: 0,
 	config: GameConfigSchema.parse({
-		...constantConditions,
 		materials: [],
 		atmospheres: [
 			{

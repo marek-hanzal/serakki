@@ -49,6 +49,7 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 			}),
 		);
 	const compiled = yield* evaluateLineFx({
+		definitions: owner.item,
 		line: definition,
 		ownerItemId,
 		executionUid,
@@ -56,6 +57,7 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 		runtime,
 	});
 	const show = (yield* evaluateConditionGateFx({
+		definitions: owner.item,
 		allow: line.show,
 		veto: line.hide,
 		runtime,
@@ -63,6 +65,7 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 		subjectItemId: owner.id,
 	})).active;
 	const runtimeMs = yield* resolveInfluencedDurationFx({
+		definitions: owner.item,
 		durationMs: line.runtimeMs,
 		influenceUids: line.influences ?? [],
 		runtime,

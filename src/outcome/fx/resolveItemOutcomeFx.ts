@@ -1,3 +1,4 @@
+import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -10,11 +11,13 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** A rejected item consumes no quantity randomness and is never replaced. */
 export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* ({
+	definitions,
 	outcome,
 	origin,
 	contextRuntime,
 	subjectItemId,
 }: {
+	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly outcome: ItemOutcomeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
@@ -23,6 +26,7 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 	const runtime = yield* readRuntimeFx();
 	if (
 		!(yield* evaluateConditionGateFx({
+			definitions,
 			origin,
 			allow: outcome.enable,
 			veto: outcome.disable,

@@ -70,6 +70,7 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 		const visible =
 			line.type !== "production" ||
 			(yield* evaluateConditionGateFx({
+				definitions: owner.item,
 				allow: line.show,
 				veto: line.hide,
 				origin,

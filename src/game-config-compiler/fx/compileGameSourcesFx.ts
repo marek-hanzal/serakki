@@ -200,15 +200,6 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 				.with(DiagnosticProviderEnumSchema.enum.Atmospheres, () => {
 					value.atmospheres = source.value.atmospheres;
 				})
-				.with(DiagnosticProviderEnumSchema.enum.RuleSets, () => {
-					value.ruleSets = source.value.ruleSets;
-				})
-				.with(DiagnosticProviderEnumSchema.enum.Conditions, () => {
-					value.conditions = source.value.conditions;
-				})
-				.with(DiagnosticProviderEnumSchema.enum.Influences, () => {
-					value.influences = source.value.influences;
-				})
 				.with(DiagnosticProviderEnumSchema.enum.Translations, () => {
 					value.translations = source.value.translations;
 				})

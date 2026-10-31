@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -28,6 +29,7 @@ it.each([
 			items: {
 				...config.items,
 				producer: {
+					...constantConditions,
 					...owner,
 					lines: [
 						{

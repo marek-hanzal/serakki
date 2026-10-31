@@ -11,7 +11,6 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 
 const workshop = inputRuntimeTestConfig.items.workshop!;
 export const config = GameConfigSchema.parse({
-	...constantConditions,
 	...inputRuntimeTestConfig,
 	spaces: inputRuntimeTestConfig.spaces.map((space) => ({
 		...space,
@@ -27,6 +26,7 @@ export const config = GameConfigSchema.parse({
 	},
 	items: {
 		workshop: {
+			...constantConditions,
 			...workshop,
 			lines: [
 				{

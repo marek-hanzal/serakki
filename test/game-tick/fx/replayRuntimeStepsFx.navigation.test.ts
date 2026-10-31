@@ -54,7 +54,6 @@ const line = (uid: string, _runtimeMs: number, space: SpaceDestinationSchema.Typ
 });
 const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"outward",
 			"inward",
@@ -117,6 +116,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 		},
 		items: {
 			outward: {
+				...constantConditions,
 				...base("outward"),
 				lines: [
 					line("outward-line", 100, {
@@ -140,6 +140,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 				},
 			},
 			inward: {
+				...constantConditions,
 				...base("inward"),
 				lines: [
 					line("inward-line", 200, destination),

@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -27,6 +28,7 @@ export const createBuildFixtureFn = () => {
 		},
 		items: {
 			water: {
+				...constantConditions,
 				...studioTestConfig.items.water,
 				music: "detail",
 			},

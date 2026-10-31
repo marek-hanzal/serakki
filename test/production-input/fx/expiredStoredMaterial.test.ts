@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -78,6 +79,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 		items: {
 			...config.items,
 			producer: {
+				...constantConditions,
 				...config.items.producer,
 				lines: [
 					{

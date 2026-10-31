@@ -28,39 +28,49 @@ const failure = new ProjectRepositoryError({
 });
 const composite = Cause.combine(Cause.fail(failure), Cause.die(new Error("Publication defect")));
 
-it("keeps a catalog-blocked preview mounted without admitting Safe or Force deletion", async () => {
+it("keeps a local RuleSet-blocked preview mounted without admitting Safe or Force deletion", async () => {
 	fixture = await mountFn();
 	const project = projectFn();
+	const stone = project.config.itemById.get("stone");
+	if (stone === undefined) throw new Error("Missing rule owner.");
 	await act(async () => {
 		RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
 			replacement: {
 				...project,
 				config: {
 					...project.config,
-					ruleSets: [
-						RuleSetSchema.parse({
-							uid: "water-present",
-							title: "Water present",
-							rules: [
-								{
-									type: "exists",
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "water",
+					itemById: new Map(project.config.itemById).set(stone.uid, {
+						...stone,
+						ruleSets: [
+							RuleSetSchema.parse({
+								uid: "water-present",
+								title: "Water present",
+								rules: [
+									{
+										type: "exists",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+											distance: "any",
 										},
-										distance: "any",
 									},
-								},
-							],
-						}),
-					],
+								],
+							}),
+						],
+					}),
 				},
 			},
 		});
 	});
 	expect(readFn().forceImpact).toBeUndefined();
-	expect(readFn().blockers.some(({ path }) => path[0] === "ruleSets")).toBe(true);
+	expect(
+		readFn().blockers.some(
+			({ path, forceDeletable }) =>
+				path[0] === "items" && path[1] === stone.uid && !forceDeletable,
+		),
+	).toBe(true);
 	await act(async () => readFn().openFn(false));
 	await act(async () => readFn().openFn(true));
 	expect(readFn().confirming).toBeNull();

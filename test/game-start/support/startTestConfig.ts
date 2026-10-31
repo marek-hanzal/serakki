@@ -4,6 +4,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) => {
 	return {
+		...constantConditions,
 		uid: id,
 		progress: "default",
 		title: id,
@@ -17,7 +18,6 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const startTestConfig = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"tree",
 		"log",

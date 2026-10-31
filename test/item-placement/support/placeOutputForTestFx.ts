@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -26,6 +27,10 @@ export const placeOutputForTestFx = Effect.fn("placeOutputForTestFx")(function* 
 				runtime,
 			});
 			const resolved = yield* resolveOutcomeTableFx({
+				definitions: {
+					uid: "test-outcome-owner",
+					...constantConditions,
+				},
 				ownerItemId: "test-outcome-owner",
 				origin: origin.location,
 				outcome: output,

@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { useMemo } from "react";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStore } from "@tanstack/react-form";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
@@ -18,29 +19,34 @@ interface ProductionInfluencesControlProps {
 	readonly onChangeFn: (value: ProductionSchema.Type["influences"]) => void;
 }
 
-/** Edits one Production's bindings; shared Influence settings remain in their own catalog. */
+/** Edits one Production's bindings; Influence settings remain in this Item’s Influences tab. */
 export const ProductionInfluencesControl = ({
 	value,
 	error,
 	onChangeFn,
 }: ProductionInfluencesControlProps) => {
-	const project = useStudioProject();
+	const { form } = useFormSession();
+	const influences = useStore(form.store, ({ values }) => values.influences);
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
 	const references = value ?? [];
 	const validationIssues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
 	const options = useMemo(
 		() =>
-			project.config.influences.map((influence) => ({
+			influences.map((influence) => ({
 				id: influence.uid,
 				label: influence.title,
-				meta: readInfluenceChangeLabelFn(influence.modifier),
+				meta:
+					influence.modifier === undefined
+						? "No change configured."
+						: readInfluenceChangeLabelFn(influence.modifier),
 				terms: [
 					influence.title,
 					influence.uid,
 				],
 			})),
 		[
-			project.config.influences,
+			influences,
 		],
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<string>) => {
@@ -59,9 +65,7 @@ export const ProductionInfluencesControl = ({
 				focusRequest={focusRequest}
 				count={references.length}
 				itemLabelFn={(index) => {
-					const title = project.config.influences.find(
-						({ uid }) => uid === references[index],
-					)?.title;
+					const title = influences.find(({ uid }) => uid === references[index])?.title;
 					return `Influence ${index + 1} — ${title ?? "Choose an Influence"}`;
 				}}
 				itemSearchTermsFn={(index) => [
@@ -82,12 +86,8 @@ export const ProductionInfluencesControl = ({
 			>
 				{(index) => {
 					const reference = references[index] ?? "";
-					const influence = project.config.influences.find(
-						({ uid }) => uid === reference,
-					);
-					const condition = project.config.conditions.find(
-						({ uid }) => uid === influence?.conditionUid,
-					);
+					const influence = influences.find(({ uid }) => uid === reference);
+					const condition = conditions.find(({ uid }) => uid === influence?.conditionUid);
 					return (
 						<div className="grid min-w-0 gap-4">
 							<StudioSearchCombobox
@@ -121,7 +121,11 @@ export const ProductionInfluencesControl = ({
 									/>
 									<Fact
 										label="Change"
-										value={readInfluenceChangeLabelFn(influence.modifier)}
+										value={
+											influence.modifier === undefined
+												? "No change configured."
+												: readInfluenceChangeLabelFn(influence.modifier)
+										}
 									/>
 								</FactList>
 							)}

@@ -6,7 +6,7 @@ import { TitleSchema } from "~/game-value/schema/TitleSchema";
 /** One named disjunction of RuleSet references; Conditions never reference each other. */
 export const ConditionSchema = z
 	.object({
-		uid: IdSchema,
+		uid: IdSchema.describe("Immutable Condition UID, unique within its owning Item."),
 		title: TitleSchema,
 		ruleSets: z
 			.array(
@@ -27,7 +27,7 @@ export const ConditionSchema = z
 	.meta({
 		id: "ConditionSchema",
 		description:
-			"A reusable named Condition that is true when any referenced RuleSet result is true.",
+			"An Item-local named Condition that is true when any of its referenced local RuleSet results is true.",
 	});
 
 export type ConditionSchema = typeof ConditionSchema;

@@ -50,28 +50,37 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 			...project,
 			config: {
 				...project.config,
-				ruleSets: [
-					...project.config.ruleSets,
-					{
-						uid: "catalog-references",
-						title: "Catalog references",
-						rules: [
-							"forgotten",
-							"material",
-							"root",
-						].map((itemUid) => ({
-							type: "exists" as const,
-							query: {
-								selector: {
-									type: "item" as const,
-									itemUid,
+				itemById: new Map([
+					...project.config.itemById,
+					[
+						"root",
+						{
+							...requireConfigItem(project.config, "root"),
+							ruleSets: [
+								...requireConfigItem(project.config, "root").ruleSets,
+								{
+									uid: "catalog-references",
+									title: "Catalog references",
+									rules: [
+										"forgotten",
+										"material",
+										"root",
+									].map((itemUid) => ({
+										type: "exists" as const,
+										query: {
+											selector: {
+												type: "item" as const,
+												itemUid,
+											},
+											distance: "far" as const,
+										},
+										not: false,
+									})),
 								},
-								distance: "far" as const,
-							},
-							not: false,
-						})),
-					},
-				],
+							],
+						},
+					],
+				]),
 			},
 		}),
 	);

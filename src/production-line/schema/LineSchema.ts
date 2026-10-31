@@ -12,7 +12,6 @@ export const LineSchema = z
 			"The immutable UID of this Line definition, unique across the project.",
 		),
 		title: TitleSchema.describe("The human-readable name of this Line."),
-		artwork: IdSchema.optional().describe("Optional Artwork shown for this Line."),
 		description: DescriptionSchema.optional().describe("Optional explanation of this Line."),
 		enable: IdSchema.describe(
 			"The Condition required when the caller admits or continues this Line.",

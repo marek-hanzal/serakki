@@ -19,6 +19,9 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly enable?: OptionalCapability;
 		readonly create?: boolean;
 		readonly lineUid?: string;
+		readonly ruleSetUid?: string;
+		readonly conditionUid?: string;
+		readonly influenceUid?: string;
 		readonly productionUid?: string;
 		readonly input?: number;
 		readonly rule?: number;
@@ -38,6 +41,9 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 				.otherwise(() => undefined),
 			create: search.create === true ? true : undefined,
 			lineUid: readTextFn(search.lineUid),
+			ruleSetUid: readTextFn(search.ruleSetUid),
+			conditionUid: readTextFn(search.conditionUid),
+			influenceUid: readTextFn(search.influenceUid),
 			productionUid: readTextFn(search.productionUid),
 			input: readIndexFn(search.input),
 			rule: readIndexFn(search.rule),

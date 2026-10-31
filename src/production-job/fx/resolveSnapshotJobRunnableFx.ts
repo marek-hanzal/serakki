@@ -48,6 +48,7 @@ export const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnabl
 		snapshot,
 	});
 	const blockers = yield* resolveLiveJobRulesFx({
+		definitions: owner.item,
 		line,
 		origin: owner.location,
 		subjectItemId: owner.id,

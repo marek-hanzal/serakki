@@ -1,5 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -35,6 +36,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 		items: {
 			...base.items,
 			owner: {
+				...constantConditions,
 				...base.items.owner,
 				ui: "default",
 				lines: [

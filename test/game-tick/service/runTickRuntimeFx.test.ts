@@ -1,3 +1,5 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -74,26 +76,9 @@ const refillBufferedWaterFx = Effect.fn("refillBufferedWaterFx")(function* () {
 const createLiveRuleConfig = () => {
 	const base = createJobTestConfig(2);
 	const forge = base.items.forge;
-	return GameConfigSchema.parse({
-		...base,
-		items: {
-			...base.items,
-			permit: {
-				...base.items.tool,
-				uid: "permit",
-				title: "Permit",
-				description: "Keeps the forge enabled.",
-			},
-			forge: {
-				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					enable: "condition:fixture:runTickRuntimeFx:0:enable",
-				})),
-			},
-		},
+	const localLogic = {
 		ruleSets: [
-			...base.ruleSets,
+			...constantConditions.ruleSets,
 			{
 				uid: "ruleset:fixture:runTickRuntimeFx:0:enable",
 				title: "enable gate",
@@ -106,7 +91,7 @@ const createLiveRuleConfig = () => {
 			},
 		],
 		conditions: [
-			...base.conditions,
+			...constantConditions.conditions,
 			{
 				uid: "condition:fixture:runTickRuntimeFx:0:enable",
 				title: "enable gate",
@@ -118,6 +103,32 @@ const createLiveRuleConfig = () => {
 				],
 			},
 		],
+	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+
+	return GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			permit: {
+				...constantConditions,
+				...base.items.tool,
+				uid: "permit",
+				title: "Permit",
+				description: "Keeps the forge enabled.",
+
+				...localLogic,
+			},
+			forge: {
+				...constantConditions,
+				...forge,
+				lines: forge.lines.map((line) => ({
+					...line,
+					enable: "condition:fixture:runTickRuntimeFx:0:enable",
+				})),
+
+				...localLogic,
+			},
+		},
 	});
 };
 

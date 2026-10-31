@@ -25,6 +25,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					reference: P.union(
 						DiagnosticRecordEntityEnumSchema.enum.Condition,
+						DiagnosticRecordEntityEnumSchema.enum.RuleSet,
 						DiagnosticRecordEntityEnumSchema.enum.Influence,
 						DiagnosticRecordEntityEnumSchema.enum.Line,
 					),
@@ -32,7 +33,9 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 				{
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					path: [
-						P.union("ruleSets", "conditions", "influences"),
+						"items",
+						P.string,
+						"ruleSets",
 						...P.array(),
 					],
 				},

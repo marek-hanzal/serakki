@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -32,6 +35,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 		items: {
 			...base.items,
 			forge: {
+				...constantConditions,
 				...forge,
 				lines: [
 					{

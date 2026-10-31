@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 import { readWebsitePlaygroundFn } from "~/site-playground/fn/readWebsitePlaygroundFn";
 import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
@@ -21,6 +24,7 @@ it("publishes resolved Artwork for discovery and production without leaking Mate
 			],
 			items: {
 				line: {
+					...constantConditions,
 					...studioTestConfig.items.water,
 					uid: "line",
 					progress: "default",

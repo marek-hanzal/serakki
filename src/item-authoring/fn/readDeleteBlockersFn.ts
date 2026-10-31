@@ -1,4 +1,5 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { isMatching, P } from "ts-pattern";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
@@ -7,6 +8,7 @@ export namespace readDeleteBlockersFn {
 	export interface Blocker {
 		readonly message: string;
 		readonly path: ReadonlyArray<string | number>;
+		readonly forceDeletable: boolean;
 	}
 
 	export interface Props {
@@ -43,6 +45,15 @@ export const readDeleteBlockersFn = ({
 								"this item",
 							),
 							path: diagnostic.path,
+							forceDeletable: !isMatching(
+								[
+									"items",
+									P.string,
+									"ruleSets",
+									...P.array(),
+								],
+								diagnostic.path,
+							),
 						},
 					]
 				: [],

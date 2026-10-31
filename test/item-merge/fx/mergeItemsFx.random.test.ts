@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -107,6 +108,7 @@ describe("merge random stream lifecycle", () => {
 			items: {
 				...base.items,
 				target: {
+					...constantConditions,
 					...base.items.target,
 					merge: [
 						{

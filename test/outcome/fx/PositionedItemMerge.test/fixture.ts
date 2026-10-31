@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -93,6 +94,10 @@ export const applyFx = (
 		return yield* modifyRuntimeFx((runtime) =>
 			Effect.gen(function* () {
 				const resolved = yield* resolveOutcomeTableFx({
+					definitions: {
+						uid: "owner",
+						...constantConditions,
+					},
 					ownerItemId: "owner",
 					origin: locationFn(
 						0,

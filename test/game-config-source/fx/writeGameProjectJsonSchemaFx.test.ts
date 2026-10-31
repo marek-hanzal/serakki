@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { FileSystem, Path } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -41,7 +40,6 @@ describe("writeGameProjectJsonSchemaFx", () => {
 					minor: 0,
 				},
 				config: {
-					...constantConditions,
 					materials: [],
 					atmospheres: [
 						{

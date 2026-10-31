@@ -1,4 +1,7 @@
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -89,6 +92,7 @@ it("tracks Item description images and only current translated descriptions unde
 			...studioTestConfig,
 			items: {
 				water: {
+					...constantConditions,
 					...studioTestConfig.items.water,
 					description,
 				},
@@ -238,6 +242,7 @@ it("retains every authored resource identity and field path without inventing op
 		},
 		items: {
 			water: {
+				...constantConditions,
 				...studioTestConfig.items.water,
 				music: "detail-track",
 				artwork: {
@@ -249,7 +254,6 @@ it("retains every authored resource identity and field path without inventing op
 						...constantLineConditions,
 						uid: "gather",
 						title: "Gather",
-						artwork: "line-art",
 						input: [],
 					},
 				],
@@ -259,6 +263,7 @@ it("retains every authored resource identity and field path without inventing op
 						{
 							uid: "gather",
 							lineUid: "gather",
+							artwork: "line-art",
 							runtimeMs: 0,
 							default: false,
 							ui: "default",
@@ -406,6 +411,7 @@ it("retains every authored resource identity and field path without inventing op
 				[
 					"items",
 					"water",
+					"production",
 					"lines",
 					0,
 					"artwork",

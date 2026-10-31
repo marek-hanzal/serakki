@@ -79,29 +79,6 @@ const DeleteBlockerLink = ({
 				<ArrowRight className="size-4" />
 			</ButtonLink>
 		);
-	const ruleSet =
-		blocker.path[0] === "ruleSets" && typeof blocker.path[1] === "number"
-			? project.config.ruleSets[blocker.path[1]]
-			: undefined;
-	if (ruleSet !== undefined)
-		return (
-			<ButtonLink
-				data-action={`open ruleset ${ruleSet.uid}`}
-				from={studioEntry}
-				to="./rulesets/$ruleSetUid/detail"
-				params={{
-					projectId: project.projectId,
-					ruleSetUid: ruleSet.uid,
-				}}
-				className="ak-list-row ak-list-row-interactive flex justify-between gap-4 p-4 text-left"
-			>
-				<span>
-					<span className="block font-semibold">RuleSet · {ruleSet.title}</span>
-					<span className="text-sm text-muted">{blocker.message}</span>
-				</span>
-				<ArrowRight className="size-4" />
-			</ButtonLink>
-		);
 	const sectionId = readProjectSectionForPathFn(blocker.path);
 	const section = ProjectSections.find((candidate) => candidate.id === sectionId);
 	return (
@@ -138,7 +115,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 	const blocked = controller.blockers.length > 0;
 	const blockedDescription =
 		controller.forceImpact === undefined
-			? "RuleSet references must be removed before this Item can be deleted. Force delete is unavailable."
+			? "References inside Rules must be removed before this Item can be deleted. Force delete is unavailable."
 			: `${controller.blockers.length} ${controller.blockers.length === 1 ? "use must be removed first." : "uses must be removed first."}`;
 	return (
 		<>

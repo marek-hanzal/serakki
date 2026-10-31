@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -18,6 +19,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		owner: {
+			...constantConditions,
 			...base.items.owner,
 			lifetime: {
 				durationMs: 5000,

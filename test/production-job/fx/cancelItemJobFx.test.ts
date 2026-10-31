@@ -1,5 +1,6 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
@@ -109,7 +110,6 @@ it("ignores stale or foreign job identities instead of cancelling another active
 
 it("preserves active work and its materials when a reservation cannot be returned", () => {
 	const config = GameConfigSchema.parse({
-		...constantConditions,
 		...clearItemJobQueueConfig,
 		spaces: clearItemJobQueueConfig.spaces.map((space) => ({
 			...space,
@@ -126,6 +126,7 @@ it("preserves active work and its materials when a reservation cannot be returne
 		items: {
 			...clearItemJobQueueConfig.items,
 			tool: {
+				...constantConditions,
 				...clearItemJobQueueConfig.items.tool,
 			},
 		},

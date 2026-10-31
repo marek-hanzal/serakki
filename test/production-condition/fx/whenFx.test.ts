@@ -12,7 +12,6 @@ import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { whenFx } from "~/production-condition/fx/whenFx";
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"artwork:source",
 		"artwork:tree",
@@ -49,6 +48,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		source: {
+			...constantConditions,
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -60,6 +60,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 		},
 		tree: {
+			...constantConditions,
 			uid: "tree",
 			progress: "default",
 			title: "Tree",

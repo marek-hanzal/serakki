@@ -41,6 +41,7 @@ export const readItemLineControlEnabledFx = Effect.fn("readItemLineControlEnable
 			: owner.item.lines.find((definition) => definition.uid === job.lineUid);
 	if (line === undefined) return false;
 	return (yield* evaluateConditionGateFx({
+		definitions: owner.item,
 		allow: line.enable,
 		veto: line.disable,
 		origin: owner.location,

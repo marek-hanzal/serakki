@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -26,6 +29,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		forge: {
+			...constantConditions,
 			...base.items.forge,
 			lines: [
 				{
@@ -64,41 +68,41 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
+			ruleSets: [
+				...constantConditions.ruleSets,
+				{
+					uid: "ruleset:fixture:defaultLineVisibility:0:hide",
+					title: "hide gate",
+					rules: [
+						{
+							type: "exists",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
+							},
+							not: false,
+						},
+					],
+				},
+			],
+			conditions: [
+				...constantConditions.conditions,
+				{
+					uid: "condition:fixture:defaultLineVisibility:0:hide",
+					title: "hide gate",
+					ruleSets: [
+						{
+							ruleSetUid: "ruleset:fixture:defaultLineVisibility:0:hide",
+							not: false,
+						},
+					],
+				},
+			],
 		},
 	},
-	ruleSets: [
-		...base.ruleSets,
-		{
-			uid: "ruleset:fixture:defaultLineVisibility:0:hide",
-			title: "hide gate",
-			rules: [
-				{
-					type: "exists",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "water",
-						},
-					},
-					not: false,
-				},
-			],
-		},
-	],
-	conditions: [
-		...base.conditions,
-		{
-			uid: "condition:fixture:defaultLineVisibility:0:hide",
-			title: "hide gate",
-			ruleSets: [
-				{
-					ruleSetUid: "ruleset:fixture:defaultLineVisibility:0:hide",
-					not: false,
-				},
-			],
-		},
-	],
 });
 
 describe("Default line visibility", () => {

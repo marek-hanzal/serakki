@@ -9,7 +9,6 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
-import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 
 const defaultLine: ProductionDraft.Line = {
@@ -64,21 +63,6 @@ export const LineFields = StudioForm.withFieldGroup({
 									error={readStudioFieldErrorFn(field.state.meta.errors)}
 									onBlurFn={field.handleBlur}
 									onChangeFn={field.handleChange}
-								/>
-							)}
-						</group.AppField>
-						<group.AppField name="artwork">
-							{(field) => (
-								<ResourceReferenceControl
-									label="Artwork"
-									clearLabel="Clear"
-									emptyLabel="No artwork matches this search."
-									resourceType="artwork"
-									optional
-									value={field.state.value ?? ""}
-									error={readStudioFieldErrorFn(field.state.meta.errors)}
-									onBlurFn={field.handleBlur}
-									onChangeFn={(value) => field.handleChange(value || undefined)}
 								/>
 							)}
 						</group.AppField>

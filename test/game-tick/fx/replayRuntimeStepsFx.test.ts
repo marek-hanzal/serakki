@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -37,6 +40,7 @@ describe("replayRuntimeStepsFx", () => {
 			items: {
 				...queueConfig.items,
 				forge: {
+					...constantConditions,
 					...queueConfig.items.forge,
 					lines: queueConfig.items.forge!.lines.map((line) =>
 						line.uid === "line:later"

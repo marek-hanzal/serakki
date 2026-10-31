@@ -1,5 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -115,6 +116,7 @@ export const config = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		source: {
+			...constantConditions,
 			...base.items.source,
 			lines: [
 				LineSchema.parse({
@@ -160,6 +162,7 @@ export const config = GameConfigSchema.parse({
 			},
 		},
 		result: {
+			...constantConditions,
 			...base.items.result,
 			lines: [
 				LineSchema.parse({
@@ -189,6 +192,7 @@ export const config = GameConfigSchema.parse({
 			},
 		},
 		blocker: {
+			...constantConditions,
 			...base.items.blocker,
 			merge: [
 				{

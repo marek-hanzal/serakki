@@ -51,6 +51,62 @@ const setupFn = async () => {
 
 it("transfers a Line between Items against the final candidate with one commit, revision and invalidation", async () => {
 	const { before, config, repository, notifyFn, callFn, readFn } = await setupFn();
+	const localLogic = {
+		ruleSets: [
+			...config.items.forge.ruleSets,
+			{
+				uid: "local-ready",
+				title: "Local ready",
+				rules: [
+					{
+						type: "constant",
+						value: true,
+						not: false,
+						hintTrue: "Ready.",
+					},
+				],
+			},
+		],
+		conditions: [
+			...config.items.forge.conditions,
+			{
+				uid: "local-ready",
+				title: "Local ready",
+				ruleSets: [
+					{
+						ruleSetUid: "local-ready",
+						not: false,
+					},
+				],
+			},
+		],
+		influences: [
+			{
+				uid: "local-speed",
+				title: "Local speed",
+				conditionUid: "local-ready",
+				modifier: {
+					type: "duration-multiplier",
+					multiplier: 0.5,
+				},
+			},
+		],
+	};
+	const lines = config.items.forge.lines.map((line) => ({
+		...line,
+		enable: "local-ready",
+	}));
+	const originalProduction = config.items.forge.production;
+	if (originalProduction === undefined) throw new Error("Missing Production fixture.");
+	const production = {
+		...originalProduction,
+		lines: originalProduction.lines.map((line) => ({
+			...line,
+			influences: [
+				"local-speed",
+			],
+		})),
+	};
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
 		{
@@ -58,8 +114,9 @@ it("transfers a Line between Items against the final candidate with one commit, 
 			patch: {
 				title: "Changed water",
 				description: null,
-				lines: config.items.forge.lines,
-				production: config.items.forge.production,
+				...localLogic,
+				lines,
+				production,
 			},
 		},
 		{
@@ -81,8 +138,9 @@ it("transfers a Line between Items against the final candidate with one commit, 
 		...before.config.itemById.get("water"),
 		title: "Changed water",
 		description: undefined,
-		lines: config.items.forge.lines,
-		production: config.items.forge.production,
+		...localLogic,
+		lines,
+		production,
 	});
 	expect(after?.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
 	expect(response.content[0]).toMatchObject({

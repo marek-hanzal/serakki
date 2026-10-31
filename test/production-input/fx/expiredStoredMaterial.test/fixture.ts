@@ -37,7 +37,6 @@ export const boardFn = (x: number): BoardLocationSchema.Type => ({
 });
 
 export const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"producer",
 		"food",
@@ -94,6 +93,7 @@ export const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
+			...constantConditions,
 			...createSimpleItem("producer"),
 			lines: [
 				{
@@ -135,6 +135,7 @@ export const config = GameConfigSchema.parse({
 			},
 		},
 		food: {
+			...constantConditions,
 			...createSimpleItem("food"),
 			lines: [
 				createLine({

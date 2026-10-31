@@ -38,6 +38,7 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 								dataUi="StudioItemProductionOutputCard"
 							>
 								<OutcomeDetail
+									item={item}
 									outcome={line.outcome}
 									title={
 										<span className="inline-flex flex-wrap items-center gap-2">

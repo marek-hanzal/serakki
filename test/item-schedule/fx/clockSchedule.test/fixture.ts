@@ -15,6 +15,69 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
+const localLogic = {
+	ruleSets: [
+		...constantConditions.ruleSets,
+		{
+			uid: "ruleset:clock:permit",
+			title: "Permit exists",
+			rules: [
+				{
+					type: "exists",
+					not: false,
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "permit",
+						},
+						distance: "far",
+					},
+				},
+			],
+		},
+		{
+			uid: "ruleset:clock:self",
+			title: "Clock is present",
+			rules: [
+				{
+					type: "exists",
+					not: false,
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "clock",
+						},
+						distance: "self",
+					},
+				},
+			],
+		},
+	],
+	conditions: [
+		...constantConditions.conditions,
+		{
+			uid: "condition:clock:permit",
+			title: "Permit exists",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:clock:permit",
+					not: false,
+				},
+			],
+		},
+		{
+			uid: "condition:clock:self",
+			title: "Clock is present",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:clock:self",
+					not: false,
+				},
+			],
+		},
+	],
+} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+
 export const createClockConfig = (
 	overrides: Omit<Partial<ItemSchema.Type>, "lifetime" | "interval"> & {
 		lifetime?: Partial<LifetimeSchema.Type>;
@@ -22,67 +85,6 @@ export const createClockConfig = (
 	} = {},
 ) =>
 	GameConfigSchema.parse({
-		...constantConditions,
-		ruleSets: [
-			...constantConditions.ruleSets,
-			{
-				uid: "ruleset:clock:permit",
-				title: "Permit exists",
-				rules: [
-					{
-						type: "exists",
-						not: false,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "permit",
-							},
-							distance: "far",
-						},
-					},
-				],
-			},
-			{
-				uid: "ruleset:clock:self",
-				title: "Clock is present",
-				rules: [
-					{
-						type: "exists",
-						not: false,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "clock",
-							},
-							distance: "self",
-						},
-					},
-				],
-			},
-		],
-		conditions: [
-			...constantConditions.conditions,
-			{
-				uid: "condition:clock:permit",
-				title: "Permit exists",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:clock:permit",
-						not: false,
-					},
-				],
-			},
-			{
-				uid: "condition:clock:self",
-				title: "Clock is present",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:clock:self",
-						not: false,
-					},
-				],
-			},
-		],
 		materials: [
 			"clock",
 			"permit",
@@ -121,6 +123,7 @@ export const createClockConfig = (
 		},
 		items: {
 			clock: {
+				...constantConditions,
 				...createSimpleItem("clock"),
 				ui: "default",
 				lines: [
@@ -169,15 +172,26 @@ export const createClockConfig = (
 								],
 								...overrides.interval,
 							},
+
+				...localLogic,
 			},
 			permit: {
+				...constantConditions,
 				...createSimpleItem("permit"),
+
+				...localLogic,
 			},
 			result: {
+				...constantConditions,
 				...createSimpleItem("result"),
+
+				...localLogic,
 			},
 			expired: {
+				...constantConditions,
 				...createSimpleItem("expired"),
+
+				...localLogic,
 			},
 		},
 		spaces: [

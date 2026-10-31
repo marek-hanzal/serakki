@@ -1,3 +1,5 @@
+import { useStore } from "@tanstack/react-form";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useMemo } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
@@ -22,6 +24,9 @@ export const LineReferenceControl = ({
 	onChangeFn,
 }: LineReferenceControlProps) => {
 	const project = useStudioProject();
+	const { form } = useFormSession();
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	const options = useMemo(
 		() =>
 			lines.map((line, index) => ({
@@ -34,11 +39,16 @@ export const LineReferenceControl = ({
 				descriptionTerms: [
 					line.description ?? "",
 				],
-				relatedTerms: readCapabilityRelatedTermsFn(line, project.config),
+				relatedTerms: readCapabilityRelatedTermsFn(line, project.config, {
+					conditions,
+					ruleSets,
+				}),
 			})),
 		[
 			lines,
 			project.config,
+			conditions,
+			ruleSets,
 		],
 	);
 	return (
@@ -59,6 +69,10 @@ export const LineReferenceControl = ({
 					option.label
 				) : (
 					<ProductionLineOption
+						logic={{
+							conditions,
+							ruleSets,
+						}}
 						line={line}
 						label={option.label}
 						items={project.config.itemById}

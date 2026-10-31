@@ -9,7 +9,6 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const configInput = {
-	...constantConditions,
 	materials: [
 		"artwork:water",
 		"artwork:stone",
@@ -46,6 +45,7 @@ export const configInput = {
 	},
 	items: {
 		water: {
+			...constantConditions,
 			uid: "water",
 			progress: "default",
 			title: "Water",
@@ -57,6 +57,7 @@ export const configInput = {
 			lines: [],
 		},
 		stone: {
+			...constantConditions,
 			uid: "stone",
 			progress: "default",
 			title: "Stone",
@@ -91,7 +92,6 @@ export const configInput = {
 export const config = GameConfigSchema.parse(configInput);
 
 export const mergeConfig = GameConfigSchema.parse({
-	...constantConditions,
 	...configInput,
 	meta: {
 		...configInput.meta,
@@ -100,6 +100,7 @@ export const mergeConfig = GameConfigSchema.parse({
 	items: {
 		...configInput.items,
 		water: {
+			...constantConditions,
 			...configInput.items.water,
 			merge: [
 				{

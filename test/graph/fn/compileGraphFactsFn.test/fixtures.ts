@@ -14,6 +14,7 @@ export const queryFn = (itemUid: string, distance = "far") => ({
 	distance,
 });
 export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
+	...constantConditions,
 	uid,
 	progress: "default",
 	title: uid,
@@ -60,7 +61,6 @@ export const outputFn = (itemUid: string) => [
 ];
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			createTestMaterial("art", "art"),
 		],
@@ -213,6 +213,56 @@ export const adversarialConfigFn = () => {
 	return configFn(
 		{
 			A: itemFn("A", {
+				ruleSets: [
+					...constantConditions.ruleSets,
+					{
+						uid: "available",
+						title: "Available",
+						rules: [
+							absent,
+						],
+					},
+					{
+						uid: "blocked",
+						title: "Blocked",
+						rules: [
+							absent,
+							exists,
+						],
+					},
+					{
+						uid: "visible",
+						title: "Visible",
+						rules: [
+							exists,
+						],
+					},
+					{
+						uid: "hidden",
+						title: "Hidden",
+						rules: [
+							range,
+						],
+					},
+				],
+				conditions: [
+					...constantConditions.conditions,
+					...[
+						"available",
+						"blocked",
+						"visible",
+						"hidden",
+					].map((uid) => ({
+						uid,
+						title: uid,
+						ruleSets: [
+							{
+								ruleSetUid: uid,
+							},
+						],
+					})),
+				],
+
 				lifetime: {
 					durationMs: 500,
 				},
@@ -313,55 +363,6 @@ export const adversarialConfigFn = () => {
 			D: itemFn("D"),
 		},
 		{
-			ruleSets: [
-				...constantConditions.ruleSets,
-				{
-					uid: "available",
-					title: "Available",
-					rules: [
-						absent,
-					],
-				},
-				{
-					uid: "blocked",
-					title: "Blocked",
-					rules: [
-						absent,
-						exists,
-					],
-				},
-				{
-					uid: "visible",
-					title: "Visible",
-					rules: [
-						exists,
-					],
-				},
-				{
-					uid: "hidden",
-					title: "Hidden",
-					rules: [
-						range,
-					],
-				},
-			],
-			conditions: [
-				...constantConditions.conditions,
-				...[
-					"available",
-					"blocked",
-					"visible",
-					"hidden",
-				].map((uid) => ({
-					uid,
-					title: uid,
-					ruleSets: [
-						{
-							ruleSetUid: uid,
-						},
-					],
-				})),
-			],
 			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",

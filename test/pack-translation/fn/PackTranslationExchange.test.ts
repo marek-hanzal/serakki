@@ -144,12 +144,16 @@ describe("Serapack translation exchange", () => {
 		const exported = exportPackTranslationsFn(prepareGameConfigFn(canonical), "cs");
 		expect(
 			exported.entries.filter(
-				({ target }) => target.type === "ruleset" && target.ruleSetUid === "ruleset:first",
+				({ target }) =>
+					target.type === "ruleset" &&
+					target.ownerItemUid === "first" &&
+					target.ruleSetUid === "ruleset:first",
 			),
 		).toHaveLength(2);
 		expect(exported.entries).toContainEqual(
 			expect.objectContaining({
 				target: {
+					ownerItemUid: "first",
 					type: "ruleset",
 					ruleSetUid: "ruleset:second",
 					field: "hint",
@@ -195,6 +199,7 @@ describe("Serapack translation exchange", () => {
 					.with(
 						{
 							target: {
+								ownerItemUid: "first",
 								type: "ruleset",
 								ruleSetUid: "ruleset:first",
 							},
@@ -207,6 +212,21 @@ describe("Serapack translation exchange", () => {
 							},
 						],
 					)
+					.with(
+						{
+							target: {
+								type: "ruleset",
+								ownerItemUid: "second",
+								ruleSetUid: "ruleset:first",
+							},
+						},
+						(entry) => [
+							{
+								...entry,
+								translation: "Druhá voda",
+							},
+						],
+					)
 					.otherwise(() => []),
 			),
 		});
@@ -216,15 +236,16 @@ describe("Serapack translation exchange", () => {
 		const reordered = prepareGameConfigFn({
 			...canonical,
 			translations: imported.translations,
-			ruleSets: canonical.ruleSets.toReversed().map((ruleSet) => ({
-				...ruleSet,
-				rules: ruleSet.rules.toReversed(),
-			})),
+
 			items: {
 				...canonical.items,
 				first: {
 					...first,
 					lines: first.lines.toReversed(),
+					ruleSets: first.ruleSets.toReversed().map((ruleSet) => ({
+						...ruleSet,
+						rules: ruleSet.rules.toReversed(),
+					})),
 				},
 			},
 		});
@@ -232,9 +253,16 @@ describe("Serapack translation exchange", () => {
 		expect(index.cs.translateItemFn("first", "title", "Shared")).toBe("První");
 		expect(index.cs.translateItemFn("second", "title", "Shared")).toBe("Druhý");
 		expect(index.cs.translateLineFn("line:first", "title", "Shared")).toBe("První recept");
-		expect(index.cs.translateHintFn("ruleset:first", "Find water")).toBe("Najdi vodu");
-		expect(index.cs.translateHintFn("ruleset:first", "Find a tool")).toBe("Najdi nástroj");
-		expect(index.cs.translateHintFn("ruleset:second", "Find water")).toBe("Find water");
+		expect(index.cs.translateHintFn("first", "ruleset:first", "Find water")).toBe("Najdi vodu");
+		expect(index.cs.translateHintFn("first", "ruleset:first", "Find a tool")).toBe(
+			"Najdi nástroj",
+		);
+		expect(index.cs.translateHintFn("second", "ruleset:first", "Find water")).toBe(
+			"Druhá voda",
+		);
+		expect(index.cs.translateHintFn("first", "ruleset:second", "Find water")).toBe(
+			"Find water",
+		);
 		const reexported = exportPackTranslationsFn(reordered, "cs");
 		expect(
 			reexported.entries.find(
@@ -246,32 +274,38 @@ describe("Serapack translation exchange", () => {
 		).toBe("Najdi vodu");
 		const changed = prepareGameConfigFn({
 			...serializeGameConfigFn(reordered),
-			ruleSets: canonical.ruleSets.map((ruleSet) =>
-				ruleSet.uid === "ruleset:first"
-					? {
-							...ruleSet,
-							rules: ruleSet.rules.map((rule) => ({
-								...rule,
-								hintTrue: "Changed hint",
-								hintFalse: "Changed hint",
-							})),
-						}
-					: ruleSet,
-			),
+
 			items: {
 				...canonical.items,
 				first: {
 					...first,
 					title: "Changed",
+					ruleSets: first.ruleSets.map((ruleSet) =>
+						ruleSet.uid === "ruleset:first"
+							? {
+									...ruleSet,
+									rules: ruleSet.rules.map((rule) => ({
+										...rule,
+										hintTrue: "Changed hint",
+										hintFalse: "Changed hint",
+									})),
+								}
+							: ruleSet,
+					),
 				},
 			},
 		});
 		const changedIndex = createPackTranslationIndexFn(changed);
 		expect(changedIndex.cs.translateItemFn("first", "title", "Changed")).toBe("Changed");
-		expect(changedIndex.cs.translateHintFn("ruleset:first", "Changed hint")).toBe(
+		expect(changedIndex.cs.translateHintFn("first", "ruleset:first", "Changed hint")).toBe(
 			"Changed hint",
 		);
-		expect(changedIndex.cs.translateHintFn("ruleset:first", "Find water")).toBe("Find water");
+		expect(changedIndex.cs.translateHintFn("first", "ruleset:first", "Find water")).toBe(
+			"Find water",
+		);
+		expect(changedIndex.cs.translateHintFn("second", "ruleset:first", "Find water")).toBe(
+			"Druhá voda",
+		);
 	});
 
 	it("rejects wrong-project, removed-target, stale-source and duplicate-slot files atomically", () => {
@@ -312,6 +346,7 @@ describe("Serapack translation exchange", () => {
 					{
 						...acceptedHint,
 						target: {
+							ownerItemUid: "first",
 							type: "ruleset",
 							ruleSetUid: "removed",
 							field: "hint",

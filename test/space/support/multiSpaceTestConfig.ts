@@ -42,7 +42,6 @@ const guaranteedOutput = (itemId: string) => [
 ];
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"origin",
 		"log",
@@ -86,24 +85,28 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		origin: {
+			...constantConditions,
 			...baseItem({
 				id: "origin",
 			}),
 			lines: [],
 		},
 		log: {
+			...constantConditions,
 			...baseItem({
 				id: "log",
 			}),
 			lines: [],
 		},
 		blocker: {
+			...constantConditions,
 			...baseItem({
 				id: "blocker",
 			}),
 			lines: [],
 		},
 		mergeSource: {
+			...constantConditions,
 			...baseItem({
 				id: "mergeSource",
 			}),
@@ -120,18 +123,21 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			lines: [],
 		},
 		mergeTarget: {
+			...constantConditions,
 			...baseItem({
 				id: "mergeTarget",
 			}),
 			lines: [],
 		},
 		payer: {
+			...constantConditions,
 			...baseItem({
 				id: "payer",
 			}),
 			lines: [],
 		},
 		workshop: {
+			...constantConditions,
 			...baseItem({
 				id: "workshop",
 			}),
@@ -176,6 +182,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			},
 		},
 		worker: {
+			...constantConditions,
 			...baseItem({
 				id: "worker",
 			}),
@@ -205,6 +212,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			},
 		},
 		temporary: {
+			...constantConditions,
 			...baseItem({
 				id: "temporary",
 			}),

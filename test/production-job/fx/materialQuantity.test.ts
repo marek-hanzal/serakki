@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -52,6 +53,7 @@ it("allocates mandatory material before an earlier unlimited optional input", ()
 		items: {
 			...base.items,
 			forge: {
+				...constantConditions,
 				...base.items.forge,
 				lines: [
 					{

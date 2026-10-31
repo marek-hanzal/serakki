@@ -15,6 +15,7 @@ import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 
 const itemFn = (uid: string) => ({
+	...constantConditions,
 	uid,
 	progress: "default",
 	title: uid,
@@ -28,7 +29,6 @@ const itemFn = (uid: string) => ({
 
 export const inventoryTestConfigFn = () =>
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"token",
 			"warehouse",
@@ -131,6 +131,7 @@ export const inventoryTestConfigFn = () =>
 		items: {
 			token: itemFn("token"),
 			warehouse: {
+				...constantConditions,
 				...itemFn("warehouse"),
 				merge: [
 					{
@@ -187,6 +188,7 @@ export const inventoryTestConfigFn = () =>
 				},
 			},
 			upgrade: {
+				...constantConditions,
 				...itemFn("upgrade"),
 				merge: [
 					{

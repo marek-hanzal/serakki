@@ -10,6 +10,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 export namespace resolveInfluencedDurationFx {
 	export interface Props {
 		readonly durationMs: TimeSchema.Type;
+		readonly definitions: evaluateInfluenceFx.Props["definitions"];
 		readonly influenceUids: readonly IdSchema.Type[];
 		readonly runtime: RuntimeSchema.Type;
 		readonly origin?: BoardLocationSchema.Type;
@@ -51,6 +52,7 @@ const resolveDurationFn = (
 /** One snapshot owns all requirements; an unrepresentable combination admits no new work. */
 export const resolveInfluencedDurationFx = Effect.fn("resolveInfluencedDurationFx")(function* ({
 	durationMs,
+	definitions,
 	influenceUids,
 	runtime,
 	origin,
@@ -60,6 +62,7 @@ export const resolveInfluencedDurationFx = Effect.fn("resolveInfluencedDurationF
 	const influences = yield* Effect.forEach(influenceUids, (influenceUid) =>
 		evaluateInfluenceFx({
 			influenceUid,
+			definitions,
 			origin,
 			subjectItemId,
 		}),

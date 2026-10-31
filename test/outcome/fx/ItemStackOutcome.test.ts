@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantLineConditions,
@@ -284,6 +285,10 @@ it.each([
 						runtime,
 					});
 					const resolved = yield* resolveOutcomeTableFx({
+						definitions: {
+							uid: "owner",
+							...constantConditions,
+						},
 						ownerItemId: ownerId,
 						origin,
 						outcome,

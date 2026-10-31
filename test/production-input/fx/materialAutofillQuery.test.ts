@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -37,6 +38,7 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 		items: {
 			...inputRuntimeTestConfig.items,
 			workshop: {
+				...constantConditions,
 				...inputRuntimeTestConfig.items.workshop,
 				lines: [
 					{
@@ -222,6 +224,7 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 		items: {
 			...base.items,
 			workshop: {
+				...constantConditions,
 				...base.items.workshop,
 				lines: [
 					{
@@ -230,38 +233,38 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 						enable: "condition:fixture:materialAutofillQuery:0:enable",
 					},
 				],
+				ruleSets: [
+					...constantConditions.ruleSets,
+					{
+						uid: "ruleset:fixture:materialAutofillQuery:0:enable",
+						title: "enable gate",
+						rules: [
+							{
+								type: "exists",
+								query: {
+									distance: "spaces",
+									selector,
+								},
+								not: false,
+							},
+						],
+					},
+				],
+				conditions: [
+					...constantConditions.conditions,
+					{
+						uid: "condition:fixture:materialAutofillQuery:0:enable",
+						title: "enable gate",
+						ruleSets: [
+							{
+								ruleSetUid: "ruleset:fixture:materialAutofillQuery:0:enable",
+								not: false,
+							},
+						],
+					},
+				],
 			},
 		},
-		ruleSets: [
-			...base.ruleSets,
-			{
-				uid: "ruleset:fixture:materialAutofillQuery:0:enable",
-				title: "enable gate",
-				rules: [
-					{
-						type: "exists",
-						query: {
-							distance: "spaces",
-							selector,
-						},
-						not: false,
-					},
-				],
-			},
-		],
-		conditions: [
-			...base.conditions,
-			{
-				uid: "condition:fixture:materialAutofillQuery:0:enable",
-				title: "enable gate",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:fixture:materialAutofillQuery:0:enable",
-						not: false,
-					},
-				],
-			},
-		],
 	});
 	Effect.runSync(
 		Effect.gen(function* () {

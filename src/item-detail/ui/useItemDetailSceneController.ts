@@ -111,6 +111,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 		runtime,
 	});
 	const visibility = yield* evaluateConditionGateFx({
+		definitions: owner.item,
 		allow: line.show,
 		veto: line.hide,
 		origin,
@@ -130,6 +131,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 			playReady: false,
 		};
 	const availability = yield* evaluateConditionGateFx({
+		definitions: owner.item,
 		allow: line.enable,
 		veto: line.disable,
 		origin,
@@ -137,6 +139,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 		runtime,
 	});
 	const runtimeMs = yield* resolveInfluencedDurationFx({
+		definitions: owner.item,
 		durationMs: line.runtimeMs,
 		influenceUids: line.influences ?? [],
 		runtime,
@@ -221,6 +224,7 @@ const readDetachedJobsFx = Effect.fn("readDetachedJobsFx")(function* ({
 		let enabled = false;
 		if (owner.location.scope === "board") {
 			enabled = (yield* evaluateConditionGateFx({
+				definitions: owner.item,
 				allow: line.enable,
 				veto: line.disable,
 				origin: owner.location,

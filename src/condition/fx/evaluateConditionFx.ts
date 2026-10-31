@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
 import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -15,6 +14,7 @@ import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -23,6 +23,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 export namespace evaluateConditionFx {
 	export interface Props {
 		readonly conditionUid: IdSchema.Type;
+		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets">;
 		readonly origin?: BoardLocationSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
 		/** Pre-effect context may contain a newborn origin/subject absent from the pinned facts. */
@@ -48,6 +49,7 @@ interface RuleContext extends evaluateConditionFx.Props {
 
 const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	rule,
+	definitions,
 	origin,
 	subjectItemId,
 	runtime,
@@ -60,6 +62,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 }) {
 	const invalidOriginFn = () =>
 		new ConditionEvaluationError({
+			ownerItemUid: definitions.uid,
 			conditionUid,
 			ruleSetUid,
 			ruleIndex,
@@ -91,6 +94,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				Effect.gen(function* () {
 					if (subjectItemId === undefined)
 						return yield* new ConditionEvaluationError({
+							ownerItemUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
@@ -110,6 +114,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				Effect.gen(function* () {
 					if (origin === undefined)
 						return yield* new ConditionEvaluationError({
+							ownerItemUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
@@ -142,6 +147,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				Effect.gen(function* () {
 					if (origin === undefined)
 						return yield* new ConditionEvaluationError({
+							ownerItemUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
@@ -212,6 +218,7 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 	}
 	if (first === undefined)
 		return yield* new ConditionEvaluationError({
+			ownerItemUid: context.definitions.uid,
 			conditionUid: context.conditionUid,
 			ruleSetUid: ruleSet.uid,
 			reason: "empty-ruleset",
@@ -222,14 +229,15 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 /** Preflight every alternative, then select one explanation from a single immutable Runtime. */
 export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	conditionUid,
+	definitions,
 	origin,
 	subjectItemId,
 	contextRuntime,
 }: evaluateConditionFx.Props) {
-	const config = yield* GameConfigFx;
-	const condition = config.conditions.find(({ uid }) => uid === conditionUid);
+	const condition = definitions.conditions.find(({ uid }) => uid === conditionUid);
 	if (condition === undefined)
 		return yield* new ConditionEvaluationError({
+			ownerItemUid: definitions.uid,
 			conditionUid,
 			reason: "missing-condition",
 		});
@@ -241,15 +249,17 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	let originValidated = false;
 	let subjectValidated = false;
 	for (const reference of condition.ruleSets) {
-		const ruleSet = config.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
+		const ruleSet = definitions.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
 		if (ruleSet === undefined)
 			return yield* new ConditionEvaluationError({
+				ownerItemUid: definitions.uid,
 				conditionUid,
 				ruleSetUid: reference.ruleSetUid,
 				reason: "missing-ruleset",
 			});
 		if (ruleSet.rules.length === 0)
 			return yield* new ConditionEvaluationError({
+				ownerItemUid: definitions.uid,
 				conditionUid,
 				ruleSetUid: ruleSet.uid,
 				reason: "empty-ruleset",
@@ -278,6 +288,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			if (spatial && !originValidated) {
 				if (origin === undefined)
 					return yield* new ConditionEvaluationError({
+						ownerItemUid: definitions.uid,
 						conditionUid,
 						ruleSetUid: ruleSet.uid,
 						ruleIndex,
@@ -294,6 +305,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 					})
 				)
 					return yield* new ConditionEvaluationError({
+						ownerItemUid: definitions.uid,
 						conditionUid,
 						ruleSetUid: ruleSet.uid,
 						ruleIndex,
@@ -304,6 +316,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			if (rule.type === "in-stack" && !subjectValidated) {
 				if (subjectItemId === undefined)
 					return yield* new ConditionEvaluationError({
+						ownerItemUid: definitions.uid,
 						conditionUid,
 						ruleSetUid: ruleSet.uid,
 						ruleIndex,
@@ -325,6 +338,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	for (const { ruleSet, not } of alternatives) {
 		const evaluated = yield* evaluateRuleSetFx({
 			conditionUid,
+			definitions,
 			ruleSet,
 			origin,
 			subjectItemId,
@@ -344,6 +358,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	}
 	if (first === undefined)
 		return yield* new ConditionEvaluationError({
+			ownerItemUid: definitions.uid,
 			conditionUid,
 			reason: "empty-condition",
 		});

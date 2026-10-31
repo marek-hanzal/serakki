@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
@@ -13,7 +14,11 @@ import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn"
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 /** Keeps authored order and deduplicates references independently on each side. */
-const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
+const readItemSidesFn = (
+	line: ProductionDraft.Line,
+	config: GameConfig,
+	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+) => {
 	const inputs = new Set<string>();
 	const outputs = new Set<string>();
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
@@ -21,11 +26,11 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 	const playlists = new Set<string | undefined>();
 	const actions: string[] = [];
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
-	for (const itemUid of readLineConditionItemUidsFn(line, config)) inputs.add(itemUid);
+	for (const itemUid of readLineConditionItemUidsFn(line, logic)) inputs.add(itemUid);
 	for (const set of line.outcome ?? []) {
 		for (const itemUid of readConditionItemUidsFn(
 			OutcomeConditionFields.map((field) => set[field]),
-			config,
+			logic,
 		))
 			outputs.add(itemUid);
 		for (const roll of set.roll) {
@@ -53,7 +58,7 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 							actions.push(
 								readOutcomePresentationFn({
 									outcome,
-									conditions: config.conditions,
+									conditions: logic.conditions,
 									spaces: config.spaces,
 									playlists: config.music?.playlists,
 									readItemLabelFn: (itemUid, fallback) =>
@@ -117,7 +122,7 @@ const readItemSidesFn = (line: ProductionDraft.Line, config: GameConfig) => {
 			for (const drop of roll.outcome)
 				for (const itemUid of readConditionItemUidsFn(
 					OutcomeConditionFields.map((field) => drop[field]),
-					config,
+					logic,
 				))
 					outputs.add(itemUid);
 		}
@@ -171,8 +176,10 @@ export const ProductionLineOption = ({
 	line,
 	label,
 	items,
+	logic,
 }: {
 	readonly line: ProductionDraft.Line;
+	readonly logic: Pick<ItemSchema.Type, "conditions" | "ruleSets">;
 	readonly label: string;
 	readonly items: GameConfig["itemById"];
 }) => {
@@ -180,6 +187,7 @@ export const ProductionLineOption = ({
 	const { inputs, outputs, spaces, resetDefinitions, playlists, actions } = readItemSidesFn(
 		line,
 		project.config,
+		logic,
 	);
 	return (
 		<StudioCollectionOption label={label}>

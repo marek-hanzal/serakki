@@ -63,6 +63,7 @@ export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx"
 	)
 		return false;
 	return (yield* evaluateConditionGateFx({
+		definitions: owner.item,
 		allow: line.show,
 		veto: line.hide,
 		origin: owner.location,

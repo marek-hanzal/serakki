@@ -7,7 +7,7 @@ This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.m
 | Owner | Responsibility | Exact entrypoints |
 | --- | --- | --- |
 | `production-line` | Atemporal definitions and shared availability/input evaluation | [LineSchema](schema/LineSchema.ts), [LineReferencesSchema](schema/LineReferencesSchema.ts), [readItemLineFn](fn/readItemLineFn.ts), [evaluateLineFx](fx/evaluateLineFx.ts) |
-| `production` | One timed use of a definition; its independent UID, duration, Default, visibility and Influences | [ProductionSchema](../production/schema/ProductionSchema.ts) |
+| `production` | One timed use of a definition; its independent UID, duration, Default, Artwork, visibility and Influences | [ProductionSchema](../production/schema/ProductionSchema.ts) |
 | `item-definition` | Pure projection of each local Line use and its exact identity | [ItemLineUse](../item-definition/type/ItemLineUse.ts), [readItemLineUsesFn](../item-definition/fn/readItemLineUsesFn.ts) |
 | `production-job` | Production admission, queue, input commitment, timed work, completion and cancellation | [resolveLineRunFx](../production-job/fx/resolveLineRunFx.ts), [resolveJobQueueFx](../production-job/fx/resolveJobQueueFx.ts), [startLineRuntimeFx](../production-job/fx/startLineRuntimeFx.ts) |
 | `condition` | Pinned fact evaluation, permission/veto and exact hint provenance | [evaluateConditionGateFx](../condition/fx/evaluateConditionGateFx.ts) |
@@ -22,7 +22,9 @@ This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.m
 
 `Item.lines` holds shared definitions. Optional `Item.production` owns queue capacity and `ProductionSchema` rows. A Production references a local definition by `lineUid`; copying a use gives it a fresh Production UID without copying the definition. At most one Production is authored Default. This is an engine selection, also used by player controls.
 
-Interval and Lifetime are duration plus an ordered pool of unique `{ lineUid, weight }` references. Each consumer owns selection weight, so shared definitions can have different chances in different pools. Definitions contain only enable/disable Conditions, inputs, Outcomes and presentation; Production additionally owns show/hide, duration and duration Influences.
+Interval and Lifetime are duration plus an ordered pool of unique `{ lineUid, weight }` references. Each consumer owns selection weight, so shared definitions can have different chances in different pools. Definitions contain enable/disable Conditions, inputs, Outcomes, a name and description. Production owns Artwork, show/hide, duration and duration Influences.
+
+The same Item owns its `ruleSets`, `conditions` and `influences`. References resolve only in those local definitions; UIDs may repeat on another Item. Runtime callers supply the authored Item explicitly to evaluation and Outcome resolution, independently of the physical origin or subject. A Merge replacement cannot change whose rules are being evaluated. Studio edits the three collections in Item tabs within the same draft; its Condition and Influence pickers read that current draft directly.
 
 [readItemLineUseUidFn](../item-definition/fn/readItemLineUseUidFn.ts) encodes source type and source UID as a JSON tuple. Production uses its own UID; each timer uses the selected definition UID. Production queues, input slots and delivery targets use `executionUid`. Jobs also capture the actual `lineUid`, so accepted work can resolve its definition independently of later binding changes. The Default map stores plain Production UIDs. These identities must never be substituted for one another.
 

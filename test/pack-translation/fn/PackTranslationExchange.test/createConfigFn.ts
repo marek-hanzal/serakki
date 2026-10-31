@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import {
@@ -27,59 +28,7 @@ export const createConfigFn = () => {
 				height: 3,
 			},
 		},
-		ruleSets: [
-			...(source.ruleSets ?? []),
-			{
-				uid: "ruleset:first",
-				title: "First requirements",
-				rules: [
-					{
-						type: "exists",
-						query: createQueryFn("first"),
-						not: false,
-						hintTrue: "Find water",
-						hintFalse: "Find water",
-					},
-					{
-						type: "exists",
-						query: createQueryFn("second"),
-						not: true,
-						hintFalse: "Find water",
-					},
-					{
-						type: "exists",
-						query: createQueryFn("second"),
-						not: false,
-						hintFalse: "Find a tool",
-					},
-				],
-			},
-			{
-				uid: "ruleset:second",
-				title: "Unused requirements",
-				rules: [
-					{
-						type: "constant",
-						value: true,
-						not: false,
-						hintTrue: "Find water",
-					},
-				],
-			},
-		],
-		conditions: [
-			...(source.conditions ?? []),
-			{
-				uid: "condition:first",
-				title: "First requirement",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:first",
-						not: false,
-					},
-				],
-			},
-		],
+
 		items: {
 			first: {
 				...createSimpleItem("first"),
@@ -119,10 +68,77 @@ export const createConfigFn = () => {
 						},
 					],
 				},
+				ruleSets: [
+					...constantConditions.ruleSets,
+					{
+						uid: "ruleset:first",
+						title: "First requirements",
+						rules: [
+							{
+								type: "exists",
+								query: createQueryFn("first"),
+								not: false,
+								hintTrue: "Find water",
+								hintFalse: "Find water",
+							},
+							{
+								type: "exists",
+								query: createQueryFn("second"),
+								not: true,
+								hintFalse: "Find water",
+							},
+							{
+								type: "exists",
+								query: createQueryFn("second"),
+								not: false,
+								hintFalse: "Find a tool",
+							},
+						],
+					},
+					{
+						uid: "ruleset:second",
+						title: "Unused requirements",
+						rules: [
+							{
+								type: "constant",
+								value: true,
+								not: false,
+								hintTrue: "Find water",
+							},
+						],
+					},
+				],
+				conditions: [
+					...constantConditions.conditions,
+					{
+						uid: "condition:first",
+						title: "First requirement",
+						ruleSets: [
+							{
+								ruleSetUid: "ruleset:first",
+								not: false,
+							},
+						],
+					},
+				],
 			},
 			second: {
 				...createSimpleItem("second"),
 				title: "Shared",
+				ruleSets: [
+					{
+						uid: "ruleset:first",
+						title: "Second local requirements",
+						rules: [
+							{
+								type: "constant",
+								value: true,
+								not: false,
+								hintTrue: "Find water",
+							},
+						],
+					},
+				],
 			},
 		},
 	});

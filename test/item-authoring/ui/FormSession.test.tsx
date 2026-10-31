@@ -16,6 +16,7 @@ import { createRoot } from "react-dom/client";
 
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Form } from "~/item-authoring/ui/Form";
+import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
@@ -258,6 +259,7 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
+	...constantConditions,
 	ui: "default",
 	progress: "default",
 	lines: [],
@@ -276,10 +278,6 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
-			...constantConditions,
-			ruleSets: [],
-			conditions: [],
-			influences: [],
 			materials: [
 				{
 					uid: "material:water",
@@ -561,9 +559,14 @@ describe("item section form session", () => {
 
 it("keeps duplicated Line and Production identities independent through Save", async () => {
 	let session: ReturnType<typeof useFormSession> | undefined;
-	const Probe = ({ production = false }: { readonly production?: boolean }) => {
+	const Probe = ({
+		section = "lines",
+	}: {
+		readonly section?: "lines" | "production" | "conditions";
+	}) => {
 		session = useFormSession();
-		return production ? <ProductionSection /> : <LinesSection />;
+		if (section === "conditions") return <ConditionsSection />;
+		return section === "production" ? <ProductionSection /> : <LinesSection />;
 	};
 	const configured = ItemSchema.parse({
 		...item,
@@ -604,7 +607,48 @@ it("keeps duplicated Line and Production identities independent through Save", a
 	expect(duplicateUid).not.toBe("line:original");
 	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
 
-	await renderSection(<Probe production />, "production");
+	await renderSection(<Probe section="conditions" />, "conditions");
+	const addCondition = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioItemConditionsCollection"] [data-ui="StudioCollectionAdd"]',
+	);
+	if (addCondition === null) throw new Error("Missing Add Condition.");
+	await act(async () => addCondition.click());
+	const conditionName = container.querySelector<HTMLInputElement>(
+		'[data-ui="ConditionFields"] input',
+	);
+	if (conditionName === null) throw new Error("Missing Condition name.");
+	await changeInput(conditionName, "Draft permission");
+	const conditions = session?.form.state.values.conditions;
+	const conditionIndex = (conditions?.length ?? 0) - 1;
+	const conditionUid = conditions?.[conditionIndex]?.uid;
+	if (session === undefined || conditionUid === undefined)
+		throw new Error("Missing draft Condition.");
+	expect(configured.conditions.some(({ uid }) => uid === conditionUid)).toBe(false);
+	await act(async () =>
+		session?.form.setFieldValue(`conditions[${conditionIndex}].ruleSets`, [
+			{
+				ruleSetUid: configured.ruleSets[0].uid,
+				not: false,
+			},
+		]),
+	);
+	expect(state.saveItem).not.toHaveBeenCalled();
+	await renderSection(<Probe />, "lines");
+	const enable = container.querySelector<HTMLInputElement>(
+		'[data-ui="LineFields"] input[placeholder="Choose a Condition…"]',
+	);
+	if (enable === null) throw new Error("Missing Line Enable picker.");
+	await act(async () => enable.focus());
+	const option = document.querySelector<HTMLButtonElement>(
+		'[data-action="select draft permission"]',
+	);
+	if (option === null) throw new Error("Missing unsaved local Condition option.");
+	await act(async () => option.click());
+	expect(session?.form.state.values.lines?.[0].enable).toBe(conditionUid);
+	expect(enable.value).toBe("Draft permission");
+	expect(state.saveItem).not.toHaveBeenCalled();
+
+	await renderSection(<Probe section="production" />, "production");
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioProductionBindingsCollection"] [data-ui="StudioCollectionDuplicate"]',
 	);
@@ -634,6 +678,10 @@ it("keeps duplicated Line and Production identities independent through Save", a
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
 	expect(saved.lines[1].uid).toBe(duplicateUid);
+	expect(saved.lines[0].enable).toBe(conditionUid);
+	expect(
+		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,
+	).toBe("Draft permission");
 	expect(saved.production.lines[1]).toMatchObject({
 		uid: productionUid,
 		lineUid: "line:original",

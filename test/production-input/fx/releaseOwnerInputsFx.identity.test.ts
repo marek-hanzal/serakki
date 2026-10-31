@@ -45,7 +45,6 @@ const materialInput = (itemId: string) => ({
 });
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"outer",
 		"worker",
@@ -85,6 +84,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		outer: {
+			...constantConditions,
 			...baseItem({
 				id: "outer",
 			}),
@@ -123,6 +123,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		worker: {
+			...constantConditions,
 			...baseItem({
 				id: "worker",
 			}),
@@ -153,18 +154,21 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		payload: {
+			...constantConditions,
 			...baseItem({
 				id: "payload",
 			}),
 			lines: [],
 		},
 		material: {
+			...constantConditions,
 			...baseItem({
 				id: "material",
 			}),
 			lines: [],
 		},
 		blocker: {
+			...constantConditions,
 			...baseItem({
 				id: "blocker",
 			}),

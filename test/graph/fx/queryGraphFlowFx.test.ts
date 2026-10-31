@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import {
 	constantConditions,
 	constantOutcomeConditions,
@@ -49,6 +50,32 @@ it("keeps each production input bound to its own outputs and never follows owner
 	const config = configFn(
 		{
 			factory: itemFn("factory", {
+				ruleSets: [
+					...constantConditions.ruleSets,
+					{
+						uid: "marker-guard",
+						title: "Marker guard",
+						rules: [
+							{
+								type: "exists",
+								query: queryFn("marker"),
+							},
+						],
+					},
+				],
+				conditions: [
+					...constantConditions.conditions,
+					{
+						uid: "marker-condition",
+						title: "Marker condition",
+						ruleSets: [
+							{
+								ruleSetUid: "marker-guard",
+							},
+						],
+					},
+				],
+
 				lines: [
 					lineFn("recycle", {
 						input: [
@@ -75,33 +102,7 @@ it("keeps each production input bound to its own outputs and never follows owner
 			product: itemFn("product"),
 			marker: itemFn("marker"),
 		},
-		{
-			ruleSets: [
-				...constantConditions.ruleSets,
-				{
-					uid: "marker-guard",
-					title: "Marker guard",
-					rules: [
-						{
-							type: "exists",
-							query: queryFn("marker"),
-						},
-					],
-				},
-			],
-			conditions: [
-				...constantConditions.conditions,
-				{
-					uid: "marker-condition",
-					title: "Marker condition",
-					ruleSets: [
-						{
-							ruleSetUid: "marker-guard",
-						},
-					],
-				},
-			],
-		},
+		{},
 	);
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	for (const [from, to] of [
@@ -146,7 +147,15 @@ it("keeps each production input bound to its own outputs and never follows owner
 	]);
 	expect(
 		produced.flows[0].steps[0].evidence.facts.some((note) =>
-			note.includes("condition:marker-condition"),
+			note.includes(
+				JSON.stringify(
+					readGraphLogicIdFn({
+						kind: "condition",
+						ownerItemUid: "factory",
+						uid: "marker-condition",
+					}),
+				),
+			),
 		),
 	).toBe(true);
 });

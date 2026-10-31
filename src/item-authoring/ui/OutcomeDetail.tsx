@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -20,8 +21,10 @@ import { SpaceDetailReference } from "~/space-authoring/ui/SpaceDetailReference"
 
 const OutcomeConditionsDetail = ({
 	value,
+	item,
 }: {
 	readonly value: Partial<OutcomeConditionsSchema.Type>;
+	readonly item: ItemSchema.Type;
 }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
@@ -36,7 +39,7 @@ const OutcomeConditionsDetail = ({
 					<FactList>
 						{OutcomeConditionFields.map((field) => {
 							const conditionUid = conditions[field];
-							const condition = project.config.conditions.find(
+							const condition = item.conditions.find(
 								({ uid }) => uid === conditionUid,
 							);
 							return (
@@ -50,9 +53,13 @@ const OutcomeConditionsDetail = ({
 											<ButtonLink
 												data-action={`open condition ${conditionUid}`}
 												from={studioEntry}
-												to="./conditions/$conditionUid/detail"
+												to="./items/$itemUid/detail/$sectionId"
 												params={{
 													projectId: project.projectId,
+													itemUid: item.uid,
+													sectionId: "conditions",
+												}}
+												search={{
 													conditionUid,
 												}}
 												className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
@@ -73,11 +80,13 @@ const OutcomeConditionsDetail = ({
 
 /** Renders canonical authored outcome through the shared outcome presentation. */
 export const OutcomeDetail = ({
+	item,
 	emptyLabel,
 	outcome,
 	title,
 	description,
 }: {
+	readonly item: ItemSchema.Type;
 	readonly emptyLabel?: string;
 	readonly outcome?: OutcomeTableSchema.Type;
 	readonly title?: ReactNode;
@@ -113,12 +122,20 @@ export const OutcomeDetail = ({
 					project.config.spaces,
 					project.config.music?.playlists,
 				)}
-				renderItemDetailFn={(item) => (
+				renderItemDetailFn={(outputItem) => (
 					<div className="ml-24">
-						<OutcomeConditionsDetail value={item} />
+						<OutcomeConditionsDetail
+							value={outputItem}
+							item={item}
+						/>
 					</div>
 				)}
-				renderNonItemDetailFn={(outcome) => <OutcomeConditionsDetail value={outcome} />}
+				renderNonItemDetailFn={(outcome) => (
+					<OutcomeConditionsDetail
+						value={outcome}
+						item={item}
+					/>
+				)}
 				renderItemFn={(item, eyebrow) => (
 					<DetailReference
 						eyebrow={eyebrow}
@@ -132,7 +149,10 @@ export const OutcomeDetail = ({
 							title="Conditions"
 							variant="secondary"
 						/>
-						<OutcomeConditionsDetail value={set} />
+						<OutcomeConditionsDetail
+							value={set}
+							item={item}
+						/>
 						<StudioFormSectionDivider
 							title="Outcomes"
 							variant="secondary"

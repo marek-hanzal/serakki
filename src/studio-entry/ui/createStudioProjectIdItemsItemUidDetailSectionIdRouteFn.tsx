@@ -9,10 +9,25 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 		| "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId",
 ) => {
 	interface StudioItemDetailRouteSearch {
+		readonly ruleSetUid?: string;
+		readonly conditionUid?: string;
+		readonly influenceUid?: string;
 		readonly filter?: ItemConnectionFilterSchema.Type;
 	}
 	return createFileRoute(routeId)({
 		validateSearch: (search): StudioItemDetailRouteSearch => ({
+			ruleSetUid:
+				typeof search.ruleSetUid === "string" && search.ruleSetUid.length > 0
+					? search.ruleSetUid
+					: undefined,
+			conditionUid:
+				typeof search.conditionUid === "string" && search.conditionUid.length > 0
+					? search.conditionUid
+					: undefined,
+			influenceUid:
+				typeof search.influenceUid === "string" && search.influenceUid.length > 0
+					? search.influenceUid
+					: undefined,
 			filter: ItemConnectionFilterSchema.options.find((filter) => filter === search.filter),
 		}),
 		beforeLoad: ({ params }) => {

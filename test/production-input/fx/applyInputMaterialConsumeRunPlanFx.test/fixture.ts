@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
@@ -16,6 +19,7 @@ export const createConsumeFixtureFn = () => {
 		items: {
 			...inputRuntimeTestConfig.items,
 			water: {
+				...constantConditions,
 				...inputRuntimeTestConfig.items.water,
 				lines: [
 					{

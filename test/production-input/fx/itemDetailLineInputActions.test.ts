@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { describe, expect, it } from "vitest";
@@ -25,6 +26,7 @@ const twoInputTestConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
+			...constantConditions,
 			...inputTestWorkshop,
 			lines: inputTestWorkshop.lines.map((line) => ({
 				...line,
@@ -70,6 +72,7 @@ const competingRangeInputTestConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
+			...constantConditions,
 			...inputTestWorkshop,
 			lines: inputTestWorkshop.lines.map((line) => ({
 				...line,

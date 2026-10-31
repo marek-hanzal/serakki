@@ -7,7 +7,7 @@ const sourceLookup: PackTranslationLookup = {
 	translateGameFn: (_field, source) => source,
 	translateItemFn: (_itemUid, _field, source) => source,
 	translateLineFn: (_lineUid, _field, source) => source,
-	translateHintFn: (_ruleSetUid, source) => source,
+	translateHintFn: (_ownerItemUid, _ruleSetUid, source) => source,
 };
 
 /** Selects an already prepared locale; authored lookup never reaches the built-in UI dictionary. */

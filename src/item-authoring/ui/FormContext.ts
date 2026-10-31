@@ -13,6 +13,9 @@ export namespace FormContext {
 		readonly outcomeRollIndex?: number;
 		readonly outcomeIndex?: number;
 		readonly lineUid?: string;
+		readonly ruleSetUid?: string;
+		readonly conditionUid?: string;
+		readonly influenceUid?: string;
 		readonly productionUid?: string;
 	};
 }

@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
@@ -15,14 +16,12 @@ import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 
-import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
-
 /** Composes authored Line identity, requirements and outcomes without runtime state. */
 export const ProductionLineDetail = ({
-	itemUid,
+	item,
 	line,
 }: {
-	readonly itemUid: string;
+	readonly item: ItemSchema.Type;
 	readonly line: LineSchema.Type;
 }) => {
 	const project = useStudioProject();
@@ -35,16 +34,10 @@ export const ProductionLineDetail = ({
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-center gap-2">
-						{line.artwork === undefined ? null : (
-							<StudioResourceThumbnail
-								resourceUid={line.artwork}
-								size="sm"
-							/>
-						)}
 						<h3 className="text-lg font-semibold leading-tight text-foreground">
 							<LineEditLink
 								dataUi="StudioProductionLineDetailEditLink"
-								itemUid={itemUid}
+								itemUid={item.uid}
 								lineUid={line.uid}
 								sectionId="lines"
 							>
@@ -85,6 +78,7 @@ export const ProductionLineDetail = ({
 					<ChevronRight className="size-5" />
 				</div>
 				<OutcomeDetail
+					item={item}
 					emptyLabel="No outcome"
 					description={
 						<Markdown>
@@ -99,9 +93,7 @@ export const ProductionLineDetail = ({
 				<FactList>
 					{LineConditionFields.map((field) => {
 						const conditionUid = line[field];
-						const condition = project.config.conditions.find(
-							({ uid }) => uid === conditionUid,
-						);
+						const condition = item.conditions.find(({ uid }) => uid === conditionUid);
 						return (
 							<Fact
 								key={field}
@@ -113,9 +105,13 @@ export const ProductionLineDetail = ({
 										<ButtonLink
 											data-action={`open condition ${conditionUid}`}
 											from={studioEntry}
-											to="./conditions/$conditionUid/detail"
+											to="./items/$itemUid/detail/$sectionId"
 											params={{
 												projectId: project.projectId,
+												itemUid: item.uid,
+												sectionId: "conditions",
+											}}
+											search={{
 												conditionUid,
 											}}
 											className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"

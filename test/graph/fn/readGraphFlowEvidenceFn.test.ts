@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import {
 	constantConditions,
 	constantOutcomeConditions,
@@ -14,6 +15,31 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 			configFn(
 				{
 					owner: itemFn("owner", {
+						conditions: [
+							...constantConditions.conditions,
+							...[
+								{
+									uid: "set-guard",
+									title: "Set guard",
+								},
+								{
+									uid: "leaf-veto",
+									title: "Leaf veto",
+								},
+								{
+									uid: "unrelated-guard",
+									title: "Unrelated guard",
+								},
+							].map((condition) => ({
+								...condition,
+								ruleSets: [
+									{
+										ruleSetUid: "ruleset:never",
+									},
+								],
+							})),
+						],
+
 						lines: [
 							lineFn("digest", {
 								enable: "condition:never",
@@ -69,32 +95,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 					other: itemFn("other"),
 					unrelated: itemFn("unrelated"),
 				},
-				{
-					conditions: [
-						...constantConditions.conditions,
-						...[
-							{
-								uid: "set-guard",
-								title: "Set guard",
-							},
-							{
-								uid: "leaf-veto",
-								title: "Leaf veto",
-							},
-							{
-								uid: "unrelated-guard",
-								title: "Unrelated guard",
-							},
-						].map((condition) => ({
-							...condition,
-							ruleSets: [
-								{
-									ruleSetUid: "ruleset:never",
-								},
-							],
-						})),
-					],
-				},
+				{},
 			),
 		),
 	);
@@ -122,13 +123,57 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"item:owner",
 		"item:input",
 	]);
-	expect(text).toContain("enable Condition: Never [condition:condition:never]");
+	expect(text).toContain(
+		"enable Condition: Never [" +
+			JSON.stringify(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "owner",
+					uid: "condition:never",
+				}),
+			) +
+			"]" +
+			"",
+	);
 	expect(text).toContain("input [item:input]; distance=close; ×2–4; mode=reserve");
-	expect(text).toContain("Output set 1 enable Condition: Set guard [condition:set-guard]");
+	expect(text).toContain(
+		"Output set 1 enable Condition: Set guard [" +
+			JSON.stringify(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "owner",
+					uid: "set-guard",
+				}),
+			) +
+			"]" +
+			"",
+	);
 	expect(text).toContain("Output set 1/2; relative weight=7");
-	expect(text).toContain("Output set 1 disable Condition: Never [condition:condition:never]");
+	expect(text).toContain(
+		"Output set 1 disable Condition: Never [" +
+			JSON.stringify(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "owner",
+					uid: "condition:never",
+				}),
+			) +
+			"]" +
+			"",
+	);
 	expect(text).toContain("Roll 1/1: chance; chance=0; outcome 1/1");
 	expect(text).toContain("Output: result [item:result] ×1–2; placement=drop; space=room-7");
-	expect(text).toContain("Selected outcome disable Condition: Leaf veto [condition:leaf-veto]");
+	expect(text).toContain(
+		"Selected outcome disable Condition: Leaf veto [" +
+			JSON.stringify(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "owner",
+					uid: "leaf-veto",
+				}),
+			) +
+			"]" +
+			"",
+	);
 	expect(text).not.toContain("unrelated");
 });

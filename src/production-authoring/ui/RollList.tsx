@@ -1,3 +1,5 @@
+import { useStore } from "@tanstack/react-form";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
@@ -56,13 +58,15 @@ export const RollList = ({
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
+	const { form } = useFormSession();
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
 
 	const validationIssues = useFormValidationIssues(value);
 	const invalidRollFocus = useFormValidationFocus(value, "roll");
 	const rollSummaries = value.roll.map((roll) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: roll.outcome,
-			conditions: project.config.conditions,
+			conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,

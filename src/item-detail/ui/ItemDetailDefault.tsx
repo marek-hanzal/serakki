@@ -63,6 +63,7 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 				<ItemLines
 					key={`${target.kind}:${target.kind === "runtime" ? target.itemId : target.itemUid}`}
 					lines={detail.lines}
+					ownerItemUid={detail.itemUid}
 					detachedJobs={detail.detachedJobs}
 					allowDefaultSelection={detail.ui === "default"}
 					disabledLineUids={detail.disabledLineUids}

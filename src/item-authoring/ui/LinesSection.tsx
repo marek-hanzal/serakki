@@ -1,4 +1,6 @@
-import { createId } from "@paralleldrive/cuid2";
+import { Effect } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStore } from "@tanstack/react-form";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import { duplicateLineFn } from "~/production-authoring/fn/duplicateLineFn";
@@ -14,6 +16,12 @@ import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFoc
 export const LinesSection = () => {
 	const { form, project, lineUid } = useFormSession();
 	const lines = useStore(form.store, ({ values }) => values.lines ?? []);
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const logic = {
+		conditions,
+		ruleSets,
+	};
 	const focusRequest = useFormValidationFocus(lines);
 	return (
 		<form.AppField
@@ -38,20 +46,38 @@ export const LinesSection = () => {
 						lines[index].description ?? "",
 					]}
 					itemRelatedSearchTermsFn={(index) =>
-						readCapabilityRelatedTermsFn(lines[index], project.config)
+						readCapabilityRelatedTermsFn(lines[index], project.config, logic)
 					}
 					renderItemContentFn={(index, label) => (
 						<ProductionLineOption
+							logic={logic}
 							items={project.config.itemById}
 							line={lines[index]}
 							label={label}
 						/>
 					)}
 					onAddFn={() =>
-						field.pushValue(createLineFn("", "", createId(), project.config))
+						field.pushValue(
+							createLineFn(
+								"",
+								"",
+								RendererRuntime.runSync(
+									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+								),
+								form.state.values,
+							),
+						)
 					}
 					onDuplicateFn={(index) =>
-						field.insertValue(index + 1, duplicateLineFn(lines[index], createId()))
+						field.insertValue(
+							index + 1,
+							duplicateLineFn(
+								lines[index],
+								RendererRuntime.runSync(
+									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+								),
+							),
+						)
 					}
 					onRemoveFn={(index) => field.removeValue(index)}
 				>

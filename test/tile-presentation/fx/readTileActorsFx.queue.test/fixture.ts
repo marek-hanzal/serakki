@@ -14,7 +14,6 @@ import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
 
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			createTestMaterial("art", "artwork:art"),
 		],
@@ -125,8 +124,43 @@ export const queueConfig = prepareGameConfigFn(
 						},
 					],
 				},
+				...constantConditions,
+				ruleSets: [
+					...constantConditions.ruleSets,
+					{
+						uid: "ruleset:fixture:fixture:0:disable",
+						title: "disable gate",
+						rules: [
+							{
+								type: "exists",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "blocker",
+									},
+								},
+								not: false,
+							},
+						],
+					},
+				],
+				conditions: [
+					...constantConditions.conditions,
+					{
+						uid: "condition:fixture:fixture:0:disable",
+						title: "disable gate",
+						ruleSets: [
+							{
+								ruleSetUid: "ruleset:fixture:fixture:0:disable",
+								not: false,
+							},
+						],
+					},
+				],
 			},
 			supply: {
+				...constantConditions,
 				uid: "supply",
 				progress: "default",
 				title: "Supply",
@@ -137,6 +171,7 @@ export const queueConfig = prepareGameConfigFn(
 				lines: [],
 			},
 			blocker: {
+				...constantConditions,
 				uid: "blocker",
 				progress: "default",
 				title: "Blocker",
@@ -163,39 +198,6 @@ export const queueConfig = prepareGameConfigFn(
 				height: 2,
 				atmosphereUid: "atmosphere:default",
 				board: [],
-			},
-		],
-		ruleSets: [
-			...constantConditions.ruleSets,
-			{
-				uid: "ruleset:fixture:fixture:0:disable",
-				title: "disable gate",
-				rules: [
-					{
-						type: "exists",
-						query: {
-							distance: "far",
-							selector: {
-								type: "item",
-								itemUid: "blocker",
-							},
-						},
-						not: false,
-					},
-				],
-			},
-		],
-		conditions: [
-			...constantConditions.conditions,
-			{
-				uid: "condition:fixture:fixture:0:disable",
-				title: "disable gate",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:fixture:fixture:0:disable",
-						not: false,
-					},
-				],
 			},
 		],
 	}),

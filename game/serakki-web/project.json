@@ -721,610 +721,6 @@
 				}
 			}
 		],
-		"ruleSets": [
-			{
-				"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-				"title": "Always",
-				"rules": [
-					{
-						"type": "constant",
-						"value": true,
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-				"title": "Never",
-				"rules": [
-					{
-						"type": "constant",
-						"value": false,
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
-				"title": "Warmth",
-				"rules": [
-					{
-						"type": "exists",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "burning-campfire"
-							},
-							"distance": "near-close"
-						},
-						"not": false,
-						"hintTrue": "The campfire keeps the work warm.",
-						"hintFalse": "Bring a burning campfire closer."
-					}
-				]
-			},
-			{
-				"uid": "7c256642-a603-589f-b202-fa7adda8ce9f",
-				"title": "Inn Carpenter — Saw two planks disable",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
-							},
-							"distance": "far"
-						},
-						"type": "range",
-						"min": 6,
-						"not": false,
-						"hintTrue": "Use or send away some of the existing supplies first."
-					}
-				]
-			},
-			{
-				"uid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
-				"title": "Healing workshop — Prepare a Healing Kit disable",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "healing-unlocked"
-							},
-							"distance": "far"
-						},
-						"type": "exists",
-						"not": false,
-						"hintTrue": "Kit prepared. No more packing needed."
-					}
-				]
-			},
-			{
-				"uid": "d0a0e926-8654-577f-a62d-3a91efc09396",
-				"title": "Healing workshop — Prepare a Healing Kit hide",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "healing-complete"
-							},
-							"distance": "far"
-						},
-						"type": "exists",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "0e63783b-2204-5f10-9b66-1e0f278af213",
-				"title": "Healing workshop — Cure the bear availability",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "healing-unlocked"
-							},
-							"distance": "far"
-						},
-						"type": "exists",
-						"not": false,
-						"hintFalse": "Make a Healing Kit first, then click Cure to help the bear."
-					}
-				]
-			},
-			{
-				"uid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
-				"title": "Healing workshop — Cure the bear disable",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "healing-complete"
-							},
-							"distance": "far"
-						},
-						"type": "exists",
-						"not": false,
-						"hintTrue": "Bear healed. Job done."
-					}
-				]
-			},
-			{
-				"uid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
-				"title": "Woodland Tree — Gather two logs disable",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-							},
-							"distance": "far"
-						},
-						"type": "range",
-						"min": 6,
-						"not": false,
-						"hintTrue": "Use or send away some of the existing supplies first."
-					}
-				]
-			},
-			{
-				"uid": "fab14530-cb91-520c-b317-8950f35d1dba",
-				"title": "Woodland Beehive — Collect beeswax disable",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "ow8akld4d75sswi5wgkbcl25"
-							},
-							"distance": "far"
-						},
-						"type": "range",
-						"min": 3,
-						"not": false,
-						"hintTrue": "Use or send away some of the existing supplies first."
-					}
-				]
-			},
-			{
-				"uid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
-				"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "qo5hsoqmfmud38gjgqnproro"
-							},
-							"distance": "far"
-						},
-						"type": "range",
-						"min": 8,
-						"not": false,
-						"hintTrue": "Use or send away some of the existing supplies first."
-					}
-				]
-			},
-			{
-				"uid": "d3b4350e-061e-5223-803f-9b99db631831",
-				"title": "Inn Loom — Spin two balls of yarn disable",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "qo5hsoqmfmud38gjgqnproro"
-							},
-							"distance": "far"
-						},
-						"type": "range",
-						"min": 6,
-						"not": false,
-						"hintTrue": "Use or send away some of the existing supplies first."
-					}
-				]
-			},
-			{
-				"uid": "34343e58-6274-506a-ae17-967abaf17f61",
-				"title": "Forest — Gather wood availability",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "vx30zo9tn3xq258f2ota02m2"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 2,
-						"not": false,
-						"hintFalse": "There is enough loose timber for now."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-							},
-							"distance": "spaces"
-						},
-						"type": "count",
-						"count": 0,
-						"not": false,
-						"hintFalse": "Your journey is complete."
-					}
-				]
-			},
-			{
-				"uid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
-				"title": "Stone Deposit — Gather stone availability",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "hw8np1ssdcbeotg4d2adm06a"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 1,
-						"not": false,
-						"hintFalse": "There is enough loose stone for now."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-							},
-							"distance": "spaces"
-						},
-						"type": "count",
-						"count": 0,
-						"not": false,
-						"hintFalse": "Your journey is complete."
-					}
-				]
-			},
-			{
-				"uid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
-				"title": "Krušné hory — Explore the silver seam availability",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "hj6quq65z4hqngyciqowyt7g"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "The founder is already here. Establish the town in this valley."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "sr2x2xttp2e9wbxkodwsn957"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "The founder is already here. Establish the town in this valley."
-					}
-				]
-			},
-			{
-				"uid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
-				"title": "Joachimsthal Silver Mines — Mine silver ore availability",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "dsxhi03t9worja0cneczpf29"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 1,
-						"not": false,
-						"hintFalse": "Smelt the ore already waiting on the Board."
-					}
-				]
-			},
-			{
-				"uid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
-				"title": "Mint — Smelt silver availability",
-				"rules": [
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "inid28dy9jvxhabt910clc03"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "b3jjfitl405m7l1wtwoxju4t"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "y7ewsb47rx0i4xjqd826oocw"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "d0r61m5nhqt4g4zgna2xww18"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "qvshp0ar5y9jfqw6rgosvftb"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-					},
-					{
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "tqpznayz7wxhikc5ktn3woj8"
-							},
-							"distance": "spaces"
-						},
-						"type": "range",
-						"max": 0,
-						"not": false,
-						"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-					}
-				]
-			}
-		],
-		"conditions": [
-			{
-				"uid": "25087924-443a-4c8d-9144-d67404a945e6",
-				"title": "Always",
-				"ruleSets": [
-					{
-						"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-				"title": "Never",
-				"ruleSets": [
-					{
-						"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
-				"title": "Warmth",
-				"ruleSets": [
-					{
-						"ruleSetUid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "b5f4b188-81b4-5901-9227-18bcfac64390",
-				"title": "Inn Carpenter — Saw two planks disable",
-				"ruleSets": [
-					{
-						"ruleSetUid": "7c256642-a603-589f-b202-fa7adda8ce9f",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "f51959d3-0369-55dc-a77f-8b22fcd65d11",
-				"title": "Healing workshop — Prepare a Healing Kit disable",
-				"ruleSets": [
-					{
-						"ruleSetUid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "be21a4ae-2d75-5839-a62e-25641609e40b",
-				"title": "Healing workshop — Prepare a Healing Kit hide",
-				"ruleSets": [
-					{
-						"ruleSetUid": "d0a0e926-8654-577f-a62d-3a91efc09396",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "76797749-1428-5834-b674-5141cc253320",
-				"title": "Healing workshop — Cure the bear availability",
-				"ruleSets": [
-					{
-						"ruleSetUid": "0e63783b-2204-5f10-9b66-1e0f278af213",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "94577ad2-1657-5c9b-b65e-545ab50f6da0",
-				"title": "Healing workshop — Cure the bear disable",
-				"ruleSets": [
-					{
-						"ruleSetUid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
-				"title": "Woodland Tree — Gather two logs disable",
-				"ruleSets": [
-					{
-						"ruleSetUid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
-				"title": "Woodland Beehive — Collect beeswax disable",
-				"ruleSets": [
-					{
-						"ruleSetUid": "fab14530-cb91-520c-b317-8950f35d1dba",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "6905343f-d863-5b71-83ca-649abf80b54c",
-				"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
-				"ruleSets": [
-					{
-						"ruleSetUid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "75e971ff-f788-5c9c-9634-bb4cc4a17e74",
-				"title": "Inn Loom — Spin two balls of yarn disable",
-				"ruleSets": [
-					{
-						"ruleSetUid": "d3b4350e-061e-5223-803f-9b99db631831",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
-				"title": "Forest — Gather wood availability",
-				"ruleSets": [
-					{
-						"ruleSetUid": "34343e58-6274-506a-ae17-967abaf17f61",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "f22172f1-e6ba-5855-86e8-72ab0869c549",
-				"title": "Stone Deposit — Gather stone availability",
-				"ruleSets": [
-					{
-						"ruleSetUid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "834d9956-68ce-5021-b734-b28ce04586d0",
-				"title": "Krušné hory — Explore the silver seam availability",
-				"ruleSets": [
-					{
-						"ruleSetUid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
-				"title": "Joachimsthal Silver Mines — Mine silver ore availability",
-				"ruleSets": [
-					{
-						"ruleSetUid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
-						"not": false
-					}
-				]
-			},
-			{
-				"uid": "e7efa191-a2be-5133-85db-789386b071ef",
-				"title": "Mint — Smelt silver availability",
-				"ruleSets": [
-					{
-						"ruleSetUid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
-						"not": false
-					}
-				]
-			}
-		],
-		"influences": [
-			{
-				"uid": "5f43cd90-324c-43f4-bee0-7bf80ee6fb34",
-				"title": "Warmth",
-				"conditionUid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
-				"modifier": {
-					"type": "duration-multiplier",
-					"multiplier": 0.8
-				}
-			}
-		],
 		"music": {
 			"playlist": [
 				"apkai01c677b0y8mq57avdaw",
@@ -1801,7 +1197,54 @@
 						"effect": "remove"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"ash": {
 				"uid": "ash",
@@ -1813,7 +1256,10 @@
 					"scale": 1,
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"bkfdzuejije3s3w2zebli81g": {
 				"uid": "bkfdzuejije3s3w2zebli81g",
@@ -1826,7 +1272,10 @@
 					"scale": 1,
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"bristles": {
 				"uid": "bristles",
@@ -1849,7 +1298,10 @@
 						"result": "brush"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"brush": {
 				"uid": "brush",
@@ -1861,7 +1313,10 @@
 					"scale": 1,
 					"materialUid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"burning-campfire": {
 				"uid": "burning-campfire",
@@ -1944,7 +1399,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"burning-paper": {
 				"uid": "burning-paper",
@@ -2008,7 +1510,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"campfire": {
 				"uid": "campfire",
@@ -2020,7 +1569,10 @@
 					"scale": 1,
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"cfznq7k62gylkkvmiwt66jt3": {
 				"uid": "cfznq7k62gylkkvmiwt66jt3",
@@ -2046,7 +1598,6 @@
 					{
 						"uid": "z3p8ey74dup9wrxxs76khaao",
 						"title": "Regrow fleece",
-						"artwork": "ygse9kz3jsph51dbw7m8lgz1",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -2086,7 +1637,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"cghr4y1g4r9wu4o3bothgcmj": {
 				"uid": "cghr4y1g4r9wu4o3bothgcmj",
@@ -2110,7 +1708,10 @@
 						"result": "xsble6k1kybumex6ffmtmowu"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"cmuyqd2cceboajekqutu9t2c": {
 				"uid": "cmuyqd2cceboajekqutu9t2c",
@@ -2123,7 +1724,10 @@
 					"scale": 1,
 					"materialUid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"cotton-fabric": {
 				"uid": "cotton-fabric",
@@ -2134,7 +1738,10 @@
 					"scale": 1,
 					"materialUid": "b0899056-8d46-4758-a369-d2d540204d92"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"cxr5908p5glxohe514ftoloo": {
 				"uid": "cxr5908p5glxohe514ftoloo",
@@ -2151,7 +1758,6 @@
 					{
 						"uid": "noz4jbvwhwqtvseuep4gm23z",
 						"title": "Saw two planks",
-						"artwork": "qud54xyf49cxjosjci8qos91",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b5f4b188-81b4-5901-9227-18bcfac64390",
 						"input": [
@@ -2208,10 +1814,87 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "qud54xyf49cxjosjci8qos91"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "7c256642-a603-589f-b202-fa7adda8ce9f",
+						"title": "Inn Carpenter — Saw two planks disable",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 6,
+								"not": false,
+								"hintTrue": "Use or send away some of the existing supplies first."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b5f4b188-81b4-5901-9227-18bcfac64390",
+						"title": "Inn Carpenter — Saw two planks disable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "7c256642-a603-589f-b202-fa7adda8ce9f",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"cxvzsexaaa0ahkabm9xtmjti": {
 				"uid": "cxvzsexaaa0ahkabm9xtmjti",
@@ -2235,7 +1918,10 @@
 						"result": "vn0zx5ux88l44xfrn0wab4zj"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"dirty-brush": {
 				"uid": "dirty-brush",
@@ -2247,7 +1933,10 @@
 					"scale": 1,
 					"materialUid": "f911bddd-593c-488f-b6c7-374b8b566869"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"dirty-scissors": {
 				"uid": "dirty-scissors",
@@ -2258,7 +1947,10 @@
 					"scale": 1,
 					"materialUid": "417bdb43-7e0b-4714-a2ff-445e1648cb90"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"discovery-grow": {
 				"uid": "discovery-grow",
@@ -2270,7 +1962,10 @@
 					"scale": 1,
 					"materialUid": "202a3657-8903-46c6-be09-a6b51c28d4ad"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"discovery-magic": {
 				"uid": "discovery-magic",
@@ -2282,7 +1977,10 @@
 					"scale": 1,
 					"materialUid": "18387adc-0778-4516-81f3-b4c4f829841b"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"discovery-meal": {
 				"uid": "discovery-meal",
@@ -2294,7 +1992,10 @@
 					"scale": 1,
 					"materialUid": "0ae19945-be05-41a0-9afe-bce1a045846d"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"discovery-trade": {
 				"uid": "discovery-trade",
@@ -2306,7 +2007,10 @@
 					"scale": 1,
 					"materialUid": "24c9f038-26c2-4d73-be81-e0d15672e87d"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"e16c9tz8ts5v9ccz5gwwzx77": {
 				"uid": "e16c9tz8ts5v9ccz5gwwzx77",
@@ -2319,7 +2023,10 @@
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"studio-workshop": {
 				"uid": "studio-workshop",
@@ -2335,7 +2042,6 @@
 					{
 						"uid": "studio-production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
-						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
@@ -2400,7 +2106,6 @@
 					{
 						"uid": "studio-production-stone-plan",
 						"title": "Give that rock a day job",
-						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
@@ -2473,7 +2178,8 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "lumber-camp"
 						},
 						{
 							"uid": "6b585b0a-4293-4711-92b0-f34c822cd087",
@@ -2482,10 +2188,58 @@
 							"default": false,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "stonemason-camp"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"embers": {
 				"uid": "embers",
@@ -2497,7 +2251,10 @@
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"empty-bucket": {
 				"uid": "empty-bucket",
@@ -2509,7 +2266,10 @@
 					"scale": 1,
 					"materialUid": "803ad930-e3da-4f6b-9777-d010428315af"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"empty-well": {
 				"uid": "empty-well",
@@ -2521,7 +2281,10 @@
 					"scale": 1,
 					"materialUid": "1496c58e-c5fb-414c-a047-204df0ef93df"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"emr4t30fqrib8lmjcwuuuind": {
 				"uid": "emr4t30fqrib8lmjcwuuuind",
@@ -2545,7 +2308,10 @@
 						"result": "zdiftp3pubszy1653s4uw15u"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"f1rloiyod1fsbztwu7bbcslr": {
 				"uid": "f1rloiyod1fsbztwu7bbcslr",
@@ -2615,7 +2381,54 @@
 						"effect": "remove"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"fawn": {
 				"uid": "fawn",
@@ -2627,7 +2440,10 @@
 					"scale": 1,
 					"materialUid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"firewood": {
 				"uid": "firewood",
@@ -2675,7 +2491,54 @@
 						"result": "campfire"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"flint-and-steel": {
 				"uid": "flint-and-steel",
@@ -2687,7 +2550,10 @@
 					"scale": 1,
 					"materialUid": "b68a994c-4b30-4d45-84b1-f6a486b30df0"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"ft14zypl6q6f7j8knx9hdwel": {
 				"uid": "ft14zypl6q6f7j8knx9hdwel",
@@ -2700,7 +2566,10 @@
 					"scale": 1,
 					"materialUid": "19a50627-e008-4ebe-9f91-375d270ef04e"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"fwb895oqulkvjbycykgfyfmi": {
 				"uid": "fwb895oqulkvjbycykgfyfmi",
@@ -2713,7 +2582,10 @@
 					"scale": 1,
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"g3gsuf9jvzrnqjclhydy4buv": {
 				"uid": "g3gsuf9jvzrnqjclhydy4buv",
@@ -2740,7 +2612,6 @@
 					{
 						"uid": "do6bjv61e5pdee9or5v7eh32",
 						"title": "Enter woodland",
-						"artwork": "uxaz9eg7nvckhiyqmwbip29g",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -2779,10 +2650,58 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "uxaz9eg7nvckhiyqmwbip29g"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"h2w7v58h7se2hpylq9k8jfm3": {
 				"uid": "h2w7v58h7se2hpylq9k8jfm3",
@@ -2795,7 +2714,10 @@
 					"scale": 1,
 					"materialUid": "cd4f9d84-d506-40e0-adab-dd114116124c"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"healing-complete": {
 				"uid": "healing-complete",
@@ -2806,7 +2728,10 @@
 					"scale": 1,
 					"materialUid": "ab321d24-a103-4518-854c-f8d4e77a6998"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"healing-kit": {
 				"uid": "healing-kit",
@@ -2817,7 +2742,10 @@
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"healing-unlocked": {
 				"uid": "healing-unlocked",
@@ -2828,7 +2756,10 @@
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"house-plan": {
 				"uid": "house-plan",
@@ -2840,7 +2771,10 @@
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"house": {
 				"uid": "house",
@@ -2856,7 +2790,6 @@
 					{
 						"uid": "demo-paper-supply",
 						"title": "Put another idea on paper",
-						"artwork": "paper",
 						"description": "There is always room for one more questionable plan.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
@@ -2898,10 +2831,58 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "paper"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"if1zsw3gjjyoow6ke163gtm9": {
 				"uid": "if1zsw3gjjyoow6ke163gtm9",
@@ -2925,7 +2906,10 @@
 						"result": "kmptk68shmkkgcm0f05jblls"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"itpbnm1c824tgpx452j5stoo": {
 				"uid": "itpbnm1c824tgpx452j5stoo",
@@ -2949,7 +2933,10 @@
 						"result": "nmti3cz4jf1q6p25qg5tjmt6"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"iz7ee22yfrvuv7r4eaay4p6r": {
 				"uid": "iz7ee22yfrvuv7r4eaay4p6r",
@@ -2973,7 +2960,10 @@
 						"result": "f1rloiyod1fsbztwu7bbcslr"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"j0f291au5ov99xaaxuytng9s": {
 				"uid": "j0f291au5ov99xaaxuytng9s",
@@ -3000,7 +2990,6 @@
 					{
 						"uid": "ivix8p26gkmr10409mce6m5o",
 						"title": "Visit the Ghost Inn",
-						"artwork": "svdp9jh1bebxypwt1zty9447",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3039,10 +3028,58 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "svdp9jh1bebxypwt1zty9447"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"jgnr3oehp7p82cgl1c6xu6s0": {
 				"uid": "jgnr3oehp7p82cgl1c6xu6s0",
@@ -3069,7 +3106,6 @@
 					{
 						"uid": "cj0t9qe7npl4x4g3rijz2j7w",
 						"title": "Return home",
-						"artwork": "f6we97er19p92doqfom7j3ao",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3108,10 +3144,58 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "f6we97er19p92doqfom7j3ao"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"ke9qh1rhgt7s87vu5t6d6w7h": {
 				"uid": "ke9qh1rhgt7s87vu5t6d6w7h",
@@ -3135,7 +3219,10 @@
 						"result": "yeiapq3xzvi13mid2c1tl0ce"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"kmptk68shmkkgcm0f05jblls": {
 				"uid": "kmptk68shmkkgcm0f05jblls",
@@ -3148,7 +3235,10 @@
 					"scale": 1,
 					"materialUid": "35d4b707-9575-4751-a782-c34bfb852ffa"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"ld9hkys2vkv0ahyqm32t1ytt": {
 				"uid": "ld9hkys2vkv0ahyqm32t1ytt",
@@ -3241,7 +3331,54 @@
 						"effect": "keep"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"ldepd31bi8694p7z05oawntb": {
 				"uid": "ldepd31bi8694p7z05oawntb",
@@ -3265,7 +3402,10 @@
 						"result": "lypnthu2englrpiffxrq97zw"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"line": {
 				"uid": "line",
@@ -3281,7 +3421,6 @@
 					{
 						"uid": "healing-pack-kit",
 						"title": "Prepare a Healing Kit",
-						"artwork": "healing-kit",
 						"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "f51959d3-0369-55dc-a77f-8b22fcd65d11",
@@ -3357,7 +3496,6 @@
 					{
 						"uid": "line-start",
 						"title": "Cure the bear",
-						"artwork": "teddy-bear",
 						"description": "Patch him up. Those stitches have seen enough.",
 						"enable": "76797749-1428-5834-b674-5141cc253320",
 						"disable": "94577ad2-1657-5c9b-b65e-545ab50f6da0",
@@ -3418,7 +3556,8 @@
 							"hide": "be21a4ae-2d75-5839-a62e-25641609e40b",
 							"influences": [
 								"5f43cd90-324c-43f4-bee0-7bf80ee6fb34"
-							]
+							],
+							"artwork": "healing-kit"
 						},
 						{
 							"uid": "11eaf4bb-8ce1-47b1-8a21-96759a429933",
@@ -3427,10 +3566,208 @@
 							"default": false,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "teddy-bear"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
+						"title": "Warmth",
+						"rules": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "burning-campfire"
+									},
+									"distance": "near-close"
+								},
+								"not": false,
+								"hintTrue": "The campfire keeps the work warm.",
+								"hintFalse": "Bring a burning campfire closer."
+							}
+						]
+					},
+					{
+						"uid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
+						"title": "Healing workshop — Prepare a Healing Kit disable",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-unlocked"
+									},
+									"distance": "far"
+								},
+								"type": "exists",
+								"not": false,
+								"hintTrue": "Kit prepared. No more packing needed."
+							}
+						]
+					},
+					{
+						"uid": "d0a0e926-8654-577f-a62d-3a91efc09396",
+						"title": "Healing workshop — Prepare a Healing Kit hide",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-complete"
+									},
+									"distance": "far"
+								},
+								"type": "exists",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "0e63783b-2204-5f10-9b66-1e0f278af213",
+						"title": "Healing workshop — Cure the bear availability",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-unlocked"
+									},
+									"distance": "far"
+								},
+								"type": "exists",
+								"not": false,
+								"hintFalse": "Make a Healing Kit first, then click Cure to help the bear."
+							}
+						]
+					},
+					{
+						"uid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
+						"title": "Healing workshop — Cure the bear disable",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-complete"
+									},
+									"distance": "far"
+								},
+								"type": "exists",
+								"not": false,
+								"hintTrue": "Bear healed. Job done."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
+						"title": "Warmth",
+						"ruleSets": [
+							{
+								"ruleSetUid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "f51959d3-0369-55dc-a77f-8b22fcd65d11",
+						"title": "Healing workshop — Prepare a Healing Kit disable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "be21a4ae-2d75-5839-a62e-25641609e40b",
+						"title": "Healing workshop — Prepare a Healing Kit hide",
+						"ruleSets": [
+							{
+								"ruleSetUid": "d0a0e926-8654-577f-a62d-3a91efc09396",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "76797749-1428-5834-b674-5141cc253320",
+						"title": "Healing workshop — Cure the bear availability",
+						"ruleSets": [
+							{
+								"ruleSetUid": "0e63783b-2204-5f10-9b66-1e0f278af213",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "94577ad2-1657-5c9b-b65e-545ab50f6da0",
+						"title": "Healing workshop — Cure the bear disable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": [
+					{
+						"uid": "5f43cd90-324c-43f4-bee0-7bf80ee6fb34",
+						"title": "Warmth",
+						"conditionUid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
+						"modifier": {
+							"type": "duration-multiplier",
+							"multiplier": 0.8
+						}
+					}
+				]
 			},
 			"lsmmu2z0mjxy0fennzfk2p27": {
 				"uid": "lsmmu2z0mjxy0fennzfk2p27",
@@ -3454,7 +3791,10 @@
 						"result": "qnq9ozf02kcos7yx12kuue6z"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"lumber-camp": {
 				"uid": "lumber-camp",
@@ -3470,7 +3810,6 @@
 					{
 						"uid": "demo-lumber-supply",
 						"title": "Politely ask a tree for wood",
-						"artwork": "wood",
 						"description": "Three seconds of forestry. The tree would like a word.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
@@ -3512,10 +3851,58 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "wood"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"lumber-plan": {
 				"uid": "lumber-plan",
@@ -3527,7 +3914,10 @@
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"lypnthu2englrpiffxrq97zw": {
 				"uid": "lypnthu2englrpiffxrq97zw",
@@ -3540,7 +3930,10 @@
 					"scale": 1,
 					"materialUid": "8722755e-12dd-4ad8-9a61-fe44665e651e"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"m1giwc789m5v627nmzvkpbiu": {
 				"uid": "m1giwc789m5v627nmzvkpbiu",
@@ -3557,7 +3950,6 @@
 					{
 						"uid": "d083mnds79opl7qxf3jb92z5",
 						"title": "Gather two logs",
-						"artwork": "hzgy418nxmqmapwtgw8yfit9",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
 						"input": [],
@@ -3598,10 +3990,87 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "hzgy418nxmqmapwtgw8yfit9"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
+						"title": "Woodland Tree — Gather two logs disable",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 6,
+								"not": false,
+								"hintTrue": "Use or send away some of the existing supplies first."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "e761cfba-e714-54ad-adba-6e32b94b3c2a",
+						"title": "Woodland Tree — Gather two logs disable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"m2vyde4ms688cb0nht5fse6p": {
 				"uid": "m2vyde4ms688cb0nht5fse6p",
@@ -3614,7 +4083,10 @@
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"medicine-jar": {
 				"uid": "medicine-jar",
@@ -3625,7 +4097,10 @@
 					"scale": 1,
 					"materialUid": "23041a0b-9d6d-4ae4-9cef-267f689de104"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"n31j5lvwmiwct63x5ce2c54n": {
 				"uid": "n31j5lvwmiwct63x5ce2c54n",
@@ -3638,7 +4113,10 @@
 					"scale": 1,
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"nmti3cz4jf1q6p25qg5tjmt6": {
 				"uid": "nmti3cz4jf1q6p25qg5tjmt6",
@@ -3662,7 +4140,10 @@
 						"result": "tep897ki7dxw393zs4ad55f2"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"ow8akld4d75sswi5wgkbcl25": {
 				"uid": "ow8akld4d75sswi5wgkbcl25",
@@ -3675,7 +4156,10 @@
 					"scale": 1,
 					"materialUid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"paper": {
 				"uid": "paper",
@@ -3722,7 +4206,54 @@
 						"effect": "keep"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"prcez577by3m5hi6u4v7pe4m": {
 				"uid": "prcez577by3m5hi6u4v7pe4m",
@@ -3739,7 +4270,6 @@
 					{
 						"uid": "ixkoll4gvdwmccpilib69hkz",
 						"title": "Collect beeswax",
-						"artwork": "z1pya02t17lubxl4q8uvdjca",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
 						"input": [],
@@ -3780,10 +4310,87 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "z1pya02t17lubxl4q8uvdjca"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "fab14530-cb91-520c-b317-8950f35d1dba",
+						"title": "Woodland Beehive — Collect beeswax disable",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ow8akld4d75sswi5wgkbcl25"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 3,
+								"not": false,
+								"hintTrue": "Use or send away some of the existing supplies first."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "4c034d7c-4d7a-5c44-8ed5-fdacc1ed2fcd",
+						"title": "Woodland Beehive — Collect beeswax disable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "fab14530-cb91-520c-b317-8950f35d1dba",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"puppy-with-fawn": {
 				"uid": "puppy-with-fawn",
@@ -3794,7 +4401,10 @@
 					"scale": 1,
 					"materialUid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"puppy": {
 				"uid": "puppy",
@@ -3816,7 +4426,10 @@
 						"result": "puppy-with-fawn"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"q9p2cb9pczxujhrm7vmjan4o": {
 				"uid": "q9p2cb9pczxujhrm7vmjan4o",
@@ -3887,7 +4500,6 @@
 					{
 						"uid": "t8lp4q6baa1lwv963wkrf2rg",
 						"title": "Look for a comfortable bed",
-						"artwork": "ms4my3ojmzkbsr9e231z5vne",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3912,7 +4524,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"qbv2klas87hu7auweh5evbf9": {
 				"uid": "qbv2klas87hu7auweh5evbf9",
@@ -3925,7 +4584,10 @@
 					"scale": 1,
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"qnq9ozf02kcos7yx12kuue6z": {
 				"uid": "qnq9ozf02kcos7yx12kuue6z",
@@ -3938,7 +4600,10 @@
 					"scale": 1,
 					"materialUid": "86bb0192-3012-41be-b184-212ac6701936"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"qo5hsoqmfmud38gjgqnproro": {
 				"uid": "qo5hsoqmfmud38gjgqnproro",
@@ -3962,7 +4627,10 @@
 						"result": "sn4ym5arwf19ujn6vm2bv842"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"r71h9hunog2bxw9yh1frfmcd": {
 				"uid": "r71h9hunog2bxw9yh1frfmcd",
@@ -4056,7 +4724,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"ryajbc1rounp4t93arnnljo3": {
 				"uid": "ryajbc1rounp4t93arnnljo3",
@@ -4082,7 +4797,6 @@
 					{
 						"uid": "b83f32b9pa1e90lwmrgvrdin",
 						"title": "Escape the lonely bed",
-						"artwork": "ms4my3ojmzkbsr9e231z5vne",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -4133,7 +4847,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"s7lrf44cltn5d438vsoa7vt6": {
 				"uid": "s7lrf44cltn5d438vsoa7vt6",
@@ -4181,7 +4942,54 @@
 						"effect": "keep"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"scissors": {
 				"uid": "scissors",
@@ -4229,7 +5037,54 @@
 						"result": "trimmed-dirty-brush"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"sn4ym5arwf19ujn6vm2bv842": {
 				"uid": "sn4ym5arwf19ujn6vm2bv842",
@@ -4242,7 +5097,10 @@
 					"scale": 1,
 					"materialUid": "593fd902-0831-4191-b440-77927f6317bb"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"stone-plan": {
 				"uid": "stone-plan",
@@ -4254,7 +5112,10 @@
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"stone": {
 				"uid": "stone",
@@ -4266,7 +5127,10 @@
 					"scale": 1,
 					"materialUid": "e679bab3-e537-4d50-9981-c4d3a5d5c017"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"stonemason-camp": {
 				"uid": "stonemason-camp",
@@ -4282,7 +5146,6 @@
 					{
 						"uid": "demo-stone-supply",
 						"title": "Find a rock with ambition",
-						"artwork": "stone",
 						"description": "A determined stone. Ready for its next career.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
@@ -4324,10 +5187,58 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "stone"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"tep897ki7dxw393zs4ad55f2": {
 				"uid": "tep897ki7dxw393zs4ad55f2",
@@ -4415,7 +5326,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"toe7sz9rc0eetf2gn2x196zc": {
 				"uid": "toe7sz9rc0eetf2gn2x196zc",
@@ -4428,7 +5386,10 @@
 					"scale": 1,
 					"materialUid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"trimmed-dirty-brush": {
 				"uid": "trimmed-dirty-brush",
@@ -4439,7 +5400,10 @@
 					"scale": 1,
 					"materialUid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"u5ahvw3eiii0svsotol76vlm": {
 				"uid": "u5ahvw3eiii0svsotol76vlm",
@@ -4452,7 +5416,10 @@
 					"scale": 1,
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"ud0z5g5c8cda6wsl9tk9o9mk": {
 				"uid": "ud0z5g5c8cda6wsl9tk9o9mk",
@@ -4465,7 +5432,10 @@
 					"scale": 1,
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"ur4yte8at9kw8gvn6mnl7yvw": {
 				"uid": "ur4yte8at9kw8gvn6mnl7yvw",
@@ -4489,7 +5459,10 @@
 						"result": "bkfdzuejije3s3w2zebli81g"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"vn0zx5ux88l44xfrn0wab4zj": {
 				"uid": "vn0zx5ux88l44xfrn0wab4zj",
@@ -4506,7 +5479,6 @@
 					{
 						"uid": "wbjdy44vmzpsghs5dcm7u5i9",
 						"title": "Spin four balls of yarn",
-						"artwork": "lve385wg0a74ayd5278jlwre",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "6905343f-d863-5b71-83ca-649abf80b54c",
 						"input": [
@@ -4563,10 +5535,87 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "lve385wg0a74ayd5278jlwre"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
+						"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 8,
+								"not": false,
+								"hintTrue": "Use or send away some of the existing supplies first."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "6905343f-d863-5b71-83ca-649abf80b54c",
+						"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"water-bucket": {
 				"uid": "water-bucket",
@@ -4614,7 +5663,54 @@
 						"result": "well-with-water-bucket"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"wcvyartk4ovnb7jnle6mr76h": {
 				"uid": "wcvyartk4ovnb7jnle6mr76h",
@@ -4631,7 +5727,6 @@
 					{
 						"uid": "x088ju52r0yxtwaii8xb060o",
 						"title": "Spin two balls of yarn",
-						"artwork": "lve385wg0a74ayd5278jlwre",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "75e971ff-f788-5c9c-9634-bb4cc4a17e74",
 						"input": [
@@ -4688,10 +5783,87 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "lve385wg0a74ayd5278jlwre"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "d3b4350e-061e-5223-803f-9b99db631831",
+						"title": "Inn Loom — Spin two balls of yarn disable",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 6,
+								"not": false,
+								"hintTrue": "Use or send away some of the existing supplies first."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "75e971ff-f788-5c9c-9634-bb4cc4a17e74",
+						"title": "Inn Loom — Spin two balls of yarn disable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "d3b4350e-061e-5223-803f-9b99db631831",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"well-with-water-bucket": {
 				"uid": "well-with-water-bucket",
@@ -4702,7 +5874,10 @@
 					"scale": 1,
 					"materialUid": "a53d92b7-d965-4b45-ad50-b9546cddb631"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"wood": {
 				"uid": "wood",
@@ -4714,7 +5889,10 @@
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"workshop": {
 				"uid": "workshop",
@@ -4730,7 +5908,6 @@
 					{
 						"uid": "production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
-						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
@@ -4795,7 +5972,6 @@
 					{
 						"uid": "production-stone-plan",
 						"title": "Give that rock a day job",
-						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
@@ -4868,7 +6044,8 @@
 							"default": true,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "lumber-camp"
 						},
 						{
 							"uid": "17766481-6acb-4fda-bfa0-28d71affe8a1",
@@ -4877,10 +6054,58 @@
 							"default": false,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+							"artwork": "stonemason-camp"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"x6eunzy161cvuvpfgzlyigku": {
 				"uid": "x6eunzy161cvuvpfgzlyigku",
@@ -4893,7 +6118,10 @@
 					"scale": 1,
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"x6imb22ns8s9hz6w0j15ffjp": {
 				"uid": "x6imb22ns8s9hz6w0j15ffjp",
@@ -4906,7 +6134,10 @@
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"xsble6k1kybumex6ffmtmowu": {
 				"uid": "xsble6k1kybumex6ffmtmowu",
@@ -4964,7 +6195,54 @@
 						"result": "zqo0xkeplk09t3q0d9t9wy2p"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"yeiapq3xzvi13mid2c1tl0ce": {
 				"uid": "yeiapq3xzvi13mid2c1tl0ce",
@@ -5006,7 +6284,10 @@
 						"result": "ur4yte8at9kw8gvn6mnl7yvw"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"ywkzczx3u03bbd0epskakt1n": {
 				"uid": "ywkzczx3u03bbd0epskakt1n",
@@ -5019,7 +6300,10 @@
 					"scale": 1,
 					"materialUid": "e23da798-a2dc-4e90-aba7-bfaec039484f"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"zbbqibkd1lwabrdebjlfl194": {
 				"uid": "zbbqibkd1lwabrdebjlfl194",
@@ -5043,7 +6327,10 @@
 						"result": "r71h9hunog2bxw9yh1frfmcd"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"zdiftp3pubszy1653s4uw15u": {
 				"uid": "zdiftp3pubszy1653s4uw15u",
@@ -5067,7 +6354,10 @@
 						"result": "n31j5lvwmiwct63x5ce2c54n"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"zoc0wtgn18a9cvfeky41caz0": {
 				"uid": "zoc0wtgn18a9cvfeky41caz0",
@@ -5080,7 +6370,10 @@
 					"scale": 1,
 					"materialUid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"zqo0xkeplk09t3q0d9t9wy2p": {
 				"uid": "zqo0xkeplk09t3q0d9t9wy2p",
@@ -5093,7 +6386,10 @@
 					"scale": 1,
 					"materialUid": "95406043-3e58-4022-a170-741b903c8259"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"evspala2zraae3pkvcxyxg49": {
 				"uid": "evspala2zraae3pkvcxyxg49",
@@ -5152,7 +6448,96 @@
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "34343e58-6274-506a-ae17-967abaf17f61",
+						"title": "Forest — Gather wood availability",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vx30zo9tn3xq258f2ota02m2"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 2,
+								"not": false,
+								"hintFalse": "There is enough loose timber for now."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+									},
+									"distance": "spaces"
+								},
+								"type": "count",
+								"count": 0,
+								"not": false,
+								"hintFalse": "Your journey is complete."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20",
+						"title": "Forest — Gather wood availability",
+						"ruleSets": [
+							{
+								"ruleSetUid": "34343e58-6274-506a-ae17-967abaf17f61",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"vx30zo9tn3xq258f2ota02m2": {
 				"uid": "vx30zo9tn3xq258f2ota02m2",
@@ -5184,7 +6569,10 @@
 						"result": "g18kbci7lcixpzoe42rmczxf"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"kjtc423gk7luxgj3vj19n25j": {
 				"uid": "kjtc423gk7luxgj3vj19n25j",
@@ -5243,7 +6631,96 @@
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
+						"title": "Stone Deposit — Gather stone availability",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "hw8np1ssdcbeotg4d2adm06a"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 1,
+								"not": false,
+								"hintFalse": "There is enough loose stone for now."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+									},
+									"distance": "spaces"
+								},
+								"type": "count",
+								"count": 0,
+								"not": false,
+								"hintFalse": "Your journey is complete."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "f22172f1-e6ba-5855-86e8-72ab0869c549",
+						"title": "Stone Deposit — Gather stone availability",
+						"ruleSets": [
+							{
+								"ruleSetUid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"hw8np1ssdcbeotg4d2adm06a": {
 				"uid": "hw8np1ssdcbeotg4d2adm06a",
@@ -5266,7 +6743,10 @@
 						"result": "ycl5tl7hroo0nqmyy5owevsz"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"rhgop3z9we0xkflhclq9jmig": {
 				"uid": "rhgop3z9we0xkflhclq9jmig",
@@ -5336,7 +6816,96 @@
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
+						"title": "Krušné hory — Explore the silver seam availability",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "hj6quq65z4hqngyciqowyt7g"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "The founder is already here. Establish the town in this valley."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "sr2x2xttp2e9wbxkodwsn957"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "The founder is already here. Establish the town in this valley."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "834d9956-68ce-5021-b734-b28ce04586d0",
+						"title": "Krušné hory — Explore the silver seam availability",
+						"ruleSets": [
+							{
+								"ruleSetUid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"bicib6p7s0zeovwyp5ogmqtb": {
 				"uid": "bicib6p7s0zeovwyp5ogmqtb",
@@ -5348,7 +6917,10 @@
 					"scale": 1,
 					"materialUid": "d893c245-abdd-4ce4-abe3-4df441c269b0"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"hj6quq65z4hqngyciqowyt7g": {
 				"uid": "hj6quq65z4hqngyciqowyt7g",
@@ -5371,7 +6943,10 @@
 						"result": "sr2x2xttp2e9wbxkodwsn957"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"sr2x2xttp2e9wbxkodwsn957": {
 				"uid": "sr2x2xttp2e9wbxkodwsn957",
@@ -5424,7 +6999,54 @@
 						"result": "vuwo8nhlf0z53nofbd8usxmi"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"vuwo8nhlf0z53nofbd8usxmi": {
 				"uid": "vuwo8nhlf0z53nofbd8usxmi",
@@ -5483,7 +7105,83 @@
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
+						"title": "Joachimsthal Silver Mines — Mine silver ore availability",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "dsxhi03t9worja0cneczpf29"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 1,
+								"not": false,
+								"hintFalse": "Smelt the ore already waiting on the Board."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "277f4806-ac25-50dc-ac8f-cc04f22f5b47",
+						"title": "Joachimsthal Silver Mines — Mine silver ore availability",
+						"ruleSets": [
+							{
+								"ruleSetUid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"dsxhi03t9worja0cneczpf29": {
 				"uid": "dsxhi03t9worja0cneczpf29",
@@ -5495,7 +7193,10 @@
 					"scale": 1,
 					"materialUid": "fbce9855-934c-4579-9f9b-1d6d3fad351b"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"inid28dy9jvxhabt910clc03": {
 				"uid": "inid28dy9jvxhabt910clc03",
@@ -5563,7 +7264,54 @@
 						"effect": "keep"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"tmh5e9x414mts48wb9xbt29u": {
 				"uid": "tmh5e9x414mts48wb9xbt29u",
@@ -5575,7 +7323,10 @@
 					"scale": 1,
 					"materialUid": "e453da27-b899-4501-8087-9d891cb0657d"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"aegjbjttr0h2gylp6l52lowu": {
 				"uid": "aegjbjttr0h2gylp6l52lowu",
@@ -5587,7 +7338,10 @@
 					"scale": 1,
 					"materialUid": "b549cec8-d394-484b-af06-ebf00281bac9"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"ycl5tl7hroo0nqmyy5owevsz": {
 				"uid": "ycl5tl7hroo0nqmyy5owevsz",
@@ -5662,7 +7416,161 @@
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 						}
 					]
-				}
+				},
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
+						"title": "Mint — Smelt silver availability",
+						"rules": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "inid28dy9jvxhabt910clc03"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "b3jjfitl405m7l1wtwoxju4t"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "y7ewsb47rx0i4xjqd826oocw"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "d0r61m5nhqt4g4zgna2xww18"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "qvshp0ar5y9jfqw6rgosvftb"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "tqpznayz7wxhikc5ktn3woj8"
+									},
+									"distance": "spaces"
+								},
+								"type": "range",
+								"max": 0,
+								"not": false,
+								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "e7efa191-a2be-5133-85db-789386b071ef",
+						"title": "Mint — Smelt silver availability",
+						"ruleSets": [
+							{
+								"ruleSetUid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"b3jjfitl405m7l1wtwoxju4t": {
 				"uid": "b3jjfitl405m7l1wtwoxju4t",
@@ -5685,7 +7593,10 @@
 						"result": "y7ewsb47rx0i4xjqd826oocw"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"tqpznayz7wxhikc5ktn3woj8": {
 				"uid": "tqpznayz7wxhikc5ktn3woj8",
@@ -5697,7 +7608,10 @@
 					"scale": 1,
 					"materialUid": "2d0ead49-8d7d-4385-9885-964287da5838"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"vv8x88ahiux2uq0mvkhd1chz": {
 				"uid": "vv8x88ahiux2uq0mvkhd1chz",
@@ -5709,7 +7623,10 @@
 					"scale": 1,
 					"materialUid": "2d87bdc1-74a0-407c-a333-dc158469015a"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"g18kbci7lcixpzoe42rmczxf": {
 				"uid": "g18kbci7lcixpzoe42rmczxf",
@@ -5721,7 +7638,10 @@
 					"scale": 0.9,
 					"materialUid": "a7b65318-da85-41af-b45b-a6c460698230"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"y7ewsb47rx0i4xjqd826oocw": {
 				"uid": "y7ewsb47rx0i4xjqd826oocw",
@@ -5744,7 +7664,10 @@
 						"result": "d0r61m5nhqt4g4zgna2xww18"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"hcv9m0kr675npgyrtoi71yl0": {
 				"uid": "hcv9m0kr675npgyrtoi71yl0",
@@ -5756,7 +7679,10 @@
 					"scale": 1,
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"d0r61m5nhqt4g4zgna2xww18": {
 				"uid": "d0r61m5nhqt4g4zgna2xww18",
@@ -5857,7 +7783,54 @@
 							}
 						]
 					}
-				]
+				],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"mdknfes2en5a2ajatbfs8atz": {
 				"uid": "mdknfes2en5a2ajatbfs8atz",
@@ -5869,7 +7842,10 @@
 					"scale": 1,
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"p33k2uyh7x18nnc9z876ofys": {
 				"uid": "p33k2uyh7x18nnc9z876ofys",
@@ -5881,7 +7857,10 @@
 					"scale": 1,
 					"materialUid": "347d27bd-c356-4b90-a148-2e94237e4557"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"qvshp0ar5y9jfqw6rgosvftb": {
 				"uid": "qvshp0ar5y9jfqw6rgosvftb",
@@ -5924,7 +7903,54 @@
 						"effect": "keep"
 					}
 				],
-				"lines": []
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
 			},
 			"lteeqsxh4ner37d6wu10hj1g": {
 				"uid": "lteeqsxh4ner37d6wu10hj1g",
@@ -5936,7 +7962,10 @@
 					"scale": 1,
 					"materialUid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"pau2i4qsecpourc1e1n01j6k": {
 				"uid": "pau2i4qsecpourc1e1n01j6k",
@@ -5948,7 +7977,10 @@
 					"scale": 1,
 					"materialUid": "488685a3-9482-47c7-a0ea-f7cfcdeba202"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"kt68v6q4t3a8ovu0esges43f": {
 				"uid": "kt68v6q4t3a8ovu0esges43f",
@@ -5960,7 +7992,10 @@
 					"scale": 1,
 					"materialUid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"g88enaubut44rnb5tjg0pikw": {
 				"uid": "g88enaubut44rnb5tjg0pikw",
@@ -5972,7 +8007,10 @@
 					"scale": 1,
 					"materialUid": "67c6b3a4-b6b0-4de7-9061-9eac10383234"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			},
 			"fumg6x0z163qut7oi67n8f0n": {
 				"uid": "fumg6x0z163qut7oi67n8f0n",
@@ -5984,7 +8022,10 @@
 					"scale": 1,
 					"materialUid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0"
 				},
-				"lines": []
+				"lines": [],
+				"ruleSets": [],
+				"conditions": [],
+				"influences": []
 			}
 		}
 	},

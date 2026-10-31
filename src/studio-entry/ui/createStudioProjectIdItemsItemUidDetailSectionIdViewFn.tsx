@@ -1,3 +1,4 @@
+import { ItemLogicDetail } from "~/item-authoring/ui/ItemLogicDetail";
 import { LinesDetail } from "~/item-authoring/ui/LinesDetail";
 import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -95,6 +96,27 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					.with("interval", () => {
 						return <IntervalDetail item={item} />;
 					})
+					.with("rulesets", () => (
+						<ItemLogicDetail
+							item={item}
+							section="rulesets"
+							selectedUid={search.ruleSetUid}
+						/>
+					))
+					.with("conditions", () => (
+						<ItemLogicDetail
+							item={item}
+							section="conditions"
+							selectedUid={search.conditionUid}
+						/>
+					))
+					.with("influences", () => (
+						<ItemLogicDetail
+							item={item}
+							section="influences"
+							selectedUid={search.influenceUid}
+						/>
+					))
 					.with("lines", () => <LinesDetail item={item} />)
 					.with("production", () => {
 						return <ProductionDetail item={item} />;

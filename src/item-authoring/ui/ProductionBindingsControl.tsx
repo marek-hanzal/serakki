@@ -1,4 +1,6 @@
-import { createId } from "@paralleldrive/cuid2";
+import { Effect } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStore } from "@tanstack/react-form";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
@@ -13,6 +15,12 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 export const ProductionBindingsControl = () => {
 	const { form, project, productionUid } = useFormSession();
 	const lines = useStore(form.store, ({ values }) => values.lines ?? []);
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const logic = {
+		conditions,
+		ruleSets,
+	};
 	const productions = useStore(form.store, ({ values }) => values.production?.lines ?? []);
 	const focusRequest = useFormValidationFocus(productions);
 	return (
@@ -46,17 +54,29 @@ export const ProductionBindingsControl = () => {
 							label
 						) : (
 							<ProductionLineOption
+								logic={logic}
 								line={line}
 								label={label}
 								items={project.config.itemById}
 							/>
 						);
 					}}
-					onAddFn={() => field.pushValue(createProductionFn(createId(), project.config))}
+					onAddFn={() =>
+						field.pushValue(
+							createProductionFn(
+								RendererRuntime.runSync(
+									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+								),
+								form.state.values,
+							),
+						)
+					}
 					onDuplicateFn={(index) =>
 						field.insertValue(index + 1, {
 							...structuredClone(productions[index]),
-							uid: createId(),
+							uid: RendererRuntime.runSync(
+								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+							),
 							default: false,
 						})
 					}

@@ -40,39 +40,6 @@ const facts = [
 	},
 ];
 const config = GameConfigSchema.parse({
-	...constantConditions,
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "ruleset:visibility",
-			title: "Visibility",
-			rules: facts,
-		},
-	],
-	conditions: [
-		...constantConditions.conditions,
-		{
-			uid: "condition:visibility",
-			title: "Visibility",
-			ruleSets: [
-				{
-					ruleSetUid: "ruleset:visibility",
-					not: false,
-				},
-			],
-		},
-	],
-	influences: [
-		{
-			uid: "influence:duration",
-			title: "Conditional duration",
-			conditionUid: "condition:visibility",
-			modifier: {
-				type: "duration-multiplier",
-				multiplier: 0.5,
-			},
-		},
-	],
 	materials: [
 		"owner-art",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -151,6 +118,39 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
+			...constantConditions,
+			ruleSets: [
+				...constantConditions.ruleSets,
+				{
+					uid: "ruleset:visibility",
+					title: "Visibility",
+					rules: facts,
+				},
+			],
+			conditions: [
+				...constantConditions.conditions,
+				{
+					uid: "condition:visibility",
+					title: "Visibility",
+					ruleSets: [
+						{
+							ruleSetUid: "ruleset:visibility",
+							not: false,
+						},
+					],
+				},
+			],
+			influences: [
+				{
+					uid: "influence:duration",
+					title: "Conditional duration",
+					conditionUid: "condition:visibility",
+					modifier: {
+						type: "duration-multiplier",
+						multiplier: 0.5,
+					},
+				},
+			],
 		},
 	},
 });
@@ -192,6 +192,7 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 				runtime,
 			});
 			const selected = yield* selectLineFx({
+				definitions: config.items.owner,
 				lines: runtime.items[0].item.lines.map((line) => ({
 					line,
 					weight: 1,

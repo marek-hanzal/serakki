@@ -59,7 +59,7 @@ export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) =
 					);
 					return line === undefined
 						? []
-						: readCapabilityRelatedTermsFn(line, project.config);
+						: readCapabilityRelatedTermsFn(line, project.config, item);
 				}}
 				renderItemContentFn={(index, label) => {
 					const line = item.lines.find(
@@ -69,6 +69,7 @@ export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) =
 						label
 					) : (
 						<ProductionLineOption
+							logic={item}
 							items={project.config.itemById}
 							line={line}
 							label={label}

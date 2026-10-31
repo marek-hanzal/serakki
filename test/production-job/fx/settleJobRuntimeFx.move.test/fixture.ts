@@ -26,6 +26,7 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 
 const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 	ItemSchema.parse({
+		...constantConditions,
 		uid,
 		progress: "default",
 		title: uid,
@@ -54,7 +55,6 @@ const productionFn = (uid: string, runtimeMs = 0) =>
 	});
 
 export const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"bag",
 		"walker",

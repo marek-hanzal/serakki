@@ -282,19 +282,20 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				],
 			});
 		}
-		item.lines.forEach((line, index) => {
-			if (line.artwork === undefined) return;
+		(item.production?.lines ?? []).forEach((production, index) => {
+			if (production.artwork === undefined) return;
 			usages.push({
-				resourceUid: line.artwork,
+				resourceUid: production.artwork,
 				resourceType: "artwork",
 				owner: "item",
 				ownerId: itemUid,
 				ownerUid: item.uid,
 				ownerLabel: item.title,
-				roleLabel: `Production line artwork: ${line.title}`,
+				roleLabel: `Production artwork: ${item.lines.find((line) => line.uid === production.lineUid)?.title ?? production.uid}`,
 				path: [
 					"items",
 					itemUid,
+					"production",
 					"lines",
 					index,
 					"artwork",

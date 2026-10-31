@@ -12,6 +12,7 @@ it("roundtrips a prepared catalog through canonical JSON without leaking mutable
 		...studioTestConfig,
 		items: {
 			constructor: {
+				...constantConditions,
 				...studioTestConfig.items.water,
 				uid: "constructor",
 			},
@@ -58,7 +59,6 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		},
 	]) {
 		const source = GameConfigSchema.parse({
-			...constantConditions,
 			...studioTestConfig,
 			$schema: optional.$schema,
 			music: optional.music,

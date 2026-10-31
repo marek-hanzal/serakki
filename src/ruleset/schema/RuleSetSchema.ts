@@ -7,7 +7,7 @@ import { RuleSchema } from "~/rule/schema/RuleSchema";
 /** One named conjunction of anonymous Rules. */
 export const RuleSetSchema = z
 	.object({
-		uid: IdSchema,
+		uid: IdSchema.describe("Immutable RuleSet UID, unique within its owning Item."),
 		title: TitleSchema,
 		rules: z
 			.array(RuleSchema)
@@ -17,7 +17,7 @@ export const RuleSetSchema = z
 	.strict()
 	.meta({
 		id: "RuleSetSchema",
-		description: "A reusable named RuleSet that is true when all of its Rules are true.",
+		description: "An Item-local named RuleSet that is true when all of its Rules are true.",
 	});
 
 export type RuleSetSchema = typeof RuleSetSchema;

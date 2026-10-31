@@ -23,7 +23,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	});
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
-			...constantConditions,
 			materials: [
 				"artwork",
 			].map((uid) => createTestMaterial(uid, uid)),
@@ -59,6 +58,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			},
 			items: {
 				owner: {
+					...constantConditions,
 					...baseFn("owner"),
 					lines: [
 						{
@@ -100,6 +100,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 					},
 				},
 				material: {
+					...constantConditions,
 					...baseFn("material"),
 					lines: [
 						{
@@ -125,6 +126,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 					},
 				},
 				filler: {
+					...constantConditions,
 					...baseFn("filler"),
 					lines: [],
 				},

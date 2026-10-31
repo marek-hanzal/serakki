@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -17,6 +18,56 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const config = configFn(
 		{
 			owner: itemFn("owner", {
+				influences: [
+					{
+						uid: "wind",
+						title: "Wind",
+						conditionUid: "global",
+						modifier: {
+							type: "duration-adjustment",
+							adjustMs: 500,
+						},
+					},
+				],
+				ruleSets: [
+					...constantConditions.ruleSets,
+					{
+						uid: "scope",
+						title: "Marker scopes",
+						rules: [
+							{
+								type: "exists",
+								query: queryFn("marker", "spaces"),
+							},
+							{
+								type: "exists",
+								query: queryFn("marker", "any"),
+							},
+						],
+					},
+				],
+				conditions: [
+					...constantConditions.conditions,
+					{
+						uid: "global",
+						title: "Global marker",
+						ruleSets: [
+							{
+								ruleSetUid: "scope",
+							},
+						],
+					},
+					{
+						uid: "local",
+						title: "Local marker",
+						ruleSets: [
+							{
+								ruleSetUid: "scope",
+							},
+						],
+					},
+				],
+
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -71,57 +122,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 			marker: itemFn("marker"),
 			result: itemFn("result"),
 		},
-		{
-			influences: [
-				{
-					uid: "wind",
-					title: "Wind",
-					conditionUid: "global",
-					modifier: {
-						type: "duration-adjustment",
-						adjustMs: 500,
-					},
-				},
-			],
-			ruleSets: [
-				...constantConditions.ruleSets,
-				{
-					uid: "scope",
-					title: "Marker scopes",
-					rules: [
-						{
-							type: "exists",
-							query: queryFn("marker", "spaces"),
-						},
-						{
-							type: "exists",
-							query: queryFn("marker", "any"),
-						},
-					],
-				},
-			],
-			conditions: [
-				...constantConditions.conditions,
-				{
-					uid: "global",
-					title: "Global marker",
-					ruleSets: [
-						{
-							ruleSetUid: "scope",
-						},
-					],
-				},
-				{
-					uid: "local",
-					title: "Local marker",
-					ruleSets: [
-						{
-							ruleSetUid: "scope",
-						},
-					],
-				},
-			],
-		},
+		{},
 	);
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const published = await Effect.runPromise(
@@ -153,7 +154,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const references = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "connections",
-			from: "ruleset:scope",
+			from: readGraphLogicIdFn({
+				kind: "ruleset",
+				ownerItemUid: "owner",
+				uid: "scope",
+			}),
 			to: "item:marker",
 		}),
 	);
@@ -191,19 +196,35 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		]),
 	).toEqual([
 		[
-			"condition:condition:never",
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "owner",
+				uid: "condition:never",
+			}),
 			"disable",
 		],
 		[
-			"condition:global",
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "owner",
+				uid: "global",
+			}),
 			"enable",
 		],
 		[
-			"condition:condition:never",
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "owner",
+				uid: "condition:never",
+			}),
 			"hide",
 		],
 		[
-			"condition:local",
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "owner",
+				uid: "local",
+			}),
 			"show",
 		],
 	]);
@@ -215,15 +236,37 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		}),
 	);
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
-		"enable Condition: Global marker [condition:global]",
+		"enable Condition: Global marker [" +
+			JSON.stringify(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "owner",
+					uid: "global",
+				}),
+			) +
+			"]" +
+			"",
 	);
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
-		"Influence 1: Wind [influence:wind]",
+		"Influence 1: Wind [" +
+			JSON.stringify(
+				readGraphLogicIdFn({
+					kind: "influence",
+					ownerItemUid: "owner",
+					uid: "wind",
+				}),
+			) +
+			"]" +
+			"",
 	);
 	const bound = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "operations",
-			participant: "influence:wind",
+			participant: readGraphLogicIdFn({
+				kind: "influence",
+				ownerItemUid: "owner",
+				uid: "wind",
+			}),
 			role: "reference",
 		}),
 	);
@@ -236,7 +279,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	]);
 	expect(bound.matches).toMatchObject([
 		{
-			nodeId: "influence:wind",
+			nodeId: readGraphLogicIdFn({
+				kind: "influence",
+				ownerItemUid: "owner",
+				uid: "wind",
+			}),
 			role: "reference",
 			edgeKind: "line-influence",
 			metadata: {
@@ -247,7 +294,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const influenceFlow = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "flow",
-			from: "influence:wind",
+			from: readGraphLogicIdFn({
+				kind: "influence",
+				ownerItemUid: "owner",
+				uid: "wind",
+			}),
 			to: "item:result",
 		}),
 	);
@@ -258,7 +309,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const outcomeReferences = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "operations",
-			participant: "condition:global",
+			participant: readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "owner",
+				uid: "global",
+			}),
 			role: "reference",
 		}),
 	);
@@ -292,7 +347,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		await Effect.runPromise(
 			published.discoveryFx({
 				kind: "flow",
-				from: "condition:global",
+				from: readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "owner",
+					uid: "global",
+				}),
 				to: "item:result",
 			}),
 		),

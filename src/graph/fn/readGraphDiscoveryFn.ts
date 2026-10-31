@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
@@ -196,11 +197,35 @@ export const readGraphDiscoveryFn = (
 		nodeIds.add(operation.owner);
 		if (operation.kind === "line") {
 			if (operation.showConditionUid !== undefined)
-				nodeIds.add(`condition:${operation.showConditionUid}`);
+				nodeIds.add(
+					readGraphLogicIdFn({
+						kind: "condition",
+						ownerItemUid: operation.owner.slice("item:".length),
+						uid: operation.showConditionUid,
+					}),
+				);
 			if (operation.hideConditionUid !== undefined)
-				nodeIds.add(`condition:${operation.hideConditionUid}`);
-			nodeIds.add(`condition:${operation.enableConditionUid}`);
-			nodeIds.add(`condition:${operation.disableConditionUid}`);
+				nodeIds.add(
+					readGraphLogicIdFn({
+						kind: "condition",
+						ownerItemUid: operation.owner.slice("item:".length),
+						uid: operation.hideConditionUid,
+					}),
+				);
+			nodeIds.add(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: operation.owner.slice("item:".length),
+					uid: operation.enableConditionUid,
+				}),
+			);
+			nodeIds.add(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: operation.owner.slice("item:".length),
+					uid: operation.disableConditionUid,
+				}),
+			);
 		}
 		if (operation.kind === "merge") {
 			if (operation.target !== undefined) nodeIds.add(operation.target);

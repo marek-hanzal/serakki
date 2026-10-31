@@ -32,8 +32,59 @@ const ItemUid = {
 	returnPortal: "return-portal",
 	fawn: "fawn",
 } as const;
+const logic = {
+	ruleSets: [
+		{
+			uid: "tutorial:ruleset:always",
+			title: "Always",
+			rules: [
+				{
+					type: "constant",
+					value: true,
+					not: false,
+				},
+			],
+		},
+		{
+			uid: "tutorial:ruleset:never",
+			title: "Never",
+			rules: [
+				{
+					type: "constant",
+					value: false,
+					not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		{
+			uid: ConditionUid.always,
+			title: "Always",
+			ruleSets: [
+				{
+					ruleSetUid: "tutorial:ruleset:always",
+					not: false,
+				},
+			],
+		},
+		{
+			uid: ConditionUid.never,
+			title: "Never",
+			ruleSets: [
+				{
+					ruleSetUid: "tutorial:ruleset:never",
+					not: false,
+				},
+			],
+		},
+	],
+	influences: [],
+} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions" | "influences">;
+
 const items = {
 	[ItemUid.axe]: {
+		...logic,
 		uid: ItemUid.axe,
 		title: "Axe",
 		description: "Drag the axe onto the log. You keep the axe.",
@@ -57,6 +108,7 @@ const items = {
 		],
 	},
 	[ItemUid.log]: {
+		...logic,
 		uid: ItemUid.log,
 		title: "Log",
 		description: "Wood for the fire. Split it with the axe first.",
@@ -69,6 +121,7 @@ const items = {
 		lines: [],
 	},
 	[ItemUid.wood]: {
+		...logic,
 		uid: ItemUid.wood,
 		title: "Firewood",
 		description: "Much more willing to burn now.",
@@ -81,6 +134,7 @@ const items = {
 		lines: [],
 	},
 	[ItemUid.flint]: {
+		...logic,
 		uid: ItemUid.flint,
 		title: "Fire starter",
 		description: "Drag the fire starter onto the prepared firepit.",
@@ -104,6 +158,7 @@ const items = {
 		],
 	},
 	[ItemUid.camp]: {
+		...logic,
 		uid: ItemUid.camp,
 		title: "Prepared firepit",
 		description: "The wood is ready. All it needs is a spark.",
@@ -116,6 +171,7 @@ const items = {
 		lines: [],
 	},
 	[ItemUid.fire]: {
+		...logic,
 		uid: ItemUid.fire,
 		title: "Campfire",
 		description: "Some warmth. And your first discovery.",
@@ -128,6 +184,7 @@ const items = {
 		lines: [],
 	},
 	[ItemUid.puppy]: {
+		...logic,
 		uid: ItemUid.puppy,
 		title: "Curious puppy",
 		description: "Can't sit still. Grab it and it will wait to see where you put it.",
@@ -178,6 +235,7 @@ const items = {
 		],
 	},
 	[ItemUid.pillow]: {
+		...logic,
 		uid: ItemUid.pillow,
 		title: "Pillow",
 		description: "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
@@ -201,6 +259,7 @@ const items = {
 		],
 	},
 	[ItemUid.playfulPuppy]: {
+		...logic,
 		uid: ItemUid.playfulPuppy,
 		title: "Puppy with a pillow",
 		description: "Well, that took all of two seconds.",
@@ -267,6 +326,7 @@ const items = {
 		],
 	},
 	[ItemUid.fluff]: {
+		...logic,
 		uid: ItemUid.fluff,
 		title: "Pillow stuffing",
 		description: "The pillow had a rich inner life. Now it's outside.",
@@ -279,6 +339,7 @@ const items = {
 		lines: [],
 	},
 	[ItemUid.stone]: {
+		...logic,
 		uid: ItemUid.stone,
 		title: "Stone",
 		description: "A pile of wood alone does not make a proper firepit.",
@@ -291,6 +352,7 @@ const items = {
 		lines: [],
 	},
 	[ItemUid.workshop]: {
+		...logic,
 		uid: ItemUid.workshop,
 		title: "Camp",
 		description: "Turns wood and stone into your first proper campfire.",
@@ -305,6 +367,7 @@ const items = {
 			lines: [
 				{
 					uid: "production:prepare-campfire",
+					artwork: "fire-art",
 					lineUid: "prepare-campfire",
 					runtimeMs: 5000,
 					default: false,
@@ -318,7 +381,6 @@ const items = {
 			{
 				uid: "prepare-campfire",
 				title: "Make a campfire",
-				artwork: "fire-art",
 
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
@@ -383,6 +445,7 @@ const items = {
 		],
 	},
 	[ItemUid.woodlandPortal]: {
+		...logic,
 		uid: ItemUid.woodlandPortal,
 		title: "Portal to the clearing",
 		description: "There is more to explore beyond this portal.",
@@ -441,6 +504,7 @@ const items = {
 		],
 	},
 	[ItemUid.returnPortal]: {
+		...logic,
 		uid: ItemUid.returnPortal,
 		title: "Portal to the campfire",
 		description: "The way back. The campfire will wait for you.",
@@ -499,6 +563,7 @@ const items = {
 		],
 	},
 	[ItemUid.fawn]: {
+		...logic,
 		uid: ItemUid.fawn,
 		title: "Fawn",
 		description: "Someone came to welcome you. Or they are just waiting for a snack.",
@@ -537,53 +602,7 @@ const config = {
 		},
 	],
 	cursors: {},
-	ruleSets: [
-		{
-			uid: "tutorial:ruleset:always",
-			title: "Always",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-					not: false,
-				},
-			],
-		},
-		{
-			uid: "tutorial:ruleset:never",
-			title: "Never",
-			rules: [
-				{
-					type: "constant",
-					value: false,
-					not: false,
-				},
-			],
-		},
-	],
-	conditions: [
-		{
-			uid: ConditionUid.always,
-			title: "Always",
-			ruleSets: [
-				{
-					ruleSetUid: "tutorial:ruleset:always",
-					not: false,
-				},
-			],
-		},
-		{
-			uid: ConditionUid.never,
-			title: "Never",
-			ruleSets: [
-				{
-					ruleSetUid: "tutorial:ruleset:never",
-					not: false,
-				},
-			],
-		},
-	],
-	influences: [],
+
 	items,
 	spaces: [
 		{

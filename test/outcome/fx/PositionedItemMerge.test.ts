@@ -1,4 +1,7 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -203,6 +206,7 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 		items: {
 			...base.items,
 			target: {
+				...constantConditions,
 				...base.items.target,
 				merge: [
 					{
@@ -320,32 +324,39 @@ it("does not resurrect later quantity identities destroyed by a nested Space res
 	});
 	const config = GameConfigSchema.parse({
 		...base,
-		ruleSets: [
-			...base.ruleSets,
-			{
-				uid: "ruleset:source-in-stack",
-				title: "Exact spawned source is sleeping",
-				rules: [
-					{
-						type: "in-stack",
-						not: false,
-					},
-				],
-			},
-		],
-		conditions: [
-			...base.conditions,
-			{
-				uid: "condition:source-in-stack",
-				title: "Exact spawned source is sleeping",
+		items: {
+			...base.items,
+			source: {
+				...base.items.source,
 				ruleSets: [
+					...base.items.source.ruleSets,
 					{
-						ruleSetUid: "ruleset:source-in-stack",
-						not: false,
+						uid: "ruleset:source-in-stack",
+						title: "Exact spawned source is sleeping",
+						rules: [
+							{
+								type: "in-stack",
+								not: false,
+							},
+						],
+					},
+				],
+				conditions: [
+					...base.items.source.conditions,
+					{
+						uid: "condition:source-in-stack",
+						title: "Exact spawned source is sleeping",
+						ruleSets: [
+							{
+								ruleSetUid: "ruleset:source-in-stack",
+								not: false,
+							},
+						],
 					},
 				],
 			},
-		],
+		},
+
 		spaces: [
 			...base.spaces,
 			{

@@ -83,7 +83,6 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 });
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"producer:converter",
 		"producer:inner",
@@ -123,6 +122,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:converter": {
+			...constantConditions,
 			...base("producer:converter"),
 			lines: [
 				line("line:converter:run", "producer:inner", "item:product"),
@@ -143,6 +143,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		"producer:inner": {
+			...constantConditions,
 			...base("producer:inner"),
 			lines: [
 				line("line:inner:load", "producer:middle"),
@@ -163,6 +164,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		"producer:middle": {
+			...constantConditions,
 			...base("producer:middle"),
 			lines: [
 				line("line:middle:load", "item:payload"),
@@ -183,10 +185,12 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		"item:payload": {
+			...constantConditions,
 			...base("item:payload"),
 			lines: [],
 		},
 		"item:product": {
+			...constantConditions,
 			...base("item:product"),
 			lines: [],
 		},

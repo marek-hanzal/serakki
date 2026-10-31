@@ -29,6 +29,7 @@ export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(functi
 }) {
 	return yield* Effect.gen(function* () {
 		const evaluated = yield* evaluateLineFx({
+			definitions: item.item,
 			line,
 			ownerItemId: item.id,
 			executionUid: readItemLineUseUidFn({
@@ -44,6 +45,7 @@ export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(functi
 				facts: [],
 			} satisfies RuntimeFactResult;
 		const resolved = yield* resolveOutcomeTableFx({
+			definitions: item.item,
 			ownerItemId: item.id,
 			lineUid: line.uid,
 			origin,

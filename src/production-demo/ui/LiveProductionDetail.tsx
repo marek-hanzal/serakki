@@ -21,6 +21,7 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 	return detail === undefined ? null : (
 		<ItemLines
 			lines={detail.lines}
+			ownerItemUid={detail.itemUid}
 			detachedJobs={detail.detachedJobs}
 			allowDefaultSelection={detail.ui === "default"}
 			disabledLineUids={detail.disabledLineUids}

@@ -10,6 +10,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -28,6 +29,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 		items: {
 			...base.items,
 			forge: {
+				...constantConditions,
 				...base.items.forge,
 				production: {
 					...production,
@@ -38,6 +40,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				},
 			},
 			completionOutput: {
+				...constantConditions,
 				...base.items.completionOutput,
 				lifetime: {
 					durationMs: 100,

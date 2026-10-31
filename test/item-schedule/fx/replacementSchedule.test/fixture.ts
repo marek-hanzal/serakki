@@ -23,6 +23,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 
 const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 	ItemSchema.parse({
+		...constantConditions,
 		uid,
 		progress: "default",
 		title: uid,
@@ -79,7 +80,6 @@ export const createConfigFn = (
 		],
 	});
 	return GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"mover",
 			"old",

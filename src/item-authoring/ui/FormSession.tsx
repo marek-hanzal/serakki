@@ -38,6 +38,9 @@ export const FormSession = ({
 	outcomeRollIndex,
 	outcomeIndex,
 	lineUid,
+	ruleSetUid,
+	conditionUid,
+	influenceUid,
 	productionUid,
 	resourceUid,
 	sectionId,
@@ -55,6 +58,9 @@ export const FormSession = ({
 	readonly outcomeRollIndex?: number;
 	readonly outcomeIndex?: number;
 	readonly lineUid?: string;
+	readonly ruleSetUid?: string;
+	readonly conditionUid?: string;
+	readonly influenceUid?: string;
 	readonly productionUid?: string;
 	readonly resourceUid?: string;
 	readonly sectionId: SectionId;
@@ -79,6 +85,9 @@ export const FormSession = ({
 		itemUid: initialItem.uid,
 		isNew,
 		sectionId,
+		ruleSetUid,
+		conditionUid,
+		influenceUid,
 		defaultTitle,
 		create,
 		resourceUid,
@@ -103,6 +112,9 @@ export const FormSession = ({
 			outcomeRollIndex,
 			outcomeIndex,
 			lineUid,
+			ruleSetUid,
+			conditionUid,
+			influenceUid,
 			productionUid,
 		}),
 		[
@@ -117,6 +129,9 @@ export const FormSession = ({
 			outcomeRollIndex,
 			outcomeIndex,
 			lineUid,
+			ruleSetUid,
+			conditionUid,
+			influenceUid,
 			productionUid,
 		],
 	);

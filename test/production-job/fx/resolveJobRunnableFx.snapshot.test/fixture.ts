@@ -19,66 +19,72 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 const baseConfig = createJobTestConfig();
 export const config = GameConfigSchema.parse({
 	...baseConfig,
-	ruleSets: [
-		...baseConfig.ruleSets,
-		{
-			uid: "ruleset:runnable:water",
-			title: "Nearby water",
-			rules: [
-				{
-					type: "exists",
-					not: false,
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "water",
-						},
-						distance: "close",
-					},
-				},
-			],
-		},
-		{
-			uid: "ruleset:runnable:tool",
-			title: "Tool exists",
-			rules: [
-				{
-					type: "exists",
-					not: false,
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "tool",
-						},
-						distance: "any",
-					},
-				},
-			],
-		},
-	],
-	conditions: [
-		...baseConfig.conditions,
-		{
-			uid: "condition:runnable:water",
-			title: "Nearby water",
+	items: {
+		...baseConfig.items,
+		forge: {
+			...baseConfig.items.forge,
 			ruleSets: [
+				...baseConfig.items.forge.ruleSets,
 				{
-					ruleSetUid: "ruleset:runnable:water",
-					not: false,
+					uid: "ruleset:runnable:water",
+					title: "Nearby water",
+					rules: [
+						{
+							type: "exists",
+							not: false,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
+								distance: "close",
+							},
+						},
+					],
+				},
+				{
+					uid: "ruleset:runnable:tool",
+					title: "Tool exists",
+					rules: [
+						{
+							type: "exists",
+							not: false,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "tool",
+								},
+								distance: "any",
+							},
+						},
+					],
+				},
+			],
+			conditions: [
+				...baseConfig.items.forge.conditions,
+				{
+					uid: "condition:runnable:water",
+					title: "Nearby water",
+					ruleSets: [
+						{
+							ruleSetUid: "ruleset:runnable:water",
+							not: false,
+						},
+					],
+				},
+				{
+					uid: "condition:runnable:tool",
+					title: "Tool exists",
+					ruleSets: [
+						{
+							ruleSetUid: "ruleset:runnable:tool",
+							not: false,
+						},
+					],
 				},
 			],
 		},
-		{
-			uid: "condition:runnable:tool",
-			title: "Tool exists",
-			ruleSets: [
-				{
-					ruleSetUid: "ruleset:runnable:tool",
-					not: false,
-				},
-			],
-		},
-	],
+	},
 });
 export const preparedConfig = prepareGameConfigFn(config);
 export const line = config.items.forge.lines[0];

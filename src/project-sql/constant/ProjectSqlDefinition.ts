@@ -23,8 +23,9 @@ CREATE TABLE lines AS SELECT i.uid AS item_uid, l.key AS line_index,
  FROM items i, json_each(i.json,'$.lines') l;
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
-CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, line_uid, execution_uid, use_type,
+CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, substr(owner_id,6) AS owner_item_uid, line_uid, execution_uid, use_type,
  json_extract(json,'$.execution.sourceUid') AS source_uid,
+ json_extract(json,'$.execution.artwork') AS artwork_uid,
  json_extract(json,'$.execution.runtimeMs') AS runtime_ms,
  json_extract(json,'$.execution.weight') AS weight,
  json_extract(json,'$.execution.default') AS is_default,
@@ -47,15 +48,15 @@ CREATE TABLE merges AS SELECT i.uid AS item_uid, m.key AS merge_index,
  json_extract(m.value,'$.target.itemUid') AS target_item_uid,
  json_extract(m.value,'$.result') AS result_item_uid, m.value AS json
  FROM items i, json_each(i.json,'$.merge') m;
-CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, s.key AS set_index,
+CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, substr(o.owner_id,6) AS owner_item_uid, s.key AS set_index,
  json_extract(s.value,'$.weight') AS weight,
  json_extract(s.value,'$.enable') AS enable_condition_uid,
  json_extract(s.value,'$.disable') AS disable_condition_uid, s.value AS json
  FROM graph_operations o, json_each(o.json,'$.data.outcome') s;
-CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.set_index, r.key AS roll_index,
+CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.owner_item_uid, s.set_index, r.key AS roll_index,
  json_extract(r.value,'$.type') AS type, json_extract(r.value,'$.chance') AS chance, r.value AS json
  FROM outcome_sets s, json_each(s.json,'$.roll') r;
-CREATE TABLE outcomes AS SELECT r.operation_id, r.set_index, r.roll_index, o.key AS outcome_index,
+CREATE TABLE outcomes AS SELECT r.operation_id, r.owner_item_uid, r.set_index, r.roll_index, o.key AS outcome_index,
  json_extract(o.value,'$.type') AS type, json_extract(o.value,'$.itemUid') AS item_uid,
  json_extract(o.value,'$.quantity.min') AS quantity_min, json_extract(o.value,'$.quantity.max') AS quantity_max,
  json_extract(o.value,'$.enable') AS enable_condition_uid,
@@ -73,12 +74,22 @@ CREATE TABLE space_items AS SELECT s.uid AS space_uid, b.key AS placement_index,
  json_extract(b.value,'$.x') AS x, json_extract(b.value,'$.y') AS y, b.value AS json
  FROM spaces s, json_each(s.json,'$.board') b;
 CREATE INDEX space_items_item ON space_items(item_uid);
-CREATE TABLE rule_sets AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
- FROM project p,json_each(p.config_json,'$.ruleSets') j;
-CREATE TABLE conditions AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
- FROM project p,json_each(p.config_json,'$.conditions') j;
-CREATE TABLE influences AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
- FROM project p,json_each(p.config_json,'$.influences') j;
+CREATE TABLE rule_sets AS SELECT i.uid AS owner_item_uid, j.key AS rule_set_index,
+ json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title,
+ json_array('items',i.uid,'ruleSets',j.key) AS source_json, j.value AS json
+ FROM items i,json_each(i.json,'$.ruleSets') j;
+CREATE UNIQUE INDEX rule_sets_owner_uid ON rule_sets(owner_item_uid,uid);
+CREATE TABLE conditions AS SELECT i.uid AS owner_item_uid, j.key AS condition_index,
+ json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title,
+ json_array('items',i.uid,'conditions',j.key) AS source_json, j.value AS json
+ FROM items i,json_each(i.json,'$.conditions') j;
+CREATE UNIQUE INDEX conditions_owner_uid ON conditions(owner_item_uid,uid);
+CREATE TABLE influences AS SELECT i.uid AS owner_item_uid, j.key AS influence_index,
+ json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title,
+ json_extract(j.value,'$.conditionUid') AS condition_uid,
+ json_array('items',i.uid,'influences',j.key) AS source_json, j.value AS json
+ FROM items i,json_each(i.json,'$.influences') j;
+CREATE UNIQUE INDEX influences_owner_uid ON influences(owner_item_uid,uid);
 CREATE TABLE materials AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
  FROM project p,json_each(p.config_json,'$.materials') j;
 CREATE TABLE atmospheres AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
@@ -92,33 +103,33 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		project:
 			"Exactly one accepted snapshot. project_id + revision identify content; config_json is the entire canonical GameConfig, including translations, start, playlists, cursors and resource assignments.",
 		items: "One Item definition. uid is an authored definition UID, never a live instance ID. Optional capabilities yield NULL scalar columns.",
-		lines: "One atemporal Line definition. uid is project-unique; item_uid -> items.uid. No duration or selection weight belongs to this definition.",
+		lines: "One atemporal Line definition. uid is project-unique; item_uid -> items.uid. enable_condition_uid/disable_condition_uid -> conditions.uid only together with this item_uid as conditions.owner_item_uid. No duration or selection weight belongs to this definition.",
 		line_uses:
-			"One bound use of a Line: production, interval or lifetime. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid is the engine execution identity; source_uid is the authored consumer identity. runtime_ms is work duration (timers execute immediately); timer scheduling is on items. weight is timer selection weight; production weight is NULL.",
+			"One bound use of a Line: production, interval or lifetime. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid is the engine execution identity; source_uid is the authored consumer identity. owner_item_uid -> items.uid qualifies show/hide Condition and Influence references; artwork_uid belongs only to Production. runtime_ms is work duration (timers execute immediately); timer scheduling is on items. weight is timer selection weight; production weight is NULL.",
 		line_inputs:
 			"One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; item_uid -> items.uid. quantity_min/max are material bounds; NULL max means unbounded. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
 		merges: "One authored directional Merge or receiver-owned transport, keyed by (item_uid,merge_index). item_uid,target_item_uid,result_item_uid -> items.uid. NULL target is valid for Space transport. Inspect json for destinations and full policy.",
 		outcome_sets:
-			"One alternative set per graph operation, keyed by (operation_id,set_index). operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs.",
+			"One alternative set per graph operation, keyed by (operation_id,set_index). operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_item_uid qualifies their enable/disable references into conditions.",
 		outcome_rolls:
 			"One roll in a set, keyed by (operation_id,set_index,roll_index); join outcome_sets on BOTH operation_id and set_index. Every roll in the selected set is attempted. chance is 0..1 for chance rolls; NULL for guaranteed rolls.",
 		outcomes:
-			"One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). Join outcome_rolls on ALL three parent keys. item_uid -> items.uid when present. Reused Lines repeat once per use; unbound definitions also have a graph operation. Restrict graph_operations.execution_uid IS NOT NULL to bound Line uses. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. Some Outcome types have no item_uid or quantity bounds; inspect json.",
+			"One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). Join outcome_rolls on ALL three parent keys. item_uid -> items.uid when present. Reused Lines repeat once per use; unbound definitions also have a graph operation. Restrict graph_operations.execution_uid IS NOT NULL to bound Line uses. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. owner_item_uid qualifies enable/disable references into conditions; item_uid is the separate output target. Some Outcome types have no item_uid or quantity bounds; inspect json.",
 		spaces: "One Space definition, uid -> items' authored destinations; atmosphere_uid -> atmospheres.uid. No live room instances or occupancy.",
 		space_items:
 			"One initial placement, keyed by (space_uid,placement_index). space_uid -> spaces.uid; item_uid -> items.uid. x/y are zero-based authored coordinates. Counts are placements, not production.",
 		rule_sets:
-			"One named RuleSet definition. uid is referenced by Condition ruleSets; json.rules retains individual Rules without runtime evaluation.",
+			"One Item-local RuleSet, keyed by (owner_item_uid,uid). Condition json.ruleSets references resolve only within the SAME owner_item_uid. source_json is its exact authored path; json.rules retains primitives without runtime evaluation.",
 		conditions:
-			"One named Condition definition. Its json.ruleSets contains alternative references to rule_sets.uid and independent negation flags.",
+			"One Item-local Condition, keyed by (owner_item_uid,uid). Join every gate using BOTH its owner Item and condition UID. json.ruleSets contains local RuleSet UID references and independent NOT flags; source_json preserves its exact authored position.",
 		influences:
-			"One named Influence definition. Inspect json for its Condition and change; no effective runtime duration is computed.",
+			"One Item-local Influence, keyed by (owner_item_uid,uid). condition_uid resolves to conditions using BOTH owner_item_uid and uid. Production Influence references use the same owner. No effective runtime duration is computed.",
 		materials:
 			"One reusable artwork Material definition, selected by Item json.artwork.materialUid. Image references remain exact resource UIDs in json.",
 		atmospheres:
 			"One reusable Atmosphere definition. spaces.atmosphere_uid -> uid. No active runtime environment is evaluated.",
 		graph_nodes:
-			"One existing graph node. id is namespaced (item:<UID>, space:<UID>, etc.); use id verbatim, never split IDs on punctuation. missing=1 preserves an absent authored target. source_json is an exact canonical config path array.",
+			"One existing graph node. id is namespaced (item:<UID>, space:<UID>, etc.); use id verbatim, never split IDs on punctuation. missing=1 preserves an absent authored target. source_json is an exact canonical config path array. Logic-node json.ownerItemUid/localUid identifies the corresponding Item-local definition.",
 		graph_operations:
 			"One existing reified authored operation, including bound Line uses, unbound Lines, Merges and scheduling records. id is opaque; owner_id -> graph_nodes.id. line_uid -> lines.uid when present. json preserves exact data, execution and executionSource. A lifetime/interval record is a schedule, not an additional Line execution.",
 		graph_edges:
@@ -127,6 +138,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 	guide: `Read-only analytical SQLite projection; no Runtime, Board state, feasibility or acquisition estimates.
 Start with sql_schema, then small SELECTs; use LIMIT and explicit ORDER BY for repeatable pages.
 SQL values: TEXT/INTEGER/REAL/NULL; booleans are 0/1. All *_ms columns are milliseconds; indexes are zero-based. json/config_json/source_json columns are JSON TEXT, preserved as strings in JSONL. Use json_extract, json_each or json_tree to explore every field, including fields without normalized columns.
+Logic UIDs are scoped to one Item. Always join rule_sets, conditions and influences on owner_item_uid AND uid; a UID-only join mixes unrelated definitions.
 Only one read statement is admitted (SELECT, WITH, EXPLAIN). Bind ? placeholders through params, never interpolate values. Writes, ATTACH, transaction control and PRAGMA statements are rejected.
 Limits: 1000 rows, 256 KiB UTF-8 output, 5 seconds of SQL execution, 64 KiB SQL, 128 params, 16 MiB SQLite value length. Overflow/timeout is an error without partial results. Use aggregates or smaller LIMIT pages. JSONL is text, not transport streaming; no header, metadata rows or Markdown fences. Zero rows means empty text. Duplicate output column names require AS aliases. Large integers become exact decimal strings; BLOBs become lowercase hex strings; non-finite numbers are rejected (CAST AS TEXT to inspect them).
 Each call captures one accepted project snapshot; a publication/revision change rebuilds the entire database lazily. sql text identifies project/revision; JSONL rows contain only selected columns. To include freshness in JSONL, SELECT project_id,revision,... FROM project CROSS JOIN ... in that same query.

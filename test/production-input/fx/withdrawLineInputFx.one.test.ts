@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Exit } from "effect";
@@ -77,6 +78,7 @@ it("returns a timed input with its exact identity and elapsed clock intact", () 
 		items: {
 			...queuedInputTestConfig.items,
 			water: {
+				...constantConditions,
 				...queuedInputTestConfig.items.water,
 
 				lifetime: {

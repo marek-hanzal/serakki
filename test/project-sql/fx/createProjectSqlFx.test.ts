@@ -8,7 +8,10 @@ import {
 	lineFn,
 	outputFn,
 } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
-import { constantProductionConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantProductionConditions,
+} from "~test/condition/support/constantConditions";
 
 it("preserves shared Line use and leaf Outcome multiplicity without counting relationship edges as outputs", async () => {
 	const config = prepareGameConfigFn(
@@ -39,7 +42,22 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					],
 				},
 			}),
-			B: itemFn("B"),
+			B: itemFn("B", {
+				ruleSets: constantConditions.ruleSets.map((set) =>
+					set.uid === "ruleset:always"
+						? {
+								...set,
+								rules: [
+									{
+										type: "constant",
+										value: false,
+										not: false,
+									},
+								],
+							}
+						: set,
+				),
+			}),
 		}),
 	);
 	const owner = await Effect.runPromise(createProjectSqlFx());
@@ -75,6 +93,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT count(*) FROM line_uses u JOIN lines l ON l.uid=u.line_uid WHERE l.item_uid=i.uid) AS uses,
 			(SELECT count(*) FROM outcomes) AS leaves,
 			(SELECT sum(quantity_min) FROM outcomes) AS minimum,
+			(SELECT count(*) FROM conditions) AS conditions,
+			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
+			(SELECT count(*) FROM lines l JOIN conditions c ON c.owner_item_uid=l.item_uid AND c.uid=l.enable_condition_uid) AS qualified_gates,
 			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
 			}),
 		);
@@ -84,6 +105,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			uses: 2,
 			leaves: 3,
 			minimum: 3,
+			conditions: 4,
+			condition_uids: 2,
+			qualified_gates: 2,
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
 		const raw = await Effect.runPromise(
@@ -98,6 +122,37 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			}),
 		);
 		expect(JSON.parse(JSON.parse(raw).json).outcome[0].roll[0].outcome[0].itemUid).toBe("B");
+		const scoped = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 5,
+				kind: "query",
+				format: "jsonl",
+				params: [],
+				query: "SELECT owner_item_uid,json_extract(json,'$.rules[0].value') AS value,source_json FROM rule_sets WHERE uid='ruleset:always' ORDER BY owner_item_uid",
+			}),
+		);
+		expect(scoped.split("\n").map((row) => JSON.parse(row))).toEqual([
+			{
+				owner_item_uid: "A",
+				value: 1,
+				source_json: JSON.stringify([
+					"items",
+					"A",
+					"ruleSets",
+					0,
+				]),
+			},
+			{
+				owner_item_uid: "B",
+				value: 0,
+				source_json: JSON.stringify([
+					"items",
+					"B",
+					"ruleSets",
+					0,
+				]),
+			},
+		]);
 	} finally {
 		await Effect.runPromise(owner.closeFx);
 	}

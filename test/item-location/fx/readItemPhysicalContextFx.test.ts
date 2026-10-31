@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -32,6 +33,7 @@ describe("readItemPhysicalContextFx", () => {
 			items: {
 				...base.items,
 				owner: {
+					...constantConditions,
 					...base.items.owner,
 					lines: base.items.owner.lines.map((line) => ({
 						...line,
@@ -46,6 +48,7 @@ describe("readItemPhysicalContextFx", () => {
 					})),
 				},
 				temporary: {
+					...constantConditions,
 					...base.items.temporary,
 					lines: [
 						createLine({

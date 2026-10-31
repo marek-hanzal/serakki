@@ -176,7 +176,6 @@ const createLifecycleConfig = ({
 		}));
 
 	return GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"source",
 			"target",
@@ -239,6 +238,7 @@ const createLifecycleConfig = ({
 							},
 						},
 			material: {
+				...constantConditions,
 				...baseItem({
 					id: "material",
 				}),
@@ -708,6 +708,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 				items: {
 					...base.items,
 					source: {
+						...constantConditions,
 						...base.items.source,
 						interval: {
 							intervalMs: 5_000,

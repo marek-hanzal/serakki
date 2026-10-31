@@ -19,6 +19,7 @@ import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
 
 export namespace resolveOutcomeTableFx {
 	export interface Props {
+		readonly definitions: evaluateConditionFx.Props["definitions"];
 		readonly ownerItemId: IdSchema.Type;
 		readonly lineUid?: IdSchema.Type;
 		readonly mergeActionId?: string;
@@ -33,6 +34,7 @@ export namespace resolveOutcomeTableFx {
 
 /** Resolves each complete roll against the caller's pinned snapshot without applying it. */
 export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function* ({
+	definitions,
 	origin,
 	contextRuntime,
 	outcome,
@@ -43,6 +45,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
 		const selected = yield* selectRollSetFx({
+			definitions,
 			set: outcome,
 			subjectItemId: ownerItemId,
 			origin,
@@ -81,6 +84,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 								Effect.gen(function* () {
 									if (
 										!(yield* evaluateConditionGateFx({
+											definitions,
 											origin,
 											allow: outcome.enable,
 											veto: outcome.disable,
@@ -131,6 +135,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 								Effect.gen(function* () {
 									if (
 										!(yield* evaluateConditionGateFx({
+											definitions,
 											origin,
 											allow: outcome.enable,
 											veto: outcome.disable,
@@ -154,6 +159,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 							},
 							(outcome) =>
 								resolveItemOutcomeFx({
+									definitions,
 									subjectItemId: ownerItemId,
 									outcome,
 									origin,
@@ -167,6 +173,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 							},
 							(outcome) =>
 								resolveSpaceOutcomeFx({
+									definitions,
 									ownerItemId,
 									outcome,
 									origin,
@@ -182,6 +189,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 								Effect.gen(function* () {
 									if (
 										!(yield* evaluateConditionGateFx({
+											definitions,
 											origin,
 											allow: outcome.enable,
 											veto: outcome.disable,
@@ -210,6 +218,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 								Effect.gen(function* () {
 									if (
 										!(yield* evaluateConditionGateFx({
+											definitions,
 											origin,
 											allow: outcome.enable,
 											veto: outcome.disable,

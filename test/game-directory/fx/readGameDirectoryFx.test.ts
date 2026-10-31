@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
 import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { vi } from "vitest";
@@ -11,7 +10,6 @@ import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [],
 	atmospheres: [
 		{

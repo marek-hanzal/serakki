@@ -25,7 +25,6 @@ const board = (x: number, y: number, space: string) =>
 	}) as const;
 
 const portalConfig = GameConfigSchema.parse({
-	...constantConditions,
 	...configInput,
 	meta: {
 		...configInput.meta,
@@ -34,6 +33,7 @@ const portalConfig = GameConfigSchema.parse({
 	items: {
 		...configInput.items,
 		water: {
+			...constantConditions,
 			...configInput.items.water,
 			merge: [
 				{
@@ -47,6 +47,7 @@ const portalConfig = GameConfigSchema.parse({
 			],
 		},
 		portal: {
+			...constantConditions,
 			...configInput.items.stone,
 			uid: "portal",
 			title: "Portal",

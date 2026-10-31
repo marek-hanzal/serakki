@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
@@ -43,7 +44,13 @@ interface OutcomeControlProps {
 export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const project = useStudioProject();
 
-	const { outcomeSetIndex, outcomeRollIndex, outcomeIndex } = useFormSession();
+	const { form, outcomeSetIndex, outcomeRollIndex, outcomeIndex } = useFormSession();
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const logic = {
+		conditions,
+		ruleSets,
+	};
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const validationIssues = useFormValidationIssues(value);
 	const sets = value ?? [];
@@ -51,7 +58,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: set.roll.flatMap((roll) => roll.outcome),
-			conditions: project.config.conditions,
+			conditions: conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
@@ -80,8 +87,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 					...collections[index].searchTerms,
 					...OutcomeConditionFields.flatMap((field) => [
 						sets[index][field],
-						project.config.conditions.find(({ uid }) => uid === sets[index][field])
-							?.title ?? "",
+						conditions.find(({ uid }) => uid === sets[index][field])?.title ?? "",
 					]),
 				]}
 				renderItemContentFn={(index, label) => (
@@ -97,8 +103,8 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 						type: "append",
 						value: {
 							...structuredClone(DraftDefaults.outcome[0]),
-							enable: readConstantConditionUidFn(true, project.config) ?? "",
-							disable: readConstantConditionUidFn(false, project.config) ?? "",
+							enable: readConstantConditionUidFn(true, logic) ?? "",
+							disable: readConstantConditionUidFn(false, logic) ?? "",
 						},
 					})
 				}

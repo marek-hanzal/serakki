@@ -48,7 +48,6 @@ const reserveInput = (itemId: string) => ({
 });
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"producer:employer",
 		"producer:worker",
@@ -87,6 +86,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:employer": {
+			...constantConditions,
 			...base("producer:employer"),
 			lines: [
 				{
@@ -115,6 +115,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		"producer:worker": {
+			...constantConditions,
 			...base("producer:worker"),
 			lifetime: {
 				durationMs: 10000,
@@ -147,10 +148,12 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		"item:payload": {
+			...constantConditions,
 			...base("item:payload"),
 			lines: [],
 		},
 		"item:blocker": {
+			...constantConditions,
 			...base("item:blocker"),
 			lines: [],
 		},

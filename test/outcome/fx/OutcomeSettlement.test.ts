@@ -55,6 +55,7 @@ describe("Outcome settlement", () => {
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
 				const resolved = yield* resolveOutcomeTableFx({
+					definitions: configFn(outcome).items.owner,
 					ownerItemId: "test-outcome-owner",
 					origin,
 					outcome,

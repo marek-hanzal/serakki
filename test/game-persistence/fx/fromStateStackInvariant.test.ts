@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -19,6 +20,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...baseConfig.items,
 		forge: {
+			...constantConditions,
 			...baseConfig.items.forge,
 
 			lifetime: {

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, type ReactNode } from "react";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStore } from "@tanstack/react-form";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
@@ -15,7 +16,7 @@ interface ConditionControlProps {
 	readonly onChangeFn: (conditionUid: IdSchema.Type) => void;
 }
 
-/** Selects a shared definition; its compiled tooltip describes requirements without editing them. */
+/** Selects from the current Item draft; its compiled tooltip describes requirements without editing them. */
 export const ConditionControl = ({
 	label,
 	description,
@@ -24,10 +25,12 @@ export const ConditionControl = ({
 	onBlurFn,
 	onChangeFn,
 }: ConditionControlProps) => {
-	const project = useStudioProject();
+	const { form } = useFormSession();
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	const options = useMemo(
 		() =>
-			project.config.conditions.map((condition) => ({
+			conditions.map((condition) => ({
 				id: condition.uid,
 				label: condition.title,
 				terms: [
@@ -36,7 +39,7 @@ export const ConditionControl = ({
 				],
 			})),
 		[
-			project.config.conditions,
+			conditions,
 		],
 	);
 	const renderConditionOptionFn = useCallback(
@@ -46,7 +49,7 @@ export const ConditionControl = ({
 					{option.label}
 				</span>
 			);
-			const condition = project.config.conditions.find(({ uid }) => uid === option.id);
+			const condition = conditions.find(({ uid }) => uid === option.id);
 			if (condition === undefined) return title;
 			return (
 				<Tooltip
@@ -62,6 +65,7 @@ export const ConditionControl = ({
 							</p>
 							<RuleSummary
 								condition={condition}
+								ruleSets={ruleSets}
 								wrap
 							/>
 						</div>
@@ -72,7 +76,8 @@ export const ConditionControl = ({
 			);
 		},
 		[
-			project.config.conditions,
+			conditions,
+			ruleSets,
 		],
 	);
 	return (

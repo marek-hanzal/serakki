@@ -17,7 +17,6 @@ import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		createTestMaterial("art", "art"),
 	],
@@ -111,6 +110,7 @@ const config = GameConfigSchema.parse({
 	],
 	items: {
 		lamp: {
+			...constantConditions,
 			uid: "lamp",
 			progress: "default",
 			title: "Lamp",

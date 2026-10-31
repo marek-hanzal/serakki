@@ -33,59 +33,64 @@ export const GraphNodeReference = ({
 		: undefined;
 	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
-	if (id.startsWith("ruleset:")) {
-		const entry = project.config.ruleSets.find((entry) => entry.uid === id.slice(8));
-		if (entry !== undefined)
-			return (
-				<ButtonLink
-					data-action={`open ruleset ${entry.uid}`}
-					from={studioEntry}
-					className={className}
-					to="./rulesets/$ruleSetUid/detail"
-					params={{
-						projectId: project.projectId,
-						ruleSetUid: entry.uid,
-					}}
-				>
-					{entry.title}
-				</ButtonLink>
-			);
-	}
-	if (id.startsWith("condition:")) {
-		const entry = project.config.conditions.find((entry) => entry.uid === id.slice(10));
-		if (entry !== undefined)
-			return (
-				<ButtonLink
-					data-action={`open condition ${entry.uid}`}
-					from={studioEntry}
-					className={className}
-					to="./conditions/$conditionUid/detail"
-					params={{
-						projectId: project.projectId,
-						conditionUid: entry.uid,
-					}}
-				>
-					{entry.title}
-				</ButtonLink>
-			);
-	}
-	if (id.startsWith("influence:")) {
-		const entry = project.config.influences.find((entry) => entry.uid === id.slice(10));
-		if (entry !== undefined)
-			return (
-				<ButtonLink
-					data-action={`open influence ${entry.uid}`}
-					from={studioEntry}
-					className={className}
-					to="./influences/$influenceUid/detail"
-					params={{
-						projectId: project.projectId,
-						influenceUid: entry.uid,
-					}}
-				>
-					{entry.title}
-				</ButtonLink>
-			);
+	const logic = match(node)
+		.with(
+			{
+				kind: P.union("ruleset", "condition", "influence"),
+				ownerItemUid: P.string,
+				localUid: P.string,
+			},
+			(node) => {
+				const owner = project.config.itemById.get(node.ownerItemUid);
+				const entries = match(node.kind)
+					.with("ruleset", () => owner?.ruleSets)
+					.with("condition", () => owner?.conditions)
+					.with("influence", () => owner?.influences)
+					.exhaustive();
+				const entry = entries?.find(({ uid }) => uid === node.localUid);
+				return entry === undefined || owner === undefined
+					? undefined
+					: {
+							node,
+							owner,
+							entry,
+						};
+			},
+		)
+		.otherwise(() => undefined);
+	if (logic !== undefined) {
+		const sectionId = {
+			ruleset: "rulesets",
+			condition: "conditions",
+			influence: "influences",
+		}[logic.node.kind];
+		const search = match(logic.node.kind)
+			.with("ruleset", () => ({
+				ruleSetUid: logic.entry.uid,
+			}))
+			.with("condition", () => ({
+				conditionUid: logic.entry.uid,
+			}))
+			.with("influence", () => ({
+				influenceUid: logic.entry.uid,
+			}))
+			.exhaustive();
+		return (
+			<ButtonLink
+				data-action={`open ${logic.node.kind} ${logic.entry.uid}`}
+				from={studioEntry}
+				className={className}
+				to="./items/$itemUid/detail/$sectionId"
+				params={{
+					projectId: project.projectId,
+					itemUid: logic.owner.uid,
+					sectionId,
+				}}
+				search={search}
+			>
+				{logic.entry.title}
+			</ButtonLink>
+		);
 	}
 	return match({
 		id,

@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -69,6 +70,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 		items: {
 			...base.items,
 			source: {
+				...constantConditions,
 				...base.items.source,
 				lines: [
 					LineSchema.parse({
@@ -136,6 +138,10 @@ export const applyFx = (
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const resolved = yield* resolveOutcomeTableFx({
+				definitions: {
+					uid: "moving",
+					...constantConditions,
+				},
 				ownerItemId: "moving",
 				origin: {
 					scope: "board",

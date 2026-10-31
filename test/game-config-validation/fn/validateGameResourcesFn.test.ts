@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { describe, expect, it } from "vitest";
 
 import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
@@ -47,7 +46,6 @@ describe("resource reference admission", () => {
 		});
 		const diagnostics = validateGameResourcesFn({
 			config: prepareGameConfigFn({
-				...constantConditions,
 				...studioTestConfig,
 				meta: {
 					...studioTestConfig.meta,

@@ -69,51 +69,12 @@ describe("Studio MCP project configuration", () => {
 				artworkUid: "item-water",
 			},
 		}));
-		const logic = {
-			ruleSets: [
-				{
-					uid: "always",
-					title: "Always",
-					rules: [
-						{
-							type: "constant",
-							value: true,
-							not: false,
-							hintTrue: "Ready.",
-						},
-					],
-				},
-			],
-			conditions: [
-				{
-					uid: "available",
-					title: "Available",
-					ruleSets: [
-						{
-							ruleSetUid: "always",
-							not: true,
-						},
-					],
-				},
-			],
-			influences: [
-				{
-					uid: "warmth",
-					title: "Warmth",
-					conditionUid: "available",
-					modifier: {
-						type: "duration-adjustment",
-						adjustMs: -500,
-					},
-				},
-			],
-		};
+
 		const edited = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
 				revision: config.revision,
 				patch: {
-					...logic,
 					materials,
 					atmospheres: [
 						{
@@ -167,54 +128,7 @@ describe("Studio MCP project configuration", () => {
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
 		expect(project.config.materials).toEqual(materials);
-		for (const field of [
-			"ruleSets",
-			"conditions",
-			"influences",
-		] as const)
-			expect(project.config[field]).toEqual(logic[field]);
-		for (const [name, field] of [
-			[
-				"ruleset",
-				"ruleSets",
-			],
-			[
-				"condition",
-				"conditions",
-			],
-			[
-				"influence",
-				"influences",
-			],
-		] as const) {
-			const definition = logic[field][0];
-			const collection = await client.callTool({
-				name: `${name}_collection`,
-				arguments: {
-					query: definition.uid,
-				},
-			});
-			expect(collection.isError).not.toBe(true);
-			expect(collection.content).toEqual([
-				expect.objectContaining({
-					type: "text",
-					text: expect.stringContaining(definition.title),
-				}),
-			]);
-			const read = await client.callTool({
-				name: `${name}_read`,
-				arguments: {
-					uid: definition.uid,
-				},
-			});
-			expect(read.isError).not.toBe(true);
-			const text = read.content[0];
-			if (text?.type !== "text") throw new Error("Missing catalog definition.");
-			expect(JSON.parse(text.text)).toEqual({
-				revision: project.revision,
-				[name]: definition,
-			});
-		}
+
 		expect(project.config.cursors).toEqual({
 			back: {
 				artwork: "item-water",
@@ -297,12 +211,7 @@ describe("Studio MCP project configuration", () => {
 		const afterUnrelated = await Effect.runPromise(
 			repository.readProjectFx("project-unfinished"),
 		);
-		for (const field of [
-			"ruleSets",
-			"conditions",
-			"influences",
-		] as const)
-			expect(afterUnrelated?.config[field]).toEqual(logic[field]);
+		expect(afterUnrelated?.config.itemById).toEqual(project.config.itemById);
 		const emptyPatch = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({

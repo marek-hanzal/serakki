@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
@@ -60,10 +61,23 @@ const GraphOperationDetails = ({
 											label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
 											value={
 												<GraphNodeReference
-													id={`condition:${production[field]}`}
+													id={readGraphLogicIdFn({
+														kind: "condition",
+														ownerItemUid: operation.owner.slice(
+															"item:".length,
+														),
+														uid: production[field],
+													})}
 													node={nodes.find(
 														({ id }) =>
-															id === `condition:${production[field]}`,
+															id ===
+															readGraphLogicIdFn({
+																kind: "condition",
+																ownerItemUid: operation.owner.slice(
+																	"item:".length,
+																),
+																uid: production[field],
+															}),
 													)}
 												/>
 											}
@@ -77,10 +91,24 @@ const GraphOperationDetails = ({
 													{production.influences?.map((uid) => (
 														<GraphNodeReference
 															key={uid}
-															id={`influence:${uid}`}
+															id={readGraphLogicIdFn({
+																kind: "influence",
+																ownerItemUid: operation.owner.slice(
+																	"item:".length,
+																),
+																uid,
+															})}
 															node={nodes.find(
 																({ id }) =>
-																	id === `influence:${uid}`,
+																	id ===
+																	readGraphLogicIdFn({
+																		kind: "influence",
+																		ownerItemUid:
+																			operation.owner.slice(
+																				"item:".length,
+																			),
+																		uid,
+																	}),
 															)}
 														/>
 													))}
@@ -126,8 +154,20 @@ const GraphOperationDetails = ({
 							label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
 							value={
 								<GraphNodeReference
-									id={`condition:${data[field]}`}
-									node={nodes.find(({ id }) => id === `condition:${data[field]}`)}
+									id={readGraphLogicIdFn({
+										kind: "condition",
+										ownerItemUid: operation.owner.slice("item:".length),
+										uid: data[field],
+									})}
+									node={nodes.find(
+										({ id }) =>
+											id ===
+											readGraphLogicIdFn({
+												kind: "condition",
+												ownerItemUid: operation.owner.slice("item:".length),
+												uid: data[field],
+											}),
+									)}
 								/>
 							}
 						/>
@@ -459,7 +499,7 @@ export const GraphEdgeRow = ({
 								gates: selectedOutcome,
 							},
 						].map(({ label, gates }) =>
-							gates === undefined ? null : (
+							gates === undefined || operation === undefined ? null : (
 								<div key={label}>
 									<p className="mb-1 font-semibold">{label}</p>
 									<DetailFacts>
@@ -469,11 +509,24 @@ export const GraphEdgeRow = ({
 												label={`${field[0]?.toUpperCase()}${field.slice(1)} Condition`}
 												value={
 													<GraphNodeReference
-														id={`condition:${gates[field]}`}
+														id={readGraphLogicIdFn({
+															kind: "condition",
+															ownerItemUid: operation.owner.slice(
+																"item:".length,
+															),
+															uid: gates[field],
+														})}
 														node={nodes.find(
 															(node) =>
 																node.id ===
-																`condition:${gates[field]}`,
+																readGraphLogicIdFn({
+																	kind: "condition",
+																	ownerItemUid:
+																		operation.owner.slice(
+																			"item:".length,
+																		),
+																	uid: gates[field],
+																}),
 														)}
 													/>
 												}

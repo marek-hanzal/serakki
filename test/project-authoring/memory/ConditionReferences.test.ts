@@ -10,62 +10,16 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { readConditionUsesFn } from "~/condition/fn/readConditionUsesFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
-it("preserves named catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
+it("preserves Item-local catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
 	const config = GameConfigSchema.parse({
 		...studioTestPayload.config,
-		ruleSets: [
-			{
-				uid: "water-present",
-				title: "Water present",
-				rules: [
-					{
-						type: "exists",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "water",
-							},
-							distance: "any",
-						},
-					},
-					{
-						type: "illumination",
-						min: 1.2,
-					},
-					{
-						type: "time",
-						min: 480,
-						max: 1020,
-					},
-				],
-			},
-		],
-		conditions: [
-			{
-				uid: "has-water",
-				title: "Has water",
-				ruleSets: [
-					{
-						ruleSetUid: "water-present",
-					},
-				],
-			},
-			...[
-				"outcome-only",
-				"merge-only",
-			].map((uid) => ({
-				uid,
-				title: uid,
-				ruleSets: [
-					{
-						ruleSetUid: "water-present",
-					},
-				],
-			})),
-		],
+		spaces: (studioTestPayload.config.spaces ?? []).map((space) => ({
+			...space,
+			board: [],
+		})),
+
 		items: {
 			...studioTestPayload.config.items,
 			water: {
@@ -144,20 +98,79 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 						],
 					},
 				],
+				ruleSets: [
+					{
+						uid: "water-present",
+						title: "Water present",
+						rules: [
+							{
+								type: "exists",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+									distance: "any",
+								},
+							},
+							{
+								type: "illumination",
+								min: 1.2,
+							},
+							{
+								type: "time",
+								min: 480,
+								max: 1020,
+							},
+						],
+					},
+				],
+				conditions: [
+					{
+						uid: "has-water",
+						title: "Has water",
+						ruleSets: [
+							{
+								ruleSetUid: "water-present",
+							},
+						],
+					},
+					...[
+						"outcome-only",
+						"merge-only",
+					].map((uid) => ({
+						uid,
+						title: uid,
+						ruleSets: [
+							{
+								ruleSetUid: "water-present",
+							},
+						],
+					})),
+				],
+				influences: [
+					{
+						uid: "water-speed",
+						title: "Water speed",
+						conditionUid: "has-water",
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: 0.5,
+						},
+					},
+				],
 			},
 		},
-		influences: [
-			{
-				uid: "water-speed",
-				title: "Water speed",
-				conditionUid: "has-water",
-				modifier: {
-					type: "duration-multiplier",
-					multiplier: 0.5,
-				},
-			},
-		],
 	});
+	config.items.observer = {
+		...structuredClone(config.items.water),
+		uid: "observer",
+		title: "Observer",
+		lines: [],
+		production: undefined,
+		merge: undefined,
+		influences: [],
+	};
 	const creation = {
 		...studioTestPayload,
 		version: {
@@ -177,89 +190,20 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 				...creation,
 				config: {
 					...config,
-					items: {},
+					items: {
+						observer: config.items.observer,
+					},
 				},
 			}),
 		),
-	).rejects.toThrow("ruleSets.0.rules.0.query.selector.itemUid");
+	).rejects.toThrow("items.observer.ruleSets.0.rules.0.query.selector.itemUid");
 	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
 	const created = await Effect.runPromise(repository.createProjectFx(creation));
 	const saved = serializeGameConfigFn(created.config);
-	expect(saved.ruleSets).toEqual(config.ruleSets);
-	expect(saved.conditions).toEqual(config.conditions);
-	expect(saved.influences).toEqual(config.influences);
-	expect(readConditionUsesFn("outcome-only", created.config)).toMatchObject([
-		{
-			type: "outcome",
-			owner: {
-				type: "line",
-				line: {
-					uid: "line:water",
-				},
-			},
-			occurrences: [
-				{
-					scope: "set",
-					setIndex: 0,
-					field: "enable",
-					path: [
-						"items",
-						"water",
-						"lines",
-						0,
-						"outcome",
-						0,
-						"enable",
-					],
-				},
-				{
-					scope: "outcome",
-					setIndex: 0,
-					rollIndex: 0,
-					outcomeIndex: 0,
-					field: "disable",
-					path: [
-						"items",
-						"water",
-						"lines",
-						0,
-						"outcome",
-						0,
-						"roll",
-						0,
-						"outcome",
-						0,
-						"disable",
-					],
-				},
-			],
-		},
-	]);
-	expect(readConditionUsesFn("merge-only", created.config)).toMatchObject([
-		{
-			type: "outcome",
-			owner: {
-				type: "merge",
-				mergeIndex: 0,
-			},
-			occurrences: [
-				{
-					scope: "set",
-					setIndex: 0,
-					field: "disable",
-					path: [
-						"items",
-						"water",
-						"merge",
-						0,
-						"outcome",
-						0,
-						"disable",
-					],
-				},
-			],
-		},
-	]);
+	expect(saved.items.water.ruleSets).toEqual(config.items.water.ruleSets);
+	expect(saved.items.water.conditions).toEqual(config.items.water.conditions);
+	expect(saved.items.water.influences).toEqual(config.items.water.influences);
+
 	for (const patch of [
 		{
 			ruleSets: [],
@@ -271,7 +215,7 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			"outcome-only",
 			"merge-only",
 		].map((conditionUid) => ({
-			conditions: config.conditions.filter(({ uid }) => uid !== conditionUid),
+			conditions: config.items.water.conditions.filter(({ uid }) => uid !== conditionUid),
 		})),
 		{
 			influences: [],
@@ -281,9 +225,6 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			conditions: [],
 			influences: [],
 		},
-		{
-			items: {},
-		},
 	]) {
 		await expect(
 			Effect.runPromise(
@@ -292,7 +233,13 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 					expectedRevision: created.revision,
 					config: {
 						...saved,
-						...patch,
+						items: {
+							...saved.items,
+							water: {
+								...saved.items.water,
+								...patch,
+							},
+						},
 					},
 				}),
 			),
@@ -301,6 +248,21 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			created,
 		);
 	}
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: created.projectId,
+				expectedRevision: created.revision,
+				config: {
+					...saved,
+					items: {
+						observer: saved.items.observer,
+					},
+				},
+			}),
+		),
+	).rejects.toThrow("references missing");
+	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
 	for (const { linePatch, path } of [
 		...LineConditionFields.map((field) => ({
 			linePatch: {
@@ -406,15 +368,23 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 					...created,
 					config: prepareGameConfigFn({
 						...saved,
-						ruleSets: [],
+						items: {
+							...saved.items,
+							water: {
+								...saved.items.water,
+								ruleSets: [],
+							},
+						},
 					}),
 				},
 			}),
 		),
-	).rejects.toThrow("conditions.0.ruleSets.0.ruleSetUid");
+	).rejects.toThrow("items.water.conditions.0.ruleSets.0.ruleSetUid");
 	const preview = await Effect.runPromise(readItemDeleteImpactFx(created, "water"));
 	expect(preview.impact).toBeNull();
-	expect(preview.blockers.some(({ path }) => path[0] === "ruleSets")).toBe(true);
+	expect(preview.blockers.some(({ path }) => path[0] === "items" && path[1] === "observer")).toBe(
+		true,
+	);
 	for (const force of [
 		false,
 		true,
@@ -430,4 +400,25 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 			),
 		).rejects.toThrow(force ? "force delete does not remove RuleSets" : "still referenced");
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
+	const observerRemoved = await Effect.runPromise(
+		repository.deleteItemFx({
+			projectId: created.projectId,
+			expectedRevision: created.revision,
+			itemUid: "observer",
+			force: false,
+		}),
+	);
+	const workspace = await Effect.runPromise(repository.readProjectFx(created.projectId));
+	if (workspace === null) throw new Error("Project disappeared after Item deletion.");
+	const ownPreview = await Effect.runPromise(readItemDeleteImpactFx(workspace, "water"));
+	expect(ownPreview.blockers).toEqual([]);
+	const removed = await Effect.runPromise(
+		repository.deleteItemFx({
+			projectId: created.projectId,
+			expectedRevision: observerRemoved.revision,
+			itemUid: "water",
+			force: false,
+		}),
+	);
+	expect(removed.config.itemById.size).toBe(0);
 });

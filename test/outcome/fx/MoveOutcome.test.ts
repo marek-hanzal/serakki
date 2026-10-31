@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -48,6 +49,10 @@ const runMoveFx = () =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const resolved = yield* resolveOutcomeTableFx({
+				definitions: {
+					uid: "moving",
+					...constantConditions,
+				},
 				ownerItemId: "moving",
 				origin: locationFn(1, 1),
 				outcome: tableFn(),

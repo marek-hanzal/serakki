@@ -16,7 +16,6 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"artwork:tree",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -61,6 +60,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		tree: {
+			...constantConditions,
 			uid: "tree",
 			progress: "default",
 			title: "Tree",

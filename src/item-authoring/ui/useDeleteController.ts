@@ -107,18 +107,21 @@ export const useDeleteController = ({
 	);
 	const forceImpact = useMemo(
 		() =>
-			RendererRuntime.runSync(
-				forceDeleteFx({
-					config: project.config,
-					itemUid: item.uid,
-				}).pipe(
-					Effect.map(({ impact }) => impact),
-					Effect.catchTag("StudioProjectRepositoryError", () =>
-						Effect.succeed(undefined),
+			blockers.some((blocker) => !blocker.forceDeletable)
+				? undefined
+				: RendererRuntime.runSync(
+						forceDeleteFx({
+							config: project.config,
+							itemUid: item.uid,
+						}).pipe(
+							Effect.map(({ impact }) => impact),
+							Effect.catchTag("StudioProjectRepositoryError", () =>
+								Effect.succeed(undefined),
+							),
+						),
 					),
-				),
-			),
 		[
+			blockers,
 			item.uid,
 			project.config,
 		],

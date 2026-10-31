@@ -28,35 +28,30 @@ it.each([
 		"project",
 		36,
 	],
-	[
-		"ruleset_collection",
-		"influence_read",
-		"project",
-		47,
-	],
+
 	[
 		"project",
 		"artwork_atlas",
 		"note_collection",
-		56,
+		50,
 	],
 	[
 		"note_collection",
 		"delete_note",
 		"item_read",
-		61,
+		55,
 	],
 	[
 		"item_read",
 		"item_line_json",
 		"graph_schema_json",
-		66,
+		60,
 	],
 	[
 		"graph_schema_json",
 		"graph_operations_json",
 		undefined,
-		76,
+		70,
 	],
 ] as const)(
 	"settles the admitted synchronous registration segment before cancellation at %s",

@@ -16,6 +16,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 
 const simpleItem = (id: string) => ({
+	...constantConditions,
 	uid: id,
 	title: id,
 	description: id,
@@ -76,6 +77,7 @@ const producer = ({
 	input: ReturnType<typeof materialInput> | null;
 	outputItemId: string;
 }) => ({
+	...constantConditions,
 	uid: id,
 	title: id,
 	description: id,
@@ -117,7 +119,6 @@ const producer = ({
 });
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"producerA",
 		"producerB",

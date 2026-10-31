@@ -1,6 +1,13 @@
 import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
-import { evaluateFx, logicConfig, origin, snapshot } from "./evaluateConditionFx.test/fixture";
+import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import {
+	evaluateFx,
+	logicConfig,
+	logicDefinitions,
+	origin,
+	snapshot,
+} from "./evaluateConditionFx.test/fixture";
 
 it("selects ordered AND/OR explanations before primitive and RuleSet negation without filling an absent hint", () => {
 	const results = [
@@ -14,6 +21,7 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 			evaluateFx(
 				{
 					conditionUid,
+					definitions: logicDefinitions,
 				},
 				logicConfig,
 			),
@@ -55,6 +63,60 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 			hintField: "hintTrue",
 		},
 	]);
+	const owner = logicConfig.itemById.get("owner");
+	const water = logicConfig.itemById.get("water");
+	if (owner === undefined || water === undefined) throw new Error("Missing fixture owners.");
+	const owners = [
+		{
+			...owner,
+			...logicDefinitions,
+		},
+		{
+			...water,
+			...logicDefinitions,
+			uid: "water",
+			ruleSets: logicDefinitions.ruleSets.map((ruleSet) =>
+				ruleSet.uid === "pass"
+					? RuleSetSchema.parse({
+							...ruleSet,
+							rules: [
+								{
+									type: "constant",
+									value: false,
+									not: false,
+								},
+							],
+						})
+					: ruleSet,
+			),
+		},
+	];
+	const scoped = {
+		...logicConfig,
+		itemById: new Map(
+			owners.map((item) => [
+				item.uid,
+				item,
+			]),
+		),
+	};
+	expect(
+		owners.map(
+			(definitions) =>
+				Effect.runSync(
+					evaluateFx(
+						{
+							conditionUid: "pass",
+							definitions,
+						},
+						scoped,
+					),
+				).active,
+		),
+	).toEqual([
+		true,
+		false,
+	]);
 });
 
 it("combines every primitive against one captured Runtime and keeps inclusive overnight and exact fractional clock semantics", () => {
@@ -69,6 +131,7 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 	const result = Effect.runSync(
 		evaluateFx(
 			{
+				definitions: logicDefinitions,
 				conditionUid: "world",
 				origin,
 				subjectItemId: "sleeping",
@@ -95,6 +158,7 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 				Effect.runSync(
 					evaluateFx(
 						{
+							definitions: logicDefinitions,
 							conditionUid: "night",
 						},
 						logicConfig,
@@ -119,6 +183,7 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 				Effect.runSync(
 					evaluateFx(
 						{
+							definitions: logicDefinitions,
 							conditionUid: "exact",
 						},
 						logicConfig,
@@ -139,12 +204,14 @@ it("rejects missing context and references in later alternatives even when the f
 	const attempts = [
 		{
 			props: {
+				definitions: logicDefinitions,
 				conditionUid: "preflight",
 			},
 			config: logicConfig,
 		},
 		{
 			props: {
+				definitions: logicDefinitions,
 				conditionUid: "preflight",
 				origin,
 			},
@@ -153,14 +220,16 @@ it("rejects missing context and references in later alternatives even when the f
 		{
 			props: {
 				conditionUid: "preflight",
+				definitions: {
+					...logicDefinitions,
+					ruleSets: logicDefinitions.ruleSets.filter(({ uid }) => uid !== "world"),
+				},
 			},
-			config: {
-				...logicConfig,
-				ruleSets: logicConfig.ruleSets.filter(({ uid }) => uid !== "world"),
-			},
+			config: logicConfig,
 		},
 		{
 			props: {
+				definitions: logicDefinitions,
 				conditionUid: "preflight",
 				origin,
 			},
@@ -175,12 +244,14 @@ it("rejects missing context and references in later alternatives even when the f
 		},
 		{
 			props: {
+				definitions: logicDefinitions,
 				conditionUid: "missing-condition",
 			},
 			config: logicConfig,
 		},
 		{
 			props: {
+				definitions: logicDefinitions,
 				conditionUid: "preflight",
 				origin,
 				subjectItemId: "missing-subject",
@@ -189,6 +260,7 @@ it("rejects missing context and references in later alternatives even when the f
 		},
 		{
 			props: {
+				definitions: logicDefinitions,
 				conditionUid: "preflight",
 				origin: {
 					...origin,
@@ -202,6 +274,7 @@ it("rejects missing context and references in later alternatives even when the f
 		},
 		{
 			props: {
+				definitions: logicDefinitions,
 				conditionUid: "preflight",
 				origin: {
 					...origin,

@@ -98,7 +98,7 @@ it.each([
 
 it("uses live ownership without changing the pinned snapshot for nested outcome conditions", () => {
 	const current = structuredClone(config);
-	current.ruleSets.push({
+	current.items.source.ruleSets.push({
 		uid: "ruleset:target-close",
 		title: "Target one tile away",
 		rules: [
@@ -121,7 +121,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			},
 		],
 	});
-	current.conditions.push({
+	current.items.source.conditions.push({
 		uid: "condition:target-close",
 		title: "Target one tile away",
 		ruleSets: [

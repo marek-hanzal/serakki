@@ -1,5 +1,8 @@
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -138,6 +141,7 @@ it("keeps a selected material cohort short after sleeping spoilage instead of ac
 		items: {
 			...inputRuntimeTestConfig.items,
 			water: {
+				...constantConditions,
 				...inputRuntimeTestConfig.items.water,
 				lines: [
 					...inputRuntimeTestConfig.items.water!.lines,

@@ -18,6 +18,7 @@ const simpleItem = ({
 		...MergeSchema.Type[],
 	];
 }) => ({
+	...constantConditions,
 	lines: [],
 	uid: id,
 	progress: "default",
@@ -49,7 +50,6 @@ export const createMergeTestConfig = ({
 		  ];
 }) =>
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"source",
 			"target",

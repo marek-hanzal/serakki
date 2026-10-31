@@ -1,8 +1,9 @@
 import { Data } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** A reusable Condition cannot be evaluated with a missing definition or required context. */
+/** An Item-local Condition requires complete definitions and its caller-supplied context. */
 export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluationError")<{
+	readonly ownerItemUid: IdSchema.Type;
 	readonly conditionUid: IdSchema.Type;
 	readonly ruleSetUid?: IdSchema.Type;
 	readonly ruleIndex?: number;

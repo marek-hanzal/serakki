@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
@@ -18,11 +19,11 @@ import { SpaceDetailReference } from "~/space-authoring/ui/SpaceDetailReference"
 
 export const MergeDetail = ({
 	index,
-	itemUid,
+	item,
 	merge,
 }: {
 	readonly index: number;
-	readonly itemUid: string;
+	readonly item: ItemSchema.Type;
 	readonly merge: MergeSchema.Type;
 }) => {
 	const studioEntry = useStudioEntry();
@@ -58,7 +59,7 @@ export const MergeDetail = ({
 					to="./items/$itemUid/form/$sectionId"
 					params={{
 						projectId: project.projectId,
-						itemUid,
+						itemUid: item.uid,
 						sectionId: "merges",
 					}}
 					search={{
@@ -128,6 +129,7 @@ export const MergeDetail = ({
 				/>
 			</DetailFacts>
 			<OutcomeDetail
+				item={item}
 				emptyLabel="No extra outcome configured."
 				outcome={merge.outcome}
 				title="Extra outcome"

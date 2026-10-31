@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 
@@ -35,7 +34,6 @@ const setupFn = async () => {
 			},
 			resources: jobTestResources,
 			config: {
-				...constantConditions,
 				...config,
 				meta: {
 					...config.meta,

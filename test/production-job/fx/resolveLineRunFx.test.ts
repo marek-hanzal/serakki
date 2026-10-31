@@ -57,6 +57,7 @@ describe("resolveLineRunFx", () => {
 		).toHaveLength(3);
 		const durationFx = (durationMs: number, influenceUids: readonly string[]) =>
 			resolveInfluencedDurationFx({
+				definitions: lineRunTestConfig.items.workshop,
 				durationMs,
 				influenceUids,
 				runtime,

@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
@@ -29,8 +30,36 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		},
 		mode: "consume",
 	};
+	const localLogic = {
+		ruleSets: [
+			...constantConditions.ruleSets,
+			{
+				uid: "ruleset:fixture:fixture:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						...existsWhen("permit"),
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...constantConditions.conditions,
+			{
+				uid: "condition:fixture:fixture:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:fixture:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
+	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+
 	const config = GameConfigSchema.parse({
-		...constantConditions,
 		...base,
 		meta: {
 			...base.meta,
@@ -42,14 +71,21 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		items: {
 			...base.items,
 			permit: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "permit",
+
+				...localLogic,
 			},
 			result: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "result",
+
+				...localLogic,
 			},
 			forge: {
+				...constantConditions,
 				...forge,
 				lines: [
 					{
@@ -96,34 +132,10 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 						},
 					],
 				},
+
+				...localLogic,
 			},
 		},
-		ruleSets: [
-			...base.ruleSets,
-			{
-				uid: "ruleset:fixture:fixture:0:enable",
-				title: "enable gate",
-				rules: [
-					{
-						...existsWhen("permit"),
-						not: false,
-					},
-				],
-			},
-		],
-		conditions: [
-			...base.conditions,
-			{
-				uid: "condition:fixture:fixture:0:enable",
-				title: "enable gate",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:fixture:fixture:0:enable",
-						not: false,
-					},
-				],
-			},
-		],
 	});
 	const board = (x: number) => ({
 		scope: "board" as const,

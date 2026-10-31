@@ -1,3 +1,4 @@
+import { useSearch } from "@tanstack/react-router";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { match } from "ts-pattern";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
@@ -53,6 +54,9 @@ export const Detail = ({
 	readonly uid: string;
 }>) => {
 	const studioEntry = useStudioEntry();
+	const search = useSearch({
+		strict: false,
+	});
 
 	const project = useStudioProject();
 
@@ -121,6 +125,11 @@ export const Detail = ({
 							ref={editActionRef}
 							disabled={canonicalItem === undefined}
 							to="./items/$itemUid/form/$sectionId"
+							search={{
+								ruleSetUid: search.ruleSetUid,
+								conditionUid: search.conditionUid,
+								influenceUid: search.influenceUid,
+							}}
 							params={{
 								...params,
 								sectionId: editableSectionId,

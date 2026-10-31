@@ -34,6 +34,7 @@ export const PackTranslationTargetSchema = z
 			.strict(),
 		z.strictObject({
 			type: z.literal("ruleset"),
+			ownerItemUid: IdSchema,
 			ruleSetUid: IdSchema,
 			field: z.literal("hint"),
 		}),
@@ -41,7 +42,7 @@ export const PackTranslationTargetSchema = z
 	.meta({
 		id: "PackTranslationTargetSchema",
 		description:
-			"An authored Game text slot. A RuleSet hint is additionally identified by its exact English value, never its rule position.",
+			"An authored Game text slot. A local RuleSet hint is identified by its owner Item UID, RuleSet UID and exact English value, never its rule position.",
 	});
 export type PackTranslationTargetSchema = typeof PackTranslationTargetSchema;
 export namespace PackTranslationTargetSchema {

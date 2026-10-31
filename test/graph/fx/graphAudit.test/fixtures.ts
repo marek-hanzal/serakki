@@ -44,6 +44,7 @@ export const auditProjectFn = () => ({
 		configFn(
 			{
 				root: itemFn("root", {
+					...referenceCatalog,
 					lines: [
 						lineFn("grow", {
 							outcome: [
@@ -103,7 +104,6 @@ export const auditProjectFn = () => ({
 				}),
 			},
 			{
-				...referenceCatalog,
 				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",
@@ -181,6 +181,7 @@ export const factualAuditProjectFn = () => ({
 					},
 				}),
 				factory: itemFn("factory", {
+					...referenceCatalog,
 					lines: Array.from(
 						{
 							length: 4,
@@ -254,7 +255,6 @@ export const factualAuditProjectFn = () => ({
 				}),
 			},
 			{
-				...referenceCatalog,
 				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",

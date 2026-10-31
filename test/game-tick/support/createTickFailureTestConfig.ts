@@ -1,4 +1,5 @@
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -17,12 +18,14 @@ export const createTickFailureTestConfig = () => {
 		items: {
 			...base.items,
 			completionOutput: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "completionOutput",
 				title: "Tick failure outcome",
 				description: "Removed after start by the test.",
 			},
 			forge: {
+				...constantConditions,
 				...forge,
 				lines: [
 					{

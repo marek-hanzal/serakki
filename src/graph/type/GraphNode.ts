@@ -11,6 +11,9 @@ export interface GraphNode {
 		| "condition"
 		| "influence";
 	readonly title: string;
+	/** Item-local logic identity; absent on non-logic nodes. */
+	readonly ownerItemUid?: string;
+	readonly localUid?: string;
 	readonly missing: boolean;
 	readonly source: readonly (string | number)[];
 	/** Initialization recipe for an owner-specific Inventory destination, not a runtime room. */

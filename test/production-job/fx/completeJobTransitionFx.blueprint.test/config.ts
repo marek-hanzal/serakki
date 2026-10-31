@@ -13,6 +13,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) =>
 	ItemSchema.parse({
+		...constantConditions,
 		uid: id,
 		title: id,
 		description: id,
@@ -37,6 +38,7 @@ const blueprintItem = ({
 	reserveTool?: boolean;
 }) =>
 	ItemSchema.parse({
+		...constantConditions,
 		uid: id,
 		title: id,
 		description: id,
@@ -136,7 +138,6 @@ const blueprintOutput = (
 	]);
 
 export const blueprintConfig = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"blueprint:outcome",
 		"blueprint:reserve",

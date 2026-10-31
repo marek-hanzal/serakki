@@ -29,7 +29,6 @@ const line = (id: string, title: string) => ({
 });
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"artwork:producer",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -82,6 +81,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
+			...constantConditions,
 			uid: "producer",
 
 			title: "Producer",

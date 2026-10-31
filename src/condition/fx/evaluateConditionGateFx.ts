@@ -7,6 +7,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 
 export namespace evaluateConditionGateFx {
 	export interface Props {
+		readonly definitions: evaluateConditionFx.Props["definitions"];
 		readonly allow: IdSchema.Type;
 		readonly veto: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
@@ -23,6 +24,7 @@ export namespace evaluateConditionGateFx {
 
 /** Both sides use the same immutable snapshot; a positive veto wins over permission. */
 export const evaluateConditionGateFx = Effect.fn("evaluateConditionGateFx")(function* ({
+	definitions,
 	allow,
 	veto,
 	runtime,
@@ -31,6 +33,7 @@ export const evaluateConditionGateFx = Effect.fn("evaluateConditionGateFx")(func
 	subjectItemId,
 }: evaluateConditionGateFx.Props) {
 	const context = {
+		definitions,
 		origin,
 		subjectItemId,
 		contextRuntime,

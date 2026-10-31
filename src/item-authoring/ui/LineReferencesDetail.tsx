@@ -34,7 +34,9 @@ export const LineReferencesDetail = ({
 			]}
 			itemRelatedSearchTermsFn={(index) => {
 				const line = lines[index];
-				return line === undefined ? [] : readCapabilityRelatedTermsFn(line, project.config);
+				return line === undefined
+					? []
+					: readCapabilityRelatedTermsFn(line, project.config, item);
 			}}
 			renderItemContentFn={(index, label) => {
 				const line = lines[index];
@@ -42,6 +44,7 @@ export const LineReferencesDetail = ({
 					label
 				) : (
 					<ProductionLineOption
+						logic={item}
 						line={line}
 						label={label}
 						items={project.config.itemById}
@@ -62,7 +65,7 @@ export const LineReferencesDetail = ({
 							</FactList>
 						)}
 						<ProductionLineDetail
-							itemUid={item.uid}
+							item={item}
 							line={line}
 						/>
 					</div>

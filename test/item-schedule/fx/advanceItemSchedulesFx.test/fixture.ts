@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -62,10 +63,12 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 		items: {
 			...base.items,
 			permit: {
+				...constantConditions,
 				...base.items.permit,
 				...source,
 			},
 			result: {
+				...constantConditions,
 				...base.items.result,
 				lifetime: {
 					durationMs: 1000,

@@ -1,4 +1,7 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import {
 	createRootSource,
@@ -14,6 +17,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 	function* (mode: "disable" | "unsafe-duration" | "nonfinite-duration" = "disable") {
 		const modifiesDuration = mode !== "disable";
 		const owner = ItemSchema.parse({
+			...constantConditions,
 			...createSimpleItem("owner"),
 			lines: [
 				{
@@ -59,8 +63,57 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 					},
 				],
 			},
+			ruleSets: [
+				...constantConditions.ruleSets,
+				{
+					uid: "ruleset:blocked",
+					title: "Blocker nearby",
+					rules: [
+						{
+							type: "exists",
+							not: false,
+							hintTrue: "Remove the blocker.",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "modifier",
+								},
+							},
+						},
+					],
+				},
+			],
+			conditions: [
+				...constantConditions.conditions,
+				{
+					uid: "condition:blocked",
+					title: "Blocker nearby",
+					ruleSets: [
+						{
+							ruleSetUid: "ruleset:blocked",
+							not: false,
+						},
+					],
+				},
+			],
+			influences: [
+				{
+					uid: "influence:bounded",
+					title: "Conditional duration",
+					conditionUid: "condition:blocked",
+					modifier: {
+						type: "duration-multiplier",
+						multiplier:
+							mode === "nonfinite-duration"
+								? Number.MAX_VALUE
+								: Number.MAX_SAFE_INTEGER,
+					},
+				},
+			],
 		});
 		const modifier = ItemSchema.parse({
+			...constantConditions,
 			...createSimpleItem("modifier"),
 			lines: [
 				createLine({
@@ -119,60 +172,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			],
 		});
 		const compiled = yield* compileGameSourcesFx([
-			{
-				...source,
-				value: {
-					...source.value,
-					ruleSets: [
-						...(source.value.ruleSets ?? []),
-						{
-							uid: "ruleset:blocked",
-							title: "Blocker nearby",
-							rules: [
-								{
-									type: "exists",
-									not: false,
-									hintTrue: "Remove the blocker.",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "modifier",
-										},
-									},
-								},
-							],
-						},
-					],
-					conditions: [
-						...(source.value.conditions ?? []),
-						{
-							uid: "condition:blocked",
-							title: "Blocker nearby",
-							ruleSets: [
-								{
-									ruleSetUid: "ruleset:blocked",
-									not: false,
-								},
-							],
-						},
-					],
-					influences: [
-						{
-							uid: "influence:bounded",
-							title: "Conditional duration",
-							conditionUid: "condition:blocked",
-							modifier: {
-								type: "duration-multiplier",
-								multiplier:
-									mode === "nonfinite-duration"
-										? Number.MAX_VALUE
-										: Number.MAX_SAFE_INTEGER,
-							},
-						},
-					],
-				},
-			},
+			source,
 		]);
 		return yield* assertGameConfigValidFx(compiled);
 	},

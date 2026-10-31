@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 
 it("binds new Lines to authored constant truth without trusting titles or creating missing definitions", () => {
-	const catalog: Pick<GameConfig, "conditions" | "ruleSets"> = {
+	const catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets"> = {
 		ruleSets: [
 			{
 				uid: "inverted",
@@ -46,7 +46,7 @@ it("binds new Lines to authored constant truth without trusting titles or creati
 		disable: "false-condition",
 	});
 
-	const empty: Pick<GameConfig, "conditions" | "ruleSets"> = {
+	const empty: Pick<ItemSchema.Type, "conditions" | "ruleSets"> = {
 		conditions: [],
 		ruleSets: [],
 	};

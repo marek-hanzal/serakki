@@ -9,6 +9,7 @@ export const ProductionSchema = z
 			"The immutable UID of this Production, distinct from its referenced Line.",
 		),
 		lineUid: IdSchema.describe("The exact Line definition used by this Production."),
+		artwork: IdSchema.optional().describe("Optional Artwork shown for this Production."),
 		runtimeMs: TimeSchema.describe(
 			"Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
 		),

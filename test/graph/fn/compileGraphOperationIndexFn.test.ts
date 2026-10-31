@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -82,12 +83,42 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		"input:item:provider",
 		"output:item:product",
 		"owner:item:A",
-		"reference:condition:condition:always",
-		"reference:condition:condition:always",
-		"reference:condition:condition:never",
-		"reference:condition:condition:never",
-		"reference:condition:condition:never",
-		"reference:condition:guard-condition",
+		"reference:" +
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "condition:always",
+			}),
+		"reference:" +
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "condition:always",
+			}),
+		"reference:" +
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "condition:never",
+			}),
+		"reference:" +
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "condition:never",
+			}),
+		"reference:" +
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "condition:never",
+			}),
+		"reference:" +
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "guard-condition",
+			}),
 	]);
 	expect(
 		rolesFn(

@@ -16,9 +16,6 @@ import {
 	RadioTower,
 	MousePointer2,
 	LayoutDashboard,
-	ListChecks,
-	GitBranch,
-	Sparkles,
 } from "lucide-react";
 
 export const StudioWorkspaceRoutes = [
@@ -93,30 +90,6 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "./atmospheres",
 		shortcut: "Mod+Shift+H",
 		to: "./atmospheres",
-	},
-	{
-		id: "rulesets",
-		icon: ListChecks,
-		label: "RuleSets",
-		matchTo: "./rulesets",
-		shortcut: "Mod+Shift+Q",
-		to: "./rulesets",
-	},
-	{
-		id: "conditions",
-		icon: GitBranch,
-		label: "Conditions",
-		matchTo: "./conditions",
-		shortcut: "Mod+Shift+O",
-		to: "./conditions",
-	},
-	{
-		id: "influences",
-		icon: Sparkles,
-		label: "Influences",
-		matchTo: "./influences",
-		shortcut: "Mod+Shift+V",
-		to: "./influences",
 	},
 	{
 		id: "music",

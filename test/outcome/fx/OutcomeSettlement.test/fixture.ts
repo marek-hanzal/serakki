@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -57,6 +58,7 @@ export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type 
 	...constantOutcomeConditions,
 });
 const definitionFn = (id: string) => ({
+	...constantConditions,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -66,42 +68,81 @@ const definitionFn = (id: string) => ({
 	},
 	lines: [],
 });
-export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
-	GameConfigSchema.parse({
-		...constantConditions,
-		ruleSets: [
-			...constantConditions.ruleSets,
-			{
-				uid: "ruleset:reward",
-				title: "Reward nearby",
-				rules: [
-					{
-						type: "exists",
-						not: false,
-						query: {
-							distance: "far",
-							selector: {
-								type: "item",
-								itemUid: "reward",
-							},
+const definitions = {
+	uid: "owner",
+	ruleSets: [
+		...constantConditions.ruleSets,
+		{
+			uid: "ruleset:reward",
+			title: "Reward nearby",
+			rules: [
+				{
+					type: "exists",
+					not: false,
+					query: {
+						distance: "far",
+						selector: {
+							type: "item",
+							itemUid: "reward",
 						},
 					},
-				],
-			},
-		],
-		conditions: [
-			...constantConditions.conditions,
-			{
-				uid: "condition:reward",
-				title: "Reward nearby",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:reward",
-						not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		...constantConditions.conditions,
+		{
+			uid: "condition:reward",
+			title: "Reward nearby",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:reward",
+					not: false,
+				},
+			],
+		},
+	],
+} satisfies Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+
+const localLogic = {
+	ruleSets: [
+		...constantConditions.ruleSets,
+		{
+			uid: "ruleset:reward",
+			title: "Reward nearby",
+			rules: [
+				{
+					type: "exists",
+					not: false,
+					query: {
+						distance: "far",
+						selector: {
+							type: "item",
+							itemUid: "reward",
+						},
 					},
-				],
-			},
-		],
+				},
+			],
+		},
+	],
+	conditions: [
+		...constantConditions.conditions,
+		{
+			uid: "condition:reward",
+			title: "Reward nearby",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:reward",
+					not: false,
+				},
+			],
+		},
+	],
+} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+
+export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
+	GameConfigSchema.parse({
 		materials: [
 			"owner",
 			"reward",
@@ -151,6 +192,7 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 		},
 		items: {
 			owner: {
+				...constantConditions,
 				...definitionFn("owner"),
 				lines: [
 					{
@@ -177,8 +219,15 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 						},
 					],
 				},
+
+				...localLogic,
 			},
-			reward: definitionFn("reward"),
+			reward: {
+				...constantConditions,
+				...definitionFn("reward"),
+
+				...localLogic,
+			},
 		},
 		spaces: [
 			{
@@ -261,6 +310,7 @@ export const settleFx = (outcome: OutcomeTableSchema.Type) =>
 		return yield* modifyRuntimeFx((runtime) =>
 			Effect.gen(function* () {
 				const resolved = yield* resolveOutcomeTableFx({
+					definitions: definitions,
 					ownerItemId: "owner-live",
 					origin,
 					outcome,

@@ -9,6 +9,7 @@ import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx"
 
 export namespace evaluateLineFx {
 	export interface Props {
+		readonly definitions: evaluateConditionGateFx.Props["definitions"];
 		readonly line: LineSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
@@ -26,6 +27,7 @@ export namespace evaluateLineFx {
 
 /** Compiles one snapshot's requirements; the caller owns time, mutation and lifecycle. */
 export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
+	definitions,
 	line,
 	ownerItemId,
 	executionUid,
@@ -33,6 +35,7 @@ export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
 	runtime,
 }: evaluateLineFx.Props) {
 	const availability = yield* evaluateConditionGateFx({
+		definitions,
 		allow: line.enable,
 		veto: line.disable,
 		origin,

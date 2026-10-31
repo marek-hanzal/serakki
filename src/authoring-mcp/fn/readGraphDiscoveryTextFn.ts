@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match } from "ts-pattern";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
 import type { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
@@ -96,15 +97,39 @@ const operationDetailsFn = (
 				...(line.showConditionUid === undefined
 					? []
 					: [
-							`show Condition=${labelFn(`condition:${line.showConditionUid}`)}`,
+							`show Condition=${labelFn(
+								readGraphLogicIdFn({
+									kind: "condition",
+									ownerItemUid: line.owner.slice("item:".length),
+									uid: line.showConditionUid,
+								}),
+							)}`,
 						]),
 				...(line.hideConditionUid === undefined
 					? []
 					: [
-							`hide Condition=${labelFn(`condition:${line.hideConditionUid}`)}`,
+							`hide Condition=${labelFn(
+								readGraphLogicIdFn({
+									kind: "condition",
+									ownerItemUid: line.owner.slice("item:".length),
+									uid: line.hideConditionUid,
+								}),
+							)}`,
 						]),
-				`enable Condition=${labelFn(`condition:${line.enableConditionUid}`)}`,
-				`disable Condition=${labelFn(`condition:${line.disableConditionUid}`)}`,
+				`enable Condition=${labelFn(
+					readGraphLogicIdFn({
+						kind: "condition",
+						ownerItemUid: line.owner.slice("item:".length),
+						uid: line.enableConditionUid,
+					}),
+				)}`,
+				`disable Condition=${labelFn(
+					readGraphLogicIdFn({
+						kind: "condition",
+						ownerItemUid: line.owner.slice("item:".length),
+						uid: line.disableConditionUid,
+					}),
+				)}`,
 				`outcomes=${line.hasOutcomes}`,
 			],
 		)

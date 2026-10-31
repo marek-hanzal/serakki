@@ -44,7 +44,6 @@ const baseItem = ({ id }: { id: string }) => ({
 
 export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"forge",
 			"water",
@@ -82,6 +81,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 		},
 		items: {
 			forge: {
+				...constantConditions,
 				...baseItem({
 					id: "forge",
 				}),
@@ -141,12 +141,14 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				},
 			},
 			water: {
+				...constantConditions,
 				...baseItem({
 					id: "water",
 				}),
 				lines: [],
 			},
 			tool: {
+				...constantConditions,
 				...baseItem({
 					id: "tool",
 				}),

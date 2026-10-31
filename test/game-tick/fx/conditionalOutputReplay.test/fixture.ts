@@ -1,4 +1,6 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -38,10 +40,9 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();
 	const producer = base.items.producer;
 	const line = producer.lines[0];
-	const config = GameConfigSchema.parse({
-		...base,
+	const localLogic = {
 		ruleSets: [
-			...base.ruleSets,
+			...constantConditions.ruleSets,
 			{
 				uid: "ruleset:blocker",
 				title: "Blocker present",
@@ -61,7 +62,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			},
 		],
 		conditions: [
-			...base.conditions,
+			...constantConditions.conditions,
 			{
 				uid: "condition:blocker",
 				title: "Blocker present",
@@ -73,6 +74,11 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				],
 			},
 		],
+	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+
+	const config = GameConfigSchema.parse({
+		...base,
+
 		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
@@ -92,6 +98,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		items: {
 			...base.items,
 			temporaryPlain: {
+				...constantConditions,
 				...base.items.temporaryPlain,
 				lines: [
 					{
@@ -112,8 +119,11 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						},
 					],
 				},
+
+				...localLogic,
 			},
 			temporaryOutput: {
+				...constantConditions,
 				...base.items.temporaryOutput,
 				lines: [
 					{
@@ -134,8 +144,11 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						},
 					],
 				},
+
+				...localLogic,
 			},
 			producer: {
+				...constantConditions,
 				...producer,
 				production: {
 					...producer.production!,
@@ -154,6 +167,8 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						outcome: path === "line" ? outcome("result", true) : undefined,
 					},
 				],
+
+				...localLogic,
 			},
 		},
 	});

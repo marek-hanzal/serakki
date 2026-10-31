@@ -153,7 +153,7 @@ describe("merge interaction origin", () => {
 			},
 			rule,
 		});
-		config.ruleSets.push({
+		config.items.source.ruleSets.push({
 			uid: "ruleset:target-at-origin",
 			title: "Receiver at the captured origin",
 			rules: [
@@ -170,7 +170,7 @@ describe("merge interaction origin", () => {
 				},
 			],
 		});
-		config.conditions.push({
+		config.items.source.conditions.push({
 			uid: "condition:target-at-origin",
 			title: "Receiver at the captured origin",
 			ruleSets: [

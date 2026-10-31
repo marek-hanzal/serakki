@@ -8,7 +8,7 @@ export const ConditionHelp = {
 			<Markdown>{`
 ## Offer alternative ways to pass
 
-Saved Conditions open in read-only **Detail**. Choose **Edit** to change one, or **Delete** to inspect its references before removal. Save and Discard return from the editor to Detail.
+Conditions belong to this Item. Create and edit them in its **Conditions** tab. A Condition chooses named groups from the same Item’s **RuleSets** tab, including definitions you have not saved yet.
 
 A Condition passes when **at least one** of its RuleSets passes. This is what **OR** means. Name the Condition after the requirement it represents, such as **Enough light**.
 
@@ -23,11 +23,11 @@ One complete alternative must pass. You cannot combine the fire from one alterna
 
 The sentence below the name follows your edits, including every NOT and the Rules inside each named alternative. Long sentences stay on one line and end with an ellipsis.
 
-## Choose and arrange RuleSets
+## Choose and arrange rule groups
 
-Use **+** to add an alternative, choose its RuleSet, then use the arrows to put the alternatives in the order you want. Duplicate copies the selected alternative, including its NOT setting. Keep at least one alternative before saving.
+Use **+** to add a group, choose its RuleSet, then use the arrows to put the groups in the order you want. Duplicate copies the selected group reference, including its NOT setting. Keep at least one group before saving the Item.
 
-A RuleSet is shared: editing its individual checks and hints also affects other Conditions which use it.
+A RuleSet is shared within this Item: editing its checks and hints affects the Conditions here which use it. Other Items keep their own definitions.
 
 ## Require the opposite of a group
 
@@ -43,20 +43,8 @@ Put the most helpful alternative first. For example, offer the nearby reading la
 
 NOT changes the answer but keeps the explanation of what actually happened. You do not need a second copy of every hint for a negated group.
 
-**Save** keeps this named Condition ready to reuse. A Line chooses **Enable** and **Disable** Conditions. Its Production bindings independently choose **Show** and **Hide** Conditions. Outcome sets and individual Outcomes choose **Enable** and **Disable** Conditions. Changing a shared Condition changes the requirement everywhere it is selected. Influences also select Conditions; an assigned Influence changes a Production binding's duration when its Condition passes at job start.
+The Item’s **Save** keeps this named Condition together with changes in every tab; **Discard** restores the saved Item. A Line chooses **Enable** and **Disable** Conditions. Its Production bindings independently choose **Show** and **Hide** Conditions. Outcome sets and individual Outcomes choose **Enable** and **Disable** Conditions. Changing a Condition updates every use within this Item. Removing a Condition still in use must be resolved before Save. Influences also select Conditions; an assigned Influence changes a Production binding's duration when its Condition passes at job start.
 `}</Markdown>
 		),
 	},
-	delete: {
-		title: "Deleting a Condition",
-		content: (
-			<Markdown>{`
-Delete removes this Condition and its list of alternatives. The referenced RuleSets and their Rules remain available.
-
-If a Line, a Production binding, an Outcome table or an Influence uses the Condition, deletion is blocked. Follow each listed use, choose a different Condition, and save it first. Line and Production uses show their roles. Outcome uses link to the owning Line or Merge and show how many references its table contains. For example, point **Read by the hearth → Enable** to **Enough light** before removing **Reading lamp nearby**.
-
-The **Unused** filter shows Conditions with no current references. It is not a history of past use. There is no Undo after deletion.
-`}</Markdown>
-		),
-	},
-} satisfies Record<"alternatives" | "delete", StudioPageHelp.Content>;
+} satisfies Record<"alternatives", StudioPageHelp.Content>;

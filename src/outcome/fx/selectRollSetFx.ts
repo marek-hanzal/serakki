@@ -1,3 +1,4 @@
+import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Array, Effect, Option, pipe, Random } from "effect";
 
@@ -10,6 +11,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace selectRollSetFx {
 	export interface Props {
+		readonly definitions: evaluateConditionFx.Props["definitions"];
 		readonly set: OutcomeTableSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
@@ -23,6 +25,7 @@ export namespace selectRollSetFx {
  * Every canonical set has one explicit positive relative weight.
  */
 export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
+	definitions,
 	set,
 	origin,
 	contextRuntime,
@@ -33,6 +36,7 @@ export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
 	for (const candidate of set) {
 		if (
 			(yield* evaluateConditionGateFx({
+				definitions,
 				origin,
 				allow: candidate.enable,
 				veto: candidate.disable,

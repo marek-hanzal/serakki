@@ -1,4 +1,3 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -13,7 +12,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 	const harness = await createMcpHarness();
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
-		...constantConditions,
 		...base,
 		meta: {
 			...base.meta,

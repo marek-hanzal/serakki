@@ -22,7 +22,6 @@ export const createBlockedCompletionTestConfig = () => {
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
-		...constantConditions,
 		...base,
 		meta: {
 			...base.meta,
@@ -30,18 +29,21 @@ export const createBlockedCompletionTestConfig = () => {
 		items: {
 			...base.items,
 			blocker: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
 				description: "Occupies board delivery capacity.",
 			},
 			ingot: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "ingot",
 				title: "Ingot",
 				description: "Blocked forge outcome.",
 			},
 			blockedForge: {
+				...constantConditions,
 				...forge,
 				uid: "blockedForge",
 				title: "Blocked forge",
@@ -86,6 +88,7 @@ export const createBlockedCompletionTestConfig = () => {
 				],
 			},
 			freeForge: {
+				...constantConditions,
 				...forge,
 				uid: "freeForge",
 				title: "Free forge",

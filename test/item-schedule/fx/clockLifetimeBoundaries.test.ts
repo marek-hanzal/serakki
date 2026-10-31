@@ -9,7 +9,10 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { tickClockFx } from "./clockSchedule.test/fixture";
@@ -34,6 +37,7 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				temporary: {
+					...constantConditions,
 					...base.items.temporary,
 					lifetime: {
 						durationMs: 600,
@@ -120,6 +124,7 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				temporary: {
+					...constantConditions,
 					...base.items.temporary,
 					lines: [
 						createLine({
@@ -259,6 +264,7 @@ describe("Clock lifetime boundaries", () => {
 			items: {
 				...base.items,
 				owner: {
+					...constantConditions,
 					...owner,
 					lines: [
 						{
@@ -308,6 +314,7 @@ describe("Clock lifetime boundaries", () => {
 					},
 				},
 				temporary: {
+					...constantConditions,
 					...base.items.temporary,
 					lifetime: {
 						durationMs: 100,

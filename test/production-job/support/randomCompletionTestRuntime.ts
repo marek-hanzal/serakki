@@ -24,7 +24,6 @@ export const createRandomCompletionConfig = () => {
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
 	return GameConfigSchema.parse({
-		...constantConditions,
 		...base,
 		spaces: base.spaces.map((space) => ({
 			...space,
@@ -41,24 +40,28 @@ export const createRandomCompletionConfig = () => {
 		items: {
 			...base.items,
 			blocker: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "blocker",
 				title: "Blocker",
 				description: "Fills completion capacity.",
 			},
 			outputA: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "outputA",
 				title: "Output A",
 				description: "First deterministic completion alternative.",
 			},
 			outputB: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "outputB",
 				title: "Output B",
 				description: "Second deterministic completion alternative.",
 			},
 			forge: {
+				...constantConditions,
 				...forge,
 				lines: [
 					{

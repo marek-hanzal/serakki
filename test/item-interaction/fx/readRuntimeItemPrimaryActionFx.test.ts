@@ -15,7 +15,6 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"artwork:producer",
 		"artwork:resource",
@@ -73,6 +72,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		producer: {
+			...constantConditions,
 			uid: "producer",
 			title: "Producer",
 			ui: "direct",
@@ -107,6 +107,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		resource: {
+			...constantConditions,
 			uid: "resource",
 			progress: "default",
 			title: "Resource",
@@ -155,6 +156,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 							items: {
 								...config.items,
 								producer: {
+									...constantConditions,
 									...item,
 									lines: active ? item.lines : [],
 								},

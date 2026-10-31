@@ -2,7 +2,6 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { constantConditions } from "~test/condition/support/constantConditions";
 
 export const projectFn = (
 	links: readonly (readonly [
@@ -18,7 +17,6 @@ export const projectFn = (
 		]),
 	];
 	const config = GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"art",
 		].map((uid) => createTestMaterial(uid, uid)),

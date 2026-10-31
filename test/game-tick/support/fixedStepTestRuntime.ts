@@ -1,5 +1,7 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -18,17 +20,50 @@ import { existsWhen } from "~test/production-job/support/lineTestRuntime";
 export const createFixedStepTestConfig = () => {
 	const base = createJobTestConfig();
 	const forge = base.items.forge;
+	const localLogic = {
+		ruleSets: [
+			...constantConditions.ruleSets,
+			{
+				uid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
+				title: "enable gate",
+				rules: [
+					{
+						...existsWhen("permit"),
+						not: false,
+					},
+				],
+			},
+		],
+		conditions: [
+			...constantConditions.conditions,
+			{
+				uid: "condition:fixture:fixedStepTestRuntime:0:enable",
+				title: "enable gate",
+				ruleSets: [
+					{
+						ruleSetUid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
+						not: false,
+					},
+				],
+			},
+		],
+	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+
 	return GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
 			permit: {
+				...constantConditions,
 				...base.items.tool,
 				uid: "permit",
 				title: "Permit",
 				description: "Enables the dependent producer.",
+
+				...localLogic,
 			},
 			enabler: {
+				...constantConditions,
 				...forge,
 				uid: "enabler",
 				title: "Enabler",
@@ -78,8 +113,11 @@ export const createFixedStepTestConfig = () => {
 						},
 					],
 				},
+
+				...localLogic,
 			},
 			dependent: {
+				...constantConditions,
 				...forge,
 				uid: "dependent",
 				title: "Dependent",
@@ -108,34 +146,10 @@ export const createFixedStepTestConfig = () => {
 						},
 					],
 				},
+
+				...localLogic,
 			},
 		},
-		ruleSets: [
-			...base.ruleSets,
-			{
-				uid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
-				title: "enable gate",
-				rules: [
-					{
-						...existsWhen("permit"),
-						not: false,
-					},
-				],
-			},
-		],
-		conditions: [
-			...base.conditions,
-			{
-				uid: "condition:fixture:fixedStepTestRuntime:0:enable",
-				title: "enable gate",
-				ruleSets: [
-					{
-						ruleSetUid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
-						not: false,
-					},
-				],
-			},
-		],
 	});
 };
 

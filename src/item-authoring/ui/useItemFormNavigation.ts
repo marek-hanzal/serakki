@@ -11,6 +11,9 @@ export namespace useItemFormNavigation {
 		readonly itemUid: string;
 		readonly isNew: boolean;
 		readonly sectionId: SectionId;
+		readonly ruleSetUid?: string;
+		readonly conditionUid?: string;
+		readonly influenceUid?: string;
 		readonly defaultTitle?: string;
 		readonly create?: boolean;
 		readonly resourceUid?: string;
@@ -32,6 +35,9 @@ export const useItemFormNavigation = ({
 	itemUid,
 	isNew,
 	sectionId,
+	ruleSetUid,
+	conditionUid,
+	influenceUid,
 	defaultTitle,
 	create,
 	resourceUid,
@@ -101,6 +107,11 @@ export const useItemFormNavigation = ({
 						itemUid: saved.uid,
 						sectionId,
 					},
+					search: {
+						ruleSetUid,
+						conditionUid,
+						influenceUid,
+					},
 				}),
 				true,
 			),
@@ -110,6 +121,9 @@ export const useItemFormNavigation = ({
 			studioEntry,
 			projectId,
 			sectionId,
+			ruleSetUid,
+			conditionUid,
+			influenceUid,
 		],
 	);
 	const discardFn = useCallback(async () => {
@@ -134,6 +148,11 @@ export const useItemFormNavigation = ({
 					itemUid,
 					sectionId,
 				},
+				search: {
+					ruleSetUid,
+					conditionUid,
+					influenceUid,
+				},
 			}),
 		);
 	}, [
@@ -144,6 +163,9 @@ export const useItemFormNavigation = ({
 		navigation,
 		projectId,
 		sectionId,
+		ruleSetUid,
+		conditionUid,
+		influenceUid,
 	]);
 	return {
 		onInvalidSectionFn,

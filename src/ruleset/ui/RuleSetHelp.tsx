@@ -8,7 +8,7 @@ export const RuleSetHelp = {
 			<Markdown>{`
 ## One group of requirements
 
-Saved RuleSets open in read-only **Detail**. Choose **Edit** to change one, or **Delete** to inspect its references before removal. Save and Discard return from the editor to Detail.
+RuleSets belong to this Item. Create and edit them in its **RuleSets** tab. They share the Item’s **Save** and **Discard** with every other tab; there is no separate save for a RuleSet.
 
 A RuleSet answers one question: **does every Rule in this group pass?** Give the group a name you will recognize when choosing it in a Condition.
 
@@ -61,20 +61,8 @@ NOT keeps that explanation. If a nearby fire makes a negated Rule fail, its **tr
 
 Use the arrows to move Rules and Duplicate to copy one. When the group fails, its first failing Rule supplies the hint. When it passes, the first Rule supplies it. An empty selected hint stays empty, so put the most useful check first.
 
-Keep at least one Rule, then **Save**. A shared RuleSet can be chosen by several Conditions; editing it changes the requirements of every Line that uses those Conditions.
+Keep at least one Rule before saving the Item. Several Conditions in this Item can use the same RuleSet; editing that group updates all of those uses. Other Items keep their own definitions. Removing a group still used by a Condition must be resolved before Save.
 `}</Markdown>
 		),
 	},
-	delete: {
-		title: "Deleting a RuleSet",
-		content: (
-			<Markdown>{`
-Delete removes this RuleSet and all the Rules inside it. Other RuleSets are left alone.
-
-If a Condition still uses the RuleSet, deletion is blocked. Follow the listed Condition, remove or replace its reference, and save that change first. For example, replace **Nearby fire** with **Warm hearth** before deleting the old group.
-
-The **Unused** filter in the RuleSets list finds groups with no current Condition references. It does not record whether a group was used in the past. Deletion has no Undo; keep the RuleSet if you may want it again.
-`}</Markdown>
-		),
-	},
-} satisfies Record<"rules" | "delete", StudioPageHelp.Content>;
+} satisfies Record<"rules", StudioPageHelp.Content>;

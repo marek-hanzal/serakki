@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -138,6 +139,7 @@ describe("checkRuntimeJobsFn", () => {
 			items: {
 				...config.items,
 				forge: {
+					...constantConditions,
 					...config.items.forge!,
 				},
 			},

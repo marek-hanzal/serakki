@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -109,6 +110,7 @@ describe("forceDeleteFx", () => {
 			items: {
 				water: studioTestConfig.items.water,
 				oil: {
+					...constantConditions,
 					...oil,
 					merge: [
 						{

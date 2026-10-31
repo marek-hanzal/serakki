@@ -1,9 +1,11 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 const simpleItem = ({ id }: { id: string }) => {
 	return ItemSchema.parse({
+		...constantConditions,
 		uid: id,
 		progress: "default",
 		title: id,

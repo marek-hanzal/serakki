@@ -8,7 +8,10 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig } from "./clockSchedule.test/fixture";
@@ -28,6 +31,7 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 		items: {
 			...base.items,
 			result: {
+				...constantConditions,
 				...base.items.result,
 				lifetime: {
 					durationMs: 1000,

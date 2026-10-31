@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -127,10 +128,21 @@ it("preserves Stack roles and Condition provenance without inventing Restore or 
 	});
 	expect(
 		facts.edges.find(
-			({ kind, to }) => kind === "outcome-set-condition" && to === "condition:stack-guard",
+			({ kind, to }) =>
+				kind === "outcome-set-condition" &&
+				to ===
+					readGraphLogicIdFn({
+						kind: "condition",
+						ownerItemUid: "wolf",
+						uid: "stack-guard",
+					}),
 		),
 	).toMatchObject({
-		to: "condition:stack-guard",
+		to: readGraphLogicIdFn({
+			kind: "condition",
+			ownerItemUid: "wolf",
+			uid: "stack-guard",
+		}),
 		source: [
 			"items",
 			"wolf",
@@ -215,7 +227,16 @@ it("preserves Stack roles and Condition provenance without inventing Restore or 
 		index.nodes,
 	);
 	expect(evidence.facts).toContain(
-		"Output set 1 enable Condition: stack-guard [condition:stack-guard] (missing)",
+		"Output set 1 enable Condition: stack-guard [" +
+			JSON.stringify(
+				readGraphLogicIdFn({
+					kind: "condition",
+					ownerItemUid: "wolf",
+					uid: "stack-guard",
+				}),
+			) +
+			"]" +
+			" (missing)",
 	);
 	expect(
 		facts.edges.some(

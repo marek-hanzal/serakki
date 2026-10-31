@@ -8,7 +8,7 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 
 export const fixtureFn = () => {
 	const config = inventoryTestConfigFn();
-	config.ruleSets.push({
+	config.items.warehouse.ruleSets.push({
 		uid: "ruleset:warehouse-at-origin",
 		title: "Warehouse at the physical source",
 		rules: [
@@ -25,7 +25,7 @@ export const fixtureFn = () => {
 			},
 		],
 	});
-	config.conditions.push({
+	config.items.warehouse.conditions.push({
 		uid: "condition:warehouse-at-origin",
 		title: "Warehouse at the physical source",
 		ruleSets: [

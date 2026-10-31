@@ -22,7 +22,6 @@ const baseItem = ({ id }: { id: string }) => {
 };
 
 export const inputRuntimeTestConfig = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"workshop",
 		"water",
@@ -60,6 +59,7 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		workshop: {
+			...constantConditions,
 			...baseItem({
 				id: "workshop",
 			}),
@@ -103,12 +103,14 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 			},
 		},
 		water: {
+			...constantConditions,
 			...baseItem({
 				id: "water",
 			}),
 			lines: [],
 		},
 		stone: {
+			...constantConditions,
 			...baseItem({
 				id: "stone",
 			}),

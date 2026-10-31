@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
@@ -11,6 +12,7 @@ const config = prepareGameConfigFn({
 	...studioTestConfig,
 	items: {
 		water: {
+			...constantConditions,
 			...item,
 			lines: [
 				createLine({

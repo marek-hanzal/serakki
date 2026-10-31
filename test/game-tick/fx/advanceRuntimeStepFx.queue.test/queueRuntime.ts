@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -17,6 +20,7 @@ export const queueConfig = GameConfigSchema.parse({
 	items: {
 		...base.items,
 		forge: {
+			...constantConditions,
 			...forge,
 			lines: [
 				{
@@ -116,10 +120,12 @@ export const createContendedQueueConfigFn = () => {
 		items: {
 			...queueConfig.items,
 			payer: {
+				...constantConditions,
 				...queueConfig.items.water,
 				uid: "payer",
 			},
 			forge: {
+				...constantConditions,
 				...producer,
 				lines: producer.lines.map((line) =>
 					line.uid !== "line:later"

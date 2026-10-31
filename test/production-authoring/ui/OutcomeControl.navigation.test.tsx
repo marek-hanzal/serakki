@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
 
 import { act, createElement } from "react";
@@ -7,12 +8,26 @@ import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 
 vi.mock("~/item-authoring/ui/useFormSession", () => ({
 	useFormSession: () => ({
+		form: {
+			store: {},
+		},
 		outcomeSetIndex: 1,
 		outcomeRollIndex: 2,
 		outcomeIndex: 1,
 		ruleIndex: 1,
 		whenIndex: 1,
 	}),
+}));
+// This leaf proof owns the selected set's update; FormSession owns live draft subscriptions.
+vi.mock("@tanstack/react-form", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@tanstack/react-form")>()),
+	useStore: (
+		_store: unknown,
+		selectFn: (state: { readonly values: typeof constantConditions }) => unknown,
+	) =>
+		selectFn({
+			values: constantConditions,
+		}),
 }));
 vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
@@ -31,8 +46,6 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 		config: {
 			items: {},
 			itemById: new Map(),
-			conditions: [],
-			ruleSets: [],
 			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",

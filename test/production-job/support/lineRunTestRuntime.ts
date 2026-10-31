@@ -1,3 +1,5 @@
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -17,7 +19,7 @@ const itemFn = (uid: string) => ({
 		materialUid: `artwork:${uid}`,
 	},
 });
-const factFn = (itemUid: string) => ({
+const factFn = (itemUid: string): RuleSchema.Type => ({
 	type: "exists",
 	not: false,
 	query: {
@@ -28,8 +30,7 @@ const factFn = (itemUid: string) => ({
 		},
 	},
 });
-export const lineRunTestConfig = GameConfigSchema.parse({
-	...constantConditions,
+const localLogic = {
 	ruleSets: [
 		...constantConditions.ruleSets,
 		{
@@ -141,6 +142,9 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 			},
 		},
 	],
+} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions" | "influences">;
+
+export const lineRunTestConfig = GameConfigSchema.parse({
 	materials: [
 		"workshop",
 		"water",
@@ -179,6 +183,7 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		workshop: {
+			...constantConditions,
 			...itemFn("workshop"),
 			lines: [
 				{
@@ -225,18 +230,29 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 					},
 				],
 			},
+
+			...localLogic,
 		},
 		water: {
+			...constantConditions,
 			...itemFn("water"),
 			lines: [],
+
+			...localLogic,
 		},
 		permit: {
+			...constantConditions,
 			...itemFn("permit"),
 			lines: [],
+
+			...localLogic,
 		},
 		blocker: {
+			...constantConditions,
 			...itemFn("blocker"),
 			lines: [],
+
+			...localLogic,
 		},
 	},
 	spaces: [

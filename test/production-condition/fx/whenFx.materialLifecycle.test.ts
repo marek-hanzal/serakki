@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -58,6 +61,7 @@ it.each([
 			items: {
 				...inputRuntimeTestConfig.items,
 				workshop: {
+					...constantConditions,
 					...inputRuntimeTestConfig.items.workshop,
 					lines: [
 						{
@@ -95,35 +99,35 @@ it.each([
 							},
 						],
 					},
+					ruleSets: [
+						...inputRuntimeTestConfig.items.workshop.ruleSets,
+						{
+							uid: "ruleset:fixture:whenFx.materialLifecycle:0:enable",
+							title: "enable gate",
+							rules: [
+								{
+									type: "exists",
+									query,
+									not: false,
+								},
+							],
+						},
+					],
+					conditions: [
+						...inputRuntimeTestConfig.items.workshop.conditions,
+						{
+							uid: "condition:fixture:whenFx.materialLifecycle:0:enable",
+							title: "enable gate",
+							ruleSets: [
+								{
+									ruleSetUid: "ruleset:fixture:whenFx.materialLifecycle:0:enable",
+									not: false,
+								},
+							],
+						},
+					],
 				},
 			},
-			ruleSets: [
-				...inputRuntimeTestConfig.ruleSets,
-				{
-					uid: "ruleset:fixture:whenFx.materialLifecycle:0:enable",
-					title: "enable gate",
-					rules: [
-						{
-							type: "exists",
-							query,
-							not: false,
-						},
-					],
-				},
-			],
-			conditions: [
-				...inputRuntimeTestConfig.conditions,
-				{
-					uid: "condition:fixture:whenFx.materialLifecycle:0:enable",
-					title: "enable gate",
-					ruleSets: [
-						{
-							ruleSetUid: "ruleset:fixture:whenFx.materialLifecycle:0:enable",
-							not: false,
-						},
-					],
-				},
-			],
 		});
 		Effect.runSync(
 			Effect.gen(function* () {

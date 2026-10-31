@@ -1,4 +1,4 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
@@ -51,7 +51,8 @@ export const constantConditions = {
 			],
 		},
 	],
-} satisfies Pick<GameConfigSchema.Type, "ruleSets" | "conditions">;
+	influences: [],
+} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions" | "influences">;
 
 export const constantLineConditions = {
 	enable: "condition:always",

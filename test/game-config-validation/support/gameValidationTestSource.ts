@@ -14,6 +14,7 @@ import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const createItemBase = (id: string) => ({
+	...constantConditions,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -164,7 +165,6 @@ export const createRootSource = ({
 	GameSourceFileSchema.parse({
 		path,
 		value: {
-			...constantConditions,
 			materials,
 			atmospheres: [
 				{

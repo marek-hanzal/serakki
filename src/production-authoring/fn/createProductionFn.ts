@@ -1,11 +1,11 @@
-import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 
 /** A new binding starts incomplete until the author selects a local Line. */
 export const createProductionFn = (
 	uid: string,
-	catalog: Pick<GameConfig, "conditions" | "ruleSets">,
+	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 ): ProductionSchema.Type => ({
 	uid,
 	lineUid: "",

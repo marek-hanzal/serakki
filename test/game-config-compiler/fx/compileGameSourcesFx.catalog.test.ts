@@ -17,70 +17,76 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 describe("compiled Item catalog admission", () => {
-	it("retains independently sourced named catalogs through compilation and portable serialization", async () => {
+	it("retains Item-local logic from its source fragment through compilation and portable serialization", async () => {
 		const raw = {
 			path: "/game/catalogs.json",
 			value: {
-				ruleSets: [
-					{
-						uid: "missing-water",
-						title: "Missing water",
-						rules: [
-							{
-								type: "exists",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-									distance: "any",
-								},
-								not: true,
-								hintTrue: "Bring water.",
-								hintFalse: "Water is ready.",
-							},
-							{
-								type: "illumination",
-								min: 0.15,
-								max: 2.5,
-								not: false,
-								hintTrue: "Enough light.",
-								hintFalse: "Bring a lamp closer.",
-							},
-							{
-								type: "time",
-								min: 1320,
-								max: 300,
-								not: true,
-								hintTrue: "The world is asleep.",
-								hintFalse: "Daylight has returned.",
-							},
-						],
-					},
-				],
-				conditions: [
-					{
-						uid: "water-ready",
-						title: "Water ready",
+				items: {
+					owner: {
+						...createSimpleItem("water"),
+						uid: "owner",
 						ruleSets: [
 							{
-								ruleSetUid: "missing-water",
-								not: true,
+								uid: "missing-water",
+								title: "Missing water",
+								rules: [
+									{
+										type: "exists",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+											distance: "any",
+										},
+										not: true,
+										hintTrue: "Bring water.",
+										hintFalse: "Water is ready.",
+									},
+									{
+										type: "illumination",
+										min: 0.15,
+										max: 2.5,
+										not: false,
+										hintTrue: "Enough light.",
+										hintFalse: "Bring a lamp closer.",
+									},
+									{
+										type: "time",
+										min: 1320,
+										max: 300,
+										not: true,
+										hintTrue: "The world is asleep.",
+										hintFalse: "Daylight has returned.",
+									},
+								],
+							},
+						],
+						conditions: [
+							{
+								uid: "water-ready",
+								title: "Water ready",
+								ruleSets: [
+									{
+										ruleSetUid: "missing-water",
+										not: true,
+									},
+								],
+							},
+						],
+						influences: [
+							{
+								uid: "water-assistance",
+								title: "Water assistance",
+								conditionUid: "water-ready",
+								modifier: {
+									type: "duration-adjustment",
+									adjustMs: -500,
+								},
 							},
 						],
 					},
-				],
-				influences: [
-					{
-						uid: "water-assistance",
-						title: "Water assistance",
-						conditionUid: "water-ready",
-						modifier: {
-							type: "duration-adjustment",
-							adjustMs: -500,
-						},
-					},
-				],
+				},
 			},
 		};
 		const source = GameSourceFileSchema.parse(JSON.parse(JSON.stringify(raw)));
@@ -89,25 +95,20 @@ describe("compiled Item catalog admission", () => {
 				water: createSimpleItem("water"),
 			},
 		});
-		// The separate fragment owns these catalogues; this root has no Line condition bindings.
-		const { ruleSets: _ruleSets, conditions: _conditions, ...rootValue } = root.value;
 		const compilation = await Effect.runPromise(
 			compileGameSourcesFx([
-				{
-					...root,
-					value: rootValue,
-				},
+				root,
 				source,
 			]),
 		);
 		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
-		expect(config.ruleSets).toEqual(raw.value.ruleSets);
-		expect(config.conditions).toEqual(raw.value.conditions);
-		expect(config.influences).toEqual(raw.value.influences);
+		expect(config.items.owner.ruleSets).toEqual(raw.value.items.owner.ruleSets);
+		expect(config.items.owner.conditions).toEqual(raw.value.items.owner.conditions);
+		expect(config.items.owner.influences).toEqual(raw.value.items.owner.influences);
 		expect(compilation.provenance).toMatchObject({
-			ruleSets: raw.path,
-			conditions: raw.path,
-			influences: raw.path,
+			items: {
+				owner: raw.path,
+			},
 		});
 		const prepared = prepareGameConfigFn(config);
 		expect(serializeGameConfigFn(prepared)).toEqual(config);

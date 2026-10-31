@@ -1,7 +1,6 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { constantConditions } from "~test/condition/support/constantConditions";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -34,8 +33,8 @@ const sourceExistsWhen = {
 	},
 };
 
-const config = GameConfigSchema.parse({
-	...constantConditions,
+const definitions = {
+	uid: "source",
 	ruleSets: [
 		...constantConditions.ruleSets,
 		{
@@ -82,6 +81,9 @@ const config = GameConfigSchema.parse({
 			],
 		},
 	],
+} satisfies Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+
+const config = GameConfigSchema.parse({
 	materials: [
 		"artwork:source",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -117,6 +119,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		permit: {
+			...constantConditions,
 			uid: "permit",
 			title: "Permit",
 			progress: "default",
@@ -127,6 +130,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 		},
 		source: {
+			...constantConditions,
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -173,6 +177,7 @@ describe("resolveItemOutcomeFx", () => {
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
 				const accepted = yield* resolveItemOutcomeFx({
+					definitions: definitions,
 					outcome: {
 						type: "item",
 						itemUid: "item:accepted",
@@ -193,6 +198,7 @@ describe("resolveItemOutcomeFx", () => {
 					},
 				});
 				const rejected = yield* resolveItemOutcomeFx({
+					definitions: definitions,
 					outcome: {
 						type: "item",
 						itemUid: "item:rejected",
@@ -240,6 +246,7 @@ describe("resolveItemOutcomeFx", () => {
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
 				const rejected = yield* resolveItemOutcomeFx({
+					definitions: definitions,
 					outcome: {
 						type: "item",
 						itemUid: "item:rejected",
@@ -260,6 +267,7 @@ describe("resolveItemOutcomeFx", () => {
 					},
 				});
 				const accepted = yield* resolveItemOutcomeFx({
+					definitions: definitions,
 					outcome: {
 						type: "item",
 						itemUid: "item:accepted",

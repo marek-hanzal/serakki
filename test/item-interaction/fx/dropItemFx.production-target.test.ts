@@ -20,7 +20,6 @@ import {
 const lineUid = "line:workshop:build";
 
 const mergeBeforeInputConfig = GameConfigSchema.parse({
-	...constantConditions,
 	...inputRuntimeTestConfig,
 	meta: {
 		...inputRuntimeTestConfig.meta,
@@ -29,6 +28,7 @@ const mergeBeforeInputConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		water: {
+			...constantConditions,
 			...inputRuntimeTestConfig.items.water,
 			merge: [
 				{
@@ -50,7 +50,6 @@ if (workshopDefinition === undefined) {
 }
 
 const authoredDefaultConfig = GameConfigSchema.parse({
-	...constantConditions,
 	...inputRuntimeTestConfig,
 	meta: {
 		...inputRuntimeTestConfig.meta,
@@ -59,6 +58,7 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 	items: {
 		...inputRuntimeTestConfig.items,
 		workshop: {
+			...constantConditions,
 			...workshopDefinition,
 			production: {
 				...workshopDefinition.production,

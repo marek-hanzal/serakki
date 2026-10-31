@@ -35,6 +35,7 @@ const applyInventoryOutcomeFx = (
 				entry.space = destination;
 			}
 			const outcome = yield* resolveOutcomeTableFx({
+				definitions: config.items.warehouse,
 				ownerItemId: "first",
 				origin: {
 					scope: "board",

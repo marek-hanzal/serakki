@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
@@ -86,6 +87,7 @@ describe("StudioProjectAtom", () => {
 					items: {
 						...Object.fromEntries(commit.config.itemById),
 						water: {
+							...constantConditions,
 							...requireConfigItem(commit.config, "water"),
 							title: "Committed after asset",
 						},

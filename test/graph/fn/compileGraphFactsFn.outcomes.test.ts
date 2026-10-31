@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
@@ -92,7 +93,11 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 	for (const [kind, to, path] of [
 		[
 			"outcome-set-condition",
-			"condition:blocked",
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "blocked",
+			}),
 			[
 				...tablePath,
 				"enable",
@@ -100,7 +105,11 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 		],
 		[
 			"outcome-condition",
-			"condition:hidden",
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "hidden",
+			}),
 			[
 				...tablePath,
 				"roll",
@@ -112,7 +121,11 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 		],
 		[
 			"outcome-condition",
-			"condition:blocked",
+			readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
+				uid: "blocked",
+			}),
 			[
 				...tablePath,
 				"roll",

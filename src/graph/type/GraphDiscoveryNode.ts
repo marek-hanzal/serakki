@@ -4,6 +4,8 @@ export interface GraphDiscoveryNode {
 	readonly id: string;
 	readonly kind: GraphNode["kind"];
 	readonly title: string;
+	readonly ownerItemUid?: string;
+	readonly localUid?: string;
 	readonly missing?: boolean;
 	readonly lifetimeSeconds?: number;
 	readonly intervalSeconds?: number;

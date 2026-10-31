@@ -1,3 +1,6 @@
+import { useStore } from "@tanstack/react-form";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { match, P } from "ts-pattern";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -33,7 +36,7 @@ import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const readOutcomeAddOptionsFn = (
-	catalog: Pick<GameConfig, "spaces" | "conditions" | "ruleSets">,
+	catalog: Pick<GameConfig, "spaces"> & Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
@@ -194,6 +197,9 @@ export const OutcomeList = ({
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
+	const { form } = useFormSession();
+	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	const items = project.config.itemById;
 
 	const validationIssues = useFormValidationIssues(value);
@@ -201,7 +207,7 @@ export const OutcomeList = ({
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
 			outcome,
-			conditions: project.config.conditions,
+			conditions: conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
@@ -209,11 +215,17 @@ export const OutcomeList = ({
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<OutcomeSchema.Type>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
-	const addOptions = readOutcomeAddOptionsFn(project.config, (outcome) =>
-		onEditFn({
-			type: "append",
-			value: outcome,
-		}),
+	const addOptions = readOutcomeAddOptionsFn(
+		{
+			spaces: project.config.spaces,
+			conditions,
+			ruleSets,
+		},
+		(outcome) =>
+			onEditFn({
+				type: "append",
+				value: outcome,
+			}),
 	);
 	return (
 		<section className="grid gap-3">

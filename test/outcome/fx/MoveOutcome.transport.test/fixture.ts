@@ -1,4 +1,7 @@
-import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -46,6 +49,7 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			owner: {
+				...constantConditions,
 				...base.items.owner,
 				lines: [
 					{
@@ -68,6 +72,7 @@ export const createConfigFn = (
 				},
 			},
 			portal: {
+				...constantConditions,
 				...base.items.reward,
 				uid: "portal",
 				title: "Portal",

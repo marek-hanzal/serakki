@@ -74,7 +74,6 @@ import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslati
 import { registerNoteToolsFx } from "~/authoring-mcp/fx/registerNoteToolsFx";
 import { registerSpaceToolsFx } from "~/authoring-mcp/fx/registerSpaceToolsFx";
 import { registerAtmosphereToolsFx } from "~/authoring-mcp/fx/registerAtmosphereToolsFx";
-import { registerConditionToolsFx } from "~/authoring-mcp/fx/registerConditionToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
@@ -318,9 +317,6 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type) => {
 		`Resources: ${project.resources.length}`,
 		`Spaces: ${project.config.spaces?.length ?? 0} (space_collection)`,
 		`Atmospheres: ${project.config.atmospheres.length} (atmosphere_collection)`,
-		`RuleSets: ${project.config.ruleSets.length} (ruleset_collection)`,
-		`Conditions: ${project.config.conditions.length} (condition_collection)`,
-		`Influences: ${project.config.influences.length} (influence_collection)`,
 	].join("\n");
 };
 
@@ -1446,15 +1442,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 							);
 							yield* restoreFx(
 								registerAtmosphereToolsFx({
-									notifyProjectChangedFn,
-									readProjectFx,
-									repository,
-									runToolFn,
-									server,
-								}),
-							);
-							yield* restoreFx(
-								registerConditionToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
 									repository,

@@ -13,6 +13,9 @@ import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
+import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 
 /**
  * An Item's independent authored capabilities and reusable Line definitions.
@@ -58,6 +61,45 @@ export const ItemSchema = z
 		 */
 		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
 		lighting: ItemLightingSchema.optional(),
+		ruleSets: z
+			.array(RuleSetSchema)
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"RuleSet UIDs must be unique within this Item.",
+			)
+			.default([])
+			.describe("This Item's named AND groups of Rules.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-item-ruleset-uids",
+				],
+			}),
+		conditions: z
+			.array(ConditionSchema)
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Condition UIDs must be unique within this Item.",
+			)
+			.default([])
+			.describe("This Item's named OR combinations of its own RuleSets.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-item-condition-uids",
+				],
+			}),
+		influences: z
+			.array(InfluenceSchema)
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Influence UIDs must be unique within this Item.",
+			)
+			.default([])
+			.describe("This Item's changes gated by its own Conditions.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-item-influence-uids",
+				],
+			}),
 		/**
 		 * Optional target-specific merges initiated when this item is dropped onto another item.
 		 */

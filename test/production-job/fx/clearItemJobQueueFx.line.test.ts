@@ -1,5 +1,6 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantConditions } from "~test/condition/support/constantConditions";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -27,6 +28,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		...clearItemJobQueueConfig.items,
 		forge: {
+			...constantConditions,
 			...clearItemJobQueueConfig.items.forge,
 			production: {
 				...production,
@@ -203,7 +205,6 @@ it("clears one owner's selected line atomically while retaining other lines, own
 
 it("rolls back the selected line clear when its buffered material cannot return", () => {
 	const blockedConfig = GameConfigSchema.parse({
-		...constantConditions,
 		...config,
 		spaces: config.spaces.map((space) => ({
 			...space,
@@ -220,6 +221,7 @@ it("rolls back the selected line clear when its buffered material cannot return"
 		items: {
 			...config.items,
 			tool: {
+				...constantConditions,
 				...config.items.tool,
 			},
 		},

@@ -42,6 +42,7 @@ const linePresenceMotion = {
 };
 
 interface ItemLineProps extends useItemLineMakeController.Props {
+	readonly ownerItemUid: IdSchema.Type;
 	readonly line: ItemLineUse;
 	readonly runtimeMs: ItemLineUse["runtimeMs"] | undefined;
 	readonly allowDefaultSelection: boolean;
@@ -231,6 +232,7 @@ const ItemLine = ({
 									<Info className="size-8 shrink-0" />
 									<span className="whitespace-pre-wrap">
 										{translateHintFn(
+											props.ownerItemUid,
 											blockingHint.ruleSetUid,
 											blockingHint.hint,
 										)}
@@ -307,6 +309,7 @@ export const ItemLines = ({
 	queueReadyLineUids,
 	playReadyLineUids,
 	ownerItemId,
+	ownerItemUid,
 	disabled,
 	makeDisabled,
 }: {
@@ -320,6 +323,7 @@ export const ItemLines = ({
 	readonly queueReadyLineUids: readonly string[];
 	readonly playReadyLineUids: readonly string[];
 	readonly ownerItemId?: IdSchema.Type;
+	readonly ownerItemUid: IdSchema.Type;
 	readonly disabled: boolean;
 	readonly makeDisabled: boolean;
 }) => {
@@ -333,6 +337,7 @@ export const ItemLines = ({
 					<ItemLine
 						key={`line:${line.uid}`}
 						line={line}
+						ownerItemUid={ownerItemUid}
 						runtimeMs={lineRuntimeMs[line.uid]}
 						allowDefaultSelection={allowDefaultSelection}
 						ruleDisabled={disabledLineUids.includes(line.uid)}

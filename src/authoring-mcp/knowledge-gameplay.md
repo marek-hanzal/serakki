@@ -120,9 +120,9 @@ Lines require two named Condition UIDs: `enable` and `disable`. A Line can run o
 
 A named RuleSet combines anonymous Rules with **AND**. A named Condition combines its RuleSet references with **OR**. Primitive `not` reverses one Rule; reference `not` reverses the whole RuleSet. A Rule may be `constant`, `exists`, `count`, `range`, `in-stack`, `illumination` or `time`. Hints belong to individual Rules and explain the observed fact before NOT; negation preserves that explanation.
 
-For an ordinary recipe, put an authored true constant Condition on the Line's Enable and a false constant Condition on its Disable. Put true on the Production binding's Show and false on Hide. Discover exact UIDs with `condition_collection` and inspect their definitions with `condition_read`; a name such as Always is not a runtime keyword. Saving a Condition used by a Line changes that shared requirement.
+For an ordinary recipe, put an authored true constant Condition on the Line's Enable and a false constant Condition on its Disable. Put true on the Production binding's Show and false on Hide. Read exact UIDs and definitions from the owning Item JSON. A name such as Always is not a runtime keyword. Saving a Condition changes its uses on that Item; a matching UID on another Item remains independent.
 
-Optional Production `influences` assigns ordered unique named Influence UIDs. Active duration multipliers combine first, then signed adjustments apply to that use’s base duration. The result rounds up and clamps at zero; an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts; live Line availability still controls current progress.
+Optional Production `influences` assigns ordered unique Influence UIDs from that same Item. Active duration multipliers combine first, then signed adjustments apply to that use’s base duration. The result rounds up and clamps at zero; an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts; live Line availability still controls current progress.
 
 To allow a Line when a bright **or** dim lamp exists, author two named RuleSets, one for each lamp, and one Condition that offers those RuleSets as alternatives. Bind the UIDs and queries to the current project:
 
@@ -148,7 +148,7 @@ const lampVisibility = {
 };
 ```
 
-Persist the RuleSets and Condition in the project catalogues, retaining peer definitions. Put `lampAvailability` on the Line while preserving its inputs and outcomes. Put `lampVisibility` on each intended Production binding while retaining its UID, Line reference and duration.
+Persist the RuleSets and Condition in the owning Item’s local catalogues, retaining peer definitions. Put `lampAvailability` on the Line while preserving its inputs and outcomes. Put `lampVisibility` on each intended Production binding while retaining its UID, Line reference and duration.
 
 Outcome sets and individual Outcomes require named `enable`/`disable` Condition references, with availability `enable && !disable`. Set gates run before weighted selection; leaf gates run after the roll succeeds. A rejected leaf is discarded without rerolling. All gates use the operation's pinned Runtime and captured origin. Lifetime and Interval have no inline rules or enable flags. Their candidate Lines carry the availability Conditions.
 

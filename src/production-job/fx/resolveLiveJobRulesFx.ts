@@ -8,17 +8,20 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Ongoing work rechecks only availability; visibility never pauses an admitted Job. */
 export const resolveLiveJobRulesFx = Effect.fnUntraced(function* ({
+	definitions,
 	line,
 	origin,
 	runtime,
 	subjectItemId,
 }: {
+	readonly definitions: evaluateConditionGateFx.Props["definitions"];
 	readonly line: LineSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly subjectItemId: IdSchema.Type;
 }) {
 	const gate = yield* evaluateConditionGateFx({
+		definitions,
 		allow: line.enable,
 		veto: line.disable,
 		origin,

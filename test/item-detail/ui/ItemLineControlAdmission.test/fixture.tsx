@@ -83,49 +83,6 @@ export const setup = async ({
 } = {}) => {
 	let config = prepareGameConfigFn(
 		GameConfigSchema.parse({
-			...constantConditions,
-			ruleSets: [
-				...constantConditions.ruleSets,
-				{
-					uid: "ruleset:nearby-flag",
-					title: "Nearby flag",
-					rules: [
-						{
-							type: "exists",
-							query: queryFn("flag", "close"),
-							not: false,
-							hintTrue: hint,
-						},
-					],
-				},
-			],
-			conditions: [
-				...constantConditions.conditions,
-				{
-					uid: "condition:nearby-flag",
-					title: "Nearby flag",
-					ruleSets: [
-						{
-							ruleSetUid: "ruleset:nearby-flag",
-							not: false,
-						},
-					],
-				},
-			],
-			influences:
-				blocker === "duration-overflow"
-					? [
-							{
-								uid: "influence:overflow",
-								title: "Nearby flag duration",
-								conditionUid: "condition:nearby-flag",
-								modifier: {
-									type: "duration-multiplier",
-									multiplier: Number.MAX_VALUE,
-								},
-							},
-						]
-					: [],
 			materials: [
 				"owner",
 				"ore",
@@ -314,9 +271,139 @@ export const setup = async ({
 								]
 							: []),
 					],
+					ruleSets: [
+						...constantConditions.ruleSets,
+						{
+							uid: "ruleset:nearby-flag",
+							title: "Nearby flag",
+							rules: [
+								{
+									type: "exists",
+									query: queryFn("flag", "close"),
+									not: false,
+									hintTrue: hint,
+								},
+							],
+						},
+					],
+					conditions: [
+						...constantConditions.conditions,
+						{
+							uid: "condition:nearby-flag",
+							title: "Nearby flag",
+							ruleSets: [
+								{
+									ruleSetUid: "ruleset:nearby-flag",
+									not: false,
+								},
+							],
+						},
+					],
+					influences:
+						blocker === "duration-overflow"
+							? [
+									{
+										uid: "influence:overflow",
+										title: "Nearby flag duration",
+										conditionUid: "condition:nearby-flag",
+										modifier: {
+											type: "duration-multiplier",
+											multiplier: Number.MAX_VALUE,
+										},
+									},
+								]
+							: [],
 				},
-				ore: itemFn("ore"),
-				flag: itemFn("flag"),
+				ore: {
+					...itemFn("ore"),
+					ruleSets: [
+						...constantConditions.ruleSets,
+						{
+							uid: "ruleset:nearby-flag",
+							title: "Nearby flag",
+							rules: [
+								{
+									type: "exists",
+									query: queryFn("flag", "close"),
+									not: false,
+									hintTrue: hint,
+								},
+							],
+						},
+					],
+					conditions: [
+						...constantConditions.conditions,
+						{
+							uid: "condition:nearby-flag",
+							title: "Nearby flag",
+							ruleSets: [
+								{
+									ruleSetUid: "ruleset:nearby-flag",
+									not: false,
+								},
+							],
+						},
+					],
+					influences:
+						blocker === "duration-overflow"
+							? [
+									{
+										uid: "influence:overflow",
+										title: "Nearby flag duration",
+										conditionUid: "condition:nearby-flag",
+										modifier: {
+											type: "duration-multiplier",
+											multiplier: Number.MAX_VALUE,
+										},
+									},
+								]
+							: [],
+				},
+				flag: {
+					...itemFn("flag"),
+					ruleSets: [
+						...constantConditions.ruleSets,
+						{
+							uid: "ruleset:nearby-flag",
+							title: "Nearby flag",
+							rules: [
+								{
+									type: "exists",
+									query: queryFn("flag", "close"),
+									not: false,
+									hintTrue: hint,
+								},
+							],
+						},
+					],
+					conditions: [
+						...constantConditions.conditions,
+						{
+							uid: "condition:nearby-flag",
+							title: "Nearby flag",
+							ruleSets: [
+								{
+									ruleSetUid: "ruleset:nearby-flag",
+									not: false,
+								},
+							],
+						},
+					],
+					influences:
+						blocker === "duration-overflow"
+							? [
+									{
+										uid: "influence:overflow",
+										title: "Nearby flag duration",
+										conditionUid: "condition:nearby-flag",
+										modifier: {
+											type: "duration-multiplier",
+											multiplier: Number.MAX_VALUE,
+										},
+									},
+								]
+							: [],
+				},
 			},
 		}),
 	);
@@ -533,6 +620,7 @@ export const setup = async ({
 		if (production === undefined) throw new Error("Expected configured Production.");
 		const availability = game.readFn(
 			evaluateConditionGateFx({
+				definitions: owner.item,
 				allow: line.enable,
 				veto: line.disable,
 				origin: owner.location,
@@ -542,6 +630,7 @@ export const setup = async ({
 		);
 		const visibility = game.readFn(
 			evaluateConditionGateFx({
+				definitions: owner.item,
 				allow: production.show,
 				veto: production.hide,
 				origin: owner.location,

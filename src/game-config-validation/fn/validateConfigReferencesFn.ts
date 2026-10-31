@@ -78,11 +78,13 @@ const validateWhenReferenceFn = ({
 
 const validateLineReferencesFn = ({
 	config,
+	item,
 	line,
 	path,
 	source,
 }: {
 	config: GameConfig;
+	item: ItemSchema.Type;
 	line: LineSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -104,7 +106,7 @@ const validateLineReferencesFn = ({
 	return [
 		...materialDiagnostics.flat(),
 		...LineConditionFields.flatMap((field) =>
-			config.conditions.some(({ uid }) => uid === line[field])
+			item.conditions.some(({ uid }) => uid === line[field])
 				? []
 				: [
 						{
@@ -125,18 +127,18 @@ const validateLineReferencesFn = ({
 };
 
 const validateOutcomeConditionsFn = ({
-	config,
+	item,
 	gates,
 	path,
 	source,
 }: {
-	config: GameConfig;
+	item: ItemSchema.Type;
 	gates: OutcomeConditionsSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type =>
 	OutcomeConditionFields.flatMap((field) =>
-		config.conditions.some(({ uid }) => uid === gates[field])
+		item.conditions.some(({ uid }) => uid === gates[field])
 			? []
 			: [
 					{
@@ -156,11 +158,13 @@ const validateOutcomeConditionsFn = ({
 
 const validateOutcomeFn = ({
 	config,
+	item,
 	drop,
 	path,
 	source,
 }: {
 	config: GameConfig;
+	item: ItemSchema.Type;
 	drop: OutcomeSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -205,7 +209,7 @@ const validateOutcomeFn = ({
 	return [
 		...diagnostics,
 		...validateOutcomeConditionsFn({
-			config,
+			item,
 			gates: drop,
 			path,
 			source,
@@ -215,11 +219,13 @@ const validateOutcomeFn = ({
 
 const validateOutcomeReferencesFn = ({
 	config,
+	item,
 	outcome,
 	path,
 	source,
 }: {
 	config: GameConfig;
+	item: ItemSchema.Type;
 	outcome: OutcomeTableSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -229,7 +235,7 @@ const validateOutcomeReferencesFn = ({
 	for (const [setIndex, set] of outcome.entries()) {
 		diagnostics.push(
 			...validateOutcomeConditionsFn({
-				config,
+				item,
 				gates: set,
 				path: [
 					...path,
@@ -243,6 +249,7 @@ const validateOutcomeReferencesFn = ({
 				diagnostics.push(
 					...validateOutcomeFn({
 						config,
+						item,
 						drop,
 						source,
 						path: [
@@ -262,15 +269,19 @@ const validateOutcomeReferencesFn = ({
 	return diagnostics;
 };
 
-const validateConditionCatalogReferencesFn = ({
+const validateItemLogicReferencesFn = ({
 	config,
-	provenance,
+	item,
+	itemUid,
+	source,
 }: {
 	config: GameConfig;
-	provenance: GameSourceProvenance;
+	item: ItemSchema.Type;
+	itemUid: string;
+	source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	for (const [setIndex, ruleSet] of config.ruleSets.entries()) {
+	for (const [setIndex, ruleSet] of item.ruleSets.entries()) {
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
 			if (
 				!isMatching(
@@ -286,50 +297,56 @@ const validateConditionCatalogReferencesFn = ({
 					config,
 					when: rule,
 					path: [
+						"items",
+						itemUid,
 						"ruleSets",
 						setIndex,
 						"rules",
 						ruleIndex,
 					],
-					source: provenance.ruleSets,
+					source,
 				}),
 			);
 		}
 	}
-	const ruleSetUids = new Set(config.ruleSets.map(({ uid }) => uid));
-	for (const [conditionIndex, condition] of config.conditions.entries()) {
+	const ruleSetUids = new Set(item.ruleSets.map(({ uid }) => uid));
+	for (const [conditionIndex, condition] of item.conditions.entries()) {
 		for (const [referenceIndex, reference] of condition.ruleSets.entries()) {
 			if (ruleSetUids.has(reference.ruleSetUid)) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
+					"items",
+					itemUid,
 					"conditions",
 					conditionIndex,
 					"ruleSets",
 					referenceIndex,
 					"ruleSetUid",
 				],
-				source: provenance.conditions,
-				message: `Condition ${condition.title} references missing RuleSet ${reference.ruleSetUid}.`,
+				source,
+				message: `Condition ${condition.title} references missing Item-local RuleSet ${reference.ruleSetUid}.`,
 				reference: DiagnosticRecordEntityEnumSchema.enum.RuleSet,
 				referenceId: reference.ruleSetUid,
 			});
 		}
 	}
-	const conditionUids = new Set(config.conditions.map(({ uid }) => uid));
-	for (const [influenceIndex, influence] of config.influences.entries()) {
+	const conditionUids = new Set(item.conditions.map(({ uid }) => uid));
+	for (const [index, influence] of item.influences.entries()) {
 		if (conditionUids.has(influence.conditionUid)) continue;
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
+				"items",
+				itemUid,
 				"influences",
-				influenceIndex,
+				index,
 				"conditionUid",
 			],
-			source: provenance.influences,
-			message: `Influence ${influence.title} references missing Condition ${influence.conditionUid}.`,
+			source,
+			message: `Influence ${influence.title} references missing Item-local Condition ${influence.conditionUid}.`,
 			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 			referenceId: influence.conditionUid,
 		});
@@ -338,12 +355,10 @@ const validateConditionCatalogReferencesFn = ({
 };
 
 const validateItemLineUsesFn = ({
-	config,
 	item,
 	itemUid,
 	source,
 }: {
-	config: GameConfig;
 	item: ItemSchema.Type;
 	itemUid: string;
 	source?: string;
@@ -395,7 +410,7 @@ const validateItemLineUsesFn = ({
 	}
 	for (const [index, production] of (item.production?.lines ?? []).entries()) {
 		for (const field of ProductionConditionFields) {
-			if (config.conditions.some(({ uid }) => uid === production[field])) continue;
+			if (item.conditions.some(({ uid }) => uid === production[field])) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -414,7 +429,7 @@ const validateItemLineUsesFn = ({
 			});
 		}
 		for (const [influenceIndex, influenceUid] of (production.influences ?? []).entries()) {
-			if (config.influences.some(({ uid }) => uid === influenceUid)) continue;
+			if (item.influences.some(({ uid }) => uid === influenceUid)) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -552,8 +567,15 @@ export const validateConfigReferencesFn = ({
 			});
 		}
 		diagnostics.push(
-			...validateItemLineUsesFn({
+			...validateItemLogicReferencesFn({
 				config,
+				item,
+				itemUid,
+				source,
+			}),
+		);
+		diagnostics.push(
+			...validateItemLineUsesFn({
 				item,
 				itemUid,
 				source,
@@ -647,6 +669,7 @@ export const validateConfigReferencesFn = ({
 			diagnostics.push(
 				...validateLineReferencesFn({
 					config,
+					item,
 					line: line.line,
 					path: line.path,
 					source,
@@ -662,6 +685,7 @@ export const validateConfigReferencesFn = ({
 			diagnostics.push(
 				...validateOutcomeReferencesFn({
 					config,
+					item,
 					outcome: outcome.outcome,
 					path: outcome.path,
 					source,
@@ -670,11 +694,5 @@ export const validateConfigReferencesFn = ({
 		}
 	}
 
-	return [
-		...diagnostics,
-		...validateConditionCatalogReferencesFn({
-			config,
-			provenance,
-		}),
-	];
+	return diagnostics;
 };

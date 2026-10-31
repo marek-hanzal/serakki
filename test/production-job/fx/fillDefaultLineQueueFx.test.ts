@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
@@ -25,6 +26,7 @@ const createDefaultLineConfig = (capacity: number) => {
 		items: {
 			...base.items,
 			forge: {
+				...constantConditions,
 				...forge,
 				production: {
 					...forge.production,

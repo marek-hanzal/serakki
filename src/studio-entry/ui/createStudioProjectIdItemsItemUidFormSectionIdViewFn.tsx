@@ -1,3 +1,6 @@
+import { RuleSetsSection } from "~/item-authoring/ui/RuleSetsSection";
+import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
+import { InfluencesSection } from "~/item-authoring/ui/InfluencesSection";
 import { LinesSection } from "~/item-authoring/ui/LinesSection";
 import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -38,6 +41,9 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					.with("interval", () => {
 						return <TimerSection kind="interval" />;
 					})
+					.with("rulesets", () => <RuleSetsSection />)
+					.with("conditions", () => <ConditionsSection />)
+					.with("influences", () => <InfluencesSection />)
 					.with("lines", () => <LinesSection />)
 					.with("production", () => {
 						return <ProductionSection />;

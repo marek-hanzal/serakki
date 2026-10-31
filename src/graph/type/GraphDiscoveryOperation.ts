@@ -11,6 +11,7 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "line";
 			readonly lineUid: string;
+			readonly artworkUid?: string;
 			readonly executionUid?: string;
 			readonly consumer?: "production" | "interval" | "lifetime";
 			readonly runtimeSeconds?: number;

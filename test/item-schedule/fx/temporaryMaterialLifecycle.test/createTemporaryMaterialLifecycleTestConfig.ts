@@ -44,7 +44,6 @@ const guaranteedOutput = (itemId: string) => [
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			"owner",
 			"temporary",
@@ -84,6 +83,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 		},
 		items: {
 			owner: {
+				...constantConditions,
 				...baseItem("owner"),
 				lines: [
 					{
@@ -127,6 +127,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 				},
 			},
 			temporary: {
+				...constantConditions,
 				...baseItem("temporary"),
 				lines: [
 					{
@@ -161,14 +162,17 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 				},
 			},
 			residue: {
+				...constantConditions,
 				...baseItem("residue"),
 				lines: [],
 			},
 			product: {
+				...constantConditions,
 				...baseItem("product"),
 				lines: [],
 			},
 			blocker: {
+				...constantConditions,
 				...baseItem("blocker"),
 				lines: [],
 			},

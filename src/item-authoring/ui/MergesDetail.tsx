@@ -25,7 +25,7 @@ export const MergesDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 						<MergeDetail
 							key={`${merge.effect}-${index}`}
 							index={index}
-							itemUid={item.uid}
+							item={item}
 							merge={merge}
 						/>
 					))}

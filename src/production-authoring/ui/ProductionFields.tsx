@@ -1,3 +1,4 @@
+import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { Star } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
@@ -42,17 +43,34 @@ export const ProductionFields = StudioForm.withFieldGroup({
 		>
 			<StudioFormCard>
 				<StudioFormSectionDivider title="Production" />
-				<group.AppField name="lineUid">
-					{(field) => (
-						<LineReferenceControl
-							value={field.state.value}
-							lines={lines}
-							error={readStudioFieldErrorFn(field.state.meta.errors)}
-							onBlurFn={field.handleBlur}
-							onChangeFn={field.handleChange}
-						/>
-					)}
-				</group.AppField>
+				<div className="grid grid-cols-2 items-start gap-4">
+					<group.AppField name="lineUid">
+						{(field) => (
+							<LineReferenceControl
+								value={field.state.value}
+								lines={lines}
+								error={readStudioFieldErrorFn(field.state.meta.errors)}
+								onBlurFn={field.handleBlur}
+								onChangeFn={field.handleChange}
+							/>
+						)}
+					</group.AppField>
+					<group.AppField name="artwork">
+						{(field) => (
+							<ResourceReferenceControl
+								label="Artwork"
+								clearLabel="Clear"
+								emptyLabel="No artwork matches this search."
+								resourceType="artwork"
+								optional
+								value={field.state.value ?? ""}
+								error={readStudioFieldErrorFn(field.state.meta.errors)}
+								onBlurFn={field.handleBlur}
+								onChangeFn={(value) => field.handleChange(value || undefined)}
+							/>
+						)}
+					</group.AppField>
+				</div>
 				<div className="grid grid-cols-2 items-start gap-4">
 					<group.AppField name="runtimeMs">
 						{(field) => (
@@ -159,7 +177,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 					description={
 						<Markdown>
 							{
-								"Use **+** to assign a shared Influence. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts. Removing an assignment keeps its shared definition.\n\nCreate and edit definitions in **Logic → Influences**."
+								"Use **+** to assign a shared Influence. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts. Removing an assignment keeps its shared definition.\n\nCreate and edit definitions in this Item’s **Influences** tab."
 							}
 						</Markdown>
 					}

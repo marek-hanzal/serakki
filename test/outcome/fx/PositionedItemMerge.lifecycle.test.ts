@@ -1,5 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { constantLineConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -54,6 +57,7 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 		items: {
 			...base.items,
 			source: {
+				...constantConditions,
 				...base.items.source,
 				lines: [
 					send,
@@ -74,6 +78,7 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 				},
 			},
 			target: {
+				...constantConditions,
 				...base.items.target,
 				lines: [
 					work,
@@ -94,6 +99,7 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 				},
 			},
 			blocker: {
+				...constantConditions,
 				...base.items.blocker,
 				lines: [
 					independent,
@@ -224,6 +230,7 @@ it.each([
 		items: {
 			...base.items,
 			target: {
+				...constantConditions,
 				...base.items.target,
 				merge: [
 					{

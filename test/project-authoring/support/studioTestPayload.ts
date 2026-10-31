@@ -9,7 +9,6 @@ import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchem
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const studioTestConfig = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		createTestMaterial("item-water", "item-water"),
 	],
@@ -108,6 +107,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 
 	items: {
 		water: {
+			...constantConditions,
 			uid: "water",
 			progress: "default",
 			title: "Water",

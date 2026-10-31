@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -145,6 +146,7 @@ export const createRuntimeItem = (
 ): RuntimeItemSchema.Type => ({
 	id: item.id,
 	item: ItemSchema.parse({
+		...constantConditions,
 		uid: item.itemUid,
 		progress: "default",
 		title: item.itemUid,

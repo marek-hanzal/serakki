@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Layer } from "effect";
@@ -34,11 +35,13 @@ export const studioNotesTestProject: ProjectPayloadSchema.Type = {
 		...studioTestConfig,
 		items: {
 			wood: {
+				...constantConditions,
 				...studioTestConfig.items.water,
 				uid: "wood",
 				title: "Timber",
 			},
 			water: {
+				...constantConditions,
 				...studioTestConfig.items.water,
 				title: "Renamed Water",
 			},

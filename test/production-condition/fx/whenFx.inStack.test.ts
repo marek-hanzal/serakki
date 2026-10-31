@@ -1,5 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -29,6 +30,7 @@ import {
 } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 
 const definition = ItemSchema.parse({
+	...constantConditions,
 	...water,
 	lines: [
 		{
@@ -73,13 +75,42 @@ const definition = ItemSchema.parse({
 		durationMs: 600,
 		lines: [],
 	},
+	ruleSets: [
+		...inputRuntimeTestConfig.items.water.ruleSets,
+		{
+			uid: "ruleset:in-stack",
+			title: "In stack",
+			rules: [
+				{
+					type: "in-stack",
+					not: false,
+				},
+			],
+		},
+	],
+	conditions: [
+		...inputRuntimeTestConfig.items.water.conditions,
+		{
+			uid: "condition:in-stack",
+			title: "In stack",
+			ruleSets: [
+				{
+					ruleSetUid: "ruleset:in-stack",
+					not: false,
+				},
+			],
+		},
+	],
 });
 
 const config = prepareGameConfigFn({
 	...inputRuntimeTestConfig,
 	items: {
 		...inputRuntimeTestConfig.items,
-		water: definition,
+		water: {
+			...constantConditions,
+			...definition,
+		},
 	},
 	spaces: [
 		...inputRuntimeTestConfig.spaces,
@@ -93,33 +124,10 @@ const config = prepareGameConfigFn({
 			board: [],
 		},
 	],
-	ruleSets: [
-		...inputRuntimeTestConfig.ruleSets,
-		{
-			uid: "ruleset:in-stack",
-			title: "In stack",
-			rules: [
-				{
-					type: "in-stack",
-					not: false,
-				},
-			],
-		},
-	],
-	conditions: [
-		...inputRuntimeTestConfig.conditions,
-		{
-			uid: "condition:in-stack",
-			title: "In stack",
-			ruleSets: [
-				{
-					ruleSetUid: "ruleset:in-stack",
-					not: false,
-				},
-			],
-		},
-	],
 });
+
+const authoredDefinition = config.itemById.get("water");
+if (authoredDefinition === undefined) throw new Error("Expected authored fixture owner.");
 
 it("separates hidden sleeping material from live nested rooms and evaluates rules for the exact subject", () => {
 	const room = readSpaceInstanceIdFn({
@@ -401,6 +409,7 @@ it("uses the captured exact owner for outcome set and candidate rules sharing th
 					disabled,
 				]) {
 					const result = yield* resolveOutcomeTableFx({
+						definitions: authoredDefinition,
 						ownerItemId,
 						origin: boardFn(),
 						outcome,

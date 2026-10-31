@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -14,6 +15,7 @@ import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 // Synthetic resolver snapshots are not engine-admission or runtime-validity evidence.
 const definitionFn = (uid: string) =>
 	ItemSchema.parse({
+		...constantConditions,
 		uid,
 		progress: "default",
 		title: uid,

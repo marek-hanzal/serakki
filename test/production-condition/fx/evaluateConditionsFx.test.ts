@@ -106,6 +106,7 @@ it("pins both permission and veto to the explicit runtime instead of reading amb
 	);
 	const gate = Effect.runSync(
 		evaluateConditionGateFx({
+			definitions: lineRunTestConfig.items.workshop,
 			origin,
 			allow: "condition:blocker",
 			veto: "condition:permit",

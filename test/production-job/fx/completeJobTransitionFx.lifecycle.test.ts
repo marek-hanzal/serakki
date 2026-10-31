@@ -69,7 +69,6 @@ const base = (id: string) => ({
 });
 
 const lifecycleConfig = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"producer:trader",
 		"item:material",
@@ -107,6 +106,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 	},
 	items: {
 		"producer:trader": {
+			...constantConditions,
 			...base("producer:trader"),
 			lines: [
 				{
@@ -181,10 +181,12 @@ const lifecycleConfig = GameConfigSchema.parse({
 			},
 		},
 		"item:material": {
+			...constantConditions,
 			...base("item:material"),
 			lines: [],
 		},
 		"item:gift": {
+			...constantConditions,
 			...base("item:gift"),
 			lines: [],
 		},

@@ -44,9 +44,10 @@ export const readPackTranslationSlotKeyFn = (
 			{
 				type: "ruleset",
 			},
-			({ ruleSetUid }) =>
+			({ ownerItemUid, ruleSetUid }) =>
 				JSON.stringify([
 					"ruleset",
+					ownerItemUid,
 					ruleSetUid,
 					"hint",
 					value,

@@ -1,3 +1,5 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
@@ -31,24 +33,9 @@ const props = {
 const createDisabledJobConfig = () => {
 	const base = createJobTestConfig(2);
 	const forge = base.items.forge;
-	return GameConfigSchema.parse({
-		...base,
-		items: {
-			...base.items,
-			permit: {
-				...base.items.tool,
-				uid: "permit",
-			},
-			forge: {
-				...forge,
-				lines: forge.lines.map((line) => ({
-					...line,
-					enable: "condition:fixture:enqueueLineFx:0:enable",
-				})),
-			},
-		},
+	const localLogic = {
 		ruleSets: [
-			...base.ruleSets,
+			...constantConditions.ruleSets,
 			{
 				uid: "ruleset:fixture:enqueueLineFx:0:enable",
 				title: "enable gate",
@@ -61,7 +48,7 @@ const createDisabledJobConfig = () => {
 			},
 		],
 		conditions: [
-			...base.conditions,
+			...constantConditions.conditions,
 			{
 				uid: "condition:fixture:enqueueLineFx:0:enable",
 				title: "enable gate",
@@ -73,6 +60,30 @@ const createDisabledJobConfig = () => {
 				],
 			},
 		],
+	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+
+	return GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			permit: {
+				...constantConditions,
+				...base.items.tool,
+				uid: "permit",
+
+				...localLogic,
+			},
+			forge: {
+				...constantConditions,
+				...forge,
+				lines: forge.lines.map((line) => ({
+					...line,
+					enable: "condition:fixture:enqueueLineFx:0:enable",
+				})),
+
+				...localLogic,
+			},
+		},
 	});
 };
 
@@ -84,6 +95,7 @@ const createTimedQueueJobConfig = () => {
 		items: {
 			...base.items,
 			forge: {
+				...constantConditions,
 				...forge,
 				lines: forge.lines.map((line) => ({
 					...line,

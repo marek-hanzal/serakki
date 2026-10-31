@@ -1,5 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -18,6 +19,7 @@ const config = GameConfigSchema.parse({
 	...baseConfig,
 	items: {
 		workshop: {
+			...constantConditions,
 			...baseConfig.items.workshop,
 			production: {
 				...baseConfig.items.workshop!.production,
@@ -65,6 +67,7 @@ const config = GameConfigSchema.parse({
 			],
 		},
 		water: {
+			...constantConditions,
 			...inputRuntimeTestConfig.items.water,
 			lifetime: {
 				durationMs: 300,
@@ -207,6 +210,7 @@ it("defers a form restored during completion until the next step for both ready 
 		...baseConfig,
 		items: {
 			workshop: {
+				...constantConditions,
 				...baseConfig.items.workshop,
 				lifetime: {
 					durationMs: 1000,
@@ -218,6 +222,7 @@ it("defers a form restored during completion until the next step for both ready 
 				},
 			},
 			top: {
+				...constantConditions,
 				...baseConfig.items.workshop,
 				uid: "top",
 				lines: [

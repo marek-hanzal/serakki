@@ -1,11 +1,11 @@
 import { match, P } from "ts-pattern";
-import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Ordered authored query references for preview and search; no runtime facts are evaluated. */
 export const readConditionItemUidsFn = (
 	conditionUids: readonly IdSchema.Type[],
-	catalog: Pick<GameConfig, "conditions" | "ruleSets">,
+	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 ): ReadonlyArray<IdSchema.Type> => {
 	const itemUids = new Set<IdSchema.Type>();
 	for (const conditionUid of new Set(conditionUids)) {

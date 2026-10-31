@@ -15,12 +15,14 @@ export namespace selectLineFx {
 
 /** Gates filter the authored pool before one weighted draw; inputs do not bias selection. */
 export const selectLineFx = Effect.fn("selectLineFx")(function* ({
+	definitions,
 	lines,
 	origin,
 	subjectItemId,
 	runtime,
 	randomSeed,
 }: {
+	readonly definitions: evaluateConditionGateFx.Props["definitions"];
 	readonly lines: readonly selectLineFx.Candidate[];
 	readonly origin: BoardLocationSchema.Type;
 	readonly subjectItemId: IdSchema.Type;
@@ -31,6 +33,7 @@ export const selectLineFx = Effect.fn("selectLineFx")(function* ({
 	for (const candidate of lines)
 		if (
 			(yield* evaluateConditionGateFx({
+				definitions,
 				allow: candidate.line.enable,
 				veto: candidate.line.disable,
 				origin,

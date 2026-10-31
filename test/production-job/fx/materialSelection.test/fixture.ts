@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -25,6 +26,7 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			forge: {
+				...constantConditions,
 				...base.items.forge,
 				lines: [
 					{

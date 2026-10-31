@@ -54,7 +54,6 @@ const makeLine = (lineUid: string) => ({
 });
 
 const config = GameConfigSchema.parse({
-	...constantConditions,
 	materials: [
 		"material",
 		"producer",
@@ -91,10 +90,12 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		material: {
+			...constantConditions,
 			...baseItem("material"),
 			lines: [],
 		},
 		producer: {
+			...constantConditions,
 			...baseItem("producer"),
 
 			production: {

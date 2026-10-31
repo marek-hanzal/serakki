@@ -55,7 +55,6 @@ const materialLineFn = (uid: string, itemUid: string, max: number) => ({
 });
 const config = prepareGameConfigFn(
 	GameConfigSchema.parse({
-		...constantConditions,
 		...placementTestConfig,
 		meta: {
 			...placementTestConfig.meta,
@@ -67,6 +66,7 @@ const config = prepareGameConfigFn(
 		items: {
 			...placementTestConfig.items,
 			origin: {
+				...constantConditions,
 				...placementTestConfig.items.origin,
 				lines: [
 					materialLineFn("line:owner", "log", 2),
@@ -87,6 +87,7 @@ const config = prepareGameConfigFn(
 				},
 			},
 			log: {
+				...constantConditions,
 				...placementTestConfig.items.log,
 				lines: [
 					materialLineFn("line:passive", "permit", 1),

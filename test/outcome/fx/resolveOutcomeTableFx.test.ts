@@ -1,7 +1,6 @@
-import {
-	constantConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { constantConditions } from "~test/condition/support/constantConditions";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
@@ -28,8 +27,8 @@ const missingPermitWhen = {
 	},
 };
 
-const config = GameConfigSchema.parse({
-	...constantConditions,
+const definitions = {
+	uid: "source",
 	ruleSets: [
 		...constantConditions.ruleSets,
 		{
@@ -56,6 +55,9 @@ const config = GameConfigSchema.parse({
 			],
 		},
 	],
+} satisfies Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+
+const config = GameConfigSchema.parse({
 	materials: [
 		"artwork:source",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -91,6 +93,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		permit: {
+			...constantConditions,
 			uid: "permit",
 			title: "Permit",
 			progress: "default",
@@ -101,6 +104,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 		},
 		source: {
+			...constantConditions,
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -224,6 +228,7 @@ describe("resolveOutcomeTableFx", () => {
 				const origin = yield* createOriginFx();
 
 				return yield* resolveOutcomeTableFx({
+					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
 						scope: "board",
@@ -298,6 +303,7 @@ describe("resolveOutcomeTableFx", () => {
 				const origin = yield* createOriginFx();
 
 				return yield* resolveOutcomeTableFx({
+					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
 						scope: "board",
@@ -371,6 +377,7 @@ describe("resolveOutcomeTableFx", () => {
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
 				const table = yield* resolveOutcomeTableFx({
+					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
 						scope: "board",
@@ -449,6 +456,7 @@ describe("resolveOutcomeTableFx", () => {
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
 				const table = yield* resolveOutcomeTableFx({
+					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
 						scope: "board",

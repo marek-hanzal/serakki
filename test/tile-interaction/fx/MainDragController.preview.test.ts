@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
@@ -36,6 +37,7 @@ describe("main drag controller: preview", () => {
 		const portal = createItem("portal", 3);
 		const definitionFn = (uid: string, merge: unknown) =>
 			ItemSchema.parse({
+				...constantConditions,
 				uid,
 				progress: "default",
 				title: uid,

@@ -47,6 +47,7 @@ export const readDefaultLineQueueTargetFx = Effect.fn("readDefaultLineQueueTarge
 	// Off-Board owners retain the ordinary command admission and its rejection precedence.
 	if (owner.location.scope !== "board") return line;
 	const gate = yield* evaluateConditionGateFx({
+		definitions: owner.item,
 		allow: line.show,
 		veto: line.hide,
 		origin: owner.location,

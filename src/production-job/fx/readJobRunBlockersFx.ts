@@ -37,6 +37,7 @@ export const readJobRunBlockersFx = Effect.fn("readJobRunBlockersFx")(function* 
 		runtime,
 	});
 	return yield* resolveLiveJobRulesFx({
+		definitions: owner.item,
 		line,
 		origin: owner.location,
 		subjectItemId: owner.id,

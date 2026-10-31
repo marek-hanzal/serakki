@@ -1,3 +1,4 @@
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
@@ -192,7 +193,11 @@ const OperationSummary = ({
 									</dt>
 									<dd>
 										<Node
-											id={`condition:${uid}`}
+											id={readGraphLogicIdFn({
+												kind: "condition",
+												ownerItemUid: operation.owner.slice("item:".length),
+												uid,
+											})}
 											result={result}
 										/>
 									</dd>
@@ -389,10 +394,16 @@ const Relationship = ({
 						<span key={field}>
 							{field[0]?.toUpperCase()}
 							{field.slice(1)}:{" "}
-							<Node
-								id={`condition:${outcome[field]}`}
-								result={result}
-							/>
+							{typeof edge.source[1] === "string" ? (
+								<Node
+									id={readGraphLogicIdFn({
+										kind: "condition",
+										ownerItemUid: edge.source[1],
+										uid: outcome[field],
+									})}
+									result={result}
+								/>
+							) : null}
 						</span>
 					))}
 				</div>
@@ -443,14 +454,20 @@ const OperationResults = ({
 									<span>Weight {setEdges[0].annotations.setWeight}</span>
 								</div>
 							)}
-							{set === undefined ? null : (
+							{set === undefined || operation === undefined ? null : (
 								<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
 									{OutcomeConditionFields.map((field) => (
 										<span key={field}>
 											{field[0]?.toUpperCase()}
 											{field.slice(1)}:{" "}
 											<Node
-												id={`condition:${set[field]}`}
+												id={readGraphLogicIdFn({
+													kind: "condition",
+													ownerItemUid: operation.owner.slice(
+														"item:".length,
+													),
+													uid: set[field],
+												})}
 												result={result}
 											/>
 										</span>

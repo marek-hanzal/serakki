@@ -39,6 +39,7 @@ export const selectItemLineFx = Effect.fn("selectItemLineFx")(function* ({
 		});
 	}
 	return yield* selectLineFx({
+		definitions: item.item,
 		lines,
 		origin,
 		subjectItemId: item.id,

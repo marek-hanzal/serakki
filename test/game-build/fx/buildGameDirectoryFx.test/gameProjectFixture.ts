@@ -11,7 +11,6 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	const path = yield* Path.Path;
 	const input = yield* fileSystem.makeTempDirectoryScoped();
 	const config = GameConfigSchema.parse({
-		...constantConditions,
 		materials: [
 			createTestMaterial("item-water", "item-water"),
 		],
@@ -104,6 +103,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		},
 		items: {
 			water: {
+				...constantConditions,
 				uid: "water",
 				progress: "default",
 				title: "Water",

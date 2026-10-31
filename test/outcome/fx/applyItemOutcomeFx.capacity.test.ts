@@ -169,6 +169,7 @@ describe("random Item outcome capacity", () => {
 				const attempt = yield* modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
 						const resolved = yield* resolveOutcomeTableFx({
+							definitions: owner.item,
 							ownerItemId: owner.id,
 							origin,
 							outcome: removalOutcome,

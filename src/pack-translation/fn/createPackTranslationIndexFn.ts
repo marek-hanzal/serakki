@@ -16,7 +16,7 @@ const createLocaleFn = (
 	const game: FieldTranslations = {};
 	const items = new Map<string, FieldTranslations>();
 	const lines = new Map<string, FieldTranslations>();
-	const hints = new Map<string, Map<string, string>>();
+	const hints = new Map<string, Map<string, Map<string, string>>>();
 	for (const entry of config.translations?.[language] ?? []) {
 		if (
 			entry.translation.trim().length === 0 ||
@@ -47,9 +47,12 @@ const createLocaleFn = (
 					type: "ruleset",
 				},
 				(target) => {
-					const translated = hints.get(target.ruleSetUid) ?? new Map<string, string>();
+					const owner =
+						hints.get(target.ownerItemUid) ?? new Map<string, Map<string, string>>();
+					const translated = owner.get(target.ruleSetUid) ?? new Map<string, string>();
 					translated.set(entry.value, entry.translation);
-					hints.set(target.ruleSetUid, translated);
+					owner.set(target.ruleSetUid, translated);
+					hints.set(target.ownerItemUid, owner);
 				},
 			)
 			.with(
@@ -68,7 +71,8 @@ const createLocaleFn = (
 		translateGameFn: (field, source) => game[field] ?? source,
 		translateItemFn: (itemUid, field, source) => items.get(itemUid)?.[field] ?? source,
 		translateLineFn: (lineUid, field, source) => lines.get(lineUid)?.[field] ?? source,
-		translateHintFn: (ruleSetUid, source) => hints.get(ruleSetUid)?.get(source) ?? source,
+		translateHintFn: (ownerItemUid, ruleSetUid, source) =>
+			hints.get(ownerItemUid)?.get(ruleSetUid)?.get(source) ?? source,
 	};
 };
 

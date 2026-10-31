@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -42,6 +43,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		source: {
+			...constantConditions,
 			uid: "source",
 			progress: "default",
 			title: "Source",
@@ -53,6 +55,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 		},
 		permit: {
+			...constantConditions,
 			uid: "permit",
 			progress: "default",
 			title: "Permit",
@@ -64,6 +67,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 		},
 		booster: {
+			...constantConditions,
 			uid: "booster",
 			progress: "default",
 			title: "Booster",
@@ -75,6 +79,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 		},
 		blocker: {
+			...constantConditions,
 			uid: "blocker",
 			progress: "default",
 			title: "Blocker",

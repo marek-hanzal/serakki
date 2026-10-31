@@ -133,8 +133,8 @@ const query = {
 	},
 	distance: "self",
 };
-export const logicConfig = prepareGameConfigFn({
-	...config,
+export const logicDefinitions = {
+	uid: "owner",
 	ruleSets: RuleSetSchema.array().parse([
 		{
 			uid: "pass",
@@ -319,7 +319,9 @@ export const logicConfig = prepareGameConfigFn({
 			],
 		},
 	]),
-});
+};
+
+export const logicConfig = prepareGameConfigFn(config);
 
 export const evaluateFx = (
 	props: evaluateConditionFx.Props,

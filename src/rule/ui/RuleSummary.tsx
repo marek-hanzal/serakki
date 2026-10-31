@@ -18,6 +18,7 @@ type Props = (
 	  }
 	| {
 			readonly condition: ConditionSchema.Type;
+			readonly ruleSets: readonly RuleSetSchema.Type[];
 			readonly ruleSet?: never;
 	  }
 ) & {
@@ -251,9 +252,13 @@ const ruleSetBodyFn = (ruleSet: RuleSetSchema.Type, config: GameConfig): ReactNo
 		))
 	);
 
-const conditionBodyFn = (condition: ConditionSchema.Type, config: GameConfig): ReactNode =>
+const conditionBodyFn = (
+	condition: ConditionSchema.Type,
+	ruleSets: readonly RuleSetSchema.Type[],
+	config: GameConfig,
+): ReactNode =>
 	condition.ruleSets.map((reference, index) => {
-		const ruleSet = config.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
+		const ruleSet = ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
 		const content =
 			ruleSet === undefined ? (
 				<em>
@@ -285,10 +290,13 @@ export const RuleSummary = (props: Props) => {
 		)
 		.with(
 			{
-				condition: P.select(),
+				condition: P.not(undefined),
+				ruleSets: P.array(),
 			},
-			(condition) =>
-				condition.ruleSets.length === 0 ? undefined : conditionBodyFn(condition, config),
+			({ condition, ruleSets }) =>
+				condition.ruleSets.length === 0
+					? undefined
+					: conditionBodyFn(condition, ruleSets, config),
 		)
 		.exhaustive();
 	const sentence =
