@@ -45,6 +45,86 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 	expect(await audited("no-usage")).not.toContain("item:material");
 	expect(await audited("no-behavior")).toContain("item:material");
 	expect(await audited("no-behavior")).not.toContain("item:root");
+	const catalog = await Effect.runPromise(
+		graph.publishFx({
+			...project,
+			config: {
+				...project.config,
+				ruleSets: [
+					{
+						uid: "catalog-references",
+						title: "Catalog references",
+						rules: [
+							"forgotten",
+							"material",
+							"root",
+						].map((itemUid) => ({
+							type: "exists" as const,
+							query: {
+								selector: {
+									type: "item" as const,
+									itemUid,
+								},
+								distance: "far" as const,
+							},
+							not: false,
+						})),
+					},
+				],
+			},
+		}),
+	);
+	const references = await Effect.runPromise(
+		catalog.discoveryFx({
+			kind: "audit",
+			audit: "reference-only",
+		}),
+	);
+	expect(references.audit?.matches.map(({ nodeId }) => nodeId)).toEqual([
+		"item:forgotten",
+		"item:reference",
+	]);
+	const catalogOnly = references.audit?.matches.find(({ nodeId }) => nodeId === "item:forgotten");
+	expect(catalogOnly?.facts).toEqual(
+		expect.arrayContaining(
+			[
+				"reference",
+				"producer",
+				"usage",
+			].map((kind) => ({
+				kind,
+				count: 0,
+				operationIds: [],
+			})),
+		),
+	);
+	const connections = await Effect.runPromise(
+		catalog.discoveryFx({
+			kind: "connections",
+			from: "item:forgotten",
+			direction: "both",
+		}),
+	);
+	expect(connections.edges).toHaveLength(1);
+	expect(connections.edges[0]?.kind).toBe("rule-reference");
+	expect(connections.operations).toEqual([]);
+	const count = await Effect.runPromise(
+		catalog.discoveryFx({
+			kind: "audit",
+			audit: "reference-only",
+			mode: "count",
+			itemUids: [
+				"forgotten",
+				"material",
+				"root",
+			],
+		}),
+	);
+	expect(count.audit).toEqual({
+		matches: [],
+		count: 1,
+		complete: true,
+	});
 });
 
 it("pins stable audit pages and detached counts to their mode and exact snapshot", async () => {

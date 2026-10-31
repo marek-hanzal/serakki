@@ -129,7 +129,7 @@ export const compileGraphAuditFn = (
 					nodeId: node.id,
 					connected: connected.has(node.id),
 					referenceOnly:
-						(categories?.get("reference")?.size ?? 0) > 0 &&
+						connected.has(node.id) &&
 						!nonReference.has(node.id) &&
 						!categories?.has("behavior"),
 					facts: itemFacts,
