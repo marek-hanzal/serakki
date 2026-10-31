@@ -89,7 +89,6 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 			expect(advanced.runtime.jobs).toBe(runtime.jobs);
 			expect(advanced.runtime.jobQueue).toBe(runtime.jobQueue);
 			expect(advanced.facts).toEqual([]);
-			expect(advanced.dispatched).toBe(false);
 		}).pipe(
 			useGameFx({
 				config,
@@ -124,7 +123,6 @@ it("freezes a sleeping schedule without replacing the canonical Runtime", () => 
 			});
 			expect(advanced.runtime).toBe(runtime);
 			expect(advanced.facts).toEqual([]);
-			expect(advanced.dispatched).toBe(false);
 		}).pipe(
 			useGameFx({
 				config: createClockConfig({
@@ -212,7 +210,6 @@ it.each([
 				remainingIntervalMs: 100,
 				pulseSequence: 1,
 			});
-			expect(advanced.dispatched).toBe(true);
 			expect(runtime).toEqual(original);
 		}).pipe(
 			useGameFx({
@@ -256,10 +253,19 @@ it("never mutates a Runtime snapshot already passed to an earlier pulse reader",
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lines: [],
+						lines: [
+							createLine({
+								uid: "pulse",
+							}),
+						],
 						interval: {
 							intervalMs: 100,
-							lines: [],
+							lines: [
+								{
+									lineUid: "pulse",
+									weight: 1,
+								},
+							],
 						},
 						lifetime: {
 							durationMs: 1000,

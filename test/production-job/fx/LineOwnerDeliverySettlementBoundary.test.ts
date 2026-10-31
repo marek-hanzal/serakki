@@ -169,7 +169,7 @@ const spawnScenarioFx = Effect.fn("spawnLineOwnerDeliveryBoundaryScenarioFx")(fu
 });
 
 describe("line-owner delivery settlement boundary", () => {
-	it("keeps queued work blocked by Delivery-owned travel until the next Tick", () => {
+	it("starts queued work in the same Tick that canonical deliveries arrive", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const ids = yield* spawnScenarioFx();
@@ -181,7 +181,7 @@ describe("line-owner delivery settlement boundary", () => {
 				yield* runTickRuntimeByFx({
 					elapsedMs: SimulationStepMs * 2,
 				});
-				const settled = yield* readRuntimeFx();
+				const approaching = yield* readRuntimeFx();
 				yield* runTickRuntimeByFx({
 					elapsedMs: SimulationStepMs,
 				});
@@ -190,7 +190,7 @@ describe("line-owner delivery settlement boundary", () => {
 					finishedTransition: yield* (yield* CommittedTransitionsFx).read,
 					ids,
 					request,
-					settled,
+					approaching,
 					traveling,
 				};
 			}).pipe(
@@ -216,17 +216,22 @@ describe("line-owner delivery settlement boundary", () => {
 					: [],
 			),
 		).toEqual([
-			200,
-			200,
+			300,
+			300,
 		]);
-		expect(result.settled.jobs).toEqual([]);
-		expect(result.settled.jobQueue).toEqual([
+		expect(result.approaching.jobs).toEqual([]);
+		expect(result.approaching.jobQueue).toEqual([
 			{
 				...result.request,
 				materialSelected: true,
 			},
 		]);
-		expect(result.settled.items.some((item) => item.location.scope === "delivery")).toBe(false);
+		expect(result.approaching.items.some((item) => item.location.scope === "delivery")).toBe(
+			true,
+		);
+		expect(result.finished.items.some((item) => item.location.scope === "delivery")).toBe(
+			false,
+		);
 		expect(result.finished.jobQueue).toEqual([]);
 		expect(result.finished.jobs).toEqual([
 			expect.objectContaining({

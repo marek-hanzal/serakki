@@ -174,6 +174,14 @@ export const fixtureFn = (width = 2) => {
 			buffer,
 			child,
 			consumed,
+			{
+				...consumed,
+				id: "consumed:2",
+			},
+			{
+				...consumed,
+				id: "consumed:3",
+			},
 			reserve,
 		],
 		jobs: [

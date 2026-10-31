@@ -76,7 +76,7 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 				}),
 			});
 			const fired = yield* tickClockFx(100);
-			const finished = yield* tickClockFx(200);
+			const finished = yield* tickClockFx(300);
 			yield* enqueueLineFx({
 				ownerItemId: "runtime:clock",
 				executionUid: readItemLineUseUidFn({
@@ -109,14 +109,14 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 	expect(result.fired.jobs).toMatchObject([
 		{
 			lineUid: "work",
-			remainingMs: 200,
+			remainingMs: 300,
 		},
 	]);
 	expect(result.finished.jobs).toEqual([]);
 	expect(result.restarted.jobs).toMatchObject([
 		{
 			lineUid: "work",
-			remainingMs: 200,
+			remainingMs: 300,
 		},
 	]);
 	for (const runtime of Object.values(result)) {
@@ -129,7 +129,7 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 	}
 	expect(
 		result.resumed.items.find((item) => item.id === "runtime:clock")?.schedule?.pulseSequence,
-	).toBe(7);
+	).toBe(8);
 	expect(result.resumed.jobs).toEqual([]);
 });
 

@@ -322,6 +322,12 @@ describe("checkRuntimeJobsFn", () => {
 			RuntimeCheckIssueEnumSchema.enum.JobMaterialOrphan,
 			RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
 			RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
+			...Array.from(
+				{
+					length: 6,
+				},
+				() => RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
+			),
 		]);
 		expect(
 			checkRuntimeJobsFn({

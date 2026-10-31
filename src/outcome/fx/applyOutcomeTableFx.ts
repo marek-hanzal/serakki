@@ -5,6 +5,7 @@ import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBest
 import { applyOutcomeRollFx } from "./applyOutcomeRollFx";
 import type { applyOutcomeFx } from "./applyOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
+import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 
 export namespace applyOutcomeTableFx {
 	export interface Props {
@@ -49,4 +50,4 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 		effects,
 		discarded,
 	} satisfies applyOutcomeFx.Result;
-});
+}, withOutcomeCascadeFx);

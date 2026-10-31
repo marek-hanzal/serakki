@@ -306,7 +306,7 @@ it.each([
 			uid: "line:forge:run",
 		}),
 	};
-	if (work === "active")
+	if (work === "active") {
 		state.jobs = [
 			{
 				lineUid: "line:forge:run",
@@ -315,7 +315,32 @@ it.each([
 				remainingMs: 500,
 			},
 		];
-	else
+		state.items.push(
+			...Array.from(
+				{
+					length: 3,
+				},
+				(_, index) => ({
+					id: `paid:water:${index}`,
+					itemUid: "water",
+					location: {
+						scope: "job" as const,
+						jobId: intent.id,
+						inputIndex: 0,
+					},
+				}),
+			),
+			{
+				id: "paid:tool",
+				itemUid: "tool",
+				location: {
+					scope: "reserved",
+					jobId: intent.id,
+					inputIndex: 1,
+				},
+			},
+		);
+	} else
 		state.jobQueue = [
 			intent,
 		];

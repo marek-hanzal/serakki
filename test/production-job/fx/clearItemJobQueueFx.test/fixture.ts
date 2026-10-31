@@ -49,6 +49,29 @@ export const clearItemJobQueueState = {
 				},
 			},
 		},
+		...Array.from(
+			{
+				length: 3,
+			},
+			(_, index) => ({
+				id: index === 0 ? "active:material" : `active:material:${index}`,
+				itemUid: "water",
+				location: {
+					scope: "job" as const,
+					jobId: "job:active",
+					inputIndex: 0,
+				},
+			}),
+		),
+		{
+			id: "active:reservation",
+			itemUid: "tool",
+			location: {
+				scope: "reserved",
+				jobId: "job:active",
+				inputIndex: 1,
+			},
+		},
 	],
 	jobs: [
 		{

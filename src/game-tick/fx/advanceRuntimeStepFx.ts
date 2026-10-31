@@ -36,6 +36,44 @@ const indexJobsFn = (jobs: readonly JobSchema.Type[]) => {
 	return jobsById;
 };
 
+/** Completion facts retain the physical origin before the Outcome can remove its owner. */
+const completeReadyJobFx = Effect.fn("completeReadyJobFx")(function* (
+	job: JobSchema.Type,
+	runtime: RuntimeSchema.Type,
+) {
+	const completion = yield* attemptJobCompletionFx({
+		jobId: job.id,
+		runtime,
+	});
+	if (completion.type === "blocked")
+		return {
+			runtime,
+			facts: [],
+		} satisfies RuntimeStepResult;
+	const owner = yield* readRuntimeItemByIdFx({
+		itemId: job.ownerItemId,
+		runtime,
+	});
+	const { origin } = yield* readItemPhysicalContextFx({
+		item: owner,
+		runtime,
+	});
+	return {
+		runtime: completion.runtime,
+		facts: [
+			{
+				type: GameEventEnumSchema.enum.JobCompleted,
+				space: origin.space,
+				jobId: job.id,
+				ownerItemId: job.ownerItemId,
+				itemUid: owner.item.uid,
+				executionUid: job.executionUid,
+			},
+			...completion.facts,
+		],
+	} satisfies RuntimeStepResult;
+});
+
 const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 	requestId: IdSchema.Type,
 	runtime: RuntimeSchema.Type,
@@ -49,6 +87,13 @@ const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 		itemId: attempt.job.ownerItemId,
 		runtime,
 	});
+	const completion =
+		attempt.job.remainingMs === 0
+			? yield* completeReadyJobFx(attempt.job, attempt.runtime)
+			: {
+					runtime: attempt.runtime,
+					facts: [],
+				};
 
 	return {
 		type: "started",
@@ -65,12 +110,13 @@ const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 				executionUid: attempt.job.executionUid,
 			} satisfies EngineFact,
 			...attempt.facts,
+			...completion.facts,
 		],
-		runtime: attempt.runtime,
+		runtime: completion.runtime,
 	} as const;
 });
 
-/** Retains intent order; a start or useful delivery claims one pass. */
+/** One ordered pass per step; a start or useful delivery claims its owner for this boundary. */
 const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(function* (
 	runtime: RuntimeSchema.Type,
 ) {
@@ -108,11 +154,11 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 /**
  * Advances one canonical fixed simulation step from one shared step-start snapshot.
  *
- * Schedule eligibility is frozen at step start. Production owners then dispatch
- * before job identities and runnable decisions are frozen in stable id order.
- * Later completions may remove those identities but cannot change who earned
- * this step. Authored timer effects then mutate their exact identities. Navigation
- * history settles once after the whole step, before the next replayed step.
+ * Only existing deliveries, work and scheduled identities earn elapsed time.
+ * Frozen Jobs settle by stable ID, followed by timer reactions and one queue pass.
+ * New timed work starts at this boundary; admitted instant work settles here too.
+ * Nested Outcomes complete inside their caller's draft, never in a later Tick.
+ * Navigation history settles once before the next replayed step.
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
 	stepStart: RuntimeSchema.Type,
@@ -120,9 +166,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	const sleepingAtStepStart = new Set(
 		stepStart.items.filter((item) => item.location.scope === "stack").map((item) => item.id),
 	);
-	// New scheduled identities earn time from the next boundary only.
-	const boundaryStart = yield* dispatchIdleQueueRequestsFx(stepStart);
-	const deliveryStart = yield* advanceDeliveriesRuntimeFx(boundaryStart.runtime);
+	const deliveryStart = yield* advanceDeliveriesRuntimeFx(stepStart);
 	const jobs = sortJobsFn(deliveryStart.runtime.jobs);
 	const runnableByJobId = yield* resolveJobsStepRunnableFx({
 		jobs,
@@ -153,42 +197,19 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	let jobsById = indexJobsFn(draft.jobs);
 
 	const facts: EngineFact[] = [
-		...boundaryStart.facts,
 		...deliveryStart.events,
 	];
-	const completedOwnerItemIds: IdSchema.Type[] = [];
 	for (const job of jobs) {
 		const liveJob = jobsById.get(job.id);
 		if (liveJob === undefined || liveJob.remainingMs !== 0) continue;
 		const liveOwner = draft.items.find((item) => item.id === liveJob.ownerItemId);
 		if (sleepingAtStepStart.has(liveJob.ownerItemId) || liveOwner?.location.scope === "stack")
 			continue;
-		const completion = yield* attemptJobCompletionFx({
-			jobId: liveJob.id,
-			runtime: draft,
-		});
-		if (completion.type === "blocked") continue;
-		const completedOwner = yield* readRuntimeItemByIdFx({
-			itemId: liveJob.ownerItemId,
-			runtime: draft,
-		});
-		const { origin } = yield* readItemPhysicalContextFx({
-			item: completedOwner,
-			runtime: draft,
-		});
+		const completion = yield* completeReadyJobFx(liveJob, draft);
 		// A completion may remove or replace other jobs; subsequent IDs see its exact result.
 		if (completion.runtime.jobs !== draft.jobs) jobsById = indexJobsFn(completion.runtime.jobs);
 		draft = completion.runtime;
-		facts.push({
-			type: GameEventEnumSchema.enum.JobCompleted,
-			space: origin.space,
-			jobId: liveJob.id,
-			ownerItemId: liveJob.ownerItemId,
-			itemUid: completedOwner.item.uid,
-			executionUid: liveJob.executionUid,
-		});
 		facts.push(...completion.facts);
-		completedOwnerItemIds.push(liveJob.ownerItemId);
 	}
 
 	const scheduled = yield* advanceItemSchedulesFx({
@@ -197,11 +218,9 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	});
 	draft = scheduled.runtime;
 	facts.push(...scheduled.facts);
-	if (completedOwnerItemIds.length > 0 || scheduled.dispatched) {
-		const dispatched = yield* dispatchIdleQueueRequestsFx(draft);
-		draft = dispatched.runtime;
-		facts.push(...dispatched.facts);
-	}
+	const dispatched = yield* dispatchIdleQueueRequestsFx(draft);
+	draft = dispatched.runtime;
+	facts.push(...dispatched.facts);
 
 	return {
 		facts,

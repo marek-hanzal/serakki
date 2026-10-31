@@ -120,7 +120,7 @@ it("completes a queued Move as a no-op when its only receiver destination is ful
 			});
 			const before = yield* readFx;
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 200,
 			});
 			return {
 				before,

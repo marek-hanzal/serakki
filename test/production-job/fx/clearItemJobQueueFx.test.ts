@@ -148,7 +148,7 @@ describe("clearItemJobQueueFx", () => {
 			Effect.gen(function* () {
 				const prepared = yield* prepareBlockedReserveQueueFx();
 				yield* runTickRuntimeByFx({
-					elapsedMs: 300,
+					elapsedMs: 400,
 				});
 				const buffered = yield* readRuntimeFx();
 				const cleared = yield* clearItemJobQueueFx({

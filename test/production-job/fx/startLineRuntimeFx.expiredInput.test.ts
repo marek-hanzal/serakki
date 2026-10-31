@@ -117,7 +117,7 @@ it.each([
 					});
 				}
 				yield* runTickRuntimeByFx({
-					elapsedMs: 100,
+					elapsedMs: 200,
 				});
 				const completed = yield* readRuntimeFx();
 				expect(completed.jobs).toEqual([]);

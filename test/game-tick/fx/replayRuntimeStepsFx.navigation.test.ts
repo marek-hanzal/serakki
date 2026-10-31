@@ -214,7 +214,7 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 				events: (yield* (yield* RuntimeStoreFx).read).events.filter(
 					(event) => event.type === "current-space:changed",
 				),
-				time: 720,
+				time: result.time,
 				currentSpace: result.currentSpace,
 				previousSpace: result.previousSpace,
 				jobs: result.jobs.length,
@@ -228,16 +228,17 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 	);
 };
 
-it("settles Previous Space between fixed steps even when both steps share one publication", () => {
+it("settles Previous Space between navigation steps sharing one publication", () => {
 	const split = runFn([
+		100,
 		100,
 		100,
 	]);
 	const grouped = runFn([
-		200,
+		300,
 	]);
 	expect(grouped).toMatchObject({
-		time: 720,
+		time: 720.1125,
 		currentSpace: readSpaceInstanceIdFn({
 			spaceUid: "start",
 		}),
@@ -258,6 +259,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 		[
 			100,
 			100,
+			100,
 		],
 		{
 			type: "space",
@@ -266,7 +268,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 	);
 	const grouped = runFn(
 		[
-			200,
+			300,
 		],
 		{
 			type: "space",
@@ -274,7 +276,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 		},
 	);
 	expect(grouped).toMatchObject({
-		time: 720,
+		time: 720.1125,
 		currentSpace: readSpaceInstanceIdFn({
 			spaceUid: "room-2",
 		}),

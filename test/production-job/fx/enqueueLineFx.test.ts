@@ -335,7 +335,7 @@ describe("enqueueLineFx", () => {
 					uid: "line:forge:run",
 				}),
 				ownerItemId: props.ownerItemId,
-				remainingMs: 900,
+				remainingMs: 1_000,
 			}),
 		]);
 		expect(result.runtime.jobs[0]?.id).not.toBe(result.request.id);
@@ -443,10 +443,15 @@ describe("enqueueLineFx", () => {
 						elapsedMs: 10,
 					});
 				}
+				const afterThirdStep = yield* readRuntimeFx();
+				yield* runTickRuntimeByFx({
+					elapsedMs: 10,
+				});
 				return {
 					afterFirstStep,
 					afterSecondStep,
-					afterThirdStep: yield* readRuntimeFx(),
+					afterThirdStep,
+					completed: yield* readRuntimeFx(),
 				};
 			}).pipe(
 				useGameFx({
@@ -456,19 +461,25 @@ describe("enqueueLineFx", () => {
 			),
 		);
 
-		expect(result.afterFirstStep.jobQueue).toHaveLength(1);
+		expect(result.afterFirstStep.jobQueue).toHaveLength(2);
 		expect(result.afterFirstStep.jobs).toEqual([
 			expect.objectContaining({
-				remainingMs: 1_000,
+				remainingMs: 100,
 			}),
 		]);
-		expect(result.afterSecondStep.jobQueue).toEqual([]);
+		expect(result.afterSecondStep.jobQueue).toHaveLength(1);
 		expect(result.afterSecondStep.jobs).toEqual([
 			expect.objectContaining({
-				remainingMs: 1_000,
+				remainingMs: 100,
 			}),
 		]);
 		expect(result.afterThirdStep.jobQueue).toEqual([]);
-		expect(result.afterThirdStep.jobs).toEqual([]);
+		expect(result.afterThirdStep.jobs).toEqual([
+			expect.objectContaining({
+				remainingMs: 100,
+			}),
+		]);
+		expect(result.completed.jobQueue).toEqual([]);
+		expect(result.completed.jobs).toEqual([]);
 	});
 });

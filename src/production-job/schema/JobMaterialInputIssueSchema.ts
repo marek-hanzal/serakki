@@ -8,6 +8,7 @@ import { ReservedLocationSchema } from "~/item-location/schema/ReservedLocationS
 const JobMaterialInputIssueReasonSchema = z.enum({
 	SelectorMismatch: "selector-mismatch",
 	SlotInvalid: "slot-invalid",
+	ModeMismatch: "mode-mismatch",
 });
 
 /** One job-owned material does not belong to its attributed material input. */

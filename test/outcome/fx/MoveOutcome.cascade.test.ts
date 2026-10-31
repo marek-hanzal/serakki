@@ -11,7 +11,7 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 
-it("caps a fresh-identity cascade, finishes non-Move outcomes and admits later work with a fresh budget", async () => {
+it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and admits later work with a fresh budget", async () => {
 	const result = await Effect.runPromise(
 		Effect.gen(function* () {
 			yield* setupFx;

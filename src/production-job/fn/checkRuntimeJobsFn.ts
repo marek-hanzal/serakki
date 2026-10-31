@@ -12,6 +12,7 @@ import type { JobOwnerNotOnGridIssueSchema } from "~/production-job/schema/JobOw
 import type { JobQueueExceededIssueSchema } from "~/production-job/schema/JobQueueExceededIssueSchema";
 import type { JobConsumedMaterialStateIssueSchema } from "~/production-job/schema/JobConsumedMaterialStateIssueSchema";
 import type { JobMaterialInputIssueSchema } from "~/production-job/schema/JobMaterialInputIssueSchema";
+import type { JobMaterialQuantityIssueSchema } from "~/production-job/schema/JobMaterialQuantityIssueSchema";
 import type { JobMaterialOrphanIssueSchema } from "~/production-job/schema/JobMaterialOrphanIssueSchema";
 import type { JobTimeInvalidIssueSchema } from "~/production-job/schema/JobTimeInvalidIssueSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
@@ -324,6 +325,55 @@ const readConsumedMaterialStateIssuesFn = (
 	return issues;
 };
 
+/** Only live Jobs require a paid cohort. Completion and abort detach the Job before returning roots. */
+const readJobMaterialQuantityIssuesFn = (index: JobCheckIndex) => {
+	const issues: JobMaterialQuantityIssueSchema.Type[] = [];
+	for (const jobs of index.jobsById.values()) {
+		const job = jobs[0]?.value;
+		if (job === undefined) continue;
+		const owner = index.itemsById.get(job.ownerItemId)?.[0]?.value;
+		if (owner === undefined) continue;
+		const line = readItemLineFn({
+			item: owner.item,
+			lineUid: job.lineUid,
+		});
+		if (line === undefined) continue;
+		const quantityByInputIndex = new Map<number, number>();
+		for (const { value: material } of index.materialsByJob.get(job.id) ?? []) {
+			match(material.location)
+				.with(
+					{
+						scope: P.union("job", "reserved"),
+					},
+					({ inputIndex }) => {
+						quantityByInputIndex.set(
+							inputIndex,
+							(quantityByInputIndex.get(inputIndex) ?? 0) + 1,
+						);
+					},
+				)
+				.otherwise(() => undefined);
+		}
+		for (const [inputIndex, input] of line.input.entries()) {
+			const quantity = quantityByInputIndex.get(inputIndex) ?? 0;
+			if (
+				quantity >= input.quantity.min &&
+				(input.quantity.max === undefined || quantity <= input.quantity.max)
+			)
+				continue;
+			issues.push({
+				type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
+				jobId: job.id,
+				ownerItemId: owner.id,
+				inputIndex,
+				quantity,
+				required: input.quantity,
+			});
+		}
+	}
+	return issues;
+};
+
 /** Reports invalid active jobs, queued start requests, and job-owned materials. */
 export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 	const multipleActiveIssues: JobOwnerMultipleActiveIssueSchema.Type[] = [];
@@ -417,9 +467,36 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 				reason: "selector-mismatch",
 				type: RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
 			});
+			continue;
+		}
+		const modeMatchesLocation = match({
+			mode: input.mode,
+			scope: location.scope,
+		})
+			.with(
+				{
+					mode: "consume",
+					scope: "job",
+				},
+				{
+					mode: "reserve",
+					scope: "reserved",
+				},
+				() => true,
+			)
+			.otherwise(() => false);
+		if (!modeMatchesLocation) {
+			materialInputIssues.push({
+				itemId: item.id,
+				jobId: job.id,
+				location,
+				reason: "mode-mismatch",
+				type: RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
+			});
 		}
 	}
 
+	const materialQuantityIssues = readJobMaterialQuantityIssuesFn(index);
 	const consumedStateIssues = readConsumedMaterialStateIssuesFn(runtime, index);
 
 	return [
@@ -432,6 +509,7 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 		...timeIssues,
 		...materialOrphanIssues,
 		...materialInputIssues,
+		...materialQuantityIssues,
 		...consumedStateIssues,
 	];
 };

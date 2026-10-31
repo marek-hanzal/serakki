@@ -107,9 +107,9 @@ it("keeps each completion at its event-time Space after portal transport and own
 				}),
 			});
 			const before = yield* readFx;
-			// One published transition deliberately spans both fixed steps.
+			// One publication spans instant transport, timed admission and timed completion.
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 200,
+				elapsedMs: 300,
 			});
 			return {
 				before,

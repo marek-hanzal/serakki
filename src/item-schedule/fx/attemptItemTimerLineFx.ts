@@ -76,6 +76,12 @@ export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(functi
 		Effect.provideService(RuntimeFx, {
 			read: Effect.succeed(runtime),
 		}),
-		Random.withSeed(randomSeed),
+		// Selection uses its own seeded draw; Outcomes must not restart that same stream.
+		Random.withSeed(
+			JSON.stringify([
+				"timer-outcome",
+				randomSeed,
+			]),
+		),
 	);
 });

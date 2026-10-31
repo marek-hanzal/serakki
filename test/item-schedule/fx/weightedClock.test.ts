@@ -6,7 +6,9 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
+import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import {
 	createLine,
 	createOutput,
@@ -99,11 +101,16 @@ describe("weighted Clock admission", () => {
 				const runtime = yield* readRuntimeFx();
 				const draws: string[] = [];
 				const lifetimeDraws: string[] = [];
+				const outcomeDraws: {
+					lineUid: string;
+					passed: boolean;
+				}[] = [];
 				for (let pulseSequence = 0; pulseSequence < 300; pulseSequence++) {
+					const randomSeed = `pulse:${pulseSequence}`;
 					const line = yield* selectItemLineFx({
 						type: "interval",
 						origin: owner.location,
-						randomSeed: `pulse:${pulseSequence}`,
+						randomSeed,
 						runtime,
 						item: {
 							...owner,
@@ -113,11 +120,25 @@ describe("weighted Clock admission", () => {
 							},
 						},
 					});
-					if (line !== undefined) draws.push(line.uid);
+					if (line !== undefined) {
+						draws.push(line.uid);
+						const attempted = yield* attemptItemTimerLineFx({
+							item: owner,
+							line,
+							type: "interval",
+							origin: owner.location,
+							runtime,
+							randomSeed,
+						});
+						outcomeDraws.push({
+							lineUid: line.uid,
+							passed: attempted.runtime.items.length > runtime.items.length,
+						});
+					}
 					const lifetimeLine = yield* selectItemLineFx({
 						type: "lifetime",
 						origin: owner.location,
-						randomSeed: `pulse:${pulseSequence}`,
+						randomSeed,
 						runtime,
 						item: owner,
 					});
@@ -143,6 +164,7 @@ describe("weighted Clock admission", () => {
 				return {
 					draws,
 					lifetimeDraws,
+					outcomeDraws,
 					started: first.runtime,
 					resumed: resumed.runtime,
 					uninterrupted: uninterrupted.runtime,
@@ -164,7 +186,19 @@ describe("weighted Clock admission", () => {
 								},
 							],
 						},
-						lines: weightedLines,
+						lines: weightedLines.map((line) =>
+							LineSchema.parse({
+								...line,
+								outcome: line.outcome?.map((set) => ({
+									...set,
+									roll: set.roll.map((roll) => ({
+										...roll,
+										type: "chance",
+										chance: 0.5,
+									})),
+								})),
+							}),
+						),
 						interval: {
 							intervalMs: 100,
 							lines: [
@@ -187,6 +221,13 @@ describe("weighted Clock admission", () => {
 		expect(result.draws).toContain("light");
 		expect(result.lifetimeDraws.filter((id) => id === "light").length).toBeGreaterThan(240);
 		expect(result.lifetimeDraws).toContain("heavy");
+		// The first Outcome chance must not reuse the draw that selected its Line.
+		for (const { uid } of weightedLines) {
+			const selected = result.outcomeDraws.filter(({ lineUid }) => lineUid === uid);
+			const passed = selected.filter((draw) => draw.passed).length;
+			expect(passed).toBeGreaterThan(selected.length * 0.25);
+			expect(passed).toBeLessThan(selected.length * 0.75);
+		}
 		expect(result.started.items.some(({ item }) => item.uid !== "clock")).toBe(true);
 		expect(
 			result.resumed.items.map(({ item, location }) => ({

@@ -83,16 +83,6 @@ const state: StateSchema.Type = {
 	items: [
 		...clearItemJobQueueState.items,
 		{
-			id: "active:material",
-			itemUid: "water",
-
-			location: {
-				scope: "job",
-				jobId: "job:active",
-				inputIndex: 0,
-			},
-		},
-		{
 			id: "buffer:selected",
 			itemUid: "tool",
 

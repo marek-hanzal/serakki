@@ -52,7 +52,7 @@ it("does not age a Clock created by a job completion until the next simulation b
 			yield* enqueueDefaultLineFx({
 				ownerItemId: original.id,
 			});
-			return yield* tickClockFx(100);
+			return yield* tickClockFx(200);
 		}).pipe(
 			useGameFx({
 				config,
@@ -62,7 +62,7 @@ it("does not age a Clock created by a job completion until the next simulation b
 	expect(result.items).toHaveLength(2);
 	expect(
 		result.items.find((item) => item.id === "runtime:clock")?.schedule?.remainingIntervalMs,
-	).toBe(900);
+	).toBe(800);
 	expect(
 		result.items.find((item) => item.id !== "runtime:clock")?.schedule?.remainingIntervalMs,
 	).toBe(1000);
@@ -155,7 +155,7 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	expect(result.pulse.jobs).toMatchObject([
 		{
 			lineUid: "manual",
-			remainingMs: 300,
+			remainingMs: 400,
 		},
 	]);
 	expect(result.pulse.jobQueue).toEqual([]);
@@ -173,7 +173,7 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	expect(result.manualWhilePaused.jobs).toMatchObject([
 		{
 			lineUid: "manual",
-			remainingMs: 600,
+			remainingMs: 700,
 		},
 	]);
 	expect(result.manualWhilePaused.items[0].schedule).toMatchObject({

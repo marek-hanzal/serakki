@@ -81,21 +81,21 @@ describe("Clock schedule boundaries", () => {
 			remainingIntervalMs: 200,
 			remainingDurationMs: 700,
 		});
-		expect(result.running.jobs[0].remainingMs).toBe(300);
+		expect(result.running.jobs[0].remainingMs).toBe(400);
 		expect(result.paused.items.find((item) => item.id === ownerItemId)?.schedule).toMatchObject(
 			{
 				remainingIntervalMs: 150,
 				remainingDurationMs: 400,
 			},
 		);
-		expect(result.paused.jobs[0].remainingMs).toBe(300);
+		expect(result.paused.jobs[0].remainingMs).toBe(400);
 		expect(
 			result.resumed.items.find((item) => item.id === ownerItemId)?.schedule,
 		).toMatchObject({
 			remainingIntervalMs: 50,
 			remainingDurationMs: 300,
 		});
-		expect(result.resumed.jobs[0].remainingMs).toBe(200);
+		expect(result.resumed.jobs[0].remainingMs).toBe(300);
 	});
 
 	it("consumes rejected pulses and immediately applies a later eligible Line without queued work", () => {

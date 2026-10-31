@@ -26,12 +26,4 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 			...identity,
 			reason: "disabled",
 		});
-	for (const [inputIndex, { resolution: input }] of resolution.run.input.entries()) {
-		if (!input.ready && input.missingQuantity === 0)
-			return yield* new LineRunUnavailableError({
-				...identity,
-				reason: "input-unavailable",
-				inputIndex,
-			});
-	}
 });

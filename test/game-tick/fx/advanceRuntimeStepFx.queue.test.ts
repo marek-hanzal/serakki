@@ -52,7 +52,7 @@ describe("Tick queue progress priority", () => {
 						bufferFn("buffer:second"),
 					],
 				};
-				for (let step = 0; step < 8; step += 1) {
+				for (let step = 0; step < 9; step += 1) {
 					draft = (yield* advanceRuntimeStepFx(draft)).runtime;
 				}
 				return {
@@ -77,7 +77,7 @@ describe("Tick queue progress priority", () => {
 					type: "production",
 					uid: "line:later",
 				}),
-				remainingMs: 900,
+				remainingMs: 1_000,
 			},
 		]);
 		expect(result.bypassed.runtime.jobQueue).toEqual([
@@ -160,7 +160,7 @@ describe("Tick queue progress priority", () => {
 			location: {
 				scope: "delivery",
 				phase: "outbound",
-				remainingDurationMs: 400,
+				remainingDurationMs: 500,
 				target: {
 					ownerItemId: "owner:a",
 					executionUid: readItemLineUseUidFn({
@@ -188,7 +188,7 @@ describe("Tick queue progress priority", () => {
 			location: {
 				scope: "delivery",
 				phase: "outbound",
-				remainingDurationMs: 300,
+				remainingDurationMs: 400,
 				target: {
 					ownerItemId: "owner:a",
 					executionUid: readItemLineUseUidFn({

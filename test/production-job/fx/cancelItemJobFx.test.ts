@@ -134,16 +134,20 @@ it("preserves active work and its materials when a reservation cannot be returne
 		...clearItemJobQueueState,
 		items: [
 			clearItemJobQueueState.items[0],
-			{
-				id: "consumed",
-				itemUid: "water",
-
-				location: {
-					scope: "job",
-					jobId: "job:active",
-					inputIndex: 0,
+			...Array.from(
+				{
+					length: 3,
 				},
-			},
+				(_, index) => ({
+					id: `consumed:${index}`,
+					itemUid: "water",
+					location: {
+						scope: "job" as const,
+						jobId: "job:active",
+						inputIndex: 0,
+					},
+				}),
+			),
 			{
 				id: "reserved",
 				itemUid: "tool",

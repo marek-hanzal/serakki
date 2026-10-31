@@ -78,6 +78,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 						input: [],
 						outcome: tableFn([
 							move,
+							move,
 						]),
 					}),
 				],

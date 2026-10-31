@@ -13,6 +13,7 @@ import { TransientItemLocationIssueSchema } from "./TransientItemLocationIssueSc
 import { JobQueueExceededIssueSchema } from "~/production-job/schema/JobQueueExceededIssueSchema";
 import { JobConsumedMaterialStateIssueSchema } from "~/production-job/schema/JobConsumedMaterialStateIssueSchema";
 import { JobMaterialInputIssueSchema } from "~/production-job/schema/JobMaterialInputIssueSchema";
+import { JobMaterialQuantityIssueSchema } from "~/production-job/schema/JobMaterialQuantityIssueSchema";
 import { JobMaterialOrphanIssueSchema } from "~/production-job/schema/JobMaterialOrphanIssueSchema";
 import { JobTimeInvalidIssueSchema } from "~/production-job/schema/JobTimeInvalidIssueSchema";
 import { InputCapacityExceededIssueSchema } from "~/production-input/schema/InputCapacityExceededIssueSchema";
@@ -46,6 +47,7 @@ export const RuntimeCheckIssueSchema = z
 		JobTimeInvalidIssueSchema,
 		JobMaterialOrphanIssueSchema,
 		JobMaterialInputIssueSchema,
+		JobMaterialQuantityIssueSchema,
 		JobConsumedMaterialStateIssueSchema,
 		DuplicateItemIdIssueSchema,
 		ItemOwnershipCycleIssueSchema,

@@ -262,7 +262,7 @@ const createLifecycleConfig = ({
 	});
 };
 
-const boardItem = (id: "source" | "target" | "owner", x: number) => ({
+const boardItem = (id: "source" | "target" | "owner" | "material", x: number) => ({
 	id: `runtime:${id}`,
 	itemUid: id,
 	location: {
@@ -375,12 +375,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 								]
 							: [],
 				} satisfies StateSchema.Type;
+				const config = createLifecycleConfig({
+					ownerInputItemId: participant,
+				});
+				if (scope === "job") config.items.owner.lines[0].input[0].mode = "consume";
 				const result = Effect.runSync(
 					attemptMergeFx().pipe(
 						useGameFx({
-							config: createLifecycleConfig({
-								ownerInputItemId: participant,
-							}),
+							config,
 							state,
 						}),
 					),
@@ -420,6 +422,18 @@ describe("mergeItemsFx participant lifecycle", () => {
 				items: [
 					boardItem("source", 0),
 					boardItem("target", 1),
+					...(mode === "active"
+						? [
+								{
+									...boardItem("material", 2),
+									location: {
+										scope: "reserved" as const,
+										jobId: "job:source",
+										inputIndex: 0,
+									},
+								},
+							]
+						: []),
 				],
 				jobs:
 					mode === "active"
@@ -631,6 +645,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 				items: [
 					boardItem("source", 0),
 					boardItem("target", 1),
+					{
+						...boardItem("material", 2),
+						location: {
+							scope: "reserved",
+							jobId: "job:target",
+							inputIndex: 0,
+						},
+					},
 				],
 				jobQueue: [],
 				jobs: [

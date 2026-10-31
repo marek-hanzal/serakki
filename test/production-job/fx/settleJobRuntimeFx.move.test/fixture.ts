@@ -377,7 +377,7 @@ export const savedStateFx = Effect.gen(function* () {
 	).toEqual(state);
 	return state;
 });
-/** Build the completed job through real navigation, Autofill, and reservation admission. */
+/** Prepares one real reserved Job with one work step left before completion. */
 export const prepareFx = Effect.gen(function* () {
 	const diagnostics = yield* validateGameConfigFx({
 		config: serializeGameConfigFn(yield* GameConfigFx),
@@ -440,7 +440,15 @@ export const prepareFx = Effect.gen(function* () {
 	});
 	for (let attempt = 0; attempt < 40; attempt++) {
 		const { runtime } = yield* readFx;
-		if (runtime.jobs.some((job) => job.ownerItemId === walker.id))
+		if (runtime.jobs.some((job) => job.ownerItemId === walker.id)) {
+			// End-step admission earns its first work quantum at the following boundary.
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			expect(
+				(yield* readFx).runtime.jobs.find((job) => job.ownerItemId === walker.id)
+					?.remainingMs,
+			).toBe(100);
 			return {
 				room,
 				walkerId: walker.id,
@@ -450,6 +458,7 @@ export const prepareFx = Effect.gen(function* () {
 				keptId: kept.id,
 				state: yield* savedStateFx,
 			};
+		}
 		yield* advanceRuntimeElapsedFx({
 			elapsedMs: 100,
 		});

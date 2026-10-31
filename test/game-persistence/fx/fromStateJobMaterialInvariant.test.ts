@@ -8,6 +8,7 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
+import type { RuntimeCheckIssueSchema } from "~/game-runtime/schema/RuntimeCheckIssueSchema";
 
 const config = createJobTestConfig();
 const job = {
@@ -44,9 +45,29 @@ const consumedRoot = {
 		inputIndex: 0,
 	},
 };
+const consumedRoots = [
+	consumedRoot,
+	{
+		...consumedRoot,
+		id: "runtime:consumed-root:2",
+	},
+	{
+		...consumedRoot,
+		id: "runtime:consumed-root:3",
+	},
+];
+const reservedRoot = {
+	id: "runtime:reserved-tool",
+	itemUid: "tool",
+	location: {
+		scope: "reserved" as const,
+		jobId: job.id,
+		inputIndex: 1,
+	},
+};
 
 describe("fromStateFx job material invariants", () => {
-	it("accepts the canonical empty consumed root produced by authoritative start", () => {
+	it("hydrates paid cohorts and rejects missing, oversized or misclassified Job materials", () => {
 		const state = {
 			cheats: {
 				enabled: false,
@@ -64,7 +85,8 @@ describe("fromStateFx job material invariants", () => {
 			},
 			items: [
 				owner,
-				consumedRoot,
+				...consumedRoots,
+				reservedRoot,
 			],
 			jobs: [
 				job,
@@ -84,6 +106,125 @@ describe("fromStateFx job material invariants", () => {
 		expect(runtime.items.find((item) => item.id === consumedRoot.id)?.location).toEqual(
 			consumedRoot.location,
 		);
+		const invalidCohorts = [
+			{
+				items: [
+					owner,
+				],
+				issue: {
+					type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
+					jobId: job.id,
+					ownerItemId: owner.id,
+					inputIndex: 0,
+					quantity: 0,
+					required: {
+						min: 3,
+						max: 3,
+					},
+				},
+			},
+			{
+				items: [
+					owner,
+					...consumedRoots,
+					{
+						...consumedRoot,
+						id: "runtime:excess",
+					},
+					reservedRoot,
+				],
+				issue: {
+					type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
+					jobId: job.id,
+					ownerItemId: owner.id,
+					inputIndex: 0,
+					quantity: 4,
+					required: {
+						min: 3,
+						max: 3,
+					},
+				},
+			},
+			{
+				items: [
+					owner,
+					...consumedRoots.map((item) => ({
+						...item,
+						location: {
+							...item.location,
+							scope: "reserved" as const,
+						},
+					})),
+					reservedRoot,
+				],
+				issue: {
+					type: RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
+					jobId: job.id,
+					itemId: consumedRoot.id,
+					location: {
+						...consumedRoot.location,
+						scope: "reserved" as const,
+					},
+					reason: "mode-mismatch",
+				},
+			},
+			{
+				items: [
+					owner,
+					...consumedRoots,
+					{
+						...reservedRoot,
+						location: {
+							...reservedRoot.location,
+							scope: "job" as const,
+						},
+					},
+				],
+				issue: {
+					type: RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
+					jobId: job.id,
+					itemId: reservedRoot.id,
+					location: {
+						...reservedRoot.location,
+						scope: "job" as const,
+					},
+					reason: "mode-mismatch",
+				},
+			},
+		] satisfies ReadonlyArray<{
+			readonly items: StateSchema.Type["items"];
+			readonly issue: RuntimeCheckIssueSchema.Type;
+		}>;
+		for (const { items, issue } of invalidCohorts) {
+			const rejected = Effect.runSync(
+				Effect.flip(
+					fromStateFx({
+						state: {
+							...state,
+							items,
+							jobs: [
+								{
+									...job,
+									remainingMs: 0,
+								},
+							],
+						},
+					}),
+				).pipe(
+					useGameFx({
+						config,
+					}),
+				),
+			);
+			expect(rejected).toMatchObject({
+				_tag: "RuntimeInvalidError",
+				result: {
+					issues: expect.arrayContaining([
+						issue,
+					]),
+				},
+			});
+		}
 	});
 
 	it("rejects persisted consumed roots with nested owned descendants", () => {
@@ -286,6 +427,7 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 		},
 		items: [
 			owner,
+			...consumedRoots,
 			{
 				id: "runtime:reserved-worker",
 				itemUid: "forge",

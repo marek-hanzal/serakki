@@ -143,6 +143,7 @@ describe("Game session host capabilities", () => {
 				expect(session.getSnapshotFn().jobs).toHaveLength(1);
 				yield* TestClock.adjust(200);
 				yield* Deferred.await(completed);
+				yield* TestClock.adjust(100);
 				yield* Deferred.await(savedOutput);
 				expect(session.getSnapshotFn().jobs).toHaveLength(0);
 				expect(

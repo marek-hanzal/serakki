@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
+import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
@@ -16,20 +17,30 @@ import {
 } from "~test/production-input/fx/autofillMaterialSubtree.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 
-const dispatchFx = Effect.fn("dispatchFx")(function* (lineUid: string | null = null) {
+const receiver = {
+	ownerItemId: "receiver",
+	executionUid: readItemLineUseUidFn({
+		type: "production",
+		uid: "recycle",
+	}),
+};
+
+const dispatchFx = Effect.fn("dispatchFx")(function* (
+	lineUid: string | null = null,
+	queued = true,
+) {
 	yield* setLineSelectionFx({
 		ownerItemId: "source",
 		selection: "default",
 		productionUid: lineUid,
 	});
 	const before = yield* readRuntimeFx();
-	yield* enqueueLineFx({
-		ownerItemId: "receiver",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "recycle",
-		}),
-	});
+	if (queued) yield* enqueueLineFx(receiver);
+	else
+		yield* autofillLineInputFx({
+			...receiver,
+			inputIndex: 0,
+		});
 	yield* advanceRuntimeElapsedFx({
 		elapsedMs: 100,
 	});
@@ -50,7 +61,7 @@ const dispatchFx = Effect.fn("dispatchFx")(function* (lineUid: string | null = n
 });
 
 const settleDeliveryFx = Effect.fn("settleDeliveryFx")(function* (lineUid: string | null = null) {
-	const dispatched = yield* dispatchFx(lineUid);
+	const dispatched = yield* dispatchFx(lineUid, false);
 	yield* advanceRuntimeElapsedFx({
 		elapsedMs: dispatched.location.remainingDurationMs,
 	});
@@ -83,6 +94,7 @@ describe("Autofill material subtree ownership", () => {
 			Effect.runSync(
 				Effect.gen(function* () {
 					yield* settleDeliveryFx(lineUid);
+					yield* enqueueLineFx(receiver);
 					yield* advanceRuntimeElapsedFx({
 						elapsedMs: 100,
 					});
@@ -125,6 +137,7 @@ it.each([
 			Effect.gen(function* () {
 				const dispatched = yield* settleDeliveryFx(lineUid);
 				expect(dispatched.location.origin).toEqual(origin);
+				yield* enqueueLineFx(receiver);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});

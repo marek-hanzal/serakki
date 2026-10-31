@@ -138,6 +138,14 @@ describe("job checker snapshot indexes", () => {
 					reason: "remaining-exceeds-duration",
 				}),
 			),
+			...owner.item.lines[0].input.map((input, inputIndex) => ({
+				type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
+				jobId: job.id,
+				ownerItemId: owner.id,
+				inputIndex,
+				quantity: 0,
+				required: input.quantity,
+			})),
 		]);
 	});
 
@@ -300,16 +308,33 @@ describe("job checker snapshot indexes", () => {
 			id: `job:${item.id}`,
 			ownerItemId: item.id,
 		}));
-		const materials: RuntimeItemSchema.Type[] = jobs.map((active) => ({
-			...owner,
-			id: `material:${active.id}`,
-			item: config.items.water!,
-			location: {
-				scope: "job",
-				jobId: active.id,
-				inputIndex: 0,
+		const materials: RuntimeItemSchema.Type[] = jobs.flatMap((active) => [
+			...Array.from(
+				{
+					length: 3,
+				},
+				(_, index) => ({
+					...owner,
+					id: `material:${active.id}:${index}`,
+					item: config.items.water,
+					location: {
+						scope: "job" as const,
+						jobId: active.id,
+						inputIndex: 0,
+					},
+				}),
+			),
+			{
+				...owner,
+				id: `tool:${active.id}`,
+				item: config.items.tool,
+				location: {
+					scope: "reserved" as const,
+					jobId: active.id,
+					inputIndex: 1,
+				},
 			},
-		}));
+		]);
 		const runtime = runtimeFn({
 			items: countedFn([
 				...owners,
@@ -332,6 +357,6 @@ describe("job checker snapshot indexes", () => {
 				runtime,
 			}),
 		).toEqual([]);
-		expect(visits).toBeLessThanOrEqual(8 * count * 2);
+		expect(visits).toBeLessThanOrEqual(8 * (owners.length + materials.length));
 	});
 });

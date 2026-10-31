@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createConfigFn, readCheckedFx, setupFx } from "./replacementSchedule.test/fixture";
 
@@ -12,7 +12,7 @@ it("does not retroactively age a fresh Lifetime or implicitly remove its survivi
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* setupFx;
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "mover",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
@@ -67,7 +67,7 @@ it.each([
 		Effect.runSync(
 			Effect.gen(function* () {
 				const before = yield* setupFx;
-				yield* enqueueLineFx({
+				yield* startLineFx({
 					ownerItemId: "mover",
 					executionUid: readItemLineUseUidFn({
 						type: "production",
@@ -119,7 +119,7 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* setupFx;
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "mover",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
@@ -226,7 +226,7 @@ it("transport still ages the preserved schedule using its step-start physical ru
 	Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* setupFx;
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "mover",
 				executionUid: readItemLineUseUidFn({
 					type: "production",
