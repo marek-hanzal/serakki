@@ -22,13 +22,30 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 		match(issue)
 			.with(
 				{
-					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					code: P.union(
+						DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+						DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
+					),
 					reference: P.union(
 						DiagnosticRecordEntityEnumSchema.enum.Condition,
 						DiagnosticRecordEntityEnumSchema.enum.RuleSet,
 						DiagnosticRecordEntityEnumSchema.enum.Influence,
 						DiagnosticRecordEntityEnumSchema.enum.Line,
+						DiagnosticRecordEntityEnumSchema.enum.Counter,
 					),
+				},
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					path: [
+						"items",
+						P.string,
+						...P.array(),
+						"target",
+						"query",
+						"selector",
+						"itemUid",
+					],
 				},
 				{
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,

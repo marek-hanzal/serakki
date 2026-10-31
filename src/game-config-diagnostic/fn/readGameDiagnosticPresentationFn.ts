@@ -12,6 +12,7 @@ const diagnosticTitles = {
 	"resource:unused": "Unused resource",
 	"source:duplicate-provider": "Duplicate source provider",
 	"config:missing-reference": "Missing configuration reference",
+	"influence:incompatible": "Incompatible Influence",
 	"source:schema-invalid": "Invalid source value",
 	"outcome:position-invalid": "Invalid outcome drop origin",
 	"source:schema-reference-conflict": "Conflicting schema references",
@@ -58,6 +59,9 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 			(diagnostic) => diagnostic.resourceUid,
 		)
 		.with(
+			{
+				code: "influence:incompatible",
+			},
 			{
 				code: "config:missing-reference",
 			},

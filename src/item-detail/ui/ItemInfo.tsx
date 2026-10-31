@@ -66,7 +66,7 @@ export const ItemInfo = ({
 	children,
 }: ItemInfoProps) => {
 	const { translate } = useGameTranslation();
-	const { translateItemFn } = useGamePackTranslation();
+	const { translateItemFn, translateCounterFn } = useGamePackTranslation();
 
 	const lifetimeProgress =
 		detail.lifetime === undefined ||
@@ -168,6 +168,38 @@ export const ItemInfo = ({
 						{translateItemFn(detail.itemUid, "title", detail.title)}
 						{stale ? translate(" · Gone") : null}
 					</h2>
+					{(detail.counters?.length ?? 0) === 0 ? null : (
+						<dl
+							className="grid shrink-0 gap-1.5"
+							data-ui="ItemCounters"
+						>
+							{detail.counters?.map((counter) => (
+								<div
+									key={counter.uid}
+									className="flex min-w-0 items-baseline justify-between gap-4"
+								>
+									<dt className="min-w-0 truncate text-sm text-muted">
+										{translateCounterFn(
+											detail.itemUid,
+											counter.uid,
+											counter.title,
+										)}
+									</dt>
+									<dd className="shrink-0 text-sm tabular-nums text-muted">
+										{counter.min === undefined ? null : (
+											<span>{counter.min} ≤ </span>
+										)}
+										<strong className="text-base font-semibold text-foreground">
+											{counter.value}
+										</strong>
+										{counter.max === undefined ? null : (
+											<span> ≤ {counter.max}</span>
+										)}
+									</dd>
+								</div>
+							))}
+						</dl>
+					)}
 					{requirements === undefined || requirements === null ? null : (
 						<div
 							className="shrink-0 empty:hidden"

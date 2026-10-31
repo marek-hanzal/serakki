@@ -29,6 +29,7 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | In stack | Whether the Item being checked is sleeping in a stack, or belongs to an Inventory carried by a sleeping Item. The visible top does not count just because it has older forms underneath. |
 | Illumination | Whether enough light reaches the starting cell, or whether it stays below a chosen limit. |
 | Time of day | Whether the world clock is within the chosen game-time window. |
+| Counter value | Whether a Counter on this Item or any selected matching Item meets the numeric requirement. |
 
 Choose the Item and search area for an Item check. The search-area menu explains where each option looks.
 
@@ -41,6 +42,16 @@ For example, a minimum of **0.1** can require some light to work by. A maximum o
 **Time of day** follows the game's clock, not time spent waiting in real life. Enter **6** or **06:00** for six in the morning. Both ends are included: **06:00–18:00** accepts that daytime window, while **22:00–06:00** crosses midnight and accepts the night. Equal times match only that exact time; use **Fixed result → Always** if you want all day.
 
 Use these checks together for something like **Daylight work**: the clock must be between **06:00 and 18:00**, and there must be enough light at the work site. Neither check needs you to choose an Item.
+
+## Counter values
+
+Create Counter definitions in this Item's **Logic → Counters** section, then choose **Counter value** when adding a Rule. **This Item** checks the exact instance running the action. **Selected Items** uses the chosen Item definition and search area; at least one matching instance must pass. No matching instance means the Rule fails.
+
+Choose the Counter and enter a minimum, a maximum, or both. **At least** and **At most** include the boundary value; **More than** and **Less than** exclude it. For example, **Energy · More than 5** accepts 5.01 and rejects 5. Equal included bounds require the exact value. Values support two decimal places.
+
+These checks compose with hints and NOT in the same way as other Rules. A Counter requirement checks a fact; use a **Counter outcome** to change the value. A missing Counter is a configuration error, not a value of zero.
+
+Counter Rules may also control Influences. When an Influence changes a Counter's bound and clips its value at the end of a step, the resulting answer is used at the next step. The game performs one shared evaluation per step.
 
 ## Require the opposite
 

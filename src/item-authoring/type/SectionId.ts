@@ -6,6 +6,7 @@ const SectionIds = [
 	"rulesets",
 	"conditions",
 	"influences",
+	"counters",
 	"lines",
 	"production",
 	"interval",

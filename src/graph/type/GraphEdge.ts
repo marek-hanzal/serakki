@@ -6,6 +6,7 @@ import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import type { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import type { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import type { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 
 export interface GraphEdge {
 	readonly id: string;
@@ -25,6 +26,7 @@ export interface GraphEdge {
 		readonly input?: InputSchema.Type;
 		readonly rule?: RuleSchema.Type;
 		readonly condition?: WhenSchema.Type;
+		readonly counterRule?: CounterRuleSchema.Type;
 		readonly outcome?: OutcomeSchema.Type;
 		readonly setId?: string;
 		readonly setIndex?: number;

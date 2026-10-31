@@ -23,7 +23,7 @@ CREATE TABLE lines AS SELECT i.uid AS item_uid, l.key AS line_index,
  FROM items i, json_each(i.json,'$.lines') l;
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
-CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, substr(owner_id,6) AS owner_item_uid, line_uid, execution_uid, use_type,
+CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) AS owner_item_uid, line_uid, execution_uid, use_type,
  json_extract(json,'$.execution.sourceUid') AS source_uid,
  json_extract(json,'$.execution.artwork') AS artwork_uid,
  json_extract(json,'$.execution.runtimeMs') AS runtime_ms,
@@ -48,7 +48,7 @@ CREATE TABLE merges AS SELECT i.uid AS item_uid, m.key AS merge_index,
  json_extract(m.value,'$.target.itemUid') AS target_item_uid,
  json_extract(m.value,'$.result') AS result_item_uid, m.value AS json
  FROM items i, json_each(i.json,'$.merge') m;
-CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, substr(o.owner_id,6) AS owner_item_uid, s.key AS set_index,
+CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) AS owner_item_uid, s.key AS set_index,
  json_extract(s.value,'$.weight') AS weight,
  json_extract(s.value,'$.enable') AS enable_condition_uid,
  json_extract(s.value,'$.disable') AS disable_condition_uid, s.value AS json
@@ -59,6 +59,9 @@ CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.owner_item_uid, s.set_ind
 CREATE TABLE outcomes AS SELECT r.operation_id, r.owner_item_uid, r.set_index, r.roll_index, o.key AS outcome_index,
  json_extract(o.value,'$.type') AS type, json_extract(o.value,'$.itemUid') AS item_uid,
  json_extract(o.value,'$.quantity.min') AS quantity_min, json_extract(o.value,'$.quantity.max') AS quantity_max,
+ json_extract(o.value,'$.counterUid') AS counter_uid,
+ CASE WHEN json_extract(o.value,'$.type')='counter' THEN coalesce(json_extract(o.value,'$.target.query.selector.itemUid'),r.owner_item_uid) END AS counter_owner_item_uid,
+ json_extract(o.value,'$.operation') AS counter_operation, json_extract(o.value,'$.amount') AS counter_amount,
  json_extract(o.value,'$.enable') AS enable_condition_uid,
  json_extract(o.value,'$.disable') AS disable_condition_uid, o.value AS json
  FROM outcome_rolls r, json_each(r.json,'$.outcome') o;
@@ -90,6 +93,28 @@ CREATE TABLE influences AS SELECT i.uid AS owner_item_uid, j.key AS influence_in
  json_array('items',i.uid,'influences',j.key) AS source_json, j.value AS json
  FROM items i,json_each(i.json,'$.influences') j;
 CREATE UNIQUE INDEX influences_owner_uid ON influences(owner_item_uid,uid);
+CREATE TABLE counters AS SELECT i.uid AS owner_item_uid, j.key AS counter_index,
+ json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.name') AS name,
+ json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.initial') AS initial_value,
+ json_extract(j.value,'$.min') AS minimum, json_extract(j.value,'$.max') AS maximum,
+ json_array('items',i.uid,'counters',j.key) AS source_json, j.value AS json
+ FROM items i,json_each(i.json,'$.counters') j;
+CREATE UNIQUE INDEX counters_owner_uid ON counters(owner_item_uid,uid);
+CREATE TABLE counter_influences AS SELECT c.owner_item_uid, c.uid AS counter_uid,
+ j.key AS influence_index, j.value AS influence_uid,
+ json_insert(c.source_json,'$[#]','influences','$[#]',j.key) AS source_json
+ FROM counters c,json_each(c.json,'$.influences') j;
+CREATE INDEX counter_influences_counter ON counter_influences(owner_item_uid,counter_uid);
+CREATE TABLE counter_rules AS SELECT r.owner_item_uid, r.uid AS rule_set_uid, j.key AS rule_index,
+ coalesce(json_extract(j.value,'$.target.query.selector.itemUid'),r.owner_item_uid) AS counter_owner_item_uid,
+ json_extract(j.value,'$.counterUid') AS counter_uid, json_extract(j.value,'$.target.type') AS target_type,
+ json_extract(j.value,'$.target.query.distance') AS distance,
+ json_extract(j.value,'$.min') AS minimum, json_extract(j.value,'$.max') AS maximum,
+ json_extract(j.value,'$.minInclusive') AS minimum_inclusive, json_extract(j.value,'$.maxInclusive') AS maximum_inclusive,
+ json_extract(j.value,'$.not') AS is_negated,
+ json_insert(r.source_json,'$[#]','rules','$[#]',j.key) AS source_json, j.value AS json
+ FROM rule_sets r,json_each(r.json,'$.rules') j WHERE json_extract(j.value,'$.type')='counter';
+CREATE INDEX counter_rules_target ON counter_rules(counter_owner_item_uid,counter_uid);
 CREATE TABLE materials AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
  FROM project p,json_each(p.config_json,'$.materials') j;
 CREATE TABLE atmospheres AS SELECT json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, j.value AS json
@@ -123,7 +148,13 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		conditions:
 			"One Item-local Condition, keyed by (owner_item_uid,uid). Join every gate using BOTH its owner Item and condition UID. json.ruleSets contains local RuleSet UID references and independent NOT flags; source_json preserves its exact authored position.",
 		influences:
-			"One Item-local Influence, keyed by (owner_item_uid,uid). condition_uid resolves to conditions using BOTH owner_item_uid and uid. Production Influence references use the same owner. No effective runtime duration is computed.",
+			"One Item-local Influence, keyed by (owner_item_uid,uid). condition_uid resolves to conditions using BOTH owner_item_uid and uid. Production and Counter Influence references use the same owner. json.modifier retains the compatible duration or Counter-bound change. No effective runtime value or limit is computed.",
+		counters:
+			"One Item-local Counter definition, keyed by (owner_item_uid,uid). name is the technical replacement-transfer key; title is the English translatable player label. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
+		counter_influences:
+			"One ordered Counter-to-Influence reference, keyed by (owner_item_uid,counter_uid,influence_index). Join counters on owner_item_uid + counter_uid=uid and influences on the SAME owner_item_uid + influence_uid=uid. source_json keeps the exact occurrence. No conditions are evaluated.",
+		counter_rules:
+			"One Counter primitive occurrence, keyed by (owner_item_uid,rule_set_uid,rule_index). The RuleSet resolves on owner_item_uid; the selected Counter resolves on BOTH counter_owner_item_uid and counter_uid. Self reads the caller subject; query selects instances of the exact target Item. minimum/maximum are comparison bounds, with explicit inclusivity and primitive NOT. These predicates are not material consumption or Counter mutations.",
 		materials:
 			"One reusable artwork Material definition, selected by Item json.artwork.materialUid. Image references remain exact resource UIDs in json.",
 		atmospheres:
@@ -138,7 +169,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 	guide: `Read-only analytical SQLite projection; no Runtime, Board state, feasibility or acquisition estimates.
 Start with sql_schema, then small SELECTs; use LIMIT and explicit ORDER BY for repeatable pages.
 SQL values: TEXT/INTEGER/REAL/NULL; booleans are 0/1. All *_ms columns are milliseconds; indexes are zero-based. json/config_json/source_json columns are JSON TEXT, preserved as strings in JSONL. Use json_extract, json_each or json_tree to explore every field, including fields without normalized columns.
-Logic UIDs are scoped to one Item. Always join rule_sets, conditions and influences on owner_item_uid AND uid; a UID-only join mixes unrelated definitions.
+Logic UIDs are scoped to one Item. Always join rule_sets, conditions, influences and counters on owner_item_uid AND uid; a UID-only join mixes unrelated definitions. Counter rules and mutations carry counter_owner_item_uid separately from the operation/rule owner. Counter values, bounds, adjustments and amounts use authored decimal values; duration adjustments remain milliseconds in their modifier JSON.
 Only one read statement is admitted (SELECT, WITH, EXPLAIN). Bind ? placeholders through params, never interpolate values. Writes, ATTACH, transaction control and PRAGMA statements are rejected.
 Limits: 1000 rows, 256 KiB UTF-8 output, 5 seconds of SQL execution, 64 KiB SQL, 128 params, 16 MiB SQLite value length. Overflow/timeout is an error without partial results. Use aggregates or smaller LIMIT pages. JSONL is text, not transport streaming; no header, metadata rows or Markdown fences. Zero rows means empty text. Duplicate output column names require AS aliases. Large integers become exact decimal strings; BLOBs become lowercase hex strings; non-finite numbers are rejected (CAST AS TEXT to inspect them).
 Each call captures one accepted project snapshot; a publication/revision change rebuilds the entire database lazily. sql text identifies project/revision; JSONL rows contain only selected columns. To include freshness in JSONL, SELECT project_id,revision,... FROM project CROSS JOIN ... in that same query.

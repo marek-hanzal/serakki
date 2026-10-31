@@ -2,8 +2,9 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
-import { readSpaceReferenceIssuesFn } from "./readSpaceReferenceIssuesFn";
+import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { readItemOutcomePositionIssuesFn } from "~/game-config-validation/fn/readItemOutcomePositionIssuesFn";
+import { isMatching, P } from "ts-pattern";
 
 export namespace createItemAuthoringValidatorFn {
 	export interface Issue {
@@ -14,6 +15,20 @@ export namespace createItemAuthoringValidatorFn {
 
 /** Prepares project-relative checks for one published config, shared by forms and writes. */
 export const createItemAuthoringValidatorFn = (config: GameConfig) => {
+	const provenance = {
+		itemSourceById: new Map<string, string>(),
+	};
+	const priorReferenceIssues = new Set(
+		validateConfigReferencesFn({
+			config,
+			provenance,
+		}).map((issue) =>
+			JSON.stringify([
+				issue.path,
+				issue.message,
+			]),
+		),
+	);
 	const lineOwners = new Map<IdSchema.Type, Set<IdSchema.Type>>();
 	for (const owner of config.itemById.values())
 		for (const line of owner.lines) {
@@ -41,45 +56,60 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 					message: "Line UID is already owned by another item.",
 				});
 		}
-		const lineUids = new Set(item.lines.map(({ uid }) => uid));
-		const lineReferences = [
-			...(item.production?.lines ?? []).map((production, index) => ({
-				uid: production.lineUid,
-				path: [
-					"production",
-					"lines",
-					index,
-					"lineUid",
-				],
-			})),
-			...(
-				[
-					"interval",
-					"lifetime",
-				] as const
-			).flatMap((kind) =>
-				(item[kind]?.lines ?? []).map(({ lineUid }, index) => ({
-					uid: lineUid,
-					path: [
-						kind,
-						"lines",
-						index,
-						"lineUid",
+		const itemById = new Map(config.itemById);
+		itemById.set(item.uid, item);
+		for (const issue of validateConfigReferencesFn({
+			config: {
+				...config,
+				itemById,
+			},
+			provenance,
+		})) {
+			// Resource admission has its own owner; this form policy follows authored mechanics.
+			if (
+				!isMatching(
+					[
+						"items",
+						P.string,
+						P.union(
+							"ruleSets",
+							"conditions",
+							"influences",
+							"counters",
+							"lines",
+							"production",
+							"interval",
+							"lifetime",
+							"merge",
+						),
+						...P.array(),
 					],
-				})),
-			),
-		];
-		for (const reference of lineReferences)
-			if (!lineUids.has(reference.uid))
+					issue.path,
+				)
+			)
+				continue;
+			if (issue.path[0] === "items" && issue.path[1] === item.uid) {
 				issues.push({
-					path: reference.path,
-					message: "Select a Line defined on this Item.",
+					path: issue.path.slice(2),
+					message: issue.message,
 				});
-		for (const issue of readSpaceReferenceIssuesFn(item, config.spaces))
-			issues.push({
-				path: issue.path,
-				message: `space ${issue.spaceUid} does not exist. Select an existing space.`,
-			});
+			} else if (
+				!priorReferenceIssues.has(
+					JSON.stringify([
+						issue.path,
+						issue.message,
+					]),
+				)
+			) {
+				// Removing a Counter can invalidate a query owned by another Item.
+				issues.push({
+					path: [
+						"counters",
+					],
+					message: `${issue.path.join(".")}: ${issue.message}`,
+				});
+			}
+		}
 		return issues;
 	};
 };

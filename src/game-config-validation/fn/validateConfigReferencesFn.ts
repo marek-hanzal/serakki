@@ -19,6 +19,7 @@ import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
+import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
@@ -156,6 +157,61 @@ const validateOutcomeConditionsFn = ({
 				],
 	);
 
+/** Counter references keep the selected definition namespace explicit, including queries. */
+const validateCounterReferenceFn = ({
+	config,
+	item,
+	target,
+	counterUid,
+	path,
+	source,
+}: {
+	readonly config: GameConfig;
+	readonly item: ItemSchema.Type;
+	readonly target: CounterTargetSchema.Type;
+	readonly counterUid: string;
+	readonly path: DiagnosticPathSchema.Type;
+	readonly source?: string;
+}): GameDiagnosticsSchema.Type => {
+	const query = match(target)
+		.with(
+			{
+				type: "query",
+			},
+			({ query }) => query,
+		)
+		.otherwise(() => undefined);
+	const diagnostics =
+		query === undefined
+			? []
+			: validateSelectorReferenceFn({
+					config,
+					selector: query.selector,
+					path: [
+						...path,
+						"target",
+						"query",
+						"selector",
+					],
+					source,
+				});
+	const owner = query === undefined ? item : config.itemById.get(query.selector.itemUid);
+	if (owner !== undefined && !owner.counters?.some((counter) => counter.uid === counterUid))
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				...path,
+				"counterUid",
+			],
+			source,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Counter,
+			referenceId: counterUid,
+			message: `Counter ${counterUid} does not exist on Item ${owner.title}.`,
+		});
+	return diagnostics;
+};
+
 const validateOutcomeFn = ({
 	config,
 	item,
@@ -171,8 +227,31 @@ const validateOutcomeFn = ({
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	if (
-		drop.type === "playlist" &&
-		drop.playlistUid !== undefined &&
+		isMatching(
+			{
+				type: "counter",
+			},
+			drop,
+		)
+	)
+		diagnostics.push(
+			...validateCounterReferenceFn({
+				config,
+				item,
+				target: drop.target,
+				counterUid: drop.counterUid,
+				path,
+				source,
+			}),
+		);
+	if (
+		isMatching(
+			{
+				type: "playlist",
+				playlistUid: P.string,
+			},
+			drop,
+		) &&
 		!Object.hasOwn(config.music?.playlists ?? {}, drop.playlistUid)
 	) {
 		diagnostics.push({
@@ -189,7 +268,12 @@ const validateOutcomeFn = ({
 		});
 	}
 	if (
-		(drop.type === "item" || drop.type === "stack") &&
+		isMatching(
+			{
+				type: P.union("item", "stack"),
+			},
+			drop,
+		) &&
 		config.itemById.get(drop.itemUid) === undefined
 	) {
 		diagnostics.push({
@@ -284,6 +368,31 @@ const validateItemLogicReferencesFn = ({
 	for (const [setIndex, ruleSet] of item.ruleSets.entries()) {
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
 			if (
+				isMatching(
+					{
+						type: "counter",
+					},
+					rule,
+				)
+			)
+				diagnostics.push(
+					...validateCounterReferenceFn({
+						config,
+						item,
+						target: rule.target,
+						counterUid: rule.counterUid,
+						path: [
+							"items",
+							itemUid,
+							"ruleSets",
+							setIndex,
+							"rules",
+							ruleIndex,
+						],
+						source,
+					}),
+				);
+			if (
 				!isMatching(
 					{
 						query: P.any,
@@ -350,6 +459,44 @@ const validateItemLogicReferencesFn = ({
 			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 			referenceId: influence.conditionUid,
 		});
+	}
+	for (const [counterIndex, counter] of (item.counters ?? []).entries()) {
+		for (const [index, uid] of (counter.influences ?? []).entries()) {
+			const influence = item.influences.find((influence) => influence.uid === uid);
+			const compatible =
+				influence !== undefined &&
+				match(influence.modifier)
+					.with(
+						{
+							type: P.union("counter-multiplier", "counter-adjustment"),
+						},
+						(modifier) => counter[modifier.bound] !== undefined,
+					)
+					.otherwise(() => false);
+			if (compatible) continue;
+			diagnostics.push({
+				code:
+					influence === undefined
+						? DiagnosticCodeEnumSchema.enum.ConfigMissingReference
+						: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				source,
+				path: [
+					"items",
+					itemUid,
+					"counters",
+					counterIndex,
+					"influences",
+					index,
+				],
+				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
+				referenceId: uid,
+				message:
+					influence === undefined
+						? `Counter ${counter.title} references missing Influence ${uid}.`
+						: `Influence ${influence.title} must change an existing bound of Counter ${counter.title}.`,
+			});
+		}
 	}
 	return diagnostics;
 };
@@ -429,7 +576,39 @@ const validateItemLineUsesFn = ({
 			});
 		}
 		for (const [influenceIndex, influenceUid] of (production.influences ?? []).entries()) {
-			if (item.influences.some(({ uid }) => uid === influenceUid)) continue;
+			const influence = item.influences.find(({ uid }) => uid === influenceUid);
+			if (
+				influence !== undefined &&
+				isMatching(
+					{
+						modifier: {
+							type: P.union("duration-multiplier", "duration-adjustment"),
+						},
+					},
+					influence,
+				)
+			)
+				continue;
+			if (influence !== undefined) {
+				diagnostics.push({
+					code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
+					severity: DiagnosticSeverityEnumSchema.enum.Error,
+					source,
+					path: [
+						"items",
+						itemUid,
+						"production",
+						"lines",
+						index,
+						"influences",
+						influenceIndex,
+					],
+					reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
+					referenceId: influenceUid,
+					message: `Production ${production.uid} requires a duration Influence; ${influence.title} changes a Counter bound.`,
+				});
+				continue;
+			}
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,

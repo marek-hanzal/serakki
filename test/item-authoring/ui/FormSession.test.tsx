@@ -17,6 +17,8 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Form } from "~/item-authoring/ui/Form";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
+import { CountersSection } from "~/item-authoring/ui/CountersSection";
+import { RuleSetsSection } from "~/item-authoring/ui/RuleSetsSection";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
@@ -566,15 +568,17 @@ describe("item section form session", () => {
 	});
 });
 
-it("keeps duplicated Line and Production identities independent through Save", async () => {
+it("keeps duplicated identities and unsaved local references together through Save", async () => {
 	let session: ReturnType<typeof useFormSession> | undefined;
 	const Probe = ({
 		section = "lines",
 	}: {
-		readonly section?: "lines" | "production" | "conditions";
+		readonly section?: "lines" | "production" | "conditions" | "counters" | "rulesets";
 	}) => {
 		session = useFormSession();
 		if (section === "conditions") return <ConditionsSection />;
+		if (section === "counters") return <CountersSection />;
+		if (section === "rulesets") return <RuleSetsSection />;
 		return section === "production" ? <ProductionSection /> : <LinesSection />;
 	};
 	const configured = ItemSchema.parse({
@@ -657,6 +661,78 @@ it("keeps duplicated Line and Production identities independent through Save", a
 	expect(enable.value).toBe("Draft permission");
 	expect(state.saveItem).not.toHaveBeenCalled();
 
+	await renderSection(<Probe section="counters" />, "counters");
+	const addCounter = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioItemCountersCollection"] [data-ui="StudioCollectionAdd"]',
+	);
+	if (addCounter === null) throw new Error("Missing Add Counter.");
+	await act(async () => addCounter.click());
+	expect(
+		container.querySelector('[data-ui="CounterFields"] [data-ui-invalid="true"]'),
+	).toBeNull();
+	const counterUid = session.form.state.values.counters[0]?.uid;
+	if (counterUid === undefined) throw new Error("Missing draft Counter.");
+	for (const [field, value] of [
+		[
+			"name",
+			"energy",
+		],
+		[
+			"title",
+			"Energy",
+		],
+		[
+			"initial",
+			"4.25",
+		],
+		[
+			"min",
+			"0",
+		],
+		[
+			"max",
+			"10",
+		],
+	]) {
+		const input = container.querySelector<HTMLInputElement>(
+			`input[name="counter-${counterUid}-${field}"]`,
+		);
+		if (input === null) throw new Error(`Missing Counter ${field} input.`);
+		await changeInput(input, value);
+	}
+	expect((configured.counters ?? []).some(({ uid }) => uid === counterUid)).toBe(false);
+	await act(async () =>
+		session?.form.setFieldValue("ruleSets[0].rules", [
+			{
+				type: "counter",
+				target: {
+					type: "self",
+				},
+				counterUid: "",
+				min: 1,
+				minInclusive: true,
+				maxInclusive: true,
+				not: false,
+			},
+		]),
+	);
+	await renderSection(<Probe section="rulesets" />, "rulesets");
+	const counterPicker = container.querySelector<HTMLInputElement>(
+		'[data-ui="CounterTargetControl"] input[placeholder="Choose a Counter…"]',
+	);
+	if (counterPicker === null) throw new Error("Missing Counter picker.");
+	await act(async () => counterPicker.focus());
+	const counterOption = document.querySelector<HTMLButtonElement>(
+		'[data-action="select energy"]',
+	);
+	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
+	await act(async () => counterOption.click());
+	expect(session.form.state.values.ruleSets[0].rules[0]).toMatchObject({
+		type: "counter",
+		counterUid,
+	});
+	expect(state.saveItem).not.toHaveBeenCalled();
+
 	await renderSection(<Probe section="production" />, "production");
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioProductionBindingsCollection"] [data-ui="StudioCollectionDuplicate"]',
@@ -698,6 +774,20 @@ it("keeps duplicated Line and Production identities independent through Save", a
 		runtimeMs: 1_000,
 	});
 	expect(saved.production.lines[0].default).toBe(false);
+	expect(saved.counters).toEqual([
+		expect.objectContaining({
+			uid: counterUid,
+			name: "energy",
+			title: "Energy",
+			initial: 4.25,
+			min: 0,
+			max: 10,
+		}),
+	]);
+	expect(saved.ruleSets[0].rules[0]).toMatchObject({
+		type: "counter",
+		counterUid,
+	});
 });
 
 beforeAll(() => {

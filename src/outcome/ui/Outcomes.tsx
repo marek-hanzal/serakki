@@ -1,11 +1,12 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Info } from "lucide-react";
 import { twMerge } from "tailwind-merge";
-import { isMatching, match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { ReactNode } from "react";
 
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 
 type OutcomesVariant = "compact" | "studio-tree";
 
@@ -16,6 +17,7 @@ type NonItemOutcome =
 	| OutcomeProjection.Playlist
 	| OutcomeProjection.Stack
 	| OutcomeProjection.Restore
+	| OutcomeProjection.Counter
 	| OutcomeProjection.Remove;
 
 // Keep the caller's concrete Item subtype for its render callbacks; a generic match loses it.
@@ -105,11 +107,55 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	readonly variant: OutcomesVariant;
 }) => {
 	const { translate } = useGameTranslation();
+	const { translateCounterFn, translateItemFn } = useGamePackTranslation();
 
 	const renderSpaceFn = (spaceUid: string, label: ReactNode) =>
 		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
 	const renderNonItemFn = (item: NonItemOutcome): ReactNode =>
 		match(item)
+			.with(
+				{
+					type: "counter",
+				},
+				(counter) => {
+					const title = match(counter)
+						.with(
+							{
+								title: P.string,
+								counterOwnerItemUid: P.string,
+							},
+							({ title, counterOwnerItemUid }) =>
+								translateCounterFn(counterOwnerItemUid, counter.counterUid, title),
+						)
+						.with(
+							{
+								title: P.string,
+							},
+							({ title }) => title,
+						)
+						.otherwise(() => translate("Counter not found."));
+					return (
+						<>
+							{title}
+							<strong className="ml-2 font-semibold tabular-nums text-accent">
+								{counter.operation === "add" ? "+" : "−"}
+								{counter.amount}
+							</strong>
+							{counter.targetItemTitle === undefined ||
+							counter.counterOwnerItemUid === undefined ? null : (
+								<span className="ml-2 text-muted">
+									·{" "}
+									{translateItemFn(
+										counter.counterOwnerItemUid,
+										"title",
+										counter.targetItemTitle,
+									)}
+								</span>
+							)}
+						</>
+					);
+				},
+			)
 			.with(
 				{
 					type: "stack",

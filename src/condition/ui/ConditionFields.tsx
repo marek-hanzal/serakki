@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ArrowDown, ArrowUp, GitBranch } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -18,11 +19,13 @@ import { Status } from "~/ui/ui/Status";
 /** Edits local RuleSet references without creating a second form or draft lifetime. */
 export const ConditionFields = ({
 	value,
+	ownerItem,
 	ruleSets,
 	validationIssues,
 	onChangeFn,
 }: {
 	readonly value: ConditionSchema.Type;
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly ruleSets: readonly RuleSetSchema.Type[];
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: ConditionSchema.Type) => void;
@@ -84,6 +87,7 @@ export const ConditionFields = ({
 					}
 				/>
 				<RuleSummary
+					ownerItem={ownerItem}
 					condition={value}
 					ruleSets={ruleSets}
 				/>

@@ -1,4 +1,6 @@
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { resolveCounterOutcomeFx } from "./resolveCounterOutcomeFx";
+import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
@@ -66,10 +68,23 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					entry,
 				): Effect.Effect<
 					ResolvedOutcome | undefined,
-					evaluateConditionFx.Error,
+					evaluateConditionFx.Error | CounterEvaluationError,
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)
+						.with(
+							{
+								type: "counter",
+							},
+							(outcome) =>
+								resolveCounterOutcomeFx({
+									outcome,
+									definitions,
+									origin,
+									contextRuntime,
+									subjectItemId: ownerItemId,
+								}),
+						)
 						.with(
 							{
 								type: "stack",

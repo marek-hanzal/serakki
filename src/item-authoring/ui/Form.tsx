@@ -51,6 +51,7 @@ interface FormProps extends PropsWithChildren {
 	readonly lineUid?: string;
 	readonly ruleSetUid?: string;
 	readonly conditionUid?: string;
+	readonly counterUid?: string;
 	readonly influenceUid?: string;
 	readonly productionUid?: string;
 	readonly resourceUid?: string;
@@ -74,6 +75,7 @@ export const Form = ({
 	lineUid,
 	ruleSetUid,
 	conditionUid,
+	counterUid,
 	influenceUid,
 	productionUid,
 	resourceUid,
@@ -112,6 +114,7 @@ export const Form = ({
 			lineUid={lineUid}
 			ruleSetUid={ruleSetUid}
 			conditionUid={conditionUid}
+			counterUid={counterUid}
 			influenceUid={influenceUid}
 			productionUid={productionUid}
 			resourceUid={resourceUid}

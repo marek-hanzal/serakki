@@ -56,6 +56,43 @@ export const InfluenceFields = ({
 						},
 					}),
 			},
+			...(
+				[
+					"min",
+					"max",
+				] as const
+			).flatMap((bound) => [
+				{
+					id: `counter-${bound}-multiplier`,
+					label: `Multiply ${bound === "min" ? "minimum" : "maximum"}`,
+					description: "Scale one Counter bound by a positive factor.",
+					icon: <X className="size-5" />,
+					onSelectFn: () =>
+						onChangeFn({
+							...value,
+							modifier: {
+								type: "counter-multiplier",
+								bound,
+								multiplier: 1,
+							},
+						}),
+				},
+				{
+					id: `counter-${bound}-adjustment`,
+					label: `Adjust ${bound === "min" ? "minimum" : "maximum"}`,
+					description: "Raise or lower one Counter bound by a fixed amount.",
+					icon: <Plus className="size-5" />,
+					onSelectFn: () =>
+						onChangeFn({
+							...value,
+							modifier: {
+								type: "counter-adjustment",
+								bound,
+								adjust: 0,
+							},
+						}),
+				},
+			]),
 		],
 		[
 			onChangeFn,
@@ -146,6 +183,67 @@ export const InfluenceFields = ({
 							/>
 						</StudioValueField>
 					))
+					.with(
+						{
+							type: "counter-multiplier",
+						},
+						(current) => (
+							<StudioNumberControl
+								name="influence-counter-multiplier"
+								label={`${current.bound === "min" ? "Minimum" : "Maximum"} multiplier`}
+								error={readStudioFormValidationErrorFn(
+									validationIssues,
+									"modifier",
+									"multiplier",
+								)}
+								clearLabel="Clear"
+								description="A positive factor applied to this Counter bound. Multipliers combine before fixed adjustments. A missing bound cannot be multiplied."
+								min={0.001}
+								step={0.01}
+								value={current.multiplier}
+								onChangeFn={(multiplier) =>
+									onChangeFn({
+										...value,
+										modifier: {
+											...current,
+											multiplier,
+										},
+									})
+								}
+							/>
+						),
+					)
+					.with(
+						{
+							type: "counter-adjustment",
+						},
+						(current) => (
+							<StudioNumberControl
+								name="influence-counter-adjustment"
+								label={`${current.bound === "min" ? "Minimum" : "Maximum"} adjustment`}
+								error={readStudioFormValidationErrorFn(
+									validationIssues,
+									"modifier",
+									"adjust",
+								)}
+								clearLabel="Clear"
+								description="A positive amount raises this bound; a negative amount lowers it. Fixed adjustments follow multipliers. A missing bound cannot be adjusted."
+								min={-1_000_000}
+								max={1_000_000}
+								step={0.01}
+								value={current.adjust}
+								onChangeFn={(adjust) =>
+									onChangeFn({
+										...value,
+										modifier: {
+											...current,
+											adjust,
+										},
+									})
+								}
+							/>
+						),
+					)
 					.with(
 						{
 							type: "duration-multiplier",

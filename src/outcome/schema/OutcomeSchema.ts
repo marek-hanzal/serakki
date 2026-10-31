@@ -7,8 +7,10 @@ import { PlaylistOutcomeSchema } from "./PlaylistOutcomeSchema";
 import { StackOutcomeSchema } from "./StackOutcomeSchema";
 import { RestoreOutcomeSchema } from "./RestoreOutcomeSchema";
 import { RemoveOutcomeSchema } from "./RemoveOutcomeSchema";
+import { CounterOutcomeSchema } from "./CounterOutcomeSchema";
 export const OutcomeSchema = z
 	.union([
+		CounterOutcomeSchema,
 		ItemOutcomeSchema,
 		MoveOutcomeSchema,
 		SpaceOutcomeSchema,

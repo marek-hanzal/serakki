@@ -1,3 +1,4 @@
+import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -25,6 +26,30 @@ import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialF
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 
+const counterChangeFn = (
+	operation: "add" | "subtract",
+	amount: number,
+): CounterOutcomeSchema.Type => ({
+	type: "counter",
+	counterUid: "charge",
+	target: {
+		type: "self",
+	},
+	operation,
+	amount,
+	...constantOutcomeConditions,
+});
+const ownerCounters = [
+	{
+		uid: "charge",
+		name: "charge",
+		title: "Charge",
+		initial: 8,
+		min: 0,
+		max: 10,
+	},
+];
+
 describe("Outcome settlement", () => {
 	it("retains the complete mixed roll and owner origin while only publishing the last Space", () => {
 		const outcome = tableFn([
@@ -50,13 +75,18 @@ describe("Outcome settlement", () => {
 				playlistUid: "night",
 				...constantOutcomeConditions,
 			},
+			counterChangeFn("add", 5),
+			counterChangeFn("subtract", 10.25),
+			counterChangeFn("add", 0.1),
+			counterChangeFn("add", 0.2),
 		]);
+		const config = configFn(outcome, 3, ownerCounters);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
 				const resolved = yield* resolveOutcomeTableFx({
-					definitions: configFn(outcome).items.owner,
-					ownerItemId: "test-outcome-owner",
+					definitions: config.items.owner,
+					ownerItemId: "owner-live",
 					origin,
 					outcome,
 				});
@@ -99,7 +129,7 @@ describe("Outcome settlement", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: configFn(outcome),
+					config,
 				}),
 			),
 		);
@@ -135,6 +165,22 @@ describe("Outcome settlement", () => {
 						type: "playlist",
 						playlistUid: "night",
 					},
+					...[
+						5,
+						-10.25,
+						0.1,
+						0.2,
+					].map((delta) => ({
+						type: "counter",
+						counterUid: "charge",
+						delta,
+						targets: [
+							{
+								itemId: "owner-live",
+								itemUid: "owner",
+							},
+						],
+					})),
 				],
 			},
 		]);
@@ -144,6 +190,25 @@ describe("Outcome settlement", () => {
 			}),
 		);
 		expect(result.transition.runtime.currentPlaylistUid).toBe("night");
+		expect(
+			result.transition.runtime.items.find((item) => item.id === "owner-live")?.counters,
+		).toEqual({
+			charge: {
+				min: 0,
+				max: 10,
+				value: 0.3,
+			},
+		});
+		expect(
+			result.transition.events
+				.filter((event) => event.type === "counter:changed")
+				.map((event) => event.state.value),
+		).toEqual([
+			10,
+			0,
+			0.1,
+			0.3,
+		]);
 		expect(result.repeated).toBe(result.transition);
 		expect(result.repeatedOutcome.type).toBe("noop");
 		expect(result.playlistOnly).toMatchObject({
@@ -185,6 +250,7 @@ describe("Outcome settlement", () => {
 
 	it("rolls navigation back with failed item placement, including repeated retries", () => {
 		const outcome = tableFn([
+			counterChangeFn("add", 5),
 			{
 				type: "playlist",
 				playlistUid: "ambient",
@@ -220,17 +286,20 @@ describe("Outcome settlement", () => {
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
 				const before = yield* readRuntimeFx();
+				const beforeTransition = yield* (yield* CommittedTransitionsFx).read;
 				const first = yield* settleFx(outcome);
 				const second = yield* settleFx(outcome);
 				return {
 					before,
+					beforeTransition,
+					afterTransition: yield* (yield* CommittedTransitionsFx).read,
 					after: yield* readRuntimeFx(),
 					first,
 					second,
 				};
 			}).pipe(
 				useGameFx({
-					config: configFn(outcome, 1),
+					config: configFn(outcome, 1, ownerCounters),
 				}),
 			),
 		);
@@ -248,6 +317,7 @@ describe("Outcome settlement", () => {
 			expect(attempt).not.toHaveProperty("effects");
 		}
 		expect(result.after).toEqual(result.before);
+		expect(result.afterTransition).toBe(result.beforeTransition);
 	});
 
 	it("uses the ordinary default queue and completes Space from a non-current Board", () => {

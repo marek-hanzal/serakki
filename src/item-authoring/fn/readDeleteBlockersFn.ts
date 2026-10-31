@@ -45,15 +45,25 @@ export const readDeleteBlockersFn = ({
 								"this item",
 							),
 							path: diagnostic.path,
-							forceDeletable: !isMatching(
-								[
-									"items",
-									P.string,
-									"ruleSets",
-									...P.array(),
-								],
-								diagnostic.path,
-							),
+							forceDeletable:
+								!isMatching(
+									[
+										"items",
+										P.string,
+										"ruleSets",
+										...P.array(),
+									],
+									diagnostic.path,
+								) &&
+								!isMatching(
+									[
+										"target",
+										"query",
+										"selector",
+										"itemUid",
+									],
+									diagnostic.path.slice(-4),
+								),
 						},
 					]
 				: [],

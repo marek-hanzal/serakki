@@ -1,4 +1,8 @@
 import { Markdown } from "~/ui/ui/Markdown";
+import { useStore } from "@tanstack/react-form";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
+import { CounterTargetControl } from "~/counter/ui/CounterTargetControl";
 import type { ReactNode } from "react";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { match } from "ts-pattern";
@@ -227,6 +231,70 @@ const StackOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<StackOutcom
 	);
 };
 
+const CounterOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<CounterOutcomeSchema.Type>) => {
+	const { form } = useFormSession();
+	const ownerItem = useStore(form.store, ({ values }) => values);
+	const validationIssues = useFormValidationIssues(value);
+	return (
+		<>
+			<CounterTargetControl
+				ownerItem={ownerItem}
+				target={value.target}
+				counterUid={value.counterUid}
+				validationIssues={validationIssues}
+				onChangeFn={(selected) =>
+					onChangeFn({
+						...value,
+						...selected,
+					})
+				}
+			/>
+			<div className="grid grid-cols-2 items-start gap-4">
+				<StudioChoiceControl
+					label="Change"
+					value={value.operation}
+					error={readStudioFormValidationErrorFn(validationIssues, "operation")}
+					options={[
+						{
+							value: "add",
+							label: "Add",
+						},
+						{
+							value: "subtract",
+							label: "Subtract",
+						},
+					]}
+					onChangeFn={(operation) =>
+						onChangeFn({
+							...value,
+							operation,
+						})
+					}
+				/>
+				<StudioNumberControl
+					label="Amount"
+					value={value.amount}
+					clearLabel="Clear"
+					min={0}
+					max={1_000_000}
+					step={0.01}
+					description="Add or subtract this amount from every selected instance. Each result clips to its applied bounds before the next operation. Use a Counter Rule when the action requires enough value first."
+					error={readStudioFormValidationErrorFn(validationIssues, "amount")}
+					onChangeFn={(amount) =>
+						onChangeFn({
+							...value,
+							amount,
+						})
+					}
+				/>
+			</div>
+		</>
+	);
+};
+
 const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcomeSchema.Type>) => {
 	const validationIssues = useFormValidationIssues(value);
 	if (value.space === "previous") return null;
@@ -370,6 +438,17 @@ export const OutcomeFields = ({
 	return (
 		<div className="grid gap-3">
 			{match(value)
+				.with(
+					{
+						type: "counter",
+					},
+					(outcome) => (
+						<CounterOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
 				.with(
 					{
 						type: "stack",

@@ -1,4 +1,5 @@
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
@@ -44,6 +45,7 @@ interface MergeRuntimeResult {
 }
 
 export type MergeRuntimeError =
+	| CounterEvaluationError
 	| ConditionEvaluationError
 	| InfluenceNotFoundError
 	| ItemJobScopedError

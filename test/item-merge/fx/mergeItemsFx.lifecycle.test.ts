@@ -2,6 +2,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import {
 	constantConditions,
 	constantLineConditions,
+	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -918,6 +919,92 @@ describe("mergeItemsFx participant lifecycle", () => {
 		const config = createLifecycleConfig({
 			effect: "replace",
 		});
+		config.items.target.counters = [
+			{
+				uid: "old-energy",
+				name: "energy",
+				title: "Energy",
+				initial: 2,
+				min: 0,
+				max: 10,
+			},
+			{
+				uid: "coincidental",
+				name: "heat",
+				title: "Heat",
+				initial: 1,
+				min: 0,
+				max: 10,
+			},
+			{
+				uid: "removed",
+				name: "removed",
+				title: "Removed",
+				initial: 4,
+				min: 0,
+				max: 10,
+			},
+		];
+		config.items.result.counters = [
+			{
+				uid: "new-energy",
+				name: "energy",
+				title: "Renamed player label",
+				initial: 2,
+				min: 0,
+				max: 5,
+			},
+			{
+				uid: "coincidental",
+				name: "luck",
+				title: "Luck",
+				initial: 3,
+				min: 0,
+				max: 10,
+			},
+			{
+				uid: "new",
+				name: "new",
+				title: "New",
+				initial: 7,
+				min: 0,
+				max: 10,
+			},
+		];
+		config.items.source.ruleSets = structuredClone(constantConditions.ruleSets);
+		config.items.source.conditions = structuredClone(constantConditions.conditions);
+		const merge = config.items.source.merge?.[0];
+		if (merge === undefined) throw new Error("Expected the replacement merge.");
+		merge.outcome = [
+			{
+				weight: 1,
+				...constantOutcomeConditions,
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "counter",
+								counterUid: "coincidental",
+								operation: "add",
+								amount: 5,
+								target: {
+									type: "query",
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "target",
+										},
+										distance: "any",
+									},
+								},
+								...constantOutcomeConditions,
+							},
+						],
+					},
+				],
+			},
+		];
 		const state = {
 			cheats: {
 				enabled: false,
@@ -935,7 +1022,26 @@ describe("mergeItemsFx participant lifecycle", () => {
 			},
 			items: [
 				boardItem("source", 0),
-				boardItem("target", 1),
+				{
+					...boardItem("target", 1),
+					counters: {
+						"old-energy": {
+							min: 0,
+							max: 10,
+							value: 9,
+						},
+						coincidental: {
+							min: 0,
+							max: 10,
+							value: 1,
+						},
+						removed: {
+							min: 0,
+							max: 10,
+							value: 4,
+						},
+					},
+				},
 			],
 			jobQueue: [],
 			jobs: [],
@@ -949,7 +1055,9 @@ describe("mergeItemsFx participant lifecycle", () => {
 			),
 		);
 
-		expect(Result.isSuccess(result.attempt)).toBe(true);
+		expect(result.attempt).toMatchObject({
+			_tag: "Success",
+		});
 		const beforeTarget = result.before.items.find((item) => item.id === "runtime:target");
 		const replaced = result.after.items.find((item) => item.id === "runtime:target");
 		expect(replaced).toMatchObject({
@@ -960,6 +1068,23 @@ describe("mergeItemsFx participant lifecycle", () => {
 			location: beforeTarget?.location,
 		});
 		expect(replaced?.revision).not.toBe(beforeTarget?.revision);
+		expect(replaced?.counters).toEqual({
+			"new-energy": {
+				min: 0,
+				max: 5,
+				value: 5,
+			},
+			coincidental: {
+				min: 0,
+				max: 10,
+				value: 3,
+			},
+			new: {
+				min: 0,
+				max: 10,
+				value: 7,
+			},
+		});
 	});
 
 	it("replaces a temporary target and initializes the result's own lifetime", () => {

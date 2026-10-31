@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Fragment, type ReactNode } from "react";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -23,6 +24,7 @@ type Props = (
 	  }
 ) & {
 	readonly wrap?: boolean;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 };
 
 interface SentenceFragment {
@@ -62,7 +64,11 @@ const negateFn = (content: ReactNode, not: boolean): ReactNode =>
 		content
 	);
 
-const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly SentenceFragment[] => {
+const ruleBodyFn = (
+	rule: RuleSchema.Type,
+	config: GameConfig,
+	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
+): readonly SentenceFragment[] => {
 	const valueFn = (text: string): SentenceFragment => ({
 		text,
 		emphasis: "value",
@@ -74,6 +80,102 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 	const itemFn = (uid: string) =>
 		valueFn(config.itemById.get(uid)?.title ?? (uid === "" ? "—" : `missing Item: ${uid}`));
 	return match(rule)
+		.with(
+			{
+				type: "counter",
+			},
+			(current) => {
+				const selectedItemUid = match(current.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => ownerItem?.uid,
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) => query.selector.itemUid,
+					)
+					.exhaustive();
+				const selectedItem = match(selectedItemUid)
+					.with(undefined, () => undefined)
+					.otherwise((uid) =>
+						uid === ownerItem?.uid ? ownerItem : config.itemById.get(uid),
+					);
+				const counter = selectedItem?.counters?.find(
+					({ uid }) => uid === current.counterUid,
+				);
+				const comparison: SentenceFragment[] = [];
+				if (current.min !== undefined)
+					comparison.push(
+						measureFn(
+							`${current.minInclusive ? "≥" : ">"} ${numberTextFn(current.min)}`,
+						),
+					);
+				if (current.max !== undefined) {
+					if (comparison.length > 0)
+						comparison.push({
+							text: " and ",
+						});
+					comparison.push(
+						measureFn(
+							`${current.maxInclusive ? "≤" : "<"} ${numberTextFn(current.max)}`,
+						),
+					);
+				}
+				return [
+					valueFn(
+						counter?.title ||
+							counter?.name ||
+							(current.counterUid === ""
+								? "—"
+								: `missing Counter: ${current.counterUid}`),
+					),
+					{
+						text: " on ",
+					},
+					...match(current.target)
+						.with(
+							{
+								type: "self",
+							},
+							() => [
+								{
+									text: "this Item",
+								},
+							],
+						)
+						.with(
+							{
+								type: "query",
+							},
+							({ query }) => [
+								{
+									text: "at least one ",
+								},
+								itemFn(query.selector.itemUid),
+								{
+									text: " ",
+								},
+								valueFn(ConditionDistancePresentation[query.distance].phrase),
+							],
+						)
+						.exhaustive(),
+					{
+						text: " is ",
+					},
+					...(comparison.length === 0
+						? [
+								{
+									text: "—",
+								},
+							]
+						: comparison),
+				];
+			},
+		)
 		.with(
 			{
 				type: "constant",
@@ -186,11 +288,12 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 export const readRuleSentenceFn = (
 	rule: RuleSchema.Type,
 	config: GameConfig,
+	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
 ): {
 	readonly text: string;
 	readonly content: ReactNode;
 } => {
-	const body = ruleBodyFn(rule, config);
+	const body = ruleBodyFn(rule, config, ownerItem);
 	const fragments: readonly SentenceFragment[] = rule.not
 		? [
 				{
@@ -240,14 +343,18 @@ export const readRuleSentenceFn = (
 	};
 };
 
-const ruleSetBodyFn = (ruleSet: RuleSetSchema.Type, config: GameConfig): ReactNode =>
+const ruleSetBodyFn = (
+	ruleSet: RuleSetSchema.Type,
+	config: GameConfig,
+	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
+): ReactNode =>
 	ruleSet.rules.length === 0 ? (
 		<em>add a Rule</em>
 	) : (
 		ruleSet.rules.map((rule, index) => (
 			<Fragment key={index}>
 				{index === 0 ? null : <span className="font-medium text-foreground"> and </span>}
-				{readRuleSentenceFn(rule, config).content}
+				{readRuleSentenceFn(rule, config, ownerItem).content}
 			</Fragment>
 		))
 	);
@@ -256,6 +363,7 @@ const conditionBodyFn = (
 	condition: ConditionSchema.Type,
 	ruleSets: readonly RuleSetSchema.Type[],
 	config: GameConfig,
+	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
 ): ReactNode =>
 	condition.ruleSets.map((reference, index) => {
 		const ruleSet = ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
@@ -267,7 +375,7 @@ const conditionBodyFn = (
 			) : (
 				<>
 					<strong className="font-semibold text-foreground">“{ruleSet.title}”</strong>:{" "}
-					{ruleSetBodyFn(ruleSet, config)}
+					{ruleSetBodyFn(ruleSet, config, ownerItem)}
 				</>
 			);
 		return (
@@ -286,7 +394,10 @@ export const RuleSummary = (props: Props) => {
 			{
 				ruleSet: P.select(P.not(undefined)),
 			},
-			(ruleSet) => (ruleSet.rules.length === 0 ? undefined : ruleSetBodyFn(ruleSet, config)),
+			(ruleSet) =>
+				ruleSet.rules.length === 0
+					? undefined
+					: ruleSetBodyFn(ruleSet, config, props.ownerItem),
 		)
 		.with(
 			{
@@ -296,7 +407,7 @@ export const RuleSummary = (props: Props) => {
 			({ condition, ruleSets }) =>
 				condition.ruleSets.length === 0
 					? undefined
-					: conditionBodyFn(condition, ruleSets, config),
+					: conditionBodyFn(condition, ruleSets, config, props.ownerItem),
 		)
 		.exhaustive();
 	const sentence =

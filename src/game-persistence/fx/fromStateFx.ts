@@ -23,6 +23,7 @@ const fromStateItemFx = Effect.fn("fromStateItemFx")(function* (state: StateItem
 		mergeSequence: state.mergeSequence,
 		inventories: state.inventories,
 		schedule: state.schedule,
+		counters: state.counters,
 		revision: yield* createRevisionFx(),
 	} satisfies RuntimeItemSchema.Type;
 });

@@ -98,6 +98,17 @@ export const readPackTranslationSlotsFn = (
 				}
 			}
 		}
+		for (const counter of item.counters ?? [])
+			addFn(
+				{
+					type: "counter",
+					ownerItemUid: itemUid,
+					counterUid: counter.uid,
+					field: "title",
+				},
+				`${itemRef} / Counter: ${counter.name} (${JSON.stringify(counter.uid)}) / Name`,
+				counter.title,
+			);
 	}
 
 	return slots;

@@ -9,7 +9,8 @@ export interface GraphNode {
 		| "atmosphere"
 		| "ruleset"
 		| "condition"
-		| "influence";
+		| "influence"
+		| "counter";
 	readonly title: string;
 	/** Item-local logic identity; absent on non-logic nodes. */
 	readonly ownerItemUid?: string;

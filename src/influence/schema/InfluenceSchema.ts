@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
+import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 
 /** A named Condition-gated change; each consumer owns compatible types and application. */
 export const InfluenceSchema = z
@@ -12,6 +13,26 @@ export const InfluenceSchema = z
 		modifier: z.discriminatedUnion(
 			"type",
 			[
+				z
+					.object({
+						type: z.literal("counter-multiplier"),
+						bound: z.enum([
+							"min",
+							"max",
+						]),
+						multiplier: z.number().positive(),
+					})
+					.strict(),
+				z
+					.object({
+						type: z.literal("counter-adjustment"),
+						bound: z.enum([
+							"min",
+							"max",
+						]),
+						adjust: CounterNumberSchema,
+					})
+					.strict(),
 				z
 					.object({
 						type: z.literal("duration-multiplier"),

@@ -15,6 +15,7 @@ export namespace FormContext {
 		readonly lineUid?: string;
 		readonly ruleSetUid?: string;
 		readonly conditionUid?: string;
+		readonly counterUid?: string;
 		readonly influenceUid?: string;
 		readonly productionUid?: string;
 	};

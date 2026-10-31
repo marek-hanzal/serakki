@@ -16,6 +16,7 @@ import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema
 import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
+import { CounterSchema } from "~/counter/schema/CounterSchema";
 
 /**
  * An Item's independent authored capabilities and reusable Line definitions.
@@ -61,6 +62,24 @@ export const ItemSchema = z
 		 */
 		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
 		lighting: ItemLightingSchema.optional(),
+		counters: z
+			.array(CounterSchema)
+			.refine(
+				(values) => new Set(values.map((counter) => counter.uid)).size === values.length,
+				"Counter UIDs must be unique within this Item.",
+			)
+			.refine(
+				(values) => new Set(values.map((counter) => counter.name)).size === values.length,
+				"Counter technical names must be unique within this Item.",
+			)
+			.optional()
+			.describe("This Item's named Counters; each runtime instance owns independent values.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-item-counter-uids",
+					"unique-item-counter-names",
+				],
+			}),
 		ruleSets: z
 			.array(RuleSetSchema)
 			.refine(

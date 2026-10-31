@@ -62,6 +62,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"merge-target-stack",
 				"restore-outcome",
 				"remove-outcome",
+				"counter-outcome",
 				"merge-restore",
 				"line-item-outcome",
 				"move-outcome",
@@ -95,6 +96,9 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"space-atmosphere",
 				"condition-ruleset",
 				"influence-condition",
+				"item-counter",
+				"counter-influence",
+				"rule-counter",
 				"start-space",
 				() => undefined,
 			)

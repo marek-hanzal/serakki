@@ -5,7 +5,8 @@ import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import type { ProductionSchema } from "~/production/schema/ProductionSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { match, P } from "ts-pattern";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
@@ -13,18 +14,28 @@ import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 
-interface ProductionInfluencesControlProps {
-	readonly value: ProductionSchema.Type["influences"];
+interface InfluenceBindingsControlProps {
+	readonly value?: readonly IdSchema.Type[];
+	readonly consumer:
+		| {
+				readonly type: "duration";
+		  }
+		| {
+				readonly type: "counter";
+				readonly min?: number;
+				readonly max?: number;
+		  };
 	readonly error?: string;
-	readonly onChangeFn: (value: ProductionSchema.Type["influences"]) => void;
+	readonly onChangeFn: (value: IdSchema.Type[] | undefined) => void;
 }
 
-/** Edits one Production's bindings; Influence settings remain in this Item’s Influences tab. */
-export const ProductionInfluencesControl = ({
+/** Both duration and Counter consumers select compatible changes from the same Item draft. */
+export const InfluenceBindingsControl = ({
 	value,
+	consumer,
 	error,
 	onChangeFn,
-}: ProductionInfluencesControlProps) => {
+}: InfluenceBindingsControlProps) => {
 	const { form } = useFormSession();
 	const influences = useStore(form.store, ({ values }) => values.influences);
 	const conditions = useStore(form.store, ({ values }) => values.conditions);
@@ -33,20 +44,54 @@ export const ProductionInfluencesControl = ({
 	const focusRequest = useFormValidationFocus(value);
 	const options = useMemo(
 		() =>
-			influences.map((influence) => ({
-				id: influence.uid,
-				label: influence.title,
-				meta:
-					influence.modifier === undefined
-						? "No change configured."
-						: readInfluenceChangeLabelFn(influence.modifier),
-				terms: [
-					influence.title,
-					influence.uid,
-				],
-			})),
+			influences
+				.filter(
+					(influence) =>
+						references.includes(influence.uid) ||
+						match({
+							consumer,
+							modifier: influence.modifier,
+						})
+							.with(
+								{
+									consumer: {
+										type: "duration",
+									},
+									modifier: {
+										type: P.union("duration-multiplier", "duration-adjustment"),
+									},
+								},
+								() => true,
+							)
+							.with(
+								{
+									consumer: {
+										type: "counter",
+									},
+									modifier: {
+										type: P.union("counter-multiplier", "counter-adjustment"),
+									},
+								},
+								({ consumer, modifier }) => consumer[modifier.bound] !== undefined,
+							)
+							.otherwise(() => false),
+				)
+				.map((influence) => ({
+					id: influence.uid,
+					label: influence.title,
+					meta:
+						influence.modifier === undefined
+							? "No change configured."
+							: readInfluenceChangeLabelFn(influence.modifier),
+					terms: [
+						influence.title,
+						influence.uid,
+					],
+				})),
 		[
 			influences,
+			consumer,
+			value,
 		],
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<string>) => {
@@ -56,10 +101,10 @@ export const ProductionInfluencesControl = ({
 	return (
 		<div
 			className="grid min-w-0 gap-4"
-			data-ui="ProductionInfluencesControl"
+			data-ui="InfluenceBindingsControl"
 		>
 			<StudioCollectionSelector
-				dataUi="StudioProductionInfluencesCollection"
+				dataUi="StudioInfluenceBindingsCollection"
 				label="Influences"
 				error={error}
 				focusRequest={focusRequest}

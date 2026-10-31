@@ -1,0 +1,21 @@
+import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { CounterBoundsSchema } from "./CounterBoundsSchema";
+import { CounterTargetSchema } from "./CounterTargetSchema";
+
+export const CounterRuleSchema = CounterBoundsSchema.safeExtend({
+	type: z.literal("counter"),
+	target: CounterTargetSchema,
+	counterUid: IdSchema,
+	minInclusive: z.boolean().default(true),
+	maxInclusive: z.boolean().default(true),
+}).meta({
+	...CounterBoundsSchema.meta(),
+	id: "CounterRuleSchema",
+	description:
+		"Compare a selected Counter against a numeric range. Bounds are inclusive unless explicitly made exclusive. Missing Counter state is an error, never an invented zero.",
+});
+export type CounterRuleSchema = typeof CounterRuleSchema;
+export namespace CounterRuleSchema {
+	export type Type = z.infer<CounterRuleSchema>;
+}

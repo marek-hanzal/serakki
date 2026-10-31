@@ -5,6 +5,7 @@ import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import { StackOutcomeSchema } from "~/outcome/schema/StackOutcomeSchema";
 import { RestoreOutcomeSchema } from "~/outcome/schema/RestoreOutcomeSchema";
 import { RemoveOutcomeSchema } from "~/outcome/schema/RemoveOutcomeSchema";
+import { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
@@ -45,6 +46,7 @@ export const readItemSchemaIssuesFn = (
 			.with("stack", () => StackOutcomeSchema)
 			.with("restore", () => RestoreOutcomeSchema)
 			.with("remove", () => RemoveOutcomeSchema)
+			.with("counter", () => CounterOutcomeSchema)
 			.with("space", () => SpaceOutcomeSchema)
 			.with("space-reset", () => SpaceResetOutcomeSchema)
 			.otherwise(() => undefined);

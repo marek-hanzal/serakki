@@ -1,4 +1,5 @@
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -223,6 +224,7 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 
 	return {
 		issues: [
+			...checkCounterStatesFn(runtime),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(
 					([space, state]) =>

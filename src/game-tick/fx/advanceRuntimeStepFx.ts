@@ -1,3 +1,4 @@
+import { settleCountersFx } from "~/counter/fx/settleCountersFx";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
@@ -222,22 +223,24 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	draft = dispatched.runtime;
 	facts.push(...dispatched.facts);
 
+	const completed = yield* settleCountersFx({
+		...draft,
+		time: advanceGameTimeFn(stepStart.time),
+		...(draft.atmosphereBySpace === undefined
+			? {}
+			: {
+					atmosphereBySpace: advanceAtmosphereTransitionsFn(
+						draft.atmosphereBySpace,
+						advanceGameTimeFn(0),
+					),
+				}),
+	});
+	facts.push(...completed.facts);
 	return {
 		facts,
 		runtime: settleRuntimeNavigationFn({
 			previousRuntime: stepStart,
-			runtime: {
-				...draft,
-				time: advanceGameTimeFn(stepStart.time),
-				...(draft.atmosphereBySpace === undefined
-					? {}
-					: {
-							atmosphereBySpace: advanceAtmosphereTransitionsFn(
-								draft.atmosphereBySpace,
-								advanceGameTimeFn(0),
-							),
-						}),
-			},
+			runtime: completed.runtime,
 		}),
 	} satisfies RuntimeStepResult;
 });

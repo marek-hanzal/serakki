@@ -17,6 +17,59 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 	const config = prepareGameConfigFn(
 		configFn({
 			A: itemFn("A", {
+				counters: [
+					{
+						uid: "energy",
+						name: "energy",
+						title: "Energy A",
+						initial: 2,
+						min: 0,
+						max: 10,
+						influences: [
+							"wind",
+						],
+					},
+				],
+				influences: [
+					{
+						uid: "wind",
+						title: "Wind",
+						conditionUid: "condition:always",
+						modifier: {
+							type: "counter-adjustment",
+							bound: "max",
+							adjust: 1,
+						},
+					},
+				],
+				ruleSets: constantConditions.ruleSets.map((set) =>
+					set.uid === "ruleset:always"
+						? {
+								...set,
+								rules: [
+									...set.rules,
+									{
+										type: "counter",
+										target: {
+											type: "query",
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "B",
+												},
+												distance: "any",
+											},
+										},
+										counterUid: "energy",
+										min: 1,
+										minInclusive: false,
+										maxInclusive: true,
+										not: false,
+									},
+								],
+							}
+						: set,
+				),
 				lines: [
 					lineFn("shared", {
 						outcome: outputFn("B"),
@@ -43,6 +96,15 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				},
 			}),
 			B: itemFn("B", {
+				counters: [
+					{
+						uid: "energy",
+						name: "energy",
+						title: "Energy B",
+						initial: -1,
+						max: 5,
+					},
+				],
 				ruleSets: constantConditions.ruleSets.map((set) =>
 					set.uid === "ruleset:always"
 						? {
@@ -153,6 +215,27 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				]),
 			},
 		]);
+		const counter = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 6,
+				kind: "query",
+				format: "jsonl",
+				params: [],
+				query: `SELECT r.owner_item_uid,r.counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
+			(SELECT count(*) FROM counter_influences ci JOIN influences i ON i.owner_item_uid=ci.owner_item_uid AND i.uid=ci.influence_uid) AS bound_influences
+			FROM counter_rules r JOIN counters c ON c.owner_item_uid=r.counter_owner_item_uid AND c.uid=r.counter_uid`,
+			}),
+		);
+		expect(JSON.parse(counter)).toEqual({
+			owner_item_uid: "A",
+			counter_owner_item_uid: "B",
+			title: "Energy B",
+			initial_value: -1,
+			minimum: null,
+			maximum: 5,
+			minimum_inclusive: 0,
+			bound_influences: 1,
+		});
 	} finally {
 		await Effect.runPromise(owner.closeFx);
 	}

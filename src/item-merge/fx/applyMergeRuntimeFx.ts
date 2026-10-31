@@ -1,4 +1,5 @@
 import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
+import { createCounterStatesFn } from "~/counter/fn/createCounterStatesFn";
 import { discardRuntimeStackFx } from "~/game-runtime/fx/discardRuntimeStackFx";
 import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { resolveSpaceDropOriginFx } from "~/item-placement/fx/resolveSpaceDropOriginFx";
@@ -217,6 +218,10 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 					});
 					const replacementWithSequence = {
 						...replacement,
+						counters: createCounterStatesFn(resultItem.counters ?? [], {
+							definitions: target.item.counters ?? [],
+							states: target.counters,
+						}),
 						mergeSequence: target.mergeSequence,
 						inventories: target.inventories,
 						movementHoldId: target.movementHoldId,

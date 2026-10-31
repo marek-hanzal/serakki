@@ -5,9 +5,22 @@ import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
+import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 
 /** Shared projection vocabulary for authored outcome alternatives and rolls. */
 export namespace OutcomeProjection {
+	export interface Counter
+		extends Pick<
+			CounterOutcomeSchema.Type,
+			"type" | "counterUid" | "target" | "operation" | "amount"
+		> {
+		readonly counterOwnerItemUid?: IdSchema.Type;
+		readonly title?: string;
+		readonly targetItemTitle?: string;
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
+	}
 	export interface Stack {
 		readonly type: "stack";
 		readonly itemUid: IdSchema.Type;
@@ -92,6 +105,7 @@ export namespace OutcomeProjection {
 					| Stack
 					| Restore
 					| Remove
+					| Counter
 				)[];
 		  }
 		| {
@@ -106,6 +120,7 @@ export namespace OutcomeProjection {
 					| Stack
 					| Restore
 					| Remove
+					| Counter
 				)[];
 		  };
 

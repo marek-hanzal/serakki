@@ -47,6 +47,7 @@ export const ItemLogicDetail = ({
 					{(index) => (
 						<StudioFormCard>
 							<RuleSummary
+								ownerItem={item}
 								ruleSet={item.ruleSets[index]}
 								wrap
 							/>
@@ -82,6 +83,7 @@ export const ItemLogicDetail = ({
 					{(index) => (
 						<StudioFormCard>
 							<RuleSummary
+								ownerItem={item}
 								condition={item.conditions[index]}
 								ruleSets={item.ruleSets}
 								wrap
@@ -138,6 +140,7 @@ export const ItemLogicDetail = ({
 								</FactList>
 								{condition === undefined ? null : (
 									<RuleSummary
+										ownerItem={item}
 										condition={condition}
 										ruleSets={item.ruleSets}
 										wrap

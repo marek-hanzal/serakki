@@ -1,3 +1,4 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ArrowDown, ArrowUp, ListChecks } from "lucide-react";
 import { useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -19,10 +20,12 @@ import { Status } from "~/ui/ui/Status";
 /** Edits one inline AND group; its ancestor owns the draft and submitted feedback. */
 export const RuleSetFields = ({
 	value,
+	ownerItem,
 	validationIssues,
 	onChangeFn,
 }: {
 	readonly value: RuleSetSchema.Type;
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: RuleSetSchema.Type) => void;
 }) => {
@@ -30,7 +33,7 @@ export const RuleSetFields = ({
 	const rules = value.rules;
 	const firstIssue = validationIssues[0];
 	const invalidIndex = firstIssue?.path[0] === "rules" ? firstIssue.path[1] : undefined;
-	const sentences = rules.map((rule) => readRuleSentenceFn(rule, project.config));
+	const sentences = rules.map((rule) => readRuleSentenceFn(rule, project.config, ownerItem));
 	const [focusRequest, setFocusRequestFn] =
 		useState<useStudioCollectionSelectorController.FocusRequest>();
 	const moveRuleFn = (from: number, to: number) => {
@@ -167,6 +170,7 @@ export const RuleSetFields = ({
 								}
 							/>
 							<RuleFields
+								ownerItem={ownerItem}
 								value={rule}
 								validationIssues={readStudioFormValidationIssuesFn(
 									validationIssues,

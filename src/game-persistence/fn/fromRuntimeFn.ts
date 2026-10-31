@@ -6,6 +6,11 @@ const fromRuntimeItemFn = ({ item }: { readonly item: RuntimeItemSchema.Type }) 
 	id: item.id,
 	itemUid: item.item.uid,
 	location: item.location,
+	...(item.counters === undefined
+		? {}
+		: {
+				counters: structuredClone(item.counters),
+			}),
 	...(item.inventories === undefined
 		? {}
 		: {

@@ -5,6 +5,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { createRevisionFx } from "~/item-revision/fx/createRevisionFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { createCounterStatesFn } from "~/counter/fn/createCounterStatesFn";
 
 interface CreateRuntimeItemProps<Location extends LocationSchema.Type> {
 	id: IdSchema.Type;
@@ -31,6 +32,7 @@ export const createRuntimeItemFx = Effect.fn("createRuntimeItemFx")(function* <
 		id,
 		item,
 		location,
+		counters: createCounterStatesFn(item.counters ?? []),
 		schedule: !hasSchedule
 			? undefined
 			: {

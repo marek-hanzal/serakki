@@ -1,4 +1,5 @@
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
+import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
@@ -33,6 +34,7 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| CounterEvaluationError
 		| ItemOutcomeMergeUnavailableError
 		| ConditionEvaluationError
 		| InfluenceNotFoundError

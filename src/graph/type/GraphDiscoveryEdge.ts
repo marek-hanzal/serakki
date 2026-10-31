@@ -25,6 +25,12 @@ export interface GraphDiscoveryEdge {
 		readonly distance?: ConditionQuerySchema.Type["distance"];
 		readonly quantityMin?: number;
 		readonly quantityMax?: number;
+		readonly counterMin?: number;
+		readonly counterMax?: number;
+		readonly counterMinInclusive?: boolean;
+		readonly counterMaxInclusive?: boolean;
+		readonly counterOperation?: "add" | "subtract";
+		readonly counterAmount?: number;
 		readonly x?: number;
 		readonly y?: number;
 	};

@@ -32,6 +32,11 @@ const FormSections = [
 		shortcut: "u",
 	},
 	{
+		id: "counters",
+		label: "Counters",
+		shortcut: "v",
+	},
+	{
 		id: "lines",
 		label: "Lines",
 		shortcut: "l",

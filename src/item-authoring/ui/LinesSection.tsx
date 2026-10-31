@@ -15,13 +15,8 @@ import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFoc
 /** Local definitions stay available independently of the capabilities that use them. */
 export const LinesSection = () => {
 	const { form, project, lineUid } = useFormSession();
-	const lines = useStore(form.store, ({ values }) => values.lines ?? []);
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
-	const logic = {
-		conditions,
-		ruleSets,
-	};
+	const ownerItem = useStore(form.store, ({ values }) => values);
+	const lines = ownerItem.lines ?? [];
 	const focusRequest = useFormValidationFocus(lines);
 	return (
 		<form.AppField
@@ -46,11 +41,11 @@ export const LinesSection = () => {
 						lines[index].description ?? "",
 					]}
 					itemRelatedSearchTermsFn={(index) =>
-						readCapabilityRelatedTermsFn(lines[index], project.config, logic)
+						readCapabilityRelatedTermsFn(lines[index], project.config, ownerItem)
 					}
 					renderItemContentFn={(index, label) => (
 						<ProductionLineOption
-							logic={logic}
+							ownerItem={ownerItem}
 							items={project.config.itemById}
 							line={lines[index]}
 							label={label}

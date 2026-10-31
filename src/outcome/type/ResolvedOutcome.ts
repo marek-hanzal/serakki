@@ -14,8 +14,18 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Playlist
 	| ResolvedOutcome.Stack
 	| ResolvedOutcome.Restore
-	| ResolvedOutcome.Remove;
+	| ResolvedOutcome.Remove
+	| ResolvedOutcome.Counter;
 export namespace ResolvedOutcome {
+	export interface Counter {
+		readonly type: "counter";
+		readonly counterUid: IdSchema.Type;
+		readonly delta: number;
+		readonly targets: readonly {
+			readonly itemId: IdSchema.Type;
+			readonly itemUid: IdSchema.Type;
+		}[];
+	}
 	export interface Remove {
 		readonly type: "remove";
 		readonly ownerItemId: IdSchema.Type;

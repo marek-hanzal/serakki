@@ -10,6 +10,7 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 
 import {
 	Footprints,
+	Gauge,
 	Layers,
 	Undo2,
 	History,
@@ -45,6 +46,24 @@ const readOutcomeAddOptionsFn = (
 		disable: readConstantConditionUidFn(false, catalog) ?? "",
 	};
 	return [
+		{
+			id: "counter",
+			label: "Counter",
+			description:
+				"Add to or subtract from a Counter on this Item or selected matching Items.",
+			icon: <Gauge className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "counter",
+					target: {
+						type: "self",
+					},
+					counterUid: "",
+					operation: "add",
+					amount: Number.NaN,
+					...conditions,
+				}),
+		},
 		{
 			id: "stack",
 			label: "Stack",
@@ -198,6 +217,7 @@ export const OutcomeList = ({
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const { form } = useFormSession();
+	const ownerItem = useStore(form.store, ({ values }) => values);
 	const conditions = useStore(form.store, ({ values }) => values.conditions);
 	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	const items = project.config.itemById;
@@ -207,6 +227,8 @@ export const OutcomeList = ({
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
 			outcome,
+			ownerItem,
+			items,
 			conditions: conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,

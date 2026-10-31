@@ -20,6 +20,15 @@ export const readConditionItemUidsFn = (
 						},
 						(query) => itemUids.add(query.selector.itemUid),
 					)
+					.with(
+						{
+							type: "counter",
+							target: {
+								type: "query",
+							},
+						},
+						({ target }) => itemUids.add(target.query.selector.itemUid),
+					)
 					.otherwise(() => undefined);
 		}
 	}

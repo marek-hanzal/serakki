@@ -14,13 +14,8 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 /** Each slot has its own identity and settings while choosing an existing local definition. */
 export const ProductionBindingsControl = () => {
 	const { form, project, productionUid } = useFormSession();
-	const lines = useStore(form.store, ({ values }) => values.lines ?? []);
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
-	const logic = {
-		conditions,
-		ruleSets,
-	};
+	const ownerItem = useStore(form.store, ({ values }) => values);
+	const lines = ownerItem.lines ?? [];
 	const productions = useStore(form.store, ({ values }) => values.production?.lines ?? []);
 	const focusRequest = useFormValidationFocus(productions);
 	return (
@@ -54,7 +49,7 @@ export const ProductionBindingsControl = () => {
 							label
 						) : (
 							<ProductionLineOption
-								logic={logic}
+								ownerItem={ownerItem}
 								line={line}
 								label={label}
 								items={project.config.itemById}

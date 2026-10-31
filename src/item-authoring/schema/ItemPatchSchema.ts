@@ -20,6 +20,7 @@ export const ItemPatchSchema = z
 		ruleSets: editableFields.ruleSets.removeDefault().optional(),
 		conditions: editableFields.conditions.removeDefault().optional(),
 		influences: editableFields.influences.removeDefault().optional(),
+		counters: editableFields.counters.nullable(),
 		merge: editableFields.merge.nullable(),
 		lifetime: editableFields.lifetime.nullable(),
 		interval: editableFields.interval.nullable(),

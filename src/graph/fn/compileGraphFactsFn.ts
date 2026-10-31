@@ -57,7 +57,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	const edges: GraphEdge[] = [];
 	const nodeFn = (
-		kind: Exclude<GraphNode["kind"], "ruleset" | "condition" | "influence">,
+		kind: Exclude<GraphNode["kind"], "ruleset" | "condition" | "influence" | "counter">,
 		key: string,
 		source: Source,
 	): string => {
@@ -187,7 +187,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		return id;
 	};
 	const logicNodeFn = (
-		kind: "ruleset" | "condition" | "influence",
+		kind: "ruleset" | "condition" | "influence" | "counter",
 		ownerItemUid: string,
 		uid: string,
 		source: Source,
@@ -202,12 +202,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			ruleset: "ruleSets",
 			condition: "conditions",
 			influence: "influences",
+			counter: "counters",
 		}[kind];
 		const item = config.itemById.get(ownerItemUid);
 		const entries = match(kind)
 			.with("ruleset", () => item?.ruleSets)
 			.with("condition", () => item?.conditions)
 			.with("influence", () => item?.influences)
+			.with("counter", () => item?.counters)
 			.exhaustive();
 		const index = entries?.findIndex((entry) => entry.uid === uid) ?? -1;
 		const entry = entries?.[index];
@@ -399,6 +401,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							)
 							.with(
 								{
+									type: "counter",
+								},
+								() => true,
+							)
+							.with(
+								{
 									type: "item",
 								},
 								({ spaceUid }) => spaceUid === undefined,
@@ -412,6 +420,31 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							.otherwise(() => false),
 					};
 					const target = match(outcome)
+						.with(
+							{
+								type: "counter",
+							},
+							({ target, counterUid }) => ({
+								kind: "counter" as const,
+								ownerItemUid: match(target)
+									.with(
+										{
+											type: "self",
+										},
+										() => owner.slice("item:".length),
+									)
+									.with(
+										{
+											type: "query",
+										},
+										({ query }) => query.selector.itemUid,
+									)
+									.exhaustive(),
+								key: counterUid,
+								field: "counterUid",
+								edgeKind: "counter-outcome" as const,
+							}),
+						)
 						.with(
 							{
 								type: "stack",
@@ -511,7 +544,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					];
 					edgeFn(
 						owner,
-						nodeFn(target.kind, target.key, source),
+						match(target)
+							.with(
+								{
+									kind: "counter",
+								},
+								({ ownerItemUid, key }) =>
+									logicNodeFn("counter", ownerItemUid, key, source),
+							)
+							.otherwise(({ kind, key }) => nodeFn(kind, key, source)),
 						target.edgeKind,
 						source,
 						operationId,
@@ -883,6 +924,32 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	};
 	const compileItemLogicFactsFn = (item: ItemSchema.Type, base: Source) => {
+		for (const [index, counter] of (item.counters ?? []).entries()) {
+			const source = [
+				...base,
+				"counters",
+				index,
+			];
+			const counterNode = logicNodeFn("counter", item.uid, counter.uid, source);
+			edgeFn(`item:${item.uid}`, counterNode, "item-counter", source);
+			for (const [influenceIndex, influenceUid] of (counter.influences ?? []).entries()) {
+				const referenceSource = [
+					...source,
+					"influences",
+					influenceIndex,
+				];
+				edgeFn(
+					counterNode,
+					logicNodeFn("influence", item.uid, influenceUid, referenceSource),
+					"counter-influence",
+					referenceSource,
+					undefined,
+					{
+						influenceIndex,
+					},
+				);
+			}
+		}
 		for (const [index, ruleSet] of item.ruleSets.entries()) {
 			const owner = logicNodeFn("ruleset", item.uid, ruleSet.uid, [
 				...base,
@@ -890,6 +957,82 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				index,
 			]);
 			for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
+				if (
+					isMatching(
+						{
+							type: "counter",
+						},
+						rule,
+					)
+				) {
+					const source = [
+						...base,
+						"ruleSets",
+						index,
+						"rules",
+						ruleIndex,
+					];
+					const counterOwnerUid = match(rule.target)
+						.with(
+							{
+								type: "self",
+							},
+							() => item.uid,
+						)
+						.with(
+							{
+								type: "query",
+							},
+							({ query }) => query.selector.itemUid,
+						)
+						.exhaustive();
+					const counterSource = [
+						...source,
+						"counterUid",
+					];
+					edgeFn(
+						owner,
+						logicNodeFn("counter", counterOwnerUid, rule.counterUid, counterSource),
+						"rule-counter",
+						counterSource,
+						undefined,
+						{
+							not: rule.not,
+							ruleIndex,
+							counterRule: rule,
+						},
+					);
+					if (
+						isMatching(
+							{
+								type: "query",
+							},
+							rule.target,
+						)
+					) {
+						const querySource = [
+							...source,
+							"target",
+							"query",
+							"selector",
+							"itemUid",
+						];
+						edgeFn(
+							owner,
+							nodeFn("item", counterOwnerUid, querySource),
+							"rule-reference",
+							querySource,
+							undefined,
+							{
+								not: rule.not,
+								ruleIndex,
+								counterRule: rule,
+								boardLocal: true,
+							},
+						);
+					}
+					continue;
+				}
 				if (
 					!isMatching(
 						{

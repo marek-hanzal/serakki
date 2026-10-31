@@ -33,6 +33,12 @@ export const PackTranslationTargetSchema = z
 			})
 			.strict(),
 		z.strictObject({
+			type: z.literal("counter"),
+			ownerItemUid: IdSchema,
+			counterUid: IdSchema,
+			field: z.literal("title"),
+		}),
+		z.strictObject({
 			type: z.literal("ruleset"),
 			ownerItemUid: IdSchema,
 			ruleSetUid: IdSchema,

@@ -1,4 +1,5 @@
 import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
+import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { Effect } from "effect";
@@ -67,6 +68,24 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 				discarded,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
+			.with(
+				{
+					type: "counter",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						const applied = yield* applyCounterChangeFx({
+							outcome,
+							runtime: draft,
+						});
+						draft = applied.runtime;
+						if (applied.facts.length > 0)
+							effects.push({
+								type: "counter",
+								facts: applied.facts,
+							});
+					}),
+			)
 			.with(
 				{
 					type: "remove",

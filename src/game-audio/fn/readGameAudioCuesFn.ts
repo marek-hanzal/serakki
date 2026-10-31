@@ -6,7 +6,10 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 
-type AudibleGameEvent = Exclude<GameEventEnumSchema.Type, "item:removed" | "space:reset">;
+type AudibleGameEvent = Exclude<
+	GameEventEnumSchema.Type,
+	"item:removed" | "space:reset" | "counter:changed"
+>;
 type GameEventAudioCue = GameAudioCue & {
 	readonly event: AudibleGameEvent;
 };
@@ -61,6 +64,9 @@ const readGameAudioCueFn = (
 ): GameEventAudioCue | undefined =>
 	match(event)
 		.with(
+			{
+				type: GameEventEnumSchema.enum.CounterChanged,
+			},
 			{
 				type: GameEventEnumSchema.enum.SpaceReset,
 			},

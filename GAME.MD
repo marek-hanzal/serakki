@@ -12,6 +12,7 @@ This document owns implemented gameplay meaning. [`CONFIG.md`](CONFIG.md) owns a
   - [Autofill and delivery](#autofill-and-delivery)
 - [Space outcomes](#space-outcomes)
   - [Item-owned Inventory spaces](#item-owned-inventory-spaces)
+- [Counters](#counters)
 - [Tick, jobs, and item lifetimes](#tick-jobs-and-item-lifetimes)
 - [Scheduled Line reactions](#scheduled-line-reactions)
   - [Line triggers and authoring](#line-triggers-and-authoring)
@@ -150,6 +151,16 @@ Every successfully resolved Space outcome selects its authored space, including 
 
 An otherwise eligible occupied-target drop first uses the dragged item's matching explicit merge, then the receiver's Space merge, otherwise swap; a selected merge rejection never falls through. Production inputs never accept dragged items. A successful swap emits one `item:swapped` event for both items, with their identities and original locations, instead of separate placement events. Rejected Board drops use the shared `item-drop:rejected` presentation SFX; ignored drops and cancelled gestures stay silent.
 
+## Counters
+
+An Item may define several named Counters. Each live instance owns independent current values and applied minimum/maximum bounds, including while held or inside an Inventory. New instances use explicit initial values; save/load preserves values and applied bounds without another evaluation. A sleeping Stack form retains its state, and Restore resumes it. Fresh forms initialize independently. In-place replacement retains values by matching unique technical Counter names, clamps them to replacement base bounds, initializes new names and discards removed names.
+
+Counter Outcomes add or subtract with ordered saturation at the applied bounds. Each operation sees the previous operation's result; later rejection rolls back the entire enclosing operation. Reaching zero has no special effect. Counter Conditions express whether an action has sufficient resources. Self identifies the exact supplied subject; ordinary physical queries compare any matching instance or mutate all selected instances. Queries with no matches are false/no-op, while a missing declared Counter is an error.
+
+At the end of each fixed step, after ordinary Outcomes, world time and Atmosphere progress, one Counter phase evaluates all bound Influences against a shared frozen snapshot. It then applies all resulting limits and clamps simultaneously. Increasing a minimum can raise a value; lowering a maximum can reduce it. Widening limits does not refill the Counter. Counter-based conditions may feed back only at the next simulation step, including after save/load. The phase dispatches no Lines and never iterates toward a fixed point. UI receives committed values, applied limits and silent change facts.
+
+[CONFIG.md](CONFIG.md#item-counters) owns numeric precision, reference identity, compatible Influence types and canonical authoring admission.
+
 ## Tick, jobs, and item lifetimes
 
 Simulation advances in canonical **100 ms fixed steps** using the session's elapsed-time clock. Desktop Game and Studio Board exclude system sleep and screen lock: timers, jobs and lifetimes freeze until the system is both awake and unlocked, without replaying that interval. The installed Game Board opens Game Menu on either interruption and stays paused until the player closes it. Game Menu pauses automatic Tick throughout entering, open and exiting phases. Leaving Board also pauses its exact session, including independent route navigation. Newly loaded, restored and reset installed sessions start paused until Board is ready. Playback resumes only after completed menu closure on Board or an actual return to Board; time spent on other pages is discarded. Studio resumes its original mode, including Manual. Other hosts default to Effect Clock. Normal gameplay accepts at most 10 minutes from one observed elapsed interval, replayed as explicit fixed steps. Any excess is discarded immediately and never becomes debt for later wakes; this is the fallback when native signals are missed or the host stalls. Accelerated live playback instead limits each wake to one complete step and drops overdue accelerated wall-time debt under load. Session-only observation/remainder state is not persisted, and an attempted complete step is acknowledged once even when advancement fails.
@@ -160,7 +171,9 @@ Each fixed step settles these phases in order:
 2. Freeze active Job identities and their runnable decisions against that snapshot. Credit all runnable work, then complete ready Jobs in stable Job-ID order. Earlier completions may remove later Jobs, but cannot retroactively change the work they earned.
 3. Advance the scheduled identities present at step start, in stable Item-ID order. For one owner, Interval precedes Lifetime. A replacement schedule starts earning time in the next step; an earlier reaction may cancel a later reaction by removing, replacing or stacking its owner.
 4. Make one ordered pass through the live Production queue. A start or useful material delivery claims that owner for the step. New timed work and transport earn time from the next step. A newly admitted zero-duration Job settles its Outcomes immediately; a blocked result remains a ready Job. Even instant completion admits no second request for the same owner in that pass.
-5. Advance world time and Atmosphere transitions, and settle navigation history.
+5. Advance world time and Atmosphere transitions.
+6. Settle all Counter limits from that shared post-step snapshot, then apply the prepared clamps together.
+7. Settle navigation history.
 
 Every admitted Outcome and its nested interactions finish inside that phase's unpublished draft. There is no deferred Outcome queue or simulation wait for presentation. Finite queue/schedule cohorts and the shared Outcome cascade allowance bound one step; future timed work and unavailable or blocked Production remain explicit canonical state for later steps. Timer presence never changes queue cadence.
 
@@ -170,7 +183,7 @@ Space definitions select reusable authored Atmospheres. An instance normally use
 
 ### World time
 
-Every Game owns one canonical `time` in Runtime and State, shared across all Spaces and Inventories. Its unit is game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places. A complete 24-hour cycle takes 64 minutes of simulation. Every successful 100 ms fixed step advances time by 0.0375 game minutes, even in an empty world; decimal rounding prevents cumulative boundary drift. The step's gameplay operations use the time at step start. The advanced time is committed atomically with the completed step and is visible to the next step and ordinary commands. A failed or abandoned transaction advances no time.
+Every Game owns one canonical `time` in Runtime and State, shared across all Spaces and Inventories. Its unit is game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places. A complete 24-hour cycle takes 64 minutes of simulation. Every successful 100 ms fixed step advances time by 0.0375 game minutes, even in an empty world; decimal rounding prevents cumulative boundary drift. Production and timer operations use the time at step start. The final Counter phase deliberately reads advanced time from its shared post-step snapshot. The advanced time is committed atomically with the completed step and is visible to the next step and ordinary commands. A failed or abandoned transaction advances no time.
 
 New worlds initialize from the required Serapack `start.time`; Studio creates projects at 720 (12:00). Save/load restores the exact saved value instead of reapplying the configured start. Pause, route departure, sleep, screen lock and Speed up follow the same Tick policy as other simulation state. There is no wall-clock or offline progression, separate Space clock, or persisted phase mirror.
 

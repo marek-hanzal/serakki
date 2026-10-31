@@ -1,4 +1,5 @@
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
+import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
@@ -45,6 +46,7 @@ import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
+	| CounterEvaluationError
 	| ItemLineUseNotFoundError
 	| ConditionEvaluationError
 	| InfluenceNotFoundError

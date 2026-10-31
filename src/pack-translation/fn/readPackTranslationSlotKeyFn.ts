@@ -42,6 +42,18 @@ export const readPackTranslationSlotKeyFn = (
 		)
 		.with(
 			{
+				type: "counter",
+			},
+			({ ownerItemUid, counterUid }) =>
+				JSON.stringify([
+					"counter",
+					ownerItemUid,
+					counterUid,
+					"title",
+				]),
+		)
+		.with(
+			{
 				type: "ruleset",
 			},
 			({ ownerItemUid, ruleSetUid }) =>

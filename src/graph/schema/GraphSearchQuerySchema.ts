@@ -27,9 +27,10 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 					"ruleset",
 					"condition",
 					"influence",
+					"counter",
 				]),
 			)
-			.max(9)
+			.max(10)
 			.optional(),
 	})
 	.strict()

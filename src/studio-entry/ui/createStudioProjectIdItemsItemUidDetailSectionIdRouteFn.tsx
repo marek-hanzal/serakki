@@ -11,6 +11,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 	interface StudioItemDetailRouteSearch {
 		readonly ruleSetUid?: string;
 		readonly conditionUid?: string;
+		readonly counterUid?: string;
 		readonly influenceUid?: string;
 		readonly filter?: ItemConnectionFilterSchema.Type;
 	}
@@ -27,6 +28,10 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 			influenceUid:
 				typeof search.influenceUid === "string" && search.influenceUid.length > 0
 					? search.influenceUid
+					: undefined,
+			counterUid:
+				typeof search.counterUid === "string" && search.counterUid.length > 0
+					? search.counterUid
 					: undefined,
 			filter: ItemConnectionFilterSchema.options.find((filter) => filter === search.filter),
 		}),

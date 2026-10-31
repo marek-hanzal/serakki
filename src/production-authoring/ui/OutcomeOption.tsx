@@ -1,4 +1,4 @@
-import { ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
+import { Gauge, ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
 import { match } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -12,8 +12,17 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const spaces: string[] = [];
 	const playlists: string[] = [];
 	const removals: string[] = [];
+	const counters: string[] = [];
 	for (const { outcome, label } of entries) {
 		match(outcome)
+			.with(
+				{
+					type: "counter",
+				},
+				() => {
+					counters.push(label);
+				},
+			)
 			.with(
 				{
 					type: "playlist",
@@ -77,6 +86,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 		spaces,
 		playlists,
 		removals,
+		counters,
 	};
 };
 
@@ -102,6 +112,15 @@ export const OutcomeOption = ({
 				)
 			}
 		>
+			{previews.counters.map((counter, index) => (
+				<span
+					key={`counter:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<Gauge className="size-4" />
+					{counter}
+				</span>
+			))}
 			{previews.itemUids.map((id) => (
 				<StudioItemThumbnail
 					key={id}

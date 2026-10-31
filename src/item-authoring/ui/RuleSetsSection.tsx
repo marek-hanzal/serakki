@@ -13,7 +13,8 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 /** The Item form owns the collection; switching sections keeps the same draft. */
 export const RuleSetsSection = () => {
 	const { form, ruleSetUid } = useFormSession();
-	const values = useStore(form.store, ({ values }) => values.ruleSets);
+	const ownerItem = useStore(form.store, ({ values }) => values);
+	const values = ownerItem.ruleSets;
 	const issues = useFormValidationIssues(values);
 	const focusRequest = useFormValidationFocus(values);
 	const freshUidFn = () =>
@@ -57,6 +58,7 @@ export const RuleSetsSection = () => {
 				>
 					{(index) => (
 						<RuleSetFields
+							ownerItem={ownerItem}
 							value={values[index]}
 							validationIssues={readStudioFormValidationIssuesFn(issues, [
 								index,

@@ -5,19 +5,16 @@ import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-type ItemTitles = ReadonlyMap<
-	string,
-	{
-		readonly title: string;
-	}
->;
+type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "counters">>;
 
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
 	items: ItemTitles,
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
+	ownerItemUid?: string,
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
@@ -26,6 +23,7 @@ const projectOutcomeFn = (
 	| OutcomeProjection.Stack
 	| OutcomeProjection.Restore
 	| OutcomeProjection.Remove
+	| OutcomeProjection.Counter
 	| OutcomeProjection.Playlist =>
 	match(outcome)
 		.returnType<
@@ -36,8 +34,39 @@ const projectOutcomeFn = (
 			| OutcomeProjection.Stack
 			| OutcomeProjection.Restore
 			| OutcomeProjection.Remove
+			| OutcomeProjection.Counter
 			| OutcomeProjection.Playlist
 		>()
+		.with(
+			{
+				type: "counter",
+			},
+			(outcome) => {
+				const counterOwnerItemUid = match(outcome.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => ownerItemUid,
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) => query.selector.itemUid,
+					)
+					.exhaustive();
+				const owner =
+					counterOwnerItemUid === undefined ? undefined : items.get(counterOwnerItemUid);
+				return {
+					...outcome,
+					counterOwnerItemUid,
+					title: owner?.counters?.find(({ uid }) => uid === outcome.counterUid)?.title,
+					targetItemTitle: outcome.target.type === "query" ? owner?.title : undefined,
+					activeRuleHints: [],
+				};
+			},
+		)
 		.with(
 			{
 				type: "stack",
@@ -172,6 +201,7 @@ export const projectAuthoredOutcomeFn = (
 	items: ItemTitles,
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
+	ownerItemUid?: string,
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	table?.map((set) => ({
 		activeRuleHints: [],
@@ -179,7 +209,7 @@ export const projectAuthoredOutcomeFn = (
 		disable: set.disable,
 		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {
 			const outcome = roll.outcome.map((outcome) =>
-				projectOutcomeFn(outcome, items, spaces, playlists),
+				projectOutcomeFn(outcome, items, spaces, playlists, ownerItemUid),
 			);
 			return match(roll)
 				.returnType<OutcomeProjection.Roll<OutcomeProjection.AuthoredItem>>()

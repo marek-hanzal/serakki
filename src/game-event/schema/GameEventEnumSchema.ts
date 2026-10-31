@@ -4,6 +4,7 @@ import { z } from "zod";
 export const GameEventEnumSchema = z
 	.enum({
 		SpaceReset: "space:reset",
+		CounterChanged: "counter:changed",
 		CurrentSpaceChanged: "current-space:changed",
 		JobQueued: "job:queued",
 		LineInputAutofillStarted: "line-input:autofill-started",

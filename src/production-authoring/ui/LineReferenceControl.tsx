@@ -25,8 +25,8 @@ export const LineReferenceControl = ({
 }: LineReferenceControlProps) => {
 	const project = useStudioProject();
 	const { form } = useFormSession();
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const ownerItem = useStore(form.store, ({ values }) => values);
+	const { conditions, ruleSets } = ownerItem;
 	const options = useMemo(
 		() =>
 			lines.map((line, index) => ({
@@ -69,10 +69,7 @@ export const LineReferenceControl = ({
 					option.label
 				) : (
 					<ProductionLineOption
-						logic={{
-							conditions,
-							ruleSets,
-						}}
+						ownerItem={ownerItem}
 						line={line}
 						label={option.label}
 						items={project.config.itemById}

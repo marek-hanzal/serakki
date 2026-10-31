@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { z } from "zod";
 import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -19,6 +19,8 @@ import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
+import { evaluateCounterRuleFx } from "~/counter/fx/evaluateCounterRuleFx";
 
 export namespace evaluateConditionFx {
 	export interface Props {
@@ -69,6 +71,35 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 			reason: "invalid-origin",
 		});
 	return yield* match(rule)
+		.with(
+			{
+				type: "counter",
+			},
+			(rule) =>
+				evaluateCounterRuleFx({
+					rule,
+					runtime,
+					contextRuntime,
+					subjectItemId,
+					origin,
+				}).pipe(
+					Effect.catchTag("CounterEvaluationError", (error) =>
+						Effect.fail(
+							new ConditionEvaluationError({
+								ownerItemUid: definitions.uid,
+								conditionUid,
+								ruleSetUid,
+								ruleIndex,
+								counterUid: rule.counterUid,
+								reason: match(error.reason)
+									.with("missing-origin", () => "missing-origin" as const)
+									.with("missing-subject", () => "missing-subject" as const)
+									.otherwise(() => "missing-counter" as const),
+							}),
+						),
+					),
+				),
+		)
 		.with(
 			{
 				type: "constant",
@@ -226,6 +257,82 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 	return first;
 });
 
+/** Context admission is independent of boolean short-circuiting. */
+const assertRuleOriginFx = Effect.fnUntraced(function* (context: RuleContext) {
+	const failFn = (reason: "missing-origin" | "invalid-origin") =>
+		new ConditionEvaluationError({
+			ownerItemUid: context.definitions.uid,
+			conditionUid: context.conditionUid,
+			ruleSetUid: context.ruleSetUid,
+			ruleIndex: context.ruleIndex,
+			reason,
+		});
+	const { origin } = context;
+	if (origin === undefined) return yield* failFn("missing-origin");
+	const geometry = yield* readBoardGeometryFx({
+		runtime: context.contextRuntime ?? context.runtime,
+		space: origin.space,
+	});
+	if (
+		!isSpaceCellFn({
+			geometry,
+			position: origin.position,
+		})
+	)
+		return yield* failFn("invalid-origin");
+});
+
+const assertCounterContextFx = Effect.fnUntraced(function* (
+	context: RuleContext,
+	rule: CounterRuleSchema.Type,
+) {
+	const subject = match(rule.target)
+		.with(
+			{
+				type: "self",
+			},
+			() =>
+				context.runtime.items.find((item) => item.id === context.subjectItemId) ??
+				context.contextRuntime?.items.find((item) => item.id === context.subjectItemId),
+		)
+		.with(
+			{
+				type: "query",
+			},
+			() => undefined,
+		)
+		.exhaustive();
+	const definition = yield* match(rule.target)
+		.with(
+			{
+				type: "self",
+			},
+			() => Effect.succeed(subject?.item),
+		)
+		.with(
+			{
+				type: "query",
+			},
+			({ query }) =>
+				resolveItemFx({
+					itemUid: query.selector.itemUid,
+				}),
+		)
+		.exhaustive();
+	const present =
+		definition?.counters?.some((counter) => counter.uid === rule.counterUid) &&
+		(rule.target.type !== "self" || Object.hasOwn(subject?.counters ?? {}, rule.counterUid));
+	if (definition === undefined || !present)
+		return yield* new ConditionEvaluationError({
+			ownerItemUid: context.definitions.uid,
+			conditionUid: context.conditionUid,
+			ruleSetUid: context.ruleSetUid,
+			ruleIndex: context.ruleIndex,
+			counterUid: rule.counterUid,
+			reason: definition === undefined ? "missing-subject" : "missing-counter",
+		});
+});
+
 /** Preflight every alternative, then select one explanation from a single immutable Runtime. */
 export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	conditionUid,
@@ -268,6 +375,15 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			const query = match(rule)
 				.with(
 					{
+						type: "counter",
+						target: {
+							type: "query",
+						},
+					},
+					({ target }) => target.query,
+				)
+				.with(
+					{
 						type: P.union("exists", "count", "range"),
 					},
 					({ query }) => query,
@@ -280,40 +396,52 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			const spatial = match(rule)
 				.with(
 					{
+						type: "counter",
+						target: {
+							type: "query",
+						},
+					},
+					() => true,
+				)
+				.with(
+					{
 						type: P.union("exists", "count", "range", "illumination"),
 					},
 					() => true,
 				)
 				.otherwise(() => false);
+			const context: RuleContext = {
+				conditionUid,
+				definitions,
+				origin,
+				subjectItemId,
+				contextRuntime,
+				runtime,
+				ruleSetUid: ruleSet.uid,
+				ruleIndex,
+			};
 			if (spatial && !originValidated) {
-				if (origin === undefined)
-					return yield* new ConditionEvaluationError({
-						ownerItemUid: definitions.uid,
-						conditionUid,
-						ruleSetUid: ruleSet.uid,
-						ruleIndex,
-						reason: "missing-origin",
-					});
-				const geometry = yield* readBoardGeometryFx({
-					runtime: contextRuntime ?? runtime,
-					space: origin.space,
-				});
-				if (
-					!isSpaceCellFn({
-						geometry,
-						position: origin.position,
-					})
-				)
-					return yield* new ConditionEvaluationError({
-						ownerItemUid: definitions.uid,
-						conditionUid,
-						ruleSetUid: ruleSet.uid,
-						ruleIndex,
-						reason: "invalid-origin",
-					});
+				yield* assertRuleOriginFx(context);
 				originValidated = true;
 			}
-			if (rule.type === "in-stack" && !subjectValidated) {
+			if (
+				isMatching(
+					{
+						type: "counter",
+					},
+					rule,
+				)
+			)
+				yield* assertCounterContextFx(context, rule);
+			if (
+				isMatching(
+					{
+						type: "in-stack",
+					},
+					rule,
+				) &&
+				!subjectValidated
+			) {
 				if (subjectItemId === undefined)
 					return yield* new ConditionEvaluationError({
 						ownerItemUid: definitions.uid,

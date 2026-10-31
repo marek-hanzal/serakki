@@ -18,6 +18,7 @@ export const readItemChainQueryFn = (
 		"merge-target-stack",
 		"restore-outcome",
 		"remove-outcome",
+		"counter-outcome",
 		"merge-restore",
 		"merge-item-outcome",
 		"merge-space",

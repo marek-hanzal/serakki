@@ -41,6 +41,13 @@ export namespace useItemDetailSceneController {
 		readonly target: ItemDetailControl.Target;
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
+		readonly counters?: readonly {
+			readonly uid: string;
+			readonly title: string;
+			readonly value: number;
+			readonly min?: number;
+			readonly max?: number;
+		}[];
 		readonly itemUid: string;
 		readonly lines: readonly ItemLineUse[];
 		readonly detachedJobs: readonly DetachedJob[];
@@ -333,6 +340,25 @@ export const useItemDetailSceneController = ({
 			if (Exit.isFailure(detachedJobs)) throw detachedJobs.cause;
 			return {
 				itemUid: item.uid,
+				counters: (item.counters ?? []).flatMap((counter) => {
+					const state =
+						runtimeItem === undefined
+							? {
+									value: counter.initial,
+									min: counter.min,
+									max: counter.max,
+								}
+							: runtimeItem.counters?.[counter.uid];
+					return state === undefined
+						? []
+						: [
+								{
+									uid: counter.uid,
+									title: counter.title,
+									...state,
+								},
+							];
+				}),
 				defaultLine,
 				defaultLineDisabled:
 					defaultLineState === undefined ||

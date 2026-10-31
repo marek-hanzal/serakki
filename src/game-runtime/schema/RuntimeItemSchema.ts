@@ -6,6 +6,7 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
+import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 
 /**
  * A hydrated live item that owns its current location.
@@ -27,6 +28,7 @@ export const RuntimeItemSchema = z
 		 */
 		location: LocationSchema.describe("The current concrete location owned by this item."),
 		schedule: ScheduleStateSchema.optional(),
+		counters: z.record(IdSchema, CounterStateSchema).optional(),
 		inventories: z
 			.record(IdSchema, IdSchema)
 			.optional()

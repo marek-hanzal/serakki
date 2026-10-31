@@ -20,6 +20,9 @@ export const readVisibleGameAudioCuesFn = (
 			)
 			.with(
 				{
+					type: GameEventEnumSchema.enum.CounterChanged,
+				},
+				{
 					type: GameEventEnumSchema.enum.SpaceReset,
 				},
 				{

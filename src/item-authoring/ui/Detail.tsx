@@ -128,6 +128,7 @@ export const Detail = ({
 							search={{
 								ruleSetUid: search.ruleSetUid,
 								conditionUid: search.conditionUid,
+								counterUid: search.counterUid,
 								influenceUid: search.influenceUid,
 							}}
 							params={{

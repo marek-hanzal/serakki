@@ -1,3 +1,4 @@
+import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	constantConditions,
@@ -141,7 +142,11 @@ const localLogic = {
 	],
 } satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
 
-export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
+export const configFn = (
+	outcome: OutcomeTableSchema.Type,
+	width = 3,
+	counters?: readonly CounterSchema.Type[],
+) =>
 	GameConfigSchema.parse({
 		materials: [
 			"owner",
@@ -192,6 +197,7 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 		},
 		items: {
 			owner: {
+				counters,
 				...constantConditions,
 				...definitionFn("owner"),
 				lines: [

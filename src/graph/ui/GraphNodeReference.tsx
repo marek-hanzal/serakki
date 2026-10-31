@@ -36,7 +36,7 @@ export const GraphNodeReference = ({
 	const logic = match(node)
 		.with(
 			{
-				kind: P.union("ruleset", "condition", "influence"),
+				kind: P.union("ruleset", "condition", "influence", "counter"),
 				ownerItemUid: P.string,
 				localUid: P.string,
 			},
@@ -46,6 +46,7 @@ export const GraphNodeReference = ({
 					.with("ruleset", () => owner?.ruleSets)
 					.with("condition", () => owner?.conditions)
 					.with("influence", () => owner?.influences)
+					.with("counter", () => owner?.counters)
 					.exhaustive();
 				const entry = entries?.find(({ uid }) => uid === node.localUid);
 				return entry === undefined || owner === undefined
@@ -63,6 +64,7 @@ export const GraphNodeReference = ({
 			ruleset: "rulesets",
 			condition: "conditions",
 			influence: "influences",
+			counter: "counters",
 		}[logic.node.kind];
 		const search = match(logic.node.kind)
 			.with("ruleset", () => ({
@@ -73,6 +75,9 @@ export const GraphNodeReference = ({
 			}))
 			.with("influence", () => ({
 				influenceUid: logic.entry.uid,
+			}))
+			.with("counter", () => ({
+				counterUid: logic.entry.uid,
 			}))
 			.exhaustive();
 		return (

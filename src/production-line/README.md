@@ -36,7 +36,7 @@ The same Item owns its `ruleSets`, `conditions` and `influences`. References res
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
-Material inputs require Production's buffers and delivery lifecycle. Interval and Lifetime accept input-free definitions; Item admission rejects Material bindings at the exact consumer reference. Counters remain separate work.
+Material inputs require Production's buffers and delivery lifecycle. Interval and Lifetime accept input-free definitions; Item admission rejects Material bindings at the exact consumer reference. Counter changes are explicit Outcomes; Counter admission uses the shared Condition evaluator.
 
 ## Temporal and transaction boundaries
 

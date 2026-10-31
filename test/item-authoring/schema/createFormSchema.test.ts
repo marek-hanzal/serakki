@@ -12,6 +12,7 @@ import {
 
 const readFormValues = (item: ItemSchema.Type): FormValues => ({
 	...item,
+	counters: item.counters ?? [],
 	description: item.description ?? "",
 	keywords: item.keywords ?? "",
 });

@@ -182,6 +182,13 @@ export const readGraphFlowEvidenceFn = (
 			match(outcome)
 				.with(
 					{
+						type: "counter",
+					},
+					({ operation, amount }) =>
+						`Outcome: ${operation} ${amount} ${operation === "add" ? "to" : "from"} ${labelFn(nodes, output.to)}; changes existing instances, no Item is produced`,
+				)
+				.with(
+					{
 						type: "stack",
 					},
 					() =>

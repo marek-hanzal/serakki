@@ -13,6 +13,7 @@ export const readSectionForPathFn = (path: ReadonlyArray<PropertyKey>): SectionI
 		.with("ruleSets", () => "rulesets")
 		.with("conditions", () => "conditions")
 		.with("influences", () => "influences")
+		.with("counters", () => "counters")
 		.with("lines", () => "lines")
 		.with("production", () => "production")
 		.otherwise(() => "identity");

@@ -12,6 +12,19 @@ export const readInfluenceChangeLabelFn = (modifier: InfluenceSchema.Type["modif
 		)
 		.with(
 			{
+				type: "counter-multiplier",
+			},
+			({ bound, multiplier }) => `${bound === "min" ? "Minimum" : "Maximum"} × ${multiplier}`,
+		)
+		.with(
+			{
+				type: "counter-adjustment",
+			},
+			({ bound, adjust }) =>
+				`${bound === "min" ? "Minimum" : "Maximum"} ${adjust >= 0 ? "+" : "−"}${Math.abs(adjust)}`,
+		)
+		.with(
+			{
 				type: "duration-adjustment",
 			},
 			({ adjustMs }) => `Duration ${adjustMs >= 0 ? "+" : "−"}${Math.abs(adjustMs) / 1000} s`,

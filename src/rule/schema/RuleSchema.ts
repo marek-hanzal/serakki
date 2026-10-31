@@ -6,6 +6,7 @@ import { CountSchema } from "~/production-condition/schema/CountSchema";
 import { ExistsSchema } from "~/production-condition/schema/ExistsSchema";
 import { InStackSchema } from "~/production-condition/schema/InStackSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
+import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 
 const fields = {
 	not: z.boolean().default(false).describe("Whether to negate this primitive's result."),
@@ -20,6 +21,10 @@ const fields = {
 /** Anonymous boolean facts; reusable identity belongs to the enclosing RuleSet. */
 export const RuleSchema = z
 	.discriminatedUnion("type", [
+		CounterRuleSchema.safeExtend(fields).meta({
+			...CounterRuleSchema.meta(),
+			id: "rule.CounterSchema",
+		}),
 		ExistsSchema.safeExtend(fields).meta({
 			...ExistsSchema.meta(),
 			id: "rule.ExistsSchema",

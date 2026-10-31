@@ -1,0 +1,156 @@
+import { createCounterSettlementConfigFn } from "./counterSettlement.test/fixture";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
+import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
+import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { useGameFx } from "~test/support/useGameFx";
+
+it("settles mutually dependent Counter limits from one post-outcome snapshot and preserves feedback across save and replay", () => {
+	const config = createCounterSettlementConfigFn();
+	Effect.runSync(
+		Effect.gen(function* () {
+			for (const [index, itemUid] of [
+				"source",
+				"target",
+			].entries()) {
+				yield* spawnItemFx({
+					id: itemUid,
+					itemUid,
+					location: {
+						scope: "board",
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+						position: {
+							x: index,
+							y: 0,
+						},
+					},
+				});
+			}
+			yield* enqueueDefaultLineFx({
+				ownerItemId: "source",
+			});
+			const seed = yield* readRuntimeFx();
+			const first = yield* advanceRuntimeStepFx(seed);
+			const reversed = yield* advanceRuntimeStepFx({
+				...seed,
+				items: [
+					...seed.items,
+				].reverse(),
+			});
+			const expected = {
+				source: {
+					energy: {
+						min: 0,
+						max: 3,
+						value: 3,
+					},
+				},
+				target: {
+					energy: {
+						min: 0,
+						max: 4,
+						value: 4,
+					},
+				},
+			};
+			expect(
+				Object.fromEntries(
+					first.runtime.items.map((item) => [
+						item.id,
+						item.counters,
+					]),
+				),
+			).toEqual(expected);
+			expect(
+				Object.fromEntries(
+					reversed.runtime.items.map((item) => [
+						item.id,
+						item.counters,
+					]),
+				),
+			).toEqual(expected);
+			expect(first.runtime.time).toBe(720.0375);
+			expect(first.runtime.jobs).toEqual([]);
+			expect(first.runtime.jobQueue).toEqual([]);
+
+			const saved = (yield* decodeSerakkiSaveFx(
+				encodeSerakkiSaveFn({
+					version: "1.0",
+					state: fromRuntimeFn({
+						runtime: first.runtime,
+					}),
+				}),
+			)).state;
+			const hydrated = yield* fromStateFx({
+				state: saved,
+			});
+			expect(
+				fromRuntimeFn({
+					runtime: hydrated,
+				}),
+			).toEqual(saved);
+
+			const next = yield* advanceRuntimeStepFx(first.runtime);
+			const resumed = yield* advanceRuntimeStepFx(hydrated);
+			const grouped = yield* replayRuntimeStepsFx({
+				runtime: seed,
+				elapsedMs: 200,
+			});
+			expect(
+				Object.fromEntries(
+					next.runtime.items.map((item) => [
+						item.id,
+						item.counters,
+					]),
+				),
+			).toEqual({
+				source: {
+					energy: {
+						min: 0,
+						max: 10,
+						value: 3,
+					},
+				},
+				target: {
+					energy: {
+						min: 0,
+						max: 10,
+						value: 4,
+					},
+				},
+			});
+			expect(
+				fromRuntimeFn({
+					runtime: resumed.runtime,
+				}),
+			).toEqual(
+				fromRuntimeFn({
+					runtime: next.runtime,
+				}),
+			);
+			expect(
+				fromRuntimeFn({
+					runtime: grouped.runtime,
+				}),
+			).toEqual(
+				fromRuntimeFn({
+					runtime: next.runtime,
+				}),
+			);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});

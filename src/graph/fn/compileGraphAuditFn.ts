@@ -32,6 +32,7 @@ export const compileGraphAuditFn = (
 					"playlist-outcome",
 					"restore-outcome",
 					"remove-outcome",
+					"counter-outcome",
 					"merge-restore",
 					() => true,
 				)
@@ -44,6 +45,8 @@ export const compileGraphAuditFn = (
 			match(edge.kind)
 				.with(
 					"rule-reference",
+					"rule-counter",
+					"counter-influence",
 					"line-condition",
 					"line-influence",
 					"outcome-set-condition",

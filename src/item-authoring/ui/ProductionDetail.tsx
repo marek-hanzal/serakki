@@ -69,7 +69,7 @@ export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) =
 						label
 					) : (
 						<ProductionLineOption
-							logic={item}
+							ownerItem={item}
 							items={project.config.itemById}
 							line={line}
 							label={label}

@@ -44,7 +44,7 @@ export const LineReferencesDetail = ({
 					label
 				) : (
 					<ProductionLineOption
-						logic={item}
+						ownerItem={item}
 						line={line}
 						label={label}
 						items={project.config.itemById}

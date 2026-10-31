@@ -17,7 +17,7 @@ import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionField
 const readItemSidesFn = (
 	line: ProductionDraft.Line,
 	config: GameConfig,
-	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	ownerItem: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets" | "counters">,
 ) => {
 	const inputs = new Set<string>();
 	const outputs = new Set<string>();
@@ -26,11 +26,11 @@ const readItemSidesFn = (
 	const playlists = new Set<string | undefined>();
 	const actions: string[] = [];
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
-	for (const itemUid of readLineConditionItemUidsFn(line, logic)) inputs.add(itemUid);
+	for (const itemUid of readLineConditionItemUidsFn(line, ownerItem)) inputs.add(itemUid);
 	for (const set of line.outcome ?? []) {
 		for (const itemUid of readConditionItemUidsFn(
 			OutcomeConditionFields.map((field) => set[field]),
-			logic,
+			ownerItem,
 		))
 			outputs.add(itemUid);
 		for (const roll of set.roll) {
@@ -46,6 +46,9 @@ const readItemSidesFn = (
 					)
 					.with(
 						{
+							type: "counter",
+						},
+						{
 							type: "move",
 						},
 						{
@@ -58,7 +61,9 @@ const readItemSidesFn = (
 							actions.push(
 								readOutcomePresentationFn({
 									outcome,
-									conditions: logic.conditions,
+									ownerItem,
+									items: config.itemById,
+									conditions: ownerItem.conditions,
 									spaces: config.spaces,
 									playlists: config.music?.playlists,
 									readItemLabelFn: (itemUid, fallback) =>
@@ -122,7 +127,7 @@ const readItemSidesFn = (
 			for (const drop of roll.outcome)
 				for (const itemUid of readConditionItemUidsFn(
 					OutcomeConditionFields.map((field) => drop[field]),
-					logic,
+					ownerItem,
 				))
 					outputs.add(itemUid);
 		}
@@ -176,10 +181,10 @@ export const ProductionLineOption = ({
 	line,
 	label,
 	items,
-	logic,
+	ownerItem,
 }: {
 	readonly line: ProductionDraft.Line;
-	readonly logic: Pick<ItemSchema.Type, "conditions" | "ruleSets">;
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets" | "counters">;
 	readonly label: string;
 	readonly items: GameConfig["itemById"];
 }) => {
@@ -187,7 +192,7 @@ export const ProductionLineOption = ({
 	const { inputs, outputs, spaces, resetDefinitions, playlists, actions } = readItemSidesFn(
 		line,
 		project.config,
-		logic,
+		ownerItem,
 	);
 	return (
 		<StudioCollectionOption label={label}>

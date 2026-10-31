@@ -59,12 +59,15 @@ export const RollList = ({
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const { form } = useFormSession();
+	const ownerItem = useStore(form.store, ({ values }) => values);
 	const conditions = useStore(form.store, ({ values }) => values.conditions);
 
 	const validationIssues = useFormValidationIssues(value);
 	const invalidRollFocus = useFormValidationFocus(value, "roll");
 	const rollSummaries = value.roll.map((roll) =>
 		readOutcomeCollectionSummaryFn({
+			ownerItem,
+			items: project.config.itemById,
 			outcomes: roll.outcome,
 			conditions,
 			spaces: project.config.spaces,

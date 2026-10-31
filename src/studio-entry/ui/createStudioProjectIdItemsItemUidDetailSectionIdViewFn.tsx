@@ -1,4 +1,5 @@
 import { ItemLogicDetail } from "~/item-authoring/ui/ItemLogicDetail";
+import { CountersDetail } from "~/item-authoring/ui/CountersDetail";
 import { LinesDetail } from "~/item-authoring/ui/LinesDetail";
 import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -118,6 +119,12 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 						/>
 					))
 					.with("lines", () => <LinesDetail item={item} />)
+					.with("counters", () => (
+						<CountersDetail
+							item={item}
+							selectedUid={search.counterUid}
+						/>
+					))
 					.with("production", () => {
 						return <ProductionDetail item={item} />;
 					})

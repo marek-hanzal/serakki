@@ -1,3 +1,4 @@
+import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -19,12 +20,52 @@ import {
 } from "./ItemStack.lifecycle.test/fixture";
 
 it("stacks fresh forms and restores exact predecessors LIFO at the transported top without reviving stale revisions", () => {
+	const config = configFn();
+	config.items.target.counters = [
+		{
+			uid: "charge",
+			name: "charge",
+			title: "Charge",
+			min: 0,
+			max: 10,
+			initial: 9,
+		},
+	];
+	config.items.result.counters = [
+		{
+			uid: "charge",
+			name: "charge",
+			title: "Charge",
+			min: 0,
+			max: 10,
+			initial: 2,
+		},
+	];
+	const state = originalStateFn();
+	state.items = state.items.map((item) =>
+		item.itemUid === "target"
+			? {
+					...item,
+					counters: {
+						charge: {
+							min: 1,
+							max: 7,
+							value: 6,
+						},
+					},
+				}
+			: item,
+	);
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* activeFx("target");
 			yield* mergeFx("food", before.id);
 			const fed = yield* activeFx("result");
 			const pushed = yield* readRuntimeFx();
+			yield* runTickRuntimeByFx({
+				elapsedMs: 100,
+			});
+			const sleeping = yield* readRuntimeFx();
 			yield* spawnItemFx({
 				id: "second-food",
 				itemUid: "source",
@@ -70,6 +111,7 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 				before,
 				fed,
 				pushed,
+				sleeping,
 				statue,
 				moved,
 				firstRestored,
@@ -81,12 +123,22 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 			};
 		}).pipe(
 			useGameFx({
-				config: configFn(),
-				state: originalStateFn(),
+				config,
+				state,
 			}),
 		),
 	);
 	expect(result.fed.id).not.toBe(result.before.id);
+	expect(result.fed.counters).toEqual({
+		charge: {
+			min: 0,
+			max: 10,
+			value: 2,
+		},
+	});
+	expect(result.sleeping.items.find((item) => item.id === result.before.id)?.counters).toEqual(
+		result.before.counters,
+	);
 	expect(result.fed.schedule).toMatchObject({
 		remainingDurationMs: 20_000,
 		remainingIntervalMs: 2_000,
@@ -111,6 +163,14 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 	expect(result.original.id).toBe(result.before.id);
 	expect(result.original.location).toEqual(result.moved.location);
 	expect(result.original.schedule).toEqual(result.before.schedule);
+	expect(result.firstRestored.counters).toEqual(result.fed.counters);
+	expect(result.original.counters).toEqual({
+		charge: {
+			min: 1,
+			max: 7,
+			value: 6,
+		},
+	});
 	expect(result.original.revision).not.toBe(result.before.revision);
 	expect(
 		result.restored.items.some(({ id }) => id === result.fed.id || id === result.statue.id),

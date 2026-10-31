@@ -419,6 +419,31 @@ export const GraphEdgeRow = ({
 							: `${quantity.min}–${quantity.max ?? "∞"}`}
 					</span>
 				)}
+				{annotations.counterRule?.min === undefined ? null : (
+					<span>
+						{annotations.counterRule.minInclusive ? "≥" : ">"}{" "}
+						{annotations.counterRule.min}
+					</span>
+				)}
+				{annotations.counterRule?.max === undefined ? null : (
+					<span>
+						{annotations.counterRule.maxInclusive ? "≤" : "<"}{" "}
+						{annotations.counterRule.max}
+					</span>
+				)}
+				{match(annotations.outcome)
+					.with(
+						{
+							type: "counter",
+						},
+						(outcome) => (
+							<span className="font-semibold tabular-nums text-accent">
+								{outcome.operation === "add" ? "+" : "−"}
+								{outcome.amount}
+							</span>
+						),
+					)
+					.otherwise(() => null)}
 				{annotations.input?.type !== "materials" ? null : (
 					<span>{annotations.input.mode === "consume" ? "Consume" : "Reserve"}</span>
 				)}

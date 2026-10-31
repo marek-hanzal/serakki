@@ -13,8 +13,13 @@ export namespace EngineFact {
 		| EngineFact.AppliedOutcome.Stack
 		| EngineFact.AppliedOutcome.Restore
 		| EngineFact.AppliedOutcome.Remove
+		| EngineFact.AppliedOutcome.Counter
 		| EngineFact.AppliedOutcome.SpaceReset;
 	export namespace AppliedOutcome {
+		export interface Counter {
+			readonly type: "counter";
+			readonly facts: readonly EngineFact[];
+		}
 		export interface Remove {
 			readonly type: "remove";
 			readonly facts: readonly EngineFact[];

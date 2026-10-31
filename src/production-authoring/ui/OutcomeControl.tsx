@@ -45,6 +45,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const project = useStudioProject();
 
 	const { form, outcomeSetIndex, outcomeRollIndex, outcomeIndex } = useFormSession();
+	const ownerItem = useStore(form.store, ({ values }) => values);
 	const conditions = useStore(form.store, ({ values }) => values.conditions);
 	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	const logic = {
@@ -57,6 +58,8 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const invalidSetFocus = useFormValidationFocus(value);
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
+			ownerItem,
+			items: project.config.itemById,
 			outcomes: set.roll.flatMap((roll) => roll.outcome),
 			conditions: conditions,
 			spaces: project.config.spaces,

@@ -1,5 +1,16 @@
 import { match, P } from "ts-pattern";
-import { CircleCheck, Clock, Hash, Layers, MoveHorizontal, SearchCheck, Sun } from "lucide-react";
+import {
+	CircleCheck,
+	Clock,
+	Gauge,
+	Hash,
+	Layers,
+	MoveHorizontal,
+	SearchCheck,
+	Sun,
+} from "lucide-react";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
@@ -16,6 +27,12 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const ruleTypes = [
+	{
+		value: "counter",
+		label: "Counter value",
+		description: "Require a Counter value on this Item or selected matching Items.",
+		icon: <Gauge className="size-5" />,
+	},
 	{
 		value: "constant",
 		label: "Fixed result",
@@ -73,6 +90,17 @@ const createRuleFn = (type: RuleSchema.Type["type"]): RuleSchema.Type => {
 	};
 	return match(type)
 		.returnType<RuleSchema.Type>()
+		.with("counter", () => ({
+			...common,
+			type: "counter",
+			target: {
+				type: "self",
+			},
+			counterUid: "",
+			min: 1,
+			minInclusive: true,
+			maxInclusive: true,
+		}))
 		.with("constant", () => ({
 			...common,
 			type: "constant",
@@ -130,14 +158,34 @@ export const readRuleAddOptionsFn = (
 
 const RulePredicateFields = ({
 	value,
+	ownerItem,
 	onChangeFn,
 	validationIssues,
 }: {
 	readonly value: RuleSchema.Type;
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) =>
 	match(value)
+		.with(
+			{
+				type: "counter",
+			},
+			(rule) => (
+				<CounterRuleFields
+					value={rule}
+					ownerItem={ownerItem}
+					validationIssues={validationIssues}
+					onChangeFn={(replacement) =>
+						onChangeFn({
+							...rule,
+							...replacement,
+						})
+					}
+				/>
+			),
+		)
 		.with(
 			{
 				type: "constant",
@@ -374,10 +422,12 @@ const RulePredicateFields = ({
 /** A Rule has one primitive fact, optional inversion, and messages for both observed results. */
 export const RuleFields = ({
 	value,
+	ownerItem,
 	onChangeFn,
 	validationIssues = [],
 }: {
 	readonly value: RuleSchema.Type;
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
@@ -444,6 +494,7 @@ export const RuleFields = ({
 			/>
 			<RulePredicateFields
 				value={value}
+				ownerItem={ownerItem}
 				onChangeFn={onChangeFn}
 				validationIssues={validationIssues}
 			/>

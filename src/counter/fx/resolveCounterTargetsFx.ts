@@ -1,0 +1,70 @@
+import { Effect } from "effect";
+import { match } from "ts-pattern";
+import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
+import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { queryFx } from "~/item-query/fx/queryFx";
+
+export namespace resolveCounterTargetsFx {
+	export interface Props {
+		readonly target: CounterTargetSchema.Type;
+		readonly runtime: RuntimeSchema.Type;
+		readonly contextRuntime?: RuntimeSchema.Type;
+		readonly subjectItemId?: string;
+		readonly origin?: BoardLocationSchema.Type;
+	}
+}
+/** Exact self may be newborn; physical queries retain the caller's pinned population. */
+export const resolveCounterTargetsFx = Effect.fn("resolveCounterTargetsFx")(function* ({
+	target,
+	runtime,
+	contextRuntime,
+	subjectItemId,
+	origin,
+}: resolveCounterTargetsFx.Props) {
+	return yield* match(target)
+		.with(
+			{
+				type: "self",
+			},
+			() =>
+				Effect.gen(function* () {
+					const subject =
+						runtime.items.find((item) => item.id === subjectItemId) ??
+						contextRuntime?.items.find((item) => item.id === subjectItemId);
+					if (subject === undefined)
+						return yield* new CounterEvaluationError({
+							itemId: subjectItemId,
+							reason: "missing-subject",
+						});
+					return [
+						subject,
+					];
+				}),
+		)
+		.with(
+			{
+				type: "query",
+			},
+			({ query }) =>
+				Effect.gen(function* () {
+					if (origin === undefined)
+						return yield* new CounterEvaluationError({
+							itemId: subjectItemId,
+							reason: "missing-origin",
+						});
+					return yield* queryFx({
+						candidates: "physical",
+						origin,
+						query,
+					}).pipe(
+						Effect.provideService(RuntimeFx, {
+							read: Effect.succeed(runtime),
+						}),
+					);
+				}),
+		)
+		.exhaustive();
+});

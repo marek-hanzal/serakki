@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -25,6 +25,15 @@ const resolveDurationFn = (
 	let scaledDurationMs = durationMs;
 	let adjustmentMs = 0;
 	for (const { influence, condition } of influences) {
+		if (
+			!isMatching(
+				{
+					type: P.union("duration-multiplier", "duration-adjustment"),
+				},
+				influence.modifier,
+			)
+		)
+			return undefined;
 		if (!condition.active) continue;
 		match(influence.modifier)
 			.with(

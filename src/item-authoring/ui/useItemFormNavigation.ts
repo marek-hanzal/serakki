@@ -13,6 +13,7 @@ export namespace useItemFormNavigation {
 		readonly sectionId: SectionId;
 		readonly ruleSetUid?: string;
 		readonly conditionUid?: string;
+		readonly counterUid?: string;
 		readonly influenceUid?: string;
 		readonly defaultTitle?: string;
 		readonly create?: boolean;
@@ -37,6 +38,7 @@ export const useItemFormNavigation = ({
 	sectionId,
 	ruleSetUid,
 	conditionUid,
+	counterUid,
 	influenceUid,
 	defaultTitle,
 	create,
@@ -110,6 +112,7 @@ export const useItemFormNavigation = ({
 					search: {
 						ruleSetUid,
 						conditionUid,
+						counterUid,
 						influenceUid,
 					},
 				}),
@@ -123,6 +126,7 @@ export const useItemFormNavigation = ({
 			sectionId,
 			ruleSetUid,
 			conditionUid,
+			counterUid,
 			influenceUid,
 		],
 	);
@@ -151,6 +155,7 @@ export const useItemFormNavigation = ({
 				search: {
 					ruleSetUid,
 					conditionUid,
+					counterUid,
 					influenceUid,
 				},
 			}),
@@ -165,6 +170,7 @@ export const useItemFormNavigation = ({
 		sectionId,
 		ruleSetUid,
 		conditionUid,
+		counterUid,
 		influenceUid,
 	]);
 	return {

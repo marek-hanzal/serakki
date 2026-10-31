@@ -8,7 +8,7 @@ import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
 import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 
-it("preserves Stack roles and Condition provenance without inventing Restore or Remove producers", () => {
+it("preserves state-changing roles and Condition provenance without inventing Restore, Remove or Counter producers", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
@@ -34,6 +34,23 @@ it("preserves Stack roles and Condition provenance without inventing Restore or 
 												},
 												{
 													type: "remove",
+													...constantOutcomeConditions,
+												},
+												{
+													type: "counter",
+													counterUid: "energy",
+													operation: "subtract",
+													amount: 0.5,
+													target: {
+														type: "query",
+														query: {
+															selector: {
+																type: "item",
+																itemUid: "fed",
+															},
+															distance: "any",
+														},
+													},
 													...constantOutcomeConditions,
 												},
 											],
@@ -73,12 +90,49 @@ it("preserves Stack roles and Condition provenance without inventing Restore or 
 						},
 					],
 				}),
-				fed: itemFn("fed"),
+				fed: itemFn("fed", {
+					counters: [
+						{
+							uid: "energy",
+							name: "energy",
+							title: "Energy",
+							initial: 2,
+							max: 10,
+						},
+					],
+				}),
 			}),
 		),
 	);
 	const index = compileGraphOperationIndexFn(facts);
 	const line = index.operations.find(({ operation }) => operation.kind === "line")!;
+	expect(facts.edges.find(({ kind }) => kind === "counter-outcome")).toMatchObject({
+		from: "item:wolf",
+		to: readGraphLogicIdFn({
+			kind: "counter",
+			ownerItemUid: "fed",
+			uid: "energy",
+		}),
+		source: [
+			"items",
+			"wolf",
+			"lines",
+			0,
+			"outcome",
+			0,
+			"roll",
+			0,
+			"outcome",
+			3,
+			"counterUid",
+		],
+		annotations: {
+			outcome: {
+				operation: "subtract",
+				amount: 0.5,
+			},
+		},
+	});
 	expect(
 		line.outputs.map(({ kind, from, to }) => [
 			kind,

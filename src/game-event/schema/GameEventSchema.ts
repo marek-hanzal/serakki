@@ -1,4 +1,5 @@
 import { StackLocationSchema } from "~/item-location/schema/StackLocationSchema";
+import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import { z } from "zod";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
@@ -286,6 +287,16 @@ const itemRemovedEventSchema = z
  * never encode choreography into the authoritative event vocabulary.
  */
 export const GameEventSchema = z.discriminatedUnion("type", [
+	z
+		.object({
+			type: z.literal("counter:changed"),
+			itemId: IdSchema,
+			itemUid: IdSchema,
+			counterUid: IdSchema,
+			previous: CounterStateSchema,
+			state: CounterStateSchema,
+		})
+		.strict(),
 	spaceResetEventSchema,
 	itemRemovedEventSchema,
 	currentSpaceChangedEventSchema,

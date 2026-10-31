@@ -1,5 +1,7 @@
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 
 import { match } from "ts-pattern";
 
@@ -7,6 +9,15 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+
+const counterSearchLabels = {
+	any: "Anywhere in this Space",
+	self: "Starting cell",
+	close: "1 cell away",
+	"near-close": "1–2 cells away",
+	near: "2 cells away",
+	far: "Any other cell",
+} as const;
 
 export namespace readOutcomePresentationFn {
 	export interface Output {
@@ -20,18 +31,75 @@ export namespace readOutcomePresentationFn {
 /** Owns the Studio-facing identity, search and compact summary for one authored outcome. */
 export const readOutcomePresentationFn = ({
 	outcome,
+	ownerItem,
+	items,
 	conditions,
 	spaces,
 	playlists,
 	readItemLabelFn,
 }: {
 	readonly outcome: OutcomeSchema.Type;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly items?: GameConfig["itemById"];
 	readonly conditions: readonly ConditionSchema.Type[];
 	readonly spaces: readonly SpaceSchema.Type[] | undefined;
 	readonly playlists?: MusicSchema.Type["playlists"];
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 }): readOutcomePresentationFn.Output => {
 	const presentation = match(outcome)
+		.with(
+			{
+				type: "counter",
+			},
+			(value) => {
+				const selectedItemUid = match(value.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => ownerItem?.uid,
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) => query.selector.itemUid,
+					)
+					.exhaustive();
+				const selectedItem = match(selectedItemUid)
+					.with(undefined, () => undefined)
+					.otherwise((uid) => (uid === ownerItem?.uid ? ownerItem : items?.get(uid)));
+				const counter = selectedItem?.counters?.find(({ uid }) => uid === value.counterUid);
+				const target = match(value.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => "This Item",
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) =>
+							`${readItemLabelFn(query.selector.itemUid, "Choose an Item")} · ${counterSearchLabels[query.distance]}`,
+					)
+					.exhaustive();
+				const amount = Number.isFinite(value.amount) ? String(value.amount) : "—";
+				const label = `${counter?.title || counter?.name || "Counter"} ${value.operation === "add" ? "+" : "−"}${amount}`;
+				return {
+					label,
+					searchTerms: [
+						value.counterUid,
+						counter?.name ?? "",
+						counter?.title ?? "",
+						value.operation,
+						target,
+					],
+					summary: target,
+				};
+			},
+		)
 		.with(
 			{
 				type: "stack",

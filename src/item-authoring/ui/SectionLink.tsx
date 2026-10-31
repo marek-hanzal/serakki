@@ -8,6 +8,7 @@ import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor"
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import {
 	Factory,
+	Gauge,
 	GitBranch,
 	Hourglass,
 	Image,
@@ -34,6 +35,7 @@ const SectionIcons = {
 	rulesets: ListChecks,
 	conditions: GitBranch,
 	influences: Sparkles,
+	counters: Gauge,
 	lines: Workflow,
 	merges: Merge,
 	production: Factory,

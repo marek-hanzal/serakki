@@ -26,7 +26,8 @@ export const ConditionControl = ({
 	onChangeFn,
 }: ConditionControlProps) => {
 	const { form } = useFormSession();
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const ownerItem = useStore(form.store, ({ values }) => values);
+	const conditions = ownerItem.conditions;
 	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	const options = useMemo(
 		() =>
@@ -64,6 +65,7 @@ export const ConditionControl = ({
 								{condition.title}
 							</p>
 							<RuleSummary
+								ownerItem={ownerItem}
 								condition={condition}
 								ruleSets={ruleSets}
 								wrap
@@ -78,6 +80,7 @@ export const ConditionControl = ({
 		[
 			conditions,
 			ruleSets,
+			ownerItem,
 		],
 	);
 	return (

@@ -141,6 +141,28 @@ describe("Serapack translation exchange", () => {
 
 	it("keeps equal text in distinct entities separate and RuleSet hints stable across Line, RuleSet and Rule reorder", () => {
 		const canonical = createConfigFn();
+		const first = canonical.items.first;
+		const second = canonical.items.second;
+		if (first === undefined || second === undefined)
+			throw new Error("Missing synthetic Counter owners.");
+		first.counters = [
+			{
+				uid: "energy",
+				name: "energy",
+				title: "Energy",
+				initial: 2,
+				min: 0,
+			},
+		];
+		second.counters = [
+			{
+				uid: "energy",
+				name: "energy",
+				title: "Energy",
+				initial: -1,
+				max: 10,
+			},
+		];
 		const exported = exportPackTranslationsFn(prepareGameConfigFn(canonical), "cs");
 		expect(
 			exported.entries.filter(
@@ -167,6 +189,20 @@ describe("Serapack translation exchange", () => {
 				PackTranslationExchangeSchema.Type["entries"][number]
 			>((entry) =>
 				match(entry)
+					.with(
+						{
+							target: {
+								type: "counter",
+							},
+						},
+						(entry) => [
+							{
+								...entry,
+								translation:
+									entry.target.ownerItemUid === "first" ? "Energie" : "Síla",
+							},
+						],
+					)
 					.with(
 						{
 							target: {
@@ -231,8 +267,6 @@ describe("Serapack translation exchange", () => {
 			),
 		});
 		if (!imported.success) throw new Error(imported.issues.join("\n"));
-		const first = canonical.items.first;
-		if (!first) throw new Error("Missing synthetic owner.");
 		const reordered = prepareGameConfigFn({
 			...canonical,
 			translations: imported.translations,
@@ -250,6 +284,8 @@ describe("Serapack translation exchange", () => {
 			},
 		});
 		const index = createPackTranslationIndexFn(reordered);
+		expect(index.cs.translateCounterFn("first", "energy", "Energy")).toBe("Energie");
+		expect(index.cs.translateCounterFn("second", "energy", "Energy")).toBe("Síla");
 		expect(index.cs.translateItemFn("first", "title", "Shared")).toBe("První");
 		expect(index.cs.translateItemFn("second", "title", "Shared")).toBe("Druhý");
 		expect(index.cs.translateLineFn("line:first", "title", "Shared")).toBe("První recept");
@@ -280,6 +316,10 @@ describe("Serapack translation exchange", () => {
 				first: {
 					...first,
 					title: "Changed",
+					counters: first.counters?.map((counter) => ({
+						...counter,
+						title: "Stamina",
+					})),
 					ruleSets: first.ruleSets.map((ruleSet) =>
 						ruleSet.uid === "ruleset:first"
 							? {
@@ -296,6 +336,8 @@ describe("Serapack translation exchange", () => {
 			},
 		});
 		const changedIndex = createPackTranslationIndexFn(changed);
+		expect(changedIndex.cs.translateCounterFn("first", "energy", "Stamina")).toBe("Stamina");
+		expect(changedIndex.cs.translateCounterFn("second", "energy", "Energy")).toBe("Síla");
 		expect(changedIndex.cs.translateItemFn("first", "title", "Changed")).toBe("Changed");
 		expect(changedIndex.cs.translateHintFn("first", "ruleset:first", "Changed hint")).toBe(
 			"Changed hint",

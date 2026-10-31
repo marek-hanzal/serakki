@@ -41,6 +41,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 	const distance = match({
 		kind: edge.kind,
 		input,
+		outcome: annotations.outcome,
 	})
 		.with(
 			{
@@ -53,14 +54,35 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
+				kind: "counter-outcome",
+				outcome: {
+					type: "counter",
+					target: {
+						type: "query",
+					},
+				},
+			},
+			({ outcome }) => outcome.target.query.distance,
+		)
+		.with(
+			{
 				kind: "move-outcome",
 			},
 			() => (annotations.outcome?.type === "move" ? annotations.outcome.distance : undefined),
 		)
 		.otherwise(() =>
-			annotations.condition?.type === "in-stack"
-				? undefined
-				: annotations.condition?.query.distance,
+			match(annotations.counterRule?.target)
+				.with(
+					{
+						type: "query",
+					},
+					({ query }) => query.distance,
+				)
+				.otherwise(() =>
+					annotations.condition?.type === "in-stack"
+						? undefined
+						: annotations.condition?.query.distance,
+				),
 		);
 	return {
 		id: edge.id,
@@ -73,6 +95,25 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					operationId: edge.operationId,
 				}),
 		metadata: {
+			...(annotations.counterRule === undefined
+				? {}
+				: {
+						counterMin: annotations.counterRule.min,
+						counterMax: annotations.counterRule.max,
+						counterMinInclusive: annotations.counterRule.minInclusive,
+						counterMaxInclusive: annotations.counterRule.maxInclusive,
+					}),
+			...match(annotations.outcome)
+				.with(
+					{
+						type: "counter",
+					},
+					(outcome) => ({
+						counterOperation: outcome.operation,
+						counterAmount: outcome.amount,
+					}),
+				)
+				.otherwise(() => ({})),
 			...(annotations.not === undefined
 				? {}
 				: {
