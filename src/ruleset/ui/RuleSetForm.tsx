@@ -193,14 +193,6 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 									</p>
 								</div>
 							)}
-							renderSelectedItemDescriptionFn={(index) => (
-								<p
-									className="pl-9 text-xs leading-6 text-muted [overflow-wrap:anywhere]"
-									data-ui="RuleSelectedDescription"
-								>
-									{ruleSentences[index]?.content}
-								</p>
-							)}
 							addOptions={readRuleAddOptionsFn((rule) =>
 								draft.editFn({
 									rules: [

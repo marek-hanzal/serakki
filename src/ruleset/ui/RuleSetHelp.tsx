@@ -12,7 +12,7 @@ A RuleSet answers one question: **does every Rule in this group pass?** Give the
 
 For example, **Ready to cook** might require a burning campfire nearby **and** at least two potatoes. Having the potatoes without the fire is not enough. This is what **AND** means.
 
-The Rule picker shows each Rule's requirement below its number, including any NOT. Its full wording wraps across lines. Items and search areas are highlighted, with larger values for counts, limits and times.
+The Rule picker lists each Rule's full requirement below its number, including any NOT. Items and search areas are highlighted, with larger values for counts, limits and times.
 
 ## Add a Rule with +
 
