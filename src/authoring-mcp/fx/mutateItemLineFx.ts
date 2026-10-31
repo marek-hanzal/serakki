@@ -9,6 +9,16 @@ import type { DeleteItemLineInputSchema } from "~/authoring-mcp/schema/DeleteIte
 import type { ReplaceItemLineInputSchema } from "~/authoring-mcp/schema/ReplaceItemLineInputSchema";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
 
+const readAppliedLineUidFn = (operation: editLinesFx.AppliedOperation) =>
+	match(operation)
+		.with(
+			{
+				operation: "create",
+			},
+			({ line }) => line.uid,
+		)
+		.otherwise(({ lineUid }) => lineUid);
+
 /** One revision-guarded line edit; the repository rechecks admission before committing. */
 export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 	input,
@@ -28,7 +38,7 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 	});
 
 	const operation = applied.at(-1)!;
-	const lineUid = operation.operation === "create" ? operation.line.uid : operation.lineUid;
+	const lineUid = readAppliedLineUidFn(operation);
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
 	return createItemMutationResultFn({
 		revision: commit.revision,
@@ -37,9 +47,7 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 		],
 		lineUids: [
 			lineUid,
-			...applied.map((operation) =>
-				operation.operation === "create" ? operation.line.uid : operation.lineUid,
-			),
+			...applied.map(readAppliedLineUidFn),
 		],
 		text: [
 			`${match(input.operation)

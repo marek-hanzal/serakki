@@ -2,16 +2,14 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { makeJobSettlementRandomFx } from "./makeJobSettlementRandomFx";
 import { discardRuntimeItemTreeFx } from "~/game-runtime/fx/discardRuntimeItemTreeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { Effect, Option } from "effect";
+import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import type { JobRuntimeItemSchema } from "~/game-runtime/schema/JobRuntimeItemSchema";
-import type { ReservedRuntimeItemSchema } from "~/game-runtime/schema/ReservedRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 
 import { releaseJobReservationsFx } from "./releaseJobReservationsFx";
@@ -49,11 +47,15 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 		itemId: job.ownerItemId,
 		runtime,
 	});
-	const owner = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeOwner));
 	if (
-		owner === undefined &&
-		runtimeOwner.location.scope !== "terminal" &&
-		runtimeOwner.location.scope !== "stack"
+		!isMatching(
+			{
+				location: {
+					scope: P.union("board", "terminal", "stack"),
+				},
+			},
+			runtimeOwner,
+		)
 	)
 		return yield* Effect.die(new Error(`Job ${jobId} owner has no grid origin.`));
 	const jobOwner = runtimeOwner;
@@ -62,15 +64,27 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 		runtime,
 	})).origin.space;
 
-	const consumedItems = runtime.items.filter(
-		(item): item is JobRuntimeItemSchema.Type =>
-			item.location.scope === LocationScopeEnumSchema.enum.Job &&
-			item.location.jobId === job.id,
+	const consumedItems = runtime.items.filter((item) =>
+		isMatching(
+			{
+				location: {
+					scope: LocationScopeEnumSchema.enum.Job,
+					jobId: job.id,
+				},
+			},
+			item,
+		),
 	);
-	const reservations = runtime.items.filter(
-		(item): item is ReservedRuntimeItemSchema.Type =>
-			item.location.scope === LocationScopeEnumSchema.enum.Reserved &&
-			item.location.jobId === job.id,
+	const reservations = runtime.items.filter((item) =>
+		isMatching(
+			{
+				location: {
+					scope: LocationScopeEnumSchema.enum.Reserved,
+					jobId: job.id,
+				},
+			},
+			item,
+		),
 	);
 	let draft = {
 		...runtime,

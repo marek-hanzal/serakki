@@ -123,7 +123,7 @@ graph_operations({filter: {outcomeType: "move"}})
 graph_operations({operationKinds: ["merge"], aggregate: {mode: "count"}})
 graph_operations({operationKinds: ["merge"], aggregate: {mode: "group", by: "owner"}, limit: 10})
 graph_operations({operationKinds: ["line"], aggregate: {mode: "group", by: "lineTitle"}})
-graph_operations({search: {text: "Digest", scope: "title"}, filter: {trigger: "clock-interval", showConditionUid: "condition:never", weight: {gt: 15}}})
+graph_operations({search: {text: "Digest", scope: "title"}, filter: {trigger: "clock-interval", weight: {gt: 15}}})
 graph_path({from: "item:A", to: "item:B", direction: "both"})
 graph_flow({from: "item:A", to: "item:B", maxDepth: 5})
 ```

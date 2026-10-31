@@ -4,6 +4,7 @@ import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNaviga
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 import { advanceDeliveriesRuntimeFx } from "~/production-delivery/fx/advanceDeliveriesRuntimeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -85,9 +86,12 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 
 		const dispatched = yield* dispatchQueueRequestFx(request.id, draft);
 		if (
-			dispatched.type !== "started" &&
-			dispatched.type !== "delivery-scheduled" &&
-			dispatched.type !== "material-selected"
+			!isMatching(
+				{
+					type: P.union("started", "delivery-scheduled", "material-selected"),
+				},
+				dispatched,
+			)
 		)
 			continue;
 		handledOwnerItemIds.add(request.ownerItemId);

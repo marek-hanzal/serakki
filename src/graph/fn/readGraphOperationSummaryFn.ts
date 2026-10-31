@@ -1,5 +1,5 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 
@@ -8,10 +8,14 @@ export const readGraphOperationSummaryFn = (
 	operation: GraphOperation,
 	ownerTitle: string,
 ): GraphDiscoveryOperation => {
-	const outcomes =
-		operation.kind === "line" || operation.kind === "merge"
-			? operation.data.outcome
-			: undefined;
+	const outcomes = match(operation)
+		.with(
+			{
+				kind: P.union("line", "merge"),
+			},
+			({ data }) => data.outcome,
+		)
+		.otherwise(() => undefined);
 	const base = {
 		id: operation.id,
 		owner: operation.owner,
@@ -56,24 +60,45 @@ export const readGraphOperationSummaryFn = (
 				title: `${ownerTitle} · Merge`,
 				action: data.action,
 				effect: data.effect,
-				ownership: data.action === "space" ? "receiver" : "source",
-				...(data.action === "space"
-					? {
-							destination: readGraphSpaceDestinationIdFn(data.space),
-						}
-					: {
-							target: `item:${data.target.itemUid}`,
+				ownership: match(data)
+					.returnType<"source" | "receiver">()
+					.with(
+						{
+							action: "space",
+						},
+						() => "receiver",
+					)
+					.otherwise(() => "source"),
+				...match(data)
+					.with(
+						{
+							action: "space",
+						},
+						({ space }) => ({
+							destination: readGraphSpaceDestinationIdFn(space),
 						}),
-				...(data.effect === "stack"
-					? {
-							stackForm: `item:${data.result}`,
-						}
-					: {}),
-				...(data.effect === "replace"
-					? {
-							replacement: `item:${data.result}`,
-						}
-					: {}),
+					)
+					.otherwise(({ target }) => ({
+						target: `item:${target.itemUid}`,
+					})),
+				...match(data)
+					.with(
+						{
+							effect: "stack",
+						},
+						({ result }) => ({
+							stackForm: `item:${result}`,
+						}),
+					)
+					.with(
+						{
+							effect: "replace",
+						},
+						({ result }) => ({
+							replacement: `item:${result}`,
+						}),
+					)
+					.otherwise(() => ({})),
 			}),
 		)
 		.with(

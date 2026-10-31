@@ -58,6 +58,16 @@ const operationDetailsFn = (
 			(line) => [
 				`line=${titleFn(line.title)}`,
 				`lineUid=${identityFn(line.lineUid)}`,
+				...(line.consumer === undefined
+					? []
+					: [
+							`consumer=${line.consumer}`,
+						]),
+				...(line.executionUid === undefined
+					? []
+					: [
+							`executionUid=${identityFn(line.executionUid)}`,
+						]),
 				...(line.runtimeSeconds === undefined
 					? []
 					: [
