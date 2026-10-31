@@ -25,7 +25,7 @@ The **Meaning** summary follows your edits and spells out the complete requireme
 
 Use **+** to add an alternative, choose its RuleSet, then use the arrows to put the alternatives in the order you want. Duplicate copies the selected alternative, including its NOT setting. Keep at least one alternative before saving.
 
-Open a referenced RuleSet to edit its individual checks and hints. It is shared: that edit also affects other Conditions which use it.
+A RuleSet is shared: editing its individual checks and hints also affects other Conditions which use it.
 
 ## NOT reverses the whole group
 

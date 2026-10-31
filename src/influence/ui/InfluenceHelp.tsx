@@ -12,7 +12,7 @@ An Influence pairs a **Condition** with a change to duration. Give it a name tha
 
 For example, **Lamplight** could use **Enough light** and shorten a task near a reading lamp. Several recipes can then share the same named adjustment instead of repeating its settings.
 
-Choose an existing Condition. **Open** takes you to its requirements; **Browse Conditions** helps you create one if none is suitable. Changing a shared Condition also changes what this Influence requires.
+Choose an existing Condition. Changing a shared Condition also changes what this Influence requires.
 
 ## Choose how duration changes
 

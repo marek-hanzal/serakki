@@ -1,13 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import {
-	ArrowDown,
-	ArrowUp,
-	ArrowUpRight,
-	GitBranch,
-	ListChecks,
-	ShieldAlert,
-	ShieldCheck,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, GitBranch, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
@@ -240,9 +232,6 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 							{(index) => {
 								const reference = references[index];
 								if (reference === undefined) return null;
-								const selected = project.config.ruleSets.find(
-									({ uid }) => uid === reference.ruleSetUid,
-								);
 								return (
 									<StudioFormCard>
 										<StudioFormSectionDivider
@@ -324,36 +313,6 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 												})
 											}
 										/>
-										{selected === undefined ? (
-											<ButtonLink
-												data-action="open rulesets"
-												from={studioEntry}
-												to="./rulesets"
-												params={{
-													projectId: project.projectId,
-												}}
-												className="justify-start gap-2"
-											>
-												<ListChecks className="size-4" />
-												Browse RuleSets
-											</ButtonLink>
-										) : (
-											<div className="grid gap-3 border-t border-line pt-4">
-												<ButtonLink
-													data-action={`open ruleset ${selected.uid}`}
-													from={studioEntry}
-													to="./rulesets/$ruleSetUid/detail"
-													params={{
-														projectId: project.projectId,
-														ruleSetUid: selected.uid,
-													}}
-													className="justify-start gap-2"
-												>
-													<ArrowUpRight className="size-4" />
-													Open {selected.title}
-												</ButtonLink>
-											</div>
-										)}
 									</StudioFormCard>
 								);
 							}}

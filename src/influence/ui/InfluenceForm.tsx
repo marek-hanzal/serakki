@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowUpRight, Clock3, GitBranch, Plus, ShieldCheck, Trash2, X } from "lucide-react";
+import { Clock3, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -20,7 +20,6 @@ import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ActionMenu } from "~/ui/ui/ActionMenu";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
 
@@ -31,9 +30,6 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 	const draft = useInfluenceFormController(props);
 	const [section, setSectionFn] = useState<"general" | "delete">("general");
 	const modifier = draft.value.modifier;
-	const selectedCondition = project.config.conditions.find(
-		({ uid }) => uid === draft.value.conditionUid,
-	);
 	const options = useMemo(
 		() =>
 			project.config.conditions.map((condition) => ({
@@ -188,34 +184,6 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 									})
 								}
 							/>
-							{selectedCondition === undefined ? (
-								<ButtonLink
-									data-action="open conditions"
-									from={studioEntry}
-									to="./conditions"
-									params={{
-										projectId: project.projectId,
-									}}
-									className="justify-start gap-2"
-								>
-									<GitBranch className="size-4" />
-									Browse Conditions
-								</ButtonLink>
-							) : (
-								<ButtonLink
-									data-action={`open condition ${selectedCondition.uid}`}
-									from={studioEntry}
-									to="./conditions/$conditionUid/detail"
-									params={{
-										projectId: project.projectId,
-										conditionUid: selectedCondition.uid,
-									}}
-									className="justify-start gap-2"
-								>
-									<ArrowUpRight className="size-4" />
-									Open {selectedCondition.title}
-								</ButtonLink>
-							)}
 						</StudioFormCard>
 						<StudioFormCard>
 							<StudioFormSectionDivider
