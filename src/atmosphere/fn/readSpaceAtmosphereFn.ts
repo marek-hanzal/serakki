@@ -16,8 +16,12 @@ export const readSpaceAtmosphereFn = ({
 	const atmosphereUid =
 		state?.atmosphereUid ??
 		config.spaces?.find((t) => t.uid === runtime.spaceUidByInstance[space])?.atmosphereUid;
-	const lighting = config.atmospheres.find((a) => a.uid === atmosphereUid)?.lighting;
+	const readLightingFn = (uid: string | undefined) =>
+		config.atmospheres.find((definition) => definition.uid === uid)?.lighting;
+	const lighting = readLightingFn(atmosphereUid);
 	const transition = state?.transition;
+	const blend = transition?.blend;
+	const front = blend?.front;
 	return {
 		atmosphereUid,
 		lighting,
@@ -25,8 +29,31 @@ export const readSpaceAtmosphereFn = ({
 			? {}
 			: {
 					transition: {
-						from: config.atmospheres.find((a) => a.uid === transition.fromAtmosphereUid)
-							?.lighting,
+						blend:
+							blend === undefined
+								? undefined
+								: {
+										source: blend,
+										atmospheres: blend.atmospheres.map(
+											({ atmosphereUid, weight }) => ({
+												lighting: readLightingFn(atmosphereUid),
+												weight,
+											}),
+										),
+										front:
+											front === undefined
+												? undefined
+												: {
+														from: readLightingFn(
+															front.fromAtmosphereUid,
+														),
+														to: readLightingFn(front.atmosphereUid),
+														progress: front.progress,
+														sweep: front.sweep,
+														weight: front.weight,
+													},
+									},
+						from: readLightingFn(transition.fromAtmosphereUid),
 						progress: transition.elapsed / transition.duration,
 						sweep: transition.sweep,
 					},

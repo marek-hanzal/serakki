@@ -188,6 +188,8 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		`Revision: ${project.revision}`,
 		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
 		`Atmosphere: ${project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ?? "Missing atmosphere"} [${space.atmosphereUid}]`,
+		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
+		`Behavior: ${space.lines.length} Lines; ${space.reactions?.length ?? 0} Reactions; Interval: ${space.interval?.intervalMs ?? "none"} ms; Lifetime: ${space.lifetime?.durationMs ?? "none"} ms`,
 		...readBoardTextFn(space, project),
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map((entry) => `- ${entry.path.join(".")}: ${entry.message}`),
@@ -232,7 +234,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Space and revision: text map, placements and deletion blockers; json for complete {revision,space}. Prefer edit_space_cells for local changes.",
+				"Read one Space and revision: text map, execution origin, behavior summary and deletion blockers; json for complete {revision,space}, including local Lines/Conditions/Reactions and schedules. Prefer edit_space_cells for local Board changes.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
 		async ({ spaceUid, format }) =>
@@ -276,7 +278,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"edit_space",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Patch a Space at revision from space_read (format json); board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
+			description: `Patch a Space at revision from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Optional origin/interval/lifetime/reactions accept null to clear. Local Line references retain their exact UIDs. Space has no Item Self or Inventory owner; unsupported operations reject canonical admission. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

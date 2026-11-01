@@ -1221,6 +1221,43 @@
 				"atmosphereUid": {
 					"description": "The Atmosphere used whenever this Space is active.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"origin": {
+					"description": "Exact execution origin; omission selects floor(width/2), floor(height/2). It occupies no cell.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
+				},
+				"ruleSets": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/RuleSetSchema"
+					}
+				},
+				"conditions": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/ConditionSchema"
+					}
+				},
+				"lines": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+					}
+				},
+				"reactions": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/ReactionSchema"
+					}
+				},
+				"interval": {
+					"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
+				},
+				"lifetime": {
+					"$ref": "urn:serakki:schema:project#/$defs/LifetimeSchema"
 				}
 			},
 			"required": [
@@ -1237,9 +1274,14 @@
 				"distinct-definition-cells",
 				"distinct-in-bounds-mask-cells",
 				"nonempty-enabled-board",
-				"initial-items-on-enabled-cells"
+				"initial-items-on-enabled-cells",
+				"unique-space-local-logic-uids",
+				"space-supported-execution-context",
+				"enabled-space-execution-origin",
+				"project-unique-line-uids",
+				"space-local-consumer-references"
 			],
-			"description": "A named Space with dimensions and a disabled-cell mask. Canonical parsing requires distinct in-bounds mask coordinates, at least one enabled cell, and distinct initial Items on enabled cells."
+			"description": "A named Space owning its Board geometry, local Lines/logic and Reactions/Interval/Lifetime. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities."
 		},
 		"SpaceMaskSchema": {
 			"type": "array",
@@ -1274,601 +1316,11 @@
 			"maximum": 9007199254740991,
 			"description": "A whole number greater than or equal to zero."
 		},
-		"PackTranslationsSchema": {
-			"type": "object",
-			"propertyNames": {
-				"$ref": "urn:serakki:schema:project#/$defs/PackTranslationLanguageSchema"
-			},
-			"additionalProperties": {
-				"type": "array",
-				"items": {
-					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationEntrySchema"
-				}
-			},
-			"description": "Optional per-language Serapack text. English authored definitions remain canonical and missing translations display that source."
-		},
-		"PackTranslationLanguageSchema": {
-			"type": "string",
-			"enum": [
-				"cs",
-				"zh-Hans"
-			],
-			"description": "A translated Serapack language; English remains the authored source."
-		},
-		"PackTranslationEntrySchema": {
-			"type": "object",
-			"properties": {
-				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationTargetSchema"
-				},
-				"value": {
-					"type": "string",
-					"description": "The exact English source captured while translating this slot."
-				},
-				"translation": {
-					"type": "string",
-					"description": "The translated text; an empty value retains English."
-				}
-			},
-			"required": [
-				"target",
-				"value",
-				"translation"
-			],
-			"additionalProperties": false,
-			"description": "A source-pinned translation. Stale or removed source slots never override current English."
-		},
-		"PackTranslationTargetSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "game"
-						},
-						"field": {
-							"type": "string",
-							"enum": [
-								"title",
-								"introduction"
-							]
-						}
-					},
-					"required": [
-						"type",
-						"field"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "item"
-						},
-						"itemUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"field": {
-							"type": "string",
-							"enum": [
-								"title",
-								"description"
-							]
-						}
-					},
-					"required": [
-						"type",
-						"itemUid",
-						"field"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "line"
-						},
-						"lineUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"field": {
-							"type": "string",
-							"enum": [
-								"title",
-								"description"
-							]
-						}
-					},
-					"required": [
-						"type",
-						"lineUid",
-						"field"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "counter"
-						},
-						"ownerItemUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"counterUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"field": {
-							"type": "string",
-							"const": "title"
-						}
-					},
-					"required": [
-						"type",
-						"ownerItemUid",
-						"counterUid",
-						"field"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "ruleset"
-						},
-						"ownerItemUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"ruleSetUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"field": {
-							"type": "string",
-							"const": "hint"
-						}
-					},
-					"required": [
-						"type",
-						"ownerItemUid",
-						"ruleSetUid",
-						"field"
-					],
-					"additionalProperties": false
-				}
-			],
-			"description": "An authored Game text slot. A local RuleSet hint is identified by its owner Item UID, RuleSet UID and exact English value, never its rule position."
-		},
-		"StartSchema": {
-			"type": "object",
-			"properties": {
-				"time": {
-					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-				},
-				"currentSpaceUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"initialSpaceUids": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					},
-					"uniqueItems": true
-				}
-			},
-			"required": [
-				"time",
-				"currentSpaceUid",
-				"initialSpaceUids"
-			],
-			"additionalProperties": false,
-			"description": "Initial game time, global Space instances and current Space."
-		},
-		"ItemSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "The immutable UID of this canonical game item.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"description": "The human-readable title of this item.",
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"groups": {
-					"description": "Zero or more case-sensitive group names shared by every runtime instance of this definition.",
-					"x-serakki-canonical-validation": [
-						"unique-item-group-memberships"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
-					}
-				},
-				"description": {
-					"description": "The optional human-readable explanation of this item's purpose.",
-					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
-				},
-				"keywords": {
-					"description": "Optional free-text search keywords and aliases for this item.",
-					"type": "string",
-					"minLength": 1
-				},
-				"ui": {
-					"type": "string",
-					"enum": [
-						"detail",
-						"reaction",
-						"simple-production",
-						"production"
-					],
-					"description": "Required authored presentation: detail shows Item information; reaction shows Reactions and their requirements; simple-production shows the visible effective Default Production; production shows all visible Productions. Presentation never selects gameplay capabilities or primary activation."
-				},
-				"trigger": {
-					"type": "string",
-					"enum": [
-						"open",
-						"default-production"
-					],
-					"description": "Required primary Board activation: open displays the authored Item UI; default-production attempts the canonical effective Default Production enqueue and opens that UI when no Default exists or admission is unavailable. Accepted queued work may wait for material and Autofill. References always open UI. Neither choice changes Reactions, timers or other gameplay."
-				},
-				"progress": {
-					"type": "string",
-					"enum": [
-						"hidden",
-						"default"
-					],
-					"description": "Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting."
-				},
-				"music": {
-					"description": "Music resource requested while this item detail is open; omission keeps the global playlist.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"artwork": {
-					"description": "The visual artwork definition used to render this item.",
-					"$ref": "urn:serakki:schema:project#/$defs/ArtworkSchema"
-				},
-				"lighting": {
-					"$ref": "urn:serakki:schema:project#/$defs/ItemLightingSchema"
-				},
-				"counters": {
-					"description": "This Item's named Counters; each runtime instance owns independent values.",
-					"x-serakki-canonical-validation": [
-						"unique-item-counter-uids",
-						"unique-item-counter-names"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/CounterSchema"
-					}
-				},
-				"ruleSets": {
-					"default": [],
-					"description": "This Item's named AND groups of Rules.",
-					"x-serakki-canonical-validation": [
-						"unique-item-ruleset-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/RuleSetSchema"
-					}
-				},
-				"conditions": {
-					"default": [],
-					"description": "This Item's named OR combinations of its own RuleSets.",
-					"x-serakki-canonical-validation": [
-						"unique-item-condition-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/ConditionSchema"
-					}
-				},
-				"influences": {
-					"default": [],
-					"description": "This Item's changes gated by its own Conditions.",
-					"x-serakki-canonical-validation": [
-						"unique-item-influence-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
-					}
-				},
-				"merge": {
-					"description": "Ordered source-owned Merge selectors and at most one receiver-owned fallback, executing two weighted Line branches atomically.",
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
-					},
-					"minItems": 1,
-					"contains": {
-						"type": "object",
-						"properties": {
-							"on": {
-								"const": "received"
-							}
-						},
-						"required": [
-							"on"
-						]
-					},
-					"minContains": 0,
-					"maxContains": 1
-				},
-				"lifetime": {
-					"$ref": "urn:serakki:schema:project#/$defs/LifetimeSchema"
-				},
-				"interval": {
-					"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
-				},
-				"reactions": {
-					"description": "This Item's Condition-gated weighted Line reactions, waiting until success or no-op.",
-					"x-serakki-canonical-validation": [
-						"unique-item-reaction-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/ReactionSchema"
-					}
-				},
-				"production": {
-					"description": "Optional Production capability and its shared queue capacity.",
-					"type": "object",
-					"properties": {
-						"maxQueueSize": {
-							"default": 1,
-							"description": "Maximum accepted active and queued work for this Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-						},
-						"lines": {
-							"default": [],
-							"description": "Timed uses of this Item's Line definitions.",
-							"type": "array",
-							"items": {
-								"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
-							}
-						}
-					},
-					"additionalProperties": false
-				},
-				"lines": {
-					"default": [],
-					"description": "Standalone Line definitions; their callers own execution and timing.",
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
-					}
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"ui",
-				"trigger",
-				"progress",
-				"artwork"
-			],
-			"additionalProperties": false,
-			"description": "An ordinary Item with standalone Lines, optional Production, Lifetime, Interval and Reactions."
-		},
-		"GroupNameSchema": {
-			"type": "string",
-			"minLength": 1,
-			"maxLength": 80,
-			"description": "An exact case-sensitive group name, trimmed and 1–80 characters long. Groups exist through Item definition memberships, without a separate catalogue or runtime state."
-		},
-		"DescriptionSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A required non-empty configuration description."
-		},
-		"ArtworkSchema": {
-			"type": "object",
-			"properties": {
-				"scale": {
-					"type": "number",
-					"minimum": 0.25,
-					"maximum": 1,
-					"description": "The artwork canvas scale within its full tile, from 0.25 through 1."
-				},
-				"materialUid": {
-					"description": "The Item's Material UID.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"scale",
-				"materialUid"
-			],
-			"additionalProperties": false,
-			"description": "The visual artwork definition for a game item."
-		},
-		"ItemLightingSchema": {
-			"type": "object",
-			"properties": {
-				"shadow": {
-					"type": "boolean",
-					"description": "Whether this Item casts shadows from surrounding lights."
-				},
-				"shadowOffset": {
-					"description": "Aligns this Item's shadows in percent of one tile. Zero follows the picture; positive X moves right and positive Y down.",
-					"$ref": "urn:serakki:schema:project#/$defs/ShadowOffsetSchema"
-				},
-				"occlusionColor": {
-					"description": "Color that darkens the lit Board just below this Item. The soft contact outline disappears on black ground; white turns it off.",
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"source": {
-					"description": "Optional light emitted into the surroundings, independent of material emission and bloom.",
-					"$ref": "urn:serakki:schema:project#/$defs/PointLightSchema"
-				}
-			},
-			"required": [
-				"shadow",
-				"shadowOffset",
-				"occlusionColor"
-			],
-			"additionalProperties": false
-		},
-		"ShadowOffsetSchema": {
-			"type": "object",
-			"properties": {
-				"x": {
-					"type": "number",
-					"description": "Horizontal offset from the tile center, in percent of one tile; positive moves right."
-				},
-				"y": {
-					"type": "number",
-					"description": "Vertical offset from the tile center, in percent of one tile; positive moves down."
-				}
-			},
-			"required": [
-				"x",
-				"y"
-			],
-			"additionalProperties": false
-		},
-		"PointLightSchema": {
-			"type": "object",
-			"properties": {
-				"color": {
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"intensity": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 64
-				},
-				"saturation": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 2,
-					"description": "Surface saturation where this source dominates: 0 grayscale, 1 original, 2 vivid. Blends by incident energy with the atmosphere and other sources."
-				},
-				"itemTint": {
-					"description": "Color and boost this source adds to nearby Item artwork, fading with distance.",
-					"$ref": "urn:serakki:schema:project#/$defs/LightTintSchema"
-				},
-				"radius": {
-					"type": "number",
-					"exclusiveMinimum": 0,
-					"maximum": 128
-				}
-			},
-			"required": [
-				"color",
-				"intensity",
-				"saturation",
-				"itemTint",
-				"radius"
-			],
-			"additionalProperties": false
-		},
-		"LightTintSchema": {
-			"type": "object",
-			"properties": {
-				"color": {
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"strength": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 4,
-					"description": "0 adds no light to the artwork; 1 matches the source strength. Values above 1 boost its colors without increasing shadow fill."
-				}
-			},
-			"required": [
-				"color",
-				"strength"
-			],
-			"additionalProperties": false
-		},
-		"CounterSchema": {
-			"type": "object",
-			"properties": {
-				"min": {
-					"description": "Optional minimum; omission permits negative values down to the technical guard.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"max": {
-					"description": "Optional maximum; omission permits values up to the technical guard.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"uid": {
-					"description": "Immutable Counter UID, unique within its owning Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"name": {
-					"type": "string",
-					"pattern": "^[a-z][a-z0-9_-]{0,63}$",
-					"description": "Unique name within this Item. References use the UID; replacement transfers values between matching names."
-				},
-				"title": {
-					"description": "English player-facing name, translated through the pack text pipeline.",
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"initial": {
-					"description": "Required explicit initial value for a fresh instance.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"influences": {
-					"description": "Ordered Item-local Influences changing this Counter's existing minimum or maximum.",
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					}
-				}
-			},
-			"required": [
-				"uid",
-				"name",
-				"title",
-				"initial"
-			],
-			"additionalProperties": false,
-			"anyOf": [
-				{
-					"required": [
-						"min"
-					]
-				},
-				{
-					"required": [
-						"max"
-					]
-				}
-			],
-			"x-serakki-canonical-validation": [
-				"counter-bound-ordering",
-				"counter-initial-containment"
-			],
-			"description": "An Item-local named Counter with explicit initial value, at least one gameplay bound and optional conditional bound changes."
-		},
-		"CounterNumberSchema": {
-			"type": "number",
-			"minimum": -1000000,
-			"maximum": 1000000,
-			"multipleOf": 0.01,
-			"description": "A finite Counter value in whole hundredths, from -1,000,000 to 1,000,000. The technical guard is not an authored minimum or maximum."
-		},
 		"RuleSetSchema": {
 			"type": "object",
 			"properties": {
 				"uid": {
-					"description": "Immutable RuleSet UID, unique within its owning Item.",
+					"description": "Immutable RuleSet UID, unique within its owning Item or Space.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"title": {
@@ -1889,10 +1341,13 @@
 				"rules"
 			],
 			"additionalProperties": false,
-			"description": "An Item-local named RuleSet that is true when all of its Rules are true."
+			"description": "An owner-local named RuleSet that is true when all of its Rules are true."
 		},
 		"RuleSchema": {
 			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.InSpaceSchema"
+				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.PatternSchema"
 				},
@@ -1955,6 +1410,43 @@
 				}
 			],
 			"description": "One anonymous boolean primitive with optional negation and hints for the observed fact before negation."
+		},
+		"rule.InSpaceSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "in-space"
+				},
+				"spaceUid": {
+					"description": "Selected named Space definition, never a runtime instance ID.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"spaceUid"
+			],
+			"additionalProperties": false,
+			"description": "Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Available in Item-owned logic; excluded from Space-owned logic whose executing definition is already known."
+		},
+		"NonEmptyStringSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A trimmed non-empty string."
 		},
 		"rule.PatternSchema": {
 			"type": "object",
@@ -2087,10 +1579,11 @@
 			"additionalProperties": false,
 			"description": "Selects one exact Item definition by immutable UID."
 		},
-		"NonEmptyStringSchema": {
+		"GroupNameSchema": {
 			"type": "string",
 			"minLength": 1,
-			"description": "A trimmed non-empty string."
+			"maxLength": 80,
+			"description": "An exact case-sensitive group name, trimmed and 1–80 characters long. Groups exist through Item definition memberships, without a separate catalogue or runtime state."
 		},
 		"rule.CounterSchema": {
 			"type": "object",
@@ -2157,6 +1650,13 @@
 				"counter-bound-ordering"
 			],
 			"description": "Compare a selected Counter against a numeric range. Any matching physical instance may satisfy the range; no candidates means false. Bounds are inclusive unless explicitly made exclusive. Missing Counter state is an error, never an invented zero."
+		},
+		"CounterNumberSchema": {
+			"type": "number",
+			"minimum": -1000000,
+			"maximum": 1000000,
+			"multipleOf": 0.01,
+			"description": "A finite Counter value in whole hundredths, from -1,000,000 to 1,000,000. The technical guard is not an authored minimum or maximum."
 		},
 		"CounterTargetSchema": {
 			"oneOf": [
@@ -2598,7 +2098,7 @@
 			"type": "object",
 			"properties": {
 				"uid": {
-					"description": "Immutable Condition UID, unique within its owning Item.",
+					"description": "Immutable Condition UID, unique within its owning Item or Space.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"title": {
@@ -2633,373 +2133,7 @@
 				"ruleSets"
 			],
 			"additionalProperties": false,
-			"description": "An Item-local named Condition that is true when any of its referenced local RuleSet results is true."
-		},
-		"InfluenceSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "Immutable Influence UID, unique within its owning Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"modifier": {
-					"oneOf": [
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "counter-multiplier"
-								},
-								"bound": {
-									"type": "string",
-									"enum": [
-										"min",
-										"max"
-									]
-								},
-								"multiplier": {
-									"type": "number",
-									"exclusiveMinimum": 0
-								}
-							},
-							"required": [
-								"type",
-								"bound",
-								"multiplier"
-							],
-							"additionalProperties": false
-						},
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "counter-adjustment"
-								},
-								"bound": {
-									"type": "string",
-									"enum": [
-										"min",
-										"max"
-									]
-								},
-								"adjust": {
-									"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-								}
-							},
-							"required": [
-								"type",
-								"bound",
-								"adjust"
-							],
-							"additionalProperties": false
-						},
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "duration-multiplier"
-								},
-								"multiplier": {
-									"type": "number",
-									"exclusiveMinimum": 0,
-									"description": "The positive factor multiplied into a bound duration."
-								}
-							},
-							"required": [
-								"type",
-								"multiplier"
-							],
-							"additionalProperties": false
-						},
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "duration-adjustment"
-								},
-								"adjustMs": {
-									"type": "integer",
-									"minimum": -9007199254740991,
-									"maximum": 9007199254740991,
-									"description": "The signed millisecond adjustment added to a bound duration."
-								}
-							},
-							"required": [
-								"type",
-								"adjustMs"
-							],
-							"additionalProperties": false
-						}
-					]
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"conditionUid",
-				"modifier"
-			],
-			"additionalProperties": false,
-			"description": "An Item-local named Influence with one local Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay."
-		},
-		"MergeSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"uid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"first": {
-							"type": "string",
-							"enum": [
-								"dragged",
-								"target"
-							],
-							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
-						},
-						"dragged": {
-							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"receiver": {
-							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"on": {
-							"type": "string",
-							"const": "dragged"
-						},
-						"target": {
-							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-						}
-					},
-					"required": [
-						"uid",
-						"first",
-						"on",
-						"target"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"uid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"first": {
-							"type": "string",
-							"enum": [
-								"dragged",
-								"target"
-							],
-							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
-						},
-						"dragged": {
-							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"receiver": {
-							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"on": {
-							"type": "string",
-							"const": "received",
-							"description": "Receiver-owned fallback when no source selector matches. Receives any incoming Item; never swaps after rejection."
-						}
-					},
-					"required": [
-						"uid",
-						"first",
-						"on"
-					],
-					"additionalProperties": false
-				}
-			],
-			"description": "One atomic immediate interaction with two exact Self subjects and weighted local Line pools. No implicit participant effects."
-		},
-		"LineReferencesSchema": {
-			"type": "array",
-			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
-			},
-			"uniqueItems": true,
-			"x-serakki-canonical-validation": [
-				"unique-line-reference-uids"
-			],
-			"description": "An ordered weighted pool. Each local lineUid may appear only once, even with a different weight; canonical admission enforces this identity constraint."
-		},
-		"LineReferenceSchema": {
-			"type": "object",
-			"properties": {
-				"lineUid": {
-					"description": "The exact local Line definition in this candidate pool.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
-				}
-			},
-			"required": [
-				"lineUid"
-			],
-			"additionalProperties": false
-		},
-		"LifetimeSchema": {
-			"type": "object",
-			"properties": {
-				"durationMs": {
-					"minimum": 100,
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"lines": {
-					"default": [],
-					"description": "Local Line definitions eligible when this lifetime ends. Immediate reactions use Lines without inputs.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-				}
-			},
-			"required": [
-				"durationMs"
-			],
-			"additionalProperties": false,
-			"description": "One active-time countdown and its one-shot Line pool."
-		},
-		"TimeSchema": {
-			"type": "integer",
-			"minimum": 0,
-			"maximum": 9007199254740991,
-			"description": "A non-negative whole time value expressed in milliseconds."
-		},
-		"IntervalSchema": {
-			"type": "object",
-			"properties": {
-				"intervalMs": {
-					"minimum": 100,
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"lines": {
-					"default": [],
-					"description": "Local Line definitions eligible at each pulse. Immediate reactions use Lines without inputs.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-				}
-			},
-			"required": [
-				"intervalMs"
-			],
-			"additionalProperties": false,
-			"description": "A recurring item interval with immediate Line attempts and no work queue."
-		},
-		"ReactionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"description": "This Item's Condition which arms a reaction while true. False rearms a completed reaction.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"lines": {
-					"minItems": 1,
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
-					},
-					"uniqueItems": true,
-					"x-serakki-canonical-validation": [
-						"unique-line-reference-uids"
-					],
-					"description": "Weighted local Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"conditionUid",
-				"lines"
-			],
-			"additionalProperties": false,
-			"description": "An Item-local Condition and weighted Line pool, completed on success or no-op."
-		},
-		"ProductionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "The immutable UID of this Production, distinct from its referenced Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"lineUid": {
-					"description": "The exact Line definition used by this Production.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"artwork": {
-					"description": "Optional Artwork shown for this Production.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"runtimeMs": {
-					"description": "Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"default": {
-					"default": false,
-					"description": "The owner's authored Default Production, used by engine consumers as well as player controls.",
-					"type": "boolean"
-				},
-				"ui": {
-					"default": "default",
-					"description": "Default shows the input panel; Simple hides it while retaining the same execution requirements.",
-					"type": "string",
-					"enum": [
-						"default",
-						"simple"
-					]
-				},
-				"show": {
-					"description": "The Condition required to show this Production.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"hide": {
-					"description": "The Condition that hides this Production when it passes.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"influences": {
-					"description": "Ordered unique duration Influences evaluated when this Production starts.",
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					},
-					"uniqueItems": true
-				}
-			},
-			"required": [
-				"uid",
-				"lineUid",
-				"runtimeMs",
-				"show",
-				"hide"
-			],
-			"additionalProperties": false,
-			"description": "One timed, optionally Default use of an Item's Line definition."
+			"description": "An owner-local named Condition that is true when any of its referenced local RuleSet results is true."
 		},
 		"LineSchema": {
 			"type": "object",
@@ -3045,6 +2179,11 @@
 			],
 			"additionalProperties": false,
 			"description": "An atemporal Line definition with inputs, availability Conditions and Outcomes."
+		},
+		"DescriptionSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A required non-empty configuration description."
 		},
 		"InputSchema": {
 			"oneOf": [
@@ -3278,6 +2417,9 @@
 					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
 				},
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
 				},
 				{
@@ -3293,7 +2435,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
 			],
-			"description": "One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time or playlist outcome."
+			"description": "One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -3792,6 +2934,37 @@
 			"additionalProperties": false,
 			"description": "Changes the Game's persistent background playlist when this outcome settles."
 		},
+		"AtmosphereOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"enum": [
+						"atmosphere"
+					]
+				},
+				"atmosphereUid": {
+					"description": "Existing Atmosphere selected for the captured physical-origin Space instance.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"enable": {
+					"description": "The Condition that must pass for this outcome or roll set to be available.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition whose positive result vetoes this outcome or roll set.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"atmosphereUid",
+				"enable",
+				"disable"
+			],
+			"additionalProperties": false,
+			"description": "Persistently selects an Atmosphere for one exact origin instance, over one game minute without navigation or advancing time. Different targets smoothly retarget a running transition. Reapplying its selected target is a no-op."
+		},
 		"TimeOutcomeSchema": {
 			"type": "object",
 			"properties": {
@@ -3968,6 +3141,944 @@
 			"minimum": 0,
 			"maximum": 1,
 			"description": "A probability from zero to one inclusive."
+		},
+		"ReactionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"conditionUid": {
+					"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"lines": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
+					},
+					"uniqueItems": true,
+					"x-serakki-canonical-validation": [
+						"unique-line-reference-uids"
+					],
+					"description": "Weighted local Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"conditionUid",
+				"lines"
+			],
+			"additionalProperties": false,
+			"description": "An Item- or Space-local Condition and weighted Line pool, completed on success or no-op."
+		},
+		"LineReferenceSchema": {
+			"type": "object",
+			"properties": {
+				"lineUid": {
+					"description": "The exact local Line definition in this candidate pool.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"weight": {
+					"default": 1,
+					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 999
+				}
+			},
+			"required": [
+				"lineUid"
+			],
+			"additionalProperties": false
+		},
+		"LineReferencesSchema": {
+			"type": "array",
+			"items": {
+				"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
+			},
+			"uniqueItems": true,
+			"x-serakki-canonical-validation": [
+				"unique-line-reference-uids"
+			],
+			"description": "An ordered weighted pool. Each local lineUid may appear only once, even with a different weight; canonical admission enforces this identity constraint."
+		},
+		"IntervalSchema": {
+			"type": "object",
+			"properties": {
+				"intervalMs": {
+					"minimum": 100,
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"lines": {
+					"default": [],
+					"description": "Local Line definitions eligible at each pulse. Item timers require input-free Lines; Space timers may pay immediate Board inputs.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+				}
+			},
+			"required": [
+				"intervalMs"
+			],
+			"additionalProperties": false,
+			"description": "A recurring interval with immediate Line attempts and no work queue."
+		},
+		"TimeSchema": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991,
+			"description": "A non-negative whole time value expressed in milliseconds."
+		},
+		"LifetimeSchema": {
+			"type": "object",
+			"properties": {
+				"durationMs": {
+					"minimum": 100,
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"lines": {
+					"default": [],
+					"description": "Local Line definitions eligible when this lifetime ends. Item timers require input-free Lines; Space timers may pay immediate Board inputs.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+				}
+			},
+			"required": [
+				"durationMs"
+			],
+			"additionalProperties": false,
+			"description": "One active-time countdown and its one-shot Line pool."
+		},
+		"PackTranslationsSchema": {
+			"type": "object",
+			"propertyNames": {
+				"$ref": "urn:serakki:schema:project#/$defs/PackTranslationLanguageSchema"
+			},
+			"additionalProperties": {
+				"type": "array",
+				"items": {
+					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationEntrySchema"
+				}
+			},
+			"description": "Optional per-language Serapack text. English authored definitions remain canonical and missing translations display that source."
+		},
+		"PackTranslationLanguageSchema": {
+			"type": "string",
+			"enum": [
+				"cs",
+				"zh-Hans"
+			],
+			"description": "A translated Serapack language; English remains the authored source."
+		},
+		"PackTranslationEntrySchema": {
+			"type": "object",
+			"properties": {
+				"target": {
+					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationTargetSchema"
+				},
+				"value": {
+					"type": "string",
+					"description": "The exact English source captured while translating this slot."
+				},
+				"translation": {
+					"type": "string",
+					"description": "The translated text; an empty value retains English."
+				}
+			},
+			"required": [
+				"target",
+				"value",
+				"translation"
+			],
+			"additionalProperties": false,
+			"description": "A source-pinned translation. Stale or removed source slots never override current English."
+		},
+		"PackTranslationTargetSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "game"
+						},
+						"field": {
+							"type": "string",
+							"enum": [
+								"title",
+								"introduction"
+							]
+						}
+					},
+					"required": [
+						"type",
+						"field"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"enum": [
+								"title",
+								"description"
+							]
+						}
+					},
+					"required": [
+						"type",
+						"itemUid",
+						"field"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "line"
+						},
+						"lineUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"enum": [
+								"title",
+								"description"
+							]
+						}
+					},
+					"required": [
+						"type",
+						"lineUid",
+						"field"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "counter"
+						},
+						"ownerItemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"counterUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"const": "title"
+						}
+					},
+					"required": [
+						"type",
+						"ownerItemUid",
+						"counterUid",
+						"field"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "ruleset"
+						},
+						"ownerItemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"ruleSetUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"const": "hint"
+						}
+					},
+					"required": [
+						"type",
+						"ownerItemUid",
+						"ruleSetUid",
+						"field"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "An authored Game text slot. A local RuleSet hint is identified by its owner Item UID, RuleSet UID and exact English value, never its rule position."
+		},
+		"StartSchema": {
+			"type": "object",
+			"properties": {
+				"time": {
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"currentSpaceUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"initialSpaceUids": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					},
+					"uniqueItems": true
+				}
+			},
+			"required": [
+				"time",
+				"currentSpaceUid",
+				"initialSpaceUids"
+			],
+			"additionalProperties": false,
+			"description": "Initial game time, global Space instances and current Space."
+		},
+		"ItemSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable UID of this canonical game item.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"description": "The human-readable title of this item.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"groups": {
+					"description": "Zero or more case-sensitive group names shared by every runtime instance of this definition.",
+					"x-serakki-canonical-validation": [
+						"unique-item-group-memberships"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
+					}
+				},
+				"description": {
+					"description": "The optional human-readable explanation of this item's purpose.",
+					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+				},
+				"keywords": {
+					"description": "Optional free-text search keywords and aliases for this item.",
+					"type": "string",
+					"minLength": 1
+				},
+				"ui": {
+					"type": "string",
+					"enum": [
+						"detail",
+						"reaction",
+						"simple-production",
+						"production"
+					],
+					"description": "Required authored presentation: detail shows Item information; reaction shows Reactions and their requirements; simple-production shows the visible effective Default Production; production shows all visible Productions. Presentation never selects gameplay capabilities or primary activation."
+				},
+				"trigger": {
+					"type": "string",
+					"enum": [
+						"open",
+						"default-production"
+					],
+					"description": "Required primary Board activation: open displays the authored Item UI; default-production attempts the canonical effective Default Production enqueue and opens that UI when no Default exists or admission is unavailable. Accepted queued work may wait for material and Autofill. References always open UI. Neither choice changes Reactions, timers or other gameplay."
+				},
+				"progress": {
+					"type": "string",
+					"enum": [
+						"hidden",
+						"default"
+					],
+					"description": "Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting."
+				},
+				"music": {
+					"description": "Music resource requested while this item detail is open; omission keeps the global playlist.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"artwork": {
+					"description": "The visual artwork definition used to render this item.",
+					"$ref": "urn:serakki:schema:project#/$defs/ArtworkSchema"
+				},
+				"lighting": {
+					"$ref": "urn:serakki:schema:project#/$defs/ItemLightingSchema"
+				},
+				"counters": {
+					"description": "This Item's named Counters; each runtime instance owns independent values.",
+					"x-serakki-canonical-validation": [
+						"unique-item-counter-uids",
+						"unique-item-counter-names"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/CounterSchema"
+					}
+				},
+				"ruleSets": {
+					"default": [],
+					"description": "This Item's named AND groups of Rules.",
+					"x-serakki-canonical-validation": [
+						"unique-item-ruleset-uids"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/RuleSetSchema"
+					}
+				},
+				"conditions": {
+					"default": [],
+					"description": "This Item's named OR combinations of its own RuleSets.",
+					"x-serakki-canonical-validation": [
+						"unique-item-condition-uids"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/ConditionSchema"
+					}
+				},
+				"influences": {
+					"default": [],
+					"description": "This Item's changes gated by its own Conditions.",
+					"x-serakki-canonical-validation": [
+						"unique-item-influence-uids"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
+					}
+				},
+				"merge": {
+					"description": "Ordered source-owned Merge selectors and at most one receiver-owned fallback, executing two weighted Line branches atomically.",
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
+					},
+					"minItems": 1,
+					"contains": {
+						"type": "object",
+						"properties": {
+							"on": {
+								"const": "received"
+							}
+						},
+						"required": [
+							"on"
+						]
+					},
+					"minContains": 0,
+					"maxContains": 1
+				},
+				"lifetime": {
+					"$ref": "urn:serakki:schema:project#/$defs/LifetimeSchema"
+				},
+				"interval": {
+					"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
+				},
+				"reactions": {
+					"description": "This Item's Condition-gated weighted Line reactions, waiting until success or no-op.",
+					"x-serakki-canonical-validation": [
+						"unique-item-reaction-uids"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/ReactionSchema"
+					}
+				},
+				"production": {
+					"description": "Optional Production capability and its shared queue capacity.",
+					"type": "object",
+					"properties": {
+						"maxQueueSize": {
+							"default": 1,
+							"description": "Maximum accepted active and queued work for this Item.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+						},
+						"lines": {
+							"default": [],
+							"description": "Timed uses of this Item's Line definitions.",
+							"type": "array",
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
+							}
+						}
+					},
+					"additionalProperties": false
+				},
+				"lines": {
+					"default": [],
+					"description": "Standalone Line definitions; their callers own execution and timing.",
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/LineSchema"
+					}
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"ui",
+				"trigger",
+				"progress",
+				"artwork"
+			],
+			"additionalProperties": false,
+			"description": "An ordinary Item with standalone Lines, optional Production, Lifetime, Interval and Reactions."
+		},
+		"ArtworkSchema": {
+			"type": "object",
+			"properties": {
+				"scale": {
+					"type": "number",
+					"minimum": 0.25,
+					"maximum": 1,
+					"description": "The artwork canvas scale within its full tile, from 0.25 through 1."
+				},
+				"materialUid": {
+					"description": "The Item's Material UID.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"scale",
+				"materialUid"
+			],
+			"additionalProperties": false,
+			"description": "The visual artwork definition for a game item."
+		},
+		"ItemLightingSchema": {
+			"type": "object",
+			"properties": {
+				"shadow": {
+					"type": "boolean",
+					"description": "Whether this Item casts shadows from surrounding lights."
+				},
+				"shadowOffset": {
+					"description": "Aligns this Item's shadows in percent of one tile. Zero follows the picture; positive X moves right and positive Y down.",
+					"$ref": "urn:serakki:schema:project#/$defs/ShadowOffsetSchema"
+				},
+				"occlusionColor": {
+					"description": "Color that darkens the lit Board just below this Item. The soft contact outline disappears on black ground; white turns it off.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"source": {
+					"description": "Optional light emitted into the surroundings, independent of material emission and bloom.",
+					"$ref": "urn:serakki:schema:project#/$defs/PointLightSchema"
+				}
+			},
+			"required": [
+				"shadow",
+				"shadowOffset",
+				"occlusionColor"
+			],
+			"additionalProperties": false
+		},
+		"ShadowOffsetSchema": {
+			"type": "object",
+			"properties": {
+				"x": {
+					"type": "number",
+					"description": "Horizontal offset from the tile center, in percent of one tile; positive moves right."
+				},
+				"y": {
+					"type": "number",
+					"description": "Vertical offset from the tile center, in percent of one tile; positive moves down."
+				}
+			},
+			"required": [
+				"x",
+				"y"
+			],
+			"additionalProperties": false
+		},
+		"PointLightSchema": {
+			"type": "object",
+			"properties": {
+				"color": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"intensity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 64
+				},
+				"saturation": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Surface saturation where this source dominates: 0 grayscale, 1 original, 2 vivid. Blends by incident energy with the atmosphere and other sources."
+				},
+				"itemTint": {
+					"description": "Color and boost this source adds to nearby Item artwork, fading with distance.",
+					"$ref": "urn:serakki:schema:project#/$defs/LightTintSchema"
+				},
+				"radius": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 128
+				}
+			},
+			"required": [
+				"color",
+				"intensity",
+				"saturation",
+				"itemTint",
+				"radius"
+			],
+			"additionalProperties": false
+		},
+		"LightTintSchema": {
+			"type": "object",
+			"properties": {
+				"color": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"strength": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 4,
+					"description": "0 adds no light to the artwork; 1 matches the source strength. Values above 1 boost its colors without increasing shadow fill."
+				}
+			},
+			"required": [
+				"color",
+				"strength"
+			],
+			"additionalProperties": false
+		},
+		"CounterSchema": {
+			"type": "object",
+			"properties": {
+				"min": {
+					"description": "Optional minimum; omission permits negative values down to the technical guard.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				},
+				"max": {
+					"description": "Optional maximum; omission permits values up to the technical guard.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				},
+				"uid": {
+					"description": "Immutable Counter UID, unique within its owning Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"name": {
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9_-]{0,63}$",
+					"description": "Unique name within this Item. References use the UID; replacement transfers values between matching names."
+				},
+				"title": {
+					"description": "English player-facing name, translated through the pack text pipeline.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"initial": {
+					"description": "Required explicit initial value for a fresh instance.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				},
+				"influences": {
+					"description": "Ordered Item-local Influences changing this Counter's existing minimum or maximum.",
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					}
+				}
+			},
+			"required": [
+				"uid",
+				"name",
+				"title",
+				"initial"
+			],
+			"additionalProperties": false,
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"counter-bound-ordering",
+				"counter-initial-containment"
+			],
+			"description": "An Item-local named Counter with explicit initial value, at least one gameplay bound and optional conditional bound changes."
+		},
+		"InfluenceSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "Immutable Influence UID, unique within its owning Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"conditionUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"modifier": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "counter-multiplier"
+								},
+								"bound": {
+									"type": "string",
+									"enum": [
+										"min",
+										"max"
+									]
+								},
+								"multiplier": {
+									"type": "number",
+									"exclusiveMinimum": 0
+								}
+							},
+							"required": [
+								"type",
+								"bound",
+								"multiplier"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "counter-adjustment"
+								},
+								"bound": {
+									"type": "string",
+									"enum": [
+										"min",
+										"max"
+									]
+								},
+								"adjust": {
+									"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+								}
+							},
+							"required": [
+								"type",
+								"bound",
+								"adjust"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "duration-multiplier"
+								},
+								"multiplier": {
+									"type": "number",
+									"exclusiveMinimum": 0,
+									"description": "The positive factor multiplied into a bound duration."
+								}
+							},
+							"required": [
+								"type",
+								"multiplier"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "duration-adjustment"
+								},
+								"adjustMs": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991,
+									"description": "The signed millisecond adjustment added to a bound duration."
+								}
+							},
+							"required": [
+								"type",
+								"adjustMs"
+							],
+							"additionalProperties": false
+						}
+					]
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"conditionUid",
+				"modifier"
+			],
+			"additionalProperties": false,
+			"description": "An Item-local named Influence with one local Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay."
+		},
+		"MergeSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"uid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"first": {
+							"type": "string",
+							"enum": [
+								"dragged",
+								"target"
+							],
+							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
+						},
+						"dragged": {
+							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
+							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+						},
+						"receiver": {
+							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
+							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+						},
+						"on": {
+							"type": "string",
+							"const": "dragged"
+						},
+						"target": {
+							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+						}
+					},
+					"required": [
+						"uid",
+						"first",
+						"on",
+						"target"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"uid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"first": {
+							"type": "string",
+							"enum": [
+								"dragged",
+								"target"
+							],
+							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
+						},
+						"dragged": {
+							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
+							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+						},
+						"receiver": {
+							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
+							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+						},
+						"on": {
+							"type": "string",
+							"const": "received",
+							"description": "Receiver-owned fallback when no source selector matches. Receives any incoming Item; never swaps after rejection."
+						}
+					},
+					"required": [
+						"uid",
+						"first",
+						"on"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "One atomic immediate interaction with two exact Self subjects and weighted local Line pools. No implicit participant effects."
+		},
+		"ProductionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable UID of this Production, distinct from its referenced Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"lineUid": {
+					"description": "The exact Line definition used by this Production.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"artwork": {
+					"description": "Optional Artwork shown for this Production.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"runtimeMs": {
+					"description": "Work time in milliseconds before the Line delivers its result; zero adds no work delay.",
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"default": {
+					"default": false,
+					"description": "The owner's authored Default Production, used by engine consumers as well as player controls.",
+					"type": "boolean"
+				},
+				"ui": {
+					"default": "default",
+					"description": "Default shows the input panel; Simple hides it while retaining the same execution requirements.",
+					"type": "string",
+					"enum": [
+						"default",
+						"simple"
+					]
+				},
+				"show": {
+					"description": "The Condition required to show this Production.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"hide": {
+					"description": "The Condition that hides this Production when it passes.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"influences": {
+					"description": "Ordered unique duration Influences evaluated when this Production starts.",
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					},
+					"uniqueItems": true
+				}
+			},
+			"required": [
+				"uid",
+				"lineUid",
+				"runtimeMs",
+				"show",
+				"hide"
+			],
+			"additionalProperties": false,
+			"description": "One timed, optionally Default use of an Item's Line definition."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

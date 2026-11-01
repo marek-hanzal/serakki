@@ -3,7 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
-import { readItemOutcomePositionIssuesFn } from "~/game-config-validation/fn/readItemOutcomePositionIssuesFn";
+import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
 import { isMatching, P } from "ts-pattern";
 
 export namespace createItemAuthoringValidatorFn {
@@ -36,12 +36,28 @@ export const createItemAuthoringValidatorFn = (
 	for (const owner of config.itemById.values())
 		for (const line of owner.lines) {
 			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
-			owners.add(owner.uid);
+			owners.add(
+				JSON.stringify([
+					"item",
+					owner.uid,
+				]),
+			);
+			lineOwners.set(line.uid, owners);
+		}
+	for (const space of config.spaces)
+		for (const line of space.lines) {
+			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
+			owners.add(
+				JSON.stringify([
+					"space",
+					space.uid,
+				]),
+			);
 			lineOwners.set(line.uid, owners);
 		}
 	return (item: ItemSchema.Type): createItemAuthoringValidatorFn.Issue[] => {
 		const issues: createItemAuthoringValidatorFn.Issue[] = [];
-		issues.push(...readItemOutcomePositionIssuesFn(item, config));
+		issues.push(...readLineOutcomePositionIssuesFn(item.lines, config));
 		for (const conflict of readItemDefaultProductionConflictsFn(item.uid, item))
 			issues.push({
 				path: conflict.path.slice(2),
@@ -49,14 +65,23 @@ export const createItemAuthoringValidatorFn = (
 			});
 		for (const [index, line] of item.lines.entries()) {
 			const owners = lineOwners.get(line.uid);
-			if (owners !== undefined && (owners.size > 1 || !owners.has(item.uid)))
+			if (
+				owners !== undefined &&
+				(owners.size > 1 ||
+					!owners.has(
+						JSON.stringify([
+							"item",
+							item.uid,
+						]),
+					))
+			)
 				issues.push({
 					path: [
 						"lines",
 						index,
 						"uid",
 					],
-					message: "Line UID is already owned by another item.",
+					message: "Line UID is already owned by another Item or Space.",
 				});
 		}
 		const itemById = new Map(config.itemById);

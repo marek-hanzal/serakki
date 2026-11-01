@@ -1,3 +1,4 @@
+import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, CloudOff, CloudSun, Plus, SearchX } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -48,12 +49,15 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 		project.config.spaces,
 	]);
 	const search = useDebouncedSearchQuery(query).trim();
-	const ruleCounts = useMemo(
+	const referenceCounts = useMemo(
 		() =>
 			new Map(
 				project.config.atmospheres.map(({ uid }) => [
 					uid,
-					readAtmosphereRuleReferencesFn(project.config, uid).length,
+					{
+						rules: readAtmosphereRuleReferencesFn(project.config, uid).length,
+						outcomes: readAtmosphereOutcomeReferencesFn(project.config, uid).length,
+					},
 				]),
 			),
 		[
@@ -81,14 +85,17 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 		() =>
 			searchFn(search).filter(
 				({ uid }) =>
-					filter === "all" || (!spaceCounts.has(uid) && ruleCounts.get(uid) === 0),
+					filter === "all" ||
+					(!spaceCounts.has(uid) &&
+						referenceCounts.get(uid)?.rules === 0 &&
+						referenceCounts.get(uid)?.outcomes === 0),
 			),
 		[
 			searchFn,
 			search,
 			filter,
 			spaceCounts,
-			ruleCounts,
+			referenceCounts,
 		],
 	);
 	const emptyState = match({
@@ -112,7 +119,8 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			() => ({
 				icon: SearchX,
 				title: "No unused atmospheres",
-				description: "Every Atmosphere is used by a Space or a time-fact Rule.",
+				description:
+					"Every Atmosphere is used by a Space, Atmosphere Outcome or time-fact Rule.",
 			}),
 		)
 		.otherwise(() => ({
@@ -209,7 +217,8 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 											<span>·</span>
 											<span>
 												{spaceCounts.get(atmosphere.uid) ?? 0} Spaces
-												{` · ${ruleCounts.get(atmosphere.uid) ?? 0} Rules`}
+												{` · ${referenceCounts.get(atmosphere.uid)?.rules ?? 0} Rules`}
+												{` · ${referenceCounts.get(atmosphere.uid)?.outcomes ?? 0} Outcomes`}
 											</span>
 										</span>
 									</span>

@@ -47,6 +47,19 @@ const statusFn = (
 				]),
 	].join("\n");
 
+const readConditionIdFn = (owner: string, uid: string): string =>
+	readGraphLogicIdFn({
+		kind: "condition",
+		uid,
+		...(owner.startsWith("space:")
+			? {
+					ownerSpaceUid: owner.slice("space:".length),
+				}
+			: {
+					ownerItemUid: owner.slice("item:".length),
+				}),
+	});
+
 const operationDetailsFn = (
 	operation: GraphDiscoveryOperation,
 	labelFn: NodeLabelFn,
@@ -80,11 +93,7 @@ const operationDetailsFn = (
 					? []
 					: [
 							`rising-edge Condition=${labelFn(
-								readGraphLogicIdFn({
-									kind: "condition",
-									ownerItemUid: line.owner.slice("item:".length),
-									uid: line.reactionConditionUid,
-								}),
+								readConditionIdFn(line.owner, line.reactionConditionUid),
 							)}`,
 						]),
 				...(line.executionUid === undefined
@@ -121,37 +130,21 @@ const operationDetailsFn = (
 					? []
 					: [
 							`show Condition=${labelFn(
-								readGraphLogicIdFn({
-									kind: "condition",
-									ownerItemUid: line.owner.slice("item:".length),
-									uid: line.showConditionUid,
-								}),
+								readConditionIdFn(line.owner, line.showConditionUid),
 							)}`,
 						]),
 				...(line.hideConditionUid === undefined
 					? []
 					: [
 							`hide Condition=${labelFn(
-								readGraphLogicIdFn({
-									kind: "condition",
-									ownerItemUid: line.owner.slice("item:".length),
-									uid: line.hideConditionUid,
-								}),
+								readConditionIdFn(line.owner, line.hideConditionUid),
 							)}`,
 						]),
 				`enable Condition=${labelFn(
-					readGraphLogicIdFn({
-						kind: "condition",
-						ownerItemUid: line.owner.slice("item:".length),
-						uid: line.enableConditionUid,
-					}),
+					readConditionIdFn(line.owner, line.enableConditionUid),
 				)}`,
 				`disable Condition=${labelFn(
-					readGraphLogicIdFn({
-						kind: "condition",
-						ownerItemUid: line.owner.slice("item:".length),
-						uid: line.disableConditionUid,
-					}),
+					readConditionIdFn(line.owner, line.disableConditionUid),
 				)}`,
 				`outcomes=${line.hasOutcomes}`,
 			],

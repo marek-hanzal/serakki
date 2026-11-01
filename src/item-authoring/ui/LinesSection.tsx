@@ -78,8 +78,9 @@ export const LinesSection = () => {
 				>
 					{(index) => (
 						<LineFields
-							form={form}
-							fields={`lines[${index}]`}
+							value={lines[index]}
+							name={`lines[${index}]`}
+							onChangeFn={(line) => field.replaceValue(index, line)}
 							label={null}
 						/>
 					)}

@@ -22,6 +22,17 @@ const counterSearchLabels = {
 } as const;
 
 export namespace readOutcomePresentationFn {
+	export interface Props {
+		readonly outcome: OutcomeSchema.Type;
+		readonly selfItemUid?: string | null;
+		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+		readonly items?: GameConfig["itemById"];
+		readonly conditions: readonly ConditionSchema.Type[];
+		readonly spaces: readonly SpaceSchema.Type[] | undefined;
+		readonly atmospheres?: GameConfig["atmospheres"];
+		readonly playlists?: MusicSchema.Type["playlists"];
+		readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
+	}
 	export interface Output {
 		readonly outcome: OutcomeSchema.Type;
 		readonly label: string;
@@ -39,18 +50,28 @@ export const readOutcomePresentationFn = ({
 	conditions,
 	spaces,
 	playlists,
+	atmospheres,
 	readItemLabelFn,
-}: {
-	readonly outcome: OutcomeSchema.Type;
-	readonly selfItemUid?: string | null;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
-	readonly items?: GameConfig["itemById"];
-	readonly conditions: readonly ConditionSchema.Type[];
-	readonly spaces: readonly SpaceSchema.Type[] | undefined;
-	readonly playlists?: MusicSchema.Type["playlists"];
-	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
-}): readOutcomePresentationFn.Output => {
+}: readOutcomePresentationFn.Props): readOutcomePresentationFn.Output => {
 	const presentation = match(outcome)
+		.with(
+			{
+				type: "atmosphere",
+			},
+			({ atmosphereUid }) => {
+				const title =
+					atmospheres?.find(({ uid }) => uid === atmosphereUid)?.title ?? atmosphereUid;
+				return {
+					label: `Atmosphere → ${title || "Choose an Atmosphere"}`,
+					searchTerms: [
+						"atmosphere",
+						atmosphereUid,
+						title,
+					],
+					summary: "Captured origin room · Smooth saved selection",
+				};
+			},
+		)
 		.with(
 			{
 				type: "time",

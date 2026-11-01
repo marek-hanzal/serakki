@@ -9,7 +9,7 @@ export const ReactionSchema = z
 		uid: IdSchema,
 		title: TitleSchema,
 		conditionUid: IdSchema.describe(
-			"This Item's Condition which arms a reaction while true. False rearms a completed reaction.",
+			"This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
 		),
 		lines: LineReferencesSchema.min(1, "Choose at least one Line.").describe(
 			"Weighted local Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
@@ -19,7 +19,7 @@ export const ReactionSchema = z
 	.meta({
 		id: "ReactionSchema",
 		description:
-			"An Item-local Condition and weighted Line pool, completed on success or no-op.",
+			"An Item- or Space-local Condition and weighted Line pool, completed on success or no-op.",
 	});
 
 export type ReactionSchema = typeof ReactionSchema;

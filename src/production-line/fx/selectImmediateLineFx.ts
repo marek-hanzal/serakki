@@ -3,7 +3,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { InputRun } from "~/production-input/type/InputRun";
 import { evaluateLineFx } from "./evaluateLineFx";
 export namespace selectImmediateLineFx {
@@ -13,8 +13,8 @@ export namespace selectImmediateLineFx {
 		readonly executionUid: string;
 	}
 	export interface Props {
-		readonly definitions: ItemSchema.Type;
-		readonly item: RuntimeItemSchema.Type;
+		readonly definitions: ConditionDefinitions;
+		readonly subjectItemId?: string;
 		readonly candidates: readonly Candidate[];
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
@@ -30,7 +30,7 @@ interface ReadyCandidate extends selectImmediateLineFx.Candidate {
 
 /** Readiness filters the whole pool; one stable draw selects both the Line and its exact input plan. */
 export const selectImmediateLineFx = Effect.fnUntraced(function* ({
-	item,
+	subjectItemId,
 	candidates,
 	origin,
 	runtime,
@@ -45,7 +45,7 @@ export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 		const evaluated = yield* evaluateLineFx({
 			definitions,
 			line: candidate.line,
-			ownerItemId: item.id,
+			ownerItemId: subjectItemId,
 			executionUid: candidate.executionUid,
 			origin,
 			runtime,

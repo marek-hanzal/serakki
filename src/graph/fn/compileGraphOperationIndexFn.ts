@@ -76,6 +76,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"outcome-set-condition",
 				"outcome-condition",
 				"playlist-outcome",
+				"atmosphere-outcome",
 				"space-reset-target",
 				"item-space",
 				() => ({
@@ -88,6 +89,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"space-item",
 				"space-atmosphere",
 				"rule-atmosphere",
+				"rule-space",
 				"condition-ruleset",
 				"influence-condition",
 				"item-counter",

@@ -1,7 +1,6 @@
-import { useStore } from "@tanstack/react-form";
 import { useMemo } from "react";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { readFormValuePathFn } from "~/item-authoring/fn/readFormValuePathFn";
 
 /** Selects a collection item only when it contains the form's current validation target. */
@@ -9,9 +8,7 @@ export const useFormValidationFocus = (
 	value: unknown,
 	...collectionPath: ReadonlyArray<PropertyKey>
 ): useStudioCollectionSelectorController.FocusRequest | undefined => {
-	const { form, validationIssues } = useFormSession();
-	const values = useStore(form.store, (state) => state.values);
-	const attempt = useStore(form.store, (state) => state.submissionAttempts);
+	const { values, validationIssues, submissionAttempts: attempt } = useLineAuthoring();
 	return useMemo(() => {
 		if (typeof value !== "object" || value === null) return undefined;
 		const valuePath = readFormValuePathFn(values, value);

@@ -1,14 +1,15 @@
 import { Data } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** An Item-local Condition requires complete definitions and its caller-supplied context. */
+/** A definition-local Condition requires complete definitions and its caller-supplied context. */
 export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluationError")<{
-	readonly ownerItemUid: IdSchema.Type;
+	readonly definitionsUid: IdSchema.Type;
 	readonly conditionUid: IdSchema.Type;
 	readonly ruleSetUid?: IdSchema.Type;
 	readonly ruleIndex?: number;
 	readonly counterUid?: IdSchema.Type;
 	readonly atmosphereUid?: IdSchema.Type;
+	readonly spaceUid?: IdSchema.Type;
 	readonly group?: string;
 	readonly reason:
 		| "missing-condition"
@@ -21,5 +22,6 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 		| "missing-subject"
 		| "missing-counter"
 		| "missing-atmosphere"
+		| "missing-space"
 		| "missing-group";
 }> {}

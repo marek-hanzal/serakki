@@ -28,7 +28,7 @@ export const CounterTargetControl = ({
 	validationIssues = [],
 	onChangeFn,
 }: CounterTargetControl.Value & {
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly description?: ReactNode;
 	readonly showTargetChoice?: boolean;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
@@ -36,13 +36,13 @@ export const CounterTargetControl = ({
 }) => {
 	const project = useStudioProject();
 	const [selectedSelfDefinition, setSelectedSelfDefinitionFn] = useState<string>();
-	const inferredSelfDefinition = ownerItem.counters?.some(({ uid }) => uid === counterUid)
-		? ownerItem.uid
+	const inferredSelfDefinition = ownerItem?.counters?.some(({ uid }) => uid === counterUid)
+		? ownerItem?.uid
 		: ([
 				...project.config.itemById.values(),
 			].find((item) => item.counters?.some(({ uid }) => uid === counterUid))?.uid ??
-			ownerItem.uid);
-	const selfDefinitionUid = selectedSelfDefinition ?? inferredSelfDefinition;
+			ownerItem?.uid);
+	const selfDefinitionUid = selectedSelfDefinition ?? inferredSelfDefinition ?? "";
 	const itemUid = match(target)
 		.with(
 			{
@@ -57,7 +57,7 @@ export const CounterTargetControl = ({
 			({ query }) => query.selector.itemUid,
 		)
 		.exhaustive();
-	const item = itemUid === ownerItem.uid ? ownerItem : project.config.itemById.get(itemUid);
+	const item = itemUid === ownerItem?.uid ? ownerItem : project.config.itemById.get(itemUid);
 	const counters = item?.counters ?? [];
 	return (
 		<div
@@ -71,10 +71,14 @@ export const CounterTargetControl = ({
 					value={target.type}
 					error={readStudioFormValidationErrorFn(validationIssues, "target")}
 					options={[
-						{
-							value: "self",
-							label: "Self",
-						},
+						...(ownerItem === undefined
+							? []
+							: [
+									{
+										value: "self" as const,
+										label: "Self",
+									},
+								]),
 						{
 							value: "query",
 							label: "Selected Items",

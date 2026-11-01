@@ -14,6 +14,7 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
 	| ResolvedOutcome.SpaceReset
+	| ResolvedOutcome.Atmosphere
 	| ResolvedOutcome.Playlist
 	| ResolvedOutcome.Time
 	| ResolvedOutcome.Stack
@@ -21,6 +22,11 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Remove
 	| ResolvedOutcome.Counter;
 export namespace ResolvedOutcome {
+	export interface Atmosphere {
+		readonly type: "atmosphere";
+		readonly space: IdSchema.Type;
+		readonly atmosphereUid: IdSchema.Type;
+	}
 	export interface Time {
 		readonly type: "time";
 		readonly time: GameTimeSchema.Type;

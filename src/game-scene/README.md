@@ -135,6 +135,8 @@ authored Material or Engine state.
   consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition
   and owns release failures without reporting the acquisition again.
 
+Atmosphere retargeting finishes the currently running 100 ms presentation tween, then blends its displayed field to one latest committed endpoint. Further commits coalesce while that fixed pair settles; this bounded transient handoff never delays or changes canonical Runtime selection.
+
 The Board has a neutral checkerboard with 1.0/0.9 reflectance, black without illumination.
 The active Space's authored geometry owns its receiving surface. [`drawMaskFx`](fx/drawMaskFx.ts)
 retains the rounded rectangle for an empty exclusion mask and otherwise draws the union of
@@ -252,6 +254,22 @@ Wheel zoom remains available during a right drag. Engine preview owns drop valid
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.
 
+Ordinary WASD/arrows (including coasting), right drag and edge navigation share one bound
+calculation and transform application in `createBoardCameraFx`; edge input supplies only movement.
+For each axis, let `B` be the Board's projected size (`size × zoom`), `S` its projected start,
+and `V` the viewport size. Both axes use the same desired centered travel
+`T = max(Board width, Board height) × zoom / 2`. Translation is clamped to `C ± R`, where
+`C = (V − B) / 2 − S` and `R = min(T, max(B, V) / 2)`.
+This permits half the longer Board dimension of travel from centered framing, with a visibility
+cap on each axis: at least half of `min(B, V)` remains visible, including at corners.
+The same finite interval works for sub-viewport Boards without locking them at center or
+reversing endpoints. Edge cells remain reachable. Bounds use the enclosing geometry of the
+actual current Space instance's active definition, independently of its playable mask.
+Wheel/pinch, resize and surface replacement reevaluate them; replacement clamps the starting
+view before an optional fit tween. `0` still fits the whole Board. Outward keyboard velocity is
+discarded at contact, right drag consumes rejected displacement, and blocked movement sleeps
+without edge feedback. Inward input starts normally without paying back rejected travel.
+
 WASD/arrow keys and external direction share one current camera intent and one demand-frame owner.
 Keyboard movement eases toward normalized digital directions with a 120 ms exponential response and brakes
 with a 90 ms response after release or opposing keys. Curve integration preserves travel across
@@ -269,6 +287,13 @@ repeat cannot restart a retired key without a fresh press.
 External directing dispatches [`CameraEvent`](constant/CameraEvent.ts), named **`camera`**, on
 the exact live `[data-ui="PixiBoardSurface"] canvas. Its detail is a strict
 [`CameraCommandSchema`](schema/CameraCommandSchema.ts) command or `null`:
+
+The existing `move`/`pose` directing port deliberately retains exact framing outside ordinary
+user travel limits. Press capture's [camera keyframes](../../game/serakki-press/production/press.ts)
+and [practice Board framing](../game-onboarding/fx/frameTutorialBoardFx.ts) depend on exact poses;
+continuous directing retains its canvas-pixel motion. There is no new camera policy or store.
+Ordinary pointer/keyboard navigation, wheel, resize and Space replacement use the common bounds
+when they next take effect; external `fit` uses ordinary whole-Board fit.
 
 | Detail | Meaning |
 | --- | --- |

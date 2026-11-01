@@ -111,5 +111,21 @@ export const readPackTranslationSlotsFn = (
 			);
 	}
 
+	for (const space of config.spaces)
+		for (const line of space.lines)
+			for (const field of [
+				"title",
+				"description",
+			] as const)
+				addFn(
+					{
+						type: "line",
+						lineUid: line.uid,
+						field,
+					},
+					`Space: ${space.title} (${JSON.stringify(space.uid)}) / Line: ${line.title} (${JSON.stringify(line.uid)}) / ${fieldLabels[field]}`,
+					line[field],
+				);
+
 	return slots;
 };

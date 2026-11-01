@@ -7,6 +7,7 @@ import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionField
 import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
+import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 
 /** Search follows only authored local references, never the related Items' own behavior. */
 export const readCapabilityRelatedTermsFn = (
@@ -78,6 +79,35 @@ export const readCapabilityRelatedTermsFn = (
 		.otherwise(() => []);
 	const sets = lines.flatMap((line) => line.outcome ?? []);
 	const outcomes = sets.flatMap(({ roll }) => roll.flatMap(({ outcome }) => outcome));
+	const conditionUids = new Set([
+		...lines.flatMap((line) => LineConditionFields.map((field) => line[field])),
+		...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
+		...outcomes.flatMap((outcome) => OutcomeConditionFields.map((field) => outcome[field])),
+	]);
+	const spaceTerms = logic.conditions
+		.filter(({ uid }) => conditionUids.has(uid))
+		.flatMap(({ ruleSets }) =>
+			ruleSets.flatMap(({ ruleSetUid }) =>
+				logic.ruleSets
+					.filter(({ uid }) => uid === ruleSetUid)
+					.flatMap(({ rules }) =>
+						rules.flatMap((rule) =>
+							match(rule)
+								.with(
+									{
+										type: "in-space",
+									},
+									({ spaceUid }) => [
+										spaceUid,
+										config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
+											spaceUid,
+									],
+								)
+								.otherwise(() => []),
+						),
+					),
+			),
+		);
 	const ids = new Set([
 		...target,
 		...lines.flatMap((line) => [
@@ -132,6 +162,7 @@ export const readCapabilityRelatedTermsFn = (
 		),
 	]);
 	return [
+		...new Set(spaceTerms),
 		...new Set(
 			[
 				...ids,

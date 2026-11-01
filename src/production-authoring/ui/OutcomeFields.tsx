@@ -1,8 +1,9 @@
+import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
+import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
-import { useStore } from "@tanstack/react-form";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { CounterTargetControl } from "~/counter/ui/CounterTargetControl";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -100,6 +101,7 @@ const coerceSelfDropDestinationFn = (destination: ItemOutcomeSchema.Type["destin
 
 const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
 	const project = useStudioProject();
+	const { selfItem } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
 	const common = {
 		type: value.type,
@@ -183,12 +185,16 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 						label: "Item",
 						description: "Create the selected Item definition in this quantity.",
 					},
-					{
-						value: "self",
-						label: "Self",
-						description:
-							"Relocate exactly this existing identity, preserving its state.",
-					},
+					...(selfItem === undefined
+						? []
+						: [
+								{
+									value: "self" as const,
+									label: "Self",
+									description:
+										"Relocate exactly this existing identity, preserving its state.",
+								},
+							]),
 				]}
 				onChangeFn={(subject) =>
 					onChangeFn(
@@ -271,10 +277,14 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 						value: "space",
 						label: "Global Space",
 					},
-					{
-						value: "inventory",
-						label: "Inventory",
-					},
+					...(selfItem === undefined
+						? []
+						: [
+								{
+									value: "inventory" as const,
+									label: "Inventory",
+								},
+							]),
 					{
 						value: "previous",
 						label: "Previous Space",
@@ -410,8 +420,7 @@ const CounterOutcomeFields = ({
 	onChangeFn,
 	value,
 }: OutcomeFieldProps<CounterOutcomeSchema.Type>) => {
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
+	const { selfItem: ownerItem } = useLineAuthoring();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<>
@@ -556,6 +565,35 @@ const SpaceResetOutcomeFields = ({
 	);
 };
 
+const AtmosphereOutcomeFields = ({
+	value,
+	onChangeFn,
+}: OutcomeFieldProps<AtmosphereOutcomeSchema.Type>) => {
+	const project = useStudioProject();
+	const issues = useFormValidationIssues(value);
+	return (
+		<>
+			<AtmosphereSelector
+				atmospheres={project.config.atmospheres}
+				value={value.atmosphereUid}
+				error={readStudioFormValidationErrorFn(issues, "atmosphereUid")}
+				onChangeFn={(atmosphereUid) =>
+					onChangeFn({
+						...value,
+						atmosphereUid,
+					})
+				}
+			/>
+			<Markdown>
+				Smoothly select the Atmosphere for the operation's captured origin room over one
+				game minute. Changing it again retargets the current mixture; reapplying its target
+				preserves progress. Other rooms stay independent. Reset clears the selection;
+				leaving and saving retain it.
+			</Markdown>
+		</>
+	);
+};
+
 const PlaylistOutcomeFields = ({
 	onChangeFn,
 	value,
@@ -613,6 +651,17 @@ export const OutcomeFields = ({
 	return (
 		<div className="grid gap-3">
 			{match(value)
+				.with(
+					{
+						type: "atmosphere",
+					},
+					(outcome) => (
+						<AtmosphereOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
 				.with(
 					{
 						type: "time",

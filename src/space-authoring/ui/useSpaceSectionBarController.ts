@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo } from "react";
 import { match } from "ts-pattern";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 export namespace useSpaceSectionBarController {
@@ -74,21 +75,7 @@ export const useSpaceSectionBarController = (
 		owner,
 	]);
 	const options = [
-		{
-			value: "general",
-			label: "General",
-			shortcut: "g",
-		},
-		{
-			value: "board",
-			label: "Board",
-			shortcut: "b",
-		},
-		{
-			value: "atmosphere",
-			label: "Atmosphere",
-			shortcut: "a",
-		},
+		...SpaceSectionOptions,
 		...(destination === "detail"
 			? [
 					{

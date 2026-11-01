@@ -47,6 +47,7 @@ export const readItemConnectionQueryFn = (
 			"space-reset-target",
 			"item-space",
 			"playlist-outcome",
+			"atmosphere-outcome",
 		])
 		.exhaustive(),
 	maxDepth: 1,

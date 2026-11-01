@@ -1,0 +1,21 @@
+import { createContext } from "react";
+import type { FormSelection } from "~/item-authoring/type/FormSelection";
+import type { FormValues } from "~/item-authoring/type/FormValues";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
+
+export namespace LineAuthoringContext {
+	export interface Value {
+		readonly definitions: Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+		readonly selfItem?: FormValues;
+		readonly values: object;
+		readonly validationIssues: readonly StudioFormValidationIssue[];
+		readonly submissionAttempts: number;
+		readonly selection: FormSelection;
+	}
+}
+
+/** Shared controls read one owning draft; a Space deliberately supplies no Self Item. */
+export const LineAuthoringContext = createContext<LineAuthoringContext.Value | undefined>(
+	undefined,
+);

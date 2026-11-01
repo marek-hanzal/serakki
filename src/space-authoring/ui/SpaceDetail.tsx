@@ -1,3 +1,5 @@
+import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
+import { SpaceExecutionDetail } from "~/space-authoring/ui/SpaceExecutionDetail";
 import { SpaceAtmosphereSection } from "~/atmosphere-authoring/ui/SpaceAtmosphereSection";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useSpaceCommands } from "~/space-authoring/ui/useSpaceCommands";
@@ -71,6 +73,31 @@ const SpaceDeleteBlockerLink = ({
 			</ButtonLink>
 		);
 	}
+	if (target.kind === "space")
+		return (
+			<ButtonLink
+				data-action={`edit space ${target.space.uid} lines`}
+				from={studioEntry}
+				to="./spaces/$spaceUid/form/$sectionId"
+				params={{
+					projectId: project.projectId,
+					spaceUid: target.space.uid,
+					sectionId: "lines",
+				}}
+				search={{
+					lineUid: target.lineUid,
+				}}
+				className={className}
+				data-ui="SpaceDeleteBlocker"
+			>
+				<MapIcon className="size-5 text-accent" />
+				<span className="min-w-0 flex-1">
+					<span className="block font-semibold">{target.space.title} · Lines</span>
+					<span className="block text-xs text-muted">{target.location}</span>
+				</span>
+				<ChevronRight className="size-5 text-subtle" />
+			</ButtonLink>
+		);
 	const { item, sectionId, sectionLabel } = target;
 	return (
 		<ButtonLink
@@ -106,7 +133,7 @@ export const SpaceDetail = ({
 	section,
 }: {
 	readonly spaceUid: string;
-	readonly section: "general" | "board" | "atmosphere" | "delete";
+	readonly section: SpaceSection | "delete";
 }) => {
 	const studioEntry = useStudioEntry();
 
@@ -278,6 +305,20 @@ export const SpaceDetail = ({
 							<SpaceAtmosphereSection atmosphereUid={space.atmosphereUid} />
 						</StudioRootCard>
 					))
+					.with(
+						"lines",
+						"rulesets",
+						"conditions",
+						"reactions",
+						"interval",
+						"lifetime",
+						(section) => (
+							<SpaceExecutionDetail
+								space={space}
+								section={section}
+							/>
+						),
+					)
 					.with("delete", () => null)
 					.exhaustive()}
 			</div>

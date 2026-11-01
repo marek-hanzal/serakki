@@ -14,7 +14,7 @@ export const applyImmediateLineInputsFx = Effect.fn("applyImmediateLineInputsFx"
 }: {
 	readonly lines: readonly {
 		readonly input: readonly InputRun.Plan[];
-		readonly ownerItemId: string;
+		readonly ownerItemId?: string;
 		readonly executionUid: string;
 	}[];
 	readonly runtime: RuntimeSchema.Type;

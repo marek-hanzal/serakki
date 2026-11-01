@@ -342,6 +342,9 @@ beforeEach(() => {
 			},
 			spaces: [
 				{
+					ruleSets: [],
+					conditions: [],
+					lines: [],
 					uid: "initial",
 					title: "initial",
 					width: 2,

@@ -39,6 +39,7 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | Rule | What it checks |
 | --- | --- |
 | Fixed result | The requirement is always met or never met, regardless of what happens in the game. Choose **Always** or **Never**. |
+| In Space | Whether the action's physical room uses the selected named Space definition. |
 | Item exists | Whether the chosen Item can be found in the selected search area. |
 | Exact item count | Whether there are exactly this many matching Items. **0** means none may be present. |
 | Item count range | Whether the count falls between the chosen limits, including both ends. Leave one end empty for “at least” or “at most”. |
@@ -53,6 +54,12 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 Choose the Item and search area for an Item check. The search-area menu explains where each option looks.
 
 ${patternHelp}
+
+## Physical Space
+
+**In Space** selects one named Space definition. A workshop can require **Workshop** whether it runs in the shared global room or any independent room bound to an Item. Item binding does not give a room a special gameplay meaning. This check follows the action's physical origin, including held material, rather than the room you are viewing. A reset may keep the same physical room identity and change its active definition; the check then uses that active definition. Space-owned Reactions, Interval and Lifetime do not offer this Rule: their executing Space definition is already known.
+
+Choose **Must not be met** for the opposite. Ordinary true/false hints and AND/OR composition still apply. Moving ongoing work out of an allowed room pauses it through the usual live checks; returning resumes the same work. Resolve Rule references before deleting the selected Space.
 
 ## Light and time
 

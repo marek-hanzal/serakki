@@ -17,7 +17,7 @@ Creating an Influence alone changes nothing. Assign it to the Production binding
 4. In **Logic → Influences**, add **Tired work**. Select Condition **Tired**, then **Change → + → Multiply duration**, value **2**.
 5. In the **Work** Production binding, add **Influences → Tired work**. Leave Rest without it. Save.
 
-**Try it:** start Work three times, then start it again. At Fatigue 6, the next job takes twice as long. Rest lowers fatigue; once below 6, future Work returns to its ordinary duration.
+**Try it:** complete Work three times, then start it again. At Fatigue 6, the next job takes twice as long. Rest lowers fatigue; once below 6, future Work returns to its ordinary duration.
 
 > **Duration is captured when a job starts.** Becoming tired or resting during that job does not retime it. Its result can affect the next job.
 

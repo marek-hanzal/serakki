@@ -3,11 +3,10 @@ import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemRefere
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
-import { useStore } from "@tanstack/react-form";
 import { Tags } from "lucide-react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 
@@ -36,10 +35,10 @@ export const SelectorControl = ({
 	value,
 }: SelectorControlProps) => {
 	const project = useStudioProject();
-	const { form } = useFormSession();
-	const draftUid = useStore(form.store, ({ values }) => values.uid);
-	const draftGroups = useStore(form.store, ({ values }) => values.groups);
-	const membershipChanges = useStore(form.store, ({ values }) => values.groupMembershipChanges);
+	const { selfItem } = useLineAuthoring();
+	const draftUid = selfItem?.uid;
+	const draftGroups = selfItem?.groups;
+	const membershipChanges = selfItem?.groupMembershipChanges;
 	const groupOptions = useMemo(() => {
 		const groups = new Set(draftGroups ?? []);
 		for (const item of project.config.itemById.values()) {

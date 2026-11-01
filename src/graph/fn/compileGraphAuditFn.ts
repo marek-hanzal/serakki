@@ -31,6 +31,7 @@ export const compileGraphAuditFn = (
 					"move-outcome",
 					"self-drop-outcome",
 					"playlist-outcome",
+					"atmosphere-outcome",
 					"restore-outcome",
 					"remove-outcome",
 					"counter-outcome",
@@ -47,6 +48,7 @@ export const compileGraphAuditFn = (
 				.with(
 					"rule-reference",
 					"rule-atmosphere",
+					"rule-space",
 					"rule-counter",
 					"counter-influence",
 					"line-condition",

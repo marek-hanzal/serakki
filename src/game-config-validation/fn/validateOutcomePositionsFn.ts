@@ -3,7 +3,7 @@ import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceP
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import { readItemOutcomePositionIssuesFn } from "./readItemOutcomePositionIssuesFn";
+import { readLineOutcomePositionIssuesFn } from "./readLineOutcomePositionIssuesFn";
 
 /** Build admission reports the same target bounds as Studio and repository writes. */
 export const validateOutcomePositionsFn = ({
@@ -14,17 +14,33 @@ export const validateOutcomePositionsFn = ({
 	readonly provenance: GameSourceProvenance;
 }): GameDiagnosticsSchema.Type =>
 	[
-		...config.itemById,
-	].flatMap(([itemUid, item]) =>
-		readItemOutcomePositionIssuesFn(item, config).map(({ path, message }) => ({
-			code: DiagnosticCodeEnumSchema.enum.OutcomePositionInvalid,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
+		...[
+			...config.itemById,
+		].map(([itemUid, item]) => ({
+			lines: item.lines,
 			path: [
 				"items",
 				itemUid,
+			],
+			source: provenance.itemSourceById.get(itemUid),
+		})),
+		...config.spaces.map((space, index) => ({
+			lines: space.lines,
+			path: [
+				"spaces",
+				index,
+			],
+			source: provenance.spaces,
+		})),
+	].flatMap((owner) =>
+		readLineOutcomePositionIssuesFn(owner.lines, config).map(({ path, message }) => ({
+			code: DiagnosticCodeEnumSchema.enum.OutcomePositionInvalid,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				...owner.path,
 				...path,
 			],
 			message,
-			source: provenance.itemSourceById.get(itemUid),
+			source: owner.source,
 		})),
 	);

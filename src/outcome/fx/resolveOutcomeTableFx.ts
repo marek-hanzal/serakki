@@ -1,5 +1,6 @@
+import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
+import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { resolveCounterOutcomeFx } from "./resolveCounterOutcomeFx";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
@@ -24,7 +25,8 @@ import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
 export namespace resolveOutcomeTableFx {
 	export interface Props {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId?: IdSchema.Type;
+		readonly spaceExecution?: SpaceExecutionIdentity;
 		readonly lineUid?: IdSchema.Type;
 		readonly mergeActionId?: string;
 		readonly origin: BoardLocationSchema.Type;
@@ -42,6 +44,7 @@ export namespace resolveOutcomeTableFx {
 /** Resolves each complete roll against the caller's pinned snapshot without applying it. */
 export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function* ({
 	definitions,
+	spaceExecution,
 	origin,
 	contextRuntime,
 	subject,
@@ -108,8 +111,15 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 							{
 								type: "remove",
 							},
+							{
+								type: "move",
+							},
 							(outcome) =>
 								Effect.gen(function* () {
+									if (ownerItemId === undefined)
+										return yield* new OutcomeContextError({
+											reason: "missing-self",
+										});
 									if (
 										!(yield* evaluateConditionGateFx({
 											definitions,
@@ -125,6 +135,17 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									)
 										return undefined;
 									return match(outcome)
+										.with(
+											{
+												type: "move",
+											},
+											({ distance }) =>
+												({
+													type: "move",
+													ownerItemId,
+													distance,
+												}) satisfies ResolvedOutcome.Move,
+										)
 										.with(
 											{
 												type: "stack",
@@ -163,33 +184,6 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 						)
 						.with(
 							{
-								type: "move",
-							},
-							(outcome) =>
-								Effect.gen(function* () {
-									if (
-										!(yield* evaluateConditionGateFx({
-											definitions,
-											origin,
-											allow: outcome.enable,
-											veto: outcome.disable,
-											runtime,
-											subjectItemId: ownerItemId,
-
-											contextRuntime,
-											subject,
-										})).active
-									)
-										return undefined;
-									return {
-										type: "move",
-										ownerItemId,
-										distance: outcome.distance,
-									} satisfies ResolvedOutcome.Move;
-								}),
-						)
-						.with(
-							{
 								type: "item",
 							},
 							(outcome) =>
@@ -221,6 +215,9 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 						)
 						.with(
 							{
+								type: "atmosphere",
+							},
+							{
 								type: "playlist",
 							},
 							{
@@ -243,6 +240,17 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									)
 										return undefined;
 									return match(outcome)
+										.with(
+											{
+												type: "atmosphere",
+											},
+											({ atmosphereUid }) =>
+												({
+													type: "atmosphere",
+													space: origin.space,
+													atmosphereUid,
+												}) satisfies ResolvedOutcome.Atmosphere,
+										)
 										.with(
 											{
 												type: "time",
@@ -307,6 +315,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 			rolls.push({
 				origin,
 				placementOrigin,
+				spaceExecution,
 				outcome: results.filter((result) => result !== undefined),
 			});
 		}

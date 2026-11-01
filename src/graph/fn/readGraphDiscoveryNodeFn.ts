@@ -6,6 +6,12 @@ export const readGraphDiscoveryNodeFn = (node: GraphNode): GraphDiscoveryNode =>
 	id: node.id,
 	kind: node.kind,
 	title: node.title,
+	...(node.ownerSpaceUid === undefined
+		? {}
+		: {
+				ownerSpaceUid: node.ownerSpaceUid,
+				localUid: node.localUid,
+			}),
 	...(node.ownerItemUid === undefined
 		? {}
 		: {

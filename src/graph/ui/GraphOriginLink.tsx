@@ -110,6 +110,62 @@ export const GraphOriginLink = ({
 	const annotations = edge.annotations;
 	const className =
 		"min-h-0 min-w-0 justify-start border-0 bg-transparent p-0 text-left text-xs text-muted shadow-none hover:bg-transparent hover:text-accent";
+	if (operation?.owner.startsWith("space:")) {
+		const space = project.config.spaces.find(
+			(entry) => `space:${entry.uid}` === operation.owner,
+		);
+		if (space === undefined) return null;
+		const sectionId = match(operation)
+			.with(
+				{
+					kind: "interval",
+				},
+				() => "interval" as const,
+			)
+			.with(
+				{
+					kind: "lifetime",
+				},
+				() => "lifetime" as const,
+			)
+			.with(
+				{
+					kind: "line",
+				},
+				(line) =>
+					match(readLineOriginFn(line, edge.source).sectionId)
+						.with("reactions", "interval", "lifetime", (section) => section)
+						.otherwise(() => "lines" as const),
+			)
+			.otherwise(() => "lines" as const);
+		return (
+			<ButtonLink
+				data-action={`edit space ${space.uid} ${sectionId}`}
+				from={studioEntry}
+				className={className}
+				data-ui="StudioGraphOriginLink"
+				to="./spaces/$spaceUid/form/$sectionId"
+				params={{
+					projectId: project.projectId,
+					spaceUid: space.uid,
+					sectionId,
+				}}
+				search={{
+					lineUid: operation.kind === "line" ? operation.data.uid : undefined,
+					reactionUid:
+						operation.kind === "line" && operation.execution?.type === "reaction"
+							? operation.execution.sourceUid
+							: undefined,
+				}}
+			>
+				<span>
+					{label ??
+						`${space.title} › ${sectionId}${operation.kind === "line" ? ` › ${operation.data.title}` : ""}`}
+				</span>
+				<ArrowUpRight className="size-3 shrink-0" />
+			</ButtonLink>
+		);
+	}
 	if (operation !== undefined) {
 		const ownerUid = operation.owner.slice(5);
 		const owner = project.config.itemById.get(ownerUid);

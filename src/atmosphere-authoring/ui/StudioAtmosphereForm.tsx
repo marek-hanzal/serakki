@@ -1,3 +1,4 @@
+import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { match } from "ts-pattern";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
@@ -120,7 +121,11 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 			project.config,
 			controller.atmosphereUid,
 		);
-		const isUsed = blockers.length > 0 || ruleBlockers.length > 0;
+		const outcomeBlockers = readAtmosphereOutcomeReferencesFn(
+			project.config,
+			controller.atmosphereUid,
+		);
+		const isUsed = blockers.length > 0 || ruleBlockers.length > 0 || outcomeBlockers.length > 0;
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		const resetTimingFn = () => {
 			if (disabled || controller.lighting.type !== "cycle") return;
@@ -225,7 +230,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									}
 									description={
 										isUsed
-											? "Change these Space assignments and time-fact Rule references first."
+											? "Change these Space assignments, Atmosphere Outcomes and time-fact Rule references first."
 											: "This Atmosphere will be permanently removed from your project."
 									}
 									action={
@@ -257,6 +262,17 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 										<CloudSun className="size-5 text-accent" />
 										{space.title}
 									</ButtonLink>
+								))}
+								{outcomeBlockers.map((reference) => (
+									<div
+										key={`${reference.ownerKind}:${reference.ownerUid}:${reference.lineUid}:${reference.setIndex}:${reference.rollIndex}:${reference.outcomeIndex}`}
+										data-ui="AtmosphereOutcomeDeleteBlocker"
+										className="ak-list-row p-4"
+									>
+										{reference.ownerTitle} · {reference.lineTitle} · Set{" "}
+										{reference.setIndex + 1} · Roll {reference.rollIndex + 1} ·
+										Outcome {reference.outcomeIndex + 1}
+									</div>
 								))}
 								{ruleBlockers.map((reference) => (
 									<ButtonLink

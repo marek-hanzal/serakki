@@ -13,6 +13,9 @@ import type { CreateSpaceInputSchema } from "~/authoring-mcp/schema/CreateSpaceI
 import type { EditSpaceInputSchema } from "~/authoring-mcp/schema/EditSpaceInputSchema";
 import type { EditSpaceCellsInputSchema } from "~/authoring-mcp/schema/EditSpaceCellsInputSchema";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
 
 export namespace mutateSpaceFx {
 	export type Change =
@@ -188,6 +191,13 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 					height: input.height ?? project.config.meta.board.height,
 					board: input.board,
 					mask: input.mask,
+					origin: input.origin,
+					ruleSets: input.ruleSets,
+					conditions: input.conditions,
+					lines: input.lines,
+					reactions: input.reactions,
+					interval: input.interval,
+					lifetime: input.lifetime,
 				}),
 		)
 		.with(
@@ -198,6 +208,22 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 				Effect.succeed({
 					...previous!,
 					...input.patch,
+					origin:
+						input.patch.origin === null
+							? undefined
+							: (input.patch.origin ?? previous!.origin),
+					reactions:
+						input.patch.reactions === null
+							? undefined
+							: (input.patch.reactions ?? previous!.reactions),
+					interval:
+						input.patch.interval === null
+							? undefined
+							: (input.patch.interval ?? previous!.interval),
+					lifetime:
+						input.patch.lifetime === null
+							? undefined
+							: (input.patch.lifetime ?? previous!.lifetime),
 					mask:
 						input.patch.mask ??
 						resizeSpaceMaskFn({
@@ -261,45 +287,69 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		}
 	}
 	const candidate = next;
+	const config = {
+		...serializeGameConfigFn(project.config),
+		spaces:
+			change.type === "create"
+				? [
+						...spaces,
+						candidate!,
+					]
+				: spaces.flatMap((space) =>
+						match({
+							selected: space.uid === uid,
+							candidate,
+						})
+							.with(
+								{
+									selected: false,
+								},
+								() => [
+									space,
+								],
+							)
+							.with(
+								{
+									candidate: undefined,
+								},
+								() => [],
+							)
+							.with(
+								{
+									candidate: P.nonNullable,
+								},
+								({ candidate }) => [
+									candidate,
+								],
+							)
+							.exhaustive(),
+					),
+	};
+	if (candidate !== undefined) {
+		const spaceIndex = config.spaces.findIndex((space) => space.uid === uid);
+		const prepared = prepareGameConfigFn(config);
+		const provenance = {
+			itemSourceById: new Map<string, string>(),
+		};
+		const issues = [
+			...validateConfigReferencesFn({
+				config: prepared,
+				provenance,
+			}),
+			...validateItemLineUidsFn({
+				config: prepared,
+				provenance,
+			}),
+		].filter((issue) => issue.path?.[0] === "spaces" && issue.path[1] === spaceIndex);
+		if (issues.length > 0)
+			return yield* Effect.fail(
+				new Error(
+					issues.map((issue) => `${issue.path?.join(".")}: ${issue.message}`).join("; "),
+				),
+			);
+	}
 	const commit = yield* commitProjectConfigFx({
-		config: {
-			...serializeGameConfigFn(project.config),
-			spaces:
-				change.type === "create"
-					? [
-							...spaces,
-							candidate!,
-						]
-					: spaces.flatMap((space) =>
-							match({
-								selected: space.uid === uid,
-								candidate,
-							})
-								.with(
-									{
-										selected: false,
-									},
-									() => [
-										space,
-									],
-								)
-								.with(
-									{
-										candidate: undefined,
-									},
-									() => [],
-								)
-								.with(
-									{
-										candidate: P.nonNullable,
-									},
-									({ candidate }) => [
-										candidate,
-									],
-								)
-								.exhaustive(),
-						),
-		},
+		config,
 		project,
 		repository,
 		revision,

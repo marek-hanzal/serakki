@@ -1,5 +1,4 @@
-import { useStore } from "@tanstack/react-form";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { match, P } from "ts-pattern";
@@ -9,6 +8,7 @@ import { readConstantConditionUidFn } from "~/condition/fn/readConstantCondition
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
 import {
+	CloudSun,
 	Footprints,
 	Gauge,
 	Layers,
@@ -38,8 +38,10 @@ import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const readOutcomeAddOptionsFn = (
-	catalog: Pick<GameConfig, "spaces"> & Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	catalog: Pick<GameConfig, "spaces" | "atmospheres"> &
+		Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
+	allowSelf: boolean,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
 	const conditions = {
@@ -47,6 +49,18 @@ const readOutcomeAddOptionsFn = (
 		disable: readConstantConditionUidFn(false, catalog) ?? "",
 	};
 	return [
+		{
+			id: "atmosphere",
+			label: "Atmosphere",
+			description: "Select the Atmosphere for the captured origin room instance.",
+			icon: <CloudSun className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "atmosphere",
+					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
+					...conditions,
+				}),
+		},
 		{
 			id: "time",
 			label: "Time",
@@ -69,9 +83,20 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "counter",
-					target: {
-						type: "self",
-					},
+					target: allowSelf
+						? {
+								type: "self",
+							}
+						: {
+								type: "query",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "",
+									},
+									distance: "any",
+								},
+							},
 					counterUid: "",
 					operation: "add",
 					amount: Number.NaN,
@@ -229,7 +254,18 @@ const readOutcomeAddOptionsFn = (
 					...conditions,
 				}),
 		},
-	];
+	].filter(
+		({ id }) =>
+			allowSelf ||
+			![
+				"replace",
+				"stack",
+				"restore",
+				"remove",
+				"move",
+				"space-inventory",
+			].includes(id),
+	);
 };
 
 export const OutcomeList = ({
@@ -243,10 +279,10 @@ export const OutcomeList = ({
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const {
+		selfItem: ownerItem,
+		definitions: { conditions, ruleSets },
+	} = useLineAuthoring();
 	const items = project.config.itemById;
 
 	const validationIssues = useFormValidationIssues(value);
@@ -260,6 +296,7 @@ export const OutcomeList = ({
 			conditions: conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
+			atmospheres: project.config.atmospheres,
 			readItemLabelFn,
 		}),
 	);
@@ -267,6 +304,7 @@ export const OutcomeList = ({
 		onChangeFn(editStudioCollectionFn(value, edit));
 	const addOptions = readOutcomeAddOptionsFn(
 		{
+			atmospheres: project.config.atmospheres,
 			spaces: project.config.spaces,
 			conditions,
 			ruleSets,
@@ -276,6 +314,7 @@ export const OutcomeList = ({
 				type: "append",
 				value: outcome,
 			}),
+		ownerItem !== undefined,
 	);
 	return (
 		<section className="grid gap-3">

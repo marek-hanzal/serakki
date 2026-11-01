@@ -8,9 +8,12 @@ import { readProjectCommandFailureFn } from "~/project-authoring/fn/readProjectC
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
-import type { z } from "zod";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
+import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
+import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
+import { createConstantConditionDefinitionsFn } from "~/condition/fn/createConstantConditionDefinitionsFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -25,9 +28,9 @@ export namespace useSpaceFormController {
 	export interface Output {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly confirmation?: useStudioDraftSession.Confirmation;
-		readonly value: SpaceSchema.Type;
+		readonly value: SpaceDraft;
 		readonly dimensions?: SizeSchema.Type;
-		readonly setValueFn: Dispatch<SetStateAction<SpaceSchema.Type>>;
+		readonly setValueFn: Dispatch<SetStateAction<SpaceDraft>>;
 		readonly touchFieldFn: (field: string) => void;
 		readonly dirty: boolean;
 		readonly missing: boolean;
@@ -37,7 +40,7 @@ export namespace useSpaceFormController {
 		readonly saveFn: () => Promise<boolean>;
 		readonly discardFn: () => void;
 		readonly error?: string;
-		readonly issues: ReadonlyArray<z.core.$ZodIssue>;
+		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	}
 	export interface Props {
 		readonly space?: SpaceSchema.Type;
@@ -64,6 +67,9 @@ export const useSpaceFormController = ({
 			...project.config.meta.board,
 			board: [],
 			mask: [],
+			lines: [],
+			ruleSets: createConstantConditionDefinitionsFn().ruleSets,
+			conditions: createConstantConditionDefinitionsFn().conditions,
 		},
 	}));
 	const { canActFn } = useStudioFormNavigation({
@@ -75,21 +81,21 @@ export const useSpaceFormController = ({
 		space ??
 		initial.value;
 	const [draft, setDraftFn] = useState<{
-		readonly source: SpaceSchema.Type;
-		readonly value: SpaceSchema.Type;
+		readonly source: SpaceDraft;
+		readonly value: SpaceDraft;
 	}>();
 	const [error, setErrorFn] = useState<string>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const [attemptedSave, setAttemptedSaveFn] = useState(false);
 	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
 	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
-		readonly value: SpaceSchema.Type;
+		readonly value: SpaceDraft;
 	}>();
 	const saving = active !== null;
 	// Only a draft or admitted write retains fields; pristine forms project canonical source directly.
 	const value = draft?.value ?? active?.value ?? canonical;
 	const dirty = draft !== undefined;
-	const setValueFn = useCallback<Dispatch<SetStateAction<SpaceSchema.Type>>>(
+	const setValueFn = useCallback<Dispatch<SetStateAction<SpaceDraft>>>(
 		(next) => {
 			if (!canActFn() || readActiveFn() !== null) return;
 			setDraftFn((current) => {
@@ -132,6 +138,9 @@ export const useSpaceFormController = ({
 	});
 	const renderCurrentFn = session.captureFn();
 	const validation = SpaceSchema.safeParse(value);
+	const validationIssues = validation.success
+		? readSpaceAuthoringIssuesFn(validation.data, project.config)
+		: validation.error.issues;
 	// Board editing remains available while unrelated draft fields are invalid.
 	const dimensions = SizeSchema.safeParse({
 		width: value.width,
@@ -174,6 +183,12 @@ export const useSpaceFormController = ({
 			if (!parsed.success) {
 				setAttemptedSaveFn(true);
 				setErrorFn(parsed.error.issues[0]?.message);
+				return false;
+			}
+			const referenceIssues = readSpaceAuthoringIssuesFn(parsed.data, project.config);
+			if (referenceIssues.length > 0) {
+				setAttemptedSaveFn(true);
+				setErrorFn(referenceIssues[0]?.message);
 				return false;
 			}
 			const isCurrentFn = renderCurrentFn;
@@ -220,6 +235,12 @@ export const useSpaceFormController = ({
 						};
 					},
 					writeFn: async ({ token, value: fresh }) => {
+						const issues = readSpaceAuthoringIssuesFn(parsed.data, fresh.config);
+						if (issues.length > 0)
+							throw new ProjectOperationError({
+								reason: "invalid-config",
+								message: issues[0]?.message ?? "Space references are invalid.",
+							});
 						const exit = await RendererRuntime.runPromiseExit(
 							saveProjectConfigFx({
 								projectId: project.projectId,
@@ -308,7 +329,7 @@ export const useSpaceFormController = ({
 		id: `space:${project.projectId}:${value.uid}`,
 		discardFn: discardDraftFn,
 		isDirtyFn: session.isDirtyFn,
-		isValidFn: () => session.canSave && validation.success,
+		isValidFn: () => session.canSave && validationIssues.length === 0,
 		ownsRouteFn: (location) =>
 			initial.isNew
 				? (location.routeId === resolvePath(studioEntry, "./spaces/new", "preserve") ||
@@ -340,16 +361,14 @@ export const useSpaceFormController = ({
 		touchFieldFn,
 		dirty,
 		missing,
-		canSave: session.canSave && validation.success,
+		canSave: session.canSave && validationIssues.length === 0,
 		retainDraft: session.retainDraft,
 		saving,
 		saveFn,
 		discardFn,
 		error,
-		issues: validation.success
-			? []
-			: validation.error.issues.filter(
-					(issue) => attemptedSave || touchedFields.has(String(issue.path[0])),
-				),
+		issues: validationIssues.filter(
+			(issue) => attemptedSave || touchedFields.has(String(issue.path[0])),
+		),
 	};
 };

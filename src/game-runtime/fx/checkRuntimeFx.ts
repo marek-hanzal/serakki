@@ -1,3 +1,5 @@
+import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
+import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionStatesFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
 import { checkReactionStatesFn } from "~/reaction/fn/checkReactionStatesFn";
@@ -226,11 +228,32 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 		issues: [
 			...checkCounterStatesFn(runtime),
 			...checkReactionStatesFn(runtime),
+			...checkSpaceExecutionStatesFn({
+				runtime,
+				config,
+			}),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(
 					([space, state]) =>
+						!AtmosphereStateBySpaceSchema.valueType.safeParse(state).success ||
 						runtime.spaceUidByInstance[space] === undefined ||
 						!config.atmospheres.some((a) => a.uid === state.atmosphereUid) ||
+						(state.transition?.blend !== undefined &&
+							[
+								...state.transition.blend.atmospheres.map(
+									({ atmosphereUid }) => atmosphereUid,
+								),
+								...(state.transition.blend.front === undefined
+									? []
+									: [
+											state.transition.blend.front.atmosphereUid,
+											state.transition.blend.front.fromAtmosphereUid,
+										]),
+							].some(
+								(uid) =>
+									uid !== undefined &&
+									!config.atmospheres.some((a) => a.uid === uid),
+							)) ||
 						(state.transition?.fromAtmosphereUid !== undefined &&
 							!config.atmospheres.some(
 								(a) => a.uid === state.transition?.fromAtmosphereUid,

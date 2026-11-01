@@ -1,3 +1,4 @@
+import type { AtmosphereTransitionBlendSchema } from "~/atmosphere/schema/AtmosphereTransitionBlendSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -8,6 +9,20 @@ export interface AtmosphereEnvironment {
 	readonly lighting?: AtmosphereLightingSchema.Type;
 	readonly transition?: {
 		readonly from?: AtmosphereLightingSchema.Type;
+		readonly blend?: {
+			readonly source: AtmosphereTransitionBlendSchema.Type;
+			readonly atmospheres: readonly {
+				readonly lighting?: AtmosphereLightingSchema.Type;
+				readonly weight: number;
+			}[];
+			readonly front?: {
+				readonly from?: AtmosphereLightingSchema.Type;
+				readonly to?: AtmosphereLightingSchema.Type;
+				readonly progress: number;
+				readonly sweep: AtmosphereSweepSchema.Type;
+				readonly weight: number;
+			};
+		};
 		readonly progress: number;
 		readonly sweep: AtmosphereSweepSchema.Type;
 	};

@@ -1,3 +1,4 @@
+import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const createStudioProjectIdSpacesNewSectionIdRouteFn = (
@@ -8,14 +9,7 @@ export const createStudioProjectIdSpacesNewSectionIdRouteFn = (
 ) => {
 	return createFileRoute(routeId)({
 		beforeLoad: ({ params }) => {
-			if (
-				[
-					"general",
-					"board",
-					"atmosphere",
-				].includes(params.sectionId)
-			)
-				return;
+			if (SpaceSectionOptions.some(({ value }) => value === params.sectionId)) return;
 			throw redirect({
 				to: routeId,
 				params: {

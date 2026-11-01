@@ -1,5 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
@@ -44,6 +44,13 @@ export const readGraphFlowEvidenceFn = (
 	nodes: ReadonlyMap<string, GraphNode>,
 	scheduler?: GraphOperation,
 ): GraphFlowStep["evidence"] => {
+	const logicOwner = operation.owner.startsWith("space:")
+		? {
+				ownerSpaceUid: operation.owner.slice("space:".length),
+			}
+		: {
+				ownerItemUid: operation.owner.slice("item:".length),
+			};
 	const scheduling =
 		operation.kind !== "line" ||
 		operation.execution?.trigger === "manual" ||
@@ -98,7 +105,7 @@ export const readGraphFlowEvidenceFn = (
 								nodes,
 								readGraphLogicIdFn({
 									kind: "condition",
-									ownerItemUid: operation.owner.slice("item:".length),
+									...logicOwner,
 									uid: reaction.conditionUid,
 								}),
 							)}; pending until success or noop while true`,
@@ -112,6 +119,15 @@ export const readGraphFlowEvidenceFn = (
 							`Merge branch=${use.mergeBranch}; mergeUid=${use.sourceUid}; weight=${use.weight}; immediate atomic interaction`,
 						],
 					)
+					.with(
+						{
+							ownerKind: "space",
+							type: P.union("interval", "lifetime"),
+						},
+						(use) => [
+							`Consumer=${use.type}; trigger=${use.trigger}; executionUid=${use.uid}`,
+						],
+					)
 					.otherwise((execution) => [
 						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
 					]),
@@ -121,7 +137,7 @@ export const readGraphFlowEvidenceFn = (
 							nodes,
 							readGraphLogicIdFn({
 								kind: "condition",
-								ownerItemUid: operation.owner.slice("item:".length),
+								...logicOwner,
 								uid: data[field],
 							}),
 						)}`,
@@ -236,7 +252,7 @@ export const readGraphFlowEvidenceFn = (
 						nodes,
 						readGraphLogicIdFn({
 							kind: "condition",
-							ownerItemUid: operation.owner.slice("item:".length),
+							...logicOwner,
 							uid: set[field],
 						}),
 					)}`,
@@ -301,6 +317,13 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
+						type: "atmosphere",
+					},
+					() =>
+						`Command: select Atmosphere ${labelFn(nodes, output.to)} for the captured origin instance`,
+				)
+				.with(
+					{
 						type: "playlist",
 					},
 					() => `Command: change background playlist to ${labelFn(nodes, output.to)}`,
@@ -341,7 +364,7 @@ export const readGraphFlowEvidenceFn = (
 						nodes,
 						readGraphLogicIdFn({
 							kind: "condition",
-							ownerItemUid: operation.owner.slice("item:".length),
+							...logicOwner,
 							uid: outcome[field],
 						}),
 					)}`,

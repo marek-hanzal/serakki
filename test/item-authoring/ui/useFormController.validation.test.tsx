@@ -128,7 +128,7 @@ it("revalidates line ownership on same-marker config publication without losing 
 			0,
 			"uid",
 		],
-		message: "Line UID is already owned by another item.",
+		message: "Line UID is already owned by another Item or Space.",
 	});
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
 	expect(fixture.writeFn).not.toHaveBeenCalled();

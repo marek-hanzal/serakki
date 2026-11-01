@@ -1,3 +1,5 @@
+import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
+import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -47,6 +49,7 @@ interface MergeRuntimeResult {
 
 export type MergeRuntimeError =
 	| MergeUnavailableError
+	| AtmosphereTransitionError
 	| OutcomeContextError
 	| DropDestinationUnavailableError
 	| CounterEvaluationError
@@ -63,6 +66,7 @@ export type MergeRuntimeError =
 	| ItemLineUseNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
+	| InputContextError
 	| InputRunPlanInvalidError
 	| JobNotFoundError
 	| JobNotReadyError

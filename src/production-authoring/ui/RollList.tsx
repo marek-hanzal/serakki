@@ -1,5 +1,4 @@
-import { useStore } from "@tanstack/react-form";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
@@ -58,9 +57,10 @@ export const RollList = ({
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const {
+		selfItem: ownerItem,
+		definitions: { conditions },
+	} = useLineAuthoring();
 
 	const validationIssues = useFormValidationIssues(value);
 	const invalidRollFocus = useFormValidationFocus(value, "roll");
@@ -72,6 +72,7 @@ export const RollList = ({
 			conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
+			atmospheres: project.config.atmospheres,
 			readItemLabelFn,
 		}),
 	);

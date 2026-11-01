@@ -7,7 +7,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
-/** References read the surrounding Item draft, including unsaved Conditions and Lines. */
+/** References read the surrounding owner draft, including unsaved Conditions and Lines. */
 export const ReactionFields = ({
 	value,
 	lines,

@@ -80,6 +80,11 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 					previousSpace: runtime.previousSpace,
 				}),
 		spaceUidByInstance: runtime.spaceUidByInstance,
+		...(runtime.spaceExecutionByInstance === undefined
+			? {}
+			: {
+					spaceExecutionByInstance: structuredClone(runtime.spaceExecutionByInstance),
+				}),
 		items,
 		jobs: runtime.jobs,
 		jobQueue: runtime.jobQueue,

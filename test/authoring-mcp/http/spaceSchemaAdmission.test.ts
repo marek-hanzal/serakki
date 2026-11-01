@@ -4,6 +4,11 @@ import { z } from "zod";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
+	constantConditions,
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
+import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
@@ -35,6 +40,9 @@ const openProjectFn = async () => {
 	};
 	config.spaces = [
 		{
+			ruleSets: [],
+			conditions: [],
+			lines: [],
 			atmosphereUid: "atmosphere:default",
 			mask: [
 				{
@@ -87,6 +95,92 @@ it("rejects invalid Space creation before publication", async () => {
 		x: 0,
 		y: 0,
 		itemUid: "water",
+	};
+	const behavior = {
+		origin: {
+			x: 0,
+			y: 0,
+		},
+		ruleSets: constantConditions.ruleSets,
+		conditions: constantConditions.conditions,
+		lines: [
+			{
+				...constantLineConditions,
+				uid: "mcp-space-line",
+				title: "Rain",
+				input: [
+					{
+						type: "materials",
+						mode: "consume",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "water",
+							},
+							distance: "any",
+						},
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+					},
+				],
+				outcome: [
+					{
+						...constantOutcomeConditions,
+						weight: 1,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										...constantOutcomeConditions,
+										type: "item",
+										subject: "item",
+										itemUid: "water",
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					lineUid: "mcp-space-line",
+					weight: 1,
+				},
+			],
+		},
+		lifetime: {
+			durationMs: 500,
+			lines: [
+				{
+					lineUid: "mcp-space-line",
+					weight: 2,
+				},
+			],
+		},
+		reactions: [
+			{
+				uid: "rain",
+				title: "Rain",
+				conditionUid: "condition:always",
+				lines: [
+					{
+						lineUid: "mcp-space-line",
+						weight: 3,
+					},
+				],
+			},
+		],
 	};
 	const cases = [
 		{
@@ -142,6 +236,60 @@ it("rejects invalid Space creation before publication", async () => {
 				],
 			},
 		},
+		{
+			fields: {
+				...behavior,
+				board: [],
+			},
+			saved: true,
+		},
+		{
+			fields: {
+				...behavior,
+				lines: [
+					{
+						...constantLineConditions,
+						uid: "invalid-self",
+						title: "Invalid",
+						input: [],
+						outcome: [
+							{
+								...constantOutcomeConditions,
+								weight: 1,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												...constantOutcomeConditions,
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		},
+		{
+			fields: {
+				...behavior,
+				lines: [],
+				interval: {
+					intervalMs: 100,
+					lines: [
+						{
+							lineUid: "missing-line",
+							weight: 1,
+						},
+					],
+				},
+				lifetime: undefined,
+				reactions: undefined,
+			},
+		},
 	];
 	let writes = 0;
 	for (const [index, scenario] of cases.entries()) {
@@ -170,6 +318,10 @@ it("rejects invalid Space creation before publication", async () => {
 				board: scenario.fields.board ?? [],
 				mask: scenario.fields.mask ?? [],
 			});
+			if ("lines" in scenario.fields)
+				expect(
+					after.config.spaces.find((space) => space.title === input.title),
+				).toMatchObject(behavior);
 		} else {
 			expect(result.isError).toBe(true);
 			expect(after).toEqual(before);

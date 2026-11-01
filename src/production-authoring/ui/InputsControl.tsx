@@ -1,6 +1,5 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { Flame, Gauge, LockKeyhole } from "lucide-react";
-import { useStore } from "@tanstack/react-form";
 import { match } from "ts-pattern";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
@@ -15,7 +14,7 @@ import { CounterInputControl } from "~/production-authoring/ui/CounterInputContr
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
@@ -28,8 +27,10 @@ interface InputsControlProps {
 /** Authors material requirements and exact Counter costs committed by Production. */
 export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 	const project = useStudioProject();
-	const { form, inputIndex } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
+	const {
+		selfItem: ownerItem,
+		selection: { inputIndex },
+	} = useLineAuthoring();
 	const validationIssues = useFormValidationIssues(value);
 	const issuesByInput = value.map((_input, index) =>
 		readStudioFormValidationIssuesFn(validationIssues, [
@@ -71,7 +72,24 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 			label: "Counter cost",
 			description: "Pay a fixed amount from one Item when the Line starts.",
 			icon: <Gauge className="size-5" />,
-			onSelectFn: () => addInputFn(DraftDefaults.inputs.counter),
+			onSelectFn: () =>
+				addInputFn(
+					ownerItem === undefined
+						? {
+								...DraftDefaults.inputs.counter,
+								target: {
+									type: "query",
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "",
+										},
+										distance: "any",
+									},
+								},
+							}
+						: DraftDefaults.inputs.counter,
+				),
 		},
 	];
 	return (
@@ -80,7 +98,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				description={
 					<Markdown>
 						{
-							"**Every input must be ready before the Line starts.**\n\nProduction delivers materials before starting a Job. Consumed materials disappear when work finishes; reserved materials return afterward. Queueing checks Counter affordability without paying or reserving a balance. A started Job pays once, and cancellation does not refund it.\n\nA Reaction takes matching materials directly from the Board. Consume spends them immediately; Reserve checks their presence and leaves them in place. Counter costs and Outcomes belong to the same attempt: a blocked result spends nothing. A missing input leaves the Reaction waiting; it tries again on a later tick while its Condition remains true.\n\nLeave the list empty if the Line needs nothing. Interval and Lifetime use input-free Lines."
+							"**Every input must be ready before the Line starts.**\n\nProduction delivers materials before starting a Job. Consumed materials disappear when work finishes; reserved materials return afterward. Queueing checks Counter affordability without paying or reserving a balance. A started Job pays once, and cancellation does not refund it.\n\nA Reaction takes matching materials directly from the Board. Consume spends them immediately; Reserve checks their presence and leaves them in place. Counter costs and Outcomes belong to the same attempt: a blocked result spends nothing. A missing input leaves the Reaction waiting; it tries again on a later tick while its Condition remains true.\n\nLeave the list empty if the Line needs nothing. Item Interval and Lifetime use input-free Lines. Space consumers select and pay inputs directly from their exact Board instance."
 						}
 					</Markdown>
 				}

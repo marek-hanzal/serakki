@@ -1,3 +1,5 @@
+import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
+import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
@@ -39,6 +41,7 @@ interface AdvanceRuntimeElapsedProps {
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
 		| OutcomeContextError
+		| AtmosphereTransitionError
 		| DropDestinationUnavailableError
 		| ReactionEvaluationError
 		| CounterEvaluationError
@@ -58,6 +61,7 @@ export namespace advanceRuntimeElapsedFx {
 		| ItemJobScopedError
 		| JobOwnerBusyError
 		| JobQueueFullError
+		| InputContextError
 		| InputRunPlanInvalidError
 		| JobNotFoundError
 		| ItemStackDepthExceededError

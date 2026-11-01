@@ -15,6 +15,7 @@ type NonItemOutcome =
 	| OutcomeProjection.Move
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
+	| OutcomeProjection.Atmosphere
 	| OutcomeProjection.Playlist
 	| OutcomeProjection.Time
 	| OutcomeProjection.Replace
@@ -211,6 +212,12 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 					type: "remove",
 				},
 				() => <>{translate("Remove")}</>,
+			)
+			.with(
+				{
+					type: "atmosphere",
+				},
+				({ atmosphereUid, title }) => <span>Atmosphere · {title ?? atmosphereUid}</span>,
 			)
 			.with(
 				{

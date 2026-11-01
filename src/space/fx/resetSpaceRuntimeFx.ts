@@ -1,3 +1,4 @@
+import { createSpaceExecutionStateFx } from "~/space/fx/createSpaceExecutionStateFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { destroyInventoriesFx } from "~/space/fx/destroyInventoriesFx";
 import { Effect } from "effect";
@@ -83,6 +84,11 @@ export const resetSpaceRuntimeFx = Effect.fn("resetSpaceRuntimeFx")(function* ({
 				space,
 			});
 	}
+	const execution = yield* createSpaceExecutionStateFx(definition);
+	const executions = Object.fromEntries(
+		Object.entries(runtime.spaceExecutionByInstance ?? {}).filter(([key]) => key !== space),
+	);
+	if (execution !== undefined) executions[space] = execution;
 	const currentIds = new Set(runtime.items.map((item) => item.id));
 	const currentJobIds = new Set(runtime.jobs.map((job) => job.id));
 	const discarded = readDiscardedIdsFn(
@@ -156,6 +162,7 @@ export const resetSpaceRuntimeFx = Effect.fn("resetSpaceRuntimeFx")(function* ({
 		runtime: {
 			...runtime,
 			items,
+			spaceExecutionByInstance: Object.keys(executions).length === 0 ? undefined : executions,
 			...(runtime.atmosphereBySpace === undefined
 				? {}
 				: {

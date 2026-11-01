@@ -108,6 +108,14 @@ export namespace OutcomeProjection {
 		readonly disable?: IdSchema.Type;
 	}
 
+	export interface Atmosphere {
+		readonly type: "atmosphere";
+		readonly atmosphereUid: IdSchema.Type;
+		readonly title?: string;
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
+	}
 	export interface Playlist {
 		readonly type: "playlist";
 		readonly playlistUid?: IdSchema.Type;
@@ -126,6 +134,7 @@ export namespace OutcomeProjection {
 					| Space
 					| SpaceReset
 					| Playlist
+					| Atmosphere
 					| Time
 					| Stack
 					| Restore
@@ -144,6 +153,7 @@ export namespace OutcomeProjection {
 					| Space
 					| SpaceReset
 					| Playlist
+					| Atmosphere
 					| Time
 					| Stack
 					| Restore

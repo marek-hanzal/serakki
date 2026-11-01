@@ -104,6 +104,9 @@ const readItemSidesFn = (
 							type: "time",
 						},
 						{
+							type: "atmosphere",
+						},
+						{
 							type: "counter",
 						},
 						{
@@ -125,6 +128,7 @@ const readItemSidesFn = (
 									conditions: ownerItem.conditions,
 									spaces: config.spaces,
 									playlists: config.music?.playlists,
+									atmospheres: config.atmospheres,
 									readItemLabelFn: (itemUid, fallback) =>
 										config.itemById.get(itemUid)?.title || fallback,
 								}).label,

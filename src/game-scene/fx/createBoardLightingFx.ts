@@ -1,3 +1,4 @@
+import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { Effect, Exit, Scope } from "effect";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { Matrix, Texture, type Container } from "pixi.js";
@@ -64,6 +65,17 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let target = time;
 	let profile = readEnvironmentFn();
 	let targetProfile = profile;
+	// One presentation tween has fixed endpoints; later commits coalesce in targetProfile.
+	let pendingRetarget = false;
+	let handoff:
+		| {
+				readonly from: AtmosphereEnvironment;
+				readonly fromTime: number;
+				readonly to: AtmosphereEnvironment;
+				readonly toTime: number;
+				readonly progress: number;
+		  }
+		| undefined;
 	let current = sampleAtmosphereEnvironmentFn(profile, time);
 	let bodyKey: readonly number[] = [];
 	let sampledAspect = 1;
@@ -119,15 +131,32 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const refreshFx = Effect.gen(function* () {
 			if (closed) return;
 			const sampledProfile = profile,
-				sampledTime = visible;
+				sampledTime = visible,
+				sampledHandoff = handoff;
 			const layout = surface.readLayoutFn();
 			sampledAspect = layout.width / layout.height;
-			sampleFn = (x, y) =>
-				sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, {
+			sampleFn = (x, y) => {
+				const position = {
 					x,
 					y,
 					aspectRatio: layout.width / layout.height,
-				});
+				};
+				return sampledHandoff === undefined
+					? sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, position)
+					: blendAtmosphereLightingFn(
+							sampleAtmosphereEnvironmentFn(
+								sampledHandoff.from,
+								sampledHandoff.fromTime,
+								position,
+							),
+							sampleAtmosphereEnvironmentFn(
+								sampledHandoff.to,
+								sampledHandoff.toTime,
+								position,
+							),
+							sampledHandoff.progress,
+						);
+			};
 			current = sampleFn(0.5, 0.5);
 			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
 			const nextGround = new Float32Array(fieldSize * fieldSize * 8);
@@ -152,6 +181,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			)
 				ground = nextGround;
 			bodyKey = [
+				...(handoff === undefined
+					? []
+					: [
+							handoff.progress,
+						]),
 				...current.bodies.flatMap((body) => [
 					body.angle,
 					body.strength,
@@ -164,6 +198,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				...([
 					profile.lighting,
 					profile.transition?.from,
+					...(profile.transition?.blend?.atmospheres.map(({ lighting }) => lighting) ??
+						[]),
+					profile.transition?.blend?.front?.from,
+					profile.transition?.blend?.front?.to,
 				].some(
 					(lighting) =>
 						lighting?.type === "cycle" &&
@@ -444,8 +482,17 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						sampleFn,
 						bodyKey,
 						policyKey: [
+							handoff?.from,
+							handoff?.to,
+							handoff?.progress,
 							profile.lighting,
 							profile.transition?.from,
+							profile.transition?.blend?.source,
+							...(profile.transition?.blend?.atmospheres.map(
+								({ lighting }) => lighting,
+							) ?? []),
+							profile.transition?.blend?.front?.from,
+							profile.transition?.blend?.front?.to,
 							profile.transition?.sweep,
 							profile.transition?.progress,
 						],
@@ -467,92 +514,143 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		);
 		yield* Effect.addFinalizer(() => Effect.suspend(() => animation?.stopFx ?? Effect.void));
 		yield* refreshFx;
+		const setTimeFx = Effect.fnUntraced(function* (
+			next: GameTimeSchema.Type,
+			forceHandoff = false,
+		) {
+			const settings = readEnvironmentFn();
+			const unchanged =
+				settings.lighting === targetProfile.lighting &&
+				settings.transition?.from === targetProfile.transition?.from &&
+				settings.transition?.blend?.source === targetProfile.transition?.blend?.source &&
+				settings.transition?.progress === targetProfile.transition?.progress &&
+				settings.transition?.sweep === targetProfile.transition?.sweep;
+			if (closed) return;
+			if (!forceHandoff && next === target && unchanged) return;
+			const retargeted =
+				settings.transition?.blend !== undefined &&
+				settings.transition.blend.source !== targetProfile.transition?.blend?.source;
+			if (
+				animation !== undefined &&
+				profile !== targetProfile &&
+				(retargeted || pendingRetarget || handoff !== undefined)
+			) {
+				targetProfile = settings;
+				target = next;
+				pendingRetarget = true;
+				return;
+			}
+			const crossfade = forceHandoff || retargeted;
+			const fromProfile = profile;
+			const fromVisible = visible;
+			const finishing =
+				profile.transition !== undefined &&
+				settings.transition === undefined &&
+				profile.lighting === settings.lighting;
+			const replaced =
+				settings.lighting !== targetProfile.lighting ||
+				(!finishing &&
+					(settings.transition?.from !== targetProfile.transition?.from ||
+						settings.transition?.blend?.source !==
+							targetProfile.transition?.blend?.source ||
+						settings.transition?.sweep !== targetProfile.transition?.sweep));
+			const environmentMoving =
+				finishing || settings.transition?.progress !== targetProfile.transition?.progress;
+			targetProfile = settings;
+			target = next;
+			const ownGeneration = ++generation;
+			if (animation !== undefined) yield* animation.stopFx;
+			animation = undefined;
+			if (
+				unchanged &&
+				settings.lighting?.type !== "cycle" &&
+				settings.transition === undefined &&
+				profile.transition === undefined
+			) {
+				visible = next;
+				return;
+			}
+			const clockDistance = (next - visible + 1440) % 1440;
+			const clockJump = clockDistance > 0.15;
+			const distance = clockJump ? 0 : clockDistance;
+			if (
+				(!crossfade && replaced) ||
+				(!crossfade && clockJump && !environmentMoving) ||
+				(!crossfade && clockDistance === 0 && settings.transition === undefined)
+			) {
+				profile = settings;
+				visible = next;
+				yield* refreshFx;
+				return;
+			}
+			const fromTime = clockJump ? next : visible;
+			const fromProgress = profile.transition?.progress ?? 0;
+			const interpolation = finishing ? profile.transition : settings.transition;
+			const toProgress = finishing ? 1 : (settings.transition?.progress ?? 0);
+			const span = distance === 0 ? 1 : distance;
+			// Establish the active handoff before the driver's first frame so an intervening Tick also coalesces.
+			handoff = crossfade
+				? {
+						from: fromProfile,
+						fromTime: fromVisible,
+						to: settings,
+						toTime: next,
+						progress: 0,
+					}
+				: undefined;
+			animation = yield* driver.startTweenFx({
+				curve: {
+					kind: "linear",
+				},
+				durationMs: 100,
+				from: fromTime,
+				to: fromTime + span,
+				onCompleteFn: () => {
+					if (closed || generation !== ownGeneration) return;
+					animation = undefined;
+					if (!pendingRetarget) return;
+					pendingRetarget = false;
+					targetProfile = profile;
+					runSyncFn(setTimeFx(target, true));
+				},
+				onUpdateFn: (value) => {
+					if (closed || generation !== ownGeneration) return;
+					const progress = Math.max(0, Math.min(1, (value - fromTime) / span));
+					visible = (fromTime + distance * progress) % 1440;
+					handoff =
+						crossfade && progress < 1
+							? {
+									from: fromProfile,
+									fromTime: fromVisible,
+									to: settings,
+									toTime: next,
+									progress,
+								}
+							: undefined;
+					if (crossfade && progress < 1) profile = fromProfile;
+					else if (progress === 1) profile = settings;
+					else
+						profile = {
+							...settings,
+							...(interpolation === undefined
+								? {}
+								: {
+										transition: {
+											...interpolation,
+											progress:
+												fromProgress +
+												(toProgress - fromProgress) * progress,
+										},
+									}),
+						};
+					runSyncFn(refreshFx);
+				},
+			});
+		});
 		return {
 			readFn: () => current,
 			refreshFx,
-			setTimeFx: Effect.fnUntraced(function* (next: GameTimeSchema.Type) {
-				const settings = readEnvironmentFn();
-				const unchanged =
-					settings.lighting === targetProfile.lighting &&
-					settings.transition?.from === targetProfile.transition?.from &&
-					settings.transition?.progress === targetProfile.transition?.progress &&
-					settings.transition?.sweep === targetProfile.transition?.sweep;
-				if (closed || (next === target && unchanged)) return;
-				const finishing =
-					profile.transition !== undefined &&
-					settings.transition === undefined &&
-					profile.lighting === settings.lighting;
-				const replaced =
-					settings.lighting !== targetProfile.lighting ||
-					(!finishing &&
-						(settings.transition?.from !== targetProfile.transition?.from ||
-							settings.transition?.sweep !== targetProfile.transition?.sweep));
-				const environmentMoving =
-					finishing ||
-					settings.transition?.progress !== targetProfile.transition?.progress;
-				targetProfile = settings;
-				target = next;
-				const ownGeneration = ++generation;
-				if (animation !== undefined) yield* animation.stopFx;
-				animation = undefined;
-				if (
-					unchanged &&
-					settings.lighting?.type !== "cycle" &&
-					settings.transition === undefined &&
-					profile.transition === undefined
-				) {
-					visible = next;
-					return;
-				}
-				const clockDistance = (next - visible + 1440) % 1440;
-				const clockJump = clockDistance > 0.15;
-				const distance = clockJump ? 0 : clockDistance;
-				if (
-					replaced ||
-					(clockJump && !environmentMoving) ||
-					(clockDistance === 0 && settings.transition === undefined)
-				) {
-					profile = settings;
-					visible = next;
-					yield* refreshFx;
-					return;
-				}
-				const fromTime = clockJump ? next : visible;
-				const fromProgress = profile.transition?.progress ?? 0;
-				const interpolation = finishing ? profile.transition : settings.transition;
-				const toProgress = finishing ? 1 : (settings.transition?.progress ?? 0);
-				const span = distance === 0 ? 1 : distance;
-				animation = yield* driver.startTweenFx({
-					curve: {
-						kind: "linear",
-					},
-					durationMs: 100,
-					from: fromTime,
-					to: fromTime + span,
-					onUpdateFn: (value) => {
-						if (closed || generation !== ownGeneration) return;
-						const progress = Math.max(0, Math.min(1, (value - fromTime) / span));
-						visible = (fromTime + distance * progress) % 1440;
-						profile =
-							progress === 1
-								? settings
-								: {
-										...settings,
-										...(interpolation === undefined
-											? {}
-											: {
-													transition: {
-														...interpolation,
-														progress:
-															fromProgress +
-															(toProgress - fromProgress) * progress,
-													},
-												}),
-									};
-						runSyncFn(refreshFx);
-					},
-				});
-			}),
+			setTimeFx,
 			closeFx,
 		} satisfies BoardLighting;
 	}).pipe(

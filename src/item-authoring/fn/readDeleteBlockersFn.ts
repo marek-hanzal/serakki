@@ -1,5 +1,5 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { isMatching, P } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
@@ -34,43 +34,68 @@ export const readDeleteBlockersFn = ({
 			itemSourceById: new Map(),
 		},
 	});
-	return diagnostics.flatMap(
-		(diagnostic): ReadonlyArray<readDeleteBlockersFn.Blocker> =>
-			diagnostic.code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference &&
-			((diagnostic.reference === DiagnosticRecordEntityEnumSchema.enum.Item &&
-				diagnostic.referenceId === itemUid) ||
-				(diagnostic.reference === DiagnosticRecordEntityEnumSchema.enum.Group &&
-					groups.has(diagnostic.referenceId)))
-				? [
+	return diagnostics.flatMap((diagnostic): ReadonlyArray<readDeleteBlockersFn.Blocker> => {
+		const reference = match(diagnostic)
+			.with(
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					referenceId: itemUid,
+				},
+				(diagnostic) => diagnostic,
+			)
+			.with(
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Group,
+					referenceId: P.select("group"),
+				},
+				({ group }, diagnostic) => (groups.has(group) ? diagnostic : undefined),
+			)
+			.otherwise(() => undefined);
+		if (reference === undefined) return [];
+		// A missing index 2 also denotes a non-Board Space use; retain indexed access on short paths.
+		const spacePath: Readonly<Record<number, string | number | undefined>> = reference.path;
+		return [
+			{
+				message: reference.message.replace(`missing item ${itemUid}`, "this item"),
+				path: reference.path,
+				forceDeletable: match({
+					reference: reference.reference,
+					path: reference.path,
+					spacePath,
+					counterTarget: reference.path.slice(-4),
+				})
+					.with(
 						{
-							message: diagnostic.message.replace(
-								`missing item ${itemUid}`,
-								"this item",
-							),
-							path: diagnostic.path,
-							forceDeletable:
-								diagnostic.reference !==
-									DiagnosticRecordEntityEnumSchema.enum.Group &&
-								!isMatching(
-									[
-										"items",
-										P.string,
-										"ruleSets",
-										...P.array(),
-									],
-									diagnostic.path,
-								) &&
-								!isMatching(
-									[
-										"target",
-										"query",
-										"selector",
-										"itemUid",
-									],
-									diagnostic.path.slice(-4),
-								),
+							spacePath: {
+								0: "spaces",
+								2: P.optional(P.not("board")),
+							},
 						},
-					]
-				: [],
-	);
+						{
+							reference: DiagnosticRecordEntityEnumSchema.enum.Group,
+						},
+						{
+							path: [
+								"items",
+								P.string,
+								"ruleSets",
+								...P.array(),
+							],
+						},
+						{
+							counterTarget: [
+								"target",
+								"query",
+								"selector",
+								"itemUid",
+							],
+						},
+						() => false,
+					)
+					.otherwise(() => true),
+			},
+		];
+	});
 };

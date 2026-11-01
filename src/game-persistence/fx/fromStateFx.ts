@@ -64,6 +64,11 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromSt
 						previousSpace: state.previousSpace,
 					}),
 			spaceUidByInstance: state.spaceUidByInstance,
+			...(state.spaceExecutionByInstance === undefined
+				? {}
+				: {
+						spaceExecutionByInstance: structuredClone(state.spaceExecutionByInstance),
+					}),
 			items,
 			jobs: state.jobs,
 			jobQueue: state.jobQueue,

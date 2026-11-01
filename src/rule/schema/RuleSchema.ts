@@ -26,6 +26,20 @@ const fields = {
 /** Anonymous boolean facts; reusable identity belongs to the enclosing RuleSet. */
 export const RuleSchema = z
 	.discriminatedUnion("type", [
+		z
+			.object({
+				type: z.literal("in-space"),
+				spaceUid: IdSchema.describe(
+					"Selected named Space definition, never a runtime instance ID.",
+				),
+				...fields,
+			})
+			.strict()
+			.meta({
+				id: "rule.InSpaceSchema",
+				description:
+					"Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Available in Item-owned logic; excluded from Space-owned logic whose executing definition is already known.",
+			}),
 		PatternRuleSchema.safeExtend(fields).meta({
 			...PatternRuleSchema.meta(),
 			id: "rule.PatternSchema",

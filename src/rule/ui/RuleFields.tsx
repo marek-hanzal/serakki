@@ -6,6 +6,7 @@ import {
 	Grid3X3,
 	Hash,
 	Layers,
+	Map as MapIcon,
 	MoveHorizontal,
 	SearchCheck,
 	Sun,
@@ -16,6 +17,8 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
 import { LightColorRuleFields } from "~/rule/ui/LightColorRuleFields";
 import { TimeFactRuleFields } from "~/rule/ui/TimeFactRuleFields";
+import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
@@ -32,6 +35,12 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const ruleTypes = [
+	{
+		value: "in-space",
+		label: "In Space",
+		description: "Require the action's physical room to use a selected Space definition.",
+		icon: <MapIcon className="size-5" />,
+	},
 	{
 		value: "counter-self",
 		label: "Counter Value — Self",
@@ -119,6 +128,11 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 	};
 	return match(type)
 		.returnType<RuleSchema.Type>()
+		.with("in-space", () => ({
+			...common,
+			type: "in-space",
+			spaceUid: "",
+		}))
 		.with(P.union("counter-self", "counter-item"), (targetType) => ({
 			...common,
 			type: "counter",
@@ -226,14 +240,21 @@ export const readRuleLabelFn = (rule: RuleSchema.Type): string => {
 /** The creation menu owns type choice; an existing Rule keeps its primitive type. */
 export const readRuleAddOptionsFn = (
 	onSelectFn: (rule: RuleSchema.Type) => void,
+	owner: "item" | "space" = "item",
 ): readonly ActionMenuOption[] =>
-	ruleTypes.map(({ value, label, description, icon }) => ({
-		id: value,
-		label,
-		description,
-		icon,
-		onSelectFn: () => onSelectFn(createRuleFn(value)),
-	}));
+	ruleTypes
+		.filter(
+			({ value }) =>
+				owner === "item" ||
+				(value !== "in-stack" && value !== "counter-self" && value !== "in-space"),
+		)
+		.map(({ value, label, description, icon }) => ({
+			id: value,
+			label,
+			description,
+			icon,
+			onSelectFn: () => onSelectFn(createRuleFn(value)),
+		}));
 
 const RulePredicateFields = ({
 	value,
@@ -242,11 +263,37 @@ const RulePredicateFields = ({
 	validationIssues,
 }: {
 	readonly value: RuleSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
-}) =>
-	match(value)
+}) => {
+	const { config } = useStudioProject();
+	return match(value)
+		.with(
+			{
+				type: "in-space",
+			},
+			(rule) => (
+				<div className="grid gap-3">
+					<SpaceSelector
+						spaces={config.spaces}
+						value={rule.spaceUid}
+						error={readStudioFormValidationErrorFn(validationIssues, "spaceUid")}
+						onChangeFn={(spaceUid) =>
+							onChangeFn({
+								...rule,
+								spaceUid,
+							})
+						}
+					/>
+					<p className="text-sm leading-6 text-muted">
+						Matches any physical instance using this Space definition, including rooms
+						bound to Items. Checks where the action runs, independently of the viewed
+						room.
+					</p>
+				</div>
+			),
+		)
 		.with(
 			{
 				type: "light-color",
@@ -560,6 +607,7 @@ const RulePredicateFields = ({
 			),
 		)
 		.exhaustive();
+};
 
 /** A Rule has one primitive fact, optional inversion, and messages for both observed results. */
 export const RuleFields = ({
@@ -569,7 +617,7 @@ export const RuleFields = ({
 	validationIssues = [],
 }: {
 	readonly value: RuleSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {

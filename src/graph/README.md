@@ -29,7 +29,11 @@ Pattern Rules contribute one `rule-reference` occurrence per selected definition
 
 ## Facts and identities
 
-Time-fact Rules create one `rule-atmosphere` edge from the exact Item-owned RuleSet to the selected Atmosphere. Each occurrence retains its exact `rules[ruleIndex].atmosphereUid` source, `timeFact`, NOT and Rule index; repeated references remain separate. This is a definition-level calendar reference, independent of Space assignments, with no operation, fact node, Item producer or runtime evaluation. Complete RuleSet JSON retains both `atmosphereUid` and `fact`.
+Space definitions own local Lines, RuleSets, Conditions and Reaction headers too. Their operations use the exact `space:<UID>` owner; Line uses qualify that owner in operation identity. Space logic IDs encode `["space", ownerSpaceUid, localUid]` and expose `ownerSpaceUid`, keeping them distinct from an Item with the same UID. Shared compilation preserves every material/query-Counter input, gate, alternative, output and consumer source path. Space use metadata has no Self Item, Default, UI or work duration; `space-lifetime` means one countdown opportunity, never room destruction. Studio links open the exact Space behavior section. Graph contains no execution generation, timer phase, occupancy or activation state.
+
+In Space Rules create one `rule-space` edge from the exact Item-owned RuleSet to its selected Space definition. Each occurrence retains its exact `rules[ruleIndex].spaceUid` source, NOT and Rule index. Repeated references remain distinct. This is a definition reference, never an Item dependency, runtime instance, operation or evaluated eligibility.
+
+Time-fact Rules create one `rule-atmosphere` edge from the exact Item- or Space-owned RuleSet to the selected Atmosphere. Each occurrence retains its exact `rules[ruleIndex].atmosphereUid` source, `timeFact`, NOT and Rule index; repeated references remain separate. This is a definition-level calendar reference, independent of Space assignments, with no operation, fact node, Item producer or runtime evaluation. Complete RuleSet JSON retains both `atmosphereUid` and `fact`.
 
 Time Outcomes retain their exact `time` value, set/roll/leaf position and Condition references on the complete Line operation. `outcomeType: "time"` discovers every authored occurrence, including zero-chance or disabled branches. A scalar assignment creates no clock node, entity edge, Item producer or acquisition-flow output; it counts as configured behavior.
 
@@ -68,10 +72,12 @@ Edges reference reified operation records. Full operation data preserves pure Li
 | `line-influence` | Line owner → a bound Influence, preserving list index, Line operation and exact authored occurrence. Follow `influence-condition` and `condition-ruleset` to inspect requirements; no runtime activity or duration is evaluated. |
 | `outcome-set-condition`, `outcome-condition` | Line author → a set or leaf Outcome's exact enable/disable Condition. Each occurrence retains `outcomeConditionField`, operation, set identity and source path; leaves also retain roll identity and outcome index. These are reference participants, never flow sources or outputs. |
 | `rule-reference` | RuleSet owner → Item mentioned by a query, including Count 0, or selected by a Pattern cell. `spaces` has `boardLocal: false`; Board query distances and Pattern cells have `boardLocal: true`. Pattern occurrences retain their exact offsets and cell selector paths. The in-stack ownership fact has no Item-reference edge and remains in the complete authored rule. This is not material consumption. Outcome Item queries stay under their shared RuleSets. |
+| `rule-space` | RuleSet → selected Space definition, retaining exact Rule occurrence and NOT. No operation or runtime instance. |
 | `rule-atmosphere` | RuleSet → its explicitly selected Atmosphere cycle, retaining exact Rule occurrence, fact and NOT. No operation or evaluated phase. |
 | `space-outcome` | Outcome owner → named global Space definition or dynamic Inventory/Previous destination recipe. |
 | `space-reset-outcome`, `space-reset-target` | Outcome owner → rebuild definition and optional explicit global target definition. Omitted target retains the exact operation origin instance. |
 | `item-space` | Item outcome owner → explicitly selected global destination definition; reference, not an additional produced Item. |
+| `atmosphere-outcome` | Line owner → exact Atmosphere definition selected for the captured physical-origin instance (`boardLocal: true`). Each reference retains operation/set/roll/leaf identity and exact `atmosphereUid` path; reference participant only, never an acquisition-flow output or a live instance claim. |
 | `playlist-outcome` | Outcome owner → global or named playlist. This command reference remains inspectable but is excluded from material-production and flow outputs. |
 | `inventory-space` | Inventory destination recipe → its initialization space, once per authored Space reference with the owning operation and exact source path. This is structural, not production or a shared live Inventory. |
 | `space-item` | Space → each placement occurrence, with x/y. |

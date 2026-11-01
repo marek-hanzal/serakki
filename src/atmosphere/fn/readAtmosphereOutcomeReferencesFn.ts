@@ -1,0 +1,48 @@
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import { isMatching } from "ts-pattern";
+
+/** Exact Item/Space Line leaves; an unbound Line still owns a guarded authored reference. */
+export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphereUid: string) => {
+	const owners = [
+		...[
+			...config.itemById.values(),
+		].map((owner) => ({
+			ownerKind: "item" as const,
+			owner,
+		})),
+		...config.spaces.map((owner) => ({
+			ownerKind: "space" as const,
+			owner,
+		})),
+	];
+	return owners.flatMap(({ ownerKind, owner }) =>
+		owner.lines.flatMap((line) =>
+			(line.outcome ?? []).flatMap((set, setIndex) =>
+				set.roll.flatMap((roll, rollIndex) =>
+					roll.outcome.flatMap((outcome, outcomeIndex) =>
+						isMatching(
+							{
+								type: "atmosphere",
+								atmosphereUid,
+							},
+							outcome,
+						)
+							? [
+									{
+										ownerKind,
+										ownerUid: owner.uid,
+										ownerTitle: owner.title,
+										lineUid: line.uid,
+										lineTitle: line.title,
+										setIndex,
+										rollIndex,
+										outcomeIndex,
+									},
+								]
+							: [],
+					),
+				),
+			),
+		),
+	);
+};

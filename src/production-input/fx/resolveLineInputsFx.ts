@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { InputContextError } from "~/production-input/error/InputContextError";
 import { match } from "ts-pattern";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -11,7 +12,7 @@ import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQuery
 export namespace resolveLineInputsFx {
 	export interface Props {
 		readonly inputs: readonly InputSchema.Type[];
-		readonly ownerItemId: string;
+		readonly ownerItemId?: string;
 		readonly executionUid: string;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
@@ -31,6 +32,10 @@ export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
 	materialSource = "buffers",
 	priorInput = [],
 }: resolveLineInputsFx.Props) {
+	if (materialSource === "buffers" && ownerItemId === undefined)
+		return yield* new InputContextError({
+			executionUid,
+		});
 	const materials =
 		materialSource === "world"
 			? resolveQueryMaterialInputsFn({
@@ -58,17 +63,25 @@ export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
 				{
 					type: "materials",
 				},
-				(input) =>
-					Effect.succeed(
-						materials?.get(inputIndex) ??
-							resolveInputRunFn({
-								input,
-								inputIndex,
-								ownerItemId,
+				(input) => {
+					const world = materials?.get(inputIndex);
+					if (world !== undefined) return Effect.succeed(world);
+					if (ownerItemId === undefined)
+						return Effect.fail(
+							new InputContextError({
 								executionUid,
-								runtime,
 							}),
-					),
+						);
+					return Effect.succeed(
+						resolveInputRunFn({
+							input,
+							inputIndex,
+							ownerItemId,
+							executionUid,
+							runtime,
+						}),
+					);
+				},
 			)
 			.with(
 				{

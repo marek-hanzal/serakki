@@ -10,6 +10,7 @@ import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
+import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -81,6 +82,29 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 				discarded,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
+			.with(
+				{
+					type: "atmosphere",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
+						draft = yield* transitionAtmosphereRuntimeFx({
+							runtime: draft,
+							command: {
+								space: outcome.space,
+								atmosphereUid: outcome.atmosphereUid,
+								duration: 1,
+								sweep: {
+									angle: null,
+									irregularity: 0,
+									softness: 1,
+								},
+							},
+							retarget: true,
+						});
+					}),
+			)
 			.with(
 				{
 					type: "time",

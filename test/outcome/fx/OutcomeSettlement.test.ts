@@ -642,6 +642,9 @@ describe("Outcome settlement", () => {
 						].includes(space.uid),
 				),
 				{
+					ruleSets: [],
+					conditions: [],
+					lines: [],
 					atmosphereUid: "atmosphere:default",
 					uid: "empty",
 					mask: [],

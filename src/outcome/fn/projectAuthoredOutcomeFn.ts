@@ -16,6 +16,10 @@ const projectOutcomeFn = (
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 	ownerItemUid?: string,
+	atmospheres?: readonly {
+		readonly uid: string;
+		readonly title: string;
+	}[],
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
@@ -28,6 +32,7 @@ const projectOutcomeFn = (
 	| OutcomeProjection.Remove
 	| OutcomeProjection.Counter
 	| OutcomeProjection.Time
+	| OutcomeProjection.Atmosphere
 	| OutcomeProjection.Playlist =>
 	match(outcome)
 		.returnType<
@@ -42,8 +47,19 @@ const projectOutcomeFn = (
 			| OutcomeProjection.Remove
 			| OutcomeProjection.Counter
 			| OutcomeProjection.Time
+			| OutcomeProjection.Atmosphere
 			| OutcomeProjection.Playlist
 		>()
+		.with(
+			{
+				type: "atmosphere",
+			},
+			(outcome) => ({
+				...outcome,
+				title: atmospheres?.find(({ uid }) => uid === outcome.atmosphereUid)?.title,
+				activeRuleHints: [],
+			}),
+		)
 		.with(
 			{
 				type: "time",
@@ -241,6 +257,10 @@ export const projectAuthoredOutcomeFn = (
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 	ownerItemUid?: string,
+	atmospheres?: readonly {
+		readonly uid: string;
+		readonly title: string;
+	}[],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	table?.map((set) => ({
 		activeRuleHints: [],
@@ -248,7 +268,7 @@ export const projectAuthoredOutcomeFn = (
 		disable: set.disable,
 		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {
 			const outcome = roll.outcome.map((outcome) =>
-				projectOutcomeFn(outcome, items, spaces, playlists, ownerItemUid),
+				projectOutcomeFn(outcome, items, spaces, playlists, ownerItemUid, atmospheres),
 			);
 			return match(roll)
 				.returnType<OutcomeProjection.Roll<OutcomeProjection.AuthoredItem>>()

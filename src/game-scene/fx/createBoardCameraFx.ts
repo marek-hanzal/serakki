@@ -3,7 +3,7 @@ import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchema";
 import { Clock, Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { Rectangle } from "pixi.js";
 
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
@@ -49,6 +49,44 @@ interface KeyboardVelocity {
 	readonly x: number;
 	readonly y: number;
 }
+
+interface NavigationTransform extends CameraTransform {
+	readonly keyboardVelocity?: KeyboardVelocity;
+}
+
+const readBoundedAxisFn = (
+	position: number,
+	start: number,
+	size: number,
+	viewport: number,
+	travel: number,
+) => {
+	const center = (viewport - size) / 2 - start;
+	// Keep at least half the smaller of the Board and viewport visible on this axis.
+	const radius = Math.min(travel, Math.max(size, viewport) / 2);
+	return Math.max(center - radius, Math.min(center + radius, position));
+};
+
+/** Both axes share half the longer projected Board dimension as their centered travel. */
+const readBoundedTransformFn = (
+	next: CameraTransform,
+	board: SurfaceLayout,
+	width: number,
+	height: number,
+): CameraTransform => {
+	const travel = (Math.max(board.width, board.height) * next.scale) / 2;
+	return {
+		x: readBoundedAxisFn(next.x, board.x * next.scale, board.width * next.scale, width, travel),
+		y: readBoundedAxisFn(
+			next.y,
+			board.y * next.scale,
+			board.height * next.scale,
+			height,
+			travel,
+		),
+		scale: next.scale,
+	};
+};
 
 const readKeyboardMotionFn = (
 	current: CameraTransform,
@@ -205,8 +243,12 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		);
 		runSyncFn(frames.invalidateFx);
 	};
-	const applyTransformFx = (next: CameraTransform) =>
+	const applyTransformFx = (requested: CameraTransform, directing = false) =>
 		Effect.sync(() => {
+			// The capture director retains its existing unrestricted canvas-pixel motion.
+			const next = directing
+				? requested
+				: readBoundedTransformFn(requested, cameraSurface, width, height);
 			stage.position.set(next.x, next.y);
 			stage.scale.set(next.scale);
 			if (navigationPointer !== null && drag.refreshPointerFx !== undefined) {
@@ -246,65 +288,127 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		edgePanAllowed = false;
 		stopNavigationFrameFn();
 	};
-	const readNavigationTransformFn = (deltaMs: number) => {
-		if (closed || blocked) return null;
-		if (cameraInput !== null) {
-			const distance = (1200 * deltaMs) / 1000;
-			const current = {
+	const readNavigationTransformFx = (deltaMs: number) =>
+		Effect.sync((): NavigationTransform | null => {
+			if (closed || blocked) return null;
+			if (cameraInput !== null) {
+				const distance = (1200 * deltaMs) / 1000;
+				const current = {
+					x: stage.x,
+					y: stage.y,
+					scale: stage.scale.x,
+				};
+				return match(cameraInput)
+					.with(
+						{
+							source: "keyboard",
+						},
+						(input) => {
+							const requested = readKeyboardMotionFn(
+								current,
+								keyboardVelocity,
+								input,
+								deltaMs,
+							);
+							const next = readBoundedTransformFn(
+								requested,
+								cameraSurface,
+								width,
+								height,
+							);
+							// Retire outward velocity at contact, including contact on an exact endpoint.
+							const continued = readBoundedTransformFn(
+								{
+									...next,
+									x: next.x - requested.keyboardVelocity.x,
+									y: next.y - requested.keyboardVelocity.y,
+								},
+								cameraSurface,
+								width,
+								height,
+							);
+							// A sleeping preview must discard contact velocity too, before a direction change.
+							keyboardVelocity = {
+								x: continued.x === next.x ? 0 : keyboardVelocity.x,
+								y: continued.y === next.y ? 0 : keyboardVelocity.y,
+							};
+							const nextVelocity = {
+								x: continued.x === next.x ? 0 : requested.keyboardVelocity.x,
+								y: continued.y === next.y ? 0 : requested.keyboardVelocity.y,
+							};
+							if (panKeys.size === 0 && nextVelocity.x === 0 && nextVelocity.y === 0)
+								cameraInput = null;
+							return {
+								...next,
+								keyboardVelocity: nextVelocity,
+							};
+						},
+					)
+					.with(
+						{
+							source: "external",
+						},
+						(input) => {
+							const next =
+								input.zoom === 0
+									? current
+									: readZoomFn(
+											current,
+											current.scale * 2 ** ((input.zoom * deltaMs) / 1000),
+											{
+												x: input.anchor.x * width,
+												y: input.anchor.y * height,
+											},
+										);
+							return {
+								x: next.x - input.x * distance,
+								y: next.y - input.y * distance,
+								scale: next.scale,
+							};
+						},
+					)
+					.exhaustive();
+			}
+			if (!edgePanAllowed || navigationPointer === null || pan !== null) return null;
+			const pointer = readCanvasPointFn(navigationPointer.clientX, navigationPointer.clientY);
+			if (pointer === null) return null;
+			const next = readBoardEdgePanFn({
+				width,
+				height,
 				x: stage.x,
 				y: stage.y,
-				scale: stage.scale.x,
-			};
-			if (cameraInput.source === "keyboard")
-				return readKeyboardMotionFn(current, keyboardVelocity, cameraInput, deltaMs);
-			const next =
-				cameraInput.zoom === 0
-					? current
-					: readZoomFn(
-							current,
-							current.scale * 2 ** ((cameraInput.zoom * deltaMs) / 1000),
-							{
-								x: cameraInput.anchor.x * width,
-								y: cameraInput.anchor.y * height,
-							},
-						);
-			return {
-				x: next.x - cameraInput.x * distance,
-				y: next.y - cameraInput.y * distance,
-				scale: next.scale,
-			};
-		}
-		if (!edgePanAllowed || navigationPointer === null || pan !== null) return null;
-		const pointer = readCanvasPointFn(navigationPointer.clientX, navigationPointer.clientY);
-		if (pointer === null) return null;
-		const next = readBoardEdgePanFn({
-			board: cameraSurface,
-			width,
-			height,
-			x: stage.x,
-			y: stage.y,
-			scale: stage.scale.x,
-			pointerX: pointer.x,
-			pointerY: pointer.y,
-			deltaMs,
+				pointerX: pointer.x,
+				pointerY: pointer.y,
+				deltaMs,
+			});
+			return readBoundedTransformFn(
+				{
+					...next,
+					scale: stage.scale.x,
+				},
+				cameraSurface,
+				width,
+				height,
+			);
 		});
-		return {
-			...next,
-			scale: stage.scale.x,
-		};
-	};
 	const navigationFrameFn = () => {
 		cancelNavigationFrameFn = null;
 		const now = Number(clock.monotonicTimeNanosUnsafe()) / 1_000_000;
-		const next = readNavigationTransformFn(
-			Math.max(1, Math.min(50, now - navigationFrameTime)),
+		const next = runSyncFn(
+			readNavigationTransformFx(Math.max(1, Math.min(50, now - navigationFrameTime))),
 		);
 		navigationFrameTime = now;
-		if (next !== null && "keyboardVelocity" in next) {
-			keyboardVelocity = next.keyboardVelocity;
-			if (panKeys.size === 0 && keyboardVelocity.x === 0 && keyboardVelocity.y === 0)
-				cameraInput = null;
-		}
+		const keyboardMotion = match(next)
+			.with(
+				{
+					keyboardVelocity: P.select(P.nonNullable),
+				},
+				(velocity) => {
+					keyboardVelocity = velocity;
+					return true;
+				},
+			)
+			.otherwise(() => false);
 		if (
 			next === null ||
 			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale.x)
@@ -314,16 +418,16 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		}
 		runSyncFn(
 			setEdgeDirectionFx(
-				cameraInput !== null || "keyboardVelocity" in next
+				cameraInput !== null || keyboardMotion
 					? null
 					: readEdgeDirectionFn(next.x - stage.x, next.y - stage.y),
 			),
 		);
-		runSyncFn(applyTransformFx(next));
+		runSyncFn(applyTransformFx(next, cameraInput?.source === "external"));
 		cancelNavigationFrameFn = runSyncFn(frames.scheduleFx(navigationFrameFn));
 	};
 	const startNavigationFn = () => {
-		const next = readNavigationTransformFn(1);
+		const next = runSyncFn(readNavigationTransformFx(1));
 		if (
 			next === null ||
 			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale.x)
@@ -333,9 +437,18 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		}
 		runSyncFn(
 			setEdgeDirectionFx(
-				cameraInput !== null
-					? null
-					: readEdgeDirectionFn(next.x - stage.x, next.y - stage.y),
+				match(next)
+					.with(
+						{
+							keyboardVelocity: P.nonNullable,
+						},
+						() => null,
+					)
+					.otherwise(() =>
+						cameraInput !== null
+							? null
+							: readEdgeDirectionFn(next.x - stage.x, next.y - stage.y),
+					),
 			),
 		);
 		if (cancelNavigationFrameFn !== null) return;
@@ -456,7 +569,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					)
 						return;
 					runSyncFn(holdCameraFx);
-					runSyncFn(applyTransformFx(next));
+					runSyncFn(applyTransformFx(next, true));
 				},
 			)
 			.with(
@@ -681,11 +794,15 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		const previous = readCanvasPointFn(pan.x, pan.y);
 		const pointer = readCanvasPointFn(event.clientX, event.clientY);
 		if (previous === null || pointer === null) return;
-		stage.x += pointer.x - previous.x;
-		stage.y += pointer.y - previous.y;
 		pan.x = event.clientX;
 		pan.y = event.clientY;
-		invalidateFn();
+		runSyncFn(
+			applyTransformFx({
+				x: stage.x + pointer.x - previous.x,
+				y: stage.y + pointer.y - previous.y,
+				scale: stage.scale.x,
+			}),
+		);
 	};
 	const pointerUpFn = (event: PointerEvent) => {
 		stopEdgePanFn();
@@ -742,11 +859,17 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	};
 	const removeResizeFn = yield* application.addResizeListenerFx(() => {
 		cancelFn();
-		stage.x += (app.screen.width - width) / 2;
-		stage.y += (app.screen.height - height) / 2;
+		const x = stage.x + (app.screen.width - width) / 2;
+		const y = stage.y + (app.screen.height - height) / 2;
 		width = app.screen.width;
 		height = app.screen.height;
-		invalidateFn();
+		runSyncFn(
+			applyTransformFx({
+				x,
+				y,
+				scale: stage.scale.x,
+			}),
+		);
 	});
 	window.addEventListener("keydown", keyDownFn);
 	window.addEventListener("keyup", keyUpFn, true);
@@ -781,6 +904,13 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					width: right - left,
 					height: bottom - top,
 				};
+				runSyncFn(
+					applyTransformFx({
+						x: stage.x,
+						y: stage.y,
+						scale: stage.scale.x,
+					}),
+				);
 				fitFn(options.animate);
 			}),
 		setInteractionBlockedFx: (nextBlocked: boolean) =>

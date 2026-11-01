@@ -7,13 +7,13 @@ export const IntervalSchema = z
 	.object({
 		intervalMs: TimeSchema.min(100),
 		lines: LineReferencesSchema.default([]).describe(
-			"Local Line definitions eligible at each pulse. Immediate reactions use Lines without inputs.",
+			"Local Line definitions eligible at each pulse. Item timers require input-free Lines; Space timers may pay immediate Board inputs.",
 		),
 	})
 	.strict()
 	.meta({
 		id: "IntervalSchema",
-		description: "A recurring item interval with immediate Line attempts and no work queue.",
+		description: "A recurring interval with immediate Line attempts and no work queue.",
 	});
 export type IntervalSchema = typeof IntervalSchema;
 export namespace IntervalSchema {

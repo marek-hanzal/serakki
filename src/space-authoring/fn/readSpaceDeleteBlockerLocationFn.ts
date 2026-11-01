@@ -2,6 +2,7 @@ import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
@@ -9,6 +10,7 @@ const sectionLabelById: Partial<Record<SectionId, string>> = {
 	interval: "Interval",
 	lifetime: "Lifetime",
 	merges: "Merges",
+	rulesets: "RuleSets",
 };
 
 export namespace readSpaceDeleteBlockerLocationFn {
@@ -22,12 +24,19 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly space: string;
 		  }
 		| {
+				readonly kind: "space";
+				readonly space: SpaceSchema.Type;
+				readonly lineUid?: string;
+				readonly location: string;
+		  }
+		| {
 				readonly kind: "item";
 				readonly item: ItemSchema.Type;
 				readonly sectionId: SectionId;
 				readonly sectionLabel: string;
 				readonly location: string;
 				readonly search: {
+					readonly ruleSetUid?: string;
 					readonly lineUid?: string;
 					readonly merge?: number;
 					readonly outcomeSet?: number;
@@ -73,6 +82,25 @@ export const readSpaceDeleteBlockerLocationFn = ({
 		)
 		.with(
 			{
+				0: "spaces",
+				1: P.select("index", P.number),
+			},
+			({ index }) => {
+				const space = config.spaces[index];
+				if (space === undefined) return undefined;
+				const lineIndex =
+					path[2] === "lines" && typeof path[3] === "number" ? path[3] : undefined;
+				const line = lineIndex === undefined ? undefined : space.lines[lineIndex];
+				return {
+					kind: "space",
+					space,
+					lineUid: line?.uid,
+					location: line?.title ?? "Space",
+				};
+			},
+		)
+		.with(
+			{
 				0: "items",
 				1: P.select("itemUid", P.string),
 			},
@@ -90,6 +118,16 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						? itemPath[1]
 						: undefined;
 				const sectionId = readSectionForPathFn(itemPath);
+				const ruleSet =
+					itemPath[0] === "ruleSets" && typeof itemPath[1] === "number"
+						? item.ruleSets[itemPath[1]]
+						: undefined;
+				const ruleIndex =
+					ruleSet !== undefined &&
+					itemPath[2] === "rules" &&
+					typeof itemPath[3] === "number"
+						? itemPath[3]
+						: undefined;
 				const readIndexFn = (name: string) => {
 					const position = itemPath.indexOf(name);
 					const value = itemPath[position + 1];
@@ -107,6 +145,16 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						? outcomeValue
 						: undefined;
 				const location = [
+					...(ruleSet === undefined
+						? []
+						: [
+								ruleSet.title,
+							]),
+					...(ruleIndex === undefined
+						? []
+						: [
+								`Rule ${ruleIndex + 1}`,
+							]),
 					...(lineIndex === undefined
 						? []
 						: [
@@ -141,6 +189,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					sectionLabel: sectionLabelById[sectionId] ?? "Item",
 					location: location.join(" › "),
 					search: {
+						ruleSetUid: ruleSet?.uid,
 						lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
 						merge: mergeIndex,
 						outcomeSet,

@@ -1,3 +1,5 @@
+import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
+import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -48,6 +50,7 @@ import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
+	| AtmosphereTransitionError
 	| MergeUnavailableError
 	| OutcomeContextError
 	| DropDestinationUnavailableError
@@ -65,6 +68,7 @@ type MoveOutcomeError =
 	| LineNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
+	| InputContextError
 	| InputRunPlanInvalidError
 	| JobNotFoundError
 	| JobNotReadyError

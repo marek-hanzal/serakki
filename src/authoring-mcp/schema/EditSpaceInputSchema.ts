@@ -15,6 +15,13 @@ export const EditSpaceInputSchema = z
 				"Complete replacement disabled cells; empty array enables the full rectangle.",
 			),
 			atmosphereUid: SpaceSchema.shape.atmosphereUid.optional(),
+			origin: SpaceSchema.shape.origin.nullable(),
+			ruleSets: SpaceSchema.shape.ruleSets.unwrap().optional(),
+			conditions: SpaceSchema.shape.conditions.unwrap().optional(),
+			lines: SpaceSchema.shape.lines.unwrap().optional(),
+			reactions: SpaceSchema.shape.reactions.nullable(),
+			interval: SpaceSchema.shape.interval.nullable(),
+			lifetime: SpaceSchema.shape.lifetime.nullable(),
 			width: SpaceSchema.shape.width.optional(),
 			height: SpaceSchema.shape.height.optional(),
 			board: SpaceSchema.shape.board
