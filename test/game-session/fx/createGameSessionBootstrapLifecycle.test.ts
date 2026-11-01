@@ -55,10 +55,10 @@ vi.mock("~/game-session/fx/createGameSessionTransitionSubscriptionsFx", async (i
 
 	return {
 		...actual,
-		createGameSessionTransitionSubscriptionsFx: () => {
+		createGameSessionTransitionSubscriptionsFx: (onFatalErrorFn: (cause: unknown) => void) => {
 			const controlledFx = bootstrap.controlledFx;
 			if (controlledFx === undefined) {
-				return actual.createGameSessionTransitionSubscriptionsFx();
+				return actual.createGameSessionTransitionSubscriptionsFx(onFatalErrorFn);
 			}
 
 			return Effect.gen(function* () {

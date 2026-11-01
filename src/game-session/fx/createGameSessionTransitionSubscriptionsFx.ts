@@ -95,7 +95,7 @@ const openGameSessionTransitionSubscriptionFx = Effect.fn(
  */
 export const createGameSessionTransitionSubscriptionsFx = Effect.fn(
 	"createGameSessionTransitionSubscriptionsFx",
-)(function* (onFatalErrorFn: (cause: unknown) => void = () => undefined) {
+)(function* (onFatalErrorFn: (cause: unknown) => void) {
 	const committedTransitions = yield* CommittedTransitionsFx;
 	const sessionScope = yield* Effect.scope;
 
