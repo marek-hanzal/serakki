@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793491898003,
+	"revision": 1793495197902,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -2064,6 +2064,19 @@
 						"initial": 0,
 						"min": 0,
 						"max": 10
+					}
+				],
+				"reactions": [
+					{
+						"uid": "efa27135-099c-42f9-836d-4675600aa304",
+						"title": "Campfire respite",
+						"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
+						"lines": [
+							{
+								"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+								"weight": 1
+							}
+						]
 					}
 				]
 			},
