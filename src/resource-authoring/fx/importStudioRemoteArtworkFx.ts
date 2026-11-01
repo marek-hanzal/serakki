@@ -5,7 +5,6 @@ import { Effect } from "effect";
 import { match } from "ts-pattern";
 
 import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
-import { downloadStudioArtworkFileFx } from "~/resource-authoring/fx/downloadStudioArtworkFileFx";
 import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 
 export namespace importStudioRemoteArtworkFx {
@@ -20,9 +19,9 @@ export namespace importStudioRemoteArtworkFx {
 			readonly revision: number;
 		};
 		readonly projectId: string;
-		readonly isProjectCurrentFn?: () => boolean;
+		readonly isProjectCurrentFn: () => boolean;
 		readonly repository: OwnedStudioProjectRepository;
-		readonly downloadBytesFx?: (url: string) => Effect.Effect<Buffer, unknown, never>;
+		readonly downloadBytesFx: (url: string) => Effect.Effect<Buffer, unknown, never>;
 	}
 }
 
@@ -33,7 +32,7 @@ export const importStudioRemoteArtworkFx = Effect.fn("importStudioRemoteArtworkF
 		projectId,
 		isProjectCurrentFn,
 		repository,
-		downloadBytesFx = downloadStudioArtworkFileFx,
+		downloadBytesFx,
 	}: importStudioRemoteArtworkFx.Props) =>
 		Effect.gen(function* () {
 			const project = yield* repository.readProjectFx(projectId);

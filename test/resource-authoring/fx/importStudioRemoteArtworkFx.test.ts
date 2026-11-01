@@ -37,6 +37,7 @@ it("imports remote AVIF and publishes its exact source bytes", async () => {
 				revision: project.revision,
 			},
 			projectId: project.projectId,
+			isProjectCurrentFn: () => true,
 			repository,
 			downloadBytesFx: () => Effect.succeed(bytes),
 		}),
@@ -72,6 +73,7 @@ it("rejects a stale revision before downloading or changing project files", asyn
 					revision: project.revision - 1,
 				},
 				projectId: project.projectId,
+				isProjectCurrentFn: () => true,
 				repository,
 				downloadBytesFx,
 			}),
@@ -104,6 +106,7 @@ it("rejects the import atomically if another Studio write lands during download"
 					revision: project.revision,
 				},
 				projectId: project.projectId,
+				isProjectCurrentFn: () => true,
 				repository,
 				downloadBytesFx: () =>
 					repository
