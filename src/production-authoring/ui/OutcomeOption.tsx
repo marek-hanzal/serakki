@@ -1,4 +1,4 @@
-import { Clock, Gauge, ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
+import { CloudSun, Clock, Gauge, ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
 import { match } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -14,8 +14,17 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const removals: string[] = [];
 	const counters: string[] = [];
 	const times: string[] = [];
+	const atmospheres: string[] = [];
 	for (const { outcome, label } of entries) {
 		match(outcome)
+			.with(
+				{
+					type: "atmosphere",
+				},
+				() => {
+					atmospheres.push(label);
+				},
+			)
 			.with(
 				{
 					type: "time",
@@ -110,6 +119,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 		removals,
 		counters,
 		times,
+		atmospheres,
 	};
 };
 
@@ -135,6 +145,15 @@ export const OutcomeOption = ({
 				)
 			}
 		>
+			{previews.atmospheres.map((label, index) => (
+				<span
+					key={`atmosphere:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<CloudSun className="size-4" />
+					{label}
+				</span>
+			))}
 			{previews.times.map((label, index) => (
 				<span
 					key={`time:${index}`}

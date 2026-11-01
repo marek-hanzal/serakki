@@ -317,6 +317,13 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
+						type: "atmosphere",
+					},
+					() =>
+						`Command: select Atmosphere ${labelFn(nodes, output.to)} for the captured origin instance`,
+				)
+				.with(
+					{
 						type: "playlist",
 					},
 					() => `Command: change background playlist to ${labelFn(nodes, output.to)}`,

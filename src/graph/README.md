@@ -77,6 +77,7 @@ Edges reference reified operation records. Full operation data preserves pure Li
 | `space-outcome` | Outcome owner → named global Space definition or dynamic Inventory/Previous destination recipe. |
 | `space-reset-outcome`, `space-reset-target` | Outcome owner → rebuild definition and optional explicit global target definition. Omitted target retains the exact operation origin instance. |
 | `item-space` | Item outcome owner → explicitly selected global destination definition; reference, not an additional produced Item. |
+| `atmosphere-outcome` | Line owner → exact Atmosphere definition selected for the captured physical-origin instance (`boardLocal: true`). Each reference retains operation/set/roll/leaf identity and exact `atmosphereUid` path; reference participant only, never an acquisition-flow output or a live instance claim. |
 | `playlist-outcome` | Outcome owner → global or named playlist. This command reference remains inspectable but is excluded from material-production and flow outputs. |
 | `inventory-space` | Inventory destination recipe → its initialization space, once per authored Space reference with the owning operation and exact source path. This is structural, not production or a shared live Inventory. |
 | `space-item` | Space → each placement occurrence, with x/y. |

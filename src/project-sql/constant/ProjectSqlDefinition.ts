@@ -110,7 +110,7 @@ CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.owner_item_uid, s.owner_s
  json_extract(r.value,'$.type') AS type, json_extract(r.value,'$.chance') AS chance, r.value AS json
  FROM outcome_sets s, json_each(s.json,'$.roll') r;
 CREATE TABLE outcomes AS SELECT r.operation_id, r.owner_item_uid, r.owner_space_uid, r.owner_id, r.set_index, r.roll_index, o.key AS outcome_index,
- json_extract(o.value,'$.time') AS game_time,
+ json_extract(o.value,'$.time') AS game_time, json_extract(o.value,'$.atmosphereUid') AS atmosphere_uid,
  json_extract(o.value,'$.type') AS type, json_extract(o.value,'$.subject') AS subject, json_extract(o.value,'$.itemUid') AS item_uid,
  json_extract(o.value,'$.placement') AS placement, json_extract(o.value,'$.destination') AS destination_json,
  json_extract(o.value,'$.quantity.min') AS quantity_min, json_extract(o.value,'$.quantity.max') AS quantity_max,
@@ -220,7 +220,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		materials:
 			"One reusable artwork Material definition, selected by Item json.artwork.materialUid. Image references remain exact resource UIDs in json.",
 		atmospheres:
-			"One reusable Atmosphere definition. spaces.atmosphere_uid -> uid. No active runtime environment is evaluated.",
+			"One reusable Atmosphere definition. spaces.atmosphere_uid and outcomes.atmosphere_uid -> uid. Outcome references target the captured runtime origin instance, never every Space using that definition. No active runtime environment is evaluated.",
 		graph_nodes:
 			"One existing graph node. id is namespaced (item:<UID>, space:<UID>, etc.); use id verbatim, never split IDs on punctuation. missing=1 preserves an absent authored target. source_json is an exact canonical config path array. Logic-node json.ownerItemUid or json.ownerSpaceUid plus localUid identifies the exact authored local definition.",
 		graph_operations:

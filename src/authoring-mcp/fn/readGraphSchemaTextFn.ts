@@ -7,6 +7,8 @@ import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"rule-space":
 		"Item-owned RuleSet → selected Space definition. Retains exact Rule occurrence and NOT, with no Item dependency, runtime instance, operation or gameplay evaluation.",
+	"atmosphere-outcome":
+		"Line owner → selected Atmosphere definition. Reference participants retain operation/set/roll/leaf provenance; the exact runtime target is the captured physical-origin instance, never a produced resource or flow output.",
 	"line-material":
 		"Each concrete selected material definition → line owner; compact metadata identifies quantity, consume/reserve mode and authored group when selected. Group membership expands participants, never operation/output counts or runtime availability.",
 	"counter-input":

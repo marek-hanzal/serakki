@@ -64,6 +64,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 			conditions: conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
+			atmospheres: project.config.atmospheres,
 			readItemLabelFn,
 		}),
 	);

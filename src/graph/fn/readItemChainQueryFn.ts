@@ -21,6 +21,7 @@ export const readItemChainQueryFn = (
 		"space-reset-outcome",
 		"space-reset-target",
 		"playlist-outcome",
+		"atmosphere-outcome",
 		"start-space",
 		"inventory-space",
 		"space-item",

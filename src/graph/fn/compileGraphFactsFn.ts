@@ -580,7 +580,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						boardLocal: match(outcome)
 							.with(
 								{
-									type: P.union("move", "stack", "restore", "remove", "replace"),
+									type: P.union(
+										"atmosphere",
+										"move",
+										"stack",
+										"restore",
+										"remove",
+										"replace",
+									),
 								},
 								() => true,
 							)
@@ -679,6 +686,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								key: owner.slice("item:".length),
 								field: "type",
 								edgeKind: "remove-outcome" as const,
+							}),
+						)
+						.with(
+							{
+								type: "atmosphere",
+							},
+							({ atmosphereUid }) => ({
+								kind: "atmosphere" as const,
+								key: atmosphereUid,
+								field: "atmosphereUid",
+								edgeKind: "atmosphere-outcome" as const,
 							}),
 						)
 						.with(

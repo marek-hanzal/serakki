@@ -1,3 +1,5 @@
+import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
+import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
@@ -563,6 +565,35 @@ const SpaceResetOutcomeFields = ({
 	);
 };
 
+const AtmosphereOutcomeFields = ({
+	value,
+	onChangeFn,
+}: OutcomeFieldProps<AtmosphereOutcomeSchema.Type>) => {
+	const project = useStudioProject();
+	const issues = useFormValidationIssues(value);
+	return (
+		<>
+			<AtmosphereSelector
+				atmospheres={project.config.atmospheres}
+				value={value.atmosphereUid}
+				error={readStudioFormValidationErrorFn(issues, "atmosphereUid")}
+				onChangeFn={(atmosphereUid) =>
+					onChangeFn({
+						...value,
+						atmosphereUid,
+					})
+				}
+			/>
+			<Markdown>
+				Smoothly select the Atmosphere for the operation's captured origin room over one
+				game minute. Changing it again retargets the current mixture; reapplying its target
+				preserves progress. Other rooms stay independent. Reset clears the selection;
+				leaving and saving retain it.
+			</Markdown>
+		</>
+	);
+};
+
 const PlaylistOutcomeFields = ({
 	onChangeFn,
 	value,
@@ -620,6 +651,17 @@ export const OutcomeFields = ({
 	return (
 		<div className="grid gap-3">
 			{match(value)
+				.with(
+					{
+						type: "atmosphere",
+					},
+					(outcome) => (
+						<AtmosphereOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
 				.with(
 					{
 						type: "time",

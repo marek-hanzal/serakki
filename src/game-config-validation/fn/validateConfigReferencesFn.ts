@@ -359,6 +359,28 @@ const validateOutcomeFn = ({
 			referenceId: drop.playlistUid,
 		});
 	}
+	if (
+		isMatching(
+			{
+				type: "atmosphere",
+			},
+			drop,
+		) &&
+		!config.atmospheres.some(({ uid }) => uid === drop.atmosphereUid)
+	) {
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				...path,
+				"atmosphereUid",
+			],
+			source,
+			message: `Atmosphere outcome references missing Atmosphere ${drop.atmosphereUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+			referenceId: drop.atmosphereUid,
+		});
+	}
 	match(drop)
 		.with(
 			{

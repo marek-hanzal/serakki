@@ -96,6 +96,7 @@ export const SpaceExecutionDetail = ({
 											conditions: space.conditions,
 											spaces: config.spaces,
 											playlists: config.music?.playlists,
+											atmospheres: config.atmospheres,
 											readItemLabelFn: (uid, fallback) =>
 												config.itemById.get(uid)?.title ?? fallback,
 										});

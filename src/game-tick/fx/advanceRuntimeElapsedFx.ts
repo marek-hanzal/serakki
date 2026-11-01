@@ -1,3 +1,4 @@
+import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
 import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -40,6 +41,7 @@ interface AdvanceRuntimeElapsedProps {
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
 		| OutcomeContextError
+		| AtmosphereTransitionError
 		| DropDestinationUnavailableError
 		| ReactionEvaluationError
 		| CounterEvaluationError

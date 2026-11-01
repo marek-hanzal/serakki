@@ -8,6 +8,7 @@ import { readConstantConditionUidFn } from "~/condition/fn/readConstantCondition
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
 import {
+	CloudSun,
 	Footprints,
 	Gauge,
 	Layers,
@@ -37,7 +38,8 @@ import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const readOutcomeAddOptionsFn = (
-	catalog: Pick<GameConfig, "spaces"> & Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	catalog: Pick<GameConfig, "spaces" | "atmospheres"> &
+		Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 	allowSelf: boolean,
 ): readonly ActionMenuOption[] => {
@@ -47,6 +49,18 @@ const readOutcomeAddOptionsFn = (
 		disable: readConstantConditionUidFn(false, catalog) ?? "",
 	};
 	return [
+		{
+			id: "atmosphere",
+			label: "Atmosphere",
+			description: "Select the Atmosphere for the captured origin room instance.",
+			icon: <CloudSun className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "atmosphere",
+					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
+					...conditions,
+				}),
+		},
 		{
 			id: "time",
 			label: "Time",
@@ -282,6 +296,7 @@ export const OutcomeList = ({
 			conditions: conditions,
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
+			atmospheres: project.config.atmospheres,
 			readItemLabelFn,
 		}),
 	);
@@ -289,6 +304,7 @@ export const OutcomeList = ({
 		onChangeFn(editStudioCollectionFn(value, edit));
 	const addOptions = readOutcomeAddOptionsFn(
 		{
+			atmospheres: project.config.atmospheres,
 			spaces: project.config.spaces,
 			conditions,
 			ruleSets,

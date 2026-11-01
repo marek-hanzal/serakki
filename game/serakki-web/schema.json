@@ -2417,6 +2417,9 @@
 					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
 				},
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
 				},
 				{
@@ -2432,7 +2435,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
 			],
-			"description": "One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time or playlist outcome."
+			"description": "One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -2930,6 +2933,37 @@
 			],
 			"additionalProperties": false,
 			"description": "Changes the Game's persistent background playlist when this outcome settles."
+		},
+		"AtmosphereOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"enum": [
+						"atmosphere"
+					]
+				},
+				"atmosphereUid": {
+					"description": "Existing Atmosphere selected for the captured physical-origin Space instance.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"enable": {
+					"description": "The Condition that must pass for this outcome or roll set to be available.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition whose positive result vetoes this outcome or roll set.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"atmosphereUid",
+				"enable",
+				"disable"
+			],
+			"additionalProperties": false,
+			"description": "Persistently selects an Atmosphere for one exact origin instance, over one game minute without navigation or advancing time. Different targets smoothly retarget a running transition. Reapplying its selected target is a no-op."
 		},
 		"TimeOutcomeSchema": {
 			"type": "object",

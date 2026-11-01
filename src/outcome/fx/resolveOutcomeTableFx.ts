@@ -215,6 +215,9 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 						)
 						.with(
 							{
+								type: "atmosphere",
+							},
+							{
 								type: "playlist",
 							},
 							{
@@ -237,6 +240,17 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									)
 										return undefined;
 									return match(outcome)
+										.with(
+											{
+												type: "atmosphere",
+											},
+											({ atmosphereUid }) =>
+												({
+													type: "atmosphere",
+													space: origin.space,
+													atmosphereUid,
+												}) satisfies ResolvedOutcome.Atmosphere,
+										)
 										.with(
 											{
 												type: "time",

@@ -25,6 +25,7 @@ export const GraphEdgeKindSchema = z.enum([
 	"space-reset-target",
 	"item-space",
 	"playlist-outcome",
+	"atmosphere-outcome",
 	"inventory-space",
 	"space-item",
 	"space-atmosphere",

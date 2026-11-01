@@ -135,6 +135,8 @@ authored Material or Engine state.
   consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition
   and owns release failures without reporting the acquisition again.
 
+Atmosphere retargeting finishes the currently running 100 ms presentation tween, then blends its displayed field to one latest committed endpoint. Further commits coalesce while that fixed pair settles; this bounded transient handoff never delays or changes canonical Runtime selection.
+
 The Board has a neutral checkerboard with 1.0/0.9 reflectance, black without illumination.
 The active Space's authored geometry owns its receiving surface. [`drawMaskFx`](fx/drawMaskFx.ts)
 retains the rounded rectangle for an empty exclusion mask and otherwise draws the union of

@@ -22,6 +22,7 @@ export const GraphEdgeKindLabels = {
 	"space-outcome": "Space output",
 	"space-reset-outcome": "Space rebuild definition",
 	"playlist-outcome": "Music change",
+	"atmosphere-outcome": "Origin Atmosphere selection",
 	"inventory-space": "Inventory space",
 	"space-reset-target": "Space rebuild target",
 	"item-space": "Item destination Space",

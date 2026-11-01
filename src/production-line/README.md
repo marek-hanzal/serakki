@@ -66,6 +66,8 @@ Lifecycle decisions remain with callers. Production can wait, Interval can skip 
 
 Drop Item creates fresh identities; Drop Self relocates one existing identity via the same canonical placement policy. [resolveDropPlacementFx](../outcome/fx/resolveDropPlacementFx.ts) owns explicit destination admission, and [replaceOutcomeSelfFx](../outcome/fx/replaceOutcomeSelfFx.ts) owns narrow identity-preserving replacement. These are ordinary Outcomes; Merge owns only participant admission, branch ordering and atomicity.
 
+Atmosphere Outcomes capture `origin.space` during resolution, independently of the placement anchor. Application reuses [`transitionAtmosphereRuntimeFx`](../atmosphere/fx/transitionAtmosphereRuntimeFx.ts) inside the unpublished draft; the public standalone command is never nested inside a commit. Item reset tails keep the stable room identity; Space generation guards stop retired consumers and missing-instance guards skip destroyed rooms. The uniform one-game-minute front supports free retargeting and same-target no-op without changing Condition snapshots or Tick phase order.
+
 ## Changing this island
 
 Follow schema changes to Item/Config admission, generated project schemas, Studio/MCP writes, Graph and authored projects. Follow execution identity changes to Runtime, State, ownership cleanup, events, diagnostics, delivery, Game controls and Board commands. Timer changes cross Tick and storage; Outcome changes cross Merge/placement/Stack transactions and RNG ordering.

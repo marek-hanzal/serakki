@@ -1,4 +1,5 @@
 import { SpaceResetOutcomeSchema } from "./SpaceResetOutcomeSchema";
+import { AtmosphereOutcomeSchema } from "./AtmosphereOutcomeSchema";
 import { z } from "zod";
 import { ItemOutcomeSchema } from "./ItemOutcomeSchema";
 import { SpaceOutcomeSchema } from "./SpaceOutcomeSchema";
@@ -18,6 +19,7 @@ export const OutcomeSchema = z
 		SpaceOutcomeSchema,
 		SpaceResetOutcomeSchema,
 		PlaylistOutcomeSchema,
+		AtmosphereOutcomeSchema,
 		TimeOutcomeSchema,
 		StackOutcomeSchema,
 		RestoreOutcomeSchema,
@@ -27,7 +29,7 @@ export const OutcomeSchema = z
 	.meta({
 		id: "OutcomeSchema",
 		description:
-			"One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time or playlist outcome.",
+			"One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time, atmosphere or playlist outcome.",
 	});
 export type OutcomeSchema = typeof OutcomeSchema;
 export namespace OutcomeSchema {

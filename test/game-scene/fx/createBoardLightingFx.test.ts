@@ -38,11 +38,12 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		readonly to: number;
 		readonly updateFn: (value: number) => void;
 		readonly stopFn: () => void;
+		readonly completeFn?: () => void;
 	}> = [];
 	const driver: AnimationDriver = {
 		closeFx: Effect.void,
 		createSpringFx: () => Effect.die("Unexpected light spring"),
-		startTweenFx: ({ from, to, onUpdateFn, durationMs, curve }) =>
+		startTweenFx: ({ from, to, onUpdateFn, onCompleteFn, durationMs, curve }) =>
 			Effect.sync(() => {
 				expect(durationMs).toBe(100);
 				expect(curve).toEqual({
@@ -53,6 +54,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 					from,
 					to,
 					updateFn: onUpdateFn,
+					completeFn: onCompleteFn,
 					stopFn,
 				});
 				return {
@@ -284,6 +286,164 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(afterRetime.ground).toBe(beforeRetime.ground);
 	expect(afterRetime.sampleFn(1, 0.5).bodies).not.toEqual(beforeRetime.sampleFn(1, 0.5).bodies);
 	expect(afterRetime.bodyKey).not.toEqual(beforeRetime.bodyKey);
+	// A fresh resolved palette array must retain canonical source identity across Tick interpolation.
+	const source = {
+		atmospheres: [
+			{
+				atmosphereUid: "sun",
+				weight: 1,
+			},
+		],
+	};
+	const paletteFn = () => ({
+		source,
+		atmospheres: [
+			{
+				lighting: DefaultAtmosphereLighting,
+				weight: 1,
+			},
+		],
+	});
+	transition = {
+		blend: paletteFn(),
+		progress: 0.1,
+		sweep,
+	};
+	Effect.runSync(owner.setTimeFx(600));
+	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
+	tweens.at(-1)!.completeFn?.();
+	prepareFn();
+	const paletteBefore = field.updateFn.mock.lastCall?.[0].lighting;
+	transition = {
+		...transition,
+		blend: paletteFn(),
+		progress: 0.2,
+	};
+	const tweenCount = tweens.length;
+	Effect.runSync(owner.setTimeFx(600.0375));
+	expect(tweens).toHaveLength(tweenCount + 1);
+	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
+	Effect.runSync(owner.setTimeFx(660));
+	prepareFn();
+	expect(field.updateFn.mock.lastCall?.[0].lighting.bodyKey).not.toEqual(paletteBefore.bodyKey);
+	// Retargeting during an unfinished renderer tween retains the actual visible field and coalesces the latest commit.
+	transition = {
+		...transition!,
+		progress: 0.8,
+	};
+	Effect.runSync(owner.setTimeFx(660.0375));
+	const inFlight = tweens.at(-1)!;
+	inFlight.updateFn((inFlight.from + inFlight.to) / 2);
+	const displayed = owner.readFn();
+	const oldTarget = settings;
+	settings = {
+		...settings!,
+		frame: {
+			...DefaultAtmosphereLighting.day,
+			board: {
+				color: "#00FF00",
+				intensity: 0.4,
+			},
+		},
+	};
+	const newSource = {
+		atmospheres: [
+			{
+				atmosphereUid: "sun",
+				weight: 0.104,
+			},
+			{
+				atmosphereUid: "old",
+				weight: 0.896,
+			},
+		],
+	};
+	transition = {
+		blend: {
+			source: newSource,
+			atmospheres: [
+				{
+					lighting: DefaultAtmosphereLighting,
+					weight: 0.104,
+				},
+				{
+					lighting: oldTarget,
+					weight: 0.896,
+				},
+			],
+		},
+		progress: 0,
+		sweep,
+	};
+	const beforeRetargetCount = tweens.length;
+	Effect.runSync(owner.setTimeFx(660.0375));
+	expect(owner.readFn()).toBe(displayed);
+	expect(tweens).toHaveLength(beforeRetargetCount);
+	expect(inFlight.stopFn).not.toHaveBeenCalled();
+	// A second committed retarget includes work the outgoing visual tween has not displayed.
+	const latestSource = {
+		atmospheres: [
+			{
+				atmosphereUid: "sun",
+				weight: 0.08,
+			},
+			{
+				atmosphereUid: "old",
+				weight: 0.8,
+			},
+			{
+				atmosphereUid: "new",
+				weight: 0.12,
+			},
+		],
+	};
+	transition = {
+		...transition,
+		blend: {
+			...transition.blend!,
+			source: latestSource,
+			atmospheres: [
+				{
+					lighting: DefaultAtmosphereLighting,
+					weight: 0.08,
+				},
+				{
+					lighting: oldTarget,
+					weight: 0.8,
+				},
+				{
+					lighting: settings,
+					weight: 0.12,
+				},
+			],
+		},
+	};
+	Effect.runSync(owner.setTimeFx(660.075));
+	expect(owner.readFn()).toBe(displayed);
+	inFlight.updateFn(inFlight.to);
+	inFlight.completeFn?.();
+	expect(tweens).toHaveLength(beforeRetargetCount + 1);
+	const drain = tweens.at(-1)!;
+	const drainStart = owner.readFn();
+	transition = {
+		...transition,
+		progress: 0.1,
+	};
+	const beforeFirstFrameCount = tweens.length;
+	Effect.runSync(owner.setTimeFx(660.1125));
+	expect(tweens).toHaveLength(beforeFirstFrameCount);
+	expect(drain.stopFn).not.toHaveBeenCalled();
+	expect(owner.readFn()).toBe(drainStart);
+
+	drain.updateFn(drain.from);
+	expect(owner.readFn()).toEqual(drainStart);
+	drain.updateFn((drain.from + drain.to) / 2);
+	expect(owner.readFn().board.color).not.toBe(drainStart.board.color);
+	drain.updateFn(drain.to);
+	drain.completeFn?.();
+	const latestDrain = tweens.at(-1)!;
+	latestDrain.updateFn(latestDrain.to);
+	latestDrain.completeFn?.();
 	transition = undefined;
 	settings = undefined;
 	Effect.runSync(owner.setTimeFx(2.15));
@@ -291,6 +451,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(owner.readFn().board.intensity).toBe(0);
 	prepareFn();
 	const callsBeforeClose = field.updateFn.mock.calls.length;
+	const tweensBeforeClose = tweens.length;
 	Effect.runSync(owner.closeFx);
 	Effect.runSync(owner.closeFx);
 	expect(removeBeforeRenderFn).toHaveBeenCalledOnce();
@@ -302,5 +463,5 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setTimeFx(720));
 	prepareFn();
 	expect(field.updateFn).toHaveBeenCalledTimes(callsBeforeClose);
-	expect(tweens).toHaveLength(5);
+	expect(tweens).toHaveLength(tweensBeforeClose);
 });
