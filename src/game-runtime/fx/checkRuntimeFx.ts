@@ -9,10 +9,10 @@ import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/Locat
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import type { DuplicateItemIdIssueSchema } from "~/game-runtime/schema/DuplicateItemIdIssueSchema";
 import type { ItemOwnershipCycleIssueSchema } from "~/game-runtime/schema/ItemOwnershipCycleIssueSchema";
 import type { LocationOccupiedIssueSchema } from "~/game-runtime/schema/LocationOccupiedIssueSchema";
@@ -51,6 +51,27 @@ const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
 	return issues;
 };
 
+const readOwnershipParentFn = (
+	location: LocationSchema.Type,
+	jobOwners: ReadonlyMap<IdSchema.Type, IdSchema.Type>,
+): IdSchema.Type | undefined => {
+	// biome-ignore lint/plugin/no-switch: Profiled whole-runtime validation avoids ts-pattern work for every Item.
+	switch (location.scope) {
+		case "input":
+		case "stack":
+			return location.ownerItemId;
+		case "job":
+		case "reserved":
+			return jobOwners.get(location.jobId);
+		case "board":
+		case "delivery":
+		case "terminal":
+			return undefined;
+		default:
+			return location satisfies never;
+	}
+};
+
 const checkRuntimeOwnershipCyclesFn = (runtime: RuntimeSchema.Type) => {
 	const issues: ItemOwnershipCycleIssueSchema.Type[] = [];
 	const jobOwners = new Map<IdSchema.Type, IdSchema.Type>();
@@ -61,29 +82,7 @@ const checkRuntimeOwnershipCyclesFn = (runtime: RuntimeSchema.Type) => {
 	for (const item of runtime.items) {
 		// Other checkers report duplicate and missing identities; follow their first-owner resolution.
 		if (parents.has(item.id)) continue;
-		parents.set(
-			item.id,
-			match(item.location)
-				.with(
-					{
-						scope: P.union("input", "stack"),
-					},
-					(location) => location.ownerItemId,
-				)
-				.with(
-					{
-						scope: P.union("job", "reserved"),
-					},
-					(location) => jobOwners.get(location.jobId),
-				)
-				.with(
-					{
-						scope: P.union("board", "delivery", "terminal"),
-					},
-					() => undefined,
-				)
-				.exhaustive(),
-		);
+		parents.set(item.id, readOwnershipParentFn(item.location, jobOwners));
 	}
 	const settled = new Set<IdSchema.Type>();
 	for (const itemId of parents.keys()) {

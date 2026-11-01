@@ -1,6 +1,5 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { match } from "ts-pattern";
 
 /** Tests one canonical item against the exhaustive selector grammar. */
 export const matchesItemSelectorFn = ({
@@ -9,18 +8,14 @@ export const matchesItemSelectorFn = ({
 }: {
 	readonly item: ItemSchema.Type;
 	readonly selector: SelectorSchema.Type;
-}) =>
-	match(selector)
-		.with(
-			{
-				type: "item",
-			},
-			({ itemUid }) => itemUid === item.uid,
-		)
-		.with(
-			{
-				type: "group",
-			},
-			({ group }) => item.groups?.includes(group) ?? false,
-		)
-		.exhaustive();
+}): boolean => {
+	// biome-ignore lint/plugin/no-switch: Profiled query hot path: avoid ts-pattern matcher allocation for every candidate.
+	switch (selector.type) {
+		case "item":
+			return selector.itemUid === item.uid;
+		case "group":
+			return item.groups?.includes(selector.group) ?? false;
+		default:
+			return selector satisfies never;
+	}
+};
