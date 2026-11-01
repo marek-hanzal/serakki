@@ -455,35 +455,56 @@ const RulePredicateFields = ({
 							}
 						/>
 					</div>
-					{rule.type === "count" ? (
-						<StudioNumberControl
-							label="Exact count"
-							error={readStudioFormValidationErrorFn(validationIssues, "count")}
-							clearLabel="Clear"
-							min={0}
-							value={rule.count}
-							onChangeFn={(count) =>
-								onChangeFn({
-									...rule,
-									count,
-								})
-							}
-						/>
-					) : null}
-					{rule.type === "range" ? (
-						<ConditionRangeControl
-							value={rule}
-							minimumError={readStudioFormValidationErrorFn(validationIssues, "min")}
-							maximumError={readStudioFormValidationErrorFn(validationIssues, "max")}
-							onChangeFn={(range) =>
-								onChangeFn({
-									...rule,
-									min: range.min,
-									max: range.max,
-								})
-							}
-						/>
-					) : null}
+					{match(rule)
+						.with(
+							{
+								type: "count",
+							},
+							(rule) => (
+								<StudioNumberControl
+									label="Exact count"
+									error={readStudioFormValidationErrorFn(
+										validationIssues,
+										"count",
+									)}
+									clearLabel="Clear"
+									min={0}
+									value={rule.count}
+									onChangeFn={(count) =>
+										onChangeFn({
+											...rule,
+											count,
+										})
+									}
+								/>
+							),
+						)
+						.with(
+							{
+								type: "range",
+							},
+							(rule) => (
+								<ConditionRangeControl
+									value={rule}
+									minimumError={readStudioFormValidationErrorFn(
+										validationIssues,
+										"min",
+									)}
+									maximumError={readStudioFormValidationErrorFn(
+										validationIssues,
+										"max",
+									)}
+									onChangeFn={(range) =>
+										onChangeFn({
+											...rule,
+											min: range.min,
+											max: range.max,
+										})
+									}
+								/>
+							),
+						)
+						.otherwise(() => null)}
 				</>
 			),
 		)

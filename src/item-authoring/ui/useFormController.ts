@@ -78,10 +78,38 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue) => {
 	const last = issue.path?.at(-1);
 	const field = typeof last === "object" ? last.key : last;
-	if (field === "cells" && issue.code === "too_small") return "Set at least one neighbor.";
-	if (field === "itemUid" && issue.code === "too_small") return "Select an item.";
-	if (field === "lineUid" && issue.code === "too_small") return "Select a Line.";
-	return readSharedValidationMessageFn(issue);
+	return match({
+		field,
+		issue,
+	})
+		.with(
+			{
+				field: "cells",
+				issue: {
+					code: "too_small",
+				},
+			},
+			() => "Set at least one neighbor.",
+		)
+		.with(
+			{
+				field: "itemUid",
+				issue: {
+					code: "too_small",
+				},
+			},
+			() => "Select an item.",
+		)
+		.with(
+			{
+				field: "lineUid",
+				issue: {
+					code: "too_small",
+				},
+			},
+			() => "Select a Line.",
+		)
+		.otherwise(() => readSharedValidationMessageFn(issue));
 };
 
 /** Owns the one local TanStack Form session shared by all item section leaves. */

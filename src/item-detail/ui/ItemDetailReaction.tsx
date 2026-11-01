@@ -83,11 +83,18 @@ const ReactionInputs = ({
 											: `–${input.quantity.max ?? "∞"}`}
 									</strong>
 									{" · "}
-									{input.query.selector.type === "group" ? (
-										<span>
-											{translate("Group")}: {input.query.selector.group} ·{" "}
-										</span>
-									) : null}
+									{match(input.query.selector)
+										.with(
+											{
+												type: "group",
+											},
+											(selector) => (
+												<span>
+													{translate("Group")}: {selector.group} ·{" "}
+												</span>
+											),
+										)
+										.otherwise(() => null)}
 									{definitions.map((item, i) => (
 										<span key={item.uid}>
 											{i === 0 ? null : ", "}
@@ -101,12 +108,20 @@ const ReactionInputs = ({
 											BoardDistancePresentation[input.query.distance].label,
 										)}
 									</span>
-									{resolution?.type === "materials" ? (
-										<span>
-											{" "}
-											· {translate("Selected")}: {resolution.storedQuantity}
-										</span>
-									) : null}
+									{match(resolution)
+										.with(
+											{
+												type: "materials",
+											},
+											(resolution) => (
+												<span>
+													{" "}
+													· {translate("Selected")}:{" "}
+													{resolution.storedQuantity}
+												</span>
+											),
+										)
+										.otherwise(() => null)}
 								</>
 							);
 						},
@@ -116,10 +131,20 @@ const ReactionInputs = ({
 							type: "counter",
 						},
 						(input) => {
-							const ownerItemUid =
-								input.target.type === "self"
-									? itemUid
-									: input.target.query.selector.itemUid;
+							const ownerItemUid = match(input.target)
+								.with(
+									{
+										type: "self",
+									},
+									() => itemUid,
+								)
+								.with(
+									{
+										type: "query",
+									},
+									({ query }) => query.selector.itemUid,
+								)
+								.exhaustive();
 							const counter = game.config.itemById
 								.get(ownerItemUid)
 								?.counters?.find(({ uid }) => uid === input.counterUid);
@@ -137,23 +162,37 @@ const ReactionInputs = ({
 												)}
 										: −{input.cost}
 									</span>
-									{input.target.type === "query" ? (
-										<span>
-											{" "}
-											· {translate("Distance")}:{" "}
-											{translate(
-												BoardDistancePresentation[
-													input.target.query.distance
-												].label,
-											)}
-										</span>
-									) : null}
-									{resolution?.type === "counter" ? (
-										<span>
-											{" "}
-											· {translate("Available")}: {resolution.available}
-										</span>
-									) : null}
+									{match(input.target)
+										.with(
+											{
+												type: "query",
+											},
+											({ query }) => (
+												<span>
+													{" "}
+													· {translate("Distance")}:{" "}
+													{translate(
+														BoardDistancePresentation[query.distance]
+															.label,
+													)}
+												</span>
+											),
+										)
+										.otherwise(() => null)}
+									{match(resolution)
+										.with(
+											{
+												type: "counter",
+											},
+											(resolution) => (
+												<span>
+													{" "}
+													· {translate("Available")}:{" "}
+													{resolution.available}
+												</span>
+											),
+										)
+										.otherwise(() => null)}
 								</>
 							);
 						},

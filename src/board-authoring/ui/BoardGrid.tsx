@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { memo, useMemo } from "react";
 import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
@@ -381,4 +382,17 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 
 /** One authored surface shares Item brushes, mask painting and read-only shape projection. */
 export const BoardGrid = (props: BoardGridProps) =>
-	props.mode === "detail" ? <BoardGridSurface {...props} /> : <BoardGridEdit {...props} />;
+	match(props)
+		.with(
+			{
+				mode: "detail",
+			},
+			(props) => <BoardGridSurface {...props} />,
+		)
+		.with(
+			{
+				mode: "edit",
+			},
+			(props) => <BoardGridEdit {...props} />,
+		)
+		.exhaustive();

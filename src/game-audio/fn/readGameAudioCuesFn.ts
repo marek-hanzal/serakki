@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -179,16 +179,29 @@ const coalesceCuesFn = (
 	// Placement facts still serve presentation; unrelated identities keep their placement SFX.
 	const movedItemIds = new Set(
 		events.flatMap((event) =>
-			event.type === GameEventEnumSchema.enum.ItemMoved
-				? [
-						event.itemId,
-					]
-				: [],
+			match(event)
+				.with(
+					{
+						type: GameEventEnumSchema.enum.ItemMoved,
+					},
+					({ itemId }) => [
+						itemId,
+					],
+				)
+				.otherwise(() => []),
 		),
 	);
 
 	for (const event of events) {
-		if (event.type === GameEventEnumSchema.enum.ItemPlaced && movedItemIds.has(event.itemId))
+		if (
+			isMatching(
+				{
+					type: GameEventEnumSchema.enum.ItemPlaced,
+				},
+				event,
+			) &&
+			movedItemIds.has(event.itemId)
+		)
 			continue;
 		const next = readGameAudioCueFn(event);
 		if (next === undefined) continue;
