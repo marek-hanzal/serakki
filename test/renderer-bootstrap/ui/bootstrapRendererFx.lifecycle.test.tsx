@@ -8,23 +8,10 @@ import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost
 const probes = vi.hoisted(() => ({
 	launcherFx: vi.fn(),
 }));
-vi.mock("~/site-playground/config/websitePlayground", () => ({
-	websitePlayground: {},
-}));
-vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
-	readWebsiteImageSourceFn: () => "",
-}));
-vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
-	readWebsiteResourceUrlFn: () => "",
-}));
-vi.mock("~/site-shell/ui/SiteShell", () => ({
-	SiteShell: () => null,
-}));
-vi.mock("~/site-home/ui/Home", () => ({
-	Home: () => null,
-}));
-vi.mock("~/registration/ui/Registration", () => ({
-	Registration: () => null,
+// These scenarios use the real router's document retirement; navigation itself is observed.
+// The generated route tree and terminal page have separate route integration proofs.
+vi.mock("~/_route", async () => ({
+	routeTree: (await import("~/@routes/__root")).Route,
 }));
 
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
