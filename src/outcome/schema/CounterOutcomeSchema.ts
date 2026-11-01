@@ -20,7 +20,7 @@ export const CounterOutcomeSchema = z
 	.meta({
 		id: "CounterOutcomeSchema",
 		description:
-			"Add or subtract a Counter amount on exact self or every physical query target. Each operation saturates against the currently applied bounds, in authored order. It does not require sufficient stock or remove an Item at zero.",
+			"Add or subtract a Counter amount on exact self or every physical query target; an empty query is a no-op. Each operation saturates against the currently applied bounds, in authored order. It does not require sufficient stock or remove an Item at zero.",
 	});
 export type CounterOutcomeSchema = typeof CounterOutcomeSchema;
 export namespace CounterOutcomeSchema {

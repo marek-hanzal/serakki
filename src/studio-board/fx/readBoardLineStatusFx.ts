@@ -169,21 +169,37 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 					[
 						...enqueueBlockers,
 					];
-				const inputs = start.run.input.map(({ resolution }, inputIndex) => ({
-					inputIndex,
-					type: resolution.type,
-					ready: resolution.ready,
-					...match(resolution)
+				const inputs = start.run.input.map(({ resolution }, inputIndex) =>
+					match(resolution)
+						.returnType<BoardLineStatusSchema.Type["lines"][number]["inputs"][number]>()
 						.with(
 							{
 								type: "materials",
 							},
-							({ missingQuantity }) => ({
+							({ missingQuantity, ready }) => ({
+								inputIndex,
+								type: "materials",
+								ready,
 								missingQuantity,
 							}),
 						)
-						.otherwise(() => ({})),
-				}));
+						.with(
+							{
+								type: "counter",
+							},
+							({ ready, counterUid, cost, available, payer }) => ({
+								inputIndex,
+								type: "counter",
+								ready,
+								counterUid,
+								cost,
+								available,
+								payerItemId: payer?.itemId,
+								payerItemUid: payer?.itemUid,
+							}),
+						)
+						.exhaustive(),
+				);
 				for (const input of inputs) {
 					if (input.ready) continue;
 					startBlockers.push(

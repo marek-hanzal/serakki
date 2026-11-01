@@ -81,7 +81,10 @@ it.each([
 					line: execution,
 					runtime: yield* readRuntimeFx(),
 				});
-				expect(inputs[0].canAutofill).toBe(false);
+				expect(inputs[0]).toMatchObject({
+					type: "materials",
+					canAutofill: false,
+				});
 				yield* runTickRuntimeByFx({
 					elapsedMs: 600,
 				});

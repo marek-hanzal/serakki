@@ -12,7 +12,7 @@ This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.m
 | `production-job` | Production admission, queue, input commitment, timed work, completion and cancellation | [resolveLineRunFx](../production-job/fx/resolveLineRunFx.ts), [resolveJobQueueFx](../production-job/fx/resolveJobQueueFx.ts), [startLineRuntimeFx](../production-job/fx/startLineRuntimeFx.ts) |
 | `condition` | Pinned fact evaluation, permission/veto and exact hint provenance | [evaluateConditionGateFx](../condition/fx/evaluateConditionGateFx.ts) |
 | `influence` | Named compatible changes; start-time duration calculation | [resolveInfluencedDurationFx](../influence/fx/resolveInfluencedDurationFx.ts) |
-| `production-input` | Materials, buffers, selection, reserve/consume and Autofill | [resolveInputRunFn](../production-input/fn/resolveInputRunFn.ts), [planLineInputAutofillFx](../production-input/fx/planLineInputAutofillFx.ts) |
+| `production-input` | Material ownership and exact Counter payments; shared input readiness | [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts), [applyInputRunPlanFx](../production-input/fx/applyInputRunPlanFx.ts), [planLineInputAutofillFx](../production-input/fx/planLineInputAutofillFx.ts) |
 | `production-delivery` | Travel, claims, reconciliation and exact input settlement | [settleItemDeliveryRuntimeFx](../production-delivery/fx/settleItemDeliveryRuntimeFx.ts) |
 | `outcome` | Resolve all rolls first; apply resolved variants and report success/noop/block | [resolveOutcomeTableFx](../outcome/fx/resolveOutcomeTableFx.ts), [applyOutcomeFx](../outcome/fx/applyOutcomeFx.ts), [applyOutcomeTableFx](../outcome/fx/applyOutcomeTableFx.ts) |
 | `item-schedule` | Periodic pulses and one-shot Lifetime; atomic timer Line attempts | [advanceItemSchedulesFx](../item-schedule/fx/advanceItemSchedulesFx.ts), [attemptItemTimerLineFx](../item-schedule/fx/attemptItemTimerLineFx.ts) |
@@ -36,11 +36,11 @@ The same Item owns its `ruleSets`, `conditions` and `influences`. References res
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
-Material inputs require Production's buffers and delivery lifecycle. Interval and Lifetime accept input-free definitions; Item admission rejects Material bindings at the exact consumer reference. Counter changes are explicit Outcomes; Counter admission uses the shared Condition evaluator.
+Material inputs require Production's buffers and delivery lifecycle. Counter inputs require an exact payment from one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans every input against one snapshot, sharing only a call-local Counter budget. Interval and Lifetime accept input-free definitions; Item admission rejects either input type at the exact consumer reference. Counter changes may also be explicit saturating Outcomes; those never establish payment semantics.
 
 ## Temporal and transaction boundaries
 
-Enqueue accepts intent only. Queue admission may stage partial delivery and seals the first complete material cohort. New supply cannot expand a sealed cohort. Start validates current availability and concrete readiness, then commits inputs and work atomically.
+Enqueue accepts intent only, checking Counter affordability without spending or reserving it. Queue admission may stage partial delivery and seals the first complete material cohort. New supply cannot expand a sealed cohort. Start validates current availability and concrete readiness, then commits inputs and work atomically. Exact Counter payments precede Material consumption, whose ownership cleanup may destroy a payer. Counter costs are never refunded or rechecked after start, and a blocked completion never charges twice. No payer identity becomes a persisted Job dependency.
 
 Production captures its effective duration at start. Later availability and owned-material validity control progress; continuation does not recheck new-start supply. Commit and hydration require every active Job's complete paid cohort, including input quantities and consume/reserve scope. Ready completion retains earned output and current physical origin.
 

@@ -3,7 +3,8 @@ import { InputSchema } from "~/production-input/schema/InputSchema";
 
 export const McpInputSchema = InputSchema.meta({
 	id: "McpInputSchema",
-	description: "Consume or reserve delivered material Items for a Line.",
+	description:
+		"Consume or reserve delivered Items, or pay a Counter cost when Production starts.",
 });
 
 export type McpInputSchema = typeof McpInputSchema;

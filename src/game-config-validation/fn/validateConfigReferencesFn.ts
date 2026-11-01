@@ -90,22 +90,48 @@ const validateLineReferencesFn = ({
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
-	const materialDiagnostics = line.input.map((input, inputIndex) =>
-		validateSelectorReferenceFn({
-			config,
-			selector: input.query.selector,
-			path: [
-				...path,
-				"input",
-				inputIndex,
-				"query",
-				"selector",
-			],
-			source,
-		}),
+	const inputDiagnostics = line.input.flatMap((input, inputIndex) =>
+		match(input)
+			.with(
+				{
+					type: "materials",
+				},
+				({ query }) =>
+					validateSelectorReferenceFn({
+						config,
+						selector: query.selector,
+						path: [
+							...path,
+							"input",
+							inputIndex,
+							"query",
+							"selector",
+						],
+						source,
+					}),
+			)
+			.with(
+				{
+					type: "counter",
+				},
+				({ target, counterUid }) =>
+					validateCounterReferenceFn({
+						config,
+						item,
+						target,
+						counterUid,
+						path: [
+							...path,
+							"input",
+							inputIndex,
+						],
+						source,
+					}),
+			)
+			.exhaustive(),
 	);
 	return [
-		...materialDiagnostics.flat(),
+		...inputDiagnostics,
 		...LineConditionFields.flatMap((field) =>
 			item.conditions.some(({ uid }) => uid === line[field])
 				? []

@@ -342,7 +342,12 @@
 		"One or two squares away, including diagonals.": "Jedno nebo dvě políčka odtud, i šikmo.",
 		"Exactly two squares away, including diagonals.": "Přesně dvě políčka odtud, i šikmo.",
 		"Anywhere else on the same board as this item.": "Na kterémkoli jiném políčku stejné herní plochy.",
-		"Only items out on the board can be brought over.": "Přinášet můžeš jen předměty položené na herní ploše."
+		"Only items out on the board can be brought over.": "Přinášet můžeš jen předměty položené na herní ploše.",
+		"Counter": "Počítadlo",
+		"Paid": "Zaplaceno",
+		"Paid when work started.": "Zaplaceno při zahájení práce.",
+		"One item pays the whole cost when work starts.": "Celou cenu zaplatí jeden předmět při zahájení práce.",
+		"Canceling work does not return this payment.": "Zrušením práce se tato platba nevrací."
 	},
 	"zh-Hans": {
 		"Left click": "鼠标左键",
@@ -686,6 +691,11 @@
 		"One or two squares away, including diagonals.": "距离一到两格，斜角也算。",
 		"Exactly two squares away, including diagonals.": "距离正好两格，斜角也算。",
 		"Anywhere else on the same board as this item.": "在同一块场地的其他格子里。",
-		"Only items out on the board can be brought over.": "只能拿取摆在场地上的物品。"
+		"Only items out on the board can be brought over.": "只能拿取摆在场地上的物品。",
+		"Counter": "计数器",
+		"Paid": "已支付",
+		"Paid when work started.": "开工时已支付。",
+		"One item pays the whole cost when work starts.": "开工时由一个物品支付全部费用。",
+		"Canceling work does not return this payment.": "取消工作不会退还这笔费用。"
 	}
 }

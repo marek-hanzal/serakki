@@ -20,6 +20,40 @@ import {
 } from "~test/production-job/fx/clearItemJobQueueFx.test/fixture";
 
 it("cancels exact active work without refunding consumed material or cancelling pending intent", () => {
+	const base = createJobTestConfig(3);
+	const config = GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			forge: {
+				...base.items.forge,
+				counters: [
+					{
+						uid: "energy",
+						name: "energy",
+						title: "Energy",
+						initial: 2,
+						min: 0,
+						max: 2,
+					},
+				],
+				lines: base.items.forge.lines.map((line) => ({
+					...line,
+					input: [
+						...line.input,
+						{
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "energy",
+							cost: 1,
+						},
+					],
+				})),
+			},
+		},
+	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* prepareJobLineFx();
@@ -41,6 +75,9 @@ it("cancels exact active work without refunding consumed material or cancelling 
 				}),
 			});
 			const before = yield* readRuntimeFx();
+			expect(before.items.find((item) => item.id === owner.id)?.counters?.energy.value).toBe(
+				1,
+			);
 			const job = before.jobs[0];
 			expect(job).toBeDefined();
 			const consumed = before.items.filter((item) => item.location.scope === "job");
@@ -51,6 +88,9 @@ it("cancels exact active work without refunding consumed material or cancelling 
 			});
 			expect(cancelled).toBe(true);
 			const after = yield* readRuntimeFx();
+			expect(after.items.find((item) => item.id === owner.id)?.counters?.energy.value).toBe(
+				1,
+			);
 			expect(after.jobs).toHaveLength(0);
 			expect(after.jobQueue).toEqual(before.jobQueue);
 			expect(after.items.filter((item) => item.item.uid === "water").length).toBe(3);
@@ -78,7 +118,7 @@ it("cancels exact active work without refunding consumed material or cancelling 
 			expect(transition.events.some((event) => event.type === "job:completed")).toBe(false);
 		}).pipe(
 			useGameFx({
-				config: createJobTestConfig(3),
+				config,
 			}),
 		),
 	);

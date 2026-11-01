@@ -10,6 +10,7 @@ import { applyInputMaterialConsumeRunPlanFx } from "~/production-input/fx/applyI
 import { applyInputMaterialReserveRunPlanFx } from "~/production-input/fx/applyInputMaterialReserveRunPlanFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
+import { applyCounterInputPlanFx } from "~/production-input/fx/applyCounterInputPlanFx";
 
 export namespace applyInputRunPlanFx {
 	export interface Props {
@@ -37,6 +38,19 @@ export const applyInputRunPlanFx = Effect.fn("applyInputRunPlanFx")(function* ({
 	runtime,
 }: applyInputRunPlanFx.Props) {
 	return yield* match(plan)
+		.with(
+			{
+				type: "counter",
+			},
+			(plan) =>
+				applyCounterInputPlanFx({
+					plan,
+					ownerItemId,
+					executionUid,
+					inputIndex,
+					runtime,
+				}),
+		)
 		.with(
 			{
 				type: TypeSchema.enum.Materials,

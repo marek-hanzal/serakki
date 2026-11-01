@@ -72,6 +72,31 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				),
 				lines: [
 					lineFn("shared", {
+						input: [
+							{
+								type: "counter",
+								target: {
+									type: "self",
+								},
+								counterUid: "energy",
+								cost: 0.1,
+							},
+							{
+								type: "counter",
+								target: {
+									type: "query",
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "B",
+										},
+										distance: "close",
+									},
+								},
+								counterUid: "energy",
+								cost: 0.25,
+							},
+						],
 						outcome: outputFn("B"),
 					}),
 					lineFn("unused", {
@@ -213,6 +238,42 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					"ruleSets",
 					0,
 				]),
+			},
+		]);
+		const costs = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 7,
+				kind: "query",
+				format: "jsonl",
+				params: [],
+				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity_min,i.counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
+				FROM line_inputs i JOIN counters c ON c.owner_item_uid=i.counter_owner_item_uid AND c.uid=i.counter_uid ORDER BY i.input_index`,
+			}),
+		);
+		expect(costs.split("\n").map((line) => JSON.parse(line))).toEqual([
+			{
+				input_index: 0,
+				owner_item_uid: "A",
+				type: "counter",
+				item_uid: null,
+				quantity_min: null,
+				counter_owner_item_uid: "A",
+				title: "Energy A",
+				counter_cost: 0.1,
+				counter_target_type: "self",
+				counter_distance: null,
+			},
+			{
+				input_index: 1,
+				owner_item_uid: "A",
+				type: "counter",
+				item_uid: null,
+				quantity_min: null,
+				counter_owner_item_uid: "B",
+				title: "Energy B",
+				counter_cost: 0.25,
+				counter_target_type: "query",
+				counter_distance: "close",
 			},
 		]);
 		const counter = await Effect.runPromise(

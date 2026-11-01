@@ -33,6 +33,7 @@ export const compileGraphAuditFn = (
 					"restore-outcome",
 					"remove-outcome",
 					"counter-outcome",
+					"counter-input",
 					"merge-restore",
 					() => true,
 				)

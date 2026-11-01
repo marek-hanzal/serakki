@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { isMatching, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
 import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
 
@@ -11,15 +11,17 @@ import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLine
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 
 export namespace readItemLineInputsFx {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
+		readonly ownerItemUid?: IdSchema.Type;
 		readonly line: ItemLineUse;
 		readonly runtime: RuntimeSchema.Type;
 	}
 
-	export interface Input {
+	export interface MaterialInput {
 		readonly type: "materials";
 		readonly inputIndex: number;
 		readonly itemUid: IdSchema.Type;
@@ -39,9 +41,22 @@ export namespace readItemLineInputsFx {
 			readonly durationMs: number;
 		};
 	}
+
+	export interface CounterInput {
+		readonly type: "counter";
+		readonly inputIndex: number;
+		readonly counterOwnerItemUid?: IdSchema.Type;
+		readonly counterUid: IdSchema.Type;
+		readonly cost: number;
+		readonly available?: number;
+		readonly ready: boolean;
+		readonly paid: boolean;
+	}
+
+	export type Input = MaterialInput | CounterInput;
 }
 
-type InputClock = NonNullable<readItemLineInputsFx.Input["clock"]>;
+type InputClock = NonNullable<readItemLineInputsFx.MaterialInput["clock"]>;
 
 const selectMaterialClockFn = (
 	current: InputClock | undefined,
@@ -71,7 +86,7 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 		let filled = 0;
 		let committed = false;
 		let buffered = 0;
-		let clock: readItemLineInputsFx.Input["clock"];
+		let clock: readItemLineInputsFx.MaterialInput["clock"];
 		for (const item of runtime.items) {
 			const location = item.location;
 			if (
@@ -138,9 +153,10 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 	},
 );
 
-/** Projects material ownership and delivery readiness without duplicating production admission. */
+/** Material owns delivery controls; Counter costs expose canonical start readiness or paid work. */
 export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* ({
 	ownerItemId,
+	ownerItemUid,
 	line,
 	runtime,
 }: readItemLineInputsFx.Props) {
@@ -158,8 +174,67 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 	const job = runtime.jobs.find(
 		(candidate) => candidate.ownerItemId === ownerItemId && candidate.executionUid === line.uid,
 	);
+	const configuredInputs = (liveLine ?? line).input;
+	const counterReadiness =
+		job === undefined &&
+		owner?.location.scope === "board" &&
+		liveLine !== undefined &&
+		configuredInputs.some(
+			isMatching({
+				type: "counter",
+			}),
+		)
+			? yield* resolveLineInputsFx({
+					inputs: configuredInputs,
+					ownerItemId: owner.id,
+					executionUid: line.uid,
+					origin: owner.location,
+					runtime,
+				})
+			: undefined;
 	const inputs: readItemLineInputsFx.Input[] = [];
-	for (const [inputIndex, input] of (liveLine ?? line).input.entries()) {
+	for (const [inputIndex, input] of configuredInputs.entries()) {
+		if (
+			isMatching(
+				{
+					type: "counter",
+				},
+				input,
+			)
+		) {
+			const resolution = match(counterReadiness?.[inputIndex]?.resolution)
+				.with(
+					{
+						type: "counter",
+					},
+					(value) => value,
+				)
+				.otherwise(() => undefined);
+			inputs.push({
+				type: "counter",
+				inputIndex,
+				counterOwnerItemUid: match(input.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => owner?.item.uid ?? ownerItemUid,
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) => query.selector.itemUid,
+					)
+					.exhaustive(),
+				counterUid: input.counterUid,
+				cost: input.cost,
+				available: resolution?.available,
+				ready: job !== undefined || resolution?.ready === true,
+				paid: job !== undefined,
+			});
+			continue;
+		}
 		const { filled, committed, buffered, clock } = yield* readStoredMaterialInputFx({
 			ownerItemId,
 			executionUid: line.uid,

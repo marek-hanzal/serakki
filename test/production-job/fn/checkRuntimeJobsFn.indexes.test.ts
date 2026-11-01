@@ -138,14 +138,20 @@ describe("job checker snapshot indexes", () => {
 					reason: "remaining-exceeds-duration",
 				}),
 			),
-			...owner.item.lines[0].input.map((input, inputIndex) => ({
-				type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
-				jobId: job.id,
-				ownerItemId: owner.id,
-				inputIndex,
-				quantity: 0,
-				required: input.quantity,
-			})),
+			...owner.item.lines[0].input.flatMap((input, inputIndex) =>
+				input.type === "materials"
+					? [
+							{
+								type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
+								jobId: job.id,
+								ownerItemId: owner.id,
+								inputIndex,
+								quantity: 0,
+								required: input.quantity,
+							},
+						]
+					: [],
+			),
 		]);
 	});
 

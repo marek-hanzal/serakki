@@ -18,7 +18,7 @@ export const CounterTargetSchema = z
 	.meta({
 		id: "CounterTargetSchema",
 		description:
-			"Self is the exact caller-supplied subject. Query selects instances of one Item definition through the ordinary physical query. Rules accept any matching instance; mutations affect every selected exact instance. An empty query is false/no-op.",
+			"Self identifies the exact caller-supplied subject. Query selects physical candidates of one Item definition. The consuming Rule, Outcome or Input defines how candidates and an empty result are handled.",
 	});
 export type CounterTargetSchema = typeof CounterTargetSchema;
 export namespace CounterTargetSchema {

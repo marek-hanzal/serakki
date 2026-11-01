@@ -1,5 +1,7 @@
 import { Markdown } from "~/ui/ui/Markdown";
-import { Flame, LockKeyhole } from "lucide-react";
+import { Flame, Gauge, LockKeyhole } from "lucide-react";
+import { useStore } from "@tanstack/react-form";
+import { match } from "ts-pattern";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -9,6 +11,8 @@ import type { InputSchema as LineInputSchema } from "~/production-input/schema/I
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { InputControl } from "~/production-authoring/ui/InputControl";
+import { CounterInputControl } from "~/production-authoring/ui/CounterInputControl";
+import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
@@ -21,11 +25,12 @@ interface InputsControlProps {
 	readonly value: ReadonlyArray<LineInputSchema.Type>;
 }
 
-/** Authors the material requirements consumed or reserved by a Production run. */
+/** Authors material requirements and exact Counter costs committed by Production. */
 export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 	const project = useStudioProject();
 	const readItemLabelFn = useStudioItemOptionLabel();
-	const { inputIndex } = useFormSession();
+	const { form, inputIndex } = useFormSession();
+	const ownerItem = useStore(form.store, ({ values }) => values);
 	const validationIssues = useFormValidationIssues(value);
 	const issuesByInput = value.map((_input, index) =>
 		readStudioFormValidationIssuesFn(validationIssues, [
@@ -62,6 +67,13 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 					mode: "reserve",
 				}),
 		},
+		{
+			id: "counter",
+			label: "Counter cost",
+			description: "Pay a fixed amount from one Item when the Job starts.",
+			icon: <Gauge className="size-5" />,
+			onSelectFn: () => addInputFn(DraftDefaults.inputs.counter),
+		},
 	];
 	return (
 		<section className="grid min-w-0 content-start gap-3">
@@ -69,7 +81,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				description={
 					<Markdown>
 						{
-							"**Every input must be ready before the line starts.**\n\nAdd Materials for Items that must be delivered. Consumed materials disappear when the job finishes; reserved materials return afterward. Leave the list empty if the Line needs nothing. Timer reactions use Lines without inputs."
+							"**Every input must be ready before Production starts.**\n\nMaterials must be delivered. Consumed materials disappear when the Job finishes; reserved materials return afterward. A Counter cost is paid once at the actual start, from one eligible Item. Queueing only checks availability; it does not pay or reserve a balance. Cancellation does not refund a paid cost.\n\nLeave the list empty if the Line needs nothing. Timer reactions use Lines without inputs."
 						}
 					</Markdown>
 				}
@@ -83,36 +95,116 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				count={value.length}
 				itemLabelFn={(index) => {
 					const input = value[index];
-					return `Material input ${index + 1} · ${input.mode === "consume" ? "Consume" : "Reserve"} — ${readItemLabelFn(input.query.selector.itemUid, "No item selected")}`;
+					return match(input)
+						.with(
+							{
+								type: "materials",
+							},
+							(material) =>
+								`Material input ${index + 1} · ${material.mode === "consume" ? "Consume" : "Reserve"} — ${readItemLabelFn(material.query.selector.itemUid, "No item selected")}`,
+						)
+						.with(
+							{
+								type: "counter",
+							},
+							(counter) =>
+								`Counter input ${index + 1} — ${
+									readCounterInputPresentationFn({
+										input: counter,
+										ownerItem,
+										items: project.config.itemById,
+									}).label
+								}`,
+						)
+						.exhaustive();
 				}}
-				itemSearchTermsFn={(index) => [
-					value[index].query.selector.itemUid,
-				]}
+				itemSearchTermsFn={(index) =>
+					match(value[index])
+						.with(
+							{
+								type: "materials",
+							},
+							({ query }) => [
+								query.selector.itemUid,
+							],
+						)
+						.with(
+							{
+								type: "counter",
+							},
+							(input) =>
+								readCounterInputPresentationFn({
+									input,
+									ownerItem,
+									items: project.config.itemById,
+								}).searchTerms,
+						)
+						.exhaustive()
+				}
 				label="Line inputs"
 				renderItemContentFn={(index, label) => {
 					const input = value[index];
-					const { min, max } = input.quantity;
-					return (
-						<StudioCollectionOption
-							label={label}
-							details={
-								<span className="text-xs text-subtle">
-									{min === max ? `×${min}` : `×${min}–${max ?? "∞"}`}
-									{" · "}
-									{input.mode === "consume" ? "Consume" : "Reserve"}
-								</span>
-							}
-						>
-							<StudioItemThumbnail
-								size="md"
-								className="rounded-md"
-								materialUid={
-									project.config.itemById.get(input.query.selector.itemUid)
-										?.artwork.materialUid ?? ""
-								}
-							/>
-						</StudioCollectionOption>
-					);
+					return match(input)
+						.with(
+							{
+								type: "materials",
+							},
+							(material) => {
+								const { min, max } = material.quantity;
+								return (
+									<StudioCollectionOption
+										label={label}
+										details={
+											<span className="text-xs text-subtle">
+												{min === max ? `×${min}` : `×${min}–${max ?? "∞"}`}
+												{" · "}
+												{material.mode === "consume"
+													? "Consume"
+													: "Reserve"}
+											</span>
+										}
+									>
+										<StudioItemThumbnail
+											size="md"
+											className="rounded-md"
+											materialUid={
+												project.config.itemById.get(
+													material.query.selector.itemUid,
+												)?.artwork.materialUid ?? ""
+											}
+										/>
+									</StudioCollectionOption>
+								);
+							},
+						)
+						.with(
+							{
+								type: "counter",
+							},
+							(counter) => {
+								const presentation = readCounterInputPresentationFn({
+									input: counter,
+									ownerItem,
+									items: project.config.itemById,
+								});
+								return (
+									<StudioCollectionOption
+										label={label}
+										details={
+											<span className="text-xs text-subtle">
+												Paid at start
+											</span>
+										}
+									>
+										<Gauge className="size-5 shrink-0 text-accent" />
+										<span className="min-w-0 truncate text-xs text-subtle">
+											{presentation.payerLabel}
+										</span>
+									</StudioCollectionOption>
+								);
+							},
+						)
+						.exhaustive();
 				}}
 				addOptions={addOptions}
 				onDuplicateFn={(index) =>
@@ -127,13 +219,34 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				}
 				focusRequest={invalidInputFocus}
 			>
-				{(index) => (
-					<InputControl
-						input={value[index]}
-						issues={issuesByInput[index]}
-						onChangeFn={(next) => replaceAtFn(index, next)}
-					/>
-				)}
+				{(index) =>
+					match(value[index])
+						.with(
+							{
+								type: "materials",
+							},
+							(input) => (
+								<InputControl
+									input={input}
+									issues={issuesByInput[index]}
+									onChangeFn={(next) => replaceAtFn(index, next)}
+								/>
+							),
+						)
+						.with(
+							{
+								type: "counter",
+							},
+							(input) => (
+								<CounterInputControl
+									input={input}
+									issues={issuesByInput[index]}
+									onChangeFn={(next) => replaceAtFn(index, next)}
+								/>
+							),
+						)
+						.exhaustive()
+				}
 			</StudioCollectionSelector>
 		</section>
 	);

@@ -17,6 +17,7 @@ import {
 	MousePointer2,
 	Undo2,
 	Scan,
+	Gauge,
 } from "lucide-react";
 import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
@@ -40,7 +41,7 @@ const inputReachDescription = {
 	"near-close": "One or two squares away, including diagonals.",
 	near: "Exactly two squares away, including diagonals.",
 	far: "Anywhere else on the same board as this item.",
-} satisfies Record<readItemLineInputsFx.Input["distance"], string>;
+} satisfies Record<readItemLineInputsFx.MaterialInput["distance"], string>;
 
 /** Each exact recipe owns its initial strip position; live slot changes retain the player's scroll. */
 const ItemLineInputStrip = ({
@@ -104,7 +105,7 @@ const ItemLineInputBadge = ({
 	disabled,
 }: {
 	readonly input: Pick<
-		readItemLineInputsFx.Input,
+		readItemLineInputsFx.MaterialInput,
 		"filled" | "quantity" | "availableQuantity" | "committed"
 	>;
 	readonly full: boolean;
@@ -205,7 +206,7 @@ const ItemLineInputTooltip = ({
 	disabled,
 	pending,
 }: {
-	readonly input: readItemLineInputsFx.Input;
+	readonly input: readItemLineInputsFx.MaterialInput;
 	readonly title: string;
 	readonly disabled: boolean;
 	readonly pending: boolean;
@@ -398,6 +399,81 @@ const ItemLineInputTooltip = ({
 	);
 };
 
+/** A paid cost stays paid even when its original payer has disappeared. */
+const ItemCounterInput = ({ input }: { readonly input: readItemLineInputsFx.CounterInput }) => {
+	const game = useGameEngine();
+	const { translate } = useGameTranslation();
+	const { translateCounterFn } = useGamePackTranslation();
+	const definition =
+		input.counterOwnerItemUid === undefined
+			? undefined
+			: game.config.itemById
+					.get(input.counterOwnerItemUid)
+					?.counters?.find(({ uid }) => uid === input.counterUid);
+	const title =
+		definition === undefined || input.counterOwnerItemUid === undefined
+			? translate("Counter")
+			: translateCounterFn(input.counterOwnerItemUid, input.counterUid, definition.title);
+	return (
+		<Tooltip
+			contentClassName="w-72 rounded-xl border border-overlay/70 bg-surface-raised p-4"
+			content={
+				<div
+					className="grid gap-3"
+					data-ui="ItemCounterInputTooltip"
+				>
+					<strong className="text-sm font-semibold text-foreground">{title}</strong>
+					<div className="grid grid-cols-2 gap-3 tabular-nums">
+						<div className="grid gap-0.5">
+							<span className="text-xs text-muted">{translate("Required")}</span>
+							<strong className="text-base text-foreground">{input.cost}</strong>
+						</div>
+						{input.available === undefined ? null : (
+							<div className="grid gap-0.5">
+								<span className="text-xs text-muted">{translate("Available")}</span>
+								<strong className="text-base text-foreground">
+									{input.available}
+								</strong>
+							</div>
+						)}
+					</div>
+					<p className="text-xs leading-relaxed text-subtle">
+						{input.paid
+							? translate("Paid when work started.")
+							: translate("One item pays the whole cost when work starts.")}{" "}
+						{translate("Canceling work does not return this payment.")}
+					</p>
+				</div>
+			}
+		>
+			<span
+				className="group/counter-input flex size-[var(--ak-item-detail-line-input-size)] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-line bg-secondary px-2 text-center group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
+				{...readDataUiFn({
+					dataUi: "ItemCounterInput",
+					state: {
+						ready: input.ready,
+						paid: input.paid,
+					},
+				})}
+			>
+				<Gauge className="size-5 shrink-0 text-muted group-data-[ui-ready=true]/counter-input:text-accent" />
+				<span className="w-full truncate text-xs leading-4 font-semibold text-foreground">
+					{title}
+				</span>
+				<strong className="text-lg leading-6 font-bold tabular-nums text-subtle group-data-[ui-ready=true]/counter-input:text-accent">
+					−{input.cost}
+				</strong>
+				{input.paid ? (
+					<span className="inline-flex items-center gap-1 text-[0.6875rem] leading-4 text-success">
+						<Check className="size-3" />
+						{translate("Paid")}
+					</span>
+				) : null}
+			</span>
+		</Tooltip>
+	);
+};
+
 interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly compact?: boolean;
 	readonly layout?: "wrap" | "strip";
@@ -406,9 +482,10 @@ interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly ruleDisabled: boolean;
 }
 
-/** Material thumbnails expose delivery and withdrawal actions. */
+/** Material offers delivery actions; Counter costs remain read-only payment facts. */
 export const ItemLineInputs = ({
 	ownerItemId,
+	ownerItemUid,
 	line,
 	compact = false,
 	layout = "wrap",
@@ -429,6 +506,7 @@ export const ItemLineInputs = ({
 	});
 	const inputs = useItemLineInputs({
 		ownerItemId,
+		ownerItemUid,
 		line,
 	});
 	if (inputs.length === 0) return null;
@@ -445,105 +523,133 @@ export const ItemLineInputs = ({
 				},
 			})}
 		>
-			{inputs.map((input) => {
-				const item = game.config.itemById.get(input.itemUid);
-				if (item === undefined)
-					throw new ItemNotFoundError({
-						itemUid: input.itemUid,
-					});
-				const material = readArtworkMaterialFn({
-					materials: game.config.materials,
-					uid: item.artwork.materialUid,
-				});
-				if (material === undefined)
-					throw new ArtworkMaterialNotFoundError({
-						materialUid: item.artwork.materialUid,
-					});
+			{inputs.map((input) =>
+				match(input)
+					.with(
+						{
+							type: "counter",
+						},
+						(input) => (
+							<ItemCounterInput
+								key={input.inputIndex}
+								input={input}
+							/>
+						),
+					)
+					.with(
+						{
+							type: "materials",
+						},
+						(input) => {
+							const item = game.config.itemById.get(input.itemUid);
+							if (item === undefined)
+								throw new ItemNotFoundError({
+									itemUid: input.itemUid,
+								});
+							const material = readArtworkMaterialFn({
+								materials: game.config.materials,
+								uid: item.artwork.materialUid,
+							});
+							if (material === undefined)
+								throw new ArtworkMaterialNotFoundError({
+									materialUid: item.artwork.materialUid,
+								});
 
-				const total = input.quantity.max;
-				const full = total !== undefined && input.filled >= total;
-				const actionDisabled =
-					disabled || controller.pending || (!input.canWithdraw && !input.canAutofill);
-				const showDistance = input.distance !== "far";
-				return (
-					<Tooltip
-						key={input.inputIndex}
-						disabled={ruleDisabled}
-						contentClassName="w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-b-2 border-overlay/70 bg-surface-raised p-4 [box-shadow:var(--ak-item-detail-input-tooltip-shadow)]"
-						content={
-							<ItemLineInputTooltip
-								input={input}
-								title={translateItemFn(item.uid, "title", item.title)}
-								disabled={disabled || controller.pending}
-								pending={controller.pending}
-							/>
-						}
-					>
-						<button
-							data-action={`autofill input ${input.inputIndex + 1}`}
-							type="button"
-							disabled={actionDisabled}
-							{...readDataUiFn({
-								dataUi: "ItemLineInputControl",
-								state: {
-									cursor: readControlCursorSemanticFn({
-										disabled: actionDisabled,
-										intent:
-											controller.pending && !ruleDisabled
-												? "wait"
-												: undefined,
-									}),
-								},
-							})}
-							onClick={() => {
-								if (input.canAutofill)
-									controller.activateFn(input.inputIndex, "autofill");
-							}}
-							onContextMenu={(event) => {
-								event.preventDefault();
-								event.stopPropagation();
-								if (input.canWithdraw)
-									controller.activateFn(input.inputIndex, "withdraw");
-							}}
-							className="relative block cursor-pointer disabled:cursor-default data-[ui-cursor=default]:cursor-default group-data-[ui-layout=strip]/line-inputs:shrink-0"
-							data-input-index={input.inputIndex}
-						>
-							<span
-								className="block transition-opacity duration-300 ease-out data-[ui-full=true]:opacity-45 data-[ui-rule-disabled=true]:opacity-45"
-								{...readDataUiFn({
-									dataUi: "ItemLineInput",
-									state: {
-										full,
-										ruleDisabled,
-									},
-								})}
-							>
-								<ItemArtwork
-									className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
-									sourceUrl={game.getResourceUrlFn(material.artworkUid)}
-								/>
-							</span>
-							{input.clock !== undefined ? (
-								<ItemClockProgress
-									className="absolute -top-1 -left-1 z-30 size-6"
-									remainingMs={input.clock.remainingMs}
-									durationMs={input.clock.durationMs}
-								/>
-							) : null}
-							<ItemLineInputBadge
-								input={input}
-								full={full}
-								disabled={disabled}
-								distanceLabel={
-									showDistance
-										? translate(BoardDistancePresentation[input.distance].label)
-										: undefined
-								}
-							/>
-						</button>
-					</Tooltip>
-				);
-			})}
+							const total = input.quantity.max;
+							const full = total !== undefined && input.filled >= total;
+							const actionDisabled =
+								disabled ||
+								controller.pending ||
+								(!input.canWithdraw && !input.canAutofill);
+							const showDistance = input.distance !== "far";
+							return (
+								<Tooltip
+									key={input.inputIndex}
+									disabled={ruleDisabled}
+									contentClassName="w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-b-2 border-overlay/70 bg-surface-raised p-4 [box-shadow:var(--ak-item-detail-input-tooltip-shadow)]"
+									content={
+										<ItemLineInputTooltip
+											input={input}
+											title={translateItemFn(item.uid, "title", item.title)}
+											disabled={disabled || controller.pending}
+											pending={controller.pending}
+										/>
+									}
+								>
+									<button
+										data-action={`autofill input ${input.inputIndex + 1}`}
+										type="button"
+										disabled={actionDisabled}
+										{...readDataUiFn({
+											dataUi: "ItemLineInputControl",
+											state: {
+												cursor: readControlCursorSemanticFn({
+													disabled: actionDisabled,
+													intent:
+														controller.pending && !ruleDisabled
+															? "wait"
+															: undefined,
+												}),
+											},
+										})}
+										onClick={() => {
+											if (input.canAutofill)
+												controller.activateFn(input.inputIndex, "autofill");
+										}}
+										onContextMenu={(event) => {
+											event.preventDefault();
+											event.stopPropagation();
+											if (input.canWithdraw)
+												controller.activateFn(input.inputIndex, "withdraw");
+										}}
+										className="relative block cursor-pointer disabled:cursor-default data-[ui-cursor=default]:cursor-default group-data-[ui-layout=strip]/line-inputs:shrink-0"
+										data-input-index={input.inputIndex}
+									>
+										<span
+											className="block transition-opacity duration-300 ease-out data-[ui-full=true]:opacity-45 data-[ui-rule-disabled=true]:opacity-45"
+											{...readDataUiFn({
+												dataUi: "ItemLineInput",
+												state: {
+													full,
+													ruleDisabled,
+												},
+											})}
+										>
+											<ItemArtwork
+												className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
+												sourceUrl={game.getResourceUrlFn(
+													material.artworkUid,
+												)}
+											/>
+										</span>
+										{input.clock !== undefined ? (
+											<ItemClockProgress
+												className="absolute -top-1 -left-1 z-30 size-6"
+												remainingMs={input.clock.remainingMs}
+												durationMs={input.clock.durationMs}
+											/>
+										) : null}
+										<ItemLineInputBadge
+											input={input}
+											full={full}
+											disabled={disabled}
+											distanceLabel={
+												showDistance
+													? translate(
+															BoardDistancePresentation[
+																input.distance
+															].label,
+														)
+													: undefined
+											}
+										/>
+									</button>
+								</Tooltip>
+							);
+						},
+					)
+					.exhaustive(),
+			)}
 		</div>
 	);
 	return layout === "strip" ? (

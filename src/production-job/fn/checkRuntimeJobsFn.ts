@@ -355,6 +355,7 @@ const readJobMaterialQuantityIssuesFn = (index: JobCheckIndex) => {
 				.otherwise(() => undefined);
 		}
 		for (const [inputIndex, input] of line.input.entries()) {
+			if (input.type !== "materials") continue;
 			const quantity = quantityByInputIndex.get(inputIndex) ?? 0;
 			if (
 				quantity >= input.quantity.min &&

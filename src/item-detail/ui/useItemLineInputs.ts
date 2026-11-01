@@ -10,14 +10,15 @@ export namespace useItemLineInputs {
 	export interface Props extends Omit<readItemLineInputsFx.Props, "runtime"> {}
 }
 
-/** Selects the live material input slots. */
-export const useItemLineInputs = ({ ownerItemId, line }: useItemLineInputs.Props) => {
+/** Selects live material slots and the canonical Counter payment state. */
+export const useItemLineInputs = ({ ownerItemId, ownerItemUid, line }: useItemLineInputs.Props) => {
 	const game = useGameEngine();
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type) => {
 			const result = game.readFn(
 				readItemLineInputsFx({
 					ownerItemId,
+					ownerItemUid,
 					line,
 					runtime,
 				}),
@@ -28,6 +29,7 @@ export const useItemLineInputs = ({ ownerItemId, line }: useItemLineInputs.Props
 		[
 			game,
 			ownerItemId,
+			ownerItemUid,
 			line,
 		],
 	);

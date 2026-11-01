@@ -198,6 +198,7 @@ const ItemLine = ({
 							layout="strip"
 							alignment="start"
 							ownerItemId={props.ownerItemId}
+							ownerItemUid={props.ownerItemUid}
 							line={line}
 							disabled={disabled}
 							ruleDisabled={ruleDisabled}

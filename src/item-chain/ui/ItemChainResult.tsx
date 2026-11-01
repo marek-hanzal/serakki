@@ -16,6 +16,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 
 interface SourceGroup {
 	readonly from: string;
@@ -126,7 +127,9 @@ const OperationSummary = ({
 	readonly operation: GraphOperation;
 	readonly result: GraphResult;
 }) => {
+	const project = useStudioProject();
 	const owner = result.nodes.find((node) => node.id === operation.owner);
+	const ownerItem = project.config.itemById.get(operation.owner.slice("item:".length));
 	return match(operation)
 		.with(
 			{
@@ -210,14 +213,21 @@ const OperationSummary = ({
 								{execution?.influences?.map((uid) => (
 									<Node
 										key={uid}
-										id={`influence:${uid}`}
+										id={readGraphLogicIdFn({
+											kind: "influence",
+											ownerItemUid: operation.owner.slice("item:".length),
+											uid,
+										})}
 										result={result}
 									/>
 								))}
 							</div>
 						)}
-						{data.input.length === 0 ? null : (
-							<ProductionLineInputs input={data.input} />
+						{data.input.length === 0 || ownerItem === undefined ? null : (
+							<ProductionLineInputs
+								input={data.input}
+								ownerItem={ownerItem}
+							/>
 						)}
 					</>
 				);

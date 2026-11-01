@@ -1,0 +1,74 @@
+import { Effect } from "effect";
+import { match } from "ts-pattern";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { resolveInputRunFn } from "~/production-input/fn/resolveInputRunFn";
+import { resolveCounterInputFx } from "~/production-input/fx/resolveCounterInputFx";
+import type { InputSchema } from "~/production-input/schema/InputSchema";
+import type { InputRun } from "~/production-input/type/InputRun";
+
+export namespace resolveLineInputsFx {
+	export interface Props {
+		readonly inputs: readonly InputSchema.Type[];
+		readonly ownerItemId: string;
+		readonly executionUid: string;
+		readonly origin: BoardLocationSchema.Type;
+		readonly runtime: RuntimeSchema.Type;
+	}
+	export type Result = readonly InputRun.Resolution[];
+}
+
+/** One input plan shares a temporary Counter budget; no funds or material move during reads. */
+export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
+	inputs,
+	ownerItemId,
+	executionUid,
+	origin,
+	runtime,
+}: resolveLineInputsFx.Props) {
+	const spent = new Map<string, number>();
+	const resolved: InputRun.Resolution[] = [];
+	for (const [inputIndex, input] of inputs.entries()) {
+		const result = yield* match(input)
+			.with(
+				{
+					type: "materials",
+				},
+				(input) =>
+					Effect.succeed(
+						resolveInputRunFn({
+							input,
+							inputIndex,
+							ownerItemId,
+							executionUid,
+							runtime,
+						}),
+					),
+			)
+			.with(
+				{
+					type: "counter",
+				},
+				(input) =>
+					resolveCounterInputFx({
+						input,
+						subjectItemId: ownerItemId,
+						origin,
+						runtime,
+						spent,
+					}),
+			)
+			.exhaustive();
+		if (result.plan?.type === "counter") {
+			const plan = result.plan;
+			const key = JSON.stringify([
+				plan.itemId,
+				plan.itemUid,
+				plan.counterUid,
+			]);
+			spent.set(key, (spent.get(key) ?? 0) + Math.round(plan.cost * 100));
+		}
+		resolved.push(result);
+	}
+	return resolved satisfies resolveLineInputsFx.Result;
+});

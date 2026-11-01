@@ -28,9 +28,15 @@ import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const ruleTypes = [
 	{
-		value: "counter",
-		label: "Counter value",
-		description: "Require a Counter value on this Item or selected matching Items.",
+		value: "counter-self",
+		label: "Counter Value — Self",
+		description: "Check a Counter on the exact Item running the action.",
+		icon: <Gauge className="size-5" />,
+	},
+	{
+		value: "counter-item",
+		label: "Counter Value — Item",
+		description: "Find a matching Item whose Counter meets the requirement.",
 		icon: <Gauge className="size-5" />,
 	},
 	{
@@ -77,7 +83,7 @@ const ruleTypes = [
 	},
 ] as const;
 
-const createRuleFn = (type: RuleSchema.Type["type"]): RuleSchema.Type => {
+const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Type => {
 	const common = {
 		not: false,
 	};
@@ -90,12 +96,24 @@ const createRuleFn = (type: RuleSchema.Type["type"]): RuleSchema.Type => {
 	};
 	return match(type)
 		.returnType<RuleSchema.Type>()
-		.with("counter", () => ({
+		.with(P.union("counter-self", "counter-item"), (targetType) => ({
 			...common,
 			type: "counter",
-			target: {
-				type: "self",
-			},
+			target: match(targetType)
+				.with("counter-self", () => ({
+					type: "self" as const,
+				}))
+				.with("counter-item", () => ({
+					type: "query" as const,
+					query: {
+						distance: "any" as const,
+						selector: {
+							type: "item" as const,
+							itemUid: "",
+						},
+					},
+				}))
+				.exhaustive(),
 			counterUid: "",
 			min: 1,
 			minInclusive: true,
@@ -141,8 +159,29 @@ const createRuleFn = (type: RuleSchema.Type["type"]): RuleSchema.Type => {
 		.exhaustive();
 };
 
-export const readRuleLabelFn = (rule: RuleSchema.Type): string =>
-	ruleTypes.find(({ value }) => value === rule.type)?.label ?? "Rule";
+export const readRuleLabelFn = (rule: RuleSchema.Type): string => {
+	const type = match(rule)
+		.with(
+			{
+				type: "counter",
+				target: {
+					type: "self",
+				},
+			},
+			() => "counter-self" as const,
+		)
+		.with(
+			{
+				type: "counter",
+				target: {
+					type: "query",
+				},
+			},
+			() => "counter-item" as const,
+		)
+		.otherwise(({ type }) => type);
+	return ruleTypes.find(({ value }) => value === type)?.label ?? "Rule";
+};
 
 /** The creation menu owns type choice; an existing Rule keeps its primitive type. */
 export const readRuleAddOptionsFn = (

@@ -4,12 +4,13 @@ import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabe
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { ArrowRight, ListMusic, Map as MapIcon } from "lucide-react";
+import { ArrowRight, Gauge, ListMusic, Map as MapIcon } from "lucide-react";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineConditionItemUidsFn";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
+import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
@@ -20,12 +21,36 @@ const readItemSidesFn = (
 	ownerItem: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets" | "counters">,
 ) => {
 	const inputs = new Set<string>();
+	const costs: string[] = [];
 	const outputs = new Set<string>();
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
 	const resetDefinitions = new Set<string>();
 	const playlists = new Set<string | undefined>();
 	const actions: string[] = [];
-	for (const input of line.input) inputs.add(input.query.selector.itemUid);
+	for (const input of line.input)
+		match(input)
+			.with(
+				{
+					type: "materials",
+				},
+				({ query }) => {
+					inputs.add(query.selector.itemUid);
+				},
+			)
+			.with(
+				{
+					type: "counter",
+				},
+				(counter) => {
+					const presentation = readCounterInputPresentationFn({
+						input: counter,
+						ownerItem,
+						items: config.itemById,
+					});
+					costs.push(`${presentation.label} · ${presentation.payerLabel}`);
+				},
+			)
+			.exhaustive();
 	for (const itemUid of readLineConditionItemUidsFn(line, ownerItem)) inputs.add(itemUid);
 	for (const set of line.outcome ?? []) {
 		for (const itemUid of readConditionItemUidsFn(
@@ -134,6 +159,7 @@ const readItemSidesFn = (
 	}
 	return {
 		actions,
+		costs,
 		playlists: [
 			...playlists,
 		],
@@ -189,22 +215,30 @@ export const ProductionLineOption = ({
 	readonly items: GameConfig["itemById"];
 }) => {
 	const project = useStudioProject();
-	const { inputs, outputs, spaces, resetDefinitions, playlists, actions } = readItemSidesFn(
-		line,
-		project.config,
-		ownerItem,
-	);
+	const { inputs, costs, outputs, spaces, resetDefinitions, playlists, actions } =
+		readItemSidesFn(line, project.config, ownerItem);
 	return (
 		<StudioCollectionOption label={label}>
 			<span
 				className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4"
 				data-ui="ProductionLineOptionFlow"
 			>
-				<ItemImages
-					ids={inputs}
-					items={items}
-					emptyLabel="No inputs"
-				/>
+				<span className="flex min-w-0 flex-wrap items-center gap-2">
+					<ItemImages
+						ids={inputs}
+						items={items}
+						emptyLabel={costs.length === 0 ? "No inputs" : ""}
+					/>
+					{costs.map((cost, index) => (
+						<span
+							key={`cost:${index}`}
+							className="flex min-w-0 items-center gap-1 text-xs text-subtle"
+						>
+							<Gauge className="size-4 shrink-0 text-accent" />
+							<span className="min-w-0 truncate">{cost}</span>
+						</span>
+					))}
+				</span>
 				<ArrowRight className="size-4 shrink-0 text-subtle" />
 				<span className="flex min-w-0 items-center justify-end gap-2">
 					{actions.length === 0 ? null : (

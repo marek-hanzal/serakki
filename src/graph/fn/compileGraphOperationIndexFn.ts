@@ -50,7 +50,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 	for (const edge of facts.edges) {
 		if (edge.operationId === undefined) continue;
 		const participant = match(edge.kind)
-			.with("line-material", () => ({
+			.with("line-material", "counter-input", () => ({
 				nodeId: edge.from,
 				role: "input" as const,
 			}))
@@ -123,6 +123,9 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 	const sourcesByOperation = new Map<string, Map<string, GraphOperationSource>>();
 	for (const participant of participants) {
 		if (participant.role === "output" || participant.role === "reference") continue;
+		// A Counter cost spends state on one existing instance; it is not an acquisition source.
+		if (participant.role === "input" && nodes.get(participant.nodeId)?.kind === "counter")
+			continue;
 		const sources =
 			sourcesByOperation.get(participant.operationId) ??
 			new Map<string, GraphOperationSource>();

@@ -7,21 +7,60 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphResult } from "~/graph/type/GraphResult";
+import type { GraphNode } from "~/graph/type/GraphNode";
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 vi.mock("~/graph/ui/GraphNodeReference", () => ({
-	GraphNodeReference: ({ id }: { readonly id: string }) => <span>{id}</span>,
+	GraphNodeReference: ({ id, node }: { readonly id: string; readonly node?: GraphNode }) => (
+		<span
+			data-node-id={id}
+			data-node-title={node?.title}
+		>
+			{id}
+		</span>
+	),
 }));
 vi.mock("~/graph/ui/GraphOriginLink", () => ({
 	GraphOriginLink: ({ edge }: { readonly edge: GraphEdge }) => (
 		<span data-origin-edge={edge.id} />
 	),
 }));
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => ({
+		config: {
+			itemById: new Map(
+				[
+					"A",
+					"B",
+					"C",
+				].map((uid) => [
+					uid,
+					{
+						uid,
+						counters: [],
+					},
+				]),
+			),
+		},
+	}),
+}));
 
 import { ItemChainResult } from "~/item-chain/ui/ItemChainResult";
 
 it("retains parallel outcomes, alternatives and return cycles under their source and exact operation", () => {
+	const line = LineSchema.parse({
+		...constantLineConditions,
+		uid: "line",
+		title: "Recipe",
+		input: [],
+	});
+	const influenceId = readGraphLogicIdFn({
+		kind: "influence",
+		ownerItemUid: "A",
+		uid: "warmth",
+	});
 	const outcome = OutcomeSchema.parse({
 		type: "item",
 		itemUid: "B",
@@ -122,19 +161,38 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		],
 		expansions: 4,
 		nodes: [
-			"A",
-			"B",
-			"C",
-		].map((uid) => ({
-			id: `item:${uid}`,
-			kind: "item",
-			title: uid,
-			missing: false,
-			source: [
-				"items",
-				uid,
-			],
-		})),
+			...[
+				"A",
+				"B",
+				"C",
+			].map(
+				(uid) =>
+					({
+						id: `item:${uid}`,
+						kind: "item",
+						title: uid,
+						missing: false,
+						source: [
+							"items",
+							uid,
+						],
+					}) satisfies GraphNode,
+			),
+			{
+				id: influenceId,
+				kind: "influence",
+				title: "Warmth",
+				ownerItemUid: "A",
+				localUid: "warmth",
+				missing: false,
+				source: [
+					"items",
+					"A",
+					"influences",
+					0,
+				],
+			},
+		],
 		// The backend's canonical order need not be traversal order.
 		edges: [
 			returnEdge,
@@ -164,12 +222,23 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					"lines",
 					0,
 				],
-				data: LineSchema.parse({
-					...constantLineConditions,
-					uid: "line",
-					title: "Recipe",
-					input: [],
-				}),
+				data: line,
+				execution: {
+					...line,
+					uid: "production:recipe",
+					sourceUid: "production:recipe",
+					lineUid: line.uid,
+					type: "production",
+					trigger: "manual",
+					runtimeMs: 1000,
+					default: false,
+					ui: "default",
+					show: constantLineConditions.enable,
+					hide: constantLineConditions.disable,
+					influences: [
+						"warmth",
+					],
+				},
 			},
 			{
 				id: "merge",
@@ -233,4 +302,11 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	expect(sets[1].textContent).toContain("50% chance");
 	expect(sources[1].textContent).toContain("item:C");
 	expect(sources[1].querySelector('[data-operation-id="merge"]')).not.toBeNull();
+	expect(
+		[
+			...container.querySelectorAll("[data-node-id]"),
+		]
+			.find((node) => node.getAttribute("data-node-id") === influenceId)
+			?.getAttribute("data-node-title"),
+	).toBe("Warmth");
 });

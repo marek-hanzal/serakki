@@ -98,9 +98,45 @@ export const readGraphFlowEvidenceFn = (
 							}),
 						)}`,
 				),
-				...data.input.map(
-					(input, index) =>
-						`Input ${index + 1}: ${queryFn(input.query, nodes)}; ${quantityFn(input.quantity)}; mode=${input.mode}`,
+				...data.input.map((input, index) =>
+					match(input)
+						.with(
+							{
+								type: "materials",
+							},
+							(input) =>
+								`Input ${index + 1}: ${queryFn(input.query, nodes)}; ${quantityFn(input.quantity)}; mode=${input.mode}`,
+						)
+						.with(
+							{
+								type: "counter",
+							},
+							(input) => {
+								const ownerItemUid = match(input.target)
+									.with(
+										{
+											type: "self",
+										},
+										() => operation.owner.slice("item:".length),
+									)
+									.with(
+										{
+											type: "query",
+										},
+										({ query }) => query.selector.itemUid,
+									)
+									.exhaustive();
+								return `Input ${index + 1}: Counter ${labelFn(
+									nodes,
+									readGraphLogicIdFn({
+										kind: "counter",
+										ownerItemUid,
+										uid: input.counterUid,
+									}),
+								)}; cost=${input.cost}; one payer at Production start`;
+							},
+						)
+						.exhaustive(),
 				),
 			],
 		)

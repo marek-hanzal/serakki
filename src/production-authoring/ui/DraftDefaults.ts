@@ -51,6 +51,14 @@ export const DraftDefaults = {
 				max: 1,
 			},
 		},
+		counter: {
+			type: "counter",
+			target: {
+				type: "self",
+			},
+			counterUid: "",
+			cost: Number.NaN,
+		},
 	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
 	itemOutcome,
 	rolls,

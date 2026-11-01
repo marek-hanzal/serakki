@@ -379,7 +379,12 @@ describe("mergeItemsFx participant lifecycle", () => {
 				const config = createLifecycleConfig({
 					ownerInputItemId: participant,
 				});
-				if (scope === "job") config.items.owner.lines[0].input[0].mode = "consume";
+				if (scope === "job") {
+					const input = config.items.owner.lines[0].input[0];
+					if (input.type !== "materials")
+						throw new Error("Expected Material fixture input.");
+					input.mode = "consume";
+				}
 				const result = Effect.runSync(
 					attemptMergeFx().pipe(
 						useGameFx({

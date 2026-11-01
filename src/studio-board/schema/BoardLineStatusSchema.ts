@@ -5,6 +5,7 @@ import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
+import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 
 const AdmissionBlockerSchema = z.union([
 	LineRuleBlockerSchema,
@@ -87,12 +88,24 @@ export const BoardLineStatusSchema = z
 				runtimeMs: TimeSchema.nullable(),
 				inputsReady: z.boolean(),
 				inputs: z.array(
-					z.strictObject({
-						inputIndex: NonNegativeIntegerSchema,
-						type: z.literal("materials"),
-						ready: z.boolean(),
-						missingQuantity: NonNegativeIntegerSchema.optional(),
-					}),
+					z.discriminatedUnion("type", [
+						z.strictObject({
+							inputIndex: NonNegativeIntegerSchema,
+							type: z.literal("materials"),
+							ready: z.boolean(),
+							missingQuantity: NonNegativeIntegerSchema.optional(),
+						}),
+						z.strictObject({
+							inputIndex: NonNegativeIntegerSchema,
+							type: z.literal("counter"),
+							ready: z.boolean(),
+							counterUid: IdSchema,
+							cost: CounterNumberSchema.positive(),
+							available: z.number().finite().nonnegative(),
+							payerItemId: IdSchema.optional(),
+							payerItemUid: IdSchema.optional(),
+						}),
+					]),
 				),
 				ruleBlockers: z.array(LineRuleBlockerSchema),
 				enqueue: AdmissionSchema,

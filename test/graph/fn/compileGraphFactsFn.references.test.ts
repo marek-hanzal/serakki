@@ -999,6 +999,7 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const edited = structuredClone(config);
 	const input = edited.items.A!.lines[0]!.input[0];
+	if (input?.type !== "materials") throw new Error("Expected the material input fixture.");
 	input.query.selector.itemUid = "C";
 	const after = compileGraphFactsFn(prepareGameConfigFn(edited));
 	const changed = before.edges.filter(

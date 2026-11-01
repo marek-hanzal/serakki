@@ -38,6 +38,7 @@ export const ItemDetailSimpleDefaultLine = ({
 							compact
 							layout="strip"
 							ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
+							ownerItemUid={detail.itemUid}
 							line={line}
 							disabled={disabled}
 							ruleDisabled={detail.defaultLineDisabled}

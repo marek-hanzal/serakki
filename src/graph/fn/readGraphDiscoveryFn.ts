@@ -54,6 +54,18 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
+				kind: "counter-input",
+				input: {
+					type: "counter",
+					target: {
+						type: "query",
+					},
+				},
+			},
+			({ input }) => input.target.query.distance,
+		)
+		.with(
+			{
 				kind: "counter-outcome",
 				outcome: {
 					type: "counter",
@@ -95,6 +107,16 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					operationId: edge.operationId,
 				}),
 		metadata: {
+			...match(input)
+				.with(
+					{
+						type: "counter",
+					},
+					({ cost }) => ({
+						counterCost: cost,
+					}),
+				)
+				.otherwise(() => ({})),
 			...(annotations.counterRule === undefined
 				? {}
 				: {

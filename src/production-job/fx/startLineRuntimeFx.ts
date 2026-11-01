@@ -93,13 +93,18 @@ const applyLineRunPlanFx = Effect.fn("applyLineRunPlanFx")(function* ({
 	readonly plan: LineRun.Plan;
 	readonly runtime: RuntimeSchema.Type;
 }) {
+	// Payments precede material cleanup: a consumed ownership tree may contain a payer.
+	const inputs = Array.from(plan.input.entries());
 	return yield* Effect.reduce(
-		plan.input,
+		[
+			...inputs.filter(([, input]) => input.type === "counter"),
+			...inputs.filter(([, input]) => input.type === "materials"),
+		],
 		(): RuntimeEventResult => ({
 			events: [],
 			runtime,
 		}),
-		(state, input, inputIndex) =>
+		(state, [inputIndex, input]) =>
 			applyInputRunPlanFx({
 				jobId: job.id,
 				ownerItemId: plan.ownerItemId,

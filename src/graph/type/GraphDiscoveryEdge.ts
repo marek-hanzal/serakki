@@ -20,7 +20,7 @@ export interface GraphDiscoveryEdge {
 		| "outcomeConditionField"
 		| "influenceIndex"
 	> & {
-		readonly inputType?: "materials";
+		readonly inputType?: "materials" | "counter";
 		readonly mode?: "consume" | "reserve";
 		readonly distance?: ConditionQuerySchema.Type["distance"];
 		readonly quantityMin?: number;
@@ -31,6 +31,7 @@ export interface GraphDiscoveryEdge {
 		readonly counterMaxInclusive?: boolean;
 		readonly counterOperation?: "add" | "subtract";
 		readonly counterAmount?: number;
+		readonly counterCost?: number;
 		readonly x?: number;
 		readonly y?: number;
 	};

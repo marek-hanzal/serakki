@@ -4,7 +4,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
-import { resolveInputRunFn } from "~/production-input/fn/resolveInputRunFn";
+import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace evaluateLineFx {
@@ -42,17 +42,13 @@ export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
 		subjectItemId: ownerItemId,
 		runtime,
 	});
-	const input: InputRun.Resolution[] = [];
-	for (const [inputIndex, configuredInput] of line.input.entries()) {
-		const resolved = resolveInputRunFn({
-			input: configuredInput,
-			inputIndex,
-			ownerItemId,
-			executionUid,
-			runtime,
-		});
-		input.push(resolved);
-	}
+	const input = yield* resolveLineInputsFx({
+		inputs: line.input,
+		ownerItemId,
+		executionUid,
+		origin,
+		runtime,
+	});
 	const plans: InputRun.Plan[] = [];
 	for (const resolved of input) {
 		if (!resolved.resolution.ready || resolved.plan === undefined)

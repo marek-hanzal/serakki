@@ -3,12 +3,12 @@ import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIn
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
-import type { InputSchema } from "~/production-input/schema/InputSchema";
+import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
 
 export namespace resolveInputRunFn {
 	export interface Props {
-		readonly input: InputSchema.Type;
+		readonly input: MaterialSchema.Type;
 		readonly inputIndex: NonNegativeIntegerSchema.Type;
 		readonly executionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;

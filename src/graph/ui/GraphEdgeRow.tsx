@@ -447,6 +447,18 @@ export const GraphEdgeRow = ({
 				{annotations.input?.type !== "materials" ? null : (
 					<span>{annotations.input.mode === "consume" ? "Consume" : "Reserve"}</span>
 				)}
+				{match(annotations.input)
+					.with(
+						{
+							type: "counter",
+						},
+						({ cost }) => (
+							<span className="font-semibold tabular-nums text-accent">
+								−{cost} · Paid at start
+							</span>
+						),
+					)
+					.otherwise(() => null)}
 				{annotations.setIndex === undefined ? null : (
 					<span>
 						{annotations.alternative ? "Alternative set" : "Output set"}{" "}
@@ -478,9 +490,38 @@ export const GraphEdgeRow = ({
 							operation={operation}
 							nodes={nodes}
 						/>
-						{annotations.input === undefined ? null : (
-							<QueryDetail query={annotations.input.query} />
-						)}
+						{match(annotations.input)
+							.with(
+								{
+									type: "materials",
+								},
+								({ query }) => <QueryDetail query={query} />,
+							)
+							.with(
+								{
+									type: "counter",
+									target: {
+										type: "query",
+									},
+								},
+								({ target }) => <QueryDetail query={target.query} />,
+							)
+							.with(
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+								},
+								() => (
+									<DetailFact
+										label="Payer"
+										value="This Item"
+									/>
+								),
+							)
+							.with(undefined, () => null)
+							.exhaustive()}
 						{annotations.outcome?.type === "item" ? (
 							<DetailFacts>
 								{annotations.outcome.spaceUid === undefined ? null : (

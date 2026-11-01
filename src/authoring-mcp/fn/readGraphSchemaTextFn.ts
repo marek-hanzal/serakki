@@ -7,6 +7,8 @@ import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-material":
 		"Selected material item → line owner; compact metadata identifies quantity and consume/reserve mode.",
+	"counter-input":
+		"Selected Item-local Counter → Line owner. This is an exact cost paid by one instance at Production start, never delivered material or an acquisition-flow source. Compact metadata retains input index, cost and query distance.",
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
 	"line-condition":
 		"Line owner → its referenced Condition. Definitions own enable/disable; Production uses own show/hide. Each occurrence keeps conditionField, operation identity and its exact definition or binding source path. This is a reference, not a production or consumption relation.",

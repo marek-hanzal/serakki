@@ -204,7 +204,7 @@ export const ItemSchema = z
 						index,
 						"lineUid",
 					],
-					message: `Line ${line.title} requires material delivery. Use it in Production; immediate reactions require input-free Lines.`,
+					message: `Line ${line.title} requires Production inputs. Immediate reactions require input-free Lines.`,
 				});
 			}
 	})

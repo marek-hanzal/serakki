@@ -23,6 +23,7 @@ export const CounterRuleFields = ({
 		data-ui="CounterRuleFields"
 	>
 		<CounterTargetControl
+			showTargetChoice={false}
 			ownerItem={ownerItem}
 			target={value.target}
 			counterUid={value.counterUid}
@@ -35,7 +36,7 @@ export const CounterRuleFields = ({
 			}
 		/>
 		<div className="grid grid-cols-2 items-start gap-4">
-			<div className="grid gap-3">
+			<div className="grid grid-cols-2 items-start gap-3">
 				<StudioNumberControl
 					label="Minimum value"
 					value={value.min ?? Number.NaN}
@@ -76,7 +77,7 @@ export const CounterRuleFields = ({
 					}
 				/>
 			</div>
-			<div className="grid gap-3">
+			<div className="grid grid-cols-2 items-start gap-3">
 				<StudioNumberControl
 					label="Maximum value"
 					value={value.max ?? Number.NaN}

@@ -1,10 +1,18 @@
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
+import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
+import type { CounterInputSchema } from "~/production-input/schema/CounterInputSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
+import { Gauge } from "lucide-react";
+import { match } from "ts-pattern";
 
-const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
-	const rowClassName =
-		"flex min-w-0 items-center justify-between gap-4 border-l-2 border-accent text-sm";
+const InputRowClassName =
+	"flex min-w-0 items-center justify-between gap-4 border-l-2 border-accent text-sm";
+
+const MaterialInput = ({ input }: { readonly input: MaterialSchema.Type }) => {
 	const eyebrow = (
 		<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
 			{input.mode === "consume" ? "Consumed" : "Reserved"}
@@ -12,7 +20,7 @@ const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
 	);
 	return (
 		<div
-			className={rowClassName}
+			className={InputRowClassName}
 			data-ui="StudioProductionLineInput"
 		>
 			<QueryDetail
@@ -26,13 +34,70 @@ const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
 	);
 };
 
-/** Presents every material requirement for one production line. */
+const CounterInput = ({
+	input,
+	ownerItem,
+}: {
+	readonly input: CounterInputSchema.Type;
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+}) => {
+	const project = useStudioProject();
+	const presentation = readCounterInputPresentationFn({
+		input,
+		ownerItem,
+		items: project.config.itemById,
+	});
+	return (
+		<div
+			className={InputRowClassName}
+			data-ui="StudioProductionLineCounterInput"
+		>
+			<div className="grid min-w-0 gap-2 pl-3">
+				<div>
+					<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
+						Counter cost
+					</span>
+					<p className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
+						<Gauge className="size-4 shrink-0 text-accent" />
+						{presentation.counterLabel}
+					</p>
+				</div>
+				{match(input.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => <span className="text-xs text-muted">{presentation.payerLabel}</span>,
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) => (
+							<QueryDetail
+								query={query}
+								heading="One payer"
+							/>
+						),
+					)
+					.exhaustive()}
+			</div>
+			<p className="shrink-0 text-right text-lg font-bold tabular-nums text-foreground">
+				−{presentation.costLabel}
+			</p>
+		</div>
+	);
+};
+
+/** Presents material ownership and Counter payments as distinct authored requirements. */
 export const ProductionLineInputs = ({
 	emptyLabel,
 	input,
+	ownerItem,
 }: {
 	readonly emptyLabel?: string;
 	readonly input: readonly LineInputSchema.Type[];
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
 }) => {
 	return (
 		<section
@@ -43,12 +108,33 @@ export const ProductionLineInputs = ({
 				<p className="py-3 text-sm text-muted">{emptyLabel ?? "No inputs"}</p>
 			) : (
 				<div className="flex flex-col gap-3">
-					{input.map((entry, index) => (
-						<LineInput
-							input={entry}
-							key={entry.type + ":" + index}
-						/>
-					))}
+					{input.map((entry, index) =>
+						match(entry)
+							.with(
+								{
+									type: "materials",
+								},
+								(material) => (
+									<MaterialInput
+										input={material}
+										key={`materials:${index}`}
+									/>
+								),
+							)
+							.with(
+								{
+									type: "counter",
+								},
+								(counter) => (
+									<CounterInput
+										input={counter}
+										ownerItem={ownerItem}
+										key={`counter:${index}`}
+									/>
+								),
+							)
+							.exhaustive(),
+					)}
 				</div>
 			)}
 		</section>

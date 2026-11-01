@@ -36,10 +36,16 @@ CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CAST(substr(CAST(
  FROM graph_operations WHERE execution_uid IS NOT NULL;
 CREATE INDEX line_uses_line ON line_uses(line_uid);
 CREATE TABLE line_inputs AS SELECT l.uid AS line_uid, i.key AS input_index,
+ l.item_uid AS owner_item_uid, json_extract(i.value,'$.type') AS type,
  json_extract(i.value,'$.query.selector.itemUid') AS item_uid,
  json_extract(i.value,'$.mode') AS mode,
  json_extract(i.value,'$.quantity.min') AS quantity_min,
- json_extract(i.value,'$.quantity.max') AS quantity_max, i.value AS json
+ json_extract(i.value,'$.quantity.max') AS quantity_max,
+ json_extract(i.value,'$.counterUid') AS counter_uid,
+ CASE WHEN json_extract(i.value,'$.type')='counter' THEN coalesce(json_extract(i.value,'$.target.query.selector.itemUid'),l.item_uid) END AS counter_owner_item_uid,
+ json_extract(i.value,'$.target.type') AS counter_target_type,
+ json_extract(i.value,'$.target.query.distance') AS counter_distance,
+ json_extract(i.value,'$.cost') AS counter_cost, i.value AS json
  FROM lines l, json_each(l.json,'$.input') i;
 CREATE INDEX line_inputs_line ON line_inputs(line_uid);
 CREATE INDEX line_inputs_item ON line_inputs(item_uid);
@@ -132,7 +138,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		line_uses:
 			"One bound use of a Line: production, interval or lifetime. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid is the engine execution identity; source_uid is the authored consumer identity. owner_item_uid -> items.uid qualifies show/hide Condition and Influence references; artwork_uid belongs only to Production. runtime_ms is work duration (timers execute immediately); timer scheduling is on items. weight is timer selection weight; production weight is NULL.",
 		line_inputs:
-			"One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; item_uid -> items.uid. quantity_min/max are material bounds; NULL max means unbounded. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
+			"One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_item_uid is the Line owner. type distinguishes materials and counter. Materials use item_uid -> items.uid, mode and quantity_min/max; NULL max means unbounded. Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters, with counter_target_type, optional counter_distance and counter_cost. One queried payer supplies the entire cost at Production start; this is not Item delivery or an inferred runtime payment. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
 		merges: "One authored directional Merge or receiver-owned transport, keyed by (item_uid,merge_index). item_uid,target_item_uid,result_item_uid -> items.uid. NULL target is valid for Space transport. Inspect json for destinations and full policy.",
 		outcome_sets:
 			"One alternative set per graph operation, keyed by (operation_id,set_index). operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_item_uid qualifies their enable/disable references into conditions.",

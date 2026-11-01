@@ -19,7 +19,38 @@ export const readCapabilityRelatedTermsFn = (
 				input: P.array(P._),
 			},
 			(line) => [
-				...line.input.map(({ query }) => query.selector.itemUid),
+				...line.input.flatMap((input) =>
+					match(input)
+						.with(
+							{
+								type: "materials",
+							},
+							({ query }) => [
+								query.selector.itemUid,
+							],
+						)
+						.with(
+							{
+								type: "counter",
+								target: {
+									type: "query",
+								},
+							},
+							({ target }) => [
+								target.query.selector.itemUid,
+							],
+						)
+						.with(
+							{
+								type: "counter",
+								target: {
+									type: "self",
+								},
+							},
+							() => [],
+						)
+						.exhaustive(),
+				),
 				...readLineConditionItemUidsFn(line, logic),
 			],
 		)

@@ -15,6 +15,23 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 				wolf: itemFn("wolf", {
 					lines: [
 						lineFn("transform", {
+							input: [
+								{
+									type: "counter",
+									counterUid: "energy",
+									cost: 0.25,
+									target: {
+										type: "query",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "fed",
+											},
+											distance: "close",
+										},
+									},
+								},
+							],
 							outcome: [
 								{
 									...constantOutcomeConditions,
@@ -106,6 +123,36 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 	);
 	const index = compileGraphOperationIndexFn(facts);
 	const line = index.operations.find(({ operation }) => operation.kind === "line")!;
+	const counterNode = readGraphLogicIdFn({
+		kind: "counter",
+		ownerItemUid: "fed",
+		uid: "energy",
+	});
+	const cost = facts.edges.find(({ kind }) => kind === "counter-input");
+	expect(cost).toMatchObject({
+		from: counterNode,
+		to: "item:wolf",
+		annotations: {
+			input: {
+				type: "counter",
+				cost: 0.25,
+			},
+			inputIndex: 0,
+		},
+	});
+	expect(index.participants).toContainEqual({
+		operationId: line.operation.id,
+		nodeId: counterNode,
+		role: "input",
+		edgeId: cost?.id,
+	});
+	expect(line.sources).toEqual([
+		{
+			node: "item:wolf",
+			role: "owner",
+		},
+	]);
+	expect(facts.edges.some(({ kind }) => kind === "line-material")).toBe(false);
 	expect(facts.edges.find(({ kind }) => kind === "counter-outcome")).toMatchObject({
 		from: "item:wolf",
 		to: readGraphLogicIdFn({

@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
 import type { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 
@@ -8,7 +9,7 @@ export namespace assertLineEnqueueConditionsFx {
 	}
 }
 
-/** Queue admission can wait for missing material, but not for unavailable Conditions or duration. */
+/** Queue admission can wait for missing material, but never spends or reserves Counter payments. */
 export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditionsFx")(function* ({
 	resolution,
 }: assertLineEnqueueConditionsFx.Props) {
@@ -25,5 +26,20 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 		return yield* new LineRunUnavailableError({
 			...identity,
 			reason: "disabled",
+		});
+	const inputIndex = resolution.run.input.findIndex(({ resolution }) =>
+		isMatching(
+			{
+				type: "counter",
+				ready: false,
+			},
+			resolution,
+		),
+	);
+	if (inputIndex !== -1)
+		return yield* new LineRunUnavailableError({
+			...identity,
+			reason: "input-unavailable",
+			inputIndex,
 		});
 });

@@ -3,6 +3,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe, expect, it } from "vitest";
 
 import { resolveInputRunFn } from "~/production-input/fn/resolveInputRunFn";
+import { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { InputRuntimeItemSchema } from "~/game-runtime/schema/InputRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
@@ -91,7 +92,7 @@ describe("resolveInputRunFn", () => {
 			defaultProductionByOwnerItemId: {},
 		} satisfies RuntimeSchema.Type;
 		const result = resolveInputRunFn({
-			input: workshopLine.input[0],
+			input: MaterialSchema.parse(workshopLine.input[0]),
 			inputIndex: 0,
 			executionUid: readItemLineUseUidFn({
 				type: "production",

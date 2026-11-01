@@ -1,4 +1,5 @@
 import { Gauge } from "lucide-react";
+import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
@@ -22,10 +23,14 @@ export const CounterTargetControl = ({
 	ownerItem,
 	target,
 	counterUid,
+	description = "This Item means the exact Item running the action. Selected Items uses the ordinary search area: a Rule accepts any matching instance, while an outcome changes every matching instance.",
+	showTargetChoice = true,
 	validationIssues = [],
 	onChangeFn,
 }: CounterTargetControl.Value & {
 	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly description?: ReactNode;
+	readonly showTargetChoice?: boolean;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: CounterTargetControl.Value) => void;
 }) => {
@@ -51,42 +56,44 @@ export const CounterTargetControl = ({
 			className="grid min-w-0 gap-4"
 			data-ui="CounterTargetControl"
 		>
-			<StudioChoiceControl
-				label="Whose Counter?"
-				description="This Item means the exact Item running the action. Selected Items uses the ordinary search area: a Rule accepts any matching instance, while an outcome changes every matching instance."
-				value={target.type}
-				error={readStudioFormValidationErrorFn(validationIssues, "target")}
-				options={[
-					{
-						value: "self",
-						label: "This Item",
-					},
-					{
-						value: "query",
-						label: "Selected Items",
-					},
-				]}
-				onChangeFn={(type) =>
-					onChangeFn({
-						target:
-							type === "self"
-								? {
-										type: "self",
-									}
-								: {
-										type: "query",
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "",
+			{showTargetChoice ? (
+				<StudioChoiceControl
+					label="Whose Counter?"
+					description={description}
+					value={target.type}
+					error={readStudioFormValidationErrorFn(validationIssues, "target")}
+					options={[
+						{
+							value: "self",
+							label: "This Item",
+						},
+						{
+							value: "query",
+							label: "Selected Items",
+						},
+					]}
+					onChangeFn={(type) =>
+						onChangeFn({
+							target:
+								type === "self"
+									? {
+											type: "self",
+										}
+									: {
+											type: "query",
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "",
+												},
+												distance: "any",
 											},
-											distance: "any",
 										},
-									},
-						counterUid: "",
-					})
-				}
-			/>
+							counterUid: "",
+						})
+					}
+				/>
+			) : null}
 			{match(target)
 				.with(
 					{

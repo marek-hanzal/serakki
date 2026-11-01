@@ -2,6 +2,7 @@ import type { GraphEdge } from "~/graph/type/GraphEdge";
 
 export const GraphEdgeKindLabels = {
 	"line-material": "Line material",
+	"counter-input": "Counter cost",
 	"line-item-outcome": "Line output",
 	"line-condition": "Line condition",
 	"line-influence": "Line influence",

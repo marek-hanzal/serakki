@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { InputSchema } from "~/production-input/schema/InputSchema";
+import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 
 const state = vi.hoisted(
 	(): {
@@ -91,8 +91,8 @@ const createContainer = () => {
 
 const renderInput = async (
 	root: ReturnType<typeof createRoot>,
-	input: InputSchema.Type,
-	onChangeFn: (input: InputSchema.Type) => void = () => undefined,
+	input: MaterialSchema.Type,
+	onChangeFn: (input: MaterialSchema.Type) => void = () => undefined,
 ) => {
 	await act(async () => {
 		root.render(

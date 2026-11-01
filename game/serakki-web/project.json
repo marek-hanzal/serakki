@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793490381402,
+	"revision": 1793491898003,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1759,7 +1759,7 @@
 						"uid": "noz4jbvwhwqtvseuep4gm23z",
 						"title": "Saw two planks",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "f238fdd7-3be0-520c-a46c-084e84c28837",
+						"disable": "b5f4b188-81b4-5901-9227-18bcfac64390",
 						"input": [
 							{
 								"type": "materials",
@@ -1775,6 +1775,14 @@
 									"min": 1,
 									"max": 1
 								}
+							},
+							{
+								"type": "counter",
+								"target": {
+									"type": "self"
+								},
+								"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+								"cost": 1
 							}
 						],
 						"outcome": [
@@ -1792,17 +1800,6 @@
 													"max": 2
 												},
 												"placement": "drop",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											},
-											{
-												"type": "counter",
-												"target": {
-													"type": "self"
-												},
-												"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-												"operation": "subtract",
-												"amount": 1,
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											},
@@ -1937,24 +1934,6 @@
 						]
 					},
 					{
-						"uid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
-						"title": "A moment to rest",
-						"rules": [
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-								"minInclusive": true,
-								"maxInclusive": false,
-								"not": false,
-								"max": 1,
-								"hintTrue": "Rest for a moment before returning to the bench."
-							}
-						]
-					},
-					{
 						"uid": "f439d835-8222-557f-af87-2384b7e28241",
 						"title": "Weary hands",
 						"rules": [
@@ -2038,20 +2017,6 @@
 						"ruleSets": [
 							{
 								"ruleSetUid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "f238fdd7-3be0-520c-a46c-084e84c28837",
-						"title": "Work unavailable",
-						"ruleSets": [
-							{
-								"ruleSetUid": "7c256642-a603-589f-b202-fa7adda8ce9f",
-								"not": false
-							},
-							{
-								"ruleSetUid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
 								"not": false
 							}
 						]
@@ -8287,16 +8252,6 @@
 					"target": {
 						"type": "ruleset",
 						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
-						"ruleSetUid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
-						"field": "hint"
-					},
-					"value": "Rest for a moment before returning to the bench.",
-					"translation": "Než se vrátíš k práci, chvíli si odpočiň."
-				},
-				{
-					"target": {
-						"type": "ruleset",
-						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
 						"ruleSetUid": "f439d835-8222-557f-af87-2384b7e28241",
 						"field": "hint"
 					},
@@ -8361,16 +8316,6 @@
 					},
 					"value": "Rest for a moment to regain focus and ease fatigue.",
 					"translation": "休息片刻，恢复专注并减轻疲劳。"
-				},
-				{
-					"target": {
-						"type": "ruleset",
-						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
-						"ruleSetUid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
-						"field": "hint"
-					},
-					"value": "Rest for a moment before returning to the bench.",
-					"translation": "先休息一会儿，再回到工作台。"
 				},
 				{
 					"target": {

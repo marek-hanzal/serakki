@@ -9,12 +9,22 @@ export namespace InputRun {
 		readonly itemId: IdSchema.Type;
 	}
 
-	export interface Plan {
+	export interface MaterialPlan {
 		readonly type: "materials";
 		readonly mode: ModeSchema.Type;
 		readonly quantity: NonNegativeIntegerSchema.Type;
 		readonly item: readonly ItemPlan[];
 	}
+
+	export interface CounterPlan {
+		readonly type: "counter";
+		readonly itemId: IdSchema.Type;
+		readonly itemUid: IdSchema.Type;
+		readonly counterUid: IdSchema.Type;
+		readonly cost: number;
+	}
+
+	export type Plan = MaterialPlan | CounterPlan;
 
 	export interface MaterialResolution {
 		readonly type: "materials";
@@ -28,8 +38,21 @@ export namespace InputRun {
 		readonly ready: boolean;
 	}
 
+	export interface CounterResolution {
+		readonly type: "counter";
+		readonly counterUid: IdSchema.Type;
+		readonly cost: number;
+		/** Greatest remaining spendable value of one candidate, never a sum of candidates. */
+		readonly available: number;
+		readonly ready: boolean;
+		readonly payer?: {
+			readonly itemId: IdSchema.Type;
+			readonly itemUid: IdSchema.Type;
+		};
+	}
+
 	export interface Resolution {
-		readonly resolution: MaterialResolution;
+		readonly resolution: MaterialResolution | CounterResolution;
 		readonly plan?: Plan;
 	}
 }
