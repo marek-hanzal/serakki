@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
+import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
 import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 
 const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplatesFx());
@@ -32,6 +33,7 @@ export default defineConfig({
 	plugins: [
 		markdownHtmlPlugin,
 		registrationArtworkPlugin,
+		wikiPlugin,
 	],
 	resolve: {
 		alias: {

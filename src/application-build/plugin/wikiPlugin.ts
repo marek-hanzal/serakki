@@ -12,12 +12,14 @@ export const wikiPlugin: Plugin = {
 	enforce: "pre",
 	async load(id) {
 		const [file, query] = id.split("?");
-		if (query !== "wiki-index" && query !== "wiki-html") return null;
+		const parameters = new URLSearchParams(query);
+		const isIndex = parameters.has("wiki-index");
+		if (!isIndex && !parameters.has("wiki-html")) return null;
 		const source = relative(wikiRoot, resolve(file)).split(sep).join("/");
 		if (source.startsWith("../") || source.startsWith("_internal/") || !source.endsWith(".md"))
 			throw new Error(`Invalid wiki source: ${source}`);
 		this.addWatchFile(file);
 		const compiled = await Effect.runPromise(compileWikiDocumentFx(file, source.slice(0, -3)));
-		return `export default ${JSON.stringify(query === "wiki-index" ? compiled.document : compiled.html)};`;
+		return `export default ${JSON.stringify(isIndex ? compiled.document : compiled.html)};`;
 	},
 };
