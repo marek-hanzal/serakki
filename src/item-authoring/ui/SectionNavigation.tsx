@@ -71,6 +71,7 @@ const SectionGroups = [
 		icon: Compass,
 		sections: [
 			"groups",
+			"diagnostics",
 			"chain",
 			"paths",
 			"connections",

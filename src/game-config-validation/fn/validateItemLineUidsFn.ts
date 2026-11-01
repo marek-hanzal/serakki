@@ -7,6 +7,7 @@ import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/Diagno
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 import { readItemDefaultProductionConflictsFn } from "./readItemDefaultProductionConflictsFn";
+import { readMissingDefaultProductionDiagnosticsFn } from "~/game-config-diagnostic/fn/readMissingDefaultProductionDiagnosticsFn";
 
 export namespace validateItemLineUidsFn {
 	export interface Props {
@@ -22,36 +23,7 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 	const firstProductionByUid = new Map<IdSchema.Type, DiagnosticPathSchema.Type>();
 	for (const [ownerItemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(ownerItemUid);
-		if (!(item.production?.lines.some((line) => line.default) ?? false)) {
-			for (const [purpose, required] of [
-				[
-					"ui",
-					item.ui === "simple-production",
-				],
-				[
-					"trigger",
-					item.trigger === "default-production",
-				],
-			] as const) {
-				if (!required) continue;
-				diagnostics.push({
-					code: DiagnosticCodeEnumSchema.enum.ItemMissingDefaultProduction,
-					severity: DiagnosticSeverityEnumSchema.enum.Warning,
-					ownerItemUid,
-					purpose,
-					path: [
-						"items",
-						ownerItemUid,
-						purpose,
-					],
-					source,
-					message:
-						purpose === "ui"
-							? "Simple Production UI has no authored Default Production. Choose a Default or another interface."
-							: "Default Production trigger has no authored Default Production. Activation opens the selected Item interface instead.",
-				});
-			}
-		}
+		diagnostics.push(...readMissingDefaultProductionDiagnosticsFn(ownerItemUid, item, source));
 		for (const conflict of readItemDefaultProductionConflictsFn(ownerItemUid, item)) {
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ProductionMultipleSelections,

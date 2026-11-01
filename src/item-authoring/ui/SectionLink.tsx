@@ -8,6 +8,7 @@ import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor"
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import {
 	Factory,
+	ClipboardCheck,
 	Gauge,
 	GitBranch,
 	Hourglass,
@@ -48,6 +49,7 @@ const SectionIcons = {
 	chain: Link2,
 	paths: Route,
 	connections: Network,
+	diagnostics: ClipboardCheck,
 	notes: StickyNote,
 	delete: Trash2,
 } as const satisfies Record<SectionId, LucideIcon>;

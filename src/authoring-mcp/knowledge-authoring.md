@@ -2,6 +2,18 @@
 
 Read the current project revision before editing, use focused Item, Line, and Space tools, and use `schema` with `format: "text"` for compact write shapes or `format: "json"` for exact JSON. Use `knowledge_search` to find a workflow, then request its authoring topic excerpts. For Board authoring, find a Space with `space_collection`, inspect its map and free cells with `space_read({ format: "text" })`, edit individual placements with `edit_space_cells`, and assign a starting Space with `set_start_space`. A stale revision requires a fresh read.
 
+## Item Diagnostics
+
+Hint: item_diagnostics warnings advisories payment Counter live gate Default Production bounds report export
+
+Use `item_diagnostics({ itemUid })` before changing a surprising configuration. It returns readable text only: findings, reasons, exact source JSON Pointers, practical remedies, accepted project revision and a canonical-config SHA-256 snapshot. No JSON report or `structuredContent` is provided. It uses the same analysis as Studio **Item → Explore → Diagnostics** and that tab's full `.txt` export. Accepted memory revision is not confirmation of disk autosave.
+
+The checks cover missing authored Default for Simple Production UI / Default Production trigger, Production Counter payments also read by a live Line Enable/Disable gate, and invalid Counter bounds under explicit assumed activations. A configured but temporarily hidden/unavailable/running/unaffordable Default is not missing. Full Production UI with Open needs no Default. Live-gate advice follows Item-local Conditions/RuleSets/Rules and exact Counter namespaces, preserving AND/OR/NOT/veto uncertainty. Self/self is exact; query overlap is possible, never an assertion that the selected payer makes the complete gate fail. Show/Hide and immediate consumers do not control Production continuation. Remove a redundant live affordability gate only when ongoing balance is not intended; Counter Input already checks/pays at start.
+
+Bounds advice reuses canonical arithmetic for the first 32 distinct selected Conditions alone (UID order) and all selected Conditions together; Influences sharing a Condition switch together. Each finding states its assumed activation and selected changes. Conditions, dependency triggers and other combinations are not evaluated, and contradictory/equivalent Conditions are not solved. The assumed state may be unreachable. Valid feedback, saturation and ordinary insufficient funds are not errors. This report does not establish release safety for every used bound combination.
+
+Page defaults to 1, limit to 10 (1–25). Copy both `revision` and `snapshotId` into later page requests to reject stale content, including same-revision external Refresh. Read the displayed range/total and next-page instruction. A paged finding shows up to eight source paths with an explicit omitted count; export from Studio for all sources. Pages exceeding 32 KiB fail without partial output; lower the limit or use that export. Relevant accepted edits and Refresh produce a fresh report; gameplay and unsaved drafts are not analyzed. No supported findings means only that this catalogue found no pitfalls, not that gameplay is safe or complete. Fixes use normal revision-guarded authoring; Diagnostics never fixes content, blocks Save/Build or advances the Board.
+
 ## Reusable logic catalogues
 
 Hint: item_read edit_item edit_items ruleSets conditions influences local owner UID

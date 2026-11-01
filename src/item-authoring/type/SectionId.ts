@@ -14,6 +14,7 @@ const SectionIds = [
 	"lifetime",
 	"reactions",
 	"connections",
+	"diagnostics",
 	"chain",
 	"paths",
 	"notes",

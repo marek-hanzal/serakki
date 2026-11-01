@@ -1,12 +1,17 @@
 import { match } from "ts-pattern";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import { CounterBoundsSchema } from "~/counter/schema/CounterBoundsSchema";
-import type { evaluateInfluenceFx } from "~/influence/fx/evaluateInfluenceFx";
+import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 
 /** Each endpoint scales its authored base, then receives signed adjustments; round once. */
 export const resolveCounterBoundsFn = (
 	counter: CounterSchema.Type,
-	influences: readonly evaluateInfluenceFx.Result[],
+	influences: readonly {
+		readonly influence: InfluenceSchema.Type;
+		readonly condition: {
+			readonly active: boolean;
+		};
+	}[],
 ): CounterBoundsSchema.Type | undefined => {
 	const factors = {
 		min: 1,

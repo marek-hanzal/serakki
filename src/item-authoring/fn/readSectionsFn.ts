@@ -75,6 +75,10 @@ const FormSections = [
 const DetailSections = [
 	...FormSections,
 	{
+		id: "diagnostics",
+		label: "Diagnostics",
+	},
+	{
 		id: "chain",
 		label: "Chain",
 		shortcut: "h",

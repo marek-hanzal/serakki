@@ -109,7 +109,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-config` | Completed authored aggregate and loaded-config capability | [`src/game-config/README.md`](src/game-config/README.md) |
 | `game-config-source` | Portable project layout, source schemas and discovery | [`src/game-config-source/schema/ProjectSchema.ts`](src/game-config-source/schema/ProjectSchema.ts) |
 | `game-config-resource` | Typed visual/Music/SFX source descriptors, discovery, bounded admission and usage | [`src/game-config-resource/schema/ResourceSchema.ts`](src/game-config-resource/schema/ResourceSchema.ts) |
-| `game-config-diagnostic` | Provenance-aware validation diagnostics | [`src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts`](src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts) |
+| `game-config-diagnostic` | Provenance-aware validation diagnostics and shared read-only Item advisories/text reports | [`GameDiagnosticsSchema`](src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts), [`readItemDiagnosticsFn`](src/game-config-diagnostic/fn/readItemDiagnosticsFn.ts) |
 | `game-config-validation` | Completed-config semantic validation | [`src/game-config-validation/fx/validateGameConfigFx.ts`](src/game-config-validation/fx/validateGameConfigFx.ts) |
 | `game-config-compiler` | Deterministic source assembly and blocking gate | [`src/game-config-compiler/fx/compileGameDirectoryFx.ts`](src/game-config-compiler/fx/compileGameDirectoryFx.ts) |
 | `application-version` | Serakki writer provenance and major-only admission | [`src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts`](src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |

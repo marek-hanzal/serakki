@@ -23,6 +23,8 @@ import { readProjectValidationTextFx } from "~/authoring-mcp/fx/readProjectValid
 import { renameItemFx } from "~/authoring-mcp/fx/renameItemFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
+import { readItemDiagnosticsFn } from "~/game-config-diagnostic/fn/readItemDiagnosticsFn";
+import { formatItemDiagnosticsTextFn } from "~/game-config-diagnostic/fn/formatItemDiagnosticsTextFn";
 
 const McpProjectRevisionSchema = z.number().int().nonnegative().meta({
 	id: "McpProjectRevisionSchema",
@@ -72,6 +74,58 @@ const ItemDeleteImpactInputSchema = z
 		title: "Item delete impact tool input",
 		description: "The item whose deletion impact should be inspected.",
 	});
+
+const ItemDiagnosticsInputSchema = z
+	.object({
+		itemUid: IdSchema.describe("The exact Item definition to diagnose."),
+		revision: McpProjectRevisionSchema.optional().describe(
+			"Optional accepted-revision guard, useful when paging an earlier report.",
+		),
+		snapshotId: IdSchema.optional().describe(
+			"Optional config snapshot returned by this report; pins paging even after same-revision external Refresh.",
+		),
+		page: z.number().int().min(1).default(1),
+		limit: z.number().int().min(1).max(25).default(10),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:item-diagnostics-input",
+		title: "Item Diagnostics input",
+		description:
+			"Read-only, non-blocking authoring advisories from one accepted configuration snapshot. Text only, with one-based pagination.",
+	});
+
+const readItemDiagnosticsTextFx = Effect.fn("readItemDiagnosticsTextFx")(function* (
+	project: ProjectPayloadSchema.Type,
+	input: z.output<typeof ItemDiagnosticsInputSchema>,
+) {
+	if (input.revision !== undefined && input.revision !== project.revision)
+		return yield* Effect.fail(
+			new Error(
+				`Diagnostics revision changed: expected ${input.revision}, current ${project.revision}. Reread page 1.`,
+			),
+		);
+	const report = readItemDiagnosticsFn({
+		config: project.config,
+		projectId: project.projectId,
+		revision: project.revision,
+		itemUid: input.itemUid,
+	});
+	if (report === undefined)
+		return yield* Effect.fail(new Error(`Item ${input.itemUid} does not exist.`));
+	if (input.snapshotId !== undefined && input.snapshotId !== report.snapshotId)
+		return yield* Effect.fail(
+			new Error("Diagnostics configuration snapshot changed. Reread page 1."),
+		);
+	const text = formatItemDiagnosticsTextFn(report, input);
+	if (new TextEncoder().encode(text).byteLength > 32 * 1024)
+		return yield* Effect.fail(
+			new Error(
+				"Diagnostics page exceeds 32 KiB. Retry with a smaller limit, or export the full text from Studio Diagnostics if one finding is too large.",
+			),
+		);
+	return text;
+});
 
 const DeleteItemInputSchema = z
 	.object({
@@ -199,6 +253,21 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	readonly server: McpServer;
 }) {
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
+	server.registerTool(
+		"item_diagnostics",
+		{
+			annotations: StudioToolAnnotations.readOnly,
+			description:
+				"Read actionable, non-blocking Item authoring advisories as text only, with exact sources, remedies and accepted revision. No Runtime or full Item dump. Paginated; optional revision guard. Coverage is limited and an empty report is not a gameplay safety proof.",
+			inputSchema: yield* createCatalogInputSchemaFx(ItemDiagnosticsInputSchema),
+		},
+		async (input) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.flatMap((project) => readItemDiagnosticsTextFx(project, input)),
+				),
+			),
+	);
 	server.registerTool(
 		"audio_collection",
 		{
