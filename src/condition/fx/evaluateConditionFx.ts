@@ -2,7 +2,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 import { Effect } from "effect";
-import { isMatching, match, P } from "ts-pattern";
+import { match, NonExhaustiveError, P } from "ts-pattern";
 import { z } from "zod";
 import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -11,6 +11,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
@@ -94,225 +95,184 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 			ruleIndex,
 			reason: "invalid-origin",
 		});
-	return yield* match(rule)
-		.with(
-			{
-				type: "in-space",
-			},
-			({ spaceUid }) =>
-				Effect.gen(function* () {
-					if (origin === undefined)
-						return yield* new ConditionEvaluationError({
+	// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: avoid ts-pattern dispatch allocation for every primitive.
+	switch (rule.type) {
+		case "in-space": {
+			const { spaceUid } = rule;
+			return yield* Effect.gen(function* () {
+				if (origin === undefined)
+					return yield* new ConditionEvaluationError({
+						definitionsUid: definitions.uid,
+						conditionUid,
+						ruleSetUid,
+						ruleIndex,
+						reason: "missing-origin",
+					});
+				// Context owns the admitted instance's active definition, even after a reset.
+				return (contextRuntime ?? runtime).spaceUidByInstance[origin.space] === spaceUid;
+			});
+		}
+		case "counter":
+			return yield* evaluateCounterRuleFx({
+				rule,
+				runtime,
+				contextRuntime,
+				subject,
+				subjectItemId,
+				origin,
+			}).pipe(
+				Effect.catchTag("CounterEvaluationError", (error) =>
+					Effect.fail(
+						new ConditionEvaluationError({
 							definitionsUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
-							reason: "missing-origin",
-						});
-					// Context owns the admitted instance's active definition, even after a reset.
-					return (
-						(contextRuntime ?? runtime).spaceUidByInstance[origin.space] === spaceUid
-					);
-				}),
-		)
-		.with(
-			{
-				type: "counter",
-			},
-			(rule) =>
-				evaluateCounterRuleFx({
-					rule,
-					runtime,
-					contextRuntime,
-					subject,
-					subjectItemId,
-					origin,
-				}).pipe(
-					Effect.catchTag("CounterEvaluationError", (error) =>
-						Effect.fail(
-							new ConditionEvaluationError({
-								definitionsUid: definitions.uid,
-								conditionUid,
-								ruleSetUid,
-								ruleIndex,
-								counterUid: rule.counterUid,
-								reason: match(error.reason)
-									.with("missing-origin", () => "missing-origin" as const)
-									.with("missing-subject", () => "missing-subject" as const)
-									.otherwise(() => "missing-counter" as const),
-							}),
-						),
+							counterUid: rule.counterUid,
+							reason: match(error.reason)
+								.with("missing-origin", () => "missing-origin" as const)
+								.with("missing-subject", () => "missing-subject" as const)
+								.otherwise(() => "missing-counter" as const),
+						}),
 					),
 				),
-		)
-		.with(
-			{
-				type: "constant",
-			},
-			({ value }) => Effect.succeed(value),
-		)
-		.with(
-			{
-				type: "time-fact",
-			},
-			({ atmosphereUid, fact }) =>
-				Effect.gen(function* () {
-					const lighting = yield* readTimeFactLightingFx(
-						{
-							definitions,
-							conditionUid,
-							ruleSetUid,
-							ruleIndex,
-						},
-						atmosphereUid,
-					);
-					return match(lighting)
-						.with(
-							{
-								type: "cycle",
-							},
-							({ timing }) => {
-								// Shared cycle projection is intentionally best effort at floating-point boundaries.
-								const { period, phase } = readGameTimeFn(
-									readAtmosphereCyclePositionFn(timing, runtime.time),
-								);
-								return fact === period || fact === phase;
-							},
-						)
-						.otherwise(() => false);
-				}),
-		)
-		.with(
-			{
-				type: "time",
-			},
-			({ min, max }) =>
-				Effect.succeed(
-					min <= max
-						? runtime.time >= min && runtime.time <= max
-						: runtime.time >= min || runtime.time <= max,
-				),
-		)
-		.with(
-			{
-				type: "pattern",
-			},
-			({ cells }) =>
-				origin === undefined
-					? Effect.fail(
-							new ConditionEvaluationError({
-								definitionsUid: definitions.uid,
-								conditionUid,
-								ruleSetUid,
-								ruleIndex,
-								reason: "missing-origin",
-							}),
-						)
-					: Effect.succeed(
-							matchesPatternFn({
-								cells,
-								origin,
-								items: runtime.items,
-							}),
-						),
-		)
-		.with(
-			{
-				type: P.union("illumination", "light-color"),
-			},
-			(rule) =>
-				Effect.gen(function* () {
-					if (origin === undefined)
-						return yield* new ConditionEvaluationError({
+			);
+		case "constant":
+			return yield* Effect.succeed(rule.value);
+		case "time-fact": {
+			const { atmosphereUid, fact } = rule;
+			return yield* Effect.gen(function* () {
+				const lighting = yield* readTimeFactLightingFx(
+					{
+						definitions,
+						conditionUid,
+						ruleSetUid,
+						ruleIndex,
+					},
+					atmosphereUid,
+				);
+				// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: avoid a second matcher allocation for each time fact.
+				switch (lighting.type) {
+					case "cycle": {
+						// Shared cycle projection is intentionally best effort at floating-point boundaries.
+						const { period, phase } = readGameTimeFn(
+							readAtmosphereCyclePositionFn(lighting.timing, runtime.time),
+						);
+						return fact === period || fact === phase;
+					}
+					case "off":
+					case "fixed":
+						return false;
+					default:
+						throw new NonExhaustiveError(lighting satisfies never);
+				}
+			});
+		}
+		case "time": {
+			const { min, max } = rule;
+			return yield* Effect.succeed(
+				min <= max
+					? runtime.time >= min && runtime.time <= max
+					: runtime.time >= min || runtime.time <= max,
+			);
+		}
+		case "pattern":
+			return yield* origin === undefined
+				? Effect.fail(
+						new ConditionEvaluationError({
 							definitionsUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
 							reason: "missing-origin",
-						});
-					const { illuminance, total } = yield* readTileLightingFx(
-						origin,
-						contextRuntime,
-					).pipe(
-						Effect.mapError((error) =>
-							match(error)
-								.with(P.instanceOf(z.ZodError), invalidOriginFn)
-								.with(
-									{
-										_tag: "LightingLocationError",
-									},
-									invalidOriginFn,
-								)
-								.otherwise((error) => error),
-						),
+						}),
+					)
+				: Effect.succeed(
+						matchesPatternFn({
+							cells: rule.cells,
+							origin,
+							items: runtime.items,
+						}),
 					);
-					return match(rule)
-						.with(
-							{
-								type: "illumination",
-							},
-							({ min, max }) =>
-								(min === undefined || illuminance >= min) &&
-								(max === undefined || illuminance <= max),
-						)
-						.with(
-							{
-								type: "light-color",
-							},
-							({ color, tolerance }) =>
-								compareLightColorFn({
-									total,
-									color,
-									tolerance,
-								}).accepted,
-						)
-						.exhaustive();
-				}),
-		)
-		.with(
-			{
-				type: P.union("exists", "count", "range"),
-			},
-			(rule) =>
-				Effect.gen(function* () {
-					if (origin === undefined)
-						return yield* new ConditionEvaluationError({
-							definitionsUid: definitions.uid,
-							conditionUid,
-							ruleSetUid,
-							ruleIndex,
-							reason: "missing-origin",
-						});
-					const quantity = (yield* queryFx({
-						candidates: "physical",
-						origin,
-						query: rule.query,
-					})).length;
-					return match(rule)
-						.with(
-							{
-								type: "exists",
-							},
-							() => quantity > 0,
-						)
-						.with(
-							{
-								type: "count",
-							},
-							({ count }) => quantity === count,
-						)
-						.with(
-							{
-								type: "range",
-							},
-							({ min, max }) =>
-								(min === undefined || quantity >= min) &&
-								(max === undefined || quantity <= max),
-						)
-						.exhaustive();
-				}),
-		)
-		.exhaustive();
+		case "illumination":
+		case "light-color":
+			return yield* Effect.gen(function* () {
+				if (origin === undefined)
+					return yield* new ConditionEvaluationError({
+						definitionsUid: definitions.uid,
+						conditionUid,
+						ruleSetUid,
+						ruleIndex,
+						reason: "missing-origin",
+					});
+				const { illuminance, total } = yield* readTileLightingFx(
+					origin,
+					contextRuntime,
+				).pipe(
+					Effect.mapError((error) =>
+						match(error)
+							.with(P.instanceOf(z.ZodError), invalidOriginFn)
+							.with(
+								{
+									_tag: "LightingLocationError",
+								},
+								invalidOriginFn,
+							)
+							.otherwise((error) => error),
+					),
+				);
+				// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: keep the light comparison free of matcher allocation.
+				switch (rule.type) {
+					case "illumination":
+						return (
+							(rule.min === undefined || illuminance >= rule.min) &&
+							(rule.max === undefined || illuminance <= rule.max)
+						);
+					case "light-color":
+						return compareLightColorFn({
+							total,
+							color: rule.color,
+							tolerance: rule.tolerance,
+						}).accepted;
+					default:
+						throw new NonExhaustiveError(rule satisfies never);
+				}
+			});
+		case "exists":
+		case "count":
+		case "range":
+			return yield* Effect.gen(function* () {
+				if (origin === undefined)
+					return yield* new ConditionEvaluationError({
+						definitionsUid: definitions.uid,
+						conditionUid,
+						ruleSetUid,
+						ruleIndex,
+						reason: "missing-origin",
+					});
+				const quantity = (yield* queryFx({
+					candidates: "physical",
+					origin,
+					query: rule.query,
+				})).length;
+				// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: avoid a second matcher allocation after the physical query.
+				switch (rule.type) {
+					case "exists":
+						return quantity > 0;
+					case "count":
+						return quantity === rule.count;
+					case "range":
+						return (
+							(rule.min === undefined || quantity >= rule.min) &&
+							(rule.max === undefined || quantity <= rule.max)
+						);
+					default:
+						throw new NonExhaustiveError(rule satisfies never);
+				}
+			});
+		default:
+			throw new NonExhaustiveError(rule satisfies never);
+	}
 });
 
 const evaluateRuleSetFx = Effect.fnUntraced(function* ({
@@ -478,104 +438,93 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				reason: "empty-ruleset",
 			});
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-			const query = match(rule)
-				.with(
-					{
-						type: "counter",
-						target: {
-							type: "query",
-						},
-					},
-					({ target }) => target.query,
-				)
-				.with(
-					{
-						type: P.union("exists", "count", "range"),
-					},
-					({ query }) => query,
-				)
-				.otherwise(() => undefined);
-			const selectors = match(rule)
-				.with(
-					{
-						type: "pattern",
-					},
-					({ cells }) =>
-						cells.flatMap(({ expect }) =>
-							match(expect)
-								.with(P.union("empty", "occupied"), () => [])
-								.otherwise((selector) => [
-									selector,
-								]),
-						),
-				)
-				.otherwise(() =>
-					query === undefined
-						? []
-						: [
-								query.selector,
-							],
-				);
-			for (const selector of selectors)
-				yield* match(selector)
-					.with(
-						{
-							type: "item",
-						},
-						({ itemUid }) =>
-							resolveItemFx({
-								itemUid,
-							}),
-					)
-					.with(
-						{
-							type: "group",
-						},
-						({ group }) =>
-							Effect.gen(function* () {
-								const config = yield* GameConfigFx;
-								if (
-									[
-										...config.itemById.values(),
-									].some((item) => item.groups?.includes(group))
-								)
-									return;
-								return yield* new ConditionEvaluationError({
-									definitionsUid: definitions.uid,
-									conditionUid,
-									ruleSetUid: ruleSet.uid,
-									ruleIndex,
-									group,
-									reason: "missing-group",
-								});
-							}),
-					)
-					.exhaustive();
-			const spatial = match(rule)
-				.with(
-					{
-						type: "counter",
-						target: {
-							type: "query",
-						},
-					},
-					() => true,
-				)
-				.with(
-					{
-						type: P.union(
-							"exists",
-							"count",
-							"range",
-							"illumination",
-							"light-color",
-							"pattern",
-							"in-space",
-						),
-					},
-					() => true,
-				)
-				.otherwise(() => false);
+			let selectors: readonly SelectorSchema.Type[];
+			let spatial: boolean;
+			// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: one dispatch replaces repeated selector and spatial pattern probes.
+			switch (rule.type) {
+				case "counter":
+					// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: narrow the real Counter target without allocating another matcher.
+					switch (rule.target.type) {
+						case "self":
+							selectors = [];
+							spatial = false;
+							break;
+						case "query":
+							selectors = [
+								rule.target.query.selector,
+							];
+							spatial = true;
+							break;
+						default:
+							throw new NonExhaustiveError(rule.target satisfies never);
+					}
+					break;
+				case "exists":
+				case "count":
+				case "range":
+					selectors = [
+						rule.query.selector,
+					];
+					spatial = true;
+					break;
+				case "pattern":
+					selectors = rule.cells.flatMap(({ expect }) =>
+						match(expect)
+							.with(P.union("empty", "occupied"), () => [])
+							.otherwise((selector) => [
+								selector,
+							]),
+					);
+					spatial = true;
+					break;
+				case "illumination":
+				case "light-color":
+				case "in-space":
+					selectors = [];
+					spatial = true;
+					break;
+				case "constant":
+				case "time-fact":
+				case "time":
+					selectors = [];
+					spatial = false;
+					break;
+				default:
+					throw new NonExhaustiveError(rule satisfies never);
+			}
+			for (const selector of selectors) {
+				// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: selectors are admitted without per-selector matcher allocation.
+				switch (selector.type) {
+					case "item":
+						yield* resolveItemFx({
+							itemUid: selector.itemUid,
+						});
+						break;
+					case "group": {
+						const { group } = selector;
+						yield* Effect.gen(function* () {
+							const config = yield* GameConfigFx;
+							if (
+								[
+									...config.itemById.values(),
+								].some((item) => item.groups?.includes(group))
+							)
+								return;
+							return yield* new ConditionEvaluationError({
+								definitionsUid: definitions.uid,
+								conditionUid,
+								ruleSetUid: ruleSet.uid,
+								ruleIndex,
+								group,
+								reason: "missing-group",
+							});
+						});
+						break;
+					}
+					default:
+						throw new NonExhaustiveError(selector satisfies never);
+				}
+			}
 			const context: RuleContext = {
 				conditionUid,
 				definitions,
@@ -587,45 +536,46 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				ruleSetUid: ruleSet.uid,
 				ruleIndex,
 			};
-			yield* match(rule)
-				.with(
-					{
-						type: "in-space",
-					},
-					({ spaceUid }) =>
-						Effect.gen(function* () {
-							const config = yield* GameConfigFx;
-							if (!config.spaces.some(({ uid }) => uid === spaceUid))
-								return yield* new ConditionEvaluationError({
-									definitionsUid: definitions.uid,
-									conditionUid,
-									ruleSetUid: ruleSet.uid,
-									ruleIndex,
-									spaceUid,
-									reason: "missing-space",
-								});
-						}),
-				)
-				.with(
-					{
-						type: "time-fact",
-					},
-					({ atmosphereUid }) => readTimeFactLightingFx(context, atmosphereUid),
-				)
-				.otherwise(() => Effect.void);
+			// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: avoid pattern probes on every rule while retaining reference-admission effects.
+			switch (rule.type) {
+				case "in-space": {
+					const { spaceUid } = rule;
+					yield* Effect.gen(function* () {
+						const config = yield* GameConfigFx;
+						if (!config.spaces.some(({ uid }) => uid === spaceUid))
+							return yield* new ConditionEvaluationError({
+								definitionsUid: definitions.uid,
+								conditionUid,
+								ruleSetUid: ruleSet.uid,
+								ruleIndex,
+								spaceUid,
+								reason: "missing-space",
+							});
+					});
+					break;
+				}
+				case "time-fact":
+					yield* readTimeFactLightingFx(context, rule.atmosphereUid);
+					break;
+				case "counter":
+				case "constant":
+				case "time":
+				case "pattern":
+				case "illumination":
+				case "light-color":
+				case "exists":
+				case "count":
+				case "range":
+					yield* Effect.void;
+					break;
+				default:
+					throw new NonExhaustiveError(rule satisfies never);
+			}
 			if (spatial && !originValidated) {
 				yield* assertRuleOriginFx(context);
 				originValidated = true;
 			}
-			if (
-				isMatching(
-					{
-						type: "counter",
-					},
-					rule,
-				)
-			)
-				yield* assertCounterContextFx(context, rule);
+			if (rule.type === "counter") yield* assertCounterContextFx(context, rule);
 		}
 		alternatives.push({
 			ruleSet,
