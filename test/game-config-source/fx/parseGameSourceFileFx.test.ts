@@ -11,7 +11,6 @@ describe("parseGameSourceFileFx", () => {
 		const result = Effect.runSync(
 			parseGameSourceFileFx({
 				path: "/project/project.json",
-				relative: "project.json",
 				source: JSON.stringify({
 					serakki: SerakkiAppVersion,
 					revision: 4,
@@ -44,7 +43,6 @@ describe("parseGameSourceFileFx", () => {
 			const result = Effect.runSync(
 				parseGameSourceFileFx({
 					path: "/project/project.json",
-					relative: "project.json",
 					source: JSON.stringify({
 						serakki,
 						revision: 0,

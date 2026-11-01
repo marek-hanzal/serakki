@@ -13,7 +13,6 @@ import { gameSourceSchemaDiagnosticsFn } from "~/game-config-source/fn/gameSourc
 export namespace parseGameSourceFileFx {
 	export interface Props {
 		readonly path: string;
-		readonly relative: string;
 		readonly source: string;
 	}
 
@@ -30,7 +29,7 @@ export namespace parseGameSourceFileFx {
 
 /** Admits the complete project snapshot without opening any resource body. */
 export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
-	({ path, relative, source }: parseGameSourceFileFx.Props) =>
+	({ path, source }: parseGameSourceFileFx.Props) =>
 		Effect.sync((): parseGameSourceFileFx.Result => {
 			let json: unknown;
 			try {
@@ -49,19 +48,6 @@ export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
 					],
 				};
 			}
-			if (relative !== "project.json")
-				return {
-					diagnostics: [
-						{
-							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
-							severity: DiagnosticSeverityEnumSchema.enum.Error,
-							path: [],
-							source: path,
-							message: "Expected project.json.",
-							issueCode: "game-project-path",
-						},
-					],
-				};
 			const parsed = ProjectSchema.safeParse(json);
 			if (!parsed.success)
 				return {

@@ -26,7 +26,6 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 	const parsed: parseGameSourceFileFx.Result = files.json.includes(projectPath)
 		? yield* parseGameSourceFileFx({
 				path: projectPath,
-				relative: "project.json",
 				source: yield* fileSystem.readFileString(projectPath),
 			})
 		: ({
