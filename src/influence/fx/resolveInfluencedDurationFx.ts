@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -13,8 +14,10 @@ export namespace resolveInfluencedDurationFx {
 		readonly definitions: evaluateInfluenceFx.Props["definitions"];
 		readonly influenceUids: readonly IdSchema.Type[];
 		readonly runtime: RuntimeSchema.Type;
+		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly origin?: BoardLocationSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
+		readonly subject?: RuntimeItemSchema.Type;
 	}
 }
 
@@ -64,13 +67,17 @@ export const resolveInfluencedDurationFx = Effect.fn("resolveInfluencedDurationF
 	definitions,
 	influenceUids,
 	runtime,
+	contextRuntime,
 	origin,
 	subjectItemId,
+	subject,
 }: resolveInfluencedDurationFx.Props) {
 	if (influenceUids.length === 0) return durationMs;
 	const influences = yield* Effect.forEach(influenceUids, (influenceUid) =>
 		evaluateInfluenceFx({
 			influenceUid,
+			contextRuntime,
+			subject,
 			definitions,
 			origin,
 			subjectItemId,

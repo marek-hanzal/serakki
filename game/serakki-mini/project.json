@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793549038095,
+	"revision": 1793549540478,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -5885,6 +5885,11 @@
 						"x": 14,
 						"y": 4,
 						"itemUid": "ka491yi5c4otaz0noio8sg9g"
+					},
+					{
+						"x": 13,
+						"y": 5,
+						"itemUid": "7ab7a29a-5c5c-4b63-9eac-0f610113f0db"
 					}
 				],
 				"uid": "ocorn4h6vnhdzj601ydz39h8",
@@ -10056,6 +10061,54 @@
 				"uid": "pn2zqgq5ed92zh8cui44f6w1",
 				"title": "Forgotten Library — Clock Archive",
 				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+			},
+			{
+				"uid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf",
+				"title": "The Order Workshop",
+				"atmosphereUid": "31f68da7-d9b4-424e-8d17-2e29fccd156c",
+				"width": 11,
+				"height": 7,
+				"mask": [],
+				"board": [
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "9cd73b85-494b-43af-9cf0-9e52f821f88a"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c"
+					},
+					{
+						"x": 3,
+						"y": 2,
+						"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be"
+					},
+					{
+						"x": 7,
+						"y": 2,
+						"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be"
+					},
+					{
+						"x": 7,
+						"y": 3,
+						"itemUid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44"
+					},
+					{
+						"x": 8,
+						"y": 5,
+						"itemUid": "f668678f-613d-4178-a8f6-e4a4af5ad4e2"
+					},
+					{
+						"x": 10,
+						"y": 5,
+						"itemUid": "bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e"
+					}
+				],
+				"ruleSets": [],
+				"conditions": [],
+				"lines": []
 			}
 		],
 		"translations": {
@@ -128753,6 +128806,937 @@
 				"ruleSets": [],
 				"conditions": [],
 				"influences": []
+			},
+			"9cd73b85-494b-43af-9cf0-9e52f821f88a": {
+				"uid": "9cd73b85-494b-43af-9cf0-9e52f821f88a",
+				"title": "Order Desk",
+				"description": "## The Order Workshop\n\nAn optional workshop for trying production orders. A ticket beside this desk places one order for **Roast a Skewer — 8 seconds**. The nearer oven has no Ready Sign, so the next oven accepts it. The ticket is consumed only when an oven accepts.\n\nThe accepted order waits for an Apple Skewer. Click the Supply Crate to send one through ordinary delivery, then watch the oven work. Click **Write a Ticket** here to place another order. A full or closed oven leaves the ticket waiting. Move the Ready Sign beside another oven to change which one can accept.\n\nThe two roasting actions use the same recipe with different durations. Orders choose the eight-second use, even though the two-second use is Default.",
+				"ui": "production",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"materialUid": "0d4d4f0b-d3d2-4727-8d35-bee841340567",
+					"scale": 1
+				},
+				"lines": [
+					{
+						"uid": "d23e6a26-4638-415e-91d1-80989ade591d",
+						"title": "Send the Order",
+						"description": "Send the Order",
+						"enable": "condition:always",
+						"disable": "condition:never",
+						"input": [
+							{
+								"type": "materials",
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c"
+									},
+									"distance": "close"
+								}
+							}
+						],
+						"outcome": [
+							{
+								"enable": "condition:always",
+								"disable": "condition:never",
+								"weight": 1,
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "order",
+												"target": {
+													"type": "query",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be"
+														},
+														"distance": "any"
+													}
+												},
+												"productionUid": "5ad1f2df-eea4-440d-b167-613a161f5f9b",
+												"enable": "condition:always",
+												"disable": "condition:never"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "cea1e7b0-19b6-4a47-a3a6-137d186b6ccb",
+						"title": "Write a Ticket",
+						"description": "Write a Ticket",
+						"enable": "condition:always",
+						"disable": "condition:never",
+						"input": [],
+						"outcome": [
+							{
+								"enable": "condition:always",
+								"disable": "condition:never",
+								"weight": 1,
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "item",
+												"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"enable": "condition:always",
+												"disable": "condition:never",
+												"position": {
+													"x": 1,
+													"y": 3
+												},
+												"destination": {
+													"type": "space",
+													"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf"
+												}
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "be65c3f3-7eb3-45ab-ac95-996988e8e1c6",
+						"title": "Ticket beside the desk",
+						"rules": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c"
+									},
+									"distance": "close"
+								},
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "99798374-65a7-459f-9a88-a2302a53af43",
+						"title": "Ticket beside the desk",
+						"ruleSets": [
+							{
+								"ruleSetUid": "be65c3f3-7eb3-45ab-ac95-996988e8e1c6",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": [],
+				"reactions": [
+					{
+						"uid": "0cacc36d-8432-447b-b6f9-c638d0302100",
+						"title": "Send an Order",
+						"conditionUid": "99798374-65a7-459f-9a88-a2302a53af43",
+						"lines": [
+							{
+								"lineUid": "d23e6a26-4638-415e-91d1-80989ade591d",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "054914df-0b27-47db-95cf-30ee7eb0bf95",
+							"lineUid": "cea1e7b0-19b6-4a47-a3a6-137d186b6ccb",
+							"runtimeMs": 0,
+							"default": true,
+							"ui": "default",
+							"show": "condition:always",
+							"hide": "condition:never"
+						}
+					]
+				}
+			},
+			"c3139b64-654e-4d60-849d-38555b18f18c": {
+				"uid": "c3139b64-654e-4d60-849d-38555b18f18c",
+				"title": "Workshop Order Ticket",
+				"description": "Leave this ticket beside the Order Desk. It stays here until an oven accepts one order. Its acceptance and consumption happen together.",
+				"ui": "detail",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"materialUid": "a313fecc-1824-42c7-90da-f171af1930a9",
+					"scale": 1
+				},
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
+			},
+			"2ae0b255-bbc3-4705-a321-6418b8e731be": {
+				"uid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
+				"title": "Workshop Oven",
+				"description": "A Ready Sign beside this oven permits new orders. One queue slot holds either a request or active work. Missing Apple Skewers can wait in the queue. Orders select the eight-second roasting action; the two-second action remains the manual Default.",
+				"ui": "production",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"materialUid": "81f510f2-6d32-459a-90cf-80def7830f26",
+					"scale": 1
+				},
+				"lines": [
+					{
+						"uid": "24361611-a060-4846-9101-eaa7097b86a6",
+						"title": "Roast a Skewer",
+						"description": "Roast a Skewer",
+						"enable": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
+						"disable": "condition:never",
+						"input": [
+							{
+								"type": "materials",
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505"
+									},
+									"distance": "any"
+								}
+							}
+						],
+						"outcome": [
+							{
+								"enable": "condition:always",
+								"disable": "condition:never",
+								"weight": 1,
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "item",
+												"itemUid": "f759145e-dadd-4ddc-9d16-cd6701f4f428",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"enable": "condition:always",
+												"disable": "condition:never"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "915e59c2-2941-479e-b897-f6769c3fd1db",
+						"title": "Ready Sign beside the oven",
+						"rules": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44"
+									},
+									"distance": "close"
+								},
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
+						"title": "Ready Sign beside the oven",
+						"ruleSets": [
+							{
+								"ruleSetUid": "915e59c2-2941-479e-b897-f6769c3fd1db",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": [],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "96c02cf1-d770-4859-98f0-61f9f3aca4d9",
+							"lineUid": "24361611-a060-4846-9101-eaa7097b86a6",
+							"runtimeMs": 2000,
+							"default": true,
+							"ui": "default",
+							"show": "condition:always",
+							"hide": "condition:never"
+						},
+						{
+							"uid": "5ad1f2df-eea4-440d-b167-613a161f5f9b",
+							"lineUid": "24361611-a060-4846-9101-eaa7097b86a6",
+							"runtimeMs": 8000,
+							"default": false,
+							"ui": "default",
+							"show": "condition:always",
+							"hide": "condition:never"
+						}
+					]
+				}
+			},
+			"dd5b57bf-23ed-40df-8bb9-2ae8619b6f44": {
+				"uid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44",
+				"title": "Workshop Ready Sign",
+				"description": "Move this sign beside an oven to let it accept orders. At the start it opens the farther oven, so the nearer closed oven is skipped.",
+				"ui": "detail",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"materialUid": "04ad0246-cc17-4a92-85c5-553b989623c9",
+					"scale": 1
+				},
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
+			},
+			"e0d092e6-7c58-4716-a1e1-9445cb5b6505": {
+				"uid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505",
+				"title": "Workshop Apple Skewer",
+				"description": "One skewer supplies one roast. Supply delivery and roasting begin only after the order is accepted.",
+				"ui": "detail",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"materialUid": "85a1e537-95de-451f-865a-cbdf3c3825e1",
+					"scale": 1
+				},
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
+			},
+			"f759145e-dadd-4ddc-9d16-cd6701f4f428": {
+				"uid": "f759145e-dadd-4ddc-9d16-cd6701f4f428",
+				"title": "Workshop Roast",
+				"description": "A completed order from the workshop oven. The ticket ordered the work; ordinary Production delivered this roast.",
+				"ui": "detail",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"materialUid": "d8bfe10a-e996-429a-b9cd-f428888d2707",
+					"scale": 1
+				},
+				"lines": [],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": []
+			},
+			"f668678f-613d-4178-a8f6-e4a4af5ad4e2": {
+				"uid": "f668678f-613d-4178-a8f6-e4a4af5ad4e2",
+				"title": "Workshop Supply Crate",
+				"description": "Click **Prepare a Skewer** to supply an accepted order. The oven waits for this material without losing its place in the queue.",
+				"ui": "production",
+				"trigger": "default-production",
+				"progress": "default",
+				"artwork": {
+					"materialUid": "0203037d-9b7b-4ea2-806e-8212fddecb3f",
+					"scale": 1
+				},
+				"lines": [
+					{
+						"uid": "1735ef1a-48df-4c32-b39f-b14ca2738bbe",
+						"title": "Prepare a Skewer",
+						"description": "Prepare a Skewer",
+						"enable": "condition:always",
+						"disable": "condition:never",
+						"input": [],
+						"outcome": [
+							{
+								"enable": "condition:always",
+								"disable": "condition:never",
+								"weight": 1,
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "item",
+												"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"enable": "condition:always",
+												"disable": "condition:never"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": [],
+				"production": {
+					"maxQueueSize": 4,
+					"lines": [
+						{
+							"uid": "54c5ac37-8ef1-4139-a5a6-055013463b42",
+							"lineUid": "1735ef1a-48df-4c32-b39f-b14ca2738bbe",
+							"runtimeMs": 0,
+							"default": true,
+							"ui": "default",
+							"show": "condition:always",
+							"hide": "condition:never"
+						}
+					]
+				}
+			},
+			"7ab7a29a-5c5c-4b63-9eac-0f610113f0db": {
+				"uid": "7ab7a29a-5c5c-4b63-9eac-0f610113f0db",
+				"title": "Order Workshop Door",
+				"description": "Visit an optional workshop where order tickets request a recipe from an available oven. Nothing here is required for the journey.",
+				"ui": "simple-production",
+				"trigger": "default-production",
+				"progress": "default",
+				"artwork": {
+					"scale": 1,
+					"materialUid": "898085c8-e375-451a-b3e6-c71f5f11ccb7"
+				},
+				"lines": [
+					{
+						"uid": "5bc4d71e-89f5-424d-900c-7905ebed5030",
+						"title": "Enter the Workshop",
+						"enable": "condition:always",
+						"disable": "condition:never",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "condition:always",
+								"disable": "condition:never",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "space",
+												"space": {
+													"type": "space",
+													"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf"
+												},
+												"enable": "condition:always",
+												"disable": "condition:never"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": [],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "5a1b3dd9-6b59-49d4-81c0-8abcf6c170ae",
+							"lineUid": "5bc4d71e-89f5-424d-900c-7905ebed5030",
+							"runtimeMs": 0,
+							"default": true,
+							"ui": "simple",
+							"show": "condition:always",
+							"hide": "condition:never"
+						}
+					]
+				}
+			},
+			"bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e": {
+				"uid": "bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e",
+				"title": "Homeland Door",
+				"description": "Return to Homeland. The workshop continues to keep its accepted orders.",
+				"ui": "simple-production",
+				"trigger": "default-production",
+				"progress": "default",
+				"artwork": {
+					"scale": 1,
+					"materialUid": "898085c8-e375-451a-b3e6-c71f5f11ccb7"
+				},
+				"lines": [
+					{
+						"uid": "9724984c-9956-441a-afd8-dd0811c79ad9",
+						"title": "Return to Homeland",
+						"enable": "condition:always",
+						"disable": "condition:never",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "condition:always",
+								"disable": "condition:never",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "space",
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
+												"enable": "condition:always",
+												"disable": "condition:never"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "ruleset:always",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ruleset:never",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "condition:always",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:always",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "condition:never",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ruleset:never",
+								"not": false
+							}
+						]
+					}
+				],
+				"influences": [],
+				"production": {
+					"maxQueueSize": 1,
+					"lines": [
+						{
+							"uid": "faef8c1f-1007-4e3f-91e9-c9d5054a8f0f",
+							"lineUid": "9724984c-9956-441a-afd8-dd0811c79ad9",
+							"runtimeMs": 0,
+							"default": true,
+							"ui": "simple",
+							"show": "condition:always",
+							"hide": "condition:never"
+						}
+					]
+				}
 			}
 		}
 	},

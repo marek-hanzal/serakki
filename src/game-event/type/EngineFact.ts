@@ -15,9 +15,14 @@ export namespace EngineFact {
 		| EngineFact.AppliedOutcome.Stack
 		| EngineFact.AppliedOutcome.Restore
 		| EngineFact.AppliedOutcome.Remove
+		| EngineFact.AppliedOutcome.Order
 		| EngineFact.AppliedOutcome.Counter
 		| EngineFact.AppliedOutcome.SpaceReset;
 	export namespace AppliedOutcome {
+		export interface Order {
+			readonly type: "order";
+			readonly facts: readonly EngineFact[];
+		}
 		export interface Replace {
 			readonly type: "replace";
 			readonly facts: readonly EngineFact[];

@@ -226,6 +226,8 @@ const edgeDetailsFn = (
 	const metadata = Object.entries(edge.metadata).map(
 		([key, value]) => `${key}=${typeof value === "string" ? titleFn(value) : value}`,
 	);
+	if (edge.kind === "order-outcome")
+		metadata.push("Order: one ordinary queue intent; nearest accepting candidate");
 	if (edge.kind === "move-outcome") metadata.push("moves existing instance; not production");
 	if (edge.kind === "remove-outcome") metadata.push("removes exact owner; not production");
 	if (edge.kind === "restore-outcome")

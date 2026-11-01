@@ -25,6 +25,7 @@ export const readItemConnectionQueryFn = (
 		])
 		.with("references", "referenced-by", () => [
 			"rule-reference",
+			"order-outcome",
 			"rule-counter",
 			"item-counter",
 			"counter-influence",

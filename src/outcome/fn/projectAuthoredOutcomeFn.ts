@@ -8,7 +8,10 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "counters">>;
+type ItemTitles = ReadonlyMap<
+	string,
+	Pick<ItemSchema.Type, "title" | "counters" | "production" | "lines">
+>;
 
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
@@ -31,6 +34,7 @@ const projectOutcomeFn = (
 	| OutcomeProjection.Restore
 	| OutcomeProjection.Remove
 	| OutcomeProjection.Counter
+	| OutcomeProjection.Order
 	| OutcomeProjection.Time
 	| OutcomeProjection.Atmosphere
 	| OutcomeProjection.Playlist =>
@@ -46,6 +50,7 @@ const projectOutcomeFn = (
 			| OutcomeProjection.Restore
 			| OutcomeProjection.Remove
 			| OutcomeProjection.Counter
+			| OutcomeProjection.Order
 			| OutcomeProjection.Time
 			| OutcomeProjection.Atmosphere
 			| OutcomeProjection.Playlist
@@ -68,6 +73,32 @@ const projectOutcomeFn = (
 				...outcome,
 				activeRuleHints: [],
 			}),
+		)
+		.with(
+			{
+				type: "order",
+			},
+			(outcome) => {
+				const productionOwnerItemUid =
+					outcome.target.type === "self"
+						? ownerItemUid
+						: outcome.target.query.selector.itemUid;
+				const owner =
+					productionOwnerItemUid === undefined
+						? undefined
+						: items.get(productionOwnerItemUid);
+				const production = owner?.production?.lines.find(
+					({ uid }) => uid === outcome.productionUid,
+				);
+				return {
+					...outcome,
+					productionOwnerItemUid,
+					lineUid: production?.lineUid,
+					title: owner?.lines.find(({ uid }) => uid === production?.lineUid)?.title,
+					targetItemTitle: outcome.target.type === "query" ? owner?.title : undefined,
+					activeRuleHints: [],
+				};
+			},
 		)
 		.with(
 			{

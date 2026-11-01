@@ -1,3 +1,5 @@
+import { applyOrderOutcomeFx } from "./applyOrderOutcomeFx";
+import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
@@ -39,6 +41,7 @@ export namespace applyOutcomeFx {
 		readonly visitedMerges?: ReadonlySet<string>;
 	}
 	export type Block =
+		| OrderUnavailableError
 		| PlacementUnavailableError
 		| MergeUnavailableError
 		| InputRunPlanInvalidError
@@ -82,6 +85,23 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 				discarded,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
+			.with(
+				{
+					type: "order",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						const accepted = yield* applyOrderOutcomeFx({
+							outcome,
+							runtime: draft,
+						});
+						draft = accepted.runtime;
+						effects.push({
+							type: "order",
+							facts: accepted.events,
+						});
+					}),
+			)
 			.with(
 				{
 					type: "atmosphere",
@@ -383,6 +403,11 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({
+			OrderUnavailableError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
 			MergeUnavailableError: (error) =>
 				Effect.succeed({
 					type: "block",

@@ -1,3 +1,5 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
 import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect } from "effect";
@@ -16,6 +18,9 @@ export namespace resolveLineStartFx {
 		ownerItemId: IdSchema.Type;
 		executionUid: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
+		readonly conditionRuntime?: RuntimeSchema.Type;
+		readonly conditionOrigin?: BoardLocationSchema.Type;
+		readonly conditionSubject?: RuntimeItemSchema.Type;
 		readonly queueIndex?: readJobQueueIndexFn.Output;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
@@ -37,8 +42,14 @@ export const resolveLineStartFx = Effect.fn("resolveLineStartFx")(function* ({
 	runtime,
 	queueIndex,
 	snapshot,
+	conditionRuntime,
+	conditionOrigin,
+	conditionSubject,
 }: resolveLineStartFx.Props) {
 	const run = yield* resolveLineRunFx({
+		conditionRuntime,
+		conditionOrigin,
+		conditionSubject,
 		snapshot,
 		ownerItemId,
 		executionUid,

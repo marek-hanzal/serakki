@@ -336,6 +336,46 @@ const validateOutcomeFn = ({
 				source,
 			}),
 		);
+	if (drop.type === "order") {
+		const query = drop.target.type === "query" ? drop.target.query : undefined;
+		if (query !== undefined)
+			diagnostics.push(
+				...validateSelectorReferenceFn({
+					config,
+					selector: query.selector,
+					path: [
+						...path,
+						"target",
+						"query",
+						"selector",
+					],
+					source,
+				}),
+			);
+		const owners =
+			query === undefined
+				? selfItems
+				: [
+						config.itemById.get(query.selector.itemUid),
+					];
+		for (const owner of owners)
+			if (
+				owner !== undefined &&
+				!owner.production?.lines.some(({ uid }) => uid === drop.productionUid)
+			)
+				diagnostics.push({
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					severity: DiagnosticSeverityEnumSchema.enum.Error,
+					path: [
+						...path,
+						"productionUid",
+					],
+					source,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Production,
+					referenceId: drop.productionUid,
+					message: `Order Production ${drop.productionUid} does not exist on Item ${owner.title}.`,
+				});
+	}
 	if (
 		isMatching(
 			{

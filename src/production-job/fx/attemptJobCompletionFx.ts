@@ -48,6 +48,7 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
+			OrderUnavailableError: (error) => Effect.succeed(blockedFn(error)),
 			ItemStackDepthExceededError: (error) => Effect.succeed(blockedFn(error)),
 			ItemOutcomeMergeUnavailableError: (error) => Effect.succeed(blockedFn(error)),
 			PlacementUnavailableError: (error) => Effect.succeed(blockedFn(error)),

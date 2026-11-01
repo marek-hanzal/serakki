@@ -101,6 +101,9 @@ const readItemSidesFn = (
 					)
 					.with(
 						{
+							type: "order",
+						},
+						{
 							type: "time",
 						},
 						{

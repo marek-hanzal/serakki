@@ -9,6 +9,7 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 
 import {
 	CloudSun,
+	ListOrdered,
 	Footprints,
 	Gauge,
 	Layers,
@@ -49,6 +50,29 @@ const readOutcomeAddOptionsFn = (
 		disable: readConstantConditionUidFn(false, catalog) ?? "",
 	};
 	return [
+		{
+			id: "order",
+			label: "Order",
+			description:
+				"Queue one selected Production on the nearest matching Item that accepts it.",
+			icon: <ListOrdered className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "order",
+					target: {
+						type: "query",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "",
+							},
+							distance: "any",
+						},
+					},
+					productionUid: "",
+					...conditions,
+				}),
+		},
 		{
 			id: "atmosphere",
 			label: "Atmosphere",

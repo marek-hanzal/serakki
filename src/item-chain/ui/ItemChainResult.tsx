@@ -19,6 +19,7 @@ import { LineConditionFields } from "~/production-line/constant/LineConditionFie
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 
 interface SourceGroup {
 	readonly from: string;
@@ -311,6 +312,36 @@ const Relationship = ({
 	readonly result: GraphResult;
 }) => {
 	const outcome = edge.annotations.outcome;
+	const project = useStudioProject();
+	const orderDetail = match(outcome)
+		.with(
+			{
+				type: "order",
+			},
+			(order) => {
+				const target = project.config.itemById.get(edge.to.slice("item:".length));
+				const production = target?.production?.lines.find(
+					({ uid }) => uid === order.productionUid,
+				);
+				const line = target?.lines.find(({ uid }) => uid === production?.lineUid);
+				const reach = match(order.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => "Self",
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) => BoardDistancePresentation[query.distance].label,
+					)
+					.exhaustive();
+				return `${reach} · ${line?.title || "Production"} · ${order.productionUid}`;
+			},
+		)
+		.otherwise(() => undefined);
 	const itemOutcome = match(outcome)
 		.with(
 			{
@@ -342,6 +373,7 @@ const Relationship = ({
 			</div>
 			<div className="ml-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
 				<span>{GraphEdgeKindLabels[edge.kind]}</span>
+				{orderDetail === undefined ? null : <span>{orderDetail}</span>}
 				{edge.annotations.rollIndex === undefined ? null : (
 					<span>
 						{edge.annotations.rollType === "chance"

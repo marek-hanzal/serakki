@@ -34,6 +34,8 @@ export interface GraphDiscoveryEdge {
 		readonly counterOperation?: "add" | "subtract";
 		readonly counterAmount?: number;
 		readonly counterCost?: number;
+		readonly productionUid?: string;
+		readonly orderTarget?: "self" | "query";
 		readonly dx?: number;
 		readonly dy?: number;
 		readonly x?: number;

@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Effect } from "effect";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
@@ -14,7 +15,9 @@ export namespace evaluateInfluenceFx {
 			"uid" | "conditions" | "ruleSets" | "influences"
 		>;
 		readonly origin?: BoardLocationSchema.Type;
+		readonly contextRuntime?: evaluateConditionFx.Props["contextRuntime"];
 		readonly subjectItemId?: IdSchema.Type;
+		readonly subject?: RuntimeItemSchema.Type;
 	}
 
 	export interface Result {
@@ -29,6 +32,8 @@ export const evaluateInfluenceFx = Effect.fn("evaluateInfluenceFx")(function* ({
 	definitions,
 	origin,
 	subjectItemId,
+	contextRuntime,
+	subject,
 }: evaluateInfluenceFx.Props) {
 	const influence = definitions.influences.find(({ uid }) => uid === influenceUid);
 	if (influence === undefined)
@@ -37,6 +42,8 @@ export const evaluateInfluenceFx = Effect.fn("evaluateInfluenceFx")(function* ({
 		});
 	const condition = yield* evaluateConditionFx({
 		conditionUid: influence.conditionUid,
+		contextRuntime,
+		subject,
 		definitions,
 		origin,
 		subjectItemId,

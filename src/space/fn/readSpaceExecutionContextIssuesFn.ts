@@ -117,6 +117,12 @@ export const readSpaceExecutionContextIssuesFn = (
 								},
 							},
 							{
+								type: "order",
+								target: {
+									type: "self",
+								},
+							},
+							{
 								type: "space",
 								space: {
 									type: "inventory",

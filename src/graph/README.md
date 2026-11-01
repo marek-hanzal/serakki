@@ -208,3 +208,5 @@ DataScript stores only edge endpoint/index datoms used by structural adjacency l
 Tests use synthetic schema-valid projects, including compiler-validated pathological combinations. Graph facts and query results are asserted independently; MCP and worker tests protect surface equivalence, revision ownership and cancellation rather than repeat config parsing.
 
 Item `ui` and `trigger` are authored presentation/primary-activation metadata, retained in canonical Item JSON and SQL. They create no relationship or synthetic Line operation; Default selection and all existing consumer/source identities remain unchanged.
+
+Order uses `order-outcome` as an authored reference to the exact target Item definition, retaining its Production UID and complete set/roll/leaf provenance. Self follows the concrete operation's actual subject namespaces; unknown incoming subjects have no invented endpoint. Compact MCP discovery retains Production UID, target type and query reach as readable scalar facts. Order remains command behavior and a reference participant, never an Item producer or acquisition-flow output.

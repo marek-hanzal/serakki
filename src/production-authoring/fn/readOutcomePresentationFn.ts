@@ -11,6 +11,7 @@ import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 const counterSearchLabels = {
 	any: "Anywhere in this Space",
@@ -25,7 +26,9 @@ export namespace readOutcomePresentationFn {
 	export interface Props {
 		readonly outcome: OutcomeSchema.Type;
 		readonly selfItemUid?: string | null;
-		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters" | "production"> & {
+			readonly lines?: readonly Pick<LineSchema.Type, "uid" | "title">[];
+		};
 		readonly items?: GameConfig["itemById"];
 		readonly conditions: readonly ConditionSchema.Type[];
 		readonly spaces: readonly SpaceSchema.Type[] | undefined;
@@ -54,6 +57,61 @@ export const readOutcomePresentationFn = ({
 	readItemLabelFn,
 }: readOutcomePresentationFn.Props): readOutcomePresentationFn.Output => {
 	const presentation = match(outcome)
+		.with(
+			{
+				type: "order",
+			},
+			(value) => {
+				const selectedItemUid = match(value.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => selfItemUid ?? undefined,
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) => query.selector.itemUid,
+					)
+					.exhaustive();
+				const item = match(selectedItemUid)
+					.with(undefined, () => undefined)
+					.otherwise((uid) => (uid === ownerItem?.uid ? ownerItem : items?.get(uid)));
+				const production = item?.production?.lines.find(
+					({ uid }) => uid === value.productionUid,
+				);
+				const line = item?.lines?.find(({ uid }) => uid === production?.lineUid);
+				const target = match(value.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => "Self",
+					)
+					.with(
+						{
+							type: "query",
+						},
+						({ query }) =>
+							`${readItemLabelFn(query.selector.itemUid, "Choose an Item")} · ${counterSearchLabels[query.distance]}`,
+					)
+					.exhaustive();
+				return {
+					label: "Order",
+					searchTerms: [
+						"order",
+						target,
+						selectedItemUid ?? "",
+						value.productionUid,
+						line?.uid ?? "",
+						line?.title ?? "",
+					],
+					summary: `${target} · ${line?.title || value.productionUid || "Choose a Production"} · One request`,
+				};
+			},
+		)
 		.with(
 			{
 				type: "atmosphere",

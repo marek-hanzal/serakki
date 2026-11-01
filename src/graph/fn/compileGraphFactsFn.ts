@@ -582,6 +582,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								{
 									type: P.union(
 										"atmosphere",
+										"order",
 										"move",
 										"stack",
 										"restore",
@@ -622,6 +623,20 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								key: owner.slice("item:".length),
 								field: "subject",
 								edgeKind: "self-drop-outcome" as const,
+							}),
+						)
+						.with(
+							{
+								type: "order",
+							},
+							({ target }) => ({
+								kind: "item" as const,
+								key:
+									target.type === "self"
+										? owner.slice("item:".length)
+										: target.query.selector.itemUid,
+								field: "productionUid",
+								edgeKind: "order-outcome" as const,
 							}),
 						)
 						.with(
@@ -788,7 +803,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						) ||
 						isMatching(
 							{
-								type: "counter",
+								type: P.union("counter", "order"),
 								target: {
 									type: "self",
 								},

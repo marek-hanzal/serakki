@@ -1,4 +1,12 @@
-import { CloudSun, Clock, Gauge, ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
+import {
+	CloudSun,
+	Clock,
+	Gauge,
+	ListMusic,
+	ListOrdered,
+	Map as MapIcon,
+	Trash2,
+} from "lucide-react";
 import { match } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -15,8 +23,17 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const counters: string[] = [];
 	const times: string[] = [];
 	const atmospheres: string[] = [];
-	for (const { outcome, label } of entries) {
+	const orders: string[] = [];
+	for (const { outcome, label, summary } of entries) {
 		match(outcome)
+			.with(
+				{
+					type: "order",
+				},
+				() => {
+					orders.push(`${label} · ${summary}`);
+				},
+			)
 			.with(
 				{
 					type: "atmosphere",
@@ -120,6 +137,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 		counters,
 		times,
 		atmospheres,
+		orders,
 	};
 };
 
@@ -145,6 +163,15 @@ export const OutcomeOption = ({
 				)
 			}
 		>
+			{previews.orders.map((label, index) => (
+				<span
+					key={`order:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<ListOrdered className="size-4" />
+					{label}
+				</span>
+			))}
 			{previews.atmospheres.map((label, index) => (
 				<span
 					key={`atmosphere:${index}`}
