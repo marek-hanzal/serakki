@@ -1,4 +1,4 @@
-import { isMatching, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
@@ -214,6 +214,16 @@ const lineReferenceKeyFn = ({ itemUid, lineUid }: ItemLineReference) =>
 		itemUid,
 		lineUid,
 	]);
+
+const readAppliedLineUidFn = (operation: editLinesFx.AppliedOperation) =>
+	match(operation)
+		.with(
+			{
+				operation: "create",
+			},
+			({ line }) => line.uid,
+		)
+		.otherwise(({ lineUid }) => lineUid);
 
 const ItemLinesJsonInputSchema = z
 	.object({
@@ -974,8 +984,13 @@ export const createServerFx = Effect.fn("createServerFx")(
 													Effect.flatMap((result) => {
 														const step = result.steps[0];
 														if (
-															step?.status !== "success" ||
-															step.type !== "runtime"
+															!isMatching(
+																{
+																	status: "success",
+																	type: "runtime",
+																},
+																step,
+															)
 														)
 															return Effect.fail(
 																new Error(
@@ -1030,8 +1045,13 @@ export const createServerFx = Effect.fn("createServerFx")(
 													Effect.flatMap((result) => {
 														const step = result.steps[0];
 														if (
-															step?.status !== "success" ||
-															step.type !== "instances"
+															!isMatching(
+																{
+																	status: "success",
+																	type: "instances",
+																},
+																step,
+															)
 														)
 															return Effect.fail(
 																new Error(
@@ -1078,8 +1098,13 @@ export const createServerFx = Effect.fn("createServerFx")(
 															(step) => step.id === "line-status",
 														);
 														if (
-															step?.status !== "success" ||
-															step.type !== "line_status"
+															!isMatching(
+																{
+																	status: "success",
+																	type: "line_status",
+																},
+																step,
+															)
 														)
 															return Effect.fail(
 																new Error(
@@ -1250,7 +1275,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									annotations: StudioToolAnnotations.guardedCreate,
 									schema: CreateItemLineInputSchema,
 									description:
-										"Append a complete Line from the current project revision. Omit uid; a fresh UID is generated. Creating a manual Default atomically disables the previous Default.",
+										"Append a complete standalone Line from the current project revision. Omit uid; a fresh UID is generated. Production bindings and Defaults stay unchanged; change the complete Item production value through revision-guarded edit_item.",
 									decodeFx: (input: string) =>
 										parseToolInputJsonFx(input, CreateItemLineInputSchema).pipe(
 											Effect.map((decoded) => ({
@@ -1264,7 +1289,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									annotations: StudioToolAnnotations.guardedReplace,
 									schema: ReplaceItemLineInputSchema,
 									description:
-										"Replace one complete Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. A second authored Default rejects; use edit_item_lines for transfer.",
+										"Replace one complete standalone Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. Production bindings and Defaults stay unchanged; change the complete Item production value through revision-guarded edit_item.",
 									decodeFx: (input: string) =>
 										parseToolInputJsonFx(
 											input,
@@ -1334,7 +1359,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"edit_item_lines",
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
-									description: `Apply 1–20 complete Line edits with one revision, commit and Board reset. Omit config uid; transfer Default within the batch. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemLinesInputSchema))}.`,
+									description: `Apply 1–20 complete standalone Line edits with one revision, commit and Board reset. Omit config uid. Production bindings and Defaults stay unchanged; change the complete Item production value through revision-guarded edit_item. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemLinesInputSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 								},
@@ -1357,17 +1382,13 @@ export const createServerFx = Effect.fn("createServerFx")(
 											return createItemMutationResultFn({
 												revision: commit.revision,
 												itemUids: operations.map(({ itemUid }) => itemUid),
-												lineUids: operations.map((operation) =>
-													operation.operation === "create"
-														? operation.line.uid
-														: operation.lineUid,
-												),
+												lineUids: operations.map(readAppliedLineUidFn),
 												text: [
 													`Edited ${decoded.operations.length} item lines.`,
 													`Revision: ${commit.revision}`,
 													...operations.map(
 														(operation, index) =>
-															`${index + 1}. ${operation.operation}: ${operation.itemUid} / ${operation.operation === "create" ? operation.line.uid : operation.lineUid}`,
+															`${index + 1}. ${operation.operation}: ${operation.itemUid} / ${readAppliedLineUidFn(operation)}`,
 													),
 												].join("\n"),
 											});
