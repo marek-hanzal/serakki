@@ -113,10 +113,10 @@ it("Mini admits only its bundled default and preserves external registrations wi
 			isDefault: true,
 		}),
 	]);
-	const [loaded] = await run(mini.readFx("arbitrary-default"));
+	const [loaded] = await run(mini.readFx("arbitrary-default", "mini-renderer"));
 	expect(loaded?.version).toBe("1.0");
-	expect(await run(mini.readFx("external"))).toEqual([]);
-	expect(await run(mini.readFx("extra"))).toEqual([]);
+	expect(await run(mini.readFx("external", "mini-renderer"))).toEqual([]);
+	expect(await run(mini.readFx("extra", "mini-renderer"))).toEqual([]);
 	await writeFile(registrations, "invalid old catalog");
 	expect(await run(mini.listFx)).toHaveLength(1);
 	await expect(run(mini.importFx(external))).rejects.toThrow("only plays its bundled game");
@@ -126,7 +126,7 @@ it("Mini admits only its bundled default and preserves external registrations wi
 		recursive: true,
 	});
 	expect(await run(mini.listFx)).toEqual([]);
-	expect(await run(mini.readFx("arbitrary-default"))).toEqual([]);
+	expect(await run(mini.readFx("arbitrary-default", "mini-renderer"))).toEqual([]);
 });
 
 it("unregisters an external game without deleting its project or retiring open resource URLs", async () => {

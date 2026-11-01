@@ -219,7 +219,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		}),
 	);
 	const readFx = Effect.fn("GameDirectoryCatalog.readFx")(
-		(packageId: string, consumerId = "direct") =>
+		(packageId: string, consumerId: string) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
 					const entries = yield* readCandidatesFx();

@@ -19,7 +19,7 @@ export interface GameBackend {
 	readonly listFx: Effect.Effect<readonly GameDirectoryFileSchema.Type[], unknown>;
 	readonly readFx: (
 		packageId: string,
-		consumerId?: string,
+		consumerId: string,
 	) => Effect.Effect<readonly GameBackend.InstalledFile[], unknown>;
 	readonly importFx: (root: string) => Effect.Effect<GameDirectoryFileSchema.Type, unknown>;
 	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown>;
