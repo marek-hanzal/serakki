@@ -18,8 +18,13 @@ export const isRuntimeItemQueryVisibleFn = ({
 		itemsById === undefined
 			? (id: IdSchema.Type) => runtime.items.find((item) => item.id === id)
 			: (id: IdSchema.Type) => itemsById.get(id);
-	const seen = new Set<IdSchema.Type>();
 	let current = readItemFn(itemId);
+	// Profiled queries mostly inspect roots or sleeping Stack forms; neither needs cycle tracking.
+	const initialScope = current?.location.scope;
+	if (initialScope === "stack") return false;
+	if (initialScope === "board" || initialScope === "delivery" || initialScope === "terminal")
+		return true;
+	const seen = new Set<IdSchema.Type>();
 	while (current !== undefined && !seen.has(current.id)) {
 		seen.add(current.id);
 		const location = current.location;
