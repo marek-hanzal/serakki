@@ -89,6 +89,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"inventory-space",
 				"space-item",
 				"space-atmosphere",
+				"background-material",
 				"rule-atmosphere",
 				"rule-space",
 				"condition-ruleset",

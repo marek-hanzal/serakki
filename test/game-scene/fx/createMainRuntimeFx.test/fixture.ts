@@ -144,10 +144,18 @@ vi.mock("~/tile-rendering/fx/createAnimationDriverFx", () => ({
 			return yield* ownerFx("driver");
 		}),
 }));
+vi.mock("~/game-scene/fx/createAtmosphereBackgroundFx", () => ({
+	createAtmosphereBackgroundFx: () =>
+		Effect.map(ownerFx("background"), (owner) => ({
+			...owner,
+			prepareFx: () => Effect.void,
+		})),
+}));
 vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 	createBoardLightingFx: () =>
 		Effect.map(ownerFx("lighting"), (owner) => ({
 			...owner,
+			readBackgroundFn: () => [],
 			readFn: () => ({
 				ambient: {
 					color: 0xffffff,

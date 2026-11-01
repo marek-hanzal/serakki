@@ -1,3 +1,5 @@
+import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
+import { AtmosphereDetailReference } from "~/atmosphere-authoring/ui/AtmosphereDetailReference";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import {
 	Blend,
@@ -507,9 +509,9 @@ export const StudioMaterialForm = createClientOnlyFn(
 					}),
 				);
 		};
-		const blockers = [
-			...project.config.itemById.values(),
-		].filter((item) => item.artwork.materialUid === material.uid);
+		const blockers = readMaterialUsagesFn(project.config).filter(
+			(usage) => usage.materialUid === material.uid,
+		);
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		const previewVisible =
 			section !== "delete" && (channel === undefined || material[channel] !== undefined);
@@ -679,7 +681,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 											}
 											description={
 												blockers.length > 0
-													? "Assign different Materials to these Items first."
+													? "Change these Item or Atmosphere background assignments first."
 													: "The Material definition will be removed. Its Artwork stays in the project library."
 											}
 											action={
@@ -694,13 +696,20 @@ export const StudioMaterialForm = createClientOnlyFn(
 												)
 											}
 										/>
-										{blockers.map((item) => (
-											<DetailReference
-												key={item.uid}
-												itemUid={item.uid}
-												sectionId="artwork"
-											/>
-										))}
+										{blockers.map((usage) =>
+											usage.kind === "item" ? (
+												<DetailReference
+													key={usage.path.join(":")}
+													itemUid={usage.ownerUid}
+													sectionId="artwork"
+												/>
+											) : (
+												<AtmosphereDetailReference
+													key={usage.path.join(":")}
+													atmosphereUid={usage.ownerUid}
+												/>
+											),
+										)}
 									</section>
 								))
 								.otherwise((channel) =>

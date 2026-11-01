@@ -1,3 +1,4 @@
+import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { BadgeCheck, ImageOff, Layers3, LoaderCircle, Plus, SearchX } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
@@ -59,7 +60,7 @@ const MaterialCard = ({ material, rendererState, itemCount }: MaterialCardProps)
 				materialUid: material.uid,
 			}}
 			label={material.title}
-			description={`${material.normal === undefined ? "Flat" : "Normal mapped"} · ${itemCount} ${itemCount === 1 ? "Item" : "Items"}`}
+			description={`${material.normal === undefined ? "Flat" : "Normal mapped"} · ${itemCount} ${itemCount === 1 ? "assignment" : "assignments"}`}
 			artwork={
 				<span
 					className="relative grid aspect-square w-66 max-w-full place-items-center overflow-hidden rounded-xl"
@@ -137,13 +138,12 @@ export const StudioMaterials = createClientOnlyFn(() => {
 	const search = useDebouncedSearchQuery(query).trim();
 	const itemCounts = useMemo(() => {
 		const counts = new Map<string, number>();
-		for (const item of project.config.itemById.values()) {
-			const uid = item.artwork.materialUid;
+		for (const { materialUid: uid } of readMaterialUsagesFn(project.config)) {
 			counts.set(uid, (counts.get(uid) ?? 0) + 1);
 		}
 		return counts;
 	}, [
-		project.config.itemById,
+		project.config,
 	]);
 	const searchFn = useMemo(
 		() =>
@@ -194,7 +194,7 @@ export const StudioMaterials = createClientOnlyFn(() => {
 			() => ({
 				icon: BadgeCheck,
 				title: "No unused materials",
-				description: "Every material is assigned to an Item.",
+				description: "Every material is assigned to an Item or Atmosphere background.",
 			}),
 		)
 		.otherwise(() => ({

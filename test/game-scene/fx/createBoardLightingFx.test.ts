@@ -35,6 +35,7 @@ vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
 it("retargets from the visible time across midnight, settles without extrapolation and rejects retired callbacks", () => {
 	const tweens: Array<{
 		readonly from: number;
+		readonly durationMs: number;
 		readonly to: number;
 		readonly updateFn: (value: number) => void;
 		readonly stopFn: () => void;
@@ -45,12 +46,12 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		createSpringFx: () => Effect.die("Unexpected light spring"),
 		startTweenFx: ({ from, to, onUpdateFn, onCompleteFn, durationMs, curve }) =>
 			Effect.sync(() => {
-				expect(durationMs).toBe(100);
 				expect(curve).toEqual({
 					kind: "linear",
 				});
 				const stopFn = vi.fn();
 				tweens.push({
+					durationMs,
 					from,
 					to,
 					updateFn: onUpdateFn,
@@ -444,11 +445,36 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	const latestDrain = tweens.at(-1)!;
 	latestDrain.updateFn(latestDrain.to);
 	latestDrain.completeFn?.();
+	// Canonical completion may precede the final 100ms display frame. A new plain command must drain it.
+	const completedTarget = settings;
+	transition = undefined;
+	Effect.runSync(owner.setTimeFx(2.15));
+	const completing = tweens.at(-1)!;
+	completing.updateFn((completing.from + completing.to) / 2);
+	const beforePlainCommand = owner.readFn();
+	const countBeforePlain = tweens.length;
+	settings = from;
+	transition = {
+		from: completedTarget,
+		progress: 0,
+		sweep,
+	};
+	Effect.runSync(owner.setTimeFx(2.15));
+	expect(owner.readFn()).toBe(beforePlainCommand);
+	expect(tweens).toHaveLength(countBeforePlain);
+	expect(completing.stopFn).not.toHaveBeenCalled();
+	completing.updateFn(completing.to);
+	completing.completeFn?.();
+	expect(tweens).toHaveLength(countBeforePlain + 1);
+	const plainDrain = tweens.at(-1)!;
+	plainDrain.updateFn(plainDrain.to);
+	plainDrain.completeFn?.();
 	transition = undefined;
 	settings = undefined;
 	Effect.runSync(owner.setTimeFx(2.15));
 	expect(second.stopFn).toHaveBeenCalledOnce();
 	expect(owner.readFn().board.intensity).toBe(0);
+	for (const tween of tweens) expect(tween.durationMs).toBe(100);
 	prepareFn();
 	const callsBeforeClose = field.updateFn.mock.calls.length;
 	const tweensBeforeClose = tweens.length;

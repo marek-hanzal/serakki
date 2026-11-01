@@ -34,6 +34,8 @@ Visible PNG capture belongs to that scene lifetime. After each render it checks 
 
 The optional capture diagnostic callback observes the exact visible frame before the pixel copy: canonical current-space identities, scene actor identities, effective alpha, transforms and texture readiness. Desktop bounds and writes this evidence to the session support log; image bytes are excluded. Observation and transport failures cannot change capture settlement.
 
+Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.ts) below every Board/mask layer. [sampleAtmosphereBackgroundFn](../atmosphere/fn/sampleAtmosphereBackgroundFn.ts) projects complete weighted appearances from the same phase curve and BoardLighting's bounded handoff. The shader bake reuses Material lighting, surface maps, emission and Glow; a renderer-only periodic soft key field supplies map response in unit material coordinates. No Board LUT, Item lights or clamped cell participate. Periodic neighbors wrap optical tails before the full opaque tile repeats; additive weighted appearances preserve different scales through a transition. [readBackgroundCameraFn](fn/readBackgroundCameraFn.ts) directly interpolates one quarter of the real camera transform around the viewport center. Clock and command interpolation follow BoardLighting without a separate Background presentation policy. The immutable config bounds GPU tiles at 512×512 per Material appearance (one pixel for color-only/hidden), all prepared before scene acquisition completes. Retargets allocate no new layers. Preview replacement owns an interruptible preparation Scope, and both preview/Game close leases and native targets before their application. Exact schema and coordinate equations belong to [CONFIG.md](../../CONFIG.md).
+
 ## Owners
 
 | Concern | Public owner |
@@ -59,7 +61,7 @@ readiness, synchronous demand-frame flush and copy into the card's 2D canvas. Th
 preview Scope owns queued and active captures; card retirement interrupts its request.
 Cards hide superseded pixels while preparing the current resource revision and use
 the Material editor's default upper-left test light. All/Unused filters read authored
-Item Material assignments. This changes no Game lighting,
+Item and Atmosphere Background Material assignments. This changes no Game lighting,
 authored Material or Engine state.
 
 ## Flow
@@ -135,7 +137,7 @@ authored Material or Engine state.
   consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition
   and owns release failures without reporting the acquisition again.
 
-Atmosphere retargeting finishes the currently running 100 ms presentation tween, then blends its displayed field to one latest committed endpoint. Further commits coalesce while that fixed pair settles; this bounded transient handoff never delays or changes canonical Runtime selection.
+Atmosphere retargeting finishes the currently running bounded 100 ms presentation tween, then blends its displayed field to one latest committed endpoint. Further commits coalesce while that fixed pair settles; this bounded transient handoff never delays or changes canonical Runtime selection.
 
 The Board has a neutral checkerboard with 1.0/0.9 reflectance, black without illumination.
 The active Space's authored geometry owns its receiving surface. [`drawMaskFx`](fx/drawMaskFx.ts)

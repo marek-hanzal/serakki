@@ -6,6 +6,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
+import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
@@ -77,6 +78,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		  }
 		| undefined;
 	let current = sampleAtmosphereEnvironmentFn(profile, time);
+	let background = sampleAtmosphereBackgroundFn(profile, time);
 	let bodyKey: readonly number[] = [];
 	let sampledAspect = 1;
 	let sampleFn = (x: number, y: number) =>
@@ -158,6 +160,25 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						);
 			};
 			current = sampleFn(0.5, 0.5);
+			background =
+				sampledHandoff === undefined
+					? sampleAtmosphereBackgroundFn(sampledProfile, sampledTime)
+					: [
+							...sampleAtmosphereBackgroundFn(
+								sampledHandoff.from,
+								sampledHandoff.fromTime,
+							).map((sample) => ({
+								...sample,
+								weight: sample.weight * (1 - sampledHandoff.progress),
+							})),
+							...sampleAtmosphereBackgroundFn(
+								sampledHandoff.to,
+								sampledHandoff.toTime,
+							).map((sample) => ({
+								...sample,
+								weight: sample.weight * sampledHandoff.progress,
+							})),
+						];
 			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
 			const nextGround = new Float32Array(fieldSize * fieldSize * 8);
 			bloomEnabled = false;
@@ -527,9 +548,14 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				settings.transition?.sweep === targetProfile.transition?.sweep;
 			if (closed) return;
 			if (!forceHandoff && next === target && unchanged) return;
+			// A new plain command can arrive after canonical completion but before its last display tween settles.
 			const retargeted =
-				settings.transition?.blend !== undefined &&
-				settings.transition.blend.source !== targetProfile.transition?.blend?.source;
+				(settings.transition?.blend !== undefined &&
+					settings.transition.blend.source !== targetProfile.transition?.blend?.source) ||
+				(settings.transition !== undefined &&
+					targetProfile.transition === undefined &&
+					profile.transition !== undefined &&
+					settings.lighting !== targetProfile.lighting);
 			if (
 				animation !== undefined &&
 				profile !== targetProfile &&
@@ -649,6 +675,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		});
 		return {
 			readFn: () => current,
+			readBackgroundFn: () => background,
 			refreshFx,
 			setTimeFx,
 			closeFx,

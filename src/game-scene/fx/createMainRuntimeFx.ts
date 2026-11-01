@@ -41,6 +41,8 @@ import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
+import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
+import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
@@ -213,6 +215,23 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				application,
 				surface,
 			}).pipe(Effect.provideContext(animationContext)),
+		);
+		const background = yield* acquireOwnerFx(
+			createAtmosphereBackgroundFx({
+				application,
+				textures,
+				readSamplesFn: lightingOwner.readBackgroundFn,
+			}),
+		);
+		// Immutable config bounds the palette. Complete material readiness precedes reveal, capture and every retarget.
+		yield* background.prepareFx(
+			game.config.atmospheres.map(({ lighting }) => lighting),
+			(materialUid) =>
+				resolveArtworkMaterialFx({
+					materialUid,
+					config: game.config,
+					getResourceUrlFn: game.getResourceUrlFn,
+				}),
 		);
 		if (graphics !== undefined) {
 			const unsubscribeFn = graphics.subscribeFn(() => runSyncFn(lightingOwner.refreshFx));

@@ -261,6 +261,7 @@ export const AtmosphereLightingFields = ({
 				(off) => ({
 					...preset.day,
 					maxBrightness: off.maxBrightness,
+					background: off.background,
 				}),
 			)
 			.exhaustive();
@@ -269,6 +270,7 @@ export const AtmosphereLightingFields = ({
 				.with("off", () => ({
 					type: "off" as const,
 					maxBrightness: frame.maxBrightness,
+					background: frame.background,
 					shadowCapacity: value.shadowCapacity,
 				}))
 				.with("fixed", () => ({

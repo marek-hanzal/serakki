@@ -1,3 +1,4 @@
+import { AtmosphereDetailReference } from "~/atmosphere-authoring/ui/AtmosphereDetailReference";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ArrowUpRight } from "lucide-react";
 import { match, P } from "ts-pattern";
@@ -312,6 +313,8 @@ export const GraphOriginLink = ({
 			</ButtonLink>
 		);
 	}
+	if (edge.kind === "background-material")
+		return <AtmosphereDetailReference atmosphereUid={edge.from.slice("atmosphere:".length)} />;
 	if (edge.kind === "space-item" || edge.kind === "space-atmosphere") {
 		const space = project.config.spaces?.find((entry) => `space:${entry.uid}` === edge.from);
 		if (space === undefined) return null;

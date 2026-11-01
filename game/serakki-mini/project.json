@@ -5211,6 +5211,62 @@
 						"radius": 0.12
 					}
 				}
+			},
+			{
+				"uid": "background-cloud-veils",
+				"title": "Sky · Cloud Veils",
+				"artworkUid": "i79jlwsuschlq301que32tdw",
+				"roughness": {
+					"factor": 0.9
+				},
+				"specular": {
+					"factor": 0.15
+				}
+			},
+			{
+				"uid": "background-midnight-sparks",
+				"title": "Sky · Midnight Sparks",
+				"artworkUid": "pft362zx2gh3v81yc30s6u1x",
+				"emissive": {
+					"color": "#E7D6FF",
+					"intensity": 0.7,
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.035
+					}
+				}
+			},
+			{
+				"uid": "background-dawn-veils",
+				"title": "Sky · Dawn Veils",
+				"artworkUid": "qkj36ah0o4hep3109m612mss",
+				"roughness": {
+					"factor": 0.9
+				},
+				"emissive": {
+					"color": "#FFE3BB",
+					"intensity": 0.08,
+					"bloom": {
+						"intensity": 0.12,
+						"radius": 0.04
+					}
+				}
+			},
+			{
+				"uid": "background-dusk-veils",
+				"title": "Sky · Dusk Veils",
+				"artworkUid": "fp92e1ftw2fxu2i0zhv07dqt",
+				"roughness": {
+					"factor": 0.95
+				},
+				"emissive": {
+					"color": "#EFC1D8",
+					"intensity": 0.12,
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.04
+					}
+				}
 			}
 		],
 		"atmospheres": [
@@ -5257,6 +5313,18 @@
 						"items": {
 							"color": "#FFF4FA",
 							"intensity": 0.65
+						},
+						"background": {
+							"visible": true,
+							"color": "#879BB5",
+							"materialUid": "background-cloud-veils",
+							"scale": 1.6,
+							"illumination": {
+								"color": "#F1EDFF",
+								"intensity": 0.62
+							},
+							"maxBrightness": 0.75,
+							"saturation": 0.85
 						}
 					},
 					"night": {
@@ -5274,6 +5342,18 @@
 						"items": {
 							"color": "#7674A8",
 							"intensity": 0.025
+						},
+						"background": {
+							"visible": true,
+							"color": "#16182E",
+							"materialUid": "background-midnight-sparks",
+							"scale": 1.7,
+							"illumination": {
+								"color": "#A2A9DF",
+								"intensity": 0.05
+							},
+							"maxBrightness": 0.75,
+							"saturation": 0.85
 						}
 					},
 					"dawn": {
@@ -5287,6 +5367,18 @@
 						"items": {
 							"color": "#FFD1AA",
 							"intensity": 0.3
+						},
+						"background": {
+							"visible": true,
+							"color": "#C895A4",
+							"materialUid": "background-dawn-veils",
+							"scale": 1.8,
+							"illumination": {
+								"color": "#FFE6CD",
+								"intensity": 0.65
+							},
+							"maxBrightness": 0.75,
+							"saturation": 0.85
 						}
 					},
 					"noon": {
@@ -5300,6 +5392,18 @@
 						"items": {
 							"color": "#FFFBF5",
 							"intensity": 0.86
+						},
+						"background": {
+							"visible": true,
+							"color": "#B8B6C0",
+							"materialUid": "background-cloud-veils",
+							"scale": 1.6,
+							"illumination": {
+								"color": "#FFF6D6",
+								"intensity": 0.78
+							},
+							"maxBrightness": 0.85,
+							"saturation": 0.85
 						}
 					},
 					"midnight": {
@@ -5313,6 +5417,18 @@
 						"items": {
 							"color": "#64639D",
 							"intensity": 0.018
+						},
+						"background": {
+							"visible": true,
+							"color": "#101123",
+							"materialUid": "background-midnight-sparks",
+							"scale": 1.7,
+							"illumination": {
+								"color": "#9E9CDD",
+								"intensity": 0.02
+							},
+							"maxBrightness": 0.85,
+							"saturation": 0.85
 						}
 					},
 					"dusk": {
@@ -5326,6 +5442,18 @@
 						"items": {
 							"color": "#FF9A79",
 							"intensity": 0.25
+						},
+						"background": {
+							"visible": true,
+							"color": "#66536F",
+							"materialUid": "background-dusk-veils",
+							"scale": 1.8,
+							"illumination": {
+								"color": "#EBC0D3",
+								"intensity": 0.4
+							},
+							"maxBrightness": 0.7,
+							"saturation": 0.85
 						}
 					},
 					"sweep": {
@@ -133850,6 +133978,26 @@
 			"uid": "zrgiq6wed7vdf29ka3ofwl7h",
 			"type": "artwork",
 			"title": "Shared Occupied Orb Pedestal Emissive"
+		},
+		{
+			"uid": "i79jlwsuschlq301que32tdw",
+			"type": "artwork",
+			"title": "Cloud Veils"
+		},
+		{
+			"uid": "pft362zx2gh3v81yc30s6u1x",
+			"type": "artwork",
+			"title": "Midnight Sparks"
+		},
+		{
+			"uid": "qkj36ah0o4hep3109m612mss",
+			"type": "artwork",
+			"title": "Dawn Veils"
+		},
+		{
+			"uid": "fp92e1ftw2fxu2i0zhv07dqt",
+			"type": "artwork",
+			"title": "Dusk Veils"
 		}
 	],
 	"notes": {

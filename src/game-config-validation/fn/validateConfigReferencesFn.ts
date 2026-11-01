@@ -16,6 +16,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
+import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -1178,6 +1179,18 @@ export const validateConfigReferencesFn = ({
 }: validateConfigReferencesFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const materialUids = new Set(config.materials.map(({ uid }) => uid));
+	for (const usage of readMaterialUsagesFn(config)) {
+		if (usage.kind !== "atmosphere" || materialUids.has(usage.materialUid)) continue;
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: usage.path,
+			source: provenance.atmospheres,
+			message: `Atmosphere ${usage.title} references missing Material ${usage.materialUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Material,
+			referenceId: usage.materialUid,
+		});
+	}
 	if (!config.start.initialSpaceUids.includes(config.start.currentSpaceUid)) {
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.StartInvalid,

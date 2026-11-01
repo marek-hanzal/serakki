@@ -4,44 +4,8 @@ import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/Atmosphe
 import type { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
-import { readAtmosphereFrontCoordinateFn } from "~/atmosphere/fn/readAtmosphereFrontCoordinateFn";
+import { readAtmospherePhaseBlendFn } from "~/atmosphere/fn/readAtmospherePhaseBlendFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
-
-const phases = [
-	{
-		start: 0,
-		frame: "midnight",
-		from: "night",
-		to: "night",
-		daylightFrom: 0,
-		daylightTo: 0,
-	},
-	{
-		start: 360,
-		frame: "dawn",
-		from: "night",
-		to: "day",
-		daylightFrom: 0,
-		daylightTo: 1,
-	},
-	{
-		start: 720,
-		frame: "noon",
-		from: "day",
-		to: "day",
-		daylightFrom: 1,
-		daylightTo: 1,
-	},
-	{
-		start: 1080,
-		frame: "dusk",
-		from: "day",
-		to: "night",
-		daylightFrom: 1,
-		daylightTo: 0,
-	},
-] as const;
 
 const smoothFn = (value: number) => {
 	const p = Math.max(0, Math.min(1, value));
@@ -113,39 +77,13 @@ export const readAtmosphereLightingFn = (
 			shadowCapacity: lighting?.shadowCapacity ?? 1,
 		};
 	if (lighting.type === "fixed") return readFrameFn(lighting.frame, lighting);
-	const time = readAtmosphereCyclePositionFn(lighting.timing, gameTime);
-	const day = readFrameFn(lighting.day, lighting),
-		night = readFrameFn(lighting.night, lighting);
-	const phase = phases.find(({ start }) => time >= start && time < start + 90);
-	let daylight = time >= 450 && time < 1080 ? 1 : 0;
-	let sample = daylight === 1 ? day : night;
-	if (phase !== undefined) {
-		const elapsed = (time - phase.start) / 90;
-		const width = lighting.timing[phase.frame].width;
-		const coordinate = readAtmosphereFrontCoordinateFn(lighting.sweep, position);
-		// Half-width entry/exit ramps surround a full-width peak. The entire band crosses within the authored window.
-		const progress =
-			lighting.sweep.angle === null
-				? elapsed
-				: Math.max(0, Math.min(1, (elapsed * (1 + 2 * width) - coordinate) / (2 * width)));
-		const middle = readFrameFn(lighting[phase.frame], lighting);
-		sample = middle;
-		if (progress < 0.25) {
-			sample = blendAtmosphereLightingFn(
-				readFrameFn(lighting[phase.from], lighting),
-				middle,
-				smoothFn(progress * 4),
-			);
-		} else if (progress > 0.75) {
-			sample = blendAtmosphereLightingFn(
-				middle,
-				readFrameFn(lighting[phase.to], lighting),
-				smoothFn(progress * 4 - 3),
-			);
-		}
-		daylight =
-			phase.daylightFrom + (phase.daylightTo - phase.daylightFrom) * smoothFn(progress);
-	}
+	const { time, daylight, frames } = readAtmospherePhaseBlendFn(lighting, gameTime, position);
+	const sample = blendAtmosphereLightingFn(
+		frames.map(({ phase, weight }) => ({
+			lighting: readFrameFn(lighting[phase], lighting),
+			weight,
+		})),
+	);
 
 	return {
 		...sample,

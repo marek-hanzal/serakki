@@ -7,6 +7,8 @@ import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"order-outcome":
 		"Line author → selected Item definition whose exact Production use is ordered. Compact metadata retains productionUid, target type and query reach; Self endpoints follow the operation's actual subject namespace. This requests one ordinary queue intent on the nearest accepting live candidate, never an Item producer or acquisition-flow output.",
+	"background-material":
+		"Atmosphere → visual Material. Each exact phase assignment is a reference with its config source path, never gameplay material consumption or a light source.",
 	"rule-space":
 		"Item-owned RuleSet → selected Space definition. Retains exact Rule occurrence and NOT, with no Item dependency, runtime instance, operation or gameplay evaluation.",
 	"atmosphere-outcome":

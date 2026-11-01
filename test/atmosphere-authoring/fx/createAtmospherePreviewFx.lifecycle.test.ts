@@ -25,6 +25,13 @@ const state = vi.hoisted<{
 	frame: 0,
 }));
 
+vi.mock("~/game-scene/fx/createAtmosphereBackgroundFx", () => ({
+	createAtmosphereBackgroundFx: () =>
+		Effect.succeed({
+			prepareFx: () => Effect.void,
+			closeFx: Effect.void,
+		}),
+}));
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 	const { Effect } = await import("effect");
 	const { Container } = await import("pixi.js");

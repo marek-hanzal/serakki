@@ -3,6 +3,7 @@ import { AtmosphereLightingModeEnumSchema } from "~/atmosphere/schema/Atmosphere
 import { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import { AtmosphereCycleTimingSchema } from "~/atmosphere/schema/AtmosphereCycleTimingSchema";
 import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
+import { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 
 const capacity = z
 	.number()
@@ -12,12 +13,13 @@ const capacity = z
 		"Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint.",
 	);
 
-/** Ambient response and surface brightness limits follow the same shared clock and fronts. */
+/** Environment appearance follows one shared clock/front; Background keeps independent illumination. */
 export const AtmosphereLightingSchema = z
 	.discriminatedUnion("type", [
 		z
 			.object({
 				type: z.literal(AtmosphereLightingModeEnumSchema.enum.off),
+				background: AtmosphereBackgroundSchema.optional(),
 				maxBrightness: AtmosphereLightingFrameSchema.shape.maxBrightness,
 				shadowCapacity: capacity,
 			})

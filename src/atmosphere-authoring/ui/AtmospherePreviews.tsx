@@ -1,4 +1,7 @@
-import { useMemo } from "react";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
+import { useMemo, useState } from "react";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useResourceUrls } from "~/authoring-session/ui/useResourceUrls";
@@ -12,7 +15,15 @@ interface PreviewProps extends useAtmospherePreviewController.Props {
 }
 
 const Preview = ({ label, ...props }: PreviewProps) => {
-	const controller = useAtmospherePreviewController(props);
+	const [camera, setCameraFn] = useState({
+		x: 0,
+		y: 0,
+		zoom: 1,
+	});
+	const controller = useAtmospherePreviewController({
+		...props,
+		camera,
+	});
 	return (
 		<figure
 			className="grid min-w-0 gap-2"
@@ -24,6 +35,49 @@ const Preview = ({ label, ...props }: PreviewProps) => {
 				<span className="font-semibold">{label}</span>
 				<span className="tabular-nums text-muted">{formatGameTimeFn(props.time)}</span>
 			</figcaption>
+			{label === "Background" ? (
+				<div className="grid grid-cols-3 gap-3">
+					<StudioNumberControl
+						label="Preview pan X (px)"
+						value={camera.x}
+						min={-500}
+						max={500}
+						step={5}
+						onChangeFn={(x) =>
+							setCameraFn({
+								...camera,
+								x,
+							})
+						}
+					/>
+					<StudioNumberControl
+						label="Preview pan Y (px)"
+						value={camera.y}
+						min={-500}
+						max={500}
+						step={5}
+						onChangeFn={(y) =>
+							setCameraFn({
+								...camera,
+								y,
+							})
+						}
+					/>
+					<StudioNumberControl
+						label="Preview zoom"
+						value={camera.zoom}
+						min={0.5}
+						max={4}
+						step={0.1}
+						onChangeFn={(zoom) =>
+							setCameraFn({
+								...camera,
+								zoom,
+							})
+						}
+					/>
+				</div>
+			) : null}
 			<div className="relative aspect-[3/2] overflow-hidden rounded-xl border border-line bg-canvas">
 				<div
 					ref={controller.hostRef}
@@ -42,7 +96,9 @@ const Preview = ({ label, ...props }: PreviewProps) => {
 /** All phases compare the same bounded, stable sample without changing the authored project. */
 export const AtmospherePreviews = ({
 	lighting,
+	time,
 }: {
+	readonly time?: number;
 	readonly lighting: AtmosphereLightingSchema.Type;
 }) => {
 	const project = useStudioProject();
@@ -62,10 +118,19 @@ export const AtmospherePreviews = ({
 	]);
 	const resourceUids = useMemo(
 		() =>
-			items.flatMap((item) => {
+			[
+				...items.map((item) => item.artwork.materialUid),
+				...readAtmosphereBackgroundsFn(lighting).flatMap(({ background }) =>
+					background?.materialUid === undefined
+						? []
+						: [
+								background.materialUid,
+							],
+				),
+			].flatMap((materialUid) => {
 				const material = readArtworkMaterialFn({
 					materials: project.config.materials,
-					uid: item.artwork.materialUid,
+					uid: materialUid,
 				});
 				return material === undefined
 					? []
@@ -81,6 +146,7 @@ export const AtmospherePreviews = ({
 			}),
 		[
 			items,
+			lighting,
 			project.config.materials,
 		],
 	);
@@ -96,10 +162,23 @@ export const AtmospherePreviews = ({
 		return <p className="text-sm text-muted">Loading preview…</p>;
 	return (
 		<div
-			className="grid grid-cols-2 gap-4"
-			data-ui="AtmospherePreviews"
+			className="grid grid-cols-2 gap-4 data-[ui-single=true]:grid-cols-1"
+			{...readDataUiFn({
+				dataUi: "AtmospherePreviews",
+				state: {
+					single: time !== undefined,
+				},
+			})}
 		>
-			{readAtmospherePreviewSamplesFn(validation.data).map((sample) => (
+			{(time === undefined
+				? readAtmospherePreviewSamplesFn(validation.data)
+				: [
+						{
+							label: "Background",
+							time,
+						},
+					]
+			).map((sample) => (
 				<Preview
 					key={sample.label}
 					label={sample.label}
