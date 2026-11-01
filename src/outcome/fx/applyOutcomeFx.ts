@@ -1,3 +1,4 @@
+import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
@@ -68,6 +69,18 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 				discarded,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
+			.with(
+				{
+					type: "time",
+				},
+				({ time }) =>
+					Effect.sync(() => {
+						draft = setRuntimeGameTimeFn({
+							runtime: draft,
+							time,
+						});
+					}),
+			)
 			.with(
 				{
 					type: "counter",

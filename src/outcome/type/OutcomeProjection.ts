@@ -1,3 +1,4 @@
+import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
@@ -9,6 +10,13 @@ import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema
 
 /** Shared projection vocabulary for authored outcome alternatives and rolls. */
 export namespace OutcomeProjection {
+	export interface Time {
+		readonly type: "time";
+		readonly time: GameTimeSchema.Type;
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
+	}
 	export interface Counter
 		extends Pick<
 			CounterOutcomeSchema.Type,
@@ -102,6 +110,7 @@ export namespace OutcomeProjection {
 					| Space
 					| SpaceReset
 					| Playlist
+					| Time
 					| Stack
 					| Restore
 					| Remove
@@ -117,6 +126,7 @@ export namespace OutcomeProjection {
 					| Space
 					| SpaceReset
 					| Playlist
+					| Time
 					| Stack
 					| Restore
 					| Remove

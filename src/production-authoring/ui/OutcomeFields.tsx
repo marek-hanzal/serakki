@@ -1,4 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
+import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { useStore } from "@tanstack/react-form";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
@@ -438,6 +440,38 @@ export const OutcomeFields = ({
 	return (
 		<div className="grid gap-3">
 			{match(value)
+				.with(
+					{
+						type: "time",
+					},
+					(outcome) => {
+						const error = readStudioFormValidationErrorFn(validationIssues, "time");
+						return (
+							<StudioValueField
+								label="World time"
+								required
+								error={
+									error === undefined ? undefined : "Enter a valid time of day."
+								}
+								description="Set the clock in every Space and Inventory without advancing work or timers. Enter 6 for 06:00, or 06:30."
+							>
+								<StudioTimeInput
+									time={outcome.time}
+									name="outcome-time"
+									title="World time"
+									clearLabel="Clear"
+									invalid={error !== undefined}
+									onChangeFn={(time) =>
+										onChangeFn({
+											...outcome,
+											time,
+										})
+									}
+								/>
+							</StudioValueField>
+						);
+					},
+				)
 				.with(
 					{
 						type: "counter",

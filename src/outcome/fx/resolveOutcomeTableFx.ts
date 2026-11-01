@@ -200,6 +200,9 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 							{
 								type: "playlist",
 							},
+							{
+								type: "time",
+							},
 							(outcome) =>
 								Effect.gen(function* () {
 									if (
@@ -215,14 +218,32 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 										})).active
 									)
 										return undefined;
-									return {
-										type: "playlist",
-										...(outcome.playlistUid === undefined
-											? {}
-											: {
-													playlistUid: outcome.playlistUid,
-												}),
-									} satisfies ResolvedOutcome.Playlist;
+									return match(outcome)
+										.with(
+											{
+												type: "time",
+											},
+											({ time }) =>
+												({
+													type: "time",
+													time,
+												}) satisfies ResolvedOutcome.Time,
+										)
+										.with(
+											{
+												type: "playlist",
+											},
+											({ playlistUid }) =>
+												({
+													type: "playlist",
+													...(playlistUid === undefined
+														? {}
+														: {
+																playlistUid,
+															}),
+												}) satisfies ResolvedOutcome.Playlist,
+										)
+										.exhaustive();
 								}),
 						)
 						.with(

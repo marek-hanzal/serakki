@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 
 /** Retimes this world without advancing production, schedules or playback mode. */
 export const setGameTimeFx = Effect.fn("setGameTimeFx")(function* (time: GameTimeSchema.Type) {
@@ -17,12 +18,10 @@ export const setGameTimeFx = Effect.fn("setGameTimeFx")(function* (time: GameTim
 			if (!parsed.success) return yield* Effect.fail(parsed.error);
 			return [
 				undefined,
-				runtime.time === parsed.data
-					? runtime
-					: {
-							...runtime,
-							time: parsed.data,
-						},
+				setRuntimeGameTimeFn({
+					runtime,
+					time: parsed.data,
+				}),
 			] as const;
 		}),
 	);

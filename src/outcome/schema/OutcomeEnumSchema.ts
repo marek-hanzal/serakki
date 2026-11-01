@@ -8,6 +8,7 @@ export const OutcomeEnumSchema = z
 		Space: "space",
 		SpaceReset: "space-reset",
 		Playlist: "playlist",
+		Time: "time",
 		Stack: "stack",
 		Restore: "restore",
 		Remove: "remove",

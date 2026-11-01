@@ -16,6 +16,7 @@ import {
 	History,
 	MapPin,
 	ListMusic,
+	Clock,
 	Map as MapIcon,
 	Shuffle,
 	Sparkles,
@@ -46,6 +47,19 @@ const readOutcomeAddOptionsFn = (
 		disable: readConstantConditionUidFn(false, catalog) ?? "",
 	};
 	return [
+		{
+			id: "time",
+			label: "Time",
+			description:
+				"Set the world clock to an exact time of day in every Space and Inventory.",
+			icon: <Clock className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "time",
+					time: 720,
+					...conditions,
+				}),
+		},
 		{
 			id: "counter",
 			label: "Counter",

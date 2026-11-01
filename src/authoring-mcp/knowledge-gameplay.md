@@ -2,9 +2,11 @@
 
 ## World time
 
-Hint: time day night dawn dusk noon midnight start clock
+Hint: time day night dawn dusk noon midnight start clock Time Outcome set time HH:mm
 
-`start.time` nastavuje nový svět v herních minutách (720 = 12:00, 0 = půlnoc); save obnovuje přesný Runtime `time`. Tick posouvá společný čas všech Spaces: cyklus trvá 64 minut simulace, pauza jej zastaví a Speed up zrychlí. Den je 06:00–18:00; dawn/noon/dusk/midnight trvají 90 herních minut od 06:00/12:00/18:00/00:00. Dawn patří do dne, dusk do noci. Engine poskytuje časová i světelná fakta; autorské podmínky času a osvětlení zůstávají samostatná integrace.
+`start.time` nastavuje nový svět v herních minutách (720 = 12:00, 0 = půlnoc); save obnovuje přesný Runtime `time`. Tick posouvá společný čas všech Spaces: cyklus trvá 64 minut simulace, pauza jej zastaví a Speed up zrychlí. Den je 06:00–18:00; dawn/noon/dusk/midnight trvají 90 herních minut od 06:00/12:00/18:00/00:00. Dawn patří do dne, dusk do noci. Časové a světelné Conditions čtou kanonická fakta ze snapshotu své operace.
+
+Time Outcome `{ "type": "time", "time": 360, "enable": "<local true Condition UID>", "disable": "<local false Condition UID>" }` nastaví svět na 06:00 bez cheat/dev režimu. Hodnota jsou absolutní herní minuty `[0,1440)` s přesností 0.0001, nikoli délka. Použij běžný Line authoring přes `edit_item`; funguje v Production, Interval, Lifetime, Reactions i Merge outcome tabulce. Tick nejprve přičte kvantum 0.0375 a potom aplikuje operace: poslední Time assignment vyhraje i při nastavení původní hodnoty. Conditions jedné operace zůstávají pinned, další operace a další Reaction wave uvidí úspěšný výsledek; Counter Influences čtou společný post-Reaction snapshot. Časový skok neposouvá práci, delivery, timery ani Atmosphere transition elapsed a nemění playback. Běžný save uchová Runtime `time`. Graph zachová hodnotu v operaci a umožňuje `outcomeType: "time"` bez fiktivní entity; SQL ji má v `outcomes.game_time`.
 
 ## Items
 

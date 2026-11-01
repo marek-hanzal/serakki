@@ -250,6 +250,12 @@ export const readGraphFlowEvidenceFn = (
 			match(outcome)
 				.with(
 					{
+						type: "time",
+					},
+					(value) => `Outcome: set world time to ${value.time}`,
+				)
+				.with(
+					{
 						type: "counter",
 					},
 					({ operation, amount }) =>

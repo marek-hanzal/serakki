@@ -90,7 +90,12 @@ export const compileGraphAuditFn = (
 					kind: "line",
 				},
 				({ id, data }) =>
-					outputs.length > 0 || data.input.length > 0 || nonProducingCommands.has(id),
+					outputs.length > 0 ||
+					data.input.length > 0 ||
+					nonProducingCommands.has(id) ||
+					data.outcome?.some(({ roll }) =>
+						roll.some(({ outcome }) => outcome.some(({ type }) => type === "time")),
+					) === true,
 			)
 			.with(
 				{

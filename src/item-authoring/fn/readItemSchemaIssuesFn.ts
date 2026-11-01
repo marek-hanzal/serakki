@@ -9,6 +9,7 @@ import { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
+import { TimeOutcomeSchema } from "~/outcome/schema/TimeOutcomeSchema";
 
 /** Explains a rejected item through its authored outcome variant, retaining exact field paths. */
 export const readItemSchemaIssuesFn = (
@@ -49,6 +50,7 @@ export const readItemSchemaIssuesFn = (
 			.with("counter", () => CounterOutcomeSchema)
 			.with("space", () => SpaceOutcomeSchema)
 			.with("space-reset", () => SpaceResetOutcomeSchema)
+			.with("time", () => TimeOutcomeSchema)
 			.otherwise(() => undefined);
 		const diagnosed = schema?.safeParse(value);
 		if (diagnosed === undefined || diagnosed.success)

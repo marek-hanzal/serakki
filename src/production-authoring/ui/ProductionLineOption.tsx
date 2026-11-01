@@ -90,6 +90,9 @@ const readItemSidesFn = (
 					)
 					.with(
 						{
+							type: "time",
+						},
+						{
 							type: "counter",
 						},
 						{

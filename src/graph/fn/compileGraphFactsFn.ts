@@ -444,6 +444,21 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						"outcome",
 						outcomeIndex,
 					];
+					// Clock assignments have no entity edge; their authored body stays on the operation.
+					if (outcome.type === "time") {
+						outcomeConditionsFn(
+							owner,
+							operationId,
+							outcome,
+							outcomePath,
+							"outcome-condition",
+							{
+								...rollAnnotations,
+								outcomeIndex,
+							},
+						);
+						continue;
+					}
 					const annotations = {
 						...rollAnnotations,
 						outcomeIndex,

@@ -89,6 +89,7 @@ CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.owner_item_uid, s.set_ind
 CREATE TABLE outcomes AS SELECT r.operation_id, r.owner_item_uid, r.set_index, r.roll_index, o.key AS outcome_index,
  json_extract(o.value,'$.type') AS type, json_extract(o.value,'$.itemUid') AS item_uid,
  json_extract(o.value,'$.quantity.min') AS quantity_min, json_extract(o.value,'$.quantity.max') AS quantity_max,
+ json_extract(o.value,'$.time') AS game_time,
  json_extract(o.value,'$.counterUid') AS counter_uid,
  CASE WHEN json_extract(o.value,'$.type')='counter' THEN coalesce(json_extract(o.value,'$.target.query.selector.itemUid'),r.owner_item_uid) END AS counter_owner_item_uid,
  json_extract(o.value,'$.operation') AS counter_operation, json_extract(o.value,'$.amount') AS counter_amount,
@@ -175,7 +176,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		outcome_rolls:
 			"One roll in a set, keyed by (operation_id,set_index,roll_index); join outcome_sets on BOTH operation_id and set_index. Every roll in the selected set is attempted. chance is 0..1 for chance rolls; NULL for guaranteed rolls.",
 		outcomes:
-			"One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). Join outcome_rolls on ALL three parent keys. item_uid -> items.uid when present. Reused Lines repeat once per use; unbound definitions also have a graph operation. Restrict graph_operations.execution_uid IS NOT NULL to bound Line uses. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. owner_item_uid qualifies enable/disable references into conditions; item_uid is the separate output target. Some Outcome types have no item_uid or quantity bounds; inspect json.",
+			"One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). Join outcome_rolls on ALL three parent keys. item_uid -> items.uid when present. Reused Lines repeat once per use; unbound definitions also have a graph operation. Restrict graph_operations.execution_uid IS NOT NULL to bound Line uses. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. owner_item_uid qualifies enable/disable references into conditions; item_uid is the separate output target. game_time is the absolute world-time assignment in game minutes [0,1440) for type=time; NULL for other types, never a duration or evaluated runtime clock. Some Outcome types have no item_uid or quantity bounds; inspect json.",
 		spaces: "One Space definition, uid -> items' authored destinations; atmosphere_uid -> atmospheres.uid. No live room instances or occupancy.",
 		space_items:
 			"One initial placement, keyed by (space_uid,placement_index). space_uid -> spaces.uid; item_uid -> items.uid. x/y are zero-based authored coordinates. Counts are placements, not production.",

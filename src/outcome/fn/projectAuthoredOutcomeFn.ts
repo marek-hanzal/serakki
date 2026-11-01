@@ -24,6 +24,7 @@ const projectOutcomeFn = (
 	| OutcomeProjection.Restore
 	| OutcomeProjection.Remove
 	| OutcomeProjection.Counter
+	| OutcomeProjection.Time
 	| OutcomeProjection.Playlist =>
 	match(outcome)
 		.returnType<
@@ -35,8 +36,18 @@ const projectOutcomeFn = (
 			| OutcomeProjection.Restore
 			| OutcomeProjection.Remove
 			| OutcomeProjection.Counter
+			| OutcomeProjection.Time
 			| OutcomeProjection.Playlist
 		>()
+		.with(
+			{
+				type: "time",
+			},
+			(outcome) => ({
+				...outcome,
+				activeRuleHints: [],
+			}),
+		)
 		.with(
 			{
 				type: "counter",

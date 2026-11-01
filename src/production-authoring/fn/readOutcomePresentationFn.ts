@@ -1,4 +1,5 @@
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -47,6 +48,20 @@ export const readOutcomePresentationFn = ({
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 }): readOutcomePresentationFn.Output => {
 	const presentation = match(outcome)
+		.with(
+			{
+				type: "time",
+			},
+			({ time }) => ({
+				label: `Time → ${Number.isFinite(time) ? formatGameTimeFn(time) : "—"}`,
+				searchTerms: [
+					"time",
+					"clock",
+					Number.isFinite(time) ? formatGameTimeFn(time) : "",
+				],
+				summary: "Set the world clock in every Space and Inventory",
+			}),
+		)
 		.with(
 			{
 				type: "counter",

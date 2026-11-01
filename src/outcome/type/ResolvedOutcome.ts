@@ -4,6 +4,8 @@ import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 
+import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+
 /** Selected results after chance, availability and quantities resolve; Inventory destinations bind on application. */
 export type ResolvedOutcome =
 	| ResolvedOutcome.Item
@@ -12,11 +14,16 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Space
 	| ResolvedOutcome.SpaceReset
 	| ResolvedOutcome.Playlist
+	| ResolvedOutcome.Time
 	| ResolvedOutcome.Stack
 	| ResolvedOutcome.Restore
 	| ResolvedOutcome.Remove
 	| ResolvedOutcome.Counter;
 export namespace ResolvedOutcome {
+	export interface Time {
+		readonly type: "time";
+		readonly time: GameTimeSchema.Type;
+	}
 	export interface Counter {
 		readonly type: "counter";
 		readonly counterUid: IdSchema.Type;

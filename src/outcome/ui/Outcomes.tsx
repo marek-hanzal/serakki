@@ -1,4 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { Info } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { isMatching, match, P } from "ts-pattern";
@@ -15,6 +16,7 @@ type NonItemOutcome =
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Playlist
+	| OutcomeProjection.Time
 	| OutcomeProjection.Stack
 	| OutcomeProjection.Restore
 	| OutcomeProjection.Counter
@@ -113,6 +115,16 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
 	const renderNonItemFn = (item: NonItemOutcome): ReactNode =>
 		match(item)
+			.with(
+				{
+					type: "time",
+				},
+				({ time }) => (
+					<>
+						{translate("Time")} · {formatGameTimeFn(time)}
+					</>
+				),
+			)
 			.with(
 				{
 					type: "counter",

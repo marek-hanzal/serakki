@@ -1,4 +1,4 @@
-import { Gauge, ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
+import { Clock, Gauge, ListMusic, Map as MapIcon, Trash2 } from "lucide-react";
 import { match } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -13,8 +13,17 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const playlists: string[] = [];
 	const removals: string[] = [];
 	const counters: string[] = [];
+	const times: string[] = [];
 	for (const { outcome, label } of entries) {
 		match(outcome)
+			.with(
+				{
+					type: "time",
+				},
+				() => {
+					times.push(label);
+				},
+			)
 			.with(
 				{
 					type: "counter",
@@ -87,6 +96,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 		playlists,
 		removals,
 		counters,
+		times,
 	};
 };
 
@@ -112,6 +122,15 @@ export const OutcomeOption = ({
 				)
 			}
 		>
+			{previews.times.map((label, index) => (
+				<span
+					key={`time:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<Clock className="size-4" />
+					{label}
+				</span>
+			))}
 			{previews.counters.map((counter, index) => (
 				<span
 					key={`counter:${index}`}

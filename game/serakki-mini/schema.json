@@ -2977,6 +2977,9 @@
 					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
 				},
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/StackOutcomeSchema"
 				},
 				{
@@ -2986,7 +2989,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
 				}
 			],
-			"description": "One authored item, move, stack, restore, remove, space, space-reset or playlist outcome."
+			"description": "One authored item, counter, move, stack, restore, remove, space, space-reset, time or playlist outcome."
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -3338,6 +3341,37 @@
 			],
 			"additionalProperties": false,
 			"description": "Changes the Game's persistent background playlist when this outcome settles."
+		},
+		"TimeOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"enum": [
+						"time"
+					]
+				},
+				"time": {
+					"description": "Absolute world time of day; assigns game minutes without advancing simulation.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"enable": {
+					"description": "The Condition that must pass for this outcome or roll set to be available.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition whose positive result vetoes this outcome or roll set.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"time",
+				"enable",
+				"disable"
+			],
+			"additionalProperties": false,
+			"description": "Sets the single save-backed world clock shared by every Space and Inventory."
 		},
 		"StackOutcomeSchema": {
 			"type": "object",

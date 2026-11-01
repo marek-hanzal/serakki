@@ -20,6 +20,7 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
+import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 
 interface RuntimeStepResult {
 	readonly facts: readonly EngineFact[];
@@ -158,6 +159,8 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
  * Advances one canonical fixed simulation step from one shared step-start snapshot.
  *
  * Only existing deliveries, work and scheduled identities earn elapsed time.
+ * World time earns its quantum first; later explicit assignments win, including
+ * assignments equal to step-start time. The clock jump earns no simulation work.
  * Frozen Jobs settle by stable ID, followed by timer reactions and one queue pass.
  * New timed work starts at this boundary; admitted instant work settles here too.
  * Nested Outcomes complete inside their caller's draft, never in a later Tick.
@@ -170,7 +173,12 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	const sleepingAtStepStart = new Set(
 		stepStart.items.filter((item) => item.location.scope === "stack").map((item) => item.id),
 	);
-	const deliveryStart = yield* advanceDeliveriesRuntimeFx(stepStart);
+	const deliveryStart = yield* advanceDeliveriesRuntimeFx(
+		setRuntimeGameTimeFn({
+			runtime: stepStart,
+			time: advanceGameTimeFn(stepStart.time),
+		}),
+	);
 	const jobs = sortJobsFn(deliveryStart.runtime.jobs);
 	const runnableByJobId = yield* resolveJobsStepRunnableFx({
 		jobs,
@@ -228,7 +236,6 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 
 	const reacted = yield* settleReactionsFx({
 		...draft,
-		time: advanceGameTimeFn(stepStart.time),
 		...(draft.atmosphereBySpace === undefined
 			? {}
 			: {
