@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793563206197,
+	"revision": 1793566236178,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -187,12 +187,42 @@
 			{
 				"uid": "7b1d2f81-6fec-4c1b-8dfe-e29f313de9a8",
 				"title": "Folded Parchment",
-				"artworkUid": "kglit1jlj80b4a9dtxdgiyz0"
+				"artworkUid": "kglit1jlj80b4a9dtxdgiyz0",
+				"normal": {
+					"artworkUid": "s0zm9084z74t6fyf8284oa94",
+					"strength": 0.6,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "gukak99kwhjy6mur95zcqqcq"
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "a44uz40n5dux96rszwmgix9o"
+				}
 			},
 			{
 				"uid": "6697f468-323d-44ed-a711-192f3185a708",
 				"title": "Paper",
-				"artworkUid": "erfk68rlcuzqfuskenskokxy"
+				"artworkUid": "erfk68rlcuzqfuskenskokxy",
+				"normal": {
+					"artworkUid": "cvxhbdj1hrva3fopoyih7075",
+					"strength": 0.6,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.86
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 0.25
+				}
 			},
 			{
 				"uid": "82c8fad3-b7a4-47ed-8dd9-5e21fd45bfb2",
@@ -134670,6 +134700,26 @@
 			"uid": "pnmjqyx40x8ve52tdl7r13hz",
 			"type": "artwork",
 			"title": "Clean Wooden Sign Roughness"
+		},
+		{
+			"uid": "a44uz40n5dux96rszwmgix9o",
+			"type": "artwork",
+			"title": "Folded Parchment Specular"
+		},
+		{
+			"uid": "cvxhbdj1hrva3fopoyih7075",
+			"type": "artwork",
+			"title": "Paper Normal"
+		},
+		{
+			"uid": "gukak99kwhjy6mur95zcqqcq",
+			"type": "artwork",
+			"title": "Folded Parchment Roughness"
+		},
+		{
+			"uid": "s0zm9084z74t6fyf8284oa94",
+			"type": "artwork",
+			"title": "Folded Parchment Normal"
 		}
 	],
 	"notes": {
