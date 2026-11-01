@@ -104,7 +104,10 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 						(texture) => Effect.sync(() => texture.destroy(true)),
 					);
 					const masks = yield* Effect.acquireRelease(
-						createArtworkShadowTextureFx(source),
+						createArtworkShadowTextureFx(source, {
+							occlusionBlurScale: 0.25,
+							occlusionFadeStart: 0.9,
+						}),
 						(masks) =>
 							Effect.sync(() => masks.shadow.destroy(true)).pipe(
 								Effect.ensuring(Effect.sync(() => masks.occlusion.destroy(true))),
@@ -122,11 +125,11 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 				previousCellSize = layout.cellSize;
 				if (previous !== undefined) yield* Scope.close(previous, Exit.void);
 			}
-			// The resting Item pose: two-percent spread, a slight downward pivot and fixed multiply alpha.
+			// The Board uses a narrower resting outline than an Item, with the same fixed multiply alpha.
 			const size = Math.max(layout.width, layout.height),
-				spread = size * 0.02;
+				spread = size * 0.005;
 			sprite.tint = color;
-			sprite.position.set(layout.x - spread, layout.y - spread + size * 0.0025);
+			sprite.position.set(layout.x - spread, layout.y - spread + size * 0.000625);
 			sprite.width = layout.width + spread * 2;
 			sprite.height = layout.height + spread * 2;
 		}).pipe(Effect.uninterruptible);

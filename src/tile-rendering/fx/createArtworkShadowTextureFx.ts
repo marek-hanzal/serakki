@@ -2,6 +2,12 @@ import { Effect } from "effect";
 import { CanvasSource, Rectangle, Texture } from "pixi.js";
 
 export namespace createArtworkShadowTextureFx {
+	export interface Options {
+		readonly occlusionBlurScale?: number;
+		/** Height reached from the bottom before the contact shadow fades toward the top. */
+		readonly occlusionFadeStart?: number;
+	}
+
 	export interface Textures {
 		readonly shadow: Texture;
 		readonly occlusion: Texture;
@@ -10,7 +16,13 @@ export namespace createArtworkShadowTextureFx {
 
 /** Bakes one source-alpha shadow; its lease owner retains and destroys the resulting GPU source. */
 export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextureFx")(
-	(texture: Texture) =>
+	(
+		texture: Texture,
+		{
+			occlusionBlurScale = 1,
+			occlusionFadeStart = 0,
+		}: createArtworkShadowTextureFx.Options = {},
+	) =>
 		Effect.try(() => {
 			const resource: unknown = texture.source.resource;
 			if (
@@ -25,6 +37,7 @@ export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextur
 			const width = Math.max(1, Math.round(texture.orig.width * ratio));
 			const height = Math.max(1, Math.round(texture.orig.height * ratio));
 			const maximumBlur = Math.max(1, Math.max(width, height) * 0.04);
+			const maximumContactBlur = Math.max(1, maximumBlur * occlusionBlurScale);
 			const padding = Math.ceil(maximumBlur * 3);
 			const silhouette = document.createElement("canvas");
 			const shadow = document.createElement("canvas");
@@ -53,11 +66,11 @@ export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextur
 			shape.fillStyle = "white";
 			shape.fillRect(0, 0, silhouette.width, silhouette.height);
 
-			// The fixed contact outline keeps its height-dependent softness and upward fade.
+			// Contact appearance is independent of the directional mask rebuilt below.
 			output.globalCompositeOperation = "lighter";
 			for (const [index, blur] of [
-				maximumBlur,
-				Math.max(1, maximumBlur * 0.3),
+				maximumContactBlur,
+				Math.max(1, maximumContactBlur * 0.3),
 				1,
 			].entries()) {
 				pass.globalCompositeOperation = "source-over";
@@ -76,9 +89,9 @@ export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextur
 			}
 			const fade = output.createLinearGradient(
 				0,
-				padding - maximumBlur * 2,
+				occlusionFadeStart === 0 ? padding - maximumBlur * 2 : padding,
 				0,
-				padding + height,
+				padding + height * (1 - occlusionFadeStart),
 			);
 			for (let index = 0; index <= 32; index += 1) {
 				const progress = index / 32;
@@ -94,7 +107,7 @@ export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextur
 			occlusion.height = shadow.height;
 			const contact = occlusion.getContext("2d");
 			if (contact === null) throw new Error("Artwork contact-shadow canvas is unavailable.");
-			contact.filter = `blur(${Math.max(1, Math.max(width, height) * 0.018)}px)`;
+			contact.filter = `blur(${Math.max(1, Math.max(width, height) * 0.018 * occlusionBlurScale)}px)`;
 			contact.globalCompositeOperation = "lighter";
 			// Saturate the interior while preserving the baked upward fade and soft outer edge.
 			contact.drawImage(shadow, 0, 0);
