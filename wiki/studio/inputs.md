@@ -1,0 +1,44 @@
+# Inputs and crafting
+
+**Inputs describe what a Line needs before it can run.** Use Item materials for ingredients and tools, or Counter costs for energy and wear.
+
+## Choose the requirement
+
+Open **Item → Logic → Lines → your Line → Inputs → +**.
+
+| Input | What happens | Example |
+| --- | --- | --- |
+| **Materials — Consume** | Spend matching Item copies. | Two Wood and one Stone become a house. |
+| **Materials — Reserve** | Require matching copies without spending them. Production holds them for the job and returns them afterward. | Keep a hammer available while crafting. |
+| **Counter cost** | One Item pays a fixed amount from its Counter. | Spend energy or one durability point. |
+
+For materials, set **Required item** to a specific Item or Group, then choose **Minimum**, **Maximum**, and **Search area**. Set Minimum and Maximum to the same number for an exact quantity.
+
+**Minimum 0** makes a material optional. An empty Maximum can collect every available match, so use an explicit cap when you want a small recipe.
+
+## Cook fish with a reusable pan
+
+Create **Raw fish**, **Cooked fish**, **Pan**, and **Stove**. On Stove:
+
+1. Add a **Cook fish** Line.
+2. Add **Materials — Consume → Raw fish**, Minimum **1**, Maximum **1**.
+3. Add **Materials — Reserve → Pan**, Minimum **1**, Maximum **1**.
+4. Set both Search areas to **Close** and add a Guaranteed **Drop - Local → Cooked fish** result, quantity **1**.
+5. Bind Cook fish under **Behavior → Production**, select **Default**, set its duration, and Save.
+
+Place the Stove, fish and pan beside each other. Starting the job delivers the ingredients. On completion, the fish is spent and the pan returns.
+
+## Match the trigger
+
+| Trigger | How materials are used |
+| --- | --- |
+| **Production** | Delivers and holds materials before timed work. It can wait for missing materials. |
+| **Reaction / Merge** | Takes eligible materials directly from the Board; Reserve checks their presence in place. A blocked attempt spends nothing. |
+| **Item Interval / Lifetime** | Uses input-free Lines. |
+| **Space Interval / Lifetime** | Can use direct Board materials and query Counter costs. |
+
+**Close** includes diagonals. Material searches use available Board Items; a busy producer is not an ordinary spare ingredient. A Rule finding an Item is not proof that the same Item can be consumed now.
+
+> **Cancellation is not a refund.** Started Production can spend consumed materials and Counter costs. Reserved tools are returned through the normal release process.
+
+[Counter costs](counters.md#change-a-value-or-charge-for-an-action) · [Build with a Merge](examples/hammer-house.md)

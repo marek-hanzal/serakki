@@ -8,6 +8,7 @@ Choose a result you want, then follow its short setup.
 | [Water fills a pipe](examples/water-pipe.md) | Groups, directional Patterns, Reactions, and Replace. |
 | [A hammer builds a house](examples/hammer-house.md) | A directional Merge, material Inputs, and a Target Item branch. |
 | [A Space comes alive](examples/living-space.md) | Space Interval spawns wildlife; a Space Reaction changes the lighting. |
+| [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Line is enabled. |
 
 ## More ideas from the same pieces
 
@@ -16,5 +17,9 @@ Choose a result you want, then follow its short setup.
 - **A gate opens at night:** [Time fact](rules.md#time) supplies the Reaction’s Condition.
 - **A torch burns out:** [Lifetime](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.
 - **A creature changes temporarily:** [Stack](outcomes.md#change-items) activates a form; Restore brings back the previous one.
+- **A tool wears out:** [Counter costs](counters.md#change-a-value-or-charge-for-an-action) charge one durability point per use.
+- **A tired worker slows down:** [Fatigue and Influences](influences.md#make-fatigue-slow-work) change future work duration.
+- **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.
+- **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
 
 > **Build the smallest version first.** One switch, one door, one test. Add sound, animation, alternate routes, and failure cases after the behavior is clear.

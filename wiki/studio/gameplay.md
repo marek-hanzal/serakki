@@ -41,4 +41,21 @@ A Line can be reused by several triggers. Production owns its work duration; a R
 
 > **A Reaction runs once per activation.** A Condition staying true does not make it repeat. It must become false before the Reaction can rearm. Use Interval for repeated attempts.
 
+## Present the action to the player
+
+In the Item’s **Item** section, choose **Item interface**:
+
+| Interface | What the player opens |
+| --- | --- |
+| **Detail** | Information about the Item. |
+| **Reaction** | Reactions, their status, and requirements. |
+| **Simple Production** | The visible **Default** Production action. |
+| **Production** | The full visible set of Production choices. |
+
+**Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production binding; use the full Production interface when players need several choices.
+
+Each binding has its own **Duration**, **Queue capacity** belongs to Production as a whole, and its **Interface → Simple** hides ingredients while keeping their requirements. **Show / Hide** controls visibility; the Line’s **Enable / Disable** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
+
+[Restrict a workbench to the workshop.](examples/workshop-only.md)
+
 [Choose an Outcome](outcomes.md) · [Build a complete example](patterns.md)

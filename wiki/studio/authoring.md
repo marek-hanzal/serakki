@@ -21,10 +21,25 @@ Create separate Item designs for forms such as **Lever off / Lever on** or **Dry
 
 A Space can also own **Reactions, Interval, and Lifetime**. Use its own Lines and requirements to [make the room act](examples/living-space.md).
 
+## Draw a playable shape
+
+The Space Board’s tools share one layout:
+
+| Tool | Use it to |
+| --- | --- |
+| **Move** | Drag an Item; occupied cells swap when both placements are valid. |
+| **Paint Item** | Paint repeated copies with the selected Item brush. Painting an occupied cell replaces its starting placement. |
+| **Erase Items** | Clear starting placements. |
+| **Disable cells / Enable cells** | Draw the playable outline and holes. |
+
+Disabling a cell keeps its Item visible as a dim guide. Move or erase that placement before Save. Shrinking dimensions does not silently discard misplaced starting Items.
+
 > **A picture is not a rule.** A pipe drawn with an inlet on its left still needs a Pattern that checks the Left cell. Rotating the artwork does not rotate that Pattern.
 
 ## Reuse a group
 
 Add shared group names through the Item’s **Explore → Group** section. A Rule or material selector can then accept any member: for example, both **Water source** and **Wet pipe** can belong to **water-fed**.
+
+Items can belong to several groups. Names are case-sensitive, so **wood** and **Wood** are different groups. Groups select designs; they do not combine placed Items into one object.
 
 [Try the pipe example.](examples/water-pipe.md)

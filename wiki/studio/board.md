@@ -4,13 +4,17 @@
 
 ## A useful test loop
 
-1. **Save** the Item you changed.
+1. **Save** the Item, Space, Material, or Atmosphere you changed.
 2. Edit the test Space’s **Board** using **Paint Item** and **Item brush**, then **Save**.
 3. Open Studio’s **Board**, select that Space, and choose **Default** timing.
 4. Perform the player action: click, choose Production, or drag onto a target.
 5. Check the result. Then remove one requirement and try again.
 
 Saved behavior changes reset the live test simulation. Keep a simple starting layout you can repeat.
+
+**Default** timing proves ordinary pacing. **Speed up** accelerates the simulation; **Manual** pauses automatic updates so you can advance with **Tick**. The Board clock can test a time or phase without changing the Project’s Initial time. **Reset** returns the test to its saved starting layout and initial clock.
+
+Use **Preview language** to inspect translated content. It changes this Board preview, not the game’s authored English text.
 
 ## If nothing happens
 
@@ -22,6 +26,7 @@ Saved behavior changes reset the live test simulation. Keep a simple starting la
 | Is there room? | Item drops need free cells. |
 | Did a Reaction already finish? | Make its Condition false, then true again. |
 | Did a Lifetime expire? | Zero alone does not remove the Item. Add a Remove Outcome if needed. |
+| Did a Counter reach its limit? | Check the value, costs, and any bound-changing Influences. Zero has no implicit consequence. |
 
 Use the Item’s **Explore → Diagnostics** for additional authoring checks.
 

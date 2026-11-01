@@ -32,8 +32,16 @@
 						"title": "Start in Studio"
 					},
 					{
+						"slug": "studio/project",
+						"title": "Set up a world"
+					},
+					{
 						"slug": "studio/authoring",
 						"title": "Items and Spaces"
+					},
+					{
+						"slug": "studio/inventories",
+						"title": "Inventories and travel"
 					},
 					{
 						"slug": "studio/board",
@@ -49,12 +57,54 @@
 						"title": "Actions and timing"
 					},
 					{
+						"slug": "studio/inputs",
+						"title": "Inputs and crafting"
+					},
+					{
+						"slug": "studio/counters",
+						"title": "Counters"
+					},
+					{
+						"slug": "studio/influences",
+						"title": "Influences"
+					},
+					{
 						"slug": "studio/outcomes",
 						"title": "Outcomes"
 					},
 					{
 						"slug": "studio/rules",
 						"title": "Rules and Conditions"
+					}
+				]
+			},
+			{
+				"title": "Look and sound",
+				"pages": [
+					{
+						"slug": "studio/media",
+						"title": "Artwork, images, and cursors"
+					},
+					{
+						"slug": "studio/materials",
+						"title": "Materials and surfaces"
+					},
+					{
+						"slug": "studio/atmospheres",
+						"title": "Atmospheres and light"
+					},
+					{
+						"slug": "studio/sound",
+						"title": "Music and sound effects"
+					}
+				]
+			},
+			{
+				"title": "Finish and share",
+				"pages": [
+					{
+						"slug": "studio/inspect-and-build",
+						"title": "Inspect, test, and share"
 					}
 				]
 			},
@@ -80,6 +130,10 @@
 					{
 						"slug": "studio/examples/living-space",
 						"title": "A Space comes alive"
+					},
+					{
+						"slug": "studio/examples/workshop-only",
+						"title": "A workbench needs a workshop"
 					}
 				]
 			}
