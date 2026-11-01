@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793559138414,
+	"revision": 1793561345903,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -108,6 +108,20 @@
 				"uid": "9664d631-8779-497e-b05d-3bedac7edb83",
 				"title": "Color Puzzle Colorless Orb",
 				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"normal": {
+					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.22
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
 				"emissive": {
 					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
 					"color": "#FFFFFF",
@@ -682,6 +696,20 @@
 				"uid": "421b6e79-8b1f-495c-bbcc-e3f33d45459d",
 				"title": "Blue Orb",
 				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"normal": {
+					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.22
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
 				"emissive": {
 					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
 					"color": "#2869FF",
@@ -811,6 +839,20 @@
 				"uid": "38074ace-3579-4b0f-a34a-3bce385d5f02",
 				"title": "Red Orb",
 				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"normal": {
+					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.22
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
 				"emissive": {
 					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
 					"color": "#FF1F32",
@@ -1847,6 +1889,20 @@
 				"uid": "6f292e7a-a082-43b2-9555-cb6a36c0133d",
 				"title": "Green Orb",
 				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"normal": {
+					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.22
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
 				"emissive": {
 					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
 					"color": "#10E936",
@@ -1962,6 +2018,20 @@
 				"uid": "6b0159f1-85ef-4e43-a176-915d72af77c0",
 				"title": "Purple Orb",
 				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"normal": {
+					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.22
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
 				"emissive": {
 					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
 					"color": "#A53DFF",
@@ -3716,6 +3786,20 @@
 				"uid": "565f7529-7c21-463c-9cae-99946a33aba1",
 				"title": "Color Puzzle Cyan Orb",
 				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"normal": {
+					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.22
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
 				"emissive": {
 					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
 					"color": "#04DAF5",
@@ -4424,6 +4508,20 @@
 				"uid": "e699ed11-7f28-582e-9cf4-f18370a4ecaa",
 				"title": "Yellow Orb (Emissive FFD354)",
 				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"normal": {
+					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.22
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
 				"emissive": {
 					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
 					"color": "#FFC400",
@@ -134530,6 +134628,11 @@
 			"uid": "vghcet6n6z129fyg7p7bk6ag",
 			"type": "artwork",
 			"title": "Shutter Lantern Diffuse Aperture Emissive"
+		},
+		{
+			"uid": "dlmjvdsrllm8u8fqyzi5736f",
+			"type": "artwork",
+			"title": "Orb Surface Normal"
 		}
 	],
 	"notes": {
