@@ -21,6 +21,6 @@ Choose a result you want, then follow its short setup.
 - **A tired worker slows down:** [Fatigue and Influences](influences.md#make-fatigue-slow-work) change future work duration.
 - **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.
 - **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
-- **A floating island has a changing sky:** the upcoming [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.
+- **A floating island has a changing sky:** the [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.
 
 > **Build the smallest version first.** One switch, one door, one test. Add sound, animation, alternate routes, and failure cases after the behavior is clear.

@@ -38,4 +38,4 @@ Enable **Emissive** and choose a map with colored eyes and black or transparent 
 
 Surface Materials describe appearance. Crafting ingredients are [Item inputs](inputs.md).
 
-The upcoming [Atmosphere Background](backgrounds.md) also reuses Materials, including their surface maps, Emissive, and Glow.
+The [Atmosphere Background](backgrounds.md) also reuses Materials, including their surface maps, Emissive, and Glow.

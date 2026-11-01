@@ -1,6 +1,4 @@
-# Backgrounds and parallax — in development
-
-> **In development.** This guide describes the upcoming Atmosphere Background controls.
+# Backgrounds and parallax
 
 **Give the world something beyond the Board:** clouds around a floating island, stars beneath its holes, or a colored distance behind a cave. The background is scenery; it adds no playable cells.
 

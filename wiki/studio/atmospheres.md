@@ -39,9 +39,9 @@ The cycle follows the shared game clock. [Time fact Rules](rules.md#time) use th
 
 ## Add a background
 
-The upcoming **Background** controls add a color and optional repeating Material behind the Board, visible around its edges and through disabled-cell holes. Each cycle phase can have its own sky, with smooth blends and camera parallax.
+The **Background** controls add a color and optional repeating Material behind the Board, visible around its edges and through disabled-cell holes. Each cycle phase can have its own sky, with smooth blends and camera parallax.
 
-[Plan clouds, stars, and their transitions.](backgrounds.md)
+[Create clouds, stars, and their transitions.](backgrounds.md)
 
 ## Make a lamp
 
