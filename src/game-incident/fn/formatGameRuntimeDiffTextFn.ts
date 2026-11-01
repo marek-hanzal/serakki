@@ -124,12 +124,12 @@ export const formatGameRuntimeDiffTextFn = ({
 		latest: latest.queue,
 		readIdFn: (request) => request.requestId,
 		formatFn: (request) =>
-			`${request.requestId} · line ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+			`${request.requestId} · execution ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 		formatChangeFn: (previous, request) =>
 			formatChangesFn([
 				previous.executionUid === request.executionUid
 					? null
-					: `line ${previous.executionUid} → ${request.executionUid}`,
+					: `execution ${previous.executionUid} → ${request.executionUid}`,
 				readItemReferenceIdFn(previous.owner) === readItemReferenceIdFn(request.owner)
 					? null
 					: `owner ${formatGameDiagnosticItemPointerTextFn(previous.owner)} → ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
@@ -155,7 +155,7 @@ export const formatGameRuntimeDiffTextFn = ({
 		formatChangeFn: (previous, entry) =>
 			previous.productionUid === entry.productionUid
 				? null
-				: `line ${previous.productionUid ?? "disabled"} → ${entry.productionUid ?? "disabled"}`,
+				: `production ${previous.productionUid ?? "disabled"} → ${entry.productionUid ?? "disabled"}`,
 	});
 	const sections = [
 		{
@@ -175,7 +175,7 @@ export const formatGameRuntimeDiffTextFn = ({
 			lines: queueLines,
 		},
 		{
-			heading: "Default lines",
+			heading: "Default Productions",
 			lines: defaultLineLines,
 		},
 	].filter((section) => section.lines.length > 0);
@@ -185,7 +185,7 @@ export const formatGameRuntimeDiffTextFn = ({
 		`- Items: ${initial.items.length} → ${latest.items.length}`,
 		`- Jobs: ${initial.jobs.length} → ${latest.jobs.length}`,
 		`- Queued requests: ${initial.queue.length} → ${latest.queue.length}`,
-		`- Default lines: ${initial.defaultProductions.length} → ${latest.defaultProductions.length}`,
+		`- Default Productions: ${initial.defaultProductions.length} → ${latest.defaultProductions.length}`,
 		`- Current space: ${initial.currentSpace} → ${latest.currentSpace}`,
 		`- Previous space: ${initial.previousSpace ?? "none"} → ${latest.previousSpace ?? "none"}`,
 	];
