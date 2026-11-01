@@ -304,6 +304,21 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 							source: "keyboard",
 						},
 						(input) => {
+							// A right drag can reach a bound between frames; discard its stale outward momentum before easing inward.
+							const continuing = readBoundedTransformFn(
+								{
+									...current,
+									x: current.x - keyboardVelocity.x,
+									y: current.y - keyboardVelocity.y,
+								},
+								cameraSurface,
+								width,
+								height,
+							);
+							keyboardVelocity = {
+								x: continuing.x === current.x ? 0 : keyboardVelocity.x,
+								y: continuing.y === current.y ? 0 : keyboardVelocity.y,
+							};
 							const requested = readKeyboardMotionFn(
 								current,
 								keyboardVelocity,
@@ -327,11 +342,6 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 								width,
 								height,
 							);
-							// A sleeping preview must discard contact velocity too, before a direction change.
-							keyboardVelocity = {
-								x: continued.x === next.x ? 0 : keyboardVelocity.x,
-								y: continued.y === next.y ? 0 : keyboardVelocity.y,
-							};
 							const nextVelocity = {
 								x: continued.x === next.x ? 0 : requested.keyboardVelocity.x,
 								y: continued.y === next.y ? 0 : requested.keyboardVelocity.y,

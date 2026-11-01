@@ -359,6 +359,20 @@ it("shares edge limits with keyboard coasting and right drag, discarding rejecte
 	expect(mounted.stage.y).toBeGreaterThan(400 - mainLayout.height);
 	keyFn("keydown", "0");
 
+	// A reverse intent already held before manual contact must survive stale outward momentum.
+	keyFn("keydown", "d");
+	mounted.frameFn(50);
+	keyFn("keyup", "d");
+	keyFn("keydown", "a");
+	mounted.pointerFn("pointerdown", 500, 400, 2, 2);
+	mounted.pointerFn("pointermove", -100_000, 400, 2, 2);
+	mounted.pointerFn("pointerup", -100_000, 400, 2);
+	const reverseContact = mounted.stage.x;
+	expect(reverseContact).toBe(500 - mainLayout.width * mounted.stage.scale.x);
+	mounted.frameFn(16);
+	expect(mounted.stage.x).toBeGreaterThan(reverseContact);
+	keyFn("keydown", "0");
+
 	// A manual contact while a key has velocity must settle even when its next preview cannot move.
 	keyFn("keydown", "d");
 	mounted.frameFn(50);
