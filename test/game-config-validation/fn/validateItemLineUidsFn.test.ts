@@ -279,11 +279,17 @@ describe("validateItemLineUidsFn", () => {
 				},
 			],
 		});
-		expect(
-			await selectionDiagnostics({
-				[owner.uid]: owner,
-			}),
-		).toEqual([]);
+		const result = await Effect.runPromise(
+			compileGameSourcesFx([
+				createRootSource({
+					items: {
+						[owner.uid]: owner,
+					},
+				}),
+			]),
+		);
+		expect(result.config).toBeDefined();
+		expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
 	});
 
 	it("reports the authored-default conflict independently from duplicate line identity", async () => {
