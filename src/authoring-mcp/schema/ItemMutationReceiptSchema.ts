@@ -19,7 +19,7 @@ export const ItemMutationReceiptSchema = z
 			.array(IdSchema)
 			.optional()
 			.describe(
-				"Distinct created or addressed Line UIDs. Single-Line writes put the target first, followed by implicit Default changes; batches use operation order and creation uses authored order. Present for Line operations and newly created Items; omitted for whole-Item edits.",
+				"Distinct created or addressed Line UIDs. Single-Line writes return only the exact target without changing Production defaults; batches use operation order and Item creation uses authored order. Present for Line operations and newly created Items; omitted for whole-Item edits.",
 			),
 	})
 	.meta({

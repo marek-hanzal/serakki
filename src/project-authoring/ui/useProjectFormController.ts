@@ -1,4 +1,5 @@
 import { resolvePath } from "@tanstack/react-router";
+import { isMatching, match, P } from "ts-pattern";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -45,26 +46,50 @@ const readProjectFormValidationLocationFn = (
 	values: ProjectFormSchema.Type,
 ) => {
 	const [head, second, third] = path;
-	if (head === "avatars" && typeof second === "string") return second;
-	if (head === "start" && second === "initialSpaceUids" && typeof third === "number") {
-		const entry = values.start.initialSpaceUids[third];
-		return entry === undefined
-			? "Board"
-			: (values.spaces.find(({ uid }) => uid === entry)?.title ?? entry);
-	}
-	if (head === "spaces" && typeof second === "number")
-		return values.spaces[second]?.title ?? "Spaces";
-
-	const labels = path.flatMap((segment) => {
-		if (typeof segment !== "string") return [];
-		const label: unknown = Reflect.get(ProjectFormPathLabelBySegment, segment);
-		return typeof label !== "string"
-			? []
-			: [
-					label,
-				];
-	});
-	return labels.length === 0 ? "Project" : labels.join(" → ");
+	return match({
+		head,
+		second,
+		third,
+	})
+		.with(
+			{
+				head: "avatars",
+				second: P.select(P.string),
+			},
+			(second) => second,
+		)
+		.with(
+			{
+				head: "start",
+				second: "initialSpaceUids",
+				third: P.select(P.number),
+			},
+			(third) => {
+				const entry = values.start.initialSpaceUids[third];
+				return entry === undefined
+					? "Board"
+					: (values.spaces.find(({ uid }) => uid === entry)?.title ?? entry);
+			},
+		)
+		.with(
+			{
+				head: "spaces",
+				second: P.select(P.number),
+			},
+			(second) => values.spaces[second]?.title ?? "Spaces",
+		)
+		.otherwise(() => {
+			const labels = path.flatMap((segment) => {
+				if (typeof segment !== "string") return [];
+				const label: unknown = Reflect.get(ProjectFormPathLabelBySegment, segment);
+				return typeof label !== "string"
+					? []
+					: [
+							label,
+						];
+			});
+			return labels.length === 0 ? "Project" : labels.join(" → ");
+		});
 };
 
 const createSaveProjectConfigCommandAtomFn = (projectId: string) =>
@@ -397,9 +422,13 @@ export const useProjectFormController = ({
 				location.routeId === resolvePath(studioEntry, "./project/form/", "preserve") ||
 				location.routeId ===
 					resolvePath(studioEntry, "./project/form/$sectionId", "preserve")) &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			!("sectionId" in location.params && location.params.sectionId === "translations"),
+			isMatching(
+				{
+					projectId: project.projectId,
+					sectionId: P.optional(P.not("translations")),
+				},
+				location.params,
+			),
 		saveFn: saveDraftFn,
 	});
 	const firstValidationIssue = validationIssues[0];

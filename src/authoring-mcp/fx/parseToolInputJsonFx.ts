@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { z } from "zod";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 
@@ -44,17 +45,23 @@ const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 const readInputErrorFn = (cause: unknown): unknown => {
 	if (!(cause instanceof z.ZodError)) return cause;
 	const details = cause.issues.flatMap((issue) =>
-		issue.code === "unrecognized_keys"
-			? issue.keys.map(
-					(key) =>
-						`${readIssuePathFn([
-							...issue.path,
-							key,
-						])}: Unrecognized key: ${JSON.stringify(key)}`,
-				)
-			: [
-					`${readIssuePathFn(issue.path) || "input"}: ${issue.message}`,
-				],
+		match(issue)
+			.with(
+				{
+					code: "unrecognized_keys",
+				},
+				({ keys, path }) =>
+					keys.map(
+						(key) =>
+							`${readIssuePathFn([
+								...path,
+								key,
+							])}: Unrecognized key: ${JSON.stringify(key)}`,
+					),
+			)
+			.otherwise(({ path, message }) => [
+				`${readIssuePathFn(path) || "input"}: ${message}`,
+			]),
 	);
 	const visible = details.slice(0, 3);
 	return new Error(

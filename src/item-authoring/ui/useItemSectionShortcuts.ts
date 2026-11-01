@@ -2,6 +2,7 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
+import { isMatching } from "ts-pattern";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor";
 
@@ -71,20 +72,23 @@ export const useItemSectionShortcuts = ({
 			);
 			// A waiting target can retire this Item or form seed before React commits its replacement.
 			if (
-				!router
-					.matchRoutes(router.state.location)
-					.some(
-						(match) =>
-							match.routeId === routeId &&
-							"projectId" in match.params &&
-							match.params.projectId === projectId &&
-							"itemUid" in match.params &&
-							match.params.itemUid === itemUid &&
-							(destination !== "form" ||
-								(match.search.defaultTitle === search?.defaultTitle &&
-									match.search.create === search?.create &&
-									match.search.resourceUid === search?.resourceUid)),
-					)
+				!router.matchRoutes(router.state.location).some(
+					(match) =>
+						isMatching(
+							{
+								routeId,
+								params: {
+									projectId,
+									itemUid,
+								},
+							},
+							match,
+						) &&
+						(destination !== "form" ||
+							(match.search.defaultTitle === search?.defaultTitle &&
+								match.search.create === search?.create &&
+								match.search.resourceUid === search?.resourceUid)),
+				)
 			)
 				return;
 			void navigateFn({

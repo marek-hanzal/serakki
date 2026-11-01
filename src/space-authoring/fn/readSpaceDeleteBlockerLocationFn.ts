@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -37,88 +38,116 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| undefined;
 }
 
-/** Resolves a diagnostic against its current authored snapshot, never a retained route target. */
+/** Resolves a diagnostic against its current snapshot; indexed prefixes ignore length and trailing cells. */
 export const readSpaceDeleteBlockerLocationFn = ({
 	config,
 	path,
-}: readSpaceDeleteBlockerLocationFn.Props): readSpaceDeleteBlockerLocationFn.Output => {
-	if (path[0] === "start" && path[1] === "initialSpaceUids" && typeof path[2] === "number") {
-		const assignment = config.start.initialSpaceUids[path[2]];
-		return assignment === undefined
-			? undefined
-			: {
-					kind: "board",
-					space: assignment,
+}: readSpaceDeleteBlockerLocationFn.Props): readSpaceDeleteBlockerLocationFn.Output =>
+	match<Readonly<Record<number, PropertyKey | undefined>>>(path)
+		.returnType<readSpaceDeleteBlockerLocationFn.Output>()
+		.with(
+			{
+				0: "start",
+				1: "initialSpaceUids",
+				2: P.select("index", P.number),
+			},
+			({ index }) => {
+				const assignment = config.start.initialSpaceUids[index];
+				return assignment === undefined
+					? undefined
+					: {
+							kind: "board",
+							space: assignment,
+						};
+			},
+		)
+		.with(
+			{
+				0: "start",
+				1: "currentSpaceUid",
+			},
+			() => ({
+				kind: "board",
+				space: config.start.currentSpaceUid,
+			}),
+		)
+		.with(
+			{
+				0: "items",
+				1: P.select("itemUid", P.string),
+			},
+			({ itemUid }) => {
+				const item = config.itemById.get(itemUid);
+				if (item === undefined) return undefined;
+				// Exact Item UIDs may equal schema tokens; only the Item-relative suffix describes ownership.
+				const itemPath = path.slice(2);
+				const lineIndex =
+					itemPath[0] === "lines" && typeof itemPath[1] === "number"
+						? itemPath[1]
+						: undefined;
+				const mergeIndex =
+					itemPath[0] === "merge" && typeof itemPath[1] === "number"
+						? itemPath[1]
+						: undefined;
+				const sectionId = readSectionForPathFn(itemPath);
+				const readIndexFn = (name: string) => {
+					const position = itemPath.indexOf(name);
+					const value = itemPath[position + 1];
+					return position >= 0 && typeof value === "number" ? value : undefined;
 				};
-	}
-	if (path[0] === "start" && path[1] === "currentSpaceUid")
-		return {
-			kind: "board",
-			space: config.start.currentSpaceUid,
-		};
-	if (path[0] !== "items" || typeof path[1] !== "string") return undefined;
-	const item = config.itemById.get(path[1]);
-	if (item === undefined) return undefined;
-	// Exact Item UIDs may equal schema tokens; only the Item-relative suffix describes ownership.
-	const itemPath = path.slice(2);
-	const lineIndex =
-		itemPath[0] === "lines" && typeof itemPath[1] === "number" ? itemPath[1] : undefined;
-	const mergeIndex =
-		itemPath[0] === "merge" && typeof itemPath[1] === "number" ? itemPath[1] : undefined;
-	const sectionId = readSectionForPathFn(itemPath);
-	const readIndexFn = (name: string) => {
-		const position = itemPath.indexOf(name);
-		const value = itemPath[position + 1];
-		return position >= 0 && typeof value === "number" ? value : undefined;
-	};
-	const tablePosition = itemPath.indexOf("outcome");
-	const setValue = itemPath[tablePosition + 1];
-	const outcomePosition = itemPath.lastIndexOf("outcome");
-	const outcomeValue = itemPath[outcomePosition + 1];
-	const outcomeSet = tablePosition >= 0 && typeof setValue === "number" ? setValue : undefined;
-	const outcomeRoll = readIndexFn("roll");
-	const outcomeIndex =
-		outcomePosition >= 0 && typeof outcomeValue === "number" ? outcomeValue : undefined;
-	const location = [
-		...(lineIndex === undefined
-			? []
-			: [
-					item.lines[lineIndex]?.title || `Production line ${lineIndex + 1}`,
-				]),
-		...(mergeIndex === undefined
-			? []
-			: [
-					`Merge ${mergeIndex + 1}`,
-				]),
-		...(outcomeSet === undefined
-			? []
-			: [
-					`Outcome set ${outcomeSet + 1}`,
-				]),
-		...(outcomeRoll === undefined
-			? []
-			: [
-					`Roll ${outcomeRoll + 1}`,
-				]),
-		...(outcomeIndex === undefined
-			? []
-			: [
-					`Outcome ${outcomeIndex + 1}`,
-				]),
-		"Space",
-	];
-	return {
-		kind: "item",
-		item,
-		sectionId,
-		sectionLabel: sectionLabelById[sectionId] ?? "Item",
-		location: location.join(" › "),
-		search: {
-			lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
-			merge: mergeIndex,
-			outcomeSet,
-			outcomeRoll,
-			outcomeIndex,
-		},
-	};
-};
+				const tablePosition = itemPath.indexOf("outcome");
+				const setValue = itemPath[tablePosition + 1];
+				const outcomePosition = itemPath.lastIndexOf("outcome");
+				const outcomeValue = itemPath[outcomePosition + 1];
+				const outcomeSet =
+					tablePosition >= 0 && typeof setValue === "number" ? setValue : undefined;
+				const outcomeRoll = readIndexFn("roll");
+				const outcomeIndex =
+					outcomePosition >= 0 && typeof outcomeValue === "number"
+						? outcomeValue
+						: undefined;
+				const location = [
+					...(lineIndex === undefined
+						? []
+						: [
+								item.lines[lineIndex]?.title || `Production line ${lineIndex + 1}`,
+							]),
+					...(mergeIndex === undefined
+						? []
+						: [
+								`Merge ${mergeIndex + 1}`,
+							]),
+					...(outcomeSet === undefined
+						? []
+						: [
+								`Outcome set ${outcomeSet + 1}`,
+							]),
+					...(outcomeRoll === undefined
+						? []
+						: [
+								`Roll ${outcomeRoll + 1}`,
+							]),
+					...(outcomeIndex === undefined
+						? []
+						: [
+								`Outcome ${outcomeIndex + 1}`,
+							]),
+					"Space",
+				];
+				return {
+					kind: "item",
+					item,
+					sectionId,
+					sectionLabel: sectionLabelById[sectionId] ?? "Item",
+					location: location.join(" › "),
+					search: {
+						lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
+						merge: mergeIndex,
+						outcomeSet,
+						outcomeRoll,
+						outcomeIndex,
+					},
+				};
+			},
+		)
+		.otherwise(() => undefined);

@@ -1,6 +1,7 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import * as Atom from "effect/reactivity/Atom";
+import { isMatching, P } from "ts-pattern";
 
 export namespace StudioProjectAtom {
 	export interface State {
@@ -56,7 +57,14 @@ export const StudioProjectAtom = Atom.family((projectId: string) => {
 		(get) => get(stateAtom).project,
 		(context, command: StudioProjectAtom.Command) => {
 			const state = context.get(stateAtom);
-			if (command.replacement !== undefined) {
+			if (
+				isMatching(
+					{
+						replacement: P.not(undefined),
+					},
+					command,
+				)
+			) {
 				if (command.replacement.projectId !== projectId) return;
 				context.set(stateAtom, {
 					project: command.replacement,
@@ -65,7 +73,14 @@ export const StudioProjectAtom = Atom.family((projectId: string) => {
 				return;
 			}
 			const pendingCommits = new Map(state.pendingCommits);
-			if (command.project !== undefined) {
+			if (
+				isMatching(
+					{
+						project: P.not(undefined),
+					},
+					command,
+				)
+			) {
 				if (command.project.projectId !== projectId) return;
 				// Cached loader data may only seed an absent projection, never replay over a later publication.
 				if (command.initialize === true && state.project !== undefined) return;

@@ -1,6 +1,7 @@
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { Order } from "effect";
+import { match, P } from "ts-pattern";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
@@ -313,22 +314,35 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				"translation",
 			];
 			const target = entry.target;
-			if (
-				target.type === "game" &&
-				target.field === "introduction" &&
-				introduction?.trim() &&
-				entry.value === introduction
-			)
-				addMarkdownFn(entry.translation, path, `Introduction (${language})`);
-			if (target.type !== "item" || target.field !== "description") return;
-			const description = config.itemById.get(target.itemUid)?.description;
-			if (description?.trim() && entry.value === description)
-				addMarkdownFn(
-					entry.translation,
-					path,
-					`Item description (${language})`,
-					target.itemUid,
-				);
+			match(target)
+				.with(
+					{
+						type: "game",
+						field: "introduction",
+					},
+					() => {
+						if (introduction?.trim() && entry.value === introduction)
+							addMarkdownFn(entry.translation, path, `Introduction (${language})`);
+					},
+				)
+				.with(
+					{
+						type: "item",
+						field: "description",
+						itemUid: P.select(),
+					},
+					(itemUid) => {
+						const description = config.itemById.get(itemUid)?.description;
+						if (description?.trim() && entry.value === description)
+							addMarkdownFn(
+								entry.translation,
+								path,
+								`Item description (${language})`,
+								itemUid,
+							);
+					},
+				)
+				.otherwise(() => undefined);
 		});
 	return usages;
 };
