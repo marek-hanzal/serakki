@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793462843905,
+	"revision": 1793490381402,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1746,9 +1746,9 @@
 			"cxr5908p5glxohe514ftoloo": {
 				"uid": "cxr5908p5glxohe514ftoloo",
 				"title": "Inn Carpenter",
-				"description": "Click with a log nearby to saw two planks. Drop one plank onto another to assemble a bed.",
+				"description": "Bring a log to saw two planks, then combine the planks into a bed. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple",
+				"ui": "default",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -1759,7 +1759,7 @@
 						"uid": "noz4jbvwhwqtvseuep4gm23z",
 						"title": "Saw two planks",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b5f4b188-81b4-5901-9227-18bcfac64390",
+						"disable": "f238fdd7-3be0-520c-a46c-084e84c28837",
 						"input": [
 							{
 								"type": "materials",
@@ -1794,12 +1794,78 @@
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											},
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+												"operation": "subtract",
+												"amount": 1,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											},
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+												"operation": "add",
+												"amount": 1,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
 								],
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							}
+						]
+					},
+					{
+						"uid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+						"title": "Take a breather",
+						"description": "Rest for a moment to regain focus and ease fatigue.",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+												"operation": "add",
+												"amount": 4,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											},
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+												"operation": "subtract",
+												"amount": 4,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
 							}
 						]
 					}
@@ -1816,6 +1882,15 @@
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 							"artwork": "qud54xyf49cxjosjci8qos91"
+						},
+						{
+							"uid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
+							"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+							"runtimeMs": 5000,
+							"default": false,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 						}
 					]
 				},
@@ -1860,6 +1935,60 @@
 								"hintTrue": "Use or send away some of the existing supplies first."
 							}
 						]
+					},
+					{
+						"uid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
+						"title": "A moment to rest",
+						"rules": [
+							{
+								"type": "counter",
+								"target": {
+									"type": "self"
+								},
+								"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+								"minInclusive": true,
+								"maxInclusive": false,
+								"not": false,
+								"max": 1,
+								"hintTrue": "Rest for a moment before returning to the bench."
+							}
+						]
+					},
+					{
+						"uid": "f439d835-8222-557f-af87-2384b7e28241",
+						"title": "Weary hands",
+						"rules": [
+							{
+								"type": "counter",
+								"target": {
+									"type": "self"
+								},
+								"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+								"minInclusive": true,
+								"maxInclusive": true,
+								"not": false,
+								"min": 5,
+								"hintTrue": "Fatigue limits your focus."
+							}
+						]
+					},
+					{
+						"uid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
+						"title": "Campfire comfort",
+						"rules": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "burning-campfire"
+									},
+									"distance": "near-close"
+								},
+								"not": false,
+								"hintTrue": "A nearby campfire keeps your hands steady."
+							}
+						]
 					}
 				],
 				"conditions": [
@@ -1892,9 +2021,86 @@
 								"not": false
 							}
 						]
+					},
+					{
+						"uid": "fba2bf3c-9d0d-527d-89b2-73bc40999666",
+						"title": "Weary hands",
+						"ruleSets": [
+							{
+								"ruleSetUid": "f439d835-8222-557f-af87-2384b7e28241",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
+						"title": "Campfire comfort",
+						"ruleSets": [
+							{
+								"ruleSetUid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "f238fdd7-3be0-520c-a46c-084e84c28837",
+						"title": "Work unavailable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "7c256642-a603-589f-b202-fa7adda8ce9f",
+								"not": false
+							},
+							{
+								"ruleSetUid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
+								"not": false
+							}
+						]
 					}
 				],
-				"influences": []
+				"influences": [
+					{
+						"uid": "e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
+						"title": "Weariness",
+						"conditionUid": "fba2bf3c-9d0d-527d-89b2-73bc40999666",
+						"modifier": {
+							"type": "counter-multiplier",
+							"bound": "max",
+							"multiplier": 0.6
+						}
+					},
+					{
+						"uid": "7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4",
+						"title": "Campfire comfort",
+						"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
+						"modifier": {
+							"type": "counter-adjustment",
+							"bound": "min",
+							"adjust": 2
+						}
+					}
+				],
+				"counters": [
+					{
+						"uid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+						"name": "focus",
+						"title": "Focus",
+						"initial": 8,
+						"min": 0,
+						"max": 10,
+						"influences": [
+							"e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
+							"7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4"
+						]
+					},
+					{
+						"uid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+						"name": "fatigue",
+						"title": "Fatigue",
+						"initial": 0,
+						"min": 0,
+						"max": 10
+					}
+				]
 			},
 			"cxvzsexaaa0ahkabm9xtmjti": {
 				"uid": "cxvzsexaaa0ahkabm9xtmjti",
@@ -8027,6 +8233,166 @@
 				"conditions": [],
 				"influences": []
 			}
+		},
+		"translations": {
+			"cs": [
+				{
+					"target": {
+						"type": "item",
+						"itemUid": "cxr5908p5glxohe514ftoloo",
+						"field": "description"
+					},
+					"value": "Bring a log to saw two planks, then combine the planks into a bed. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
+					"translation": "Přines poleno a nařež dvě prkna, která pak spojíš do postele. Pečlivá práce vyžaduje soustředění. Chvíli si odpočiň, abys ho obnovil; blízký táborák ti pomůže udržet klid."
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+						"field": "title"
+					},
+					"value": "Focus",
+					"translation": "Soustředění"
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+						"field": "title"
+					},
+					"value": "Fatigue",
+					"translation": "Únava"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "Chvíli si odpočinout"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "Na chvíli si odpočiň. Obnovíš soustředění a snížíš únavu."
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"ruleSetUid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
+						"field": "hint"
+					},
+					"value": "Rest for a moment before returning to the bench.",
+					"translation": "Než se vrátíš k práci, chvíli si odpočiň."
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"ruleSetUid": "f439d835-8222-557f-af87-2384b7e28241",
+						"field": "hint"
+					},
+					"value": "Fatigue limits your focus.",
+					"translation": "Únava omezuje tvé soustředění."
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"ruleSetUid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
+						"field": "hint"
+					},
+					"value": "A nearby campfire keeps your hands steady.",
+					"translation": "Blízký táborák ti pomáhá udržet ruce v klidu."
+				}
+			],
+			"zh-Hans": [
+				{
+					"target": {
+						"type": "item",
+						"itemUid": "cxr5908p5glxohe514ftoloo",
+						"field": "description"
+					},
+					"value": "Bring a log to saw two planks, then combine the planks into a bed. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
+					"translation": "带来一根原木，锯成两块木板，再将木板合成床。细致的工作需要专注。歇一会儿可以恢复专注，附近的营火也能让你保持从容。"
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+						"field": "title"
+					},
+					"value": "Focus",
+					"translation": "专注"
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+						"field": "title"
+					},
+					"value": "Fatigue",
+					"translation": "疲劳"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "歇一会儿"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "休息片刻，恢复专注并减轻疲劳。"
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"ruleSetUid": "b938e6b0-d02a-53d0-bcdd-97d2ff7b5204",
+						"field": "hint"
+					},
+					"value": "Rest for a moment before returning to the bench.",
+					"translation": "先休息一会儿，再回到工作台。"
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"ruleSetUid": "f439d835-8222-557f-af87-2384b7e28241",
+						"field": "hint"
+					},
+					"value": "Fatigue limits your focus.",
+					"translation": "疲劳限制了你的专注。"
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
+						"ruleSetUid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
+						"field": "hint"
+					},
+					"value": "A nearby campfire keeps your hands steady.",
+					"translation": "附近的营火让你的双手更稳。"
+				}
+			]
 		}
 	},
 	"resources": [

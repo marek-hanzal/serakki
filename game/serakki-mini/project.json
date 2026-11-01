@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793462843888,
+	"revision": 1793490381379,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -21332,15 +21332,6 @@
 				},
 				{
 					"target": {
-						"type": "item",
-						"itemUid": "sw3mzrix6hutszu2hgvioo62",
-						"field": "description"
-					},
-					"value": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut.",
-					"translation": "Pevný ponk s dřevěným svěrákem a opotřebovanou pracovní plochou. Přines stavební dřevo a ruční pilu a uřízni jednu přesně padnoucí vzpěru; po řezání se pila vrátí."
-				},
-				{
-					"target": {
 						"type": "line",
 						"lineUid": "gbhqxm4z2c6pa2kxmeh4t3cn",
 						"field": "title"
@@ -26017,6 +26008,83 @@
 					},
 					"value": "# A clearing, a backpack, and a way through\n\n![Paths through gardens, a mine, and an observatory](image:g2lwu0wi3w3mqxbl2m5xtx2r)\n\nSomeone has left you a bag of tools beside a boarded gateway. A magpie is watching. She seems convinced that whatever happens next will be interesting.\n\n**Serakki Mini is about discovering what things can do together.** Gather and reshape materials, mend forgotten places, and puzzle your way into curious rooms. The useful thing isn't always the obvious one.\n\n## Start with your backpack\n\nYour axe, hand saw, pickaxe and chisel are packed inside. **Your first goal is to find a way through the boarded gateway.**\n\n1. Click the **backpack** to look inside.\n2. Drag a tool onto the **Inventory Door** to send it onto the board you came from.\n3. Click the **Inventory Door** to follow it.\n\nTo pack something, drag it onto the backpack. When you travel, send the bag through the doorway before entering yourself: its contents travel with it.\n\n## Try your idea\n\n**Drag one item onto another** to try a combination. A tool can gather a material; another tool can turn that material into something else. A saw and an axe may give different results.\n\nClick things, too. Some offer actions or production you can start yourself. Read their descriptions for hints, and look around before deciding that something is useless.\n\n> **You're the god here.** Move things around, try unlikely combinations, and take things with you. Yes, a whole tree fits in your backpack. Even dungeon entrances can be packed and moved.\n\n![A magpie with a very good opinion of herself](artwork:dc4szcfad8jr6fvfym8pcwkv)\n\n## The world remembers the mess\n\nSupplies run out, food spoils, and creatures have ideas of their own. Breaking something can reveal a shortcut—or ruin what was inside. Leftovers stay around until you use them or find a way to clean them up.\n\nThere is more than one solution. **A clever shortcut counts.** So does being kind to someone who is making your life unnecessarily complicated.\n\nOnce the gateway is open, **click it to travel through**. Opening it and entering it are separate actions. You can come back to this clearing.\n\nBeyond it are ruins to restore, rooms to explore, and scraps of a story left by the people who used these places. Follow those traces at your own pace.\n\nFor now, unpack the bag. The magpie is trying very hard to look innocent.",
 					"translation": "# Mýtina, batoh a cesta dál\n\n![Cesty zahradami, dolem a observatoří](image:g2lwu0wi3w3mqxbl2m5xtx2r)\n\nNěkdo ti nechal batoh s nářadím vedle zabedněné brány. Straka tě pozoruje. Zdá se přesvědčená, že ať se teď stane cokoli, bude to zajímavé.\n\n**Serakki Mini je o objevování toho, co spolu věci dokážou.** Získávej a opracovávej suroviny, opravuj zapomenutá místa a rozlouskni cestu do podivuhodných místností. Užitečné věci nemusí být užitečné na první pohled.\n\n## Začni batohem\n\nUvnitř máš sekeru, ruční pilu, krumpáč a kamenické dláto. **Tvůj první cíl je najít cestu skrz zabedněnou bránu.**\n\n1. Klikni na **batoh** a podívej se dovnitř.\n2. Přetáhni nástroj na **Dveře inventáře**. Vyhodíš ho tím na plochu, odkud jsi přišel.\n3. Klikni na **Dveře inventáře** a vrať se za ním.\n\nVěci zabalíš přetažením na batoh. Na výpravě nejdřív pošli batoh průchodem a pak projdi sám: jeho obsah cestuje s ním.\n\n## Zkus svůj nápad\n\n**Přetáhni jeden předmět na druhý** a vyzkoušej kombinaci. Nástrojem můžeš získat surovinu a jiným ji proměnit v něco dalšího. Pila a sekera nemusí dát stejný výsledek.\n\nNa věci také klikej. Některé nabízejí vlastní akce nebo výrobu, kterou spustíš sám. Čti jejich popisy, hledej drobné nápovědy a rozhlédni se, než něco prohlásíš za zbytečné.\n\n> **Tady jsi bohem ty.** Přesouvej věci, zkoušej nepravděpodobné kombinace a ber si věci s sebou. Ano, do batohu se vejde celý strom. Zabalit a přestěhovat můžeš i vstup do dungeonu.\n\n![Straka, která si o sobě myslí jen to nejlepší](artwork:dc4szcfad8jr6fvfym8pcwkv)\n\n## Svět si ten nepořádek pamatuje\n\nZásoby docházejí, jídlo se kazí a tvorové mají vlastní nápady. Rozbitím něčeho můžeš odhalit zkratku — nebo zničit to, co bylo uvnitř. Zbytky zůstávají, dokud je nevyužiješ nebo nenajdeš způsob, jak je uklidit.\n\nŘešení není jen jedno. **Chytrá zkratka se počítá.** Stejně jako laskavost k někomu, kdo ti život úplně zbytečně komplikuje.\n\nAž bránu otevřeš, **kliknutím jí projdeš**. Otevření a vstup jsou dvě různé věci. Na tuhle mýtinu se můžeš vracet.\n\nZa branou čekají ruiny k opravě, místnosti k prozkoumání a útržky příběhu lidí, kteří tahle místa používali. Jdi po jejich stopách vlastním tempem.\n\nTeď ale vybal batoh. Straka se ze všech sil snaží tvářit nevinně."
+				},
+				{
+					"target": {
+						"type": "item",
+						"itemUid": "sw3mzrix6hutszu2hgvioo62",
+						"field": "description"
+					},
+					"value": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
+					"translation": "Pevný ponk s dřevěným svěrákem a opotřebovanou pracovní deskou. Přines trám a ruční pilu a vyřež jednu přesnou vzpěru; pila se ti po práci vrátí. Pečlivá práce vyžaduje soustředění. Chvíli si odpočiň, abys ho obnovil; blízký táborák ti pomůže udržet klid."
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+						"field": "title"
+					},
+					"value": "Focus",
+					"translation": "Soustředění"
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+						"field": "title"
+					},
+					"value": "Fatigue",
+					"translation": "Únava"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "Chvíli si odpočinout"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "Na chvíli si odpočiň. Obnovíš soustředění a snížíš únavu."
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"ruleSetUid": "2f0d6dbe-8506-5218-815b-4a05694410f6",
+						"field": "hint"
+					},
+					"value": "Rest for a moment before returning to the bench.",
+					"translation": "Než se vrátíš k práci, chvíli si odpočiň."
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"ruleSetUid": "f71851a7-c52b-5f5e-af43-6c4a836ec4a2",
+						"field": "hint"
+					},
+					"value": "Fatigue limits your focus.",
+					"translation": "Únava omezuje tvé soustředění."
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"ruleSetUid": "c3331752-a257-535c-a72e-780881de2c24",
+						"field": "hint"
+					},
+					"value": "A nearby campfire keeps your hands steady.",
+					"translation": "Blízký táborák ti pomáhá udržet ruce v klidu."
 				}
 			],
 			"zh-Hans": [
@@ -37506,15 +37574,6 @@
 				},
 				{
 					"target": {
-						"type": "item",
-						"itemUid": "sw3mzrix6hutszu2hgvioo62",
-						"field": "description"
-					},
-					"value": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut.",
-					"translation": "一张结实的工作台，配着木台钳，台面已经被切割磨损。带来木料和手锯，就能锯出一根合用的支撑；锯好后，手锯会归还。"
-				},
-				{
-					"target": {
 						"type": "line",
 						"lineUid": "gbhqxm4z2c6pa2kxmeh4t3cn",
 						"field": "title"
@@ -42191,6 +42250,83 @@
 					},
 					"value": "# A clearing, a backpack, and a way through\n\n![Paths through gardens, a mine, and an observatory](image:g2lwu0wi3w3mqxbl2m5xtx2r)\n\nSomeone has left you a bag of tools beside a boarded gateway. A magpie is watching. She seems convinced that whatever happens next will be interesting.\n\n**Serakki Mini is about discovering what things can do together.** Gather and reshape materials, mend forgotten places, and puzzle your way into curious rooms. The useful thing isn't always the obvious one.\n\n## Start with your backpack\n\nYour axe, hand saw, pickaxe and chisel are packed inside. **Your first goal is to find a way through the boarded gateway.**\n\n1. Click the **backpack** to look inside.\n2. Drag a tool onto the **Inventory Door** to send it onto the board you came from.\n3. Click the **Inventory Door** to follow it.\n\nTo pack something, drag it onto the backpack. When you travel, send the bag through the doorway before entering yourself: its contents travel with it.\n\n## Try your idea\n\n**Drag one item onto another** to try a combination. A tool can gather a material; another tool can turn that material into something else. A saw and an axe may give different results.\n\nClick things, too. Some offer actions or production you can start yourself. Read their descriptions for hints, and look around before deciding that something is useless.\n\n> **You're the god here.** Move things around, try unlikely combinations, and take things with you. Yes, a whole tree fits in your backpack. Even dungeon entrances can be packed and moved.\n\n![A magpie with a very good opinion of herself](artwork:dc4szcfad8jr6fvfym8pcwkv)\n\n## The world remembers the mess\n\nSupplies run out, food spoils, and creatures have ideas of their own. Breaking something can reveal a shortcut—or ruin what was inside. Leftovers stay around until you use them or find a way to clean them up.\n\nThere is more than one solution. **A clever shortcut counts.** So does being kind to someone who is making your life unnecessarily complicated.\n\nOnce the gateway is open, **click it to travel through**. Opening it and entering it are separate actions. You can come back to this clearing.\n\nBeyond it are ruins to restore, rooms to explore, and scraps of a story left by the people who used these places. Follow those traces at your own pace.\n\nFor now, unpack the bag. The magpie is trying very hard to look innocent.",
 					"translation": "# 一片空地，一个背包，一条前路\n\n![通往花园、矿洞和天文台的小路](image:g2lwu0wi3w3mqxbl2m5xtx2r)\n\n有人在一扇被木板封住的门旁，给你留下了一包工具。一只喜鹊正看着你。她似乎认定，不管接下来发生什么，一定会很有意思。\n\n**Serakki Mini 的乐趣，在于发现东西放到一起能做什么。** 收集、加工材料，修复被遗忘的地方，解开通往奇妙房间的谜题。有用的东西，不一定一眼就能看出来。\n\n## 先打开背包\n\n斧头、手锯、镐和石工凿都装在里面。**你的第一个目标，是找到穿过木板封门的办法。**\n\n1. 点击**背包**，看看里面有什么。\n2. 把工具拖到**物品栏之门**上，将它送到你刚才所在的棋盘。\n3. 点击**物品栏之门**，跟着工具回去。\n\n想收起东西，就把它拖到背包上。出发去别处时，先把背包送过门，再自己进去：包里的东西会一起跟过去。\n\n## 试试你的主意\n\n**把一件物品拖到另一件上**，试试它们能不能组合。工具能采集材料，另一件工具又能把材料加工成别的东西。手锯和斧头，可能会带来不同的结果。\n\n也别忘了点击物品。有些物品有自己的操作，或者可以由你启动的制作项目。读读说明，留意提示，先四下看看，再决定一件东西有没有用。\n\n> **这里由你做主。** 挪动物品，试试不太像话的组合，把东西带在身边。没错，整棵树都装得进背包。就连地下城入口，也能打包搬走。\n\n![一只对自己评价极高的喜鹊](artwork:dc4szcfad8jr6fvfym8pcwkv)\n\n## 世界会记得你留下的乱子\n\n材料会用完，食物会变质，生物也有自己的主意。砸坏东西，可能打开一条近路，也可能毁掉里面的东西。剩下的碎屑会留在那里，直到你用上它们，或找到清理的办法。\n\n答案不止一个。**聪明的捷径也算数。** 对一个平白给你添麻烦的家伙温柔一点，也算数。\n\n门打开以后，**点击它才能过去**。开门和进门，是两回事。你也可以回到这片空地。\n\n门的另一边，有等待修复的遗迹、等你探索的房间，还有从前使用这些地方的人留下的故事碎片。按自己的步调，沿着他们的痕迹走下去。\n\n不过现在，先打开背包吧。那只喜鹊，正拼命装作一脸无辜。"
+				},
+				{
+					"target": {
+						"type": "item",
+						"itemUid": "sw3mzrix6hutszu2hgvioo62",
+						"field": "description"
+					},
+					"value": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
+					"translation": "结实的工作台，配有木制台钳和磨旧的台面。带来木料和手锯，就能锯出一根合用的支撑木；完成后会归还手锯。细致的工作需要专注。歇一会儿可以恢复专注，附近的营火也能让你保持从容。"
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+						"field": "title"
+					},
+					"value": "Focus",
+					"translation": "专注"
+				},
+				{
+					"target": {
+						"type": "counter",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+						"field": "title"
+					},
+					"value": "Fatigue",
+					"translation": "疲劳"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
+						"field": "title"
+					},
+					"value": "Take a breather",
+					"translation": "歇一会儿"
+				},
+				{
+					"target": {
+						"type": "line",
+						"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
+						"field": "description"
+					},
+					"value": "Rest for a moment to regain focus and ease fatigue.",
+					"translation": "休息片刻，恢复专注并减轻疲劳。"
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"ruleSetUid": "2f0d6dbe-8506-5218-815b-4a05694410f6",
+						"field": "hint"
+					},
+					"value": "Rest for a moment before returning to the bench.",
+					"translation": "先休息一会儿，再回到工作台。"
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"ruleSetUid": "f71851a7-c52b-5f5e-af43-6c4a836ec4a2",
+						"field": "hint"
+					},
+					"value": "Fatigue limits your focus.",
+					"translation": "疲劳限制了你的专注。"
+				},
+				{
+					"target": {
+						"type": "ruleset",
+						"ownerItemUid": "sw3mzrix6hutszu2hgvioo62",
+						"ruleSetUid": "c3331752-a257-535c-a72e-780881de2c24",
+						"field": "hint"
+					},
+					"value": "A nearby campfire keeps your hands steady.",
+					"translation": "附近的营火让你的双手更稳。"
 				}
 			]
 		},
@@ -84185,8 +84321,8 @@
 			"sw3mzrix6hutszu2hgvioo62": {
 				"uid": "sw3mzrix6hutszu2hgvioo62",
 				"title": "Carpenter's Workbench",
-				"description": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut.",
-				"ui": "simple",
+				"description": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
+				"ui": "default",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -84246,6 +84382,28 @@
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											},
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+												"operation": "subtract",
+												"amount": 1,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											},
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+												"operation": "add",
+												"amount": 1,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
 										]
 									}
@@ -84254,7 +84412,51 @@
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
 						],
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						"disable": "037a521c-ea37-5ca0-accc-a5b287fbd8b3"
+					},
+					{
+						"uid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
+						"title": "Take a breather",
+						"description": "Rest for a moment to regain focus and ease fatigue.",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+												"operation": "add",
+												"amount": 4,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											},
+											{
+												"type": "counter",
+												"target": {
+													"type": "self"
+												},
+												"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+												"operation": "subtract",
+												"amount": 4,
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
 					}
 				],
 				"production": {
@@ -84265,6 +84467,15 @@
 							"lineUid": "gbhqxm4z2c6pa2kxmeh4t3cn",
 							"runtimeMs": 2000,
 							"default": true,
+							"ui": "default",
+							"show": "25087924-443a-4c8d-9144-d67404a945e6",
+							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+						},
+						{
+							"uid": "168e047b-b449-5ea9-9566-42bde78f79e6",
+							"lineUid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
+							"runtimeMs": 5000,
+							"default": false,
 							"ui": "default",
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
@@ -84293,6 +84504,60 @@
 								"not": false
 							}
 						]
+					},
+					{
+						"uid": "2f0d6dbe-8506-5218-815b-4a05694410f6",
+						"title": "A moment to rest",
+						"rules": [
+							{
+								"type": "counter",
+								"target": {
+									"type": "self"
+								},
+								"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+								"minInclusive": true,
+								"maxInclusive": false,
+								"not": false,
+								"max": 1,
+								"hintTrue": "Rest for a moment before returning to the bench."
+							}
+						]
+					},
+					{
+						"uid": "f71851a7-c52b-5f5e-af43-6c4a836ec4a2",
+						"title": "Weary hands",
+						"rules": [
+							{
+								"type": "counter",
+								"target": {
+									"type": "self"
+								},
+								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+								"minInclusive": true,
+								"maxInclusive": true,
+								"not": false,
+								"min": 5,
+								"hintTrue": "Fatigue limits your focus."
+							}
+						]
+					},
+					{
+						"uid": "c3331752-a257-535c-a72e-780881de2c24",
+						"title": "Campfire comfort",
+						"rules": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "tp2czz8817ofrev1taxyho6f"
+									},
+									"distance": "near-close"
+								},
+								"not": false,
+								"hintTrue": "A nearby campfire keeps your hands steady."
+							}
+						]
 					}
 				],
 				"conditions": [
@@ -84315,9 +84580,86 @@
 								"not": false
 							}
 						]
+					},
+					{
+						"uid": "bd18fc5d-eac6-5571-9460-9bee0c68a691",
+						"title": "Weary hands",
+						"ruleSets": [
+							{
+								"ruleSetUid": "f71851a7-c52b-5f5e-af43-6c4a836ec4a2",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
+						"title": "Campfire comfort",
+						"ruleSets": [
+							{
+								"ruleSetUid": "c3331752-a257-535c-a72e-780881de2c24",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "037a521c-ea37-5ca0-accc-a5b287fbd8b3",
+						"title": "Work unavailable",
+						"ruleSets": [
+							{
+								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"not": false
+							},
+							{
+								"ruleSetUid": "2f0d6dbe-8506-5218-815b-4a05694410f6",
+								"not": false
+							}
+						]
 					}
 				],
-				"influences": []
+				"influences": [
+					{
+						"uid": "7b70c878-5018-5cee-92bd-ad00c488ce1c",
+						"title": "Weariness",
+						"conditionUid": "bd18fc5d-eac6-5571-9460-9bee0c68a691",
+						"modifier": {
+							"type": "counter-multiplier",
+							"bound": "max",
+							"multiplier": 0.6
+						}
+					},
+					{
+						"uid": "4c2d3b9d-81c4-593b-b3fc-e03f4894c33a",
+						"title": "Campfire comfort",
+						"conditionUid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
+						"modifier": {
+							"type": "counter-adjustment",
+							"bound": "min",
+							"adjust": 2
+						}
+					}
+				],
+				"counters": [
+					{
+						"uid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+						"name": "focus",
+						"title": "Focus",
+						"initial": 8,
+						"min": 0,
+						"max": 10,
+						"influences": [
+							"7b70c878-5018-5cee-92bd-ad00c488ce1c",
+							"4c2d3b9d-81c4-593b-b3fc-e03f4894c33a"
+						]
+					},
+					{
+						"uid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+						"name": "fatigue",
+						"title": "Fatigue",
+						"initial": 0,
+						"min": 0,
+						"max": 10
+					}
+				]
 			},
 			"szkt1qov1t00idhwb1ziwajr": {
 				"uid": "szkt1qov1t00idhwb1ziwajr",
