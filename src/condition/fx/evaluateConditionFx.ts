@@ -1,3 +1,5 @@
+import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
+import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
@@ -14,6 +16,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
+import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
@@ -52,6 +55,24 @@ interface RuleContext extends evaluateConditionFx.Props {
 	readonly ruleSetUid: IdSchema.Type;
 	readonly ruleIndex: number;
 }
+
+const readTimeFactLightingFx = Effect.fnUntraced(function* (
+	context: Pick<RuleContext, "definitions" | "conditionUid" | "ruleSetUid" | "ruleIndex">,
+	atmosphereUid: IdSchema.Type,
+) {
+	const config = yield* GameConfigFx;
+	const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
+	if (atmosphere === undefined)
+		return yield* new ConditionEvaluationError({
+			ownerItemUid: context.definitions.uid,
+			conditionUid: context.conditionUid,
+			ruleSetUid: context.ruleSetUid,
+			ruleIndex: context.ruleIndex,
+			atmosphereUid,
+			reason: "missing-atmosphere",
+		});
+	return atmosphere.lighting;
+});
 
 const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	rule,
@@ -114,6 +135,37 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 		)
 		.with(
 			{
+				type: "time-fact",
+			},
+			({ atmosphereUid, fact }) =>
+				Effect.gen(function* () {
+					const lighting = yield* readTimeFactLightingFx(
+						{
+							definitions,
+							conditionUid,
+							ruleSetUid,
+							ruleIndex,
+						},
+						atmosphereUid,
+					);
+					return match(lighting)
+						.with(
+							{
+								type: "cycle",
+							},
+							({ timing }) => {
+								// Shared cycle projection is intentionally best effort at floating-point boundaries.
+								const { period, phase } = readGameTimeFn(
+									readAtmosphereCyclePositionFn(timing, runtime.time),
+								);
+								return fact === period || fact === phase;
+							},
+						)
+						.otherwise(() => false);
+				}),
+		)
+		.with(
+			{
 				type: "time",
 			},
 			({ min, max }) =>
@@ -168,9 +220,9 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 		)
 		.with(
 			{
-				type: "illumination",
+				type: P.union("illumination", "light-color"),
 			},
-			({ min, max }) =>
+			(rule) =>
 				Effect.gen(function* () {
 					if (origin === undefined)
 						return yield* new ConditionEvaluationError({
@@ -180,7 +232,10 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 							ruleIndex,
 							reason: "missing-origin",
 						});
-					const { illuminance } = yield* readTileLightingFx(origin, contextRuntime).pipe(
+					const { illuminance, total } = yield* readTileLightingFx(
+						origin,
+						contextRuntime,
+					).pipe(
 						Effect.mapError((error) =>
 							match(error)
 								.with(P.instanceOf(z.ZodError), invalidOriginFn)
@@ -193,10 +248,27 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 								.otherwise((error) => error),
 						),
 					);
-					return (
-						(min === undefined || illuminance >= min) &&
-						(max === undefined || illuminance <= max)
-					);
+					return match(rule)
+						.with(
+							{
+								type: "illumination",
+							},
+							({ min, max }) =>
+								(min === undefined || illuminance >= min) &&
+								(max === undefined || illuminance <= max),
+						)
+						.with(
+							{
+								type: "light-color",
+							},
+							({ color, tolerance }) =>
+								compareLightColorFn({
+									total,
+									color,
+									tolerance,
+								}).accepted,
+						)
+						.exhaustive();
 				}),
 		)
 		.with(
@@ -494,7 +566,14 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				)
 				.with(
 					{
-						type: P.union("exists", "count", "range", "illumination", "pattern"),
+						type: P.union(
+							"exists",
+							"count",
+							"range",
+							"illumination",
+							"light-color",
+							"pattern",
+						),
 					},
 					() => true,
 				)
@@ -510,6 +589,14 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				ruleSetUid: ruleSet.uid,
 				ruleIndex,
 			};
+			yield* match(rule)
+				.with(
+					{
+						type: "time-fact",
+					},
+					({ atmosphereUid }) => readTimeFactLightingFx(context, atmosphereUid),
+				)
+				.otherwise(() => Effect.void);
 			if (spatial && !originValidated) {
 				yield* assertRuleOriginFx(context);
 				originValidated = true;

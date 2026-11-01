@@ -1,13 +1,17 @@
 import { z } from "zod";
 
 import { NonEmptyStringSchema } from "~/game-value/schema/NonEmptyStringSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+import { GameTimePeriodEnumSchema } from "~/game-time/schema/GameTimePeriodEnumSchema";
+import { GameTimePhaseEnumSchema } from "~/game-time/schema/GameTimePhaseEnumSchema";
 import { CountSchema } from "~/production-condition/schema/CountSchema";
 import { ExistsSchema } from "~/production-condition/schema/ExistsSchema";
 import { InStackSchema } from "~/production-condition/schema/InStackSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
+import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema";
 
 const fields = {
 	not: z.boolean().default(false).describe("Whether to negate this primitive's result."),
@@ -90,6 +94,45 @@ export const RuleSchema = z
 				"x-serakki-canonical-validation": [
 					"illumination-range-bound-ordering",
 				],
+			}),
+		z
+			.object({
+				type: z.literal("light-color"),
+				color: AtmosphereColorSchema.describe(
+					"Encoded six-digit RGB target; decoded with the Engine's power-2.2 response.",
+				),
+				tolerance: z
+					.number()
+					.min(0)
+					.max(Math.sqrt(3))
+					.describe(
+						"Inclusive Euclidean radius in peak-normalized linear RGB, 0 through sqrt(3). Removes intensity; zero light remains black. No implicit illumination gate.",
+					),
+				...fields,
+			})
+			.strict()
+			.meta({
+				id: "rule.LightColorSchema",
+				description:
+					"Color of total ambient plus local light at the physical origin. Normalize total and decoded target by their largest channel (zero stays zero), then require Euclidean distance <= tolerance. HDR proportions survive without clipping. Nonzero gray matches white; combine illumination separately if needed.",
+			}),
+		z
+			.object({
+				type: z.literal("time-fact"),
+				atmosphereUid: IdSchema.describe(
+					"Required Atmosphere whose authored cycle supplies the timing, independently of the current Space.",
+				),
+				fact: z.union([
+					GameTimePeriodEnumSchema,
+					GameTimePhaseEnumSchema,
+				]),
+				...fields,
+			})
+			.strict()
+			.meta({
+				id: "rule.TimeFactSchema",
+				description:
+					"One period or special phase from the selected Atmosphere's authored cycle at the pinned Runtime time. Uses the shared cycle projection with best-effort start-inclusive/end-exclusive boundaries. Day starts at Dawn and Night at Dusk; phase durations come from that cycle. Off and Fixed supply no facts, so the primitive is false. Independent of Space assignments, transitions, travelling visual fronts and the inclusive time range Rule.",
 			}),
 		z
 			.object({

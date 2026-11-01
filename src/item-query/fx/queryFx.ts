@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
+import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
@@ -67,8 +68,10 @@ export const queryFx = Effect.fn("queryFx")(function* ({ origin, query, candidat
 			})
 		)
 			continue;
-		// Missing ancestry in this canonical snapshot is a broken Runtime invariant, not a query miss.
-		const location = (yield* physicalContext.readFx(item).pipe(Effect.orDie)).origin;
+		// Direct roots need no Effect traversal per candidate; held Items still resolve and validate ancestry.
+		const location =
+			readPhysicalRootOriginFn(item.location) ??
+			(yield* physicalContext.readFx(item).pipe(Effect.orDie)).origin;
 		if (
 			query.distance === "spaces" ||
 			matchesBoardDistanceFn({

@@ -4,6 +4,7 @@ import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
 import { FormSession } from "~/item-authoring/ui/FormSession";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
+import type { FormSelection } from "~/item-authoring/type/FormSelection";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { useStudioRetainedSource } from "~/authoring-session/ui/useStudioRetainedSource";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -37,24 +38,10 @@ const useDraft = (
 	]);
 };
 
-interface FormProps extends PropsWithChildren {
+interface FormProps extends PropsWithChildren, FormSelection {
 	readonly defaultTitle?: string;
 	readonly enableCapability?: OptionalCapability;
 	readonly create?: boolean;
-	readonly inputIndex?: number;
-	readonly ruleIndex?: number;
-	readonly whenIndex?: number;
-	readonly mergeIndex?: number;
-	readonly outcomeSetIndex?: number;
-	readonly outcomeRollIndex?: number;
-	readonly outcomeIndex?: number;
-	readonly lineUid?: string;
-	readonly ruleSetUid?: string;
-	readonly conditionUid?: string;
-	readonly counterUid?: string;
-	readonly reactionUid?: string;
-	readonly influenceUid?: string;
-	readonly productionUid?: string;
 	readonly resourceUid?: string;
 	readonly sectionId?: SectionId;
 	readonly uid: string;

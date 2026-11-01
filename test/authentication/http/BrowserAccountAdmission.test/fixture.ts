@@ -30,9 +30,12 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 	});
 	const admission = await import("~/application-backend/fx/admitCloudUserRequestFx");
 	const budgetFx = vi.spyOn(admission, "admitCloudUserRequestFx");
-	await import("~/_route");
+	const { Route: accountRoute } = await import("~/@routes/api/my");
 	const { Route } = await import("~/@routes/api/my/files");
 	const { Route: storageRoute } = await import("~/@routes/api/my/storage");
+	// Exercise the real inherited account middleware without loading unrelated UI routes.
+	Route.options.getParentRoute = () => accountRoute;
+	storageRoute.options.getParentRoute = () => accountRoute;
 	const { UserDataFileSigner } = await import("~/user-data/service/UserDataFileSigner");
 	const signer = await cloud.runtime.runPromise(UserDataFileSigner);
 	const signFx = vi.spyOn(signer, "signFx");

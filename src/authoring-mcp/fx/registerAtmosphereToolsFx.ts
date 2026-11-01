@@ -1,4 +1,5 @@
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
+import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -158,7 +159,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and revision. Text lists Spaces using it; json returns {revision,atmosphere}.",
+				"Read one Atmosphere and revision. Text lists Space assignments and time-fact Rules using it; json returns {revision,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
 		async ({ atmosphereUid, format }) =>
@@ -174,12 +175,18 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					const spaces = (project.config.spaces ?? []).filter(
 						(entry) => entry.atmosphereUid === atmosphereUid,
 					);
+					const rules = readAtmosphereRuleReferencesFn(project.config, atmosphereUid);
 					return [
 						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
 						`Revision: ${project.revision}`,
 						`Lighting: ${atmosphere.lighting.type}`,
 						`Spaces using this atmosphere: ${spaces.length}`,
 						...spaces.map((entry) => `- ${entry.title} [${entry.uid}]`),
+						`Time-fact Rules using this atmosphere: ${rules.length}`,
+						...rules.map(
+							(entry) =>
+								`- ${entry.ownerKind} ${entry.ownerTitle} [${entry.ownerUid}], RuleSet ${entry.ruleSetTitle} [${entry.ruleSetUid}], Rule ${entry.ruleIndex + 1}`,
+						),
 					].join("\n");
 				}),
 			),
@@ -248,7 +255,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Atmosphere at the current revision. Space assignments block deletion; no cascade or automatic reassignment.",
+				"Delete an unreferenced Atmosphere at the current revision. Space assignments and time-fact Rule references block deletion; no cascade or automatic reassignment.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteAtmosphereInputSchema),
 		},
 		async ({ revision, atmosphereUid }) =>

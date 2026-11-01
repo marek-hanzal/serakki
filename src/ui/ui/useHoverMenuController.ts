@@ -1,13 +1,7 @@
 import {
-	autoUpdate,
-	flip,
-	offset,
 	safePolygon,
-	shift,
-	size,
 	useClick,
 	useDismiss,
-	useFloating,
 	useHover,
 	useInteractions,
 	type UseInteractionsReturn,
@@ -15,6 +9,7 @@ import {
 	type OffsetOptions,
 } from "@floating-ui/react";
 import type { CSSProperties } from "react";
+import { useViewportFloating } from "~/ui/ui/useViewportFloating";
 
 export namespace useHoverMenuController {
 	export interface Props {
@@ -42,30 +37,11 @@ export const useHoverMenuController = ({
 	placement = "bottom-start",
 	offset: menuOffset = 6,
 }: useHoverMenuController.Props): useHoverMenuController.Output => {
-	const { context, floatingStyles, refs } = useFloating({
+	const { context, floatingStyles, refs } = useViewportFloating({
 		open,
-		onOpenChange: onOpenChangeFn,
+		onOpenChangeFn,
 		placement,
-		strategy: "fixed",
-		middleware: [
-			offset(menuOffset),
-			flip({
-				boundary: [],
-				padding: 8,
-			}),
-			shift({
-				boundary: [],
-				padding: 8,
-			}),
-			size({
-				boundary: [],
-				padding: 8,
-				apply: ({ availableHeight, elements }) => {
-					elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
-				},
-			}),
-		],
-		whileElementsMounted: autoUpdate,
+		offset: menuOffset,
 	});
 	const hover = useHover(context, {
 		enabled,

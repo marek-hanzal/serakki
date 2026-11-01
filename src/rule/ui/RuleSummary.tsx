@@ -12,6 +12,7 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { LightColorToleranceScale } from "~/rule/constant/LightColorToleranceScale";
 import { PatternCellPositions } from "~/rule/constant/PatternCellPositions";
 
 type Props = (
@@ -313,6 +314,42 @@ const ruleBodyFn = (
 					text: "light at the starting cell is ",
 				},
 				measureFn(rangeTextFn(min, max)),
+			],
+		)
+		.with(
+			{
+				type: "light-color",
+			},
+			({ color, tolerance }) => [
+				{
+					text: "light at the starting cell matches ",
+				},
+				valueFn(color.toUpperCase()),
+				{
+					text: " within tolerance ",
+				},
+				measureFn(numberTextFn(tolerance * LightColorToleranceScale)),
+				{
+					text: " color points",
+				},
+			],
+		)
+		.with(
+			{
+				type: "time-fact",
+			},
+			({ atmosphereUid, fact }) => [
+				{
+					text: "game time is ",
+				},
+				valueFn(fact),
+				{
+					text: " in the cycle of ",
+				},
+				valueFn(
+					config.atmospheres.find(({ uid }) => uid === atmosphereUid)?.title ??
+						(atmosphereUid === "" ? "—" : `missing Atmosphere: ${atmosphereUid}`),
+				),
 			],
 		)
 		.with(

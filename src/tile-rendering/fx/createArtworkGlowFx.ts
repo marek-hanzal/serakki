@@ -1,15 +1,8 @@
 import { Effect } from "effect";
-import {
-	Mesh,
-	MeshGeometry,
-	Shader,
-	Texture,
-	UniformGroup,
-	type RenderLayer,
-	type Sprite,
-} from "pixi.js";
+import { Shader, Texture, UniformGroup, type RenderLayer, type Sprite } from "pixi.js";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
+import { createArtworkOverlayFx } from "~/tile-rendering/fx/createArtworkOverlayFx";
 
 export namespace createArtworkGlowFx {
 	export interface Input {
@@ -76,27 +69,6 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 	sprite: Sprite,
 	layer?: RenderLayer,
 ) {
-	const geometry = new MeshGeometry({
-		positions: new Float32Array(8),
-		uvs: new Float32Array([
-			0,
-			0,
-			1,
-			0,
-			1,
-			1,
-			0,
-			1,
-		]),
-		indices: new Uint32Array([
-			0,
-			1,
-			2,
-			0,
-			2,
-			3,
-		]),
-	});
 	const uniforms = new UniformGroup({
 		uEmission: {
 			value: new Float32Array(4),
@@ -129,14 +101,12 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 			uBloom: Texture.EMPTY.source,
 		},
 	});
-	const mesh = new Mesh({
-		geometry,
+	const { mesh, closeFx } = yield* createArtworkOverlayFx({
 		shader,
-		eventMode: "none",
-		blendMode: "screen",
+		uniforms,
 		label: "MaterialGlow",
 	});
-	mesh.visible = false;
+	const geometry = mesh.geometry;
 	sprite.parent?.addChild(mesh);
 	layer?.attach(mesh);
 	let previousTexture: Texture | undefined;
@@ -208,10 +178,6 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 					padding,
 				]);
 			}),
-		closeFx: Effect.sync(() => mesh.destroy()).pipe(
-			Effect.ensuring(Effect.sync(() => shader.destroy())),
-			Effect.ensuring(Effect.sync(() => uniforms.buffer?.destroy())),
-			Effect.ensuring(Effect.sync(() => geometry.destroy(true))),
-		),
+		closeFx,
 	} satisfies createArtworkGlowFx.Owner;
 });

@@ -14,11 +14,14 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
+import { LightColorRuleFields } from "~/rule/ui/LightColorRuleFields";
+import { TimeFactRuleFields } from "~/rule/ui/TimeFactRuleFields";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { GameTimePeriodEnumSchema } from "~/game-time/schema/GameTimePeriodEnumSchema";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
@@ -84,8 +87,20 @@ const ruleTypes = [
 		icon: <Sun className="size-5" />,
 	},
 	{
+		value: "light-color",
+		label: "Light color",
+		description: "Require a color of incident light within a chosen tolerance.",
+		icon: <Sun className="size-5" />,
+	},
+	{
+		value: "time-fact",
+		label: "Time fact",
+		description: "Read day, night or a special phase using a chosen Atmosphere's cycle.",
+		icon: <Clock className="size-5" />,
+	},
+	{
 		value: "time",
-		label: "Time of day",
+		label: "Time of day range",
 		description: "Require a time window, including windows that cross midnight.",
 		icon: <Clock className="size-5" />,
 	},
@@ -163,6 +178,18 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			type: "illumination",
 			min: 0.1,
 		}))
+		.with("light-color", () => ({
+			...common,
+			type: "light-color",
+			color: "#0000FF",
+			tolerance: 0.02,
+		}))
+		.with("time-fact", () => ({
+			...common,
+			type: "time-fact",
+			atmosphereUid: "",
+			fact: GameTimePeriodEnumSchema.enum.Day,
+		}))
 		.with("time", () => ({
 			...common,
 			type: "time",
@@ -220,6 +247,18 @@ const RulePredicateFields = ({
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) =>
 	match(value)
+		.with(
+			{
+				type: "light-color",
+			},
+			(rule) => (
+				<LightColorRuleFields
+					value={rule}
+					onChangeFn={onChangeFn}
+					validationIssues={validationIssues}
+				/>
+			),
+		)
 		.with(
 			{
 				type: "counter",
@@ -356,6 +395,18 @@ const RulePredicateFields = ({
 						}}
 					/>
 				</div>
+			),
+		)
+		.with(
+			{
+				type: "time-fact",
+			},
+			(rule) => (
+				<TimeFactRuleFields
+					value={rule}
+					onChangeFn={onChangeFn}
+					validationIssues={validationIssues}
+				/>
 			),
 		)
 		.with(

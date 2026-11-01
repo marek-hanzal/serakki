@@ -1,0 +1,17 @@
+/** Exact nested editor destinations retained within one Item draft. */
+export interface FormSelection {
+	readonly inputIndex?: number;
+	readonly ruleIndex?: number;
+	readonly whenIndex?: number;
+	readonly mergeIndex?: number;
+	readonly outcomeSetIndex?: number;
+	readonly outcomeRollIndex?: number;
+	readonly outcomeIndex?: number;
+	readonly lineUid?: string;
+	readonly ruleSetUid?: string;
+	readonly conditionUid?: string;
+	readonly counterUid?: string;
+	readonly reactionUid?: string;
+	readonly influenceUid?: string;
+	readonly productionUid?: string;
+}

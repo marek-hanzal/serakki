@@ -96,7 +96,8 @@ describe("input-buffer snapshot grouping", () => {
 			if (item.location.scope !== "input") continue;
 			item.location = new Proxy(item.location, {
 				get(target, key, receiver) {
-					if (key === "ownerItemId" || key === "executionUid" || key === "inputIndex") reads++;
+					if (key === "ownerItemId" || key === "executionUid" || key === "inputIndex")
+						reads++;
 					return Reflect.get(target, key, receiver);
 				},
 			});

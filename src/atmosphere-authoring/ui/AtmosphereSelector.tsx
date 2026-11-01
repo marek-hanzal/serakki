@@ -2,7 +2,7 @@ import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { CloudSun } from "lucide-react";
 
-/** Selects one reusable Atmosphere without copying its definition into the Space. */
+/** Selects one reusable Atmosphere without copying its definition into the consumer. */
 export const AtmosphereSelector = ({
 	atmospheres,
 	value,
