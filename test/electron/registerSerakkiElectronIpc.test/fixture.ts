@@ -113,7 +113,6 @@ export const createRegisteredIpcHarness = async () => {
 				windowModeControllerOwnership,
 				windowPreferences,
 				diagnostics: {
-					directoryPath: userDataPaths.diagnostics,
 					writeFx: (record) => Effect.sync(() => writeDiagnostic(record)),
 					writeStudioMcpFx: () => Effect.void,
 					writeApplicationFx: (record) => Effect.sync(() => writeApplicationLog(record)),

@@ -12,7 +12,6 @@ import { createStudioProjectIpcRepository } from "./support/createStudioProjectI
 
 const writeApplicationLog = vi.fn();
 const diagnostics = {
-	directoryPath: "/tmp/serakki-diagnostics",
 	writeFx: () => Effect.void,
 	writeStudioMcpFx: () => Effect.void,
 	writeApplicationFx: (record) => Effect.sync(() => writeApplicationLog(record)),

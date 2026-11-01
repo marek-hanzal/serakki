@@ -175,7 +175,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					}),
 				);
 				return {
-					directoryPath: "",
 					writeFx: () => Effect.void,
 					writeStudioMcpFx: () => Effect.void,
 					writeApplicationFx: () => Effect.void,

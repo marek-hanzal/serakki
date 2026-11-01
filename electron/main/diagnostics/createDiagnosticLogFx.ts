@@ -42,7 +42,6 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 		writeLastGameFn: (contents) => writeFileSync(lastGamePath, contents),
 	});
 	return {
-		directoryPath,
 		...writer,
 		readLastGameFx: Effect.sync(() => {
 			try {
