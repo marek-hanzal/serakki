@@ -11,7 +11,6 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 	(
 		readApiFn: () => Pick<
 			SerakkiElectronApi.Api["lifecycle"],
-			| "forceCloseFn"
 			| "requestCloseFn"
 			| "waitUntilVisibleFn"
 			| "onCloseFailedFn"
@@ -43,14 +42,6 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 					}),
 					(unsubscribeFn) => Effect.sync(unsubscribeFn),
 				).pipe(Effect.asVoid),
-			forceCloseFx: Effect.try({
-				try: () => readApiFn().forceCloseFn(),
-				catch: (cause) =>
-					new RendererLifecycleError({
-						operation: "force-close",
-						cause,
-					}),
-			}),
 			requestCloseFx: Effect.tryPromise({
 				try: () => readApiFn().requestCloseFn(),
 				catch: (cause) =>

@@ -89,7 +89,6 @@ const prepareDefaultStartupFn = (includeWindowMode = true) => {
 	const selectedRendererLifecycle0 = {
 		subscribeSystemPauseFx: () => Effect.void,
 		subscribeCloseFailuresFx: () => Effect.void,
-		forceCloseFx: Effect.void,
 		requestCloseFx: Effect.void,
 		waitUntilVisibleFx: Effect.succeed(0),
 	};

@@ -34,7 +34,6 @@ beforeAll(() =>
 	Effect.runSync(
 		RendererRuntime.installFx(
 			Layer.succeed(RendererLifecycle, {
-				forceCloseFx: Effect.void,
 				requestCloseFx: Effect.suspend(() => requestCloseFx),
 				waitUntilVisibleFx: Effect.succeed(0),
 				subscribeSystemPauseFx: () => Effect.void,

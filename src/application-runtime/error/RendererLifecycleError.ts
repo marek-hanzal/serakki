@@ -1,7 +1,6 @@
 import { Data } from "effect";
 
 type RendererLifecycleOperation =
-	| "force-close"
 	| "request-close"
 	| "wait-until-visible"
 	| "subscribe-system-pause"

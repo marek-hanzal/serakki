@@ -10,7 +10,6 @@ describe("Renderer lifecycle", () => {
 		const onCloseFailedFn = vi.fn(() => unsubscribeFn);
 		const lifecycle = Effect.runSync(
 			createRendererLifecycleFx(() => ({
-				forceCloseFn: () => undefined,
 				requestCloseFn: async () => undefined,
 				waitUntilVisibleFn: async () => 0,
 				onSystemPauseFn: () => () => undefined,

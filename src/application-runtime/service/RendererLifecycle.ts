@@ -3,7 +3,6 @@ import type { RendererLifecycleError } from "~/application-runtime/error/Rendere
 
 /** Host lifecycle; native close operations exist only when the selected host supplies them. */
 export interface RendererLifecycle {
-	readonly forceCloseFx?: Effect.Effect<void, RendererLifecycleError, never>;
 	readonly requestCloseFx?: Effect.Effect<void, RendererLifecycleError, never>;
 	readonly waitUntilVisibleFx: Effect.Effect<number, RendererLifecycleError, never>;
 	readonly subscribeSystemPauseFx: (
