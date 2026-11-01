@@ -45,6 +45,7 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | In stack | Whether the Item being checked is sleeping in a stack, or belongs to an Inventory carried by a sleeping Item. The visible top does not count just because it has older forms underneath. |
 | Pattern | Whether configured neighbors around the starting cell match a fixed 3×3 arrangement. |
 | Illumination | Whether enough light reaches the starting cell, or whether it stays below a chosen limit. |
+| Light color | Whether the combined incident light matches a chosen color within its tolerance. |
 | Time of day | Whether the world clock is within the chosen game-time window. |
 | Counter value | Whether a Counter on this Item or any selected matching Item meets the numeric requirement. |
 
@@ -59,6 +60,12 @@ ${patternHelp}
 For example, a minimum of **0.1** can require some light to work by. A maximum of **0** requires darkness. These are relative light levels, not percentages: **0** is no light, and a strong light can go above **1**. A glowing picture or bloom does not count as a light source on its own.
 
 **Time of day** follows the game's clock, not time spent waiting in real life. Enter **6** or **06:00** for six in the morning. Both ends are included: **06:00–18:00** accepts that daytime window, while **22:00–06:00** crosses midnight and accepts the night. Equal times match only that exact time; use **Fixed result → Always** if you want all day.
+
+**Light color** checks the sum of ambient light and every overlapping local source at the starting cell. Choose a color or enter its six-digit HEX, then set **Tolerance** with the slider or number. For blue **#0000FF**, tolerance **20 color points** accepts nearby **#141EDC** (distance about **13.5 points**) and rejects red (distance about **1414.2 points**). A lamp's name or its picture cannot satisfy this check.
+
+Studio shows color points: **15** stores radius **0.015**, **20** stores **0.02**. The saved tolerance is a distance in linear RGB after dividing each color by its strongest channel. It removes overall intensity and preserves HDR color proportions, rather than clipping channels at 1. It is not a percentage or a minimum brightness. **0** requires exact normalized equality; **1000 × √3 ≈ 1732.05 points** includes every color. The boundary is included. All nonzero neutral grays match white. Zero light is black: its distance from pure blue is **1000 points**, and from white **1732.05 points**. Add a separate **Illumination** Rule if the color must also be bright enough.
+
+The preview square shows only the labelled hue's saturation/value slice. Accepted colors stay bright with white hatching, even at black; rejected colors are dimmed. Move **Preview hue** to see another slice without changing the target. The whole three-dimensional accepted range cannot fit into one square. Separate samples show target, nearby, boundary probes and just-outside colors along one direction, with their actual distance and result. A wide tolerance can leave no outside sample in that direction; black is isolated after normalization. Sample swatches approximate continuous linear RGB on screen. HEX targets use the same existing power-2.2 decoding as Engine light sources; the comparison is not a perceptual color-difference scale.
 
 Use these checks together for something like **Daylight work**: the clock must be between **06:00 and 18:00**, and there must be enough light at the work site. Neither check needs you to choose an Item.
 

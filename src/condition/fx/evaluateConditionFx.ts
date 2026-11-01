@@ -14,6 +14,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
+import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
@@ -168,9 +169,9 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 		)
 		.with(
 			{
-				type: "illumination",
+				type: P.union("illumination", "light-color"),
 			},
-			({ min, max }) =>
+			(rule) =>
 				Effect.gen(function* () {
 					if (origin === undefined)
 						return yield* new ConditionEvaluationError({
@@ -180,7 +181,10 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 							ruleIndex,
 							reason: "missing-origin",
 						});
-					const { illuminance } = yield* readTileLightingFx(origin, contextRuntime).pipe(
+					const { illuminance, total } = yield* readTileLightingFx(
+						origin,
+						contextRuntime,
+					).pipe(
 						Effect.mapError((error) =>
 							match(error)
 								.with(P.instanceOf(z.ZodError), invalidOriginFn)
@@ -193,10 +197,27 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 								.otherwise((error) => error),
 						),
 					);
-					return (
-						(min === undefined || illuminance >= min) &&
-						(max === undefined || illuminance <= max)
-					);
+					return match(rule)
+						.with(
+							{
+								type: "illumination",
+							},
+							({ min, max }) =>
+								(min === undefined || illuminance >= min) &&
+								(max === undefined || illuminance <= max),
+						)
+						.with(
+							{
+								type: "light-color",
+							},
+							({ color, tolerance }) =>
+								compareLightColorFn({
+									total,
+									color,
+									tolerance,
+								}).accepted,
+						)
+						.exhaustive();
 				}),
 		)
 		.with(
@@ -494,7 +515,14 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				)
 				.with(
 					{
-						type: P.union("exists", "count", "range", "illumination", "pattern"),
+						type: P.union(
+							"exists",
+							"count",
+							"range",
+							"illumination",
+							"light-color",
+							"pattern",
+						),
 					},
 					() => true,
 				)

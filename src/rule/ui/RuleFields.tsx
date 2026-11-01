@@ -14,6 +14,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
+import { LightColorRuleFields } from "~/rule/ui/LightColorRuleFields";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
@@ -81,6 +82,12 @@ const ruleTypes = [
 		value: "illumination",
 		label: "Illumination",
 		description: "Check how much light reaches the starting cell.",
+		icon: <Sun className="size-5" />,
+	},
+	{
+		value: "light-color",
+		label: "Light color",
+		description: "Require a color of incident light within a chosen tolerance.",
 		icon: <Sun className="size-5" />,
 	},
 	{
@@ -163,6 +170,12 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			type: "illumination",
 			min: 0.1,
 		}))
+		.with("light-color", () => ({
+			...common,
+			type: "light-color",
+			color: "#0000FF",
+			tolerance: 0.02,
+		}))
 		.with("time", () => ({
 			...common,
 			type: "time",
@@ -220,6 +233,18 @@ const RulePredicateFields = ({
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) =>
 	match(value)
+		.with(
+			{
+				type: "light-color",
+			},
+			(rule) => (
+				<LightColorRuleFields
+					value={rule}
+					onChangeFn={onChangeFn}
+					validationIssues={validationIssues}
+				/>
+			),
+		)
 		.with(
 			{
 				type: "counter",

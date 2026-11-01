@@ -300,7 +300,7 @@ it("rejects missing context and references in later alternatives even when the f
 			_tag: "ConditionEvaluationError",
 			reason: "missing-subject",
 			ruleSetUid: "world",
-			ruleIndex: 6,
+			ruleIndex: 7,
 		},
 		{
 			_tag: "ConditionEvaluationError",
