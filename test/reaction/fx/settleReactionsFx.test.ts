@@ -5,6 +5,7 @@ import {
 } from "./settleReactionsFx.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { match } from "ts-pattern";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -16,8 +17,10 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
+import { constantConditions } from "~test/condition/support/constantConditions";
 import {
 	addRuntimeItemFx,
+	conditionFn,
 	createReactionConfigFn,
 	locationFn,
 	setCounterFn,
@@ -25,8 +28,33 @@ import {
 } from "./settleReactionsFx.test/fixture";
 
 // Protect exact instance edges and saved observation history; evaluator primitive semantics already have their own proofs.
-it("observes source and target movement per instance, rearms on false and never replays saved active reactions", () => {
-	const config = createReactionConfigFn();
+it("observes directional Pattern changes per instance, rearms on false and never replays saved active reactions", () => {
+	const sensor = conditionFn({
+		type: "pattern",
+		not: false,
+		cells: [
+			{
+				dx: 1,
+				dy: 0,
+				expect: {
+					type: "item",
+					itemUid: "target",
+				},
+			},
+		],
+	});
+	const config = createReactionConfigFn({
+		source: {
+			ruleSets: [
+				...constantConditions.ruleSets,
+				sensor.ruleSet,
+			],
+			conditions: [
+				...constantConditions.conditions,
+				sensor.condition,
+			],
+		},
+	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -37,7 +65,7 @@ it("observes source and target movement per instance, rearms on false and never 
 			yield* spawnItemFx({
 				id: "b",
 				itemUid: "source",
-				location: locationFn(5),
+				location: locationFn(3),
 			});
 			yield* spawnItemFx({
 				id: "permit",
@@ -55,9 +83,21 @@ it("observes source and target movement per instance, rearms on false and never 
 			]);
 			const stable = yield* advanceRuntimeStepFx(first.runtime);
 			expect(valueFn(stable.runtime, "a")).toBe(1);
-			const moved = {
+			const wrongSide = yield* advanceRuntimeStepFx({
 				...stable.runtime,
 				items: stable.runtime.items.map((item) =>
+					item.id === "permit"
+						? {
+								...item,
+								location: locationFn(2),
+							}
+						: item,
+				),
+			});
+			expect(valueFn(wrongSide.runtime, "b")).toBe(0);
+			const moved = {
+				...wrongSide.runtime,
+				items: wrongSide.runtime.items.map((item) =>
 					item.id === "permit"
 						? {
 								...item,
@@ -101,12 +141,16 @@ it("observes source and target movement per instance, rearms on false and never 
 			const ownerMoved = {
 				...loadedStep.runtime,
 				items: loadedStep.runtime.items.map((item) =>
-					item.id === "a"
-						? {
-								...item,
-								location: locationFn(3),
-							}
-						: item,
+					match(item.id)
+						.with("a", () => ({
+							...item,
+							location: locationFn(3),
+						}))
+						.with("b", () => ({
+							...item,
+							location: locationFn(0),
+						}))
+						.otherwise(() => item),
 				),
 			};
 			expect(valueFn((yield* advanceRuntimeStepFx(ownerMoved)).runtime, "a")).toBe(2);

@@ -468,6 +468,19 @@ export const GraphEdgeRow = ({
 					edge={edge}
 					operation={operation}
 				/>
+				{annotations.patternCell === undefined ? null : (
+					<span>
+						Pattern cell ({annotations.patternCell.dx}, {annotations.patternCell.dy})
+						{match(annotations.patternCell.expect)
+							.with(
+								{
+									type: "group",
+								},
+								({ group }) => ` · Group: ${group}`,
+							)
+							.otherwise(() => null)}
+					</span>
+				)}
 				{quantity === undefined ? null : (
 					<span>
 						×

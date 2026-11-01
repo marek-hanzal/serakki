@@ -1895,6 +1895,9 @@
 		"RuleSchema": {
 			"oneOf": [
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.PatternSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.CounterSchema"
 				},
 				{
@@ -1947,6 +1950,142 @@
 				}
 			],
 			"description": "One anonymous boolean primitive with optional negation and hints for the observed fact before negation."
+		},
+		"rule.PatternSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "pattern"
+				},
+				"cells": {
+					"minItems": 1,
+					"maxItems": 8,
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/rule.PatternCellSchema"
+					},
+					"x-serakki-canonical-validation": [
+						"unique-pattern-offsets"
+					]
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"cells"
+			],
+			"additionalProperties": false,
+			"description": "All configured neighbors in a fixed 3×3 Board pattern must match. The center is the supplied origin. Only direct Board occupants count; empty also matches outside the Board or its usable mask. Evaluation reads the pinned world, without rotation, mirroring or per-cell negation."
+		},
+		"rule.PatternCellSchema": {
+			"type": "object",
+			"properties": {
+				"dx": {
+					"type": "integer",
+					"minimum": -1,
+					"maximum": 1,
+					"description": "Horizontal offset from the origin; positive is right."
+				},
+				"dy": {
+					"type": "integer",
+					"minimum": -1,
+					"maximum": 1,
+					"description": "Vertical offset from the origin; positive is down."
+				},
+				"expect": {
+					"anyOf": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+						},
+						{
+							"type": "string",
+							"enum": [
+								"empty",
+								"occupied"
+							]
+						}
+					],
+					"description": "One matching Board Item, any Board occupant, or no Board occupant. An omitted cell is ignored."
+				}
+			},
+			"required": [
+				"dx",
+				"dy",
+				"expect"
+			],
+			"additionalProperties": false,
+			"not": {
+				"properties": {
+					"dx": {
+						"const": 0
+					},
+					"dy": {
+						"const": 0
+					}
+				}
+			}
+		},
+		"SelectorSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "group"
+						},
+						"group": {
+							"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
+						}
+					},
+					"required": [
+						"type",
+						"group"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "Selects one exact Item UID or one group name. Groups match definition membership; the consumer still owns population, visibility, distance, order and eligibility. A selector never chooses an output definition."
+		},
+		"ItemSelectorSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "item"
+				},
+				"itemUid": {
+					"description": "The immutable UID of the selected canonical Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"itemUid"
+			],
+			"additionalProperties": false,
+			"description": "Selects one exact Item definition by immutable UID."
+		},
+		"NonEmptyStringSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A trimmed non-empty string."
 		},
 		"rule.CounterSchema": {
 			"type": "object",
@@ -2062,25 +2201,6 @@
 			],
 			"description": "Self identifies the exact caller-supplied subject. Query selects physical candidates of one exact Item definition; groups cannot identify an Item-local Counter namespace. The consuming Rule, Outcome or Input defines how candidates and an empty result are handled."
 		},
-		"ItemSelectorSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "item"
-				},
-				"itemUid": {
-					"description": "The immutable UID of the selected canonical Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"itemUid"
-			],
-			"additionalProperties": false,
-			"description": "Selects one exact Item definition by immutable UID."
-		},
 		"DistanceSchema": {
 			"type": "string",
 			"enum": [
@@ -2092,11 +2212,6 @@
 				"far"
 			],
 			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
-		},
-		"NonEmptyStringSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A trimmed non-empty string."
 		},
 		"rule.ExistsSchema": {
 			"type": "object",
@@ -2132,31 +2247,6 @@
 			],
 			"additionalProperties": false,
 			"description": "A condition that checks whether an item query returns any quantity."
-		},
-		"SelectorSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "group"
-						},
-						"group": {
-							"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
-						}
-					},
-					"required": [
-						"type",
-						"group"
-					],
-					"additionalProperties": false
-				}
-			],
-			"description": "Selects one exact Item UID or one group name. Groups match definition membership; the consumer still owns population, visibility, distance, order and eligibility. A selector never chooses an output definition."
 		},
 		"ConditionQuerySchema": {
 			"type": "object",

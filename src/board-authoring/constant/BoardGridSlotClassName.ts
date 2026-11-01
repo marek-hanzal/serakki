@@ -1,0 +1,3 @@
+/** Shared visual cell surface; tools, authored occupants and interaction keep their own owners. */
+export const BoardGridSlotClassName =
+	"relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-enabled=true]:bg-[var(--ak-tile-grid-slot-surface-a)]/92 data-[ui-enabled=true]:data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 data-[ui-enabled=false]:bg-transparent data-[ui-drag-source=true]:opacity-30 data-[ui-drag-target=true]:inset-ring-2 data-[ui-drag-target=true]:inset-ring-accent/60 data-[ui-invalid=true]:inset-ring-2 data-[ui-invalid=true]:inset-ring-danger/60";

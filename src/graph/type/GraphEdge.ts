@@ -2,6 +2,7 @@ import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
 import type { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import type { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import type { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
@@ -32,6 +33,7 @@ export interface GraphEdge {
 				readonly type: "exists" | "count" | "range";
 			}
 		>;
+		readonly patternCell?: PatternRuleSchema.Type["cells"][number];
 		readonly counterRule?: CounterRuleSchema.Type;
 		readonly outcome?: OutcomeSchema.Type;
 		readonly setId?: string;

@@ -21,6 +21,8 @@ Each RuleSet still requires all its own Rules. A more detailed Condition could a
 
 One complete alternative must pass. You cannot combine the fire from one alternative with the oven requirement from another. There are no extra operators or nested Conditions to configure.
 
+A **Pattern** Rule is one requirement within its group. Every configured neighbor must match; ignored cells add no requirement. NOT on that Rule reverses the complete pattern, while NOT on the selected RuleSet reverses the entire group as usual.
+
 The sentence below the name follows your edits, including every NOT and the Rules inside each named alternative. Long sentences stay on one line and end with an ellipsis.
 
 ## Choose and arrange rule groups

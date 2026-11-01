@@ -38,6 +38,43 @@ it("keeps every group member and repeated occurrence without multiplying operati
 								distance: "spaces",
 							},
 						},
+						{
+							type: "pattern",
+							not: true,
+							cells: [
+								{
+									dx: -1,
+									dy: 0,
+									expect: {
+										type: "item",
+										itemUid: "B",
+									},
+								},
+								{
+									dx: 1,
+									dy: 0,
+									expect: {
+										type: "item",
+										itemUid: "B",
+									},
+								},
+								{
+									dx: 0,
+									dy: -1,
+									expect: selector,
+								},
+								{
+									dx: -1,
+									dy: -1,
+									expect: "empty",
+								},
+								{
+									dx: 1,
+									dy: -1,
+									expect: "occupied",
+								},
+							],
+						},
 					],
 				},
 			],
@@ -106,12 +143,60 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				annotations.selector?.type === "group" && annotations.selector.group === "Pigments",
 		),
 	).toBe(true);
-	expect(facts.edges.filter(({ kind }) => kind === "rule-reference").map(({ to }) => to)).toEqual(
-		[
-			"item:B",
-			"item:C",
-		],
+	expect(
+		facts.edges
+			.filter(
+				({ kind, annotations }) =>
+					kind === "rule-reference" && annotations.patternCell === undefined,
+			)
+			.map(({ to }) => to),
+	).toEqual([
+		"item:B",
+		"item:C",
+	]);
+	const patternReferences = facts.edges.filter(
+		({ annotations }) => annotations.patternCell !== undefined,
 	);
+	expect(
+		patternReferences.map(({ to, source, annotations }) => ({
+			to,
+			source: source.join("."),
+			dx: annotations.patternCell?.dx,
+			dy: annotations.patternCell?.dy,
+		})),
+	).toEqual([
+		{
+			to: "item:B",
+			source: "items.A.ruleSets.2.rules.1.cells.0.expect.itemUid",
+			dx: -1,
+			dy: 0,
+		},
+		{
+			to: "item:B",
+			source: "items.A.ruleSets.2.rules.1.cells.1.expect.itemUid",
+			dx: 1,
+			dy: 0,
+		},
+		{
+			to: "item:B",
+			source: "items.A.ruleSets.2.rules.1.cells.2.expect.group",
+			dx: 0,
+			dy: -1,
+		},
+		{
+			to: "item:C",
+			source: "items.A.ruleSets.2.rules.1.cells.2.expect.group",
+			dx: 0,
+			dy: -1,
+		},
+	]);
+	for (const { annotations } of patternReferences) {
+		expect(annotations).toMatchObject({
+			not: true,
+			boardLocal: true,
+		});
+		expect(annotations.patternCell?.expect).toEqual(annotations.selector);
+	}
 	expect(facts.edges.filter(({ kind }) => kind === "merge-target").map(({ to }) => to)).toEqual([
 		"item:B",
 		"item:C",

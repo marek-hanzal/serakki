@@ -12,6 +12,7 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { PatternCellPositions } from "~/rule/constant/PatternCellPositions";
 
 type Props = (
 	| {
@@ -193,6 +194,49 @@ const ruleBodyFn = (
 				{
 					text: "the Item belongs to a sleeping form (held materials and nested Inventories included)",
 				},
+			],
+		)
+		.with(
+			{
+				type: "pattern",
+			},
+			({ cells }) => [
+				{
+					text: "the Board pattern is ",
+				},
+				...(cells.length === 0
+					? [
+							{
+								text: "—",
+							},
+						]
+					: cells
+							.toSorted((left, right) => left.dy - right.dy || left.dx - right.dx)
+							.flatMap<SentenceFragment>(({ dx, dy, expect }, index) => [
+								...(index === 0
+									? []
+									: [
+											{
+												text: " and ",
+												emphasis: "operator" as const,
+											},
+										]),
+								{
+									text: `${PatternCellPositions.find((position) => position.dx === dx && position.dy === dy)?.label.toLowerCase() ?? `(${dx}, ${dy})`}: `,
+								},
+								valueFn(
+									match(expect)
+										.with("empty", () => "nothing")
+										.with("occupied", () => "anything")
+										.otherwise((selector) =>
+											readSelectorLabelFn({
+												selector,
+												items: config.itemById,
+												emptyLabel: "—",
+											}),
+										),
+								),
+							])),
 			],
 		)
 		.with(

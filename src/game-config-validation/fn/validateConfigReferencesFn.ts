@@ -419,6 +419,38 @@ const validateItemLogicReferencesFn = ({
 						source,
 					}),
 				);
+			match(rule)
+				.with(
+					{
+						type: "pattern",
+					},
+					(rule) => {
+						for (const [cellIndex, cell] of rule.cells.entries())
+							match(cell.expect)
+								.with("empty", "occupied", () => undefined)
+								.otherwise((selector) => {
+									diagnostics.push(
+										...validateSelectorReferenceFn({
+											config,
+											selector,
+											path: [
+												"items",
+												itemUid,
+												"ruleSets",
+												setIndex,
+												"rules",
+												ruleIndex,
+												"cells",
+												cellIndex,
+												"expect",
+											],
+											source,
+										}),
+									);
+								});
+					},
+				)
+				.otherwise(() => undefined);
 			if (
 				!isMatching(
 					{

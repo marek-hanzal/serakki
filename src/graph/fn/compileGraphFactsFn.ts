@@ -1197,6 +1197,45 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					}
 					continue;
 				}
+				match(rule)
+					.with(
+						{
+							type: "pattern",
+						},
+						(rule) => {
+							for (const [cellIndex, cell] of rule.cells.entries())
+								match(cell.expect)
+									.with("empty", "occupied", () => undefined)
+									.otherwise((selector) => {
+										const source = selectorSourceFn(selector, [
+											...base,
+											"ruleSets",
+											index,
+											"rules",
+											ruleIndex,
+											"cells",
+											cellIndex,
+											"expect",
+										]);
+										for (const selected of selectorNodesFn(selector, source))
+											edgeFn(
+												owner,
+												selected,
+												"rule-reference",
+												source,
+												undefined,
+												{
+													patternCell: cell,
+													selector,
+													not: rule.not,
+													ruleIndex,
+													boardLocal: true,
+												},
+											);
+									});
+						},
+					)
+					.otherwise(() => undefined);
 				if (
 					!isMatching(
 						{

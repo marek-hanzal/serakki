@@ -203,6 +203,8 @@ Read precise contracts selectively with `graph_schema_json({ pointer: "/semantic
 
 ## Graph Counts, Continuation and Hydration
 
+Pattern Item/Group cells appear as separate `rule-reference` occurrences with exact `dx`/`dy`, `boardLocal: true` and optional authored `group` in compact discovery. Repeated expected Items at different offsets remain distinct; Group selectors expand their concrete definition members without creating operations. These are expected neighbor references, never delivered material, production or an evaluated match. Literal `empty`/`occupied` expectations reference no Item. Read the owning Item's RuleSet JSON for the complete Pattern. SQL retains cells in `rule_sets.json` and exact selector occurrences in `graph_edges.source_json`; use `json_each` on Rules and cells to count authored cells independently of membership expansion.
+
 Hint: Cursor, revision, snapshotId, graph_operations_json, truncated, unknown, aggregate, seconds
 
 Every graph result carries project, revision and snapshot identity. Connections, operation lists/groups and audits may return a Cursor: repeat the same query and filters with that cursor and the returned `revision`/`snapshotId`. Changed filters, stale pins or expired session tokens fail; rediscover after expiry. Snapshot identity detects external changes even when revision stays equal. Paths and flows have no continuation.

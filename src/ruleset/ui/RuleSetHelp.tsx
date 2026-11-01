@@ -1,6 +1,22 @@
 import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { Markdown } from "~/ui/ui/Markdown";
 
+const patternHelp = `
+## Board patterns
+
+**Pattern** checks a fixed **3×3** arrangement around the starting cell. The center marks the origin and cannot be edited. Choose any of its eight neighbors, then set what that cell requires:
+
+- **Item:** select an exact Item or a Group. Any direct occupant matching that selector is enough.
+- **Anything:** require a direct Item occupant, regardless of its definition.
+- **Nothing:** require no direct Item occupant.
+
+Use **Ignore cell** to remove a neighbor's requirement. An unconfigured cell is ignored; it does not require an empty cell. Every configured neighbor must match, and at least one must be configured before Save.
+
+Directions follow the Board: above stays above, with no rotation or mirroring. The check sees only direct Board occupants. Held materials, production inputs, queued work, reservations, deliveries and sleeping forms do not occupy a Pattern cell. Outside the Board or on a disabled cell, **Nothing** passes; **Anything** and an Item or Group requirement fail.
+
+Use **Must not be met** to reverse the complete Pattern. It does not reverse each neighbor separately. The true and false hints describe the whole pattern before that NOT.
+`;
+
 export const RuleSetHelp = {
 	rules: {
 		title: "Building a RuleSet",
@@ -27,11 +43,14 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | Exact item count | Whether there are exactly this many matching Items. **0** means none may be present. |
 | Item count range | Whether the count falls between the chosen limits, including both ends. Leave one end empty for “at least” or “at most”. |
 | In stack | Whether the Item being checked is sleeping in a stack, or belongs to an Inventory carried by a sleeping Item. The visible top does not count just because it has older forms underneath. |
+| Pattern | Whether configured neighbors around the starting cell match a fixed 3×3 arrangement. |
 | Illumination | Whether enough light reaches the starting cell, or whether it stays below a chosen limit. |
 | Time of day | Whether the world clock is within the chosen game-time window. |
 | Counter value | Whether a Counter on this Item or any selected matching Item meets the numeric requirement. |
 
 Choose the Item and search area for an Item check. The search-area menu explains where each option looks.
+
+${patternHelp}
 
 ## Light and time
 
@@ -76,4 +95,8 @@ Keep at least one Rule before saving the Item. Several Conditions in this Item c
 `}</Markdown>
 		),
 	},
-} satisfies Record<"rules", StudioPageHelp.Content>;
+	pattern: {
+		title: "Board patterns",
+		content: <Markdown>{patternHelp}</Markdown>,
+	},
+} satisfies Record<"rules" | "pattern", StudioPageHelp.Content>;

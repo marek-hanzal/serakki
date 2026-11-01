@@ -78,6 +78,7 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue) => {
 	const last = issue.path?.at(-1);
 	const field = typeof last === "object" ? last.key : last;
+	if (field === "cells" && issue.code === "too_small") return "Set at least one neighbor.";
 	if (field === "itemUid" && issue.code === "too_small") return "Select an item.";
 	if (field === "lineUid" && issue.code === "too_small") return "Select a Line.";
 	return readSharedValidationMessageFn(issue);

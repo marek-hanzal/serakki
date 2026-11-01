@@ -42,7 +42,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"merge-item-outcome": "Merge owner → item outcome from the merge outcome table.",
 	"merge-space": "Merge owner → referenced space.",
 	"rule-reference":
-		"RuleSet → each referenced Item definition, including group members with authored group metadata; a query mention is not a production or consumption relation. Counter queries remain exact-Item only. Lines, Production uses, Outcome sets and leaves use named Condition references.",
+		"RuleSet → each referenced Item definition, including group members with authored group metadata. Pattern cells preserve separate occurrences, dx/dy offsets and boardLocal=true; their rich source paths address each exact cell selector. Expected neighbors and query mentions are references, never material supply, production or a claim that a live Pattern matches. Counter queries remain exact-Item only. Lines, Production uses, Outcome sets and leaves use named Condition references.",
 	"condition-ruleset":
 		"Condition → referenced RuleSet; each occurrence retains its own negation and source path.",
 	"influence-condition":

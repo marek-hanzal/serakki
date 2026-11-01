@@ -3,7 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 
-/** Ordered authored query references for preview and search; no runtime facts are evaluated. */
+/** Ordered authored Rule references for preview and search; no runtime facts are evaluated. */
 export const readConditionItemUidsFn = (
 	conditionUids: readonly IdSchema.Type[],
 	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
@@ -26,6 +26,23 @@ export const readConditionItemUidsFn = (
 								selector: query.selector,
 							}))
 								itemUids.add(item.uid);
+						},
+					)
+					.with(
+						{
+							type: "pattern",
+						},
+						({ cells }) => {
+							for (const { expect } of cells)
+								match(expect)
+									.with("empty", "occupied", () => undefined)
+									.otherwise((selector) => {
+										for (const item of selectItemsFn({
+											items,
+											selector,
+										}))
+											itemUids.add(item.uid);
+									});
 						},
 					)
 					.with(

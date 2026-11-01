@@ -22,6 +22,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { evaluateCounterRuleFx } from "~/counter/fx/evaluateCounterRuleFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { matchesPatternFn } from "~/rule/fn/matchesPatternFn";
 
 export namespace evaluateConditionFx {
 	export interface Props {
@@ -137,6 +138,29 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						runtime,
 					});
 				}),
+		)
+		.with(
+			{
+				type: "pattern",
+			},
+			({ cells }) =>
+				origin === undefined
+					? Effect.fail(
+							new ConditionEvaluationError({
+								ownerItemUid: definitions.uid,
+								conditionUid,
+								ruleSetUid,
+								ruleIndex,
+								reason: "missing-origin",
+							}),
+						)
+					: Effect.succeed(
+							matchesPatternFn({
+								cells,
+								origin,
+								items: runtime.items,
+							}),
+						),
 		)
 		.with(
 			{
@@ -390,8 +414,29 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 					({ query }) => query,
 				)
 				.otherwise(() => undefined);
-			if (query !== undefined)
-				yield* match(query.selector)
+			const selectors = match(rule)
+				.with(
+					{
+						type: "pattern",
+					},
+					({ cells }) =>
+						cells.flatMap(({ expect }) =>
+							match(expect)
+								.with(P.union("empty", "occupied"), () => [])
+								.otherwise((selector) => [
+									selector,
+								]),
+						),
+				)
+				.otherwise(() =>
+					query === undefined
+						? []
+						: [
+								query.selector,
+							],
+				);
+			for (const selector of selectors)
+				yield* match(selector)
 					.with(
 						{
 							type: "item",
@@ -437,7 +482,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				)
 				.with(
 					{
-						type: P.union("exists", "count", "range", "illumination"),
+						type: P.union("exists", "count", "range", "illumination", "pattern"),
 					},
 					() => true,
 				)

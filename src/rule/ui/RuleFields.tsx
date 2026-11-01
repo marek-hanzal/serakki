@@ -3,6 +3,7 @@ import {
 	CircleCheck,
 	Clock,
 	Gauge,
+	Grid3X3,
 	Hash,
 	Layers,
 	MoveHorizontal,
@@ -12,6 +13,7 @@ import {
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
@@ -68,6 +70,12 @@ const ruleTypes = [
 		label: "In stack",
 		description: "Check whether this Item is tucked away in a stack.",
 		icon: <Layers className="size-5" />,
+	},
+	{
+		value: "pattern",
+		label: "Pattern",
+		description: "Match a fixed arrangement of Items and empty cells around the origin.",
+		icon: <Grid3X3 className="size-5" />,
 	},
 	{
 		value: "illumination",
@@ -145,6 +153,11 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			...common,
 			type: "in-stack",
 		}))
+		.with("pattern", () => ({
+			...common,
+			type: "pattern",
+			cells: [],
+		}))
 		.with("illumination", () => ({
 			...common,
 			type: "illumination",
@@ -213,6 +226,24 @@ const RulePredicateFields = ({
 			},
 			(rule) => (
 				<CounterRuleFields
+					value={rule}
+					ownerItem={ownerItem}
+					validationIssues={validationIssues}
+					onChangeFn={(replacement) =>
+						onChangeFn({
+							...rule,
+							...replacement,
+						})
+					}
+				/>
+			),
+		)
+		.with(
+			{
+				type: "pattern",
+			},
+			(rule) => (
+				<PatternRuleFields
 					value={rule}
 					ownerItem={ownerItem}
 					validationIssues={validationIssues}

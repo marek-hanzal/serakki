@@ -33,6 +33,8 @@ export interface GraphDiscoveryEdge {
 		readonly counterOperation?: "add" | "subtract";
 		readonly counterAmount?: number;
 		readonly counterCost?: number;
+		readonly dx?: number;
+		readonly dy?: number;
 		readonly x?: number;
 		readonly y?: number;
 	};

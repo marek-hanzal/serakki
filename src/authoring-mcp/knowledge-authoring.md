@@ -10,13 +10,21 @@ Read the owning Item as complete JSON before changing its `ruleSets`, `condition
 
 Anonymous Rules combine with AND inside a named RuleSet. A named Condition combines references to its owner's RuleSets with OR; each reference has independent NOT. An Influence references a Condition on that same Item. Every gate and Influence UID is local to its owner; identical UIDs on another Item are unrelated. Primitive/reference NOT preserves the hint selected before negation. Rule queries may reference other Items. Missing local references reject before publication. A RuleSet on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production duration modifiers remain a multiplier or signed millisecond adjustment; other modifier types are not implemented.
 
+### Pattern cells
+
+Hint: Pattern PatternRuleSchema cells dx dy neighbors offsets arrangement
+
+Use `PatternRuleSchema` for `{ type: 'pattern', cells: [{ dx: -1, dy: 0, expect: { type: 'item', itemUid: expectedItemUid } }], not: false }`. Author one to eight filled neighboring cells: `dx` and `dy` are integers from -1 to 1, (0,0) is forbidden, and offsets must be unique. X increases right and Y increases down. Each `expect` is one existing Item/Group selector, `'empty'` or `'occupied'`; omit unconstrained cells. Selectors describe the expected definition at that exact offset, never a collection to deliver or consume. All authored cells must match direct Board occupancy in the operation's pinned origin Space; an off-board or masked cell is empty; whole-Rule NOT reverses the final result. Optional `hintTrue`/`hintFalse` explain the result before NOT.
+
+Retain the owning Item's complete RuleSet/Condition arrays when saving. Missing expected Items or empty referenced Groups reject publication. An exact Item expectation in another Item's Pattern blocks ordinary and Force deletion of that Item; edit those cells first. A Group expectation blocks removal of its final member, while retaining another member permits deletion. Repeating the same Item at several offsets is valid and retains separate graph/SQL source occurrences. Occupancy literals reference no Item. Inspect `RuleSchema` for the common fields and `PatternRuleSchema` for canonical cell validation.
+
 ## Item groups and selectors
 
 Hint: groups GroupNameSchema SelectorSchema item_groups edit_items membership materials Merge
 
 Each Item may have optional `groups: ['Colored Orbs', 'Glass']`. Names are trimmed, nonempty, case-sensitive strings of at most 80 characters, unique within that Item. Current memberships are the complete source of the project group list; there is no group UID or separate mutable catalog. Discover membership through Item JSON or `sql_schema` and `item_groups`. Read complete Items before replacing their group arrays, preserve unrelated memberships, and use ordinary revision-guarded `edit_item` or `edit_items`.
 
-`SelectorSchema` accepts exactly one `{ type: 'item', itemUid: exactItemUid }` or `{ type: 'group', group: 'Colored Orbs' }`. Group selection is available to ordinary presence/count/range Queries, material inputs and directional Merge targets. Counter queries still select one exact Item because `counterUid` belongs to that definition. Spawn/Replace/Stack results also require one exact Item UID. No selector accepts a list, group intersection, nesting or boolean expression.
+`SelectorSchema` accepts exactly one `{ type: 'item', itemUid: exactItemUid }` or `{ type: 'group', group: 'Colored Orbs' }`. Group selection is available to ordinary presence/count/range Queries, Pattern cells, material inputs and directional Merge targets. Counter queries still select one exact Item because `counterUid` belongs to that definition. Spawn/Replace/Stack results also require one exact Item UID. No selector accepts a list, group intersection, nesting or boolean expression.
 
 Removing the final member of a referenced group rejects canonical publication. A coordinated rename must update all memberships and references together through one `edit_items` batch at the current revision; changing one string has no implicit cascade. Groups are definition membership, not runtime identity merging. Existing distance, Stack visibility, direct-Board material eligibility and deterministic allocation rules still apply. Separate Condition facts may be witnessed by different runtime Items.
 

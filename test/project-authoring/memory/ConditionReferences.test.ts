@@ -24,6 +24,9 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			...studioTestPayload.config.items,
 			water: {
 				...studioTestPayload.config.items.water,
+				groups: [
+					"Water",
+				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -166,6 +169,55 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		...structuredClone(config.items.water),
 		uid: "observer",
 		title: "Observer",
+		ruleSets: [
+			{
+				uid: "water-present",
+				title: "Water arrangement",
+				rules: [
+					{
+						type: "pattern",
+						not: false,
+						cells: [
+							{
+								dx: -1,
+								dy: 0,
+								expect: {
+									type: "item",
+									itemUid: "water",
+								},
+							},
+							{
+								dx: 1,
+								dy: 0,
+								expect: {
+									type: "item",
+									itemUid: "water",
+								},
+							},
+							{
+								dx: 0,
+								dy: -1,
+								expect: {
+									type: "group",
+									group: "Water",
+								},
+							},
+							{
+								dx: -1,
+								dy: -1,
+								expect: "empty",
+							},
+							{
+								dx: 1,
+								dy: -1,
+								expect: "occupied",
+							},
+						],
+					},
+				],
+			},
+		],
+		groups: undefined,
 		lines: [],
 		production: undefined,
 		merge: undefined,
@@ -196,7 +248,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				},
 			}),
 		),
-	).rejects.toThrow("items.observer.ruleSets.0.rules.0.query.selector.itemUid");
+	).rejects.toThrow("items.observer.ruleSets.0.rules.0.cells.0.expect.itemUid");
 	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
 	const created = await Effect.runPromise(repository.createProjectFx(creation));
 	const saved = serializeGameConfigFn(created.config);
@@ -205,6 +257,9 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	expect(saved.items.water.influences).toEqual(config.items.water.influences);
 
 	for (const patch of [
+		{
+			groups: [],
+		},
 		{
 			ruleSets: [],
 		},
@@ -382,9 +437,27 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	).rejects.toThrow("items.water.conditions.0.ruleSets.0.ruleSetUid");
 	const preview = await Effect.runPromise(readItemDeleteImpactFx(created, "water"));
 	expect(preview.impact).toBeNull();
-	expect(preview.blockers.some(({ path }) => path[0] === "items" && path[1] === "observer")).toBe(
-		true,
-	);
+	expect(
+		preview.blockers
+			.filter(({ path }) => path[1] === "observer")
+			.map(({ path, forceDeletable }) => ({
+				path: path.join("."),
+				forceDeletable,
+			})),
+	).toEqual([
+		{
+			path: "items.observer.ruleSets.0.rules.0.cells.0.expect.itemUid",
+			forceDeletable: false,
+		},
+		{
+			path: "items.observer.ruleSets.0.rules.0.cells.1.expect.itemUid",
+			forceDeletable: false,
+		},
+		{
+			path: "items.observer.ruleSets.0.rules.0.cells.2.expect.group",
+			forceDeletable: false,
+		},
+	]);
 	for (const force of [
 		false,
 		true,
