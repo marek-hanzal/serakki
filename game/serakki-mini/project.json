@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793566236178,
+	"revision": 1793575038947,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1516,7 +1516,24 @@
 			{
 				"uid": "fb8a6f06-96d7-4f7d-b6e9-1abd347b5792",
 				"title": "Starter Backpack Empty Open",
-				"artworkUid": "u1ctpwcx8pkxpd7ddxek62vd"
+				"artworkUid": "u1ctpwcx8pkxpd7ddxek62vd",
+				"normal": {
+					"artworkUid": "v60nhopwz8o9dov4y8usdflv",
+					"strength": 0.6,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "whurjxlppj28u61d2je18h7t"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "o24zqzv86tlhufeboql9aplz"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "mev2rafknkdd7hlu5myu4g7x"
+				}
 			},
 			{
 				"uid": "51e45751-3d3c-43ae-8489-8b7af9c86e4d",
@@ -2664,7 +2681,21 @@
 			{
 				"uid": "328c4b13-f416-4526-9fc8-5271b698cc0c",
 				"title": "Walnut Parquet Tile",
-				"artworkUid": "qqi688o1l2b45b3kj35v5crx"
+				"artworkUid": "qqi688o1l2b45b3kj35v5crx",
+				"normal": {
+					"artworkUid": "iygk91o6quz55w2pg7p9q9e7",
+					"strength": 0.5,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 0.6
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 0.5
+				}
 			},
 			{
 				"uid": "3a840751-0a62-4d47-9990-a428b0af2668",
@@ -3008,7 +3039,23 @@
 			{
 				"uid": "98593404-0a20-4a41-a36b-776caa52c0bc",
 				"title": "Riveted Stone Paving",
-				"artworkUid": "rd63fqw5vs8e4omm39xi88u4"
+				"artworkUid": "rd63fqw5vs8e4omm39xi88u4",
+				"normal": {
+					"artworkUid": "ymsxqr9o43a3mkm0r8ujd8or",
+					"strength": 0.6,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "f2s8zdi8kzksnv6q9idd87m1"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "ipxhi9px572855w6iv27ktsm"
+				},
+				"specular": {
+					"factor": 0.27450980392156865
+				}
 			},
 			{
 				"uid": "5a27366f-a221-4bde-bd78-c9ee8193a41d",
@@ -134726,6 +134773,46 @@
 			"uid": "s0zm9084z74t6fyf8284oa94",
 			"type": "artwork",
 			"title": "Folded Parchment Normal"
+		},
+		{
+			"uid": "f2s8zdi8kzksnv6q9idd87m1",
+			"type": "artwork",
+			"title": "Riveted Stone Paving Roughness"
+		},
+		{
+			"uid": "ipxhi9px572855w6iv27ktsm",
+			"type": "artwork",
+			"title": "Riveted Stone Paving Metallic"
+		},
+		{
+			"uid": "iygk91o6quz55w2pg7p9q9e7",
+			"type": "artwork",
+			"title": "Walnut Parquet Tile Normal"
+		},
+		{
+			"uid": "mev2rafknkdd7hlu5myu4g7x",
+			"type": "artwork",
+			"title": "Starter Backpack Empty Open Specular"
+		},
+		{
+			"uid": "o24zqzv86tlhufeboql9aplz",
+			"type": "artwork",
+			"title": "Starter Backpack Empty Open Metallic"
+		},
+		{
+			"uid": "v60nhopwz8o9dov4y8usdflv",
+			"type": "artwork",
+			"title": "Starter Backpack Empty Open Normal"
+		},
+		{
+			"uid": "whurjxlppj28u61d2je18h7t",
+			"type": "artwork",
+			"title": "Starter Backpack Empty Open Roughness"
+		},
+		{
+			"uid": "ymsxqr9o43a3mkm0r8ujd8or",
+			"type": "artwork",
+			"title": "Riveted Stone Paving Normal"
 		}
 	],
 	"notes": {
