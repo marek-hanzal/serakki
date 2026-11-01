@@ -334,6 +334,168 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 	});
 });
 
+it("shares edge limits with keyboard coasting and right drag, discarding rejected travel before reversing", () => {
+	const mounted = mountFn([
+		mainLayout,
+	]);
+	mounted.inputFn({
+		kind: "pose",
+		x: 0.5,
+		y: 0.5,
+		zoom: 1,
+	});
+	keyFn("keydown", "d");
+	keyFn("keydown", "ArrowDown");
+	for (let frame = 0; frame < 200; frame += 1) mounted.frameFn(50);
+	expect(mounted.stage.x).toBe(500 - mainLayout.width);
+	expect(mounted.stage.y).toBe(400 - mainLayout.height);
+	expect(mounted.edgeFrames.size).toBe(0);
+	keyFn("keyup", "d");
+	keyFn("keyup", "ArrowDown");
+	keyFn("keydown", "a");
+	keyFn("keydown", "ArrowUp");
+	mounted.frameFn(16);
+	expect(mounted.stage.x).toBeGreaterThan(500 - mainLayout.width);
+	expect(mounted.stage.y).toBeGreaterThan(400 - mainLayout.height);
+	keyFn("keydown", "0");
+
+	// A manual contact while a key has velocity must settle even when its next preview cannot move.
+	keyFn("keydown", "d");
+	mounted.frameFn(50);
+	mounted.pointerFn("pointerdown", 500, 400, 2, 2);
+	mounted.pointerFn("pointermove", -100_000, 400, 2, 2);
+	mounted.pointerFn("pointerup", -100_000, 400, 2);
+	expect(mounted.stage.x).toBe(500 - mainLayout.width * mounted.stage.scale.x);
+	keyFn("keyup", "d");
+	const edgeContact = mounted.stage.x;
+	mounted.pointerFn("pointermove", 30, 440, 0);
+	mounted.frameFn(16);
+	expect(mounted.stage.x).toBeGreaterThan(edgeContact);
+	mounted.pointerFn("pointermove", 520, 440, 0);
+	keyFn("keydown", "a");
+	const contact = mounted.stage.x;
+	mounted.frameFn(16);
+	expect(mounted.stage.x).toBeGreaterThan(contact);
+	keyFn("keydown", "0");
+	mounted.inputFn({
+		kind: "pose",
+		x: 0.5,
+		y: 0.5,
+		zoom: 1,
+	});
+
+	mounted.pointerFn("pointerdown", 500, 400, 2, 2);
+	mounted.pointerFn("pointermove", 100_000, 100_000, 2, 2);
+	expect(mounted.stage.x).toBe(500);
+	expect(mounted.stage.y).toBe(400);
+	mounted.pointerFn("pointermove", 200_000, 200_000, 2, 2);
+	mounted.pointerFn("pointermove", 199_990, 199_990, 2, 2);
+	expect(mounted.stage.x).toBe(490);
+	expect(mounted.stage.y).toBe(390);
+	mounted.pointerFn("pointerup", 199_990, 199_990, 2);
+});
+
+it("bounds a small offset Board by half its longer dimension through zoom, resize and animated replacement", () => {
+	const mounted = mountFn([
+		mainLayout,
+	]);
+	const small = {
+		...readMainLayoutFn({
+			boardWidth: 8,
+			boardHeight: 1,
+		}),
+		x: -256,
+		y: 512,
+	};
+	Effect.runSync(
+		mounted.camera.setSurfacesFx(
+			[
+				small,
+			],
+			{
+				animate: false,
+			},
+		),
+	);
+	mounted.inputFn({
+		kind: "pose",
+		x: 0.5,
+		y: 0.5,
+		zoom: 0.08,
+	});
+	mounted.pointerFn("pointerdown", 500, 400, 2, 2);
+	mounted.pointerFn("pointermove", 100_000, 100_000, 2, 2);
+	mounted.pointerFn("pointerup", 100_000, 100_000, 2);
+	const boardCenter = mounted.stage.toGlobal({
+		x: small.x + small.width / 2,
+		y: small.y + small.height / 2,
+	});
+	const travel = (small.width * 0.08) / 2;
+	expect(boardCenter.x).toBeCloseTo(500 + travel);
+	expect(boardCenter.y).toBeCloseTo(400 + travel);
+	expect(mounted.edgeFrames.size).toBe(0);
+
+	// Pinch/wheel must keep a long thin Board visible even from the far corner.
+	mounted.canvas.dispatchEvent(
+		new WheelEvent("wheel", {
+			clientX: 20,
+			clientY: 40,
+			deltaY: -1000,
+			ctrlKey: true,
+			cancelable: true,
+		}),
+	);
+	expect(mounted.stage.scale.x).toBe(1.65);
+	expect(mounted.stage.x + small.x * 1.65).toBeCloseTo(500);
+	expect(mounted.stage.y + small.y * 1.65).toBeCloseTo(400);
+	mounted.screen.width = 1800;
+	mounted.screen.height = 1200;
+	mounted.resizeFn();
+	const resized = mounted.stage.toGlobal({
+		x: small.x + small.width / 2,
+		y: small.y + small.height / 2,
+	});
+	expect(resized.x).toBeGreaterThanOrEqual(0);
+	expect(resized.y).toBeGreaterThanOrEqual(0);
+	expect(resized.x).toBeLessThanOrEqual(1800 + (small.width * 1.65) / 2);
+	expect(resized.y).toBeLessThanOrEqual(1200);
+
+	const replacement = {
+		...readMainLayoutFn({
+			boardWidth: 1,
+			boardHeight: 1,
+		}),
+		x: 10_000,
+		y: -10_000,
+	};
+	Effect.runSync(
+		mounted.camera.setSurfacesFx(
+			[
+				replacement,
+			],
+			{
+				animate: true,
+			},
+		),
+	);
+	const start = mounted.stage.toGlobal({
+		x: replacement.x + 256,
+		y: replacement.y + 256,
+	});
+	expect(start.x).toBeGreaterThanOrEqual(0);
+	expect(start.y).toBeGreaterThanOrEqual(0);
+	expect(start.x).toBeLessThanOrEqual(1800);
+	expect(start.y).toBeLessThanOrEqual(1200);
+	mounted.tweens.at(-1)!.onUpdateFn(1);
+	const fitted = mounted.stage.toGlobal({
+		x: replacement.x + 256,
+		y: replacement.y + 256,
+	});
+	expect(fitted.x).toBeCloseTo(900);
+	expect(fitted.y).toBeCloseTo(600);
+	expect(mounted.edgeFrames.size).toBe(0);
+});
+
 describe("Board edge navigation", () => {
 	it("keeps embedded cameras still at edges while retaining keyboard navigation and pointer refresh", () => {
 		const mounted = mountFn(
@@ -389,8 +551,8 @@ describe("Board edge navigation", () => {
 		expect(first).toBeLessThan(0);
 		mounted.frameFn();
 		expect(mounted.stage.x).toBeLessThan(first);
-		mounted.stage.x = -100_000;
-		mounted.frameFn();
+		for (let frame = 0; frame < 200; frame += 1) mounted.frameFn(50);
+		expect(mounted.stage.x).toBe(500 - mainLayout.width);
 		expect(mounted.edgeFrames.size).toBe(0);
 		expect(directions.at(-1)).toBe(null);
 		mounted.stage.x = 0;
@@ -438,7 +600,10 @@ describe("Board edge navigation", () => {
 
 it("eases a held item's keyboard camera through zoom and mixed WASD/arrow input, then sleeps after release", () => {
 	const mounted = mountFn([
-		mainLayout,
+		readMainLayoutFn({
+			boardWidth: 8,
+			boardHeight: 6,
+		}),
 	]);
 	mounted.stage.scale.set(1);
 	mounted.stage.position.set(0, 0);
