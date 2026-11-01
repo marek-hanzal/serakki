@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -45,35 +46,56 @@ export const resolveOrderOutcomeFx = Effect.fn("resolveOrderOutcomeFx")(function
 	)
 		return undefined;
 	const config = yield* GameConfigFx;
-	let candidates: readonly RuntimeItemSchema.Type[];
-	let itemUid: string;
-	if (outcome.target.type === "self") {
-		const self =
-			subject ??
-			runtime.items.find(({ id }) => id === subjectItemId) ??
-			contextRuntime?.items.find(({ id }) => id === subjectItemId);
-		if (self === undefined || self.id !== subjectItemId)
-			return yield* new OutcomeContextError({
-				reason: "missing-self",
-			});
-		itemUid = self.item.uid;
-		candidates = [
-			self,
-		];
-	} else {
-		itemUid = outcome.target.query.selector.itemUid;
-		candidates = yield* queryFx({
-			origin,
-			query: outcome.target.query,
-			candidates: "board",
-		}).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-		);
-	}
-	const target =
-		outcome.target.type === "self" ? candidates[0]?.item : config.itemById.get(itemUid);
+	const { candidates, itemUid, target, selfItemId } = yield* match(outcome.target)
+		.with(
+			{
+				type: "self",
+			},
+			() =>
+				Effect.gen(function* () {
+					const self =
+						subject ??
+						runtime.items.find(({ id }) => id === subjectItemId) ??
+						contextRuntime?.items.find(({ id }) => id === subjectItemId);
+					if (self === undefined || self.id !== subjectItemId)
+						return yield* new OutcomeContextError({
+							reason: "missing-self",
+						});
+					return {
+						candidates: [
+							self,
+						],
+						itemUid: self.item.uid,
+						target: self.item,
+						selfItemId: subjectItemId,
+					};
+				}),
+		)
+		.with(
+			{
+				type: "query",
+			},
+			({ query }) =>
+				Effect.gen(function* () {
+					const itemUid = query.selector.itemUid;
+					const candidates = yield* queryFx({
+						origin,
+						query,
+						candidates: "board",
+					}).pipe(
+						Effect.provideService(RuntimeFx, {
+							read: Effect.succeed(runtime),
+						}),
+					);
+					return {
+						candidates,
+						itemUid,
+						target: config.itemById.get(itemUid),
+						selfItemId: undefined,
+					};
+				}),
+		)
+		.exhaustive();
 	if (!target?.production?.lines.some(({ uid }) => uid === outcome.productionUid))
 		return yield* new OrderReferenceError({
 			itemUid,
@@ -81,7 +103,7 @@ export const resolveOrderOutcomeFx = Effect.fn("resolveOrderOutcomeFx")(function
 		});
 	return {
 		type: "order",
-		selfItemId: outcome.target.type === "self" ? subjectItemId : undefined,
+		selfItemId,
 		productionUid: outcome.productionUid,
 		candidates: candidates
 			.toSorted((left, right) =>
@@ -95,7 +117,14 @@ export const resolveOrderOutcomeFx = Effect.fn("resolveOrderOutcomeFx")(function
 				itemId: item.id,
 				itemUid: item.item.uid,
 				subject: item,
-				origin: item.location.scope === "board" ? item.location : origin,
+				origin: match(item.location)
+					.with(
+						{
+							scope: "board",
+						},
+						(location) => location,
+					)
+					.otherwise(() => origin),
 			})),
 	} satisfies ResolvedOutcome.Order;
 });
