@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793561345903,
+	"revision": 1793563206197,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -92,7 +92,24 @@
 			{
 				"uid": "74eff2d8-2127-423c-9ca2-8621ccc0ddad",
 				"title": "Clean Wooden Sign",
-				"artworkUid": "xf42ijt468pze79t8mml04yy"
+				"artworkUid": "xf42ijt468pze79t8mml04yy",
+				"normal": {
+					"artworkUid": "pgg8yhc1yp0i0j4tnbg7l3ak",
+					"strength": 0.6,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "pnmjqyx40x8ve52tdl7r13hz"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "nqjcy3oumpxppic90jbch38k"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "kh5fv4boqfh8khyh0nz6jiib"
+				}
 			},
 			{
 				"uid": "48631608-df59-4631-9d14-4d2b82f945e5",
@@ -134633,6 +134650,26 @@
 			"uid": "dlmjvdsrllm8u8fqyzi5736f",
 			"type": "artwork",
 			"title": "Orb Surface Normal"
+		},
+		{
+			"uid": "kh5fv4boqfh8khyh0nz6jiib",
+			"type": "artwork",
+			"title": "Clean Wooden Sign Specular"
+		},
+		{
+			"uid": "nqjcy3oumpxppic90jbch38k",
+			"type": "artwork",
+			"title": "Clean Wooden Sign Metallic"
+		},
+		{
+			"uid": "pgg8yhc1yp0i0j4tnbg7l3ak",
+			"type": "artwork",
+			"title": "Clean Wooden Sign Normal"
+		},
+		{
+			"uid": "pnmjqyx40x8ve52tdl7r13hz",
+			"type": "artwork",
+			"title": "Clean Wooden Sign Roughness"
 		}
 	],
 	"notes": {
