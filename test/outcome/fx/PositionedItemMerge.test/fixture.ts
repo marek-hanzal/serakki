@@ -1,3 +1,6 @@
+import { LineSchema } from "~/production-line/schema/LineSchema";
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { startFx } from "~/game-start/fx/startFx";
@@ -9,7 +12,7 @@ import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
+import { match, P } from "ts-pattern";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -31,6 +34,7 @@ export const locationFn = (
 });
 export const dropFn = (quantity = 1) =>
 	({
+		subject: "item" as const,
 		type: "item",
 		itemUid: "source",
 		quantity: {
@@ -38,7 +42,10 @@ export const dropFn = (quantity = 1) =>
 			max: quantity,
 		},
 		placement: "drop",
-		spaceUid: "remote",
+		destination: {
+			type: "space",
+			spaceUid: "remote",
+		},
 		position: {
 			x: 1,
 			y: 0,
@@ -46,30 +53,208 @@ export const dropFn = (quantity = 1) =>
 		...constantOutcomeConditions,
 	}) satisfies ItemOutcomeSchema.Type;
 export const replaceRule = {
-	target: {
-		type: "item",
-		itemUid: "target",
+	rule: {
+		uid: "merge:e209771915300fefa928c18f",
+		on: "dragged" as const,
+		first: "dragged",
+		target: {
+			type: "item",
+			itemUid: "target",
+		},
+		dragged: [
+			{
+				lineUid: "merge-line:e209771915300fefa928c18f:dragged",
+				weight: 1,
+			},
+		],
+		receiver: [
+			{
+				lineUid: "merge-line:e209771915300fefa928c18f:target",
+				weight: 1,
+			},
+		],
 	},
-	action: "consume",
-	effect: "replace",
-	result: "result",
-} satisfies MergeSchema.Type;
+	lines: [
+		{
+			uid: "merge-line:e209771915300fefa928c18f:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:e209771915300fefa928c18f:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: "result",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	],
+} satisfies createMergeTestConfig.Binding;
+export const targetOutcomeBindingFn = (
+	outcome: OutcomeTableSchema.Type,
+): createMergeTestConfig.Binding => ({
+	...replaceRule,
+	lines: replaceRule.lines.map((line) =>
+		line.uid === replaceRule.rule.receiver?.[0].lineUid
+			? {
+					...line,
+					outcome: OutcomeTableSchema.parse(
+						outcome.map((set) => ({
+							...set,
+							roll: [
+								...(line.outcome?.[0].roll ?? []),
+								...set.roll,
+							],
+						})),
+					),
+				}
+			: line,
+	),
+});
+export const draggedOutcomeBindingFn = (
+	outcome: OutcomeTableSchema.Type,
+	target: SelectorSchema.Type,
+): createMergeTestConfig.Binding => ({
+	rule: {
+		...replaceRule.rule,
+		on: "dragged",
+		target,
+		first: "target",
+		dragged: [
+			{
+				lineUid: "custom-dragged",
+				weight: 1,
+			},
+		],
+	},
+	lines: [
+		...replaceRule.lines,
+		LineSchema.parse({
+			uid: "custom-dragged",
+			title: "Dragged results",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome,
+		}),
+	],
+});
+export const secondReplacementBinding: createMergeTestConfig.Binding = {
+	rule: {
+		...replaceRule.rule,
+		uid: "second-replacement",
+		on: "dragged",
+		target: {
+			type: "item",
+			itemUid: "result",
+		},
+		receiver: [
+			{
+				lineUid: "second-replace",
+				weight: 1,
+			},
+		],
+	},
+	lines: [
+		...replaceRule.lines,
+		LineSchema.parse({
+			uid: "second-replace",
+			title: "Second replacement",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: tableFn([
+				{
+					type: "replace",
+					itemUid: "output",
+					...constantOutcomeConditions,
+				},
+			]),
+		}),
+	],
+};
 export const configFn = (
-	rule:
-		| MergeSchema.Type
+	binding:
+		| createMergeTestConfig.Binding
 		| readonly [
-				MergeSchema.Type,
-				...MergeSchema.Type[],
+				createMergeTestConfig.Binding,
+				...createMergeTestConfig.Binding[],
 		  ] = replaceRule,
 	width = 4,
-) =>
-	createMergeTestConfig({
+) => {
+	const bindings = match(binding)
+		.with(
+			{
+				rule: P.any,
+			},
+			(binding) => [
+				binding,
+			],
+		)
+		.otherwise((bindings) => [
+			...bindings,
+		]);
+	return createMergeTestConfig({
 		board: {
 			width,
 			height: 1,
 		},
-		rule,
+		rule: [
+			bindings[0].rule,
+			...bindings.slice(1).map(({ rule }) => rule),
+		],
+		lines: [
+			...new Map(
+				bindings
+					.flatMap(({ lines }) => lines)
+					.map((line) => [
+						line.uid,
+						line,
+					]),
+			).values(),
+		],
 	});
+};
 export const spawnFx = (
 	id: string,
 	itemUid: string,

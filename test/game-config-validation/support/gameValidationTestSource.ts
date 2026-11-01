@@ -121,6 +121,7 @@ export const createOutput = (
 				{
 					type: "guaranteed",
 					outcome: drops.map(({ itemUid, placement = "drop" }) => ({
+						subject: "item" as const,
 						type: "item",
 						itemUid,
 						quantity: {

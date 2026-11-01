@@ -53,9 +53,17 @@ describe("Inventory transport", () => {
 			uid: "hidden-room",
 		});
 		const merge = config.items.warehouse!.merge![0]!;
-		if (merge.action !== "space") throw new Error("Expected an Inventory merge");
-		const destination = merge.space;
-		if (typeof destination !== "object" || destination.type !== "inventory")
+		const line = config.items.warehouse!.lines.find(
+			({ uid }) => uid === merge.dragged?.[0].lineUid,
+		);
+		const drop = line?.outcome?.[0].roll[0].outcome[0];
+		if (drop?.type !== "item") throw new Error("Expected a Drop");
+		const destination = drop.destination;
+		if (
+			destination === undefined ||
+			typeof destination !== "object" ||
+			destination.type !== "inventory"
+		)
 			throw new Error("Expected an Inventory merge destination");
 		destination.spaceUid = "hidden-room";
 		const result = Effect.runSync(

@@ -33,10 +33,14 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("retains partial origin edits until both coordinates validate and removes the origin with its target space", async () => {
 	const initial: ItemOutcomeSchema.Type = {
+		subject: "item" as const,
 		type: "item",
 		itemUid: "ore",
 		placement: "drop",
-		spaceUid: "room-4",
+		destination: {
+			type: "space",
+			spaceUid: "room-4",
+		},
 		quantity: {
 			min: 1,
 			max: 1,
@@ -111,13 +115,12 @@ it("retains partial origin edits until both coordinates validate and removes the
 
 		await changeFn("Drop origin X", "0");
 		await changeFn("Drop origin Y", "0");
-		await act(async () => readInputFn("Target Space").click());
-		const origin = document.querySelector<HTMLButtonElement>(
-			'[data-action="select action origin"]',
+		const anchor = container.querySelector<HTMLButtonElement>(
+			'[data-action="select placement anchor"]',
 		);
-		if (origin === null) throw new Error("Missing Action origin choice.");
-		await act(async () => origin.click());
-		const { spaceUid: _space, ...withoutTarget } = initial;
+		if (anchor === null) throw new Error("Missing Placement anchor choice.");
+		await act(async () => anchor.click());
+		const { destination: _space, ...withoutTarget } = initial;
 		expect(current).toEqual(withoutTarget);
 	} finally {
 		await act(async () => root.unmount());

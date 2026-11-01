@@ -27,14 +27,49 @@ it.each([
 		Object.assign(config.spaces![0]!, config.meta.board);
 		config.items.warehouse!.merge = [
 			{
-				action: "space",
-				space: {
-					type: "space",
-					spaceUid: "home",
-				},
-				effect: "keep",
+				uid: "merge:7633afc1a10d59d458ec1123",
+				on: "received" as const,
+				first: "dragged",
+				dragged: [
+					{
+						lineUid: "merge-line:7633afc1a10d59d458ec1123:dragged",
+						weight: 1,
+					},
+				],
 			},
 		];
+		config.items.warehouse!.lines.push({
+			uid: "merge-line:7633afc1a10d59d458ec1123:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									destination: {
+										type: "space",
+										spaceUid: "home",
+									},
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		});
 		for (const item of state.items) {
 			if (item.id === "first") continue;
 			item.itemUid = item.id === "blocker:0" ? "warehouse" : "upgrade";
@@ -56,8 +91,12 @@ it.each([
 		const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
 		output.shift();
 		const positioned = output[0]!;
-		if (positioned.type !== "item") throw new Error("Expected Item outcome");
-		positioned.spaceUid = spaceUid;
+		if (positioned.type !== "item" || positioned.subject !== "item")
+			throw new Error("Expected Item outcome");
+		positioned.destination = {
+			type: "space",
+			spaceUid,
+		};
 		positioned.position = {
 			x: 8,
 			y: 4,
@@ -148,7 +187,8 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
 	output.shift();
 	const positioned = output[0]!;
-	if (positioned.type !== "item") throw new Error("Expected Item outcome");
+	if (positioned.type !== "item" || positioned.subject !== "item")
+		throw new Error("Expected Item outcome");
 	positioned.position = {
 		x: 8,
 		y: 4,

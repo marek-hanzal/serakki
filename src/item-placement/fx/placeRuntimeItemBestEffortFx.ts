@@ -1,4 +1,6 @@
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
+import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { readRuntimeItemOwnedStateFn } from "~/game-runtime/fn/readRuntimeItemOwnedStateFn";
@@ -58,13 +60,24 @@ export const placeRuntimeItemBestEffortFx = Effect.fn("placeRuntimeItemBestEffor
 		runtime,
 	}).pipe(
 		Effect.catchTag("PlacementUnavailableError", (error) =>
-			discardRuntimeItemTreeFx({
-				item,
-				ownerItemId: originItemId,
-				space: origin.space,
-				source,
-				reason: error.reason,
-				runtime,
+			Effect.gen(function* () {
+				if (
+					!isMatching(
+						{
+							reason: PlacementUnavailableError.Reason.BoardFull,
+						},
+						error,
+					)
+				)
+					return yield* error;
+				return yield* discardRuntimeItemTreeFx({
+					item,
+					ownerItemId: originItemId,
+					space: origin.space,
+					source,
+					reason: error.reason,
+					runtime,
+				});
 			}),
 		),
 	);

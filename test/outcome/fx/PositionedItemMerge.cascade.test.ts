@@ -18,29 +18,85 @@ import {
 const cascadeConfigFn = (moves = false) =>
 	configFn(
 		{
-			target: replaceRule.target,
-			action: "consume",
-			effect: "keep",
-			outcome: tableFn([
-				...(moves
-					? [
-							{
-								type: "move",
-								distance: "close",
-								...constantOutcomeConditions,
-							} satisfies OutcomeSchema.Type,
-						]
-					: []),
-				dropFn(),
-				{
-					type: "space",
-					space: {
-						type: "space",
-						spaceUid: "room-7",
+			rule: {
+				uid: "merge:8886305aeb84afdc45140888",
+				on: "dragged" as const,
+				first: "dragged",
+				target:
+					replaceRule.rule.on === "dragged"
+						? replaceRule.rule.target
+						: {
+								type: "item",
+								itemUid: "target",
+							},
+				dragged: [
+					{
+						lineUid: "merge-line:8886305aeb84afdc45140888:dragged",
+						weight: 1,
 					},
-					...constantOutcomeConditions,
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:8886305aeb84afdc45140888:target",
+						weight: 1,
+					},
+				],
+			},
+			lines: [
+				{
+					uid: "merge-line:8886305aeb84afdc45140888:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+										...(moves
+											? [
+													{
+														type: "move",
+														distance: "close",
+														...constantOutcomeConditions,
+													} satisfies OutcomeSchema.Type,
+												]
+											: []),
+									],
+								},
+							],
+						},
+					],
 				},
-			]),
+				{
+					uid: "merge-line:8886305aeb84afdc45140888:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: tableFn([
+						dropFn(),
+						{
+							type: "space",
+							space: {
+								type: "space",
+								spaceUid: "room-7",
+							},
+							...constantOutcomeConditions,
+						},
+					]),
+				},
+			],
 		},
 		3,
 	);

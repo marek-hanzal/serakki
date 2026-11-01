@@ -77,6 +77,7 @@ export const createRandomCompletionConfig = () => {
 										type: "guaranteed",
 										outcome: [
 											{
+												subject: "item" as const,
 												type: "item" as const,
 												itemUid: "outputA",
 												placement: "random",
@@ -98,6 +99,7 @@ export const createRandomCompletionConfig = () => {
 										type: "guaranteed",
 										outcome: [
 											{
+												subject: "item" as const,
 												type: "item" as const,
 												itemUid: "outputB",
 												placement: "random",

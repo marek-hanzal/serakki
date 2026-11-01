@@ -26,6 +26,15 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			)
 			.with(
 				{
+					type: "item",
+					subject: "self",
+				},
+				() => {
+					spaces.push(label);
+				},
+			)
+			.with(
+				{
 					type: "counter",
 				},
 				() => {
@@ -62,9 +71,13 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			.with(
 				{
 					type: "item",
+					subject: "item",
 				},
 				{
 					type: "stack",
+				},
+				{
+					type: "replace",
 				},
 				({ itemUid }) => {
 					itemUids.add(itemUid);

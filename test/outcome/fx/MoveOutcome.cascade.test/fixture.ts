@@ -21,49 +21,89 @@ export const move = {
 	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const createCascadeConfig = (branches = 1, renewTarget = true) => {
+	const branch = LineSchema.parse({
+		...constantLineConditions,
+		uid: "cascade-dragged",
+		title: "Dragged cascade",
+		input: [],
+		outcome: tableFn([
+			...(renewTarget
+				? [
+						{
+							subject: "item" as const,
+							type: "item",
+							itemUid: "target",
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
+							...constantOutcomeConditions,
+						} satisfies OutcomeSchema.Type,
+					]
+				: []),
+			...Array.from(
+				{
+					length: branches,
+				},
+				() => move,
+			),
+			{
+				type: "space",
+				space: {
+					type: "space",
+					spaceUid: "room-7",
+				},
+				...constantOutcomeConditions,
+			},
+		]),
+	});
+	const target = LineSchema.parse({
+		...constantLineConditions,
+		uid: "cascade-target",
+		title: "Target remove",
+		input: [],
+		outcome: tableFn([
+			{
+				type: "remove",
+				...constantOutcomeConditions,
+			},
+		]),
+	});
 	const base = createMergeTestConfig({
 		board: {
 			width: 2,
 			height: 1,
 		},
 		rule: {
+			uid: "cascade",
+			on: "dragged",
+			first: "target",
 			target: {
 				type: "item",
 				itemUid: "target",
 			},
-			action: "use",
-			effect: renewTarget ? "remove" : "keep",
-			outcome: tableFn([
-				...(renewTarget
-					? [
-							{
-								type: "item",
-								itemUid: "target",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								placement: "drop",
-								...constantOutcomeConditions,
-							} satisfies OutcomeSchema.Type,
-						]
-					: []),
-				...Array.from(
-					{
-						length: branches,
-					},
-					() => move,
-				),
+			dragged: [
 				{
-					type: "space",
-					space: {
-						type: "space",
-						spaceUid: "room-7",
-					},
-					...constantOutcomeConditions,
+					lineUid: branch.uid,
+					weight: 1,
 				},
-			]),
+			],
+			...(renewTarget
+				? {
+						receiver: [
+							{
+								lineUid: target.uid,
+								weight: 1,
+							},
+						],
+					}
+				: {}),
 		},
+		lines: [
+			branch,
+			target,
+		],
 	});
 	return GameConfigSchema.parse({
 		...base,
@@ -73,6 +113,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 				...constantConditions,
 				...base.items.source,
 				lines: [
+					...base.items.source.lines,
 					LineSchema.parse({
 						...constantLineConditions,
 						uid: "wander",

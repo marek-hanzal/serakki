@@ -279,8 +279,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity_min,i.counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
-				FROM line_inputs i JOIN counters c ON c.owner_item_uid=i.counter_owner_item_uid AND c.uid=i.counter_uid ORDER BY i.input_index`,
+				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity_min,coalesce(i.counter_owner_item_uid,l.item_uid) AS counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
+				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid ORDER BY i.input_index`,
 			}),
 		);
 		expect(costs.split("\n").map((line) => JSON.parse(line))).toEqual([

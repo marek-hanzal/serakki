@@ -38,6 +38,7 @@ it("terminal Item then Stack keeps the outgoing Board cell until transformation 
 			input: [],
 			outcome: tableFn([
 				{
+					subject: "item" as const,
 					type: "item",
 					itemUid: "output:a",
 					placement: "drop",

@@ -332,6 +332,7 @@ it("uses the captured exact owner for outcome set and candidate rules sharing th
 	]);
 	const candidates = [
 		{
+			subject: "item" as const,
 			type: "item",
 			itemUid: "water",
 			quantity: {

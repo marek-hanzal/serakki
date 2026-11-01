@@ -59,6 +59,13 @@ const operationDetailsFn = (
 			(line) => [
 				`line=${titleFn(line.title)}`,
 				`lineUid=${identityFn(line.lineUid)}`,
+				...(line.mergeUid === undefined
+					? []
+					: [
+							`mergeUid=${identityFn(line.mergeUid)}`,
+							`branch=${line.mergeBranch}`,
+							`Self=${line.selfItemUids === undefined ? "exact incoming Item" : line.selfItemUids.map((uid) => labelFn(`item:${uid}`)).join(" | ")}`,
+						]),
 				...(line.consumer === undefined
 					? []
 					: [
@@ -154,8 +161,10 @@ const operationDetailsFn = (
 				kind: "merge",
 			},
 			(merge) => [
-				`action=${merge.action}`,
-				`effect=${merge.effect}`,
+				`on=${merge.on}`,
+				`first=${merge.first}`,
+				`draggedLines=${merge.draggedLineCount}`,
+				`targetLines=${merge.targetLineCount}`,
 				`ownership=${merge.ownership}`,
 				`additional outcomes=${merge.hasOutcomes}`,
 			],
@@ -188,7 +197,7 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 				ownership: "receiver",
 			},
 			(merge) =>
-				`${labelFn(merge.owner)} receives an incoming item → ${merge.destination === undefined ? "unknown destination" : labelFn(merge.destination)}${merge.replacement === undefined ? "" : `; receiver replacement → ${labelFn(merge.replacement)}`}${merge.stackForm === undefined ? "" : `; receiver stack → ${labelFn(merge.stackForm)}`}`,
+				`${labelFn(merge.owner)} receives an incoming Item; outcomes belong to the two Line branches`,
 		)
 		.with(
 			{
@@ -209,7 +218,7 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 						({ target }) => labelFn(target),
 					)
 					.otherwise(() => "unknown target");
-				return `${labelFn(merge.owner)} + ${target}${merge.replacement === undefined ? "" : ` → ${labelFn(merge.replacement)}`}${merge.stackForm === undefined ? "" : `; target stack → ${labelFn(merge.stackForm)}`}`;
+				return `${labelFn(merge.owner)} + ${target}`;
 			},
 		)
 		.otherwise((operation) => labelFn(operation.owner));
@@ -226,7 +235,7 @@ const edgeDetailsFn = (
 	);
 	if (edge.kind === "move-outcome") metadata.push("moves existing instance; not production");
 	if (edge.kind === "remove-outcome") metadata.push("removes exact owner; not production");
-	if (edge.kind === "restore-outcome" || edge.kind === "merge-restore")
+	if (edge.kind === "restore-outcome")
 		metadata.push("restores runtime predecessor; no authored result definition");
 	if (operation !== undefined) {
 		if (operation.owner !== edge.from && operation.owner !== edge.to)
@@ -236,18 +245,6 @@ const edgeDetailsFn = (
 				[
 					"target",
 					operation.target,
-				],
-				[
-					"stack form",
-					operation.stackForm,
-				],
-				[
-					"replacement",
-					operation.replacement,
-				],
-				[
-					"destination",
-					operation.destination,
 				],
 			] as const)
 				if (id !== undefined && id !== edge.from && id !== edge.to)

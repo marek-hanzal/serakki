@@ -45,8 +45,6 @@ describe("dropItemFx / merge identity", () => {
 
 		expect(result.outcome).toMatchObject({
 			kind: DropItemResultKind.Merge,
-			action: "consume",
-			effect: "keep",
 			source: {
 				itemId: "runtime:water",
 				previousRevision: result.source.revision,
@@ -63,6 +61,8 @@ describe("dropItemFx / merge identity", () => {
 					location: occupiedLocation,
 				},
 			},
+			on: "dragged" as const,
+			mergeUid: mergeConfig.items.water.merge![0].uid,
 		});
 		expect(result.runtime.items).toHaveLength(1);
 		expect(result.runtime.items[0]?.id).toBe("runtime:stone");

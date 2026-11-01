@@ -22,6 +22,16 @@ vi.mock("~/graph/ui/GraphNodeReference", () => ({
 		</span>
 	),
 }));
+vi.mock("~/item-authoring/ui/SelectorDetail", () => ({
+	SelectorDetail: ({
+		selector,
+	}: {
+		selector: {
+			itemUid?: string;
+			group?: string;
+		};
+	}) => <span>{selector.itemUid ?? selector.group}</span>,
+}));
 vi.mock("~/graph/ui/GraphOriginLink", () => ({
 	GraphOriginLink: ({ edge }: { readonly edge: GraphEdge }) => (
 		<span data-origin-edge={edge.id} />
@@ -40,6 +50,11 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 					{
 						uid,
 						counters: [],
+						title: uid,
+						artwork: {
+							materialUid: "art",
+							scale: 0.8,
+						},
 					},
 				]),
 			),
@@ -62,6 +77,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		uid: "warmth",
 	});
 	const outcome = OutcomeSchema.parse({
+		subject: "item" as const,
 		type: "item",
 		itemUid: "B",
 		quantity: {
@@ -138,7 +154,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		id: "return",
 		from: "item:B",
 		to: "item:A",
-		kind: "merge-target-replacement",
+		kind: "replace-outcome",
 		operationId: "merge",
 		source: [
 			"items",
@@ -251,13 +267,13 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					0,
 				],
 				data: {
-					action: "use",
+					uid: "merge",
+					on: "dragged",
+					first: "target",
 					target: {
 						type: "item",
 						itemUid: "B",
 					},
-					effect: "replace",
-					result: "A",
 				},
 			},
 		],
@@ -300,7 +316,8 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	expect(sets[0].querySelectorAll('[data-ui="StudioChainRelationship"]')).toHaveLength(2);
 	expect(sets[0].textContent).toContain("0% chance");
 	expect(sets[1].textContent).toContain("50% chance");
-	expect(sources[1].textContent).toContain("item:C");
+	expect(sources[1].textContent).toContain("Merge · When dragged");
+	expect(sources[1].textContent).toContain("Target first");
 	expect(sources[1].querySelector('[data-operation-id="merge"]')).not.toBeNull();
 	expect(
 		[

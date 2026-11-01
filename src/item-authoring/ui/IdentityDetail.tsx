@@ -139,7 +139,7 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					description={
 						<Markdown>
 							{
-								"Use, Consume and Spend start when you drop this item onto its selected target. Space starts when another item is dropped onto this one, unless that item owns an explicit merge for this target.\n\nIt updates or transports the dragged item, updates the receiving item, then applies any extra outcome.\n"
+								"When dragged, this Item uses its first matching target binding. When receiving, its binding is used only if the incoming Item has no matching Merge.\n\nChoose which participant runs first and optionally give each one a weighted pool of this Item's Lines. Both configured branches must succeed together. Lines apply their inputs and ordinary Outcomes; an absent branch performs no work.\n"
 							}
 						</Markdown>
 					}

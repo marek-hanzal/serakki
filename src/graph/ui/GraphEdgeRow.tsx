@@ -1,7 +1,8 @@
+import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
+import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
-import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
@@ -183,6 +184,17 @@ const GraphOperationDetails = ({
 								</>
 							),
 						)
+						.with(
+							{
+								type: "merge",
+							},
+							(use) => (
+								<DetailFact
+									label="Merge branch"
+									value={`${use.mergeBranch} · Weight ${use.weight}`}
+								/>
+							),
+						)
 						.with(P.nullish, () => (
 							<DetailFact
 								label="Use"
@@ -221,140 +233,35 @@ const GraphOperationDetails = ({
 			{
 				kind: "merge",
 			},
-			(operation) => (
-				<div className="grid gap-2">
-					<dl
-						className="grid grid-cols-3 gap-3"
-						data-ui="StudioGraphMergeParticipants"
-					>
-						<div>
-							<dt className="mb-1 text-muted">
-								{operation.data.action === "space" ? "Receiver" : "Source"}
-							</dt>
-							<dd>
-								<GraphNodeReference
-									id={operation.owner}
-									node={nodes.find((node) => node.id === operation.owner)}
-								/>
-							</dd>
-						</div>
-						{match(operation.data)
-							.with(
-								{
-									action: "space",
-								},
-								(merge) => (
-									<>
-										<div>
-											<dt className="mb-1 text-muted">Incoming item</dt>
-											<dd>Any transported incoming item</dd>
-										</div>
-										<div>
-											<dt className="mb-1 text-muted">Destination</dt>
-											<dd>
-												<GraphNodeReference
-													id={readGraphSpaceDestinationIdFn(merge.space)}
-												/>
-											</dd>
-										</div>
-									</>
-								),
-							)
-							.with(
-								{
-									action: P.union("use", "consume"),
-								},
-								(merge) => (
-									<div>
-										<dt className="mb-1 text-muted">Target</dt>
-										<dd>
-											{match(merge.target)
-												.with(
-													{
-														type: "item",
-													},
-													({ itemUid }) => (
-														<GraphNodeReference
-															id={`item:${itemUid}`}
-															node={nodes.find(
-																(node) =>
-																	node.id === `item:${itemUid}`,
-															)}
-														/>
-													),
-												)
-												.with(
-													{
-														type: "group",
-													},
-													({ group }) => <>Group · {group}</>,
-												)
-												.exhaustive()}
-										</dd>
-									</div>
-								),
-							)
-							.exhaustive()}
-						{match(operation.data)
-							.with(
-								{
-									effect: P.union("replace", "stack"),
-								},
-								(merge) => (
-									<div>
-										<dt className="mb-1 text-muted">
-											{merge.effect === "stack"
-												? "Active form"
-												: "Replacement"}
-										</dt>
-										<dd>
-											<GraphNodeReference
-												id={`item:${merge.result}`}
-												node={nodes.find(
-													(node) => node.id === `item:${merge.result}`,
-												)}
-											/>
-										</dd>
-									</div>
-								),
-							)
-							.with(
-								{
-									effect: P.union("keep", "remove", "restore"),
-								},
-								() => null,
-							)
-							.exhaustive()}
-					</dl>
-					<DetailFacts>
+			({ data }) => (
+				<DetailFacts>
+					<DetailFact
+						label="Interaction"
+						value={
+							data.on === "received"
+								? "When receiving an incoming Item"
+								: "When dragged onto the selector"
+						}
+					/>
+					{data.on === "dragged" ? (
 						<DetailFact
-							label="Dragged item"
-							value={
-								{
-									use: "Use",
-									consume: "Consume",
-									space: "Transport incoming item",
-								}[operation.data.action]
-							}
+							label="Target"
+							value={<SelectorDetail selector={data.target} />}
 						/>
-						<DetailFact
-							label={
-								operation.data.action === "space"
-									? "Receiver effect"
-									: "Target item"
-							}
-							value={
-								{
-									keep: "Keep",
-									remove: "Remove",
-									replace: "Replace",
-									stack: "Stack",
-									restore: "Restore predecessor",
-								}[operation.data.effect]
-							}
-						/>
-					</DetailFacts>
-				</div>
+					) : null}
+					<DetailFact
+						label="Run first"
+						value={data.first === "dragged" ? "Dragged Item" : "Target Item"}
+					/>
+					<DetailFact
+						label="Dragged Lines"
+						value={data.dragged?.length ?? 0}
+					/>
+					<DetailFact
+						label="Target Lines"
+						value={data.receiver?.length ?? 0}
+					/>
+				</DetailFacts>
 			),
 		)
 		.with(
@@ -400,7 +307,7 @@ export const GraphEdgeRow = ({
 	const table = match(operation)
 		.with(
 			{
-				kind: P.union("line", "merge"),
+				kind: "line",
 			},
 			({ data }) => data.outcome,
 		)
@@ -420,6 +327,7 @@ export const GraphEdgeRow = ({
 			{
 				outcome: {
 					type: "item",
+					subject: "item",
 				},
 			},
 			({ outcome }) => outcome.quantity,
@@ -594,19 +502,12 @@ export const GraphEdgeRow = ({
 							.exhaustive()}
 						{annotations.outcome?.type === "item" ? (
 							<DetailFacts>
-								{annotations.outcome.spaceUid === undefined ? null : (
+								{annotations.outcome.destination === undefined ? null : (
 									<DetailFact
-										label="Target space"
-										value={
-											<GraphNodeReference
-												id={`space:${annotations.outcome.spaceUid}`}
-												node={nodes.find(
-													({ id }) =>
-														id ===
-														`space:${annotations.outcome?.type === "item" ? annotations.outcome.spaceUid : ""}`,
-												)}
-											/>
-										}
+										label="Destination"
+										value={readSpaceDestinationLabelFn(
+											annotations.outcome.destination,
+										)}
 									/>
 								)}
 								{annotations.outcome.position === undefined ? null : (

@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
@@ -45,58 +46,93 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					],
 				},
 				lines: [
+					...[
+						{
+							...createLine({
+								uid: "line:water",
+							}),
+							enable: "has-water",
+							disable: "has-water",
+							outcome: [
+								{
+									enable: "outcome-only",
+									disable: "has-water",
+									weight: 1,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "restore",
+													enable: "has-water",
+													disable: "outcome-only",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
 					{
-						...createLine({
-							uid: "line:water",
-						}),
+						uid: "merge-line:4551bc04345cdc344e262198:dragged",
+						title: "dragged Merge",
 						enable: "has-water",
 						disable: "has-water",
-						outcome: [
-							{
-								enable: "outcome-only",
-								disable: "has-water",
-								weight: 1,
+						input: [],
+						outcome: OutcomeTableSchema.parse(
+							[
+								{
+									enable: "has-water",
+									disable: "merge-only",
+									weight: 1,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "restore",
+													enable: "has-water",
+													disable: "has-water",
+												},
+											],
+										},
+									],
+								},
+							].map((set) => ({
+								...set,
 								roll: [
+									...set.roll,
 									{
 										type: "guaranteed",
 										outcome: [
 											{
-												type: "restore",
-												enable: "has-water",
-												disable: "outcome-only",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
-				merge: [
-					{
-						action: "use",
-						effect: "keep",
-						target: {
-							type: "item",
-							itemUid: "water",
-						},
-						outcome: [
-							{
-								enable: "has-water",
-								disable: "merge-only",
-								weight: 1,
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "restore",
+												type: "item",
+												subject: "self",
+												placement: "drop",
 												enable: "has-water",
 												disable: "has-water",
 											},
 										],
 									},
 								],
+							})),
+						),
+					},
+				],
+				merge: [
+					{
+						uid: "merge:4551bc04345cdc344e262198",
+						on: "dragged" as const,
+						first: "target",
+						target: {
+							type: "item",
+							itemUid: "water",
+						},
+						dragged: [
+							{
+								lineUid: "merge-line:4551bc04345cdc344e262198:dragged",
+								weight: 1,
 							},
 						],
 					},
@@ -362,6 +398,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								...config.items.water.lines[0],
 								...linePatch,
 							}),
+							...config.items.water.lines.slice(1),
 						],
 					},
 				}),

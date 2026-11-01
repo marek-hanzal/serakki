@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Array, Effect, Option, pipe, Random } from "effect";
@@ -15,6 +16,7 @@ export namespace selectRollSetFx {
 		readonly set: OutcomeTableSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
+		readonly subject?: RuntimeItemSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
 	}
 }
@@ -29,6 +31,7 @@ export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
 	set,
 	origin,
 	contextRuntime,
+	subject,
 	subjectItemId,
 }: selectRollSetFx.Props) {
 	const runtime = yield* readRuntimeFx();
@@ -44,6 +47,7 @@ export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
 				subjectItemId,
 
 				contextRuntime,
+				subject,
 			})).active
 		)
 			available.push(candidate);

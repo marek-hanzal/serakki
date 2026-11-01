@@ -43,19 +43,6 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 				...createProducerItem({
 					id: "A",
 				}),
-				merge: [
-					{
-						action: "space",
-						space,
-						effect: "keep",
-						outcome,
-					},
-				],
-				lines: [
-					createLine({
-						outcome,
-					}),
-				],
 				production: {
 					maxQueueSize: 1,
 					lines: [
@@ -70,6 +57,78 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 						},
 					],
 				},
+				merge: [
+					{
+						uid: "merge:80cb8a8b7408a50a86cc8549",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:80cb8a8b7408a50a86cc8549:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:80cb8a8b7408a50a86cc8549:target",
+								weight: 1,
+							},
+						],
+					},
+				],
+				lines: [
+					...[
+						createLine({
+							outcome,
+						}),
+					],
+					...[
+						{
+							uid: "merge-line:80cb8a8b7408a50a86cc8549:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination:
+														typeof space === "object" &&
+														space.type === "inventory"
+															? {
+																	...space,
+																	owner: "merge-target" as const,
+																}
+															: space,
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						{
+							uid: "merge-line:80cb8a8b7408a50a86cc8549:target",
+							title: "target Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: outcome,
+						},
+					],
+				],
 			},
 		},
 		spaces: [
@@ -92,15 +151,6 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 		},
 	});
 	const blockers = readSpaceDeleteBlockersFn(prepareGameConfigFn(config), "interior");
-	const tail = [
-		0,
-		"roll",
-		0,
-		"outcome",
-		0,
-		"space",
-		"spaceUid",
-	];
 	expect(blockers.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
 			[
@@ -109,20 +159,38 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 				"lines",
 				0,
 				"outcome",
-				...tail,
-			],
-			[
-				"items",
-				"A",
-				"merge",
+				0,
+				"roll",
 				0,
 				"outcome",
-				...tail,
+				0,
+				"space",
+				"spaceUid",
 			],
 			[
 				"items",
 				"A",
-				"merge",
+				"lines",
+				1,
+				"outcome",
+				0,
+				"roll",
+				0,
+				"outcome",
+				0,
+				"destination",
+				"spaceUid",
+			],
+			[
+				"items",
+				"A",
+				"lines",
+				2,
+				"outcome",
+				0,
+				"roll",
+				0,
+				"outcome",
 				0,
 				"space",
 				"spaceUid",

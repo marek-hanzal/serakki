@@ -160,12 +160,49 @@ describe("forceDeleteFx", () => {
 					...oil,
 					merge: [
 						{
-							action: "use",
-							effect: "keep",
+							uid: "merge:78a679b599fa757fcb45726c",
+							on: "dragged" as const,
+							first: "target",
 							target: {
 								type: "item",
 								itemUid: "water",
 							},
+							dragged: [
+								{
+									lineUid: "merge-line:78a679b599fa757fcb45726c:dragged",
+									weight: 1,
+								},
+							],
+						},
+					],
+					lines: [
+						{
+							uid: "merge-line:78a679b599fa757fcb45726c:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 					],
 				},

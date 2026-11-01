@@ -105,6 +105,7 @@ const createConfig = () => {
 									type: "guaranteed",
 									outcome: [
 										{
+											subject: "item" as const,
 											type: "item" as const,
 											itemUid: "ingot",
 											quantity: {

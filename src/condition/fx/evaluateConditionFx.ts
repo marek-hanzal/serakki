@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { z } from "zod";
@@ -32,6 +33,7 @@ export namespace evaluateConditionFx {
 		readonly subjectItemId?: IdSchema.Type;
 		/** Pre-effect context may contain a newborn origin/subject absent from the pinned facts. */
 		readonly contextRuntime?: RuntimeSchema.Type;
+		readonly subject?: RuntimeItemSchema.Type;
 	}
 
 	export type Error = ConditionEvaluationError | ItemNotFoundError | SpaceNotFoundError;
@@ -58,6 +60,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	subjectItemId,
 	runtime,
 	contextRuntime,
+	subject,
 	conditionUid,
 	ruleSetUid,
 	ruleIndex,
@@ -82,6 +85,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					rule,
 					runtime,
 					contextRuntime,
+					subject,
 					subjectItemId,
 					origin,
 				}).pipe(
@@ -317,6 +321,7 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 				type: "self",
 			},
 			() =>
+				context.subject ??
 				context.runtime.items.find((item) => item.id === context.subjectItemId) ??
 				context.contextRuntime?.items.find((item) => item.id === context.subjectItemId),
 		)
@@ -365,7 +370,14 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	origin,
 	subjectItemId,
 	contextRuntime,
+	subject,
 }: evaluateConditionFx.Props) {
+	if (subject !== undefined && subject.id !== subjectItemId)
+		return yield* new ConditionEvaluationError({
+			ownerItemUid: definitions.uid,
+			conditionUid,
+			reason: "invalid-subject",
+		});
 	const condition = definitions.conditions.find(({ uid }) => uid === conditionUid);
 	if (condition === undefined)
 		return yield* new ConditionEvaluationError({
@@ -493,6 +505,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				origin,
 				subjectItemId,
 				contextRuntime,
+				subject,
 				runtime,
 				ruleSetUid: ruleSet.uid,
 				ruleIndex,
@@ -549,6 +562,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			subjectItemId,
 			runtime,
 			contextRuntime,
+			subject,
 		}).pipe(
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),

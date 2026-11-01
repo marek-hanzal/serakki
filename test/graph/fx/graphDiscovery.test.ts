@@ -228,7 +228,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 	const original = structuredClone(hydrated.operations[0]);
 	const selected = hydrated.operations[0];
 	if (selected.kind !== "merge") throw new Error("Expected a hydrated merge.");
-	selected.data.action = "consume";
+	selected.data.first = "target";
 	const reread = await Effect.runPromise(
 		graph
 			.publishFx(structuredClone(project))
@@ -295,13 +295,48 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 		revision: 2,
 	};
 	requireConfigItem(next.config, "A").merge![0] = {
+		uid: "merge:97ea18da8ce40e440a15acab",
+		on: "dragged" as const,
+		first: "target",
 		target: {
 			type: "item",
 			itemUid: "C",
 		},
-		action: "use",
-		effect: "keep",
+		dragged: [
+			{
+				lineUid: "merge-line:97ea18da8ce40e440a15acab:dragged",
+				weight: 1,
+			},
+		],
 	};
+	requireConfigItem(next.config, "A").lines.push({
+		uid: "merge-line:97ea18da8ce40e440a15acab:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	const [batch, latest] = await Promise.all([
 		Effect.runPromise(
 			graph.publishFx(project).pipe(

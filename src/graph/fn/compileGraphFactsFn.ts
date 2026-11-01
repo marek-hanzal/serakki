@@ -1,5 +1,7 @@
-import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
+import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
+import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { isMatching, match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -18,7 +20,6 @@ import { LineConditionFields } from "~/production-line/constant/LineConditionFie
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 
 type Source = readonly (string | number)[];
 
@@ -286,12 +287,24 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	) => {
 		// JSON tuples avoid collisions between legal UIDs, separators and authored array indices.
 		const operation = operationId === undefined ? undefined : operationById.get(operationId);
-		const executionSource = operation?.kind === "line" ? operation.executionSource : undefined;
 		// Candidate uses share their Reaction header's trigger, independent of pool position.
-		const executionRoot =
-			operation?.kind === "line" && operation.execution?.type === "reaction"
-				? executionSource?.slice(0, -2)
-				: executionSource;
+		const executionRoot = match(operation)
+			.with(
+				{
+					kind: "line",
+					execution: {
+						type: P.union("reaction", "merge"),
+					},
+				},
+				({ executionSource }) => executionSource?.slice(0, -2),
+			)
+			.with(
+				{
+					kind: "line",
+				},
+				({ executionSource }) => executionSource,
+			)
+			.otherwise(() => undefined);
 		const isExecutionReference =
 			executionRoot !== undefined &&
 			executionRoot.every((part, index) => source[index] === part);
@@ -308,8 +321,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				operationId ?? "config",
 				localSource,
 				kind,
-				// Group expansion shares one authored occurrence, with one edge per concrete participant.
-				...(annotations.selector?.type === "group"
+				// Selector and Merge Self expansion keep each concrete namespace distinct.
+				...(annotations.selector?.type === "group" ||
+				kind === "rule-counter" ||
+				isMatching(
+					{
+						kind: "line",
+						execution: {
+							type: "merge",
+						},
+					},
+					operation,
+				)
 					? [
 							from,
 							to,
@@ -395,6 +418,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		table: OutcomeTableSchema.Type | undefined,
 		path: Source,
 		itemKind: GraphEdge["kind"],
+		selfSubjects: readonly string[] = [
+			owner,
+		],
 	) => {
 		for (const [setIndex, set] of (table ?? []).entries()) {
 			const setPath = [
@@ -466,7 +492,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						boardLocal: match(outcome)
 							.with(
 								{
-									type: P.union("move", "stack", "restore", "remove"),
+									type: P.union("move", "stack", "restore", "remove", "replace"),
 								},
 								() => true,
 							)
@@ -480,7 +506,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								{
 									type: "item",
 								},
-								({ spaceUid }) => spaceUid === undefined,
+								({ destination }) => destination === undefined,
 							)
 							.with(
 								{
@@ -491,6 +517,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							.otherwise(() => false),
 					};
 					const target = match(outcome)
+						.with(
+							{
+								type: "item",
+								subject: "self",
+							},
+							() => ({
+								kind: "item" as const,
+								key: owner.slice("item:".length),
+								field: "subject",
+								edgeKind: "self-drop-outcome" as const,
+							}),
+						)
 						.with(
 							{
 								type: "counter",
@@ -520,11 +558,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							{
 								type: "stack",
 							},
+							{
+								type: "replace",
+							},
 							({ itemUid }) => ({
 								kind: "item" as const,
 								key: itemUid,
 								field: "itemUid",
-								edgeKind: "stack-outcome" as const,
+								edgeKind:
+									outcome.type === "replace"
+										? ("replace-outcome" as const)
+										: ("stack-outcome" as const),
 							}),
 						)
 						.with(
@@ -574,6 +618,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						.with(
 							{
 								type: "item",
+								subject: "item",
 							},
 							({ itemUid }) => ({
 								kind: "item" as const,
@@ -607,50 +652,142 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					const source = [
 						...outcomePath,
 						target.field,
-						...(outcome.type === "space" && typeof outcome.space === "object"
-							? [
-									"spaceUid",
-								]
-							: []),
-					];
-					edgeFn(
-						owner,
-						match(target)
+						...match(outcome)
 							.with(
 								{
-									kind: "counter",
+									type: "space",
+									space: {
+										spaceUid: P.string,
+									},
 								},
-								({ ownerItemUid, key }) =>
-									logicNodeFn("counter", ownerItemUid, key, source),
+								() => [
+									"spaceUid",
+								],
 							)
-							.otherwise(({ kind, key }) => nodeFn(kind, key, source)),
-						target.edgeKind,
-						source,
-						operationId,
-						annotations,
-					);
-					if (
-						outcome.type === "space" &&
-						outcome.space !== "previous" &&
-						outcome.space.type === "inventory"
-					)
-						inventorySpaceFn(outcome.space.spaceUid, source, operationId, annotations);
-					if (outcome.type === "item" && outcome.spaceUid !== undefined)
+							.otherwise(() => []),
+					];
+					const mutatesSelf =
+						isMatching(
+							{
+								type: P.union("move", "remove", "restore"),
+							},
+							outcome,
+						) ||
+						isMatching(
+							{
+								type: "item",
+								subject: "self",
+							},
+							outcome,
+						) ||
+						isMatching(
+							{
+								type: "counter",
+								target: {
+									type: "self",
+								},
+							},
+							outcome,
+						);
+					const edgeTargets = mutatesSelf
+						? selfSubjects.map((subject) =>
+								target.kind === "counter"
+									? {
+											...target,
+											ownerItemUid: subject.slice("item:".length),
+										}
+									: {
+											...target,
+											key: subject.slice("item:".length),
+										},
+							)
+						: [
+								target,
+							];
+					for (const edgeTarget of edgeTargets)
 						edgeFn(
 							owner,
-							nodeFn("space", outcome.spaceUid, [
-								...outcomePath,
-								"spaceUid",
-							]),
-							"item-space",
-							[
-								...outcomePath,
-								"spaceUid",
-							],
+							match(edgeTarget)
+								.with(
+									{
+										kind: "counter",
+									},
+									({ ownerItemUid, key }) =>
+										logicNodeFn("counter", ownerItemUid, key, source),
+								)
+								.otherwise(({ kind, key }) => nodeFn(kind, key, source)),
+							edgeTarget.edgeKind,
+							source,
 							operationId,
 							annotations,
 						);
-					if (outcome.type === "space-reset" && outcome.targetSpaceUid !== undefined)
+					if (
+						isMatching(
+							{
+								type: "space",
+								space: {
+									type: "inventory",
+								},
+							},
+							outcome,
+						)
+					)
+						inventorySpaceFn(outcome.space.spaceUid, source, operationId, annotations);
+					if (
+						isMatching(
+							{
+								type: "item",
+								destination: P.not(undefined),
+							},
+							outcome,
+						)
+					) {
+						const ref = [
+							...outcomePath,
+							"destination",
+							...match(outcome.destination)
+								.with(
+									{
+										spaceUid: P.string,
+									},
+									() => [
+										"spaceUid",
+									],
+								)
+								.otherwise(() => []),
+						];
+						edgeFn(
+							owner,
+							destinationFn(outcome.destination, ref),
+							"item-space",
+							ref,
+							operationId,
+							annotations,
+						);
+						if (
+							isMatching(
+								{
+									type: "inventory",
+								},
+								outcome.destination,
+							)
+						)
+							inventorySpaceFn(
+								outcome.destination.spaceUid,
+								ref,
+								operationId,
+								annotations,
+							);
+					}
+					if (
+						isMatching(
+							{
+								type: "space-reset",
+								targetSpaceUid: P.not(undefined),
+							},
+							outcome,
+						)
+					)
 						edgeFn(
 							owner,
 							nodeFn("space", outcome.targetSpaceUid, [
@@ -698,20 +835,47 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		base: Source;
 	}) => {
 		const id = JSON.stringify(
-			execution?.type === "reaction"
-				? [
+			match(execution)
+				.with(
+					{
+						type: P.union("reaction", "merge"),
+					},
+					({ uid }) => [
 						"line-execution",
 						item.uid,
-						execution.uid,
-					]
-				: [
-						execution === undefined ? "line" : "line-execution",
-						execution?.uid ?? line.uid,
+						uid,
 					],
+				)
+				.with(undefined, () => [
+					"line",
+					line.uid,
+				])
+				.otherwise(({ uid }) => [
+					"line-execution",
+					uid ?? line.uid,
+				]),
 		);
 		const executionSource = match(execution)
 			.returnType<Source | undefined>()
 			.with(undefined, () => undefined)
+			.with(
+				{
+					type: "merge",
+				},
+				({ sourceUid, mergeBranch, lineUid }) => {
+					const index = (item.merge ?? []).findIndex(({ uid }) => uid === sourceUid);
+					const branch = mergeBranch === "dragged" ? "dragged" : "receiver";
+					return [
+						...base,
+						"merge",
+						index,
+						branch,
+						(item.merge?.[index]?.[branch] ?? []).findIndex(
+							(ref) => ref.lineUid === lineUid,
+						),
+					];
+				},
+			)
 			.with(
 				{
 					type: "production",
@@ -751,6 +915,32 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				),
 			]);
 
+		const merge = match(execution)
+			.with(
+				{
+					type: "merge",
+				},
+				({ sourceUid }) => item.merge?.find(({ uid }) => uid === sourceUid),
+			)
+			.otherwise(() => undefined);
+		const unknownIncomingSelf = isMatching(
+			{
+				type: "merge",
+				mergeOn: "received",
+				mergeBranch: "dragged",
+			},
+			execution,
+		);
+		const selfSubjects = unknownIncomingSelf
+			? []
+			: readItemLineSubjectsFn({
+					item,
+					lineUid: line.uid,
+					items: [
+						...config.itemById.values(),
+					],
+					executionUid: execution?.uid,
+				}).map(({ uid }) => `item:${uid}`);
 		operationFn({
 			id,
 			owner,
@@ -759,8 +949,42 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			data: line,
 			execution,
 			executionSource,
+			selfItemUids: unknownIncomingSelf
+				? undefined
+				: selfSubjects.map((subject) => subject.slice("item:".length)),
 		});
-		if (execution?.type === "reaction" && executionSource !== undefined) {
+
+		if (
+			isMatching(
+				{
+					on: "dragged",
+				},
+				merge,
+			)
+		) {
+			const targetPath = selectorSourceFn(merge.target, [
+				...base,
+				"merge",
+				item.merge?.findIndex(({ uid }) => uid === merge.uid) ?? -1,
+				"target",
+			]);
+			for (const target of selectorNodesFn(merge.target, targetPath))
+				edgeFn(owner, target, "merge-target", targetPath, id, {
+					role: "target",
+					selector: merge.target,
+					boardLocal: true,
+				});
+		}
+
+		if (
+			isMatching(
+				{
+					type: "reaction",
+				},
+				execution,
+			) &&
+			executionSource !== undefined
+		) {
 			const triggerSource = [
 				...executionSource.slice(0, -2),
 				"conditionUid",
@@ -792,32 +1016,40 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					input,
 				)
 			) {
-				const counterOwnerItemUid = match(input.target)
+				const counterOwnerItemUids = match(input.target)
 					.with(
 						{
 							type: "self",
 						},
-						() => item.uid,
+						() => selfSubjects.map((subject) => subject.slice("item:".length)),
 					)
 					.with(
 						{
 							type: "query",
 						},
-						({ query }) => query.selector.itemUid,
+						({ query }) => [
+							query.selector.itemUid,
+						],
 					)
 					.exhaustive();
 				const counterSource = [
 					...inputPath,
 					"counterUid",
 				];
-				edgeFn(
-					logicNodeFn("counter", counterOwnerItemUid, input.counterUid, counterSource),
-					owner,
-					"counter-input",
-					counterSource,
-					id,
-					annotations,
-				);
+				for (const counterOwnerItemUid of counterOwnerItemUids)
+					edgeFn(
+						logicNodeFn(
+							"counter",
+							counterOwnerItemUid,
+							input.counterUid,
+							counterSource,
+						),
+						owner,
+						"counter-input",
+						counterSource,
+						id,
+						annotations,
+					);
 				continue;
 			}
 			const selectorRef = selectorSourceFn(input.query.selector, [
@@ -847,7 +1079,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 			);
 		}
-		if (execution?.type === "production" && executionSource !== undefined)
+		if (
+			isMatching(
+				{
+					type: "production",
+				},
+				execution,
+			) &&
+			executionSource !== undefined
+		)
 			for (const conditionField of ProductionConditionFields) {
 				const conditionSource = [
 					...executionSource,
@@ -891,6 +1131,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				"outcome",
 			],
 			"line-item-outcome",
+			selfSubjects,
 		);
 	};
 	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
@@ -920,76 +1161,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	};
 
-	// Receiver effects keep one produced result while group aliases retain each concrete receiver.
-	const compileMergeEffectFactsFn = ({
-		merge,
-		owner,
-		targets,
-		source,
-		id,
-	}: {
-		readonly merge: MergeSchema.Type;
-		readonly owner: string;
-		readonly targets: readonly string[];
-		readonly source: Source;
-		readonly id: string;
-	}) => {
-		const role = merge.action === "space" ? "receiver" : "target";
-		if (merge.effect === "restore")
-			for (const target of targets)
-				edgeFn(
-					owner,
-					target,
-					"merge-restore",
-					[
-						...source,
-						"effect",
-					],
-					id,
-					{
-						role: role,
-						boardLocal: true,
-						...(merge.action === "space"
-							? {}
-							: {
-									selector: merge.target,
-								}),
-					},
-				);
-		if (merge.effect === "replace" || merge.effect === "stack") {
-			const ref = [
-				...source,
-				"result",
-			];
-			edgeFn(
-				owner,
-				nodeFn("item", merge.result, ref),
-				merge.effect === "stack" ? "merge-stack" : "merge-replacement",
-				ref,
-				id,
-				{
-					role: role,
-					boardLocal: true,
-				},
-			);
-			if (merge.action !== "space")
-				for (const target of targets)
-					edgeFn(
-						target,
-						nodeFn("item", merge.result, ref),
-						merge.effect === "stack"
-							? "merge-target-stack"
-							: "merge-target-replacement",
-						ref,
-						id,
-						{
-							role: "target",
-							boardLocal: true,
-							selector: merge.target,
-						},
-					);
-		}
-	};
 	const compileItemMergeFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
 			const source = [
@@ -1000,7 +1171,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			const id = JSON.stringify([
 				owner,
 				"merge",
-				mergeIndex,
+				merge.uid,
 			]);
 			operationFn({
 				id,
@@ -1009,63 +1180,25 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				source,
 				data: merge,
 			});
-			const role = merge.action === "space" ? "receiver" : "source";
-			const targetPath =
-				merge.action === "space"
-					? source
-					: selectorSourceFn(merge.target, [
-							...source,
-							"target",
-						]);
-			const targets =
-				merge.action === "space"
-					? [
-							owner,
-						]
-					: selectorNodesFn(merge.target, targetPath);
-			if (merge.action === "space") {
-				const ref = [
-					...source,
-					"space",
-					...(typeof merge.space === "object"
-						? [
-								"spaceUid",
-							]
-						: []),
-				];
-				edgeFn(owner, destinationFn(merge.space, ref), "merge-space", ref, id, {
-					role,
+			if (
+				!isMatching(
+					{
+						on: "dragged",
+					},
+					merge,
+				)
+			)
+				continue;
+			const targetPath = selectorSourceFn(merge.target, [
+				...source,
+				"target",
+			]);
+			for (const target of selectorNodesFn(merge.target, targetPath))
+				edgeFn(owner, target, "merge-target", targetPath, id, {
+					role: "target",
+					boardLocal: true,
+					selector: merge.target,
 				});
-				if (merge.space !== "previous" && merge.space.type === "inventory")
-					inventorySpaceFn(merge.space.spaceUid, ref, id, {
-						role,
-					});
-			} else {
-				for (const target of targets)
-					edgeFn(owner, target, "merge-target", targetPath, id, {
-						role: "target",
-						boardLocal: true,
-						selector: merge.target,
-					});
-			}
-			compileMergeEffectFactsFn({
-				merge,
-				owner,
-				targets,
-				source,
-				id,
-			});
-
-			outcomeFn(
-				owner,
-				id,
-				merge.outcome,
-				[
-					...source,
-					"outcome",
-				],
-				"merge-item-outcome",
-			);
 		}
 	};
 	const compileItemScheduleFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
@@ -1151,64 +1284,75 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						"rules",
 						ruleIndex,
 					];
-					const counterOwnerUid = match(rule.target)
+					const counterOwnerUids = match(rule.target)
 						.with(
 							{
 								type: "self",
 							},
-							() => item.uid,
+							() =>
+								readItemRuleSetSubjectsFn({
+									item,
+									items: [
+										...config.itemById.values(),
+									],
+									ruleSetUid: ruleSet.uid,
+								}).map(({ uid }) => uid),
 						)
 						.with(
 							{
 								type: "query",
 							},
-							({ query }) => query.selector.itemUid,
+							({ query }) => [
+								query.selector.itemUid,
+							],
 						)
 						.exhaustive();
 					const counterSource = [
 						...source,
 						"counterUid",
 					];
-					edgeFn(
-						owner,
-						logicNodeFn("counter", counterOwnerUid, rule.counterUid, counterSource),
-						"rule-counter",
-						counterSource,
-						undefined,
-						{
-							not: rule.not,
-							ruleIndex,
-							counterRule: rule,
-						},
-					);
-					if (
-						isMatching(
-							{
-								type: "query",
-							},
-							rule.target,
-						)
-					) {
-						const querySource = [
-							...source,
-							"target",
-							"query",
-							"selector",
-							"itemUid",
-						];
+					for (const counterOwnerUid of counterOwnerUids) {
 						edgeFn(
 							owner,
-							nodeFn("item", counterOwnerUid, querySource),
-							"rule-reference",
-							querySource,
+							logicNodeFn("counter", counterOwnerUid, rule.counterUid, counterSource),
+							"rule-counter",
+							counterSource,
 							undefined,
 							{
 								not: rule.not,
 								ruleIndex,
 								counterRule: rule,
-								boardLocal: true,
 							},
 						);
+						if (
+							isMatching(
+								{
+									type: "query",
+								},
+								rule.target,
+							)
+						) {
+							const querySource = [
+								...source,
+								"target",
+								"query",
+								"selector",
+								"itemUid",
+							];
+							edgeFn(
+								owner,
+								nodeFn("item", counterOwnerUid, querySource),
+								"rule-reference",
+								querySource,
+								undefined,
+								{
+									not: rule.not,
+									ruleIndex,
+									counterRule: rule,
+									boardLocal: true,
+								},
+							);
+						}
 					}
 					continue;
 				}

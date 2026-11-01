@@ -9,12 +9,51 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 describe("readDeleteBlockersFn", () => {
 	it("ignores references owned by the deleted item but keeps incoming item references", () => {
 		const merge = {
-			action: "use" as const,
-			effect: "keep" as const,
-			target: {
-				type: "item" as const,
-				itemUid: "water",
+			rule: {
+				uid: "merge:dc60d1824c68f8f5f153ea1c",
+				on: "dragged" as const,
+				first: "target",
+				target: {
+					type: "item" as const,
+					itemUid: "water",
+				},
+				dragged: [
+					{
+						lineUid: "merge-line:dc60d1824c68f8f5f153ea1c:dragged",
+						weight: 1,
+					},
+				],
 			},
+			lines: [
+				{
+					uid: "merge-line:dc60d1824c68f8f5f153ea1c:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 		};
 		const config = GameConfigSchema.parse({
 			...studioTestConfig,
@@ -28,8 +67,9 @@ describe("readDeleteBlockersFn", () => {
 				water: {
 					...constantConditions,
 					...studioTestConfig.items.water,
+					lines: merge.lines,
 					merge: [
-						merge,
+						merge.rule,
 					],
 				},
 				oil: {
@@ -37,8 +77,9 @@ describe("readDeleteBlockersFn", () => {
 					...studioTestConfig.items.water,
 					uid: "oil",
 					title: "Oil",
+					lines: merge.lines,
 					merge: [
-						merge,
+						merge.rule,
 					],
 				},
 			},

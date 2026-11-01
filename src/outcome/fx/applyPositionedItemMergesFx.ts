@@ -85,9 +85,10 @@ export const applyPositionedItemMergesFx = Effect.fn("applyPositionedItemMergesF
 			Effect.provideService(MergeRandomSeedFx, Random.next),
 			Effect.catchTags({
 				ItemStatefulError: rejectMergeFx,
+				MergeUnavailableError: rejectMergeFx,
+				InputRunPlanInvalidError: rejectMergeFx,
+				DropDestinationUnavailableError: rejectMergeFx,
 				JobOwnerBusyError: rejectMergeFx,
-				PreviousSpaceUnavailableError: rejectMergeFx,
-				MergeTransportUnavailableError: rejectMergeFx,
 				SpaceNotFoundError: rejectMergeFx,
 			}),
 		);
@@ -101,12 +102,8 @@ export const applyPositionedItemMergesFx = Effect.fn("applyPositionedItemMergesF
 				targetItemId: target.id,
 				targetItemUid: target.item.uid,
 				targetLocation: target.location,
-				action: resolved.rule.action,
-				effect: resolved.rule.effect,
-				resultItemUid:
-					resolved.rule.effect === "replace" || resolved.rule.effect === "stack"
-						? resolved.rule.result
-						: undefined,
+				mergeUid: resolved.rule.uid,
+				on: resolved.rule.on,
 				via: "placement",
 			},
 			...merged.facts,

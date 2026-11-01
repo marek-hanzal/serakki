@@ -4,8 +4,6 @@ import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
-import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
-import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
 import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 
 it("preserves state-changing roles and Condition provenance without inventing Restore, Remove or Counter producers", () => {
@@ -14,28 +12,81 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			configFn({
 				wolf: itemFn("wolf", {
 					lines: [
-						lineFn("transform", {
-							input: [
-								{
-									type: "counter",
-									counterUid: "energy",
-									cost: 0.25,
-									target: {
-										type: "query",
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "fed",
+						...[
+							lineFn("transform", {
+								input: [
+									{
+										type: "counter",
+										counterUid: "energy",
+										cost: 0.25,
+										target: {
+											type: "query",
+											query: {
+												selector: {
+													type: "item",
+													itemUid: "fed",
+												},
+												distance: "close",
 											},
-											distance: "close",
 										},
 									},
-								},
-							],
+								],
+								outcome: [
+									{
+										...constantOutcomeConditions,
+										enable: "stack-guard",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "stack",
+														itemUid: "fed",
+														...constantOutcomeConditions,
+													},
+													{
+														type: "restore",
+														...constantOutcomeConditions,
+													},
+													{
+														type: "remove",
+														...constantOutcomeConditions,
+													},
+													{
+														type: "counter",
+														counterUid: "energy",
+														operation: "subtract",
+														amount: 0.5,
+														target: {
+															type: "query",
+															query: {
+																selector: {
+																	type: "item",
+																	itemUid: "fed",
+																},
+																distance: "any",
+															},
+														},
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
+							}),
+						],
+						{
+							uid: "merge-line:b3629d6e87b752179ebbd736:target",
+							title: "target Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
 							outcome: [
 								{
-									...constantOutcomeConditions,
-									enable: "stack-guard",
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
 									roll: [
 										{
 											type: "guaranteed",
@@ -43,67 +94,215 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 												{
 													type: "stack",
 													itemUid: "fed",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "restore",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "remove",
-													...constantOutcomeConditions,
-												},
-												{
-													type: "counter",
-													counterUid: "energy",
-													operation: "subtract",
-													amount: 0.5,
-													target: {
-														type: "query",
-														query: {
-															selector: {
-																type: "item",
-																itemUid: "fed",
-															},
-															distance: "any",
-														},
-													},
-													...constantOutcomeConditions,
+													enable: "condition:always",
+													disable: "condition:never",
 												},
 											],
 										},
 									],
 								},
 							],
-						}),
+						},
+						{
+							uid: "merge-line:b3629d6e87b752179ebbd736:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: "previous",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					],
 					merge: [
 						{
-							action: "space",
-							space: "previous",
-							effect: "stack",
-							result: "fed",
+							uid: "merge:b3629d6e87b752179ebbd736",
+							on: "received" as const,
+							first: "dragged",
+							dragged: [
+								{
+									lineUid: "merge-line:b3629d6e87b752179ebbd736:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:b3629d6e87b752179ebbd736:target",
+									weight: 1,
+								},
+							],
 						},
 					],
 				}),
 				food: itemFn("food", {
-					merge: [
+					lines: [
 						{
-							action: "consume",
-							target: {
-								type: "item",
-								itemUid: "wolf",
-							},
-							effect: "stack",
-							result: "fed",
+							uid: "merge-line:af00f065d75489def362fb26:target",
+							title: "target Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "stack",
+													itemUid: "fed",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 						{
-							action: "consume",
+							uid: "merge-line:af00f065d75489def362fb26:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						{
+							uid: "merge-line:cf8d3b8ccda695cb5509f3fc:target",
+							title: "target Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "restore",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						{
+							uid: "merge-line:cf8d3b8ccda695cb5509f3fc:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
+					merge: [
+						{
+							uid: "merge:af00f065d75489def362fb26",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "wolf",
 							},
-							effect: "restore",
+							dragged: [
+								{
+									lineUid: "merge-line:af00f065d75489def362fb26:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:af00f065d75489def362fb26:target",
+									weight: 1,
+								},
+							],
+						},
+						{
+							uid: "merge:cf8d3b8ccda695cb5509f3fc",
+							on: "dragged" as const,
+							first: "dragged",
+							target: {
+								type: "item",
+								itemUid: "wolf",
+							},
+							dragged: [
+								{
+									lineUid: "merge-line:cf8d3b8ccda695cb5509f3fc:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:cf8d3b8ccda695cb5509f3fc:target",
+									weight: 1,
+								},
+							],
 						},
 					],
 				}),
@@ -193,7 +392,9 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			"item:fed",
 		],
 	]);
-	expect(facts.edges.find(({ kind }) => kind === "restore-outcome")).toMatchObject({
+	expect(
+		facts.edges.find(({ kind, from }) => kind === "restore-outcome" && from === "item:wolf"),
+	).toMatchObject({
 		from: "item:wolf",
 		to: "item:wolf",
 		source: [
@@ -210,7 +411,9 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			"type",
 		],
 	});
-	expect(facts.edges.find(({ kind }) => kind === "remove-outcome")).toMatchObject({
+	expect(
+		facts.edges.find(({ kind, from }) => kind === "remove-outcome" && from === "item:wolf"),
+	).toMatchObject({
 		from: "item:wolf",
 		to: "item:wolf",
 		source: [
@@ -254,94 +457,54 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			"enable",
 		],
 	});
-	const transformations = index.operations.filter(({ operation }) => operation.kind === "merge");
+	const transformations = index.operations.filter(
+		({ operation }) => operation.kind === "line" && operation.execution?.type === "merge",
+	);
 	expect(
-		transformations.map(({ operation, outputs }) => [
-			operation.owner,
+		index.operations
+			.filter(({ operation }) => operation.kind === "merge")
+			.every(({ outputs }) => outputs.length === 0),
+	).toBe(true);
+	expect(
+		transformations.flatMap(({ operation, outputs }) =>
 			outputs.map(({ kind, to }) => [
+				operation.owner,
 				kind,
 				to,
 			]),
-		]),
+		),
 	).toEqual([
 		[
 			"item:food",
-			[
-				[
-					"merge-stack",
-					"item:fed",
-				],
-			],
-		],
-		[
-			"item:food",
-			[],
+			"stack-outcome",
+			"item:fed",
 		],
 		[
 			"item:wolf",
-			[
-				[
-					"merge-stack",
-					"item:fed",
-				],
-			],
+			"stack-outcome",
+			"item:fed",
 		],
 	]);
-	expect(facts.edges.find(({ kind }) => kind === "merge-target-stack")).toMatchObject({
-		from: "item:wolf",
-		to: "item:fed",
-		source: [
-			"items",
-			"food",
-			"merge",
-			0,
-			"result",
+	expect(
+		facts.edges
+			.filter(({ kind }) => kind === "restore-outcome")
+			.map(({ from, to }) => [
+				from,
+				to,
+			]),
+	).toEqual([
+		[
+			"item:food",
+			"item:wolf",
 		],
-		annotations: {
-			role: "target",
-		},
-	});
-	expect(facts.edges.filter(({ kind }) => kind === "merge-restore")).toMatchObject([
-		{
-			from: "item:food",
-			to: "item:wolf",
-			annotations: {
-				role: "target",
-			},
-		},
+		[
+			"item:wolf",
+			"item:wolf",
+		],
 	]);
 	expect(
-		readGraphOperationSummaryFn(
-			transformations.find(({ operation }) => operation.owner === "item:wolf")!.operation,
-			"Wolf",
-		),
-	).toMatchObject({
-		effect: "stack",
-		stackForm: "item:fed",
-		ownership: "receiver",
-	});
-	const evidence = readGraphFlowEvidenceFn(
-		line.operation,
-		line.outputs[0],
-		"owner",
-		[],
-		index.nodes,
-	);
-	expect(evidence.facts).toContain(
-		"Output set 1 enable Condition: stack-guard [" +
-			JSON.stringify(
-				readGraphLogicIdFn({
-					kind: "condition",
-					ownerItemUid: "wolf",
-					uid: "stack-guard",
-				}),
-			) +
-			"]" +
-			" (missing)",
-	);
-	expect(
-		facts.edges.some(
-			({ kind }) => kind === "merge-replacement" || kind === "merge-target-replacement",
-		),
-	).toBe(false);
+		facts.edges
+			.filter(({ kind }) => kind === "stack-outcome")
+			.every(({ source }) => source[2] === "lines"),
+	).toBe(true);
 });

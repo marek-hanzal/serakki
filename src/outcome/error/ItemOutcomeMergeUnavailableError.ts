@@ -1,7 +1,8 @@
+import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
+import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
+import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { Data } from "effect";
 import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
-import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
-import type { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 
@@ -11,9 +12,10 @@ export class ItemOutcomeMergeUnavailableError extends Data.TaggedError(
 	"ItemOutcomeMergeUnavailableError",
 )<{
 	readonly cause:
+		| MergeUnavailableError
+		| InputRunPlanInvalidError
+		| DropDestinationUnavailableError
 		| ItemStatefulError
-		| MergeTransportUnavailableError
-		| PreviousSpaceUnavailableError
 		| JobOwnerBusyError
 		| SpaceNotFoundError;
 }> {}

@@ -1,4 +1,5 @@
-import { match } from "ts-pattern";
+import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
+import { match, P } from "ts-pattern";
 
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
@@ -20,6 +21,8 @@ const projectOutcomeFn = (
 	| OutcomeProjection.Move
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
+	| OutcomeProjection.Replace
+	| OutcomeProjection.SelfDrop
 	| OutcomeProjection.Stack
 	| OutcomeProjection.Restore
 	| OutcomeProjection.Remove
@@ -32,6 +35,8 @@ const projectOutcomeFn = (
 			| OutcomeProjection.Move
 			| OutcomeProjection.Space
 			| OutcomeProjection.SpaceReset
+			| OutcomeProjection.Replace
+			| OutcomeProjection.SelfDrop
 			| OutcomeProjection.Stack
 			| OutcomeProjection.Restore
 			| OutcomeProjection.Remove
@@ -82,8 +87,11 @@ const projectOutcomeFn = (
 			{
 				type: "stack",
 			},
+			{
+				type: "replace",
+			},
 			(outcome) => ({
-				type: "stack",
+				type: outcome.type,
 				itemUid: outcome.itemUid,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 				enable: outcome.enable,
@@ -166,42 +174,62 @@ const projectOutcomeFn = (
 			({ space, enable, disable }) => ({
 				type: "space",
 				space,
-				...(typeof space === "object"
-					? {
-							spaceTitle: spaces.find(
-								(definition) => definition.uid === space.spaceUid,
-							)?.title,
-						}
-					: {}),
+				...match(space)
+					.with(
+						{
+							spaceUid: P.select(),
+						},
+						(spaceUid) => ({
+							spaceTitle: spaces.find((definition) => definition.uid === spaceUid)
+								?.title,
+						}),
+					)
+					.otherwise(() => ({})),
 				enable,
 				disable,
+				activeRuleHints: [],
+			}),
+		)
+
+		.with(
+			{
+				type: "item",
+				subject: "self",
+			},
+			(outcome) => ({
+				type: "self-drop",
+				placement: outcome.placement,
+				destination: outcome.destination,
+				destinationLabel:
+					outcome.destination === undefined
+						? undefined
+						: readDropDestinationLabelFn(outcome.destination, spaces),
+				enable: outcome.enable,
+				disable: outcome.disable,
 				activeRuleHints: [],
 			}),
 		)
 		.with(
 			{
 				type: "item",
+				subject: "item",
 			},
 			(outcome) => ({
+				subject: "item",
 				type: "item",
-				activeRuleHints: [],
 				itemUid: outcome.itemUid,
-				placement: outcome.placement,
-				...(outcome.spaceUid === undefined
-					? {}
-					: {
-							spaceUid: outcome.spaceUid,
-							spaceTitle: spaces.find(({ uid }) => uid === outcome.spaceUid)?.title,
-						}),
 				quantity: outcome.quantity,
-				...(outcome.position === undefined
-					? {}
-					: {
-							position: outcome.position,
-						}),
+				placement: outcome.placement,
+				position: outcome.position,
+				destination: outcome.destination,
+				destinationLabel:
+					outcome.destination === undefined
+						? undefined
+						: readDropDestinationLabelFn(outcome.destination, spaces),
+				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 				enable: outcome.enable,
 				disable: outcome.disable,
-				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
+				activeRuleHints: [],
 			}),
 		)
 		.exhaustive();

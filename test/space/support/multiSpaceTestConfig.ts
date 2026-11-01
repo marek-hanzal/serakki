@@ -28,6 +28,7 @@ const guaranteedOutput = (itemId: string) => [
 				type: "guaranteed" as const,
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item" as const,
 						itemUid: itemId,
 						quantity: {
@@ -114,15 +115,50 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			}),
 			merge: [
 				{
+					uid: "merge:d7d0caee3bc39f74b1222d8c",
+					on: "dragged" as const,
+					first: "dragged",
 					target: {
 						type: "item",
 						itemUid: "mergeTarget",
 					},
-					action: "consume",
-					effect: "keep",
+					dragged: [
+						{
+							lineUid: "merge-line:d7d0caee3bc39f74b1222d8c:dragged",
+							weight: 1,
+						},
+					],
 				},
 			],
-			lines: [],
+			lines: [
+				...[],
+				{
+					uid: "merge-line:d7d0caee3bc39f74b1222d8c:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 		},
 		mergeTarget: {
 			...constantConditions,

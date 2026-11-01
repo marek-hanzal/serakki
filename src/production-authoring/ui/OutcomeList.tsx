@@ -79,6 +79,19 @@ const readOutcomeAddOptionsFn = (
 				}),
 		},
 		{
+			id: "replace",
+			label: "Replace",
+			description:
+				"Replace Self in place, preserving its exact identity and Inventory rooms.",
+			icon: <Layers className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "replace",
+					itemUid: "",
+					...conditions,
+				}),
+		},
+		{
 			id: "stack",
 			label: "Stack",
 			description: "Preserve this exact Item asleep beneath a fresh active form.",
@@ -240,6 +253,7 @@ export const OutcomeList = ({
 	const invalidOutcomeFocus = useFormValidationFocus(value);
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
+			selfItemUid: null,
 			outcome,
 			ownerItem,
 			items,
@@ -311,7 +325,11 @@ export const OutcomeList = ({
 								: match(value[index])
 										.with(
 											{
-												type: P.union("item", "stack"),
+												type: P.union("stack", "replace"),
+											},
+											{
+												type: "item",
+												subject: "item",
 											},
 											({ itemUid }) => items.get(itemUid),
 										)

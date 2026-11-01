@@ -1,3 +1,5 @@
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
@@ -21,6 +23,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
+	...constantConditions,
 	ui: "simple-production",
 	trigger: "open",
 	uid: id,
@@ -114,36 +117,113 @@ const createLifecycleConfig = ({
 		type: "item" as const,
 		itemUid: "target",
 	};
-	const merge: MergeSchema.Type =
-		effect === "replace"
-			? {
-					target: targetSelector,
-					action,
-					effect,
-					result: "result",
-				}
+	const merge: MergeSchema.Type = {
+		uid: "lifecycle-merge",
+		on: "dragged",
+		first: action === "consume" ? "dragged" : "target",
+		target: targetSelector,
+		dragged: [
+			{
+				lineUid: "lifecycle-dragged",
+				weight: 1,
+			},
+		],
+		...(effect === "keep"
+			? {}
 			: {
-					target: targetSelector,
-					action,
-					effect,
-				};
-	const source = sourceProducer
-		? producerItem({
-				id: "source",
-				merge: [
-					merge,
-				],
-				selectorItemId: sourceInputItemId,
-			})
-		: {
-				...baseItem({
-					id: "source",
+					receiver: [
+						{
+							lineUid: "lifecycle-target",
+							weight: 1,
+						},
+					],
 				}),
-				merge: [
-					merge,
+	};
+	const source = ItemSchema.parse(
+		sourceProducer
+			? producerItem({
+					id: "source",
+					merge: [
+						merge,
+					],
+					selectorItemId: sourceInputItemId,
+				})
+			: {
+					...baseItem({
+						id: "source",
+					}),
+					merge: [
+						merge,
+					],
+					lines: [],
+				},
+	);
+
+	source.lines.push(
+		LineSchema.parse({
+			...constantLineConditions,
+			uid: "lifecycle-dragged",
+			title: "Dragged Item",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					...constantLineConditions,
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								action === "consume"
+									? {
+											type: "remove",
+											...constantLineConditions,
+										}
+									: {
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											...constantLineConditions,
+										},
+							],
+						},
+					],
+				},
+			],
+		}),
+	);
+	if (effect !== "keep")
+		source.lines.push(
+			LineSchema.parse({
+				...constantLineConditions,
+				uid: "lifecycle-target",
+				title: "Target Item",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						...constantLineConditions,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									effect === "replace"
+										? {
+												type: "replace",
+												itemUid: "result",
+												...constantLineConditions,
+											}
+										: {
+												type: "remove",
+												...constantLineConditions,
+											},
+								],
+							},
+						],
+					},
 				],
-				lines: [],
-			};
+			}),
+		);
+
 	const target = match({
 		targetProducer,
 		targetDurationMs,
@@ -616,7 +696,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		if (Result.isFailure(result.attempt)) {
 			expect(result.attempt.failure).toMatchObject({
 				_tag: "JobOwnerBusyError",
-				ownerItemId: "runtime:source",
+				ownerItemId: "runtime:child",
 				requestIds: [
 					"request:child",
 				],
@@ -625,7 +705,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		expect(result.runtime).toEqual(result.before);
 	});
 
-	it("allows keep on a busy target but rejects remove or replace", () => {
+	it("keeps a busy target, removes it with Job cleanup, and rejects Replace", () => {
 		for (const effect of [
 			"keep",
 			"remove",
@@ -692,6 +772,13 @@ describe("mergeItemsFx participant lifecycle", () => {
 				expect(
 					result.after.items.find((item) => item.id === "runtime:target")?.item.uid,
 				).toBe("target");
+			} else if (effect === "remove") {
+				expect(Result.isSuccess(result.attempt)).toBe(true);
+				expect(result.after.jobs).toEqual([]);
+				expect(result.after.items.some(({ id }) => id === "runtime:target")).toBe(false);
+				expect(
+					result.after.items.find(({ id }) => id === "runtime:material")?.location.scope,
+				).toBe("board");
 			} else {
 				expect(Result.isFailure(result.attempt)).toBe(true);
 				if (Result.isFailure(result.attempt)) {
@@ -702,7 +789,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		}
 	});
 
-	it("preserves a stateful use source and its stored input but consumes both identities", () => {
+	it("preserves a moved source and releases its buffered input on explicit Remove", () => {
 		for (const action of [
 			"use",
 			"consume",
@@ -819,8 +906,9 @@ describe("mergeItemsFx participant lifecycle", () => {
 				expect(Result.isSuccess(result.attempt)).toBe(true);
 				expect(result.after.items.some((item) => item.id === "runtime:source")).toBe(false);
 				expect(
-					result.after.items.some((item) => item.id === "runtime:source:material"),
-				).toBe(false);
+					result.after.items.find((item) => item.id === "runtime:source:material")
+						?.location.scope,
+				).toBe("board");
 				expect(result.after.defaultProductionByOwnerItemId).toEqual({});
 			}
 		}
@@ -982,7 +1070,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		config.items.source.conditions = structuredClone(constantConditions.conditions);
 		const merge = config.items.source.merge?.[0];
 		if (merge === undefined) throw new Error("Expected the replacement merge.");
-		merge.outcome = [
+		config.items.source.lines.find(({ uid }) => uid === "lifecycle-dragged")!.outcome = [
 			{
 				weight: 1,
 				...constantOutcomeConditions,

@@ -1,4 +1,8 @@
 import {
+	secondReplacementBinding,
+	targetOutcomeBindingFn,
+} from "./PositionedItemMerge.test/fixture";
+import {
 	constantConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
@@ -55,7 +59,8 @@ it("places then consumes a remote output through canonical replacement in one pu
 			type: "item:merged",
 			sourceItemUid: "source",
 			targetItemId: "target",
-			resultItemUid: "result",
+			on: "dragged",
+			mergeUid: replaceRule.rule.uid,
 			via: "placement",
 			targetLocation: locationFn(1),
 		}),
@@ -99,12 +104,81 @@ it.each([
 
 it("never merges a newly placed identity with itself even when its selector matches", () => {
 	const config = configFn({
-		target: {
-			type: "item",
-			itemUid: "source",
+		rule: {
+			uid: "merge:bfa400232821d9b3c8606357",
+			on: "dragged" as const,
+			first: "dragged",
+			target: {
+				type: "item",
+				itemUid: "source",
+			},
+			dragged: [
+				{
+					lineUid: "merge-line:bfa400232821d9b3c8606357:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:bfa400232821d9b3c8606357:target",
+					weight: 1,
+				},
+			],
 		},
-		action: "consume",
-		effect: "remove",
+		lines: [
+			{
+				uid: "merge-line:bfa400232821d9b3c8606357:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+			{
+				uid: "merge-line:bfa400232821d9b3c8606357:target",
+				title: "target Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -133,14 +207,7 @@ it("never merges a newly placed identity with itself even when its selector matc
 it("settles quantity in order against the same target's evolving definition", () => {
 	const config = configFn([
 		replaceRule,
-		{
-			...replaceRule,
-			target: {
-				type: "item",
-				itemUid: "result",
-			},
-			result: "output",
-		},
+		secondReplacementBinding,
 	]);
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -210,12 +277,49 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 				...base.items.target,
 				merge: [
 					{
-						action: "space",
-						space: {
-							type: "space",
-							spaceUid: "room-2",
-						},
-						effect: "keep",
+						uid: "merge:9c2f0be9b4933f3bc477578d",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:9c2f0be9b4933f3bc477578d:dragged",
+								weight: 1,
+							},
+						],
+					},
+				],
+				lines: [
+					{
+						uid: "merge-line:9c2f0be9b4933f3bc477578d:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-2",
+												},
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			},
@@ -262,23 +366,24 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 	expect(result.events).toContainEqual(
 		expect.objectContaining({
 			type: "item:merged",
-			action: "space",
+			on: "received",
 			via: "placement",
 		}),
 	);
 });
 
 it("rolls back earlier outcomes and target replacement when merge output cannot fit", () => {
-	const config = configFn({
-		...replaceRule,
-		outcome: tableFn([
-			{
-				...dropFn(4),
-				position: undefined,
-				itemUid: "output",
-			},
-		]),
-	});
+	const config = configFn(
+		targetOutcomeBindingFn(
+			tableFn([
+				{
+					...dropFn(4),
+					position: undefined,
+					itemUid: "output",
+				},
+			]),
+		),
+	);
 	const rejection = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("target", "target", 1);
@@ -288,7 +393,10 @@ it("rolls back earlier outcomes and target replacement when merge output cannot 
 				{
 					...dropFn(),
 					position: undefined,
-					spaceUid: "home",
+					destination: {
+						type: "space",
+						spaceUid: "home",
+					},
 					itemUid: "output",
 				},
 				dropFn(),
@@ -310,18 +418,19 @@ it("rolls back earlier outcomes and target replacement when merge output cannot 
 });
 
 it("does not resurrect later quantity identities destroyed by a nested Space reset", () => {
-	const base = configFn({
-		...replaceRule,
-		outcome: tableFn([
-			{
-				type: "space-reset",
-				spaceUid: "empty",
-				targetSpaceUid: "remote",
-				...constantOutcomeConditions,
-				disable: "condition:source-in-stack",
-			},
-		]),
-	});
+	const base = configFn(
+		targetOutcomeBindingFn(
+			tableFn([
+				{
+					type: "space-reset",
+					spaceUid: "empty",
+					targetSpaceUid: "remote",
+					...constantOutcomeConditions,
+					disable: "condition:source-in-stack",
+				},
+			]),
+		),
+	);
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {

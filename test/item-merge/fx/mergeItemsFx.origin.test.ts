@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -10,7 +11,6 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 
 const targetLocation = {
 	scope: "board" as const,
@@ -23,13 +23,14 @@ const targetLocation = {
 	},
 };
 const runMergeFx = (
-	rule: MergeSchema.Type,
+	binding: createMergeTestConfig.Binding,
 	config = createMergeTestConfig({
 		board: {
 			width: 9,
 			height: 3,
 		},
-		rule,
+		rule: binding.rule,
+		lines: binding.lines,
 	}),
 ) =>
 	Effect.gen(function* () {
@@ -69,15 +70,84 @@ describe("merge interaction origin", () => {
 	it("emits a removed receiver's burst at its captured cell and returns the same tool beside it", () => {
 		const runtime = Effect.runSync(
 			runMergeFx({
-				target: {
-					type: "item",
-					itemUid: "target",
+				rule: {
+					uid: "merge:699d61617eb609a046e2ddf5",
+					on: "dragged" as const,
+					first: "target",
+					target: {
+						type: "item",
+						itemUid: "target",
+					},
+					dragged: [
+						{
+							lineUid: "merge-line:699d61617eb609a046e2ddf5:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:699d61617eb609a046e2ddf5:target",
+							weight: 1,
+						},
+					],
 				},
-				action: "use",
-				effect: "remove",
-				outcome: guaranteedMergeOutput({
-					quantity: 3,
-				}),
+				lines: [
+					{
+						uid: "merge-line:699d61617eb609a046e2ddf5:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: OutcomeTableSchema.parse(
+							guaranteedMergeOutput({
+								quantity: 3,
+							}).map((set) => ({
+								...set,
+								roll: [
+									...set.roll,
+									{
+										type: "guaranteed" as const,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							})),
+						),
+					},
+					{
+						uid: "merge-line:699d61617eb609a046e2ddf5:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
 			}),
 		);
 		const output = runtime.items.filter((item) => item.item.uid === "output");
@@ -109,14 +179,81 @@ describe("merge interaction origin", () => {
 	it("emits beside a replaced receiver even after the dragged source is consumed", () => {
 		const runtime = Effect.runSync(
 			runMergeFx({
-				target: {
-					type: "item",
-					itemUid: "target",
+				rule: {
+					uid: "merge:5ec78399d07dbea380a721ae",
+					on: "dragged" as const,
+					first: "dragged",
+					target: {
+						type: "item",
+						itemUid: "target",
+					},
+					dragged: [
+						{
+							lineUid: "merge-line:5ec78399d07dbea380a721ae:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:5ec78399d07dbea380a721ae:target",
+							weight: 1,
+						},
+					],
 				},
-				action: "consume",
-				effect: "replace",
-				result: "result",
-				outcome: guaranteedMergeOutput(),
+				lines: [
+					{
+						uid: "merge-line:5ec78399d07dbea380a721ae:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:5ec78399d07dbea380a721ae:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: OutcomeTableSchema.parse(
+							guaranteedMergeOutput().map((set) => ({
+								...set,
+								roll: [
+									{
+										type: "guaranteed" as const,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+									...set.roll,
+								],
+							})),
+						),
+					},
+				],
 			}),
 		);
 		expect(runtime.items.find((item) => item.id === "tool")).toBeUndefined();
@@ -133,25 +270,94 @@ describe("merge interaction origin", () => {
 		).toBe(1);
 	});
 
-	it("evaluates set and result gates at the receiver in the pinned snapshot before removal", () => {
+	it("evaluates dragged set and result gates at its own pinned origin after target removal", () => {
 		const outcome = guaranteedMergeOutput();
 		outcome[0].enable = "condition:target-at-origin";
 		outcome[0].roll[0].outcome[0].enable = "condition:target-at-origin";
 		const rule = {
-			target: {
-				type: "item",
-				itemUid: "target",
+			rule: {
+				uid: "merge:8304509f9a82f34ed913489a",
+				on: "dragged" as const,
+				first: "target",
+				target: {
+					type: "item",
+					itemUid: "target",
+				},
+				dragged: [
+					{
+						lineUid: "merge-line:8304509f9a82f34ed913489a:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:8304509f9a82f34ed913489a:target",
+						weight: 1,
+					},
+				],
 			},
-			action: "use",
-			effect: "remove",
-			outcome,
-		} satisfies MergeSchema.Type;
+			lines: [
+				{
+					uid: "merge-line:8304509f9a82f34ed913489a:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: OutcomeTableSchema.parse(
+						outcome.map((set) => ({
+							...set,
+							roll: [
+								...set.roll,
+								{
+									type: "guaranteed" as const,
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						})),
+					),
+				},
+				{
+					uid: "merge-line:8304509f9a82f34ed913489a:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
+		} satisfies createMergeTestConfig.Binding;
 		const config = createMergeTestConfig({
 			board: {
 				width: 9,
 				height: 3,
 			},
-			rule,
+			...rule,
 		});
 		config.items.source.ruleSets.push({
 			uid: "ruleset:target-at-origin",
@@ -163,7 +369,7 @@ describe("merge interaction origin", () => {
 						distance: "self",
 						selector: {
 							type: "item",
-							itemUid: "target",
+							itemUid: "source",
 						},
 					},
 					not: false,

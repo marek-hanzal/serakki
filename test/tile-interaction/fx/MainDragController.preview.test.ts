@@ -51,8 +51,9 @@ describe("main drag controller: preview", () => {
 				merge,
 			});
 		const sourceRule = {
-			action: "use",
-			effect: "keep",
+			uid: "merge:source",
+			on: "dragged",
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: target.itemUid,
@@ -87,12 +88,9 @@ describe("main drag controller: preview", () => {
 					portal.itemUid,
 					definitionFn(portal.itemUid, [
 						{
-							action: "space",
-							effect: "keep",
-							space: {
-								type: "space",
-								spaceUid: "home",
-							},
+							uid: "merge:portal",
+							on: "received",
+							first: "dragged",
 						},
 					]),
 				],

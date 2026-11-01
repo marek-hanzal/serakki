@@ -22,13 +22,17 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					type: "guaranteed",
 					outcome: [
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "producer",
 							quantity: {
 								min: 1,
 								max: 1,
 							},
-							spaceUid: "target",
+							destination: {
+								type: "space",
+								spaceUid: "target",
+							},
 							position: {
 								x: 2,
 								y: 1,
@@ -44,13 +48,19 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 		...createSimpleItem("producer"),
 		merge: [
 			{
-				action: "use",
+				uid: "merge:position",
+				on: "dragged",
+				first: "dragged",
 				target: {
 					type: "item",
 					itemUid: "producer",
 				},
-				effect: "keep",
-				outcome,
+				dragged: [
+					{
+						lineUid: "line:test",
+						weight: 1,
+					},
+				],
 			},
 		],
 		lines: [
@@ -143,40 +153,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			],
 			source: "/game/game.json",
 		},
-		{
-			path: [
-				"items",
-				"producer",
-				"merge",
-				0,
-				"outcome",
-				0,
-				"roll",
-				0,
-				"outcome",
-				0,
-				"position",
-				"x",
-			],
-			source: "/game/game.json",
-		},
-		{
-			path: [
-				"items",
-				"producer",
-				"merge",
-				0,
-				"outcome",
-				0,
-				"roll",
-				0,
-				"outcome",
-				0,
-				"position",
-				"y",
-			],
-			source: "/game/game.json",
-		},
 	]);
 	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toThrow();
 	if (compilation.config === undefined)
@@ -205,13 +181,17 @@ it("rejects a missing named destination instead of applying the project dimensio
 								type: "guaranteed",
 								outcome: [
 									{
+										subject: "item" as const,
 										type: "item",
 										itemUid: "producer",
 										quantity: {
 											min: 1,
 											max: 1,
 										},
-										spaceUid: "target",
+										destination: {
+											type: "space",
+											spaceUid: "target",
+										},
 										position: {
 											x: 2,
 											y: 2,

@@ -79,6 +79,6 @@ export const searchProjectFn = () => {
 		durationMs: 5000,
 		lines: [],
 	};
-	requireConfigItem(project.config, "A").merge![0].action = "use";
+	requireConfigItem(project.config, "A").merge![0].first = "target";
 	return project;
 };

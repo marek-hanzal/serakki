@@ -1,3 +1,6 @@
+import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
@@ -12,14 +15,43 @@ import { FactList } from "~/ui/ui/FactList";
 export const LineReferencesDetail = ({
 	item,
 	value,
+	mergeUse,
 }: {
 	readonly item: ItemSchema.Type;
+	readonly mergeUse?: Pick<
+		Extract<
+			ItemLineUse,
+			{
+				type: "merge";
+			}
+		>,
+		"sourceUid" | "mergeBranch"
+	>;
 	readonly value: readonly {
 		readonly lineUid: LineReferenceSchema.Type["lineUid"];
 		readonly weight?: LineReferenceSchema.Type["weight"];
 	}[];
 }) => {
 	const project = useStudioProject();
+	const selfItemUidFn = (lineUid: string) => {
+		const subjects = readItemLineSubjectsFn({
+			item,
+			lineUid,
+			items: [
+				...project.config.itemById.values(),
+			],
+			executionUid:
+				mergeUse === undefined
+					? undefined
+					: readItemLineUseUidFn({
+							type: "merge",
+							uid: mergeUse.sourceUid,
+							branch: mergeUse.mergeBranch,
+							lineUid,
+						}),
+		});
+		return subjects.length === 1 ? subjects[0].uid : null;
+	};
 	const lines = value.map(({ lineUid }) => item.lines.find(({ uid }) => uid === lineUid));
 	return (
 		<StudioCollectionSelector
@@ -45,6 +77,7 @@ export const LineReferencesDetail = ({
 				) : (
 					<ProductionLineOption
 						ownerItem={item}
+						selfItemUid={selfItemUidFn(line.uid)}
 						line={line}
 						label={label}
 						items={project.config.itemById}
@@ -67,6 +100,16 @@ export const LineReferencesDetail = ({
 						<ProductionLineDetail
 							item={item}
 							line={line}
+							executionUid={
+								mergeUse === undefined
+									? undefined
+									: readItemLineUseUidFn({
+											type: "merge",
+											uid: mergeUse.sourceUid,
+											branch: mergeUse.mergeBranch,
+											lineUid: line.uid,
+										})
+							}
 						/>
 					</div>
 				);

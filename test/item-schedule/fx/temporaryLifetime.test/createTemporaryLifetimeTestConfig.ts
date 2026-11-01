@@ -28,6 +28,7 @@ const guaranteedOutput = ({ itemId }: { itemId: string }) => [
 				type: "guaranteed" as const,
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item" as const,
 						itemUid: itemId,
 						quantity: {

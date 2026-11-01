@@ -98,6 +98,7 @@ export const createCounterPaymentConfigFn = () => {
 										type: "guaranteed",
 										outcome: [
 											{
+												subject: "item" as const,
 												type: "item",
 												itemUid: "tool",
 												quantity: {

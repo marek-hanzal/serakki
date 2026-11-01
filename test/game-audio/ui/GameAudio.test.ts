@@ -442,10 +442,10 @@ describe("GameAudio", () => {
 					sourceItemUid: moved.itemUid,
 					targetItemId: "runtime:target",
 					targetItemUid: "target",
-					action: "use",
-					effect: "keep",
 					via: "move",
 					targetLocation: moved.location,
+					on: "dragged" as const,
+					mergeUid: "merge:test",
 				},
 				{
 					...placed,

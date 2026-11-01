@@ -13,6 +13,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 type OutputInput = z.input<typeof OutcomeTableSchema>;
 
 const fixedDrop = (itemUid: string, quantity = 1) => ({
+	subject: "item" as const,
 	type: "item" as const,
 	itemUid,
 	placement: "drop" as const,

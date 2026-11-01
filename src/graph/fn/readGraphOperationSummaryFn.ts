@@ -1,5 +1,4 @@
-import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 
@@ -11,7 +10,7 @@ export const readGraphOperationSummaryFn = (
 	const outcomes = match(operation)
 		.with(
 			{
-				kind: P.union("line", "merge"),
+				kind: "line",
 			},
 			({ data }) => data.outcome,
 		)
@@ -28,32 +27,74 @@ export const readGraphOperationSummaryFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution }) => ({
-				...base,
-				kind: "line",
-				title: data.title,
-				lineUid: data.uid,
-				artworkUid: execution?.type === "production" ? execution.artwork : undefined,
-				runtimeSeconds:
-					execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
-				executionUid: execution?.uid,
-				consumer: execution?.type,
-				reactionTitle: execution?.type === "reaction" ? execution.reactionTitle : undefined,
-				reactionConditionUid:
-					execution?.type === "reaction" ? execution.conditionUid : undefined,
-				default: execution?.default,
-				trigger: execution?.trigger,
-				...(execution?.terminationCause === undefined
-					? {}
-					: {
-							terminationCause: execution?.terminationCause,
+			({ data, execution, selfItemUids }) => {
+				const executionSummary = match(execution)
+					.returnType<
+						Partial<
+							Extract<
+								GraphDiscoveryOperation,
+								{
+									kind: "line";
+								}
+							>
+						>
+					>()
+					.with(
+						{
+							type: "production",
+						},
+						({ artwork }) => ({
+							artworkUid: artwork,
 						}),
-				weight: execution?.weight,
-				showConditionUid: execution?.show,
-				hideConditionUid: execution?.hide,
-				enableConditionUid: data.enable,
-				disableConditionUid: data.disable,
-			}),
+					)
+					.with(
+						{
+							type: "merge",
+						},
+						({ sourceUid, mergeBranch }) => ({
+							mergeUid: sourceUid,
+							mergeBranch,
+						}),
+					)
+					.with(
+						{
+							type: "reaction",
+						},
+						({ reactionTitle, conditionUid }) => ({
+							reactionTitle,
+							reactionConditionUid: conditionUid,
+						}),
+					)
+					.otherwise(() => ({}));
+				return {
+					...base,
+					kind: "line",
+					title: data.title,
+					lineUid: data.uid,
+					selfItemUids,
+					artworkUid: executionSummary.artworkUid,
+					runtimeSeconds:
+						execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
+					executionUid: execution?.uid,
+					consumer: execution?.type,
+					mergeUid: executionSummary.mergeUid,
+					mergeBranch: executionSummary.mergeBranch,
+					reactionTitle: executionSummary.reactionTitle,
+					reactionConditionUid: executionSummary.reactionConditionUid,
+					default: execution?.default,
+					trigger: execution?.trigger,
+					...(execution?.terminationCause === undefined
+						? {}
+						: {
+								terminationCause: execution?.terminationCause,
+							}),
+					weight: execution?.weight,
+					showConditionUid: execution?.show,
+					hideConditionUid: execution?.hide,
+					enableConditionUid: data.enable,
+					disableConditionUid: data.disable,
+				};
+			},
 		)
 		.with(
 			{
@@ -63,28 +104,14 @@ export const readGraphOperationSummaryFn = (
 				...base,
 				kind: "merge",
 				title: `${ownerTitle} · Merge`,
-				action: data.action,
-				effect: data.effect,
-				ownership: match(data)
-					.returnType<"source" | "receiver">()
-					.with(
-						{
-							action: "space",
-						},
-						() => "receiver",
-					)
-					.otherwise(() => "source"),
-				...match(data)
-					.with(
-						{
-							action: "space",
-						},
-						({ space }) => ({
-							destination: readGraphSpaceDestinationIdFn(space),
-						}),
-					)
-					.otherwise(({ target }) =>
-						match(target)
+				on: data.on,
+				first: data.first,
+				draggedLineCount: data.dragged?.length ?? 0,
+				targetLineCount: data.receiver?.length ?? 0,
+				ownership: data.on === "received" ? "receiver" : "source",
+				...(data.on === "received"
+					? {}
+					: match(data.target)
 							.with(
 								{
 									type: "item",
@@ -101,26 +128,7 @@ export const readGraphOperationSummaryFn = (
 									targetGroup: group,
 								}),
 							)
-							.exhaustive(),
-					),
-				...match(data)
-					.with(
-						{
-							effect: "stack",
-						},
-						({ result }) => ({
-							stackForm: `item:${result}`,
-						}),
-					)
-					.with(
-						{
-							effect: "replace",
-						},
-						({ result }) => ({
-							replacement: `item:${result}`,
-						}),
-					)
-					.otherwise(() => ({})),
+							.exhaustive()),
 			}),
 		)
 		.with(

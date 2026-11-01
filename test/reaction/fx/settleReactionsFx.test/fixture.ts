@@ -91,17 +91,54 @@ export const createReactionConfigFn = ({
 	height?: number;
 } = {}) => {
 	const base = createMergeTestConfig({
+		lines: [
+			{
+				uid: "merge-line:1910a1f251d920c999ff143a:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
 		board: {
 			width,
 			height,
 		},
 		rule: {
+			uid: "merge:1910a1f251d920c999ff143a",
+			on: "dragged" as const,
+			first: "target",
 			target: {
 				type: "item",
 				itemUid: "target",
 			},
-			action: "use",
-			effect: "keep",
+			dragged: [
+				{
+					lineUid: "merge-line:1910a1f251d920c999ff143a:dragged",
+					weight: 1,
+				},
+			],
 		},
 	});
 	const sensor = conditionFn({
@@ -293,6 +330,7 @@ export const createReactionChanceConfigFn = () => {
 										chance: 0.5,
 										outcome: [
 											{
+												subject: "item" as const,
 												type: "item",
 												itemUid: "output",
 												quantity: {
@@ -300,7 +338,10 @@ export const createReactionChanceConfigFn = () => {
 													max: 1,
 												},
 												placement: "drop",
-												spaceUid: "home",
+												destination: {
+													type: "space",
+													spaceUid: "home",
+												},
 												position: {
 													x: 0,
 													y: 0,
@@ -319,13 +360,80 @@ export const createReactionChanceConfigFn = () => {
 				...base.items.output,
 				merge: [
 					{
+						uid: "merge:afeaeaa6d49eb1e34a40c33f",
+						on: "dragged" as const,
+						first: "dragged",
 						target: {
 							type: "item",
 							itemUid: "source",
 						},
-						action: "consume",
-						effect: "replace",
-						result: "source",
+						dragged: [
+							{
+								lineUid: "merge-line:afeaeaa6d49eb1e34a40c33f:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:afeaeaa6d49eb1e34a40c33f:target",
+								weight: 1,
+							},
+						],
+					},
+				],
+				lines: [
+					{
+						uid: "merge-line:afeaeaa6d49eb1e34a40c33f:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "source",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:afeaeaa6d49eb1e34a40c33f:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			},
@@ -498,6 +606,7 @@ export const createReactionBlockedConfigFn = () => {
 					outcome: outcomeTableFn([
 						addCounterFn("hits"),
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "output",
 							placement: "drop",

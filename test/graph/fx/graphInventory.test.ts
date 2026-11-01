@@ -41,21 +41,107 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			B: itemFn("B", {
 				merge: [
 					{
-						action: "space",
-						effect: "keep",
-						space,
+						uid: "merge:077e12363eeabad3e1ebab2f",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:077e12363eeabad3e1ebab2f:dragged",
+								weight: 1,
+							},
+						],
 					},
+				],
+				lines: [
+					...[
+						{
+							uid: "merge-line:077e12363eeabad3e1ebab2f:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination:
+														typeof space === "object" &&
+														space.type === "inventory"
+															? {
+																	...space,
+																	owner: "merge-target" as const,
+																}
+															: space,
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
 				],
 			}),
 			C: itemFn("C", {
+				lines: [
+					{
+						uid: "merge-line:b98c46884837e6d111a44184:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													...{
+														type: "inventory",
+														spaceUid: "missing",
+													},
+													owner: "merge-target",
+												},
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
 				merge: [
 					{
-						action: "space",
-						effect: "keep",
-						space: {
-							type: "inventory",
-							spaceUid: "missing",
-						},
+						uid: "merge:b98c46884837e6d111a44184",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:b98c46884837e6d111a44184:dragged",
+								weight: 1,
+							},
+						],
 					},
 				],
 			}),
@@ -119,13 +205,19 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			}),
 			expect.objectContaining({
 				from: "item:B",
-				kind: "merge-space",
+				kind: "item-space",
 				source: [
 					"items",
 					"B",
-					"merge",
+					"lines",
 					0,
-					"space",
+					"outcome",
+					0,
+					"roll",
+					0,
+					"outcome",
+					0,
+					"destination",
 					"spaceUid",
 				],
 			}),
@@ -183,7 +275,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					participant: recipeId,
-					role: "output",
 				}),
 			),
 		),
@@ -192,10 +283,10 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		"item:A",
 		"item:B",
 	]);
-	expect(operations.operations.find(({ kind }) => kind === "merge")).toMatchObject({
+	expect(operations.operations.find(({ owner }) => owner === "item:B")).toMatchObject({
 		owner: "item:B",
-		destination: recipeId,
-		ownership: "receiver",
+		consumer: "merge",
+		mergeBranch: "dragged",
 	});
 	expect(operations.nodes.find(({ id }) => id === recipeId)).toMatchObject({
 		spaceUid: "T",
@@ -293,7 +384,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					participant: "item:Source",
-					role: "output",
 				}),
 			),
 		),

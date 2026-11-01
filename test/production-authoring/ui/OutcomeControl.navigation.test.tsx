@@ -114,6 +114,7 @@ it("edits a set's Condition without changing the selected set's outcomes", async
 					type: "guaranteed",
 					outcome: [
 						{
+							subject: "item" as const,
 							itemUid: "ore",
 							type: "item",
 							quantity: {

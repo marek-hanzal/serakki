@@ -85,9 +85,8 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 
 			return {
 				kind: DropItemResultKind.Merge,
-				action: result.event.action,
-				effect: result.event.effect,
-				resultItemUid: result.event.resultItemUid,
+				mergeUid: result.event.mergeUid,
+				on: result.event.on,
 				source: {
 					itemId: result.sourceBefore.id,
 					previousRevision: result.sourceBefore.revision,
@@ -158,7 +157,9 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 				),
 		}),
 		Effect.catchTags({
-			PreviousSpaceUnavailableError: rejectBlockedFx,
+			MergeUnavailableError: rejectBlockedFx,
+			InputRunPlanInvalidError: rejectBlockedFx,
+			DropDestinationUnavailableError: rejectBlockedFx,
 			SpaceNotFoundError: rejectBlockedFx,
 			ItemStatefulError: rejectBlockedFx,
 			ItemStackDepthExceededError: rejectBlockedFx,

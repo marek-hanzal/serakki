@@ -1,12 +1,9 @@
-import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
-import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
-import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
+import type { applyOutcomeFx } from "~/outcome/fx/applyOutcomeFx";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
-import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 export namespace attemptJobCompletionFx {
@@ -18,11 +15,7 @@ export namespace attemptJobCompletionFx {
 	export type Result =
 		| {
 				type: "blocked";
-				error:
-					| PlacementUnavailableError
-					| SpaceNotFoundError
-					| ItemOutcomeMergeUnavailableError
-					| ItemStackDepthExceededError;
+				error: applyOutcomeFx.Block;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -37,6 +30,11 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 	jobId,
 	runtime,
 }: attemptJobCompletionFx.Props) {
+	const blockedFn = (error: applyOutcomeFx.Block): attemptJobCompletionFx.Result => ({
+		type: "blocked",
+		error,
+		runtime,
+	});
 	return yield* completeJobTransitionFx({
 		jobId,
 		runtime,
@@ -50,30 +48,15 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
-			ItemStackDepthExceededError: (error) =>
-				Effect.succeed({
-					type: "blocked",
-					error,
-					runtime,
-				} satisfies attemptJobCompletionFx.Result),
-			ItemOutcomeMergeUnavailableError: (error) =>
-				Effect.succeed({
-					type: "blocked",
-					error,
-					runtime,
-				} satisfies attemptJobCompletionFx.Result),
-			PlacementUnavailableError: (error) =>
-				Effect.succeed({
-					type: "blocked",
-					error,
-					runtime,
-				} satisfies attemptJobCompletionFx.Result),
-			SpaceNotFoundError: (error) =>
-				Effect.succeed({
-					type: "blocked",
-					error,
-					runtime,
-				} satisfies attemptJobCompletionFx.Result),
+			ItemStackDepthExceededError: (error) => Effect.succeed(blockedFn(error)),
+			ItemOutcomeMergeUnavailableError: (error) => Effect.succeed(blockedFn(error)),
+			PlacementUnavailableError: (error) => Effect.succeed(blockedFn(error)),
+			SpaceNotFoundError: (error) => Effect.succeed(blockedFn(error)),
+			MergeUnavailableError: (error) => Effect.succeed(blockedFn(error)),
+			InputRunPlanInvalidError: (error) => Effect.succeed(blockedFn(error)),
+			ItemStatefulError: (error) => Effect.succeed(blockedFn(error)),
+			JobOwnerBusyError: (error) => Effect.succeed(blockedFn(error)),
+			DropDestinationUnavailableError: (error) => Effect.succeed(blockedFn(error)),
 		}),
 	);
 });

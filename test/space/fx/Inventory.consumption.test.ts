@@ -65,6 +65,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 							type: "guaranteed",
 							outcome: [
 								{
+									subject: "item" as const,
 									type: "item",
 									itemUid: "token",
 									placement: "drop",
@@ -247,14 +248,81 @@ it("removing a container releases its passive input but destroys the room after 
 	});
 	config.items.upgrade!.merge = [
 		{
-			action: "consume",
+			uid: "merge:06388f2c16350ac2ea534baf",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "warehouse",
 			},
-			effect: "remove",
+			dragged: [
+				{
+					lineUid: "merge-line:06388f2c16350ac2ea534baf:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:06388f2c16350ac2ea534baf:target",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items.upgrade!.lines.push(
+		{
+			uid: "merge-line:06388f2c16350ac2ea534baf:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:06388f2c16350ac2ea534baf:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	);
 	const state = inventoryStateFn([
 		{
 			id: "first",

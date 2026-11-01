@@ -65,6 +65,7 @@ export const fixtureFn = () => {
 							type: "guaranteed",
 							outcome: [
 								{
+									subject: "item" as const,
 									type: "item",
 									itemUid: "upgrade",
 									quantity: {
@@ -74,9 +75,13 @@ export const fixtureFn = () => {
 									...constantOutcomeConditions,
 								},
 								{
+									subject: "item" as const,
 									type: "item",
 									itemUid: "token",
-									spaceUid: "room",
+									destination: {
+										type: "space",
+										spaceUid: "room",
+									},
 									quantity: {
 										min: 2,
 										max: 2,

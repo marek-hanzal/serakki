@@ -14,42 +14,144 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						durationMs: 1000,
 					},
 					lines: [
-						lineFn("line", {
-							input: [
-								{
-									type: "materials",
-									query: queryFn("provider"),
-									quantity: {
-										min: 1,
-										max: 1,
+						...[
+							lineFn("line", {
+								input: [
+									{
+										type: "materials",
+										query: queryFn("provider"),
+										quantity: {
+											min: 1,
+											max: 1,
+										},
 									},
-								},
-							],
+								],
+								outcome: [
+									{
+										...outputFn("product")[0],
+										enable: "guard-condition",
+									},
+								],
+							}),
+						],
+						{
+							uid: "merge-line:ea8a83bb65401990e94b62f9:target",
+							title: "target Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
 							outcome: [
 								{
-									...outputFn("product")[0],
-									enable: "guard-condition",
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "replacement",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
 								},
 							],
-						}),
+						},
+						{
+							uid: "merge-line:ea8a83bb65401990e94b62f9:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						{
+							uid: "merge-line:ec705bf9ed7049193eed318b:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "room-9",
+													},
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					],
 					merge: [
 						{
-							action: "consume",
-							effect: "replace",
+							uid: "merge:ea8a83bb65401990e94b62f9",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "target",
 							},
-							result: "replacement",
+							dragged: [
+								{
+									lineUid: "merge-line:ea8a83bb65401990e94b62f9:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:ea8a83bb65401990e94b62f9:target",
+									weight: 1,
+								},
+							],
 						},
 						{
-							action: "space",
-							space: {
-								type: "space",
-								spaceUid: "room-9",
-							},
-							effect: "keep",
+							uid: "merge:ec705bf9ed7049193eed318b",
+							on: "received" as const,
+							first: "dragged",
+							dragged: [
+								{
+									lineUid: "merge-line:ec705bf9ed7049193eed318b:dragged",
+									weight: 1,
+								},
+							],
 						},
 					],
 				}),
@@ -125,12 +227,10 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 			JSON.stringify([
 				"item:A",
 				"merge",
-				0,
+				"merge:ea8a83bb65401990e94b62f9",
 			]),
 		),
 	).toEqual([
-		"output:item:replacement",
-		"output:item:replacement",
 		"owner:item:A",
 		"target:item:target",
 	]);
@@ -139,11 +239,10 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 			JSON.stringify([
 				"item:A",
 				"merge",
-				1,
+				"merge:ec705bf9ed7049193eed318b",
 			]),
 		),
 	).toEqual([
-		"output:space:room-9",
 		"owner:item:A",
 		"target:item:A",
 	]);

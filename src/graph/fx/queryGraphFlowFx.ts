@@ -32,6 +32,9 @@ const readSchedulerFn = (
 			{
 				type: "reaction",
 			},
+			{
+				type: "merge",
+			},
 			() => undefined,
 		)
 		.with(

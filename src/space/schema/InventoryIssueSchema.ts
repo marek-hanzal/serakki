@@ -22,6 +22,7 @@ export const InventoryIssueSchema = z
 			"missing-space",
 			"missing-owner",
 			"uninitialized-instance",
+			"self-contained",
 		]),
 	})
 	.strict()

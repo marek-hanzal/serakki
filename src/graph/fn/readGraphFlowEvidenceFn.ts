@@ -1,5 +1,4 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
@@ -105,8 +104,16 @@ export const readGraphFlowEvidenceFn = (
 							)}; pending until success or noop while true`,
 						],
 					)
+					.with(
+						{
+							type: "merge",
+						},
+						(use) => [
+							`Merge branch=${use.mergeBranch}; mergeUid=${use.sourceUid}; weight=${use.weight}; immediate atomic interaction`,
+						],
+					)
 					.otherwise((execution) => [
-						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${execution.runtimeMs / 1000}; default=${execution.default}`,
+						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
 					]),
 				...LineConditionFields.map(
 					(field) =>
@@ -144,28 +151,41 @@ export const readGraphFlowEvidenceFn = (
 								type: "counter",
 							},
 							(input) => {
-								const ownerItemUid = match(input.target)
+								const ownerItemUids = match(input.target)
 									.with(
 										{
 											type: "self",
 										},
-										() => operation.owner.slice("item:".length),
+										() =>
+											operation.kind === "line"
+												? operation.selfItemUids
+												: undefined,
 									)
 									.with(
 										{
 											type: "query",
 										},
-										({ query }) => query.selector.itemUid,
+										({ query }) => [
+											query.selector.itemUid,
+										],
 									)
 									.exhaustive();
-								return `Input ${index + 1}: Counter ${labelFn(
-									nodes,
-									readGraphLogicIdFn({
-										kind: "counter",
-										ownerItemUid,
-										uid: input.counterUid,
-									}),
-								)}; cost=${input.cost}; one payer when the Line starts`;
+								const counters =
+									ownerItemUids === undefined
+										? `Self local UID ${JSON.stringify(input.counterUid)} on the exact incoming Item`
+										: ownerItemUids
+												.map((ownerItemUid) =>
+													labelFn(
+														nodes,
+														readGraphLogicIdFn({
+															kind: "counter",
+															ownerItemUid,
+															uid: input.counterUid,
+														}),
+													),
+												)
+												.join(" | ");
+								return `Input ${index + 1}: Counter ${counters}; cost=${input.cost}; one payer when the Line starts`;
 							},
 						)
 						.exhaustive(),
@@ -177,25 +197,11 @@ export const readGraphFlowEvidenceFn = (
 				kind: "merge",
 			},
 			({ data }) => [
-				`Merge action=${data.action}; effect=${data.effect}; ownership=${data.action === "space" ? "receiver" : "source"}`,
-				data.action === "space"
-					? `Transport destination: ${labelFn(nodes, readGraphSpaceDestinationIdFn(data.space))}; incoming item identity is unspecified`
+				`Merge on=${data.on}; first=${data.first}; two exact Self branches settle atomically`,
+				data.on === "received"
+					? "Incoming Item definition is unspecified"
 					: `Target: ${selectorFn(data.target, nodes)}`,
-				...(data.effect === "stack"
-					? [
-							`Fresh active form: ${labelFn(nodes, `item:${data.result}`)}; preserve exact receiver asleep`,
-						]
-					: []),
-				...(data.effect === "restore"
-					? [
-							"Retire receiver and restore its immediate predecessor; remove receiver if none exists",
-						]
-					: []),
-				...(data.effect === "replace"
-					? [
-							`Replacement: ${labelFn(nodes, `item:${data.result}`)}`,
-						]
-					: []),
+				`Dragged Lines=${data.dragged?.length ?? 0}; Target Lines=${data.receiver?.length ?? 0}; effects belong to the referenced Lines`,
 			],
 		)
 		.with(
@@ -215,10 +221,7 @@ export const readGraphFlowEvidenceFn = (
 			],
 		)
 		.exhaustive();
-	const table =
-		operation.kind === "line" || operation.kind === "merge"
-			? operation.data.outcome
-			: undefined;
+	const table = operation.kind === "line" ? operation.data.outcome : undefined;
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
 	const set = setIndex === undefined ? undefined : table?.[setIndex];
 	const roll = rollIndex === undefined ? undefined : set?.roll[rollIndex];
@@ -248,6 +251,21 @@ export const readGraphFlowEvidenceFn = (
 	if (outcome !== undefined) {
 		facts.push(
 			match(outcome)
+				.with(
+					{
+						type: "item",
+						subject: "self",
+					},
+					(value) =>
+						`Outcome: Drop Self; placement=${value.placement}; preserves exact identity and state`,
+				)
+				.with(
+					{
+						type: "replace",
+					},
+					() =>
+						"Outcome: Replace Self in place; preserves identity and Inventory bindings",
+				)
 				.with(
 					{
 						type: "time",
@@ -296,9 +314,10 @@ export const readGraphFlowEvidenceFn = (
 				.with(
 					{
 						type: "item",
+						subject: "item",
 					},
 					(value) =>
-						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.spaceUid === undefined ? "" : `; space=${value.spaceUid}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
+						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.destination === undefined ? "" : `; destination=${JSON.stringify(value.destination)}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
 				)
 				.with(
 					{
@@ -332,8 +351,8 @@ export const readGraphFlowEvidenceFn = (
 	return {
 		fromRole,
 		output: match(output.kind)
-			.with("merge-replacement", () => "replacement" as const)
-			.with("merge-stack", () => "stack" as const)
+			.with("replace-outcome", () => "replacement" as const)
+			.with("stack-outcome", () => "stack" as const)
 			.otherwise(() => "outcome" as const),
 		participants,
 		...(scheduling === undefined

@@ -25,8 +25,6 @@ describe("main drag controller: commands", () => {
 		};
 		const result: DropItemResult = {
 			kind: "merge",
-			action: "use",
-			effect: "keep",
 			source,
 			target: {
 				...source,
@@ -37,6 +35,8 @@ describe("main drag controller: commands", () => {
 					itemId: "runtime:target",
 				},
 			},
+			on: "dragged" as const,
+			mergeUid: "merge:test",
 		};
 		mounted.onDrop.mockResolvedValueOnce(result);
 		mounted.onSettledDrop.mockImplementationOnce(() => {

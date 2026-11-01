@@ -54,13 +54,14 @@ export const projectFn = (
 			ids.map((uid) => {
 				const merges = links
 					.filter(([from]) => from === uid)
-					.map(([, to]) => ({
+					.map(([, to], index) => ({
+						uid: `merge:${uid}:${index}`,
+						on: "dragged",
+						first: "dragged",
 						target: {
 							type: "item",
 							itemUid: to,
 						},
-						action: "use",
-						effect: "keep",
 					}));
 				return [
 					uid,

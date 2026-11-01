@@ -37,12 +37,47 @@ const portalConfig = GameConfigSchema.parse({
 			...configInput.items.water,
 			merge: [
 				{
+					uid: "merge:0f21604a7703c7654e8dd9fd",
+					on: "dragged" as const,
+					first: "dragged",
 					target: {
 						type: "item",
 						itemUid: "portal",
 					},
-					action: "consume",
-					effect: "keep",
+					dragged: [
+						{
+							lineUid: "merge-line:0f21604a7703c7654e8dd9fd:dragged",
+							weight: 1,
+						},
+					],
+				},
+			],
+			lines: [
+				{
+					uid: "merge-line:0f21604a7703c7654e8dd9fd:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 		},
@@ -54,36 +89,71 @@ const portalConfig = GameConfigSchema.parse({
 			description: "Portal",
 			merge: [
 				{
+					uid: "merge:0e75e83eaf3629c34ae65138",
+					on: "dragged" as const,
+					first: "dragged",
 					target: {
 						type: "item",
 						itemUid: "stone",
 					},
-					action: "consume",
-					effect: "keep",
+					dragged: [
+						{
+							lineUid: "merge-line:0e75e83eaf3629c34ae65138:dragged",
+							weight: 1,
+						},
+					],
 				},
 			],
 			lines: [
+				...[
+					{
+						...constantLineConditions,
+						uid: "travel",
+						title: "Travel",
+						description: "Travel",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								...constantOutcomeConditions,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space: {
+													type: "space",
+													spaceUid: "room-7",
+												},
+												...constantOutcomeConditions,
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
 				{
-					...constantLineConditions,
-					uid: "travel",
-					title: "Travel",
-					description: "Travel",
+					uid: "merge-line:0e75e83eaf3629c34ae65138:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
 					input: [],
 					outcome: [
 						{
 							weight: 1,
-							...constantOutcomeConditions,
+							enable: "condition:always",
+							disable: "condition:never",
 							roll: [
 								{
 									type: "guaranteed",
 									outcome: [
 										{
-											type: "space",
-											space: {
-												type: "space",
-												spaceUid: "room-7",
-											},
-											...constantOutcomeConditions,
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
 										},
 									],
 								},

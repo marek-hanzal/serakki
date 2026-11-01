@@ -59,10 +59,9 @@ describe("held Move merge target", () => {
 								sourceItemUid: source.itemUid,
 								targetItemId: target.id,
 								targetItemUid: target.itemUid,
-								action: "consume",
-								effect,
-								resultItemUid: effect === "replace" ? "result" : undefined,
 								via: "move",
+								on: "dragged" as const,
+								mergeUid: "merge:test",
 							},
 						],
 						{

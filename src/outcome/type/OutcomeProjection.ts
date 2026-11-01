@@ -1,3 +1,4 @@
+import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -17,6 +18,19 @@ export namespace OutcomeProjection {
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
 	}
+	export interface Replace extends Omit<Stack, "type"> {
+		readonly type: "replace";
+	}
+	export interface SelfDrop {
+		readonly type: "self-drop";
+		readonly placement: PlacementSchema.Type;
+		readonly destination?: DropDestinationSchema.Type;
+		readonly destinationLabel?: string;
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: string;
+		readonly disable?: string;
+	}
+
 	export interface Counter
 		extends Pick<
 			CounterOutcomeSchema.Type,
@@ -59,6 +73,8 @@ export namespace OutcomeProjection {
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
+		readonly destination?: DropDestinationSchema.Type;
+		readonly destinationLabel?: string;
 		readonly spaceUid?: string;
 		readonly spaceTitle?: string;
 		readonly position?: Readonly<PositionSchema.Type>;
@@ -113,6 +129,8 @@ export namespace OutcomeProjection {
 					| Time
 					| Stack
 					| Restore
+					| Replace
+					| SelfDrop
 					| Remove
 					| Counter
 				)[];
@@ -129,6 +147,8 @@ export namespace OutcomeProjection {
 					| Time
 					| Stack
 					| Restore
+					| Replace
+					| SelfDrop
 					| Remove
 					| Counter
 				)[];

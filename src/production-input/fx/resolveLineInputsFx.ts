@@ -16,6 +16,7 @@ export namespace resolveLineInputsFx {
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly materialSource?: "buffers" | "world";
+		readonly priorInput?: readonly InputRun.Plan[];
 	}
 	export type Result = readonly InputRun.Resolution[];
 }
@@ -28,17 +29,28 @@ export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
 	origin,
 	runtime,
 	materialSource = "buffers",
+	priorInput = [],
 }: resolveLineInputsFx.Props) {
 	const materials =
 		materialSource === "world"
 			? resolveQueryMaterialInputsFn({
 					inputs,
+					priorInput,
 					ownerItemId,
 					origin,
 					runtime,
 				})
 			: undefined;
 	const spent = new Map<string, number>();
+	for (const plan of priorInput) {
+		if (plan.type !== "counter") continue;
+		const key = JSON.stringify([
+			plan.itemId,
+			plan.itemUid,
+			plan.counterUid,
+		]);
+		spent.set(key, (spent.get(key) ?? 0) + Math.round(plan.cost * 100));
+	}
 	const resolved: InputRun.Resolution[] = [];
 	for (const [inputIndex, input] of inputs.entries()) {
 		const result = yield* match(input)

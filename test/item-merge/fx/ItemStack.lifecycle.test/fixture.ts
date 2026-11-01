@@ -22,35 +22,101 @@ export const boardFn = (x: number, spaceUid = "home"): BoardLocationSchema.Type 
 });
 
 export const configFn = (action: "consume" | "use" = "consume") => {
+	const sourceLine = LineSchema.parse({
+		...constantLineConditions,
+		uid: "stack-source",
+		title: "Dragged Item",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				...constantLineConditions,
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							action === "consume"
+								? {
+										type: "remove",
+										...constantLineConditions,
+									}
+								: {
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										...constantLineConditions,
+									},
+						],
+					},
+				],
+			},
+		],
+	});
+	const targets = [
+		"target",
+		"result",
+		"output",
+	] as const;
+	const forms = [
+		"result",
+		"output",
+		"output",
+	] as const;
+	const targetLines = forms.map((form, index) =>
+		LineSchema.parse({
+			...constantLineConditions,
+			uid: `stack-target:${index}`,
+			title: "Target Item",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					...constantLineConditions,
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "stack",
+									itemUid: form,
+									...constantLineConditions,
+								},
+							],
+						},
+					],
+				},
+			],
+		}),
+	);
+	const rules = targets.map((itemUid, index) => ({
+		uid: `stack-merge:${index}`,
+		on: "dragged" as const,
+		first: action === "consume" ? ("dragged" as const) : ("target" as const),
+		target: {
+			type: "item" as const,
+			itemUid,
+		},
+		dragged: [
+			{
+				lineUid: sourceLine.uid,
+				weight: 1,
+			},
+		],
+		receiver: [
+			{
+				lineUid: targetLines[index].uid,
+				weight: 1,
+			},
+		],
+	}));
 	const config = createMergeTestConfig({
 		rule: [
-			{
-				target: {
-					type: "item",
-					itemUid: "target",
-				},
-				action,
-				effect: "stack",
-				result: "result",
-			},
-			{
-				target: {
-					type: "item",
-					itemUid: "result",
-				},
-				action,
-				effect: "stack",
-				result: "output",
-			},
-			{
-				target: {
-					type: "item",
-					itemUid: "output",
-				},
-				action,
-				effect: "stack",
-				result: "output",
-			},
+			rules[0],
+			...rules.slice(1),
+		],
+		lines: [
+			sourceLine,
+			...targetLines,
 		],
 	});
 	config.items.target.lifetime = {
@@ -98,62 +164,434 @@ export const configFn = (action: "consume" | "use" = "consume") => {
 	}
 	config.items.blocker.merge = [
 		{
+			uid: "merge:32eaea3e766dca3893387dc1",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "output",
 			},
-			action: "consume",
-			effect: "restore",
+			dragged: [
+				{
+					lineUid: "merge-line:32eaea3e766dca3893387dc1:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:32eaea3e766dca3893387dc1:target",
+					weight: 1,
+				},
+			],
 		},
 		{
+			uid: "merge:28de40e087657b3fdbc17772",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "result",
 			},
-			action: "consume",
-			effect: "restore",
+			dragged: [
+				{
+					lineUid: "merge-line:28de40e087657b3fdbc17772:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:28de40e087657b3fdbc17772:target",
+					weight: 1,
+				},
+			],
 		},
 		{
+			uid: "merge:5e96e4af39c28558834df5c0",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "target",
 			},
-			action: "consume",
-			effect: "restore",
+			dragged: [
+				{
+					lineUid: "merge-line:5e96e4af39c28558834df5c0:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:5e96e4af39c28558834df5c0:target",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items.blocker.lines.push(
+		{
+			uid: "merge-line:5e96e4af39c28558834df5c0:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:5e96e4af39c28558834df5c0:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "restore",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	);
+	config.items.blocker.lines.push(
+		{
+			uid: "merge-line:28de40e087657b3fdbc17772:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:28de40e087657b3fdbc17772:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "restore",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	);
+	config.items.blocker.lines.push(
+		{
+			uid: "merge-line:32eaea3e766dca3893387dc1:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:32eaea3e766dca3893387dc1:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "restore",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	);
 	config.items["output:a"].merge = [
 		{
+			uid: "merge:bf7f438a3b6d0cacc09f73d8",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "output",
 			},
-			action: "consume",
-			effect: "remove",
+			dragged: [
+				{
+					lineUid: "merge-line:bf7f438a3b6d0cacc09f73d8:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:bf7f438a3b6d0cacc09f73d8:target",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items["output:a"].lines.push(
+		{
+			uid: "merge-line:bf7f438a3b6d0cacc09f73d8:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:bf7f438a3b6d0cacc09f73d8:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	);
 	config.items["output:b"].merge = [
 		{
+			uid: "merge:3c2d287cb055a52493ff5954",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "output",
 			},
-			action: "consume",
-			effect: "replace",
-			result: "target",
+			dragged: [
+				{
+					lineUid: "merge-line:3c2d287cb055a52493ff5954:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:3c2d287cb055a52493ff5954:target",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items["output:b"].lines.push(
+		{
+			uid: "merge-line:3c2d287cb055a52493ff5954:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:3c2d287cb055a52493ff5954:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: "target",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+	);
 	config.items.portal = {
 		...config.items["output:a"],
 		uid: "portal",
 		merge: [
 			{
-				action: "space",
-				space: {
-					type: "space",
-					spaceUid: "remote",
-				},
-				effect: "keep",
+				uid: "merge:590e9cb00a478f84d4012ca1",
+				on: "received" as const,
+				first: "dragged",
+				dragged: [
+					{
+						lineUid: "merge-line:590e9cb00a478f84d4012ca1:dragged",
+						weight: 1,
+					},
+				],
+			},
+		],
+		lines: [
+			{
+				uid: "merge-line:590e9cb00a478f84d4012ca1:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											type: "space",
+											spaceUid: "remote",
+										},
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
 			},
 		],
 	};

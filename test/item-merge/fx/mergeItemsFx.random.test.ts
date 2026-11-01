@@ -112,13 +112,80 @@ describe("merge random stream lifecycle", () => {
 					...base.items.target,
 					merge: [
 						{
+							uid: "merge:aa1da81bdba7cfc10d356ab9",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "source",
 							},
-							action: "consume",
-							effect: "replace",
-							result: "result",
+							dragged: [
+								{
+									lineUid: "merge-line:aa1da81bdba7cfc10d356ab9:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:aa1da81bdba7cfc10d356ab9:target",
+									weight: 1,
+								},
+							],
+						},
+					],
+					lines: [
+						{
+							uid: "merge-line:aa1da81bdba7cfc10d356ab9:target",
+							title: "target Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "result",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						{
+							uid: "merge-line:aa1da81bdba7cfc10d356ab9:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 					],
 				},

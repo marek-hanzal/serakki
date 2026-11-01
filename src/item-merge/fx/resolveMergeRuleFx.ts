@@ -15,13 +15,13 @@ interface ResolveMergeRuleResult {
 	readonly rule: MergeSchema.Type;
 }
 
-/** Selects a source-owned match first, then the receiving item’s Space variant. Admission failures never retry another rule. */
+/** Selects a source-owned match first, then the receiver-owned incoming binding. Admission failures never retry another rule. */
 export const resolveMergeRuleFx = Effect.fn("resolveMergeRuleFx")(function* ({
 	source,
 	target,
 }: ResolveMergeRuleProps) {
 	for (const [index, rule] of (source.item.merge ?? []).entries()) {
-		if (rule.action === "space") continue;
+		if (rule.on === "received") continue;
 		const matches = selectItemsFn({
 			items: [
 				target.item,
@@ -37,7 +37,7 @@ export const resolveMergeRuleFx = Effect.fn("resolveMergeRuleFx")(function* ({
 	}
 
 	for (const [index, rule] of (target.item.merge ?? []).entries()) {
-		if (rule.action === "space")
+		if (rule.on === "received")
 			return {
 				index,
 				rule,

@@ -1,3 +1,4 @@
+import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { constantConditions } from "~test/condition/support/constantConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
@@ -161,12 +162,13 @@ const createDrop = ({
 }: {
 	itemId: string;
 	placement?: OutcomeSchema.Type["placement"];
-	quantity?: OutcomeSchema.Type["quantity"];
+	quantity?: QuantitySchema.Type;
 	enable?: string;
 	disable?: string;
 }): OutcomeSchema.Type => {
 	return {
 		type: "item",
+		subject: "item",
 		itemUid: itemId,
 		placement,
 		quantity,

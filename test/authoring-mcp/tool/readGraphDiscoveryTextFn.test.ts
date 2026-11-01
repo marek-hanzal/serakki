@@ -58,11 +58,12 @@ const resultFn = (): GraphDiscoveryResult => ({
 			title: "Puppy · Merge",
 			owner,
 			target,
-			replacement,
-			action: "consume",
-			effect: "replace",
 			ownership: "source",
 			hasOutcomes: true,
+			on: "dragged" as const,
+			first: "dragged",
+			draggedLineCount: 1,
+			targetLineCount: 1,
 		},
 	],
 	paths: [],
@@ -100,7 +101,7 @@ it("preserves operation relevance order and interleaved parallel evidence withou
 		operationId: "op_a",
 		nodeId: replacement,
 		role: "output",
-		edgeKind: "merge-item-outcome",
+		edgeKind: "line-item-outcome",
 		metadata: {
 			chance: 0,
 			alternative: true,
@@ -149,7 +150,7 @@ it("preserves operation relevance order and interleaved parallel evidence withou
 			"  input: Fawn [item:fawn] ×1–2; line-material; inputIndex=0; mode=reserve",
 			rows.at(-1),
 			...Array<string>(2).fill(
-				"  output: Puppy with Fawn [item:puppy-fawn]; merge-item-outcome; chance=0; alternative=true",
+				"  output: Puppy with Fawn [item:puppy-fawn]; line-item-outcome; chance=0; alternative=true",
 			),
 		].join("\n"),
 	);
@@ -179,7 +180,7 @@ it("keeps reverse paths in traversal order while displaying authored edge direct
 		},
 	});
 	expect(text).toContain(`Fawn [${target}] <--merge-target-- Puppy [${JSON.stringify(owner)}]`);
-	expect(text).toContain(`replacement=Puppy with Fawn [${replacement}]`);
+	expect(text).toContain("on=dragged; first=dragged");
 	expect(text).not.toContain("edgeId=");
 	expect(text).not.toContain(JSON.stringify(edgeId));
 	expect(readTokenFn(text, "operationId")).toBe(operationId);
@@ -292,7 +293,7 @@ it("keeps participant evidence local to each batch query sharing the same operat
 							operationId,
 							nodeId: replacement,
 							role: "output",
-							edgeKind: "merge-item-outcome",
+							edgeKind: "line-item-outcome",
 							metadata: {
 								quantityMin: 1,
 								quantityMax: 2,
@@ -304,7 +305,7 @@ it("keeps participant evidence local to each batch query sharing the same operat
 							operationId,
 							nodeId: replacement,
 							role: "output",
-							edgeKind: "merge-item-outcome",
+							edgeKind: "line-item-outcome",
 							metadata: {
 								quantityMin: 4,
 								quantityMax: 4,
@@ -347,7 +348,7 @@ it("keeps participant evidence local to each batch query sharing the same operat
 	);
 	expect(inputs).not.toContain("  output:");
 	expect(outputs).toContain(
-		"output: Puppy with Fawn [item:puppy-fawn] ×1–2; merge-item-outcome; chance=0; alternative=true",
+		"output: Puppy with Fawn [item:puppy-fawn] ×1–2; line-item-outcome; chance=0; alternative=true",
 	);
 	expect(outputs).toContain("output: Puppy with Fawn [item:puppy-fawn] ×4;");
 	expect(outputs).not.toContain("  input:");

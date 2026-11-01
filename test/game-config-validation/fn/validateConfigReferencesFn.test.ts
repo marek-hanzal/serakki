@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -145,15 +146,82 @@ describe("completed config reference validation", () => {
 		);
 		producer.merge = [
 			{
-				action: "consume",
+				uid: "merge:3185109c54ec656e48b6e923",
+				on: "dragged" as const,
+				first: "dragged",
 				target: {
 					type: "item",
 					itemUid: producer.uid,
 				},
-				effect: "stack",
-				result: "item:missing-merge-form",
+				dragged: [
+					{
+						lineUid: "merge-line:3185109c54ec656e48b6e923:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:3185109c54ec656e48b6e923:target",
+						weight: 1,
+					},
+				],
 			},
 		];
+		producer.lines.push(
+			{
+				uid: "merge-line:3185109c54ec656e48b6e923:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+			{
+				uid: "merge-line:3185109c54ec656e48b6e923:target",
+				title: "target Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "stack",
+										itemUid: "item:missing-merge-form",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		);
 		const result = await compileItems(
 			{
 				[producer.uid]: producer,
@@ -218,9 +286,15 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
-						"merge",
+						"lines",
+						2,
+						"outcome",
 						0,
-						"result",
+						"roll",
+						0,
+						"outcome",
+						0,
+						"itemUid",
 					],
 				}),
 				expect.objectContaining({
@@ -468,6 +542,7 @@ describe("completed config reference validation", () => {
 									type: "guaranteed",
 									outcome: [
 										{
+											subject: "item" as const,
 											type: "item",
 											itemUid: "item:producer",
 											quantity: {
@@ -487,13 +562,29 @@ describe("completed config reference validation", () => {
 		});
 		producer.merge = [
 			{
-				action: "use",
-				effect: "keep",
+				uid: "merge:2907f5d19b5e0ef06bea24dd",
+				on: "dragged" as const,
+				first: "target",
 				target: {
 					type: "item",
 					itemUid: producer.uid,
 				},
-				outcome: [
+				dragged: [
+					{
+						lineUid: "merge-line:2907f5d19b5e0ef06bea24dd:dragged",
+						weight: 1,
+					},
+				],
+			},
+		];
+		producer.lines.push({
+			uid: "merge-line:2907f5d19b5e0ef06bea24dd:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: OutcomeTableSchema.parse(
+				[
 					{
 						...constantOutcomeConditions,
 						enable: "condition:missing-merge-set",
@@ -511,9 +602,26 @@ describe("completed config reference validation", () => {
 							},
 						],
 					},
-				],
-			},
-		];
+				].map((set) => ({
+					...set,
+					roll: [
+						...set.roll,
+						{
+							type: "guaranteed" as const,
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				})),
+			),
+		});
 		const result = await compileItems({
 			[producer.uid]: producer,
 		});
@@ -539,8 +647,8 @@ describe("completed config reference validation", () => {
 				[
 					"items",
 					producer.uid,
-					"merge",
-					0,
+					"lines",
+					1,
 					"outcome",
 					0,
 					"enable",
@@ -551,8 +659,8 @@ describe("completed config reference validation", () => {
 				[
 					"items",
 					producer.uid,
-					"merge",
-					0,
+					"lines",
+					1,
 					"outcome",
 					0,
 					"roll",

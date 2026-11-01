@@ -1,3 +1,5 @@
+import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
+import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
@@ -36,6 +38,8 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| OutcomeContextError
+		| DropDestinationUnavailableError
 		| ReactionEvaluationError
 		| CounterEvaluationError
 		| ItemOutcomeMergeUnavailableError

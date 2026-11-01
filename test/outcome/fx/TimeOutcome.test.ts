@@ -162,6 +162,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				timeFn(0),
 				{
 					type: "item",
+					subject: "item" as const,
 					itemUid: "tool",
 					quantity: {
 						min: 99,

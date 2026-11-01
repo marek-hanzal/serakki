@@ -32,12 +32,47 @@ const mergeBeforeInputConfig = GameConfigSchema.parse({
 			...inputRuntimeTestConfig.items.water,
 			merge: [
 				{
+					uid: "merge:fe280111f340a5fd15656924",
+					on: "dragged" as const,
+					first: "dragged",
 					target: {
 						type: "item",
 						itemUid: "workshop",
 					},
-					action: "consume",
-					effect: "keep",
+					dragged: [
+						{
+							lineUid: "merge-line:fe280111f340a5fd15656924:dragged",
+							weight: 1,
+						},
+					],
+				},
+			],
+			lines: [
+				{
+					uid: "merge-line:fe280111f340a5fd15656924:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 		},

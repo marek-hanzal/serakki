@@ -27,6 +27,7 @@ export const readOutcomeCollectionSummaryFn = ({
 }) => {
 	const entries = outcomes.map((outcome) =>
 		readOutcomePresentationFn({
+			selfItemUid: null,
 			outcome,
 			ownerItem,
 			items,

@@ -18,6 +18,7 @@ export class PlacementUnavailableError extends Data.TaggedError("PlacementUnavai
 export namespace PlacementUnavailableError {
 	export const Reason = {
 		BoardFull: "board:full",
+		OwnInventory: "inventory:self",
 	} as const;
 	export type Reason = (typeof Reason)[keyof typeof Reason];
 }

@@ -1,10 +1,9 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { DoorOpen } from "lucide-react";
+import { match } from "ts-pattern";
 import { StudioSelectorThumbnail } from "~/authoring-form/ui/StudioSelectorThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-
-/** Identifies a merge by its receiving item and separate target/source behavior. */
 export const MergeOption = ({
 	label,
 	merge,
@@ -13,45 +12,34 @@ export const MergeOption = ({
 	readonly label: string;
 	readonly merge: ProductionDraft.Merge;
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
-}) => {
-	const effects = {
-		keep: "Keep",
-		remove: "Remove",
-		replace: "Replace",
-		stack: "Stack",
-		restore: "Restore",
-	};
-	const actions = {
-		space: "Space",
-		use: "Use",
-		consume: "Consume",
-	};
-	return (
-		<StudioCollectionOption
-			label={label}
-			details={
-				<span className="text-xs text-subtle">
-					Target item:{" "}
-					<strong className="font-bold text-foreground">{effects[merge.effect]}</strong>
-					{" · "}
-					Dragged item:{" "}
-					<strong className="font-bold text-foreground">{actions[merge.action]}</strong>
-				</span>
-			}
-		>
-			{merge.action === "space" ? (
-				<span
-					className="grid size-18 shrink-0 place-items-center rounded-md bg-canvas/70 text-accent"
-					data-ui="MergeSpaceThumbnail"
-				>
-					<DoorOpen className="size-9" />
-				</span>
-			) : (
-				<StudioSelectorThumbnail
-					selector={merge.target}
-					items={items}
-				/>
-			)}
-		</StudioCollectionOption>
-	);
-};
+}) => (
+	<StudioCollectionOption
+		label={label}
+		details={
+			<span className="text-xs text-subtle">
+				Dragged: {merge.dragged?.length ?? 0} Lines · Target: {merge.receiver?.length ?? 0}{" "}
+				Lines · {merge.first === "dragged" ? "Dragged first" : "Target first"}
+			</span>
+		}
+	>
+		{match(merge)
+			.with(
+				{
+					on: "received",
+				},
+				() => <DoorOpen className="size-9 text-accent" />,
+			)
+			.with(
+				{
+					on: "dragged",
+				},
+				({ target }) => (
+					<StudioSelectorThumbnail
+						selector={target}
+						items={items}
+					/>
+				),
+			)
+			.exhaustive()}
+	</StudioCollectionOption>
+);

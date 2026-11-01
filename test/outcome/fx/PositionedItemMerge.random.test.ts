@@ -1,3 +1,4 @@
+import { draggedOutcomeBindingFn } from "./PositionedItemMerge.test/fixture";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { Effect, Random } from "effect";
@@ -19,30 +20,99 @@ it("replays nested Move merge randomness against two fresh participants across r
 	const config = configFn(
 		[
 			{
-				target: replaceRule.target,
-				action: "use",
-				effect: "remove",
-				outcome: tableFn([
-					{
-						...dropFn(),
-						position: undefined,
-						itemUid: "blocker",
-					},
-					{
-						type: "move",
-						distance: "close",
-						...constantOutcomeConditions,
-					},
-				]),
-			},
-			{
-				...replaceRule,
-				target: {
-					type: "item",
-					itemUid: "blocker",
+				rule: {
+					uid: "merge:aa4b34fdd0c037cbbbed43c1",
+					on: "dragged" as const,
+					first: "target",
+					target:
+						replaceRule.rule.on === "dragged"
+							? replaceRule.rule.target
+							: {
+									type: "item",
+									itemUid: "target",
+								},
+					dragged: [
+						{
+							lineUid: "merge-line:aa4b34fdd0c037cbbbed43c1:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:aa4b34fdd0c037cbbbed43c1:target",
+							weight: 1,
+						},
+					],
 				},
-				action: "use",
-				outcome: OutcomeTableSchema.parse(
+				lines: [
+					{
+						uid: "merge-line:aa4b34fdd0c037cbbbed43c1:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: OutcomeTableSchema.parse(
+							tableFn([
+								{
+									...dropFn(),
+									position: undefined,
+									itemUid: "blocker",
+								},
+								{
+									type: "move",
+									distance: "close",
+									...constantOutcomeConditions,
+								},
+							]).map((set) => ({
+								...set,
+								roll: [
+									...set.roll,
+									{
+										type: "guaranteed" as const,
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							})),
+						),
+					},
+					{
+						uid: "merge-line:aa4b34fdd0c037cbbbed43c1:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+			draggedOutcomeBindingFn(
+				OutcomeTableSchema.parse(
 					[
 						{
 							type: "space",
@@ -73,7 +143,11 @@ it("replays nested Move merge randomness against two fresh participants across r
 						],
 					})),
 				),
-			},
+				{
+					type: "item",
+					itemUid: "blocker",
+				},
+			),
 		],
 		2,
 	);

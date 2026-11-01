@@ -632,18 +632,27 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			}),
 		),
 	).toBe(false);
-	for (const operationId of [
-		'["line","A-expiry"]',
-		'["item:A","merge",0]',
-		'["item:A","merge",2]',
-	])
+	for (const operation of facts.operations.filter(
+		(operation) =>
+			operation.kind === "line" &&
+			(operation.data.uid === "A-expiry" || operation.execution?.type === "merge"),
+	)) {
+		const leaves =
+			operation.kind === "line"
+				? (operation.data.outcome?.reduce(
+						(sum, set) =>
+							sum + 1 + set.roll.reduce((sum, roll) => sum + roll.outcome.length, 0),
+						0,
+					) ?? 0)
+				: 0;
 		expect(
 			facts.edges.filter(
 				(edge) =>
-					edge.operationId === operationId &&
+					edge.operationId === operation.id &&
 					(edge.kind === "outcome-set-condition" || edge.kind === "outcome-condition"),
 			),
-		).toHaveLength(4);
+		).toHaveLength(leaves * 2);
+	}
 	const owner = config.items.A;
 	if (owner === undefined) throw new Error("Missing graph fixture owner.");
 	owner.lines.reverse();
@@ -651,7 +660,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		outcomeGates.some((edge) => edge.id === id),
 	);
 	expect(reordered.map(({ id }) => id)).toEqual(outcomeGates.map(({ id }) => id));
-	expect(reordered.every(({ source }) => source[3] === 1)).toBe(true);
+	expect(reordered.every(({ source }) => source[3] === owner.lines.length - 1)).toBe(true);
 });
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {
@@ -661,11 +670,41 @@ it("retains unresolved authoring references and self output without importing ru
 				{
 					A: itemFn("A", {
 						lines: [
-							expiryLineFn("A-expiry", outputFn("missing")),
-							lineFn("L", {
-								enable: "missing-condition",
-								outcome: outputFn("A"),
-							}),
+							...[
+								expiryLineFn("A-expiry", outputFn("missing")),
+								lineFn("L", {
+									enable: "missing-condition",
+									outcome: outputFn("A"),
+								}),
+							],
+							{
+								uid: "merge-line:d062b6d6b5e0b2b30f3ea793:dragged",
+								title: "dragged Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						],
 						lifetime: {
 							durationMs: 100,
@@ -675,12 +714,19 @@ it("retains unresolved authoring references and self output without importing ru
 						},
 						merge: [
 							{
-								action: "use",
-								effect: "keep",
+								uid: "merge:d062b6d6b5e0b2b30f3ea793",
+								on: "dragged" as const,
+								first: "target",
 								target: {
 									type: "item",
 									itemUid: "A",
 								},
+								dragged: [
+									{
+										lineUid: "merge-line:d062b6d6b5e0b2b30f3ea793:dragged",
+										weight: 1,
+									},
+								],
 							},
 						],
 					}),
@@ -1154,7 +1200,10 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 	const edited = structuredClone(config);
 	const input = edited.items.A!.lines[0]!.input[0];
 	if (input?.type !== "materials") throw new Error("Expected the material input fixture.");
-	input.query.selector = { type: "item", itemUid: "C" };
+	input.query.selector = {
+		type: "item",
+		itemUid: "C",
+	};
 	const after = compileGraphFactsFn(prepareGameConfigFn(edited));
 	const changed = before.edges.filter(
 		(edge) =>

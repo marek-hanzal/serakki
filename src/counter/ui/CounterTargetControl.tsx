@@ -1,5 +1,5 @@
 import { Gauge } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
@@ -23,7 +23,7 @@ export const CounterTargetControl = ({
 	ownerItem,
 	target,
 	counterUid,
-	description = "This Item means the exact Item running the action. Selected Items uses the ordinary search area: a Rule accepts any matching instance, while an outcome changes every matching instance.",
+	description = "Self is the exact consumer subject: a Merge branch uses its Dragged or Target Item. Selected Items uses the ordinary physical query. Counter UIDs remain local to the actual subject definition.",
 	showTargetChoice = true,
 	validationIssues = [],
 	onChangeFn,
@@ -35,12 +35,20 @@ export const CounterTargetControl = ({
 	readonly onChangeFn: (value: CounterTargetControl.Value) => void;
 }) => {
 	const project = useStudioProject();
+	const [selectedSelfDefinition, setSelectedSelfDefinitionFn] = useState<string>();
+	const inferredSelfDefinition = ownerItem.counters?.some(({ uid }) => uid === counterUid)
+		? ownerItem.uid
+		: ([
+				...project.config.itemById.values(),
+			].find((item) => item.counters?.some(({ uid }) => uid === counterUid))?.uid ??
+			ownerItem.uid);
+	const selfDefinitionUid = selectedSelfDefinition ?? inferredSelfDefinition;
 	const itemUid = match(target)
 		.with(
 			{
 				type: "self",
 			},
-			() => ownerItem.uid,
+			() => selfDefinitionUid,
 		)
 		.with(
 			{
@@ -65,7 +73,7 @@ export const CounterTargetControl = ({
 					options={[
 						{
 							value: "self",
-							label: "This Item",
+							label: "Self",
 						},
 						{
 							value: "query",
@@ -99,7 +107,21 @@ export const CounterTargetControl = ({
 					{
 						type: "self",
 					},
-					() => null,
+					() => (
+						<StudioItemReferenceControl
+							label="Counter definition on"
+							value={selfDefinitionUid}
+							description="Choose the subject definition that declares this local Counter UID. This picker does not change Self. Save validates the UID against every actual consumer subject, including all Group members."
+							includeItemFn={(item) => (item.counters?.length ?? 0) > 0}
+							onChangeFn={(itemUid) => {
+								setSelectedSelfDefinitionFn(itemUid);
+								onChangeFn({
+									target,
+									counterUid: "",
+								});
+							}}
+						/>
+					),
 				)
 				.with(
 					{

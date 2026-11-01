@@ -1131,15 +1131,98 @@
 				},
 				"merge": [
 					{
+						"uid": "ebed1785928848f4e3df7f61",
+						"on": "dragged",
+						"first": "target",
 						"target": {
 							"type": "item",
 							"itemUid": "ft14zypl6q6f7j8knx9hdwel"
 						},
-						"action": "use",
+						"dragged": [
+							{
+								"lineUid": "4bf2b0fa8d063f76b54bcfd5",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "94953c4c5520e64e41ecadbc",
+								"weight": 1
+							}
+						]
+					},
+					{
+						"uid": "7a9500cfa1840945c8dd5d97",
+						"on": "dragged",
+						"first": "target",
+						"target": {
+							"type": "item",
+							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
+						},
+						"dragged": [
+							{
+								"lineUid": "4bf2b0fa8d063f76b54bcfd5",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "fd7291bcd78113b2fbf5cbb4",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "4bf2b0fa8d063f76b54bcfd5",
+						"title": "Drop dragged Self",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "94953c4c5520e64e41ecadbc",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "cfznq7k62gylkkvmiwt66jt3",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -1152,7 +1235,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -1160,20 +1244,28 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "replace",
-						"result": "cfznq7k62gylkkvmiwt66jt3"
+						]
 					},
 					{
-						"target": {
-							"type": "item",
-							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
-						},
-						"action": "use",
+						"uid": "fd7291bcd78113b2fbf5cbb4",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -1186,7 +1278,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -1194,11 +1287,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "remove"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -1293,18 +1384,128 @@
 				},
 				"merge": [
 					{
+						"uid": "643edbe7a71881b2946a84e9",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "trimmed-dirty-brush"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "brush"
+						"dragged": [
+							{
+								"lineUid": "32933d2703f17c6a81efe59e",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "bc08931af72d40d35e75a62d",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "32933d2703f17c6a81efe59e",
+						"title": "Remove dragged Item",
+						"enable": "69ad4552d3e947465f4dab01",
+						"disable": "faadfa010577f62cd4f049c3",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "69ad4552d3e947465f4dab01",
+								"disable": "faadfa010577f62cd4f049c3",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "69ad4552d3e947465f4dab01",
+												"disable": "faadfa010577f62cd4f049c3"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "bc08931af72d40d35e75a62d",
+						"title": "Merge target result",
+						"enable": "69ad4552d3e947465f4dab01",
+						"disable": "faadfa010577f62cd4f049c3",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "69ad4552d3e947465f4dab01",
+								"disable": "faadfa010577f62cd4f049c3",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "brush",
+												"enable": "69ad4552d3e947465f4dab01",
+												"disable": "faadfa010577f62cd4f049c3"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "c3414f78b661003e21c18ade",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "014b3b68f29c9d8cf51bc801",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "69ad4552d3e947465f4dab01",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "c3414f78b661003e21c18ade",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "faadfa010577f62cd4f049c3",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "014b3b68f29c9d8cf51bc801",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"brush": {
@@ -1395,7 +1596,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -1507,7 +1709,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -1636,7 +1839,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -1709,18 +1913,128 @@
 				},
 				"merge": [
 					{
+						"uid": "86734feaea2a018197a59e08",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "xsble6k1kybumex6ffmtmowu"
+						"dragged": [
+							{
+								"lineUid": "eeb14131712ca38865e8fc96",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "9538c614e75f88f57c24b61f",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "eeb14131712ca38865e8fc96",
+						"title": "Remove dragged Item",
+						"enable": "49eb524ca6ea7960d388e326",
+						"disable": "0f78c837480a73bcafbdd431",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "49eb524ca6ea7960d388e326",
+								"disable": "0f78c837480a73bcafbdd431",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "49eb524ca6ea7960d388e326",
+												"disable": "0f78c837480a73bcafbdd431"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "9538c614e75f88f57c24b61f",
+						"title": "Merge target result",
+						"enable": "49eb524ca6ea7960d388e326",
+						"disable": "0f78c837480a73bcafbdd431",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "49eb524ca6ea7960d388e326",
+								"disable": "0f78c837480a73bcafbdd431",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "xsble6k1kybumex6ffmtmowu",
+												"enable": "49eb524ca6ea7960d388e326",
+												"disable": "0f78c837480a73bcafbdd431"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "7c7a41e2fc271fec03683f1c",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "ca5707fde753b85e14a3480c",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "49eb524ca6ea7960d388e326",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "7c7a41e2fc271fec03683f1c",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "0f78c837480a73bcafbdd431",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "ca5707fde753b85e14a3480c",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"cmuyqd2cceboajekqutu9t2c": {
@@ -1814,7 +2128,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "counter",
@@ -2107,18 +2422,128 @@
 				},
 				"merge": [
 					{
+						"uid": "9035ac9c301e67db7b351ff4",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "wcvyartk4ovnb7jnle6mr76h"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "vn0zx5ux88l44xfrn0wab4zj"
+						"dragged": [
+							{
+								"lineUid": "e583481cd1e8130adaf17abd",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "bfb9a4de62de8d12b3ff908d",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "e583481cd1e8130adaf17abd",
+						"title": "Remove dragged Item",
+						"enable": "f135c7aad1ff61ec8afacf2d",
+						"disable": "99d36e46bce1d71fbf387bfd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "f135c7aad1ff61ec8afacf2d",
+								"disable": "99d36e46bce1d71fbf387bfd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "f135c7aad1ff61ec8afacf2d",
+												"disable": "99d36e46bce1d71fbf387bfd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "bfb9a4de62de8d12b3ff908d",
+						"title": "Merge target result",
+						"enable": "f135c7aad1ff61ec8afacf2d",
+						"disable": "99d36e46bce1d71fbf387bfd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "f135c7aad1ff61ec8afacf2d",
+								"disable": "99d36e46bce1d71fbf387bfd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "vn0zx5ux88l44xfrn0wab4zj",
+												"enable": "f135c7aad1ff61ec8afacf2d",
+												"disable": "99d36e46bce1d71fbf387bfd"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "b55fc538b9b826309ff242d0",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "9d1237302a7ae90ece0542c9",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "f135c7aad1ff61ec8afacf2d",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "b55fc538b9b826309ff242d0",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "99d36e46bce1d71fbf387bfd",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "9d1237302a7ae90ece0542c9",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"dirty-brush": {
@@ -2299,7 +2724,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -2363,7 +2789,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -2509,18 +2936,130 @@
 				},
 				"merge": [
 					{
+						"uid": "3a91dbfc69dc1cea9aa9248c",
+						"on": "dragged",
+						"first": "target",
 						"target": {
 							"type": "item",
 							"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
 						},
-						"action": "use",
-						"effect": "replace",
-						"result": "zdiftp3pubszy1653s4uw15u"
+						"dragged": [
+							{
+								"lineUid": "39130012eac673128968194c",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "a96e82d2df1ecacc92249782",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "39130012eac673128968194c",
+						"title": "Drop dragged Self",
+						"enable": "1e5f575d8640f8661e920a67",
+						"disable": "c938c661e671e33f984a9db2",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "1e5f575d8640f8661e920a67",
+								"disable": "c938c661e671e33f984a9db2",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"enable": "1e5f575d8640f8661e920a67",
+												"disable": "c938c661e671e33f984a9db2"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "a96e82d2df1ecacc92249782",
+						"title": "Merge target result",
+						"enable": "1e5f575d8640f8661e920a67",
+						"disable": "c938c661e671e33f984a9db2",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "1e5f575d8640f8661e920a67",
+								"disable": "c938c661e671e33f984a9db2",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "zdiftp3pubszy1653s4uw15u",
+												"enable": "1e5f575d8640f8661e920a67",
+												"disable": "c938c661e671e33f984a9db2"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "acd581b47fb15ff1387aaf46",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "e9ecaee000a32efa2c4436bc",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "1e5f575d8640f8661e920a67",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "acd581b47fb15ff1387aaf46",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "c938c661e671e33f984a9db2",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "e9ecaee000a32efa2c4436bc",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"f1rloiyod1fsbztwu7bbcslr": {
@@ -2537,15 +3076,74 @@
 				},
 				"merge": [
 					{
+						"uid": "420d0922a442c79d539dd60c",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "bkfdzuejije3s3w2zebli81g"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "e8e2ce002dad53e2ab75eb70",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "8a19e25b6e7bd56e489c98fd",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "e8e2ce002dad53e2ab75eb70",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "8a19e25b6e7bd56e489c98fd",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -2558,7 +3156,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -2569,7 +3168,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -2580,7 +3180,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -2588,11 +3189,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "remove"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -2670,15 +3269,75 @@
 				},
 				"merge": [
 					{
+						"uid": "5cffb6dd1cc8463d6b7759de",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "embers"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "acb01e9b61d52ebb56e2ce6a",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "bd1afc1ac81d9b8f8bef51b5",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "acb01e9b61d52ebb56e2ce6a",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "bd1afc1ac81d9b8f8bef51b5",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "campfire",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -2691,7 +3350,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -2699,12 +3359,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "replace",
-						"result": "campfire"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -2817,12 +3474,15 @@
 				},
 				"merge": [
 					{
-						"action": "space",
-						"space": {
-							"type": "inventory",
-							"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
-						},
-						"effect": "keep"
+						"uid": "de96b5b20dc2d0f9675775e8",
+						"on": "received",
+						"first": "dragged",
+						"dragged": [
+							{
+								"lineUid": "b8e17a230daff652da5d62ee",
+								"weight": 1
+							}
+						]
 					}
 				],
 				"lines": [
@@ -2853,6 +3513,39 @@
 								],
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							}
+						]
+					},
+					{
+						"uid": "b8e17a230daff652da5d62ee",
+						"title": "Drop dragged Self",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"destination": {
+													"type": "inventory",
+													"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
+													"owner": "merge-target"
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
 							}
 						]
 					}
@@ -3033,7 +3726,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -3121,18 +3815,128 @@
 				},
 				"merge": [
 					{
+						"uid": "9be5ecca569134475feac481",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "ow8akld4d75sswi5wgkbcl25"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "kmptk68shmkkgcm0f05jblls"
+						"dragged": [
+							{
+								"lineUid": "49cfb9d4ab0b88814578c127",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "3dc3289e1df36b0e2ab90630",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "49cfb9d4ab0b88814578c127",
+						"title": "Remove dragged Item",
+						"enable": "61ce3f38304a15a190a7bfac",
+						"disable": "5946196b2a8d430a90f8ba1e",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "61ce3f38304a15a190a7bfac",
+								"disable": "5946196b2a8d430a90f8ba1e",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "61ce3f38304a15a190a7bfac",
+												"disable": "5946196b2a8d430a90f8ba1e"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "3dc3289e1df36b0e2ab90630",
+						"title": "Merge target result",
+						"enable": "61ce3f38304a15a190a7bfac",
+						"disable": "5946196b2a8d430a90f8ba1e",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "61ce3f38304a15a190a7bfac",
+								"disable": "5946196b2a8d430a90f8ba1e",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "kmptk68shmkkgcm0f05jblls",
+												"enable": "61ce3f38304a15a190a7bfac",
+												"disable": "5946196b2a8d430a90f8ba1e"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "8c30430c12190cae3fc86394",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "50089a1bf8f09b710dcc335b",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "61ce3f38304a15a190a7bfac",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "8c30430c12190cae3fc86394",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "5946196b2a8d430a90f8ba1e",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "50089a1bf8f09b710dcc335b",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"itpbnm1c824tgpx452j5stoo": {
@@ -3149,18 +3953,130 @@
 				},
 				"merge": [
 					{
+						"uid": "b9b2b75c7850cda8d0d0ab68",
+						"on": "dragged",
+						"first": "target",
 						"target": {
 							"type": "item",
 							"itemUid": "lypnthu2englrpiffxrq97zw"
 						},
-						"action": "use",
-						"effect": "replace",
-						"result": "nmti3cz4jf1q6p25qg5tjmt6"
+						"dragged": [
+							{
+								"lineUid": "0dd6e6b33c290015dc4ab911",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "4c7c06cb3f2312f4d088f685",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "0dd6e6b33c290015dc4ab911",
+						"title": "Drop dragged Self",
+						"enable": "6ec0bc81689bcef79a832711",
+						"disable": "60d8ad5142aff2ddae3ef437",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "6ec0bc81689bcef79a832711",
+								"disable": "60d8ad5142aff2ddae3ef437",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"enable": "6ec0bc81689bcef79a832711",
+												"disable": "60d8ad5142aff2ddae3ef437"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "4c7c06cb3f2312f4d088f685",
+						"title": "Merge target result",
+						"enable": "6ec0bc81689bcef79a832711",
+						"disable": "60d8ad5142aff2ddae3ef437",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "6ec0bc81689bcef79a832711",
+								"disable": "60d8ad5142aff2ddae3ef437",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "nmti3cz4jf1q6p25qg5tjmt6",
+												"enable": "6ec0bc81689bcef79a832711",
+												"disable": "60d8ad5142aff2ddae3ef437"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "98b8ef00de1dbd85be61120c",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "eb845996c7dd7845a01928af",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "6ec0bc81689bcef79a832711",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "98b8ef00de1dbd85be61120c",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "60d8ad5142aff2ddae3ef437",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "eb845996c7dd7845a01928af",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"iz7ee22yfrvuv7r4eaay4p6r": {
@@ -3177,18 +4093,128 @@
 				},
 				"merge": [
 					{
+						"uid": "e34e71d156fa4e7a8015bbcf",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "iz7ee22yfrvuv7r4eaay4p6r"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "f1rloiyod1fsbztwu7bbcslr"
+						"dragged": [
+							{
+								"lineUid": "c2716be4a42542dd641237bf",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "3807902f3466bd1ef72886cc",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "c2716be4a42542dd641237bf",
+						"title": "Remove dragged Item",
+						"enable": "20081e059087a2e6a2673941",
+						"disable": "28d9a89be210cebc7bc08229",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "20081e059087a2e6a2673941",
+								"disable": "28d9a89be210cebc7bc08229",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "20081e059087a2e6a2673941",
+												"disable": "28d9a89be210cebc7bc08229"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "3807902f3466bd1ef72886cc",
+						"title": "Merge target result",
+						"enable": "20081e059087a2e6a2673941",
+						"disable": "28d9a89be210cebc7bc08229",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "20081e059087a2e6a2673941",
+								"disable": "28d9a89be210cebc7bc08229",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "f1rloiyod1fsbztwu7bbcslr",
+												"enable": "20081e059087a2e6a2673941",
+												"disable": "28d9a89be210cebc7bc08229"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "e57bbe1d8eaf3f5f3774b7f4",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "eb33e57ee3d652a58c10978b",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "20081e059087a2e6a2673941",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "e57bbe1d8eaf3f5f3774b7f4",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "28d9a89be210cebc7bc08229",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "eb33e57ee3d652a58c10978b",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"j0f291au5ov99xaaxuytng9s": {
@@ -3205,12 +4231,15 @@
 				},
 				"merge": [
 					{
-						"action": "space",
-						"space": {
-							"type": "inventory",
-							"spaceUid": "ng1z600etliyugp5d98dfioq"
-						},
-						"effect": "keep"
+						"uid": "e5e5da8e9de60a518e3e97ae",
+						"on": "received",
+						"first": "dragged",
+						"dragged": [
+							{
+								"lineUid": "7e6526b1fd99fe01d33f78fb",
+								"weight": 1
+							}
+						]
 					}
 				],
 				"lines": [
@@ -3241,6 +4270,39 @@
 								],
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							}
+						]
+					},
+					{
+						"uid": "7e6526b1fd99fe01d33f78fb",
+						"title": "Drop dragged Self",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"destination": {
+													"type": "inventory",
+													"spaceUid": "ng1z600etliyugp5d98dfioq",
+													"owner": "merge-target"
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
 							}
 						]
 					}
@@ -3322,12 +4384,15 @@
 				},
 				"merge": [
 					{
-						"action": "space",
-						"space": {
-							"type": "space",
-							"spaceUid": "jachymov-opening"
-						},
-						"effect": "keep"
+						"uid": "9d042fede838e84b636ef81a",
+						"on": "received",
+						"first": "dragged",
+						"dragged": [
+							{
+								"lineUid": "2eb1fe74ed042caaedf42cec",
+								"weight": 1
+							}
+						]
 					}
 				],
 				"lines": [
@@ -3358,6 +4423,38 @@
 								],
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							}
+						]
+					},
+					{
+						"uid": "2eb1fe74ed042caaedf42cec",
+						"title": "Drop dragged Self",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												},
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
 							}
 						]
 					}
@@ -3439,18 +4536,130 @@
 				},
 				"merge": [
 					{
+						"uid": "b59a0946c8205d8beb37aae0",
+						"on": "dragged",
+						"first": "target",
 						"target": {
 							"type": "item",
 							"itemUid": "kmptk68shmkkgcm0f05jblls"
 						},
-						"action": "use",
-						"effect": "replace",
-						"result": "yeiapq3xzvi13mid2c1tl0ce"
+						"dragged": [
+							{
+								"lineUid": "37d3cc8cca5fd5d74a36b423",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "16d530a0f6a76ee2de39c6b5",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "37d3cc8cca5fd5d74a36b423",
+						"title": "Drop dragged Self",
+						"enable": "80a860f8da94eeb0e442f1e8",
+						"disable": "113f26e6701502b7b5437f9e",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "80a860f8da94eeb0e442f1e8",
+								"disable": "113f26e6701502b7b5437f9e",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"enable": "80a860f8da94eeb0e442f1e8",
+												"disable": "113f26e6701502b7b5437f9e"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "16d530a0f6a76ee2de39c6b5",
+						"title": "Merge target result",
+						"enable": "80a860f8da94eeb0e442f1e8",
+						"disable": "113f26e6701502b7b5437f9e",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "80a860f8da94eeb0e442f1e8",
+								"disable": "113f26e6701502b7b5437f9e",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "yeiapq3xzvi13mid2c1tl0ce",
+												"enable": "80a860f8da94eeb0e442f1e8",
+												"disable": "113f26e6701502b7b5437f9e"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "8c85c50d7d55cfd56a76f19f",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "5c627412fa319821d6771b55",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "80a860f8da94eeb0e442f1e8",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "8c85c50d7d55cfd56a76f19f",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "113f26e6701502b7b5437f9e",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "5c627412fa319821d6771b55",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"kmptk68shmkkgcm0f05jblls": {
@@ -3484,11 +4693,60 @@
 				},
 				"merge": [
 					{
+						"uid": "d07e55573f33f681d14be09e",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "prcez577by3m5hi6u4v7pe4m"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "1a68582605b9ef566e0ce534",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "9818c2a663b881025e59adb3",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "1a68582605b9ef566e0ce534",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "9818c2a663b881025e59adb3",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
@@ -3505,7 +4763,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -3516,7 +4775,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -3539,7 +4799,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -3550,7 +4811,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -3558,11 +4820,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "keep"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -3625,18 +4885,128 @@
 				},
 				"merge": [
 					{
+						"uid": "823164b562b8a05e9cc9be3f",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "zoc0wtgn18a9cvfeky41caz0"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "lypnthu2englrpiffxrq97zw"
+						"dragged": [
+							{
+								"lineUid": "166c6680b636249889c7f293",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "be52622409be2eaf502a0731",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "166c6680b636249889c7f293",
+						"title": "Remove dragged Item",
+						"enable": "b9a9fd7bf9bdbdab091ae9eb",
+						"disable": "05026a4061745b2419fc87ed",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "b9a9fd7bf9bdbdab091ae9eb",
+								"disable": "05026a4061745b2419fc87ed",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "b9a9fd7bf9bdbdab091ae9eb",
+												"disable": "05026a4061745b2419fc87ed"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "be52622409be2eaf502a0731",
+						"title": "Merge target result",
+						"enable": "b9a9fd7bf9bdbdab091ae9eb",
+						"disable": "05026a4061745b2419fc87ed",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "b9a9fd7bf9bdbdab091ae9eb",
+								"disable": "05026a4061745b2419fc87ed",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "lypnthu2englrpiffxrq97zw",
+												"enable": "b9a9fd7bf9bdbdab091ae9eb",
+												"disable": "05026a4061745b2419fc87ed"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "550fe042937d68864dea3260",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "6726b574421bac6eca8c84ba",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "b9a9fd7bf9bdbdab091ae9eb",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "550fe042937d68864dea3260",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "05026a4061745b2419fc87ed",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "6726b574421bac6eca8c84ba",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"line": {
@@ -3705,7 +5075,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -3716,7 +5087,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -3765,7 +5137,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -4016,18 +5389,128 @@
 				},
 				"merge": [
 					{
+						"uid": "42e38b3f6c018aa7af881225",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "qnq9ozf02kcos7yx12kuue6z"
+						"dragged": [
+							{
+								"lineUid": "13aa689a510a6774bc64770d",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "1df2ce5e25b46a2cdb8c05a2",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "13aa689a510a6774bc64770d",
+						"title": "Remove dragged Item",
+						"enable": "8667387b462a19e6cfa51d47",
+						"disable": "b09f626d95902c2544de39bb",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "8667387b462a19e6cfa51d47",
+								"disable": "b09f626d95902c2544de39bb",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "8667387b462a19e6cfa51d47",
+												"disable": "b09f626d95902c2544de39bb"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "1df2ce5e25b46a2cdb8c05a2",
+						"title": "Merge target result",
+						"enable": "8667387b462a19e6cfa51d47",
+						"disable": "b09f626d95902c2544de39bb",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "8667387b462a19e6cfa51d47",
+								"disable": "b09f626d95902c2544de39bb",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "qnq9ozf02kcos7yx12kuue6z",
+												"enable": "8667387b462a19e6cfa51d47",
+												"disable": "b09f626d95902c2544de39bb"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "354d6aeeb5998bc6511a2d25",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "6ddb4b08e7fce586d51a313f",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "8667387b462a19e6cfa51d47",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "354d6aeeb5998bc6511a2d25",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "b09f626d95902c2544de39bb",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "6ddb4b08e7fce586d51a313f",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"lumber-camp": {
@@ -4065,7 +5548,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -4207,7 +5691,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -4373,18 +5858,128 @@
 				},
 				"merge": [
 					{
+						"uid": "f4e63514011881ddc61b53d0",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "qbv2klas87hu7auweh5evbf9"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "tep897ki7dxw393zs4ad55f2"
+						"dragged": [
+							{
+								"lineUid": "35525a3674fbff1e15d4bd4c",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "aac95d83b7948eecfd8a1e98",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "35525a3674fbff1e15d4bd4c",
+						"title": "Remove dragged Item",
+						"enable": "e21994e8c0f63fb86ab781f7",
+						"disable": "1f31624ae24bf7c405fdd466",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "e21994e8c0f63fb86ab781f7",
+								"disable": "1f31624ae24bf7c405fdd466",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "e21994e8c0f63fb86ab781f7",
+												"disable": "1f31624ae24bf7c405fdd466"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "aac95d83b7948eecfd8a1e98",
+						"title": "Merge target result",
+						"enable": "e21994e8c0f63fb86ab781f7",
+						"disable": "1f31624ae24bf7c405fdd466",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "e21994e8c0f63fb86ab781f7",
+								"disable": "1f31624ae24bf7c405fdd466",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "tep897ki7dxw393zs4ad55f2",
+												"enable": "e21994e8c0f63fb86ab781f7",
+												"disable": "1f31624ae24bf7c405fdd466"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "0e25d58cd6ca328a66c456dd",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "15bab63ab6b84d61a5a7a4d8",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "e21994e8c0f63fb86ab781f7",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "0e25d58cd6ca328a66c456dd",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "1f31624ae24bf7c405fdd466",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "15bab63ab6b84d61a5a7a4d8",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"ow8akld4d75sswi5wgkbcl25": {
@@ -4417,11 +6012,60 @@
 				},
 				"merge": [
 					{
+						"uid": "c4c3740de75a516687a99366",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "burning-campfire"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "9499240b9a3ca9afe6918278",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "8855ceb48172d1ce8672fc64",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "9499240b9a3ca9afe6918278",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "8855ceb48172d1ce8672fc64",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
@@ -4438,7 +6082,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -4446,11 +6091,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "keep"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -4534,7 +6177,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -4664,18 +6308,128 @@
 				},
 				"merge": [
 					{
+						"uid": "fd882948f9d7c1d8f999ed51",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "fawn"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "puppy-with-fawn"
+						"dragged": [
+							{
+								"lineUid": "2b4516a3e2c85150d215c608",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "a2466ac84d6e483d3c04e2e3",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "2b4516a3e2c85150d215c608",
+						"title": "Remove dragged Item",
+						"enable": "7b2d046b46116144940aafd6",
+						"disable": "a17301b66a28b6337e348230",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "7b2d046b46116144940aafd6",
+								"disable": "a17301b66a28b6337e348230",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "7b2d046b46116144940aafd6",
+												"disable": "a17301b66a28b6337e348230"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "a2466ac84d6e483d3c04e2e3",
+						"title": "Merge target result",
+						"enable": "7b2d046b46116144940aafd6",
+						"disable": "a17301b66a28b6337e348230",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "7b2d046b46116144940aafd6",
+								"disable": "a17301b66a28b6337e348230",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "puppy-with-fawn",
+												"enable": "7b2d046b46116144940aafd6",
+												"disable": "a17301b66a28b6337e348230"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "61311cef4be162ab558c29df",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "c20fcd347802179879804752",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "7b2d046b46116144940aafd6",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "61311cef4be162ab558c29df",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "a17301b66a28b6337e348230",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "c20fcd347802179879804752",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"q9p2cb9pczxujhrm7vmjan4o": {
@@ -4692,47 +6446,46 @@
 				},
 				"merge": [
 					{
+						"uid": "a32c878299e53d73acad509b",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "ryajbc1rounp4t93arnnljo3"
+						"dragged": [
+							{
+								"lineUid": "82a0845c3d29c3d8c9e0c0c1",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "cf3c769b33edc675c3d5cbb7",
+								"weight": 1
+							}
+						]
 					},
 					{
+						"uid": "e8d314346fe7f2491c1a09ab",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "cmuyqd2cceboajekqutu9t2c"
 						},
-						"action": "consume",
-						"outcome": [
+						"dragged": [
 							{
-								"weight": 1,
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "item",
-												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								],
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+								"lineUid": "82a0845c3d29c3d8c9e0c0c1",
+								"weight": 1
 							}
 						],
-						"effect": "replace",
-						"result": "zqo0xkeplk09t3q0d9t9wy2p"
+						"receiver": [
+							{
+								"lineUid": "b392af9b85a911331dd2f1a0",
+								"weight": 1
+							}
+						]
 					}
 				],
 				"interval": {
@@ -4763,6 +6516,103 @@
 												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								],
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+							}
+						]
+					},
+					{
+						"uid": "82a0845c3d29c3d8c9e0c0c1",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "cf3c769b33edc675c3d5cbb7",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "ryajbc1rounp4t93arnnljo3",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "b392af9b85a911331dd2f1a0",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "zqo0xkeplk09t3q0d9t9wy2p",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -4869,18 +6719,128 @@
 				},
 				"merge": [
 					{
+						"uid": "f5f00bda8a838cc338e3952f",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "qo5hsoqmfmud38gjgqnproro"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "sn4ym5arwf19ujn6vm2bv842"
+						"dragged": [
+							{
+								"lineUid": "df6c12605f413c9b705bd4c8",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "bf9062f34ee7cb168378dda5",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "df6c12605f413c9b705bd4c8",
+						"title": "Remove dragged Item",
+						"enable": "79735bb33ab945164582d94e",
+						"disable": "d3a82a34b73e629393062b9c",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "79735bb33ab945164582d94e",
+								"disable": "d3a82a34b73e629393062b9c",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "79735bb33ab945164582d94e",
+												"disable": "d3a82a34b73e629393062b9c"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "bf9062f34ee7cb168378dda5",
+						"title": "Merge target result",
+						"enable": "79735bb33ab945164582d94e",
+						"disable": "d3a82a34b73e629393062b9c",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "79735bb33ab945164582d94e",
+								"disable": "d3a82a34b73e629393062b9c",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "sn4ym5arwf19ujn6vm2bv842",
+												"enable": "79735bb33ab945164582d94e",
+												"disable": "d3a82a34b73e629393062b9c"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "4b2c324f8aae24aed2a52255",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "c7fc1e53b2cfbdeab830b32a",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "79735bb33ab945164582d94e",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "4b2c324f8aae24aed2a52255",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "d3a82a34b73e629393062b9c",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "c7fc1e53b2cfbdeab830b32a",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"r71h9hunog2bxw9yh1frfmcd": {
@@ -4955,7 +6915,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -4966,7 +6927,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5079,7 +7041,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -5090,7 +7053,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5163,11 +7127,60 @@
 				},
 				"merge": [
 					{
+						"uid": "a0887e6343ead02b189edc39",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "2d2bbd20fb068fce1cfbe75a",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "ff0a069dbe9bbbd337f785f1",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "2d2bbd20fb068fce1cfbe75a",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "ff0a069dbe9bbbd337f785f1",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
@@ -5184,7 +7197,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5192,11 +7206,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "keep"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -5258,15 +7270,75 @@
 				},
 				"merge": [
 					{
+						"uid": "4b2a71e8cf4b445bf4cfdb21",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "dirty-brush"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "1eacf2f87574b142a6fe17bd",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "1d21c724c5100dfd96988d65",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "1eacf2f87574b142a6fe17bd",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "1d21c724c5100dfd96988d65",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "trimmed-dirty-brush",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -5279,7 +7351,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5287,12 +7360,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "replace",
-						"result": "trimmed-dirty-brush"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -5425,7 +7495,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5554,7 +7625,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -5565,7 +7637,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -5576,7 +7649,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5715,18 +7789,130 @@
 				},
 				"merge": [
 					{
+						"uid": "c827b38932d9fc54f49957d6",
+						"on": "dragged",
+						"first": "target",
 						"target": {
 							"type": "item",
 							"itemUid": "x6eunzy161cvuvpfgzlyigku"
 						},
-						"action": "use",
-						"effect": "replace",
-						"result": "bkfdzuejije3s3w2zebli81g"
+						"dragged": [
+							{
+								"lineUid": "a891004081e714457bdb0ca9",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "520eaa4f27f48b3ab8a1b634",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "a891004081e714457bdb0ca9",
+						"title": "Drop dragged Self",
+						"enable": "5ea9e16c27435e72e5059d1f",
+						"disable": "f7a608bf7e23089a127e0e91",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "5ea9e16c27435e72e5059d1f",
+								"disable": "f7a608bf7e23089a127e0e91",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"enable": "5ea9e16c27435e72e5059d1f",
+												"disable": "f7a608bf7e23089a127e0e91"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "520eaa4f27f48b3ab8a1b634",
+						"title": "Merge target result",
+						"enable": "5ea9e16c27435e72e5059d1f",
+						"disable": "f7a608bf7e23089a127e0e91",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "5ea9e16c27435e72e5059d1f",
+								"disable": "f7a608bf7e23089a127e0e91",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "bkfdzuejije3s3w2zebli81g",
+												"enable": "5ea9e16c27435e72e5059d1f",
+												"disable": "f7a608bf7e23089a127e0e91"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "bd834adbdcf4de752c994c0c",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "02944713f81bb3ec9a27fa3f",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "5ea9e16c27435e72e5059d1f",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "bd834adbdcf4de752c994c0c",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "f7a608bf7e23089a127e0e91",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "02944713f81bb3ec9a27fa3f",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"vn0zx5ux88l44xfrn0wab4zj": {
@@ -5780,7 +7966,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5896,15 +8083,75 @@
 				},
 				"merge": [
 					{
+						"uid": "73e82299b73cb7db449ea51c",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "empty-well"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "f6b5a2bf2fc40102dbc9c3e6",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "932cfed374418fa05c3055f4",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "f6b5a2bf2fc40102dbc9c3e6",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "932cfed374418fa05c3055f4",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "well-with-water-bucket",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -5917,7 +8164,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -5925,12 +8173,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "replace",
-						"result": "well-with-water-bucket"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -6030,7 +8275,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -6230,7 +8476,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -6294,7 +8541,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -6426,24 +8674,123 @@
 				},
 				"merge": [
 					{
+						"uid": "2e439c9fb8afb6e5d06c479a",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "cmuyqd2cceboajekqutu9t2c"
+						"dragged": [
+							{
+								"lineUid": "1d7ad6d15c50e61e08ac3e3a",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "3b14ecb2f45ae6e4a1965194",
+								"weight": 1
+							}
+						]
 					},
 					{
+						"uid": "0fc8712ffabff4a7f1d1bad1",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "ryajbc1rounp4t93arnnljo3"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "1d7ad6d15c50e61e08ac3e3a",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "8c483e808284df221a3d8c5f",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "1d7ad6d15c50e61e08ac3e3a",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "3b14ecb2f45ae6e4a1965194",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "cmuyqd2cceboajekqutu9t2c",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "8c483e808284df221a3d8c5f",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "zqo0xkeplk09t3q0d9t9wy2p",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -6456,7 +8803,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -6464,12 +8812,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "replace",
-						"result": "zqo0xkeplk09t3q0d9t9wy2p"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -6550,18 +8895,128 @@
 				},
 				"merge": [
 					{
+						"uid": "c280601341ac958bb1d05c4a",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "toe7sz9rc0eetf2gn2x196zc"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "ur4yte8at9kw8gvn6mnl7yvw"
+						"dragged": [
+							{
+								"lineUid": "08a1570c003898d9586ef6e1",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "42aa1e772de372c924db4c1e",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "08a1570c003898d9586ef6e1",
+						"title": "Remove dragged Item",
+						"enable": "8aac57e4de8cbcef7b0f0e7a",
+						"disable": "47124926fd9a3965b5d3a01a",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "8aac57e4de8cbcef7b0f0e7a",
+								"disable": "47124926fd9a3965b5d3a01a",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "8aac57e4de8cbcef7b0f0e7a",
+												"disable": "47124926fd9a3965b5d3a01a"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "42aa1e772de372c924db4c1e",
+						"title": "Merge target result",
+						"enable": "8aac57e4de8cbcef7b0f0e7a",
+						"disable": "47124926fd9a3965b5d3a01a",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "8aac57e4de8cbcef7b0f0e7a",
+								"disable": "47124926fd9a3965b5d3a01a",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "ur4yte8at9kw8gvn6mnl7yvw",
+												"enable": "8aac57e4de8cbcef7b0f0e7a",
+												"disable": "47124926fd9a3965b5d3a01a"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "81f281a48069f6bc70045e79",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "228b23968765b5eb26228570",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "8aac57e4de8cbcef7b0f0e7a",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "81f281a48069f6bc70045e79",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "47124926fd9a3965b5d3a01a",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "228b23968765b5eb26228570",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"ywkzczx3u03bbd0epskakt1n": {
@@ -6595,18 +9050,130 @@
 				},
 				"merge": [
 					{
+						"uid": "104ec783385cd7d9e8d0785b",
+						"on": "dragged",
+						"first": "target",
 						"target": {
 							"type": "item",
 							"itemUid": "n31j5lvwmiwct63x5ce2c54n"
 						},
-						"action": "use",
-						"effect": "replace",
-						"result": "r71h9hunog2bxw9yh1frfmcd"
+						"dragged": [
+							{
+								"lineUid": "2acaead946904b73c03ce1b6",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "cd70f78a7e7f60d76955d1ef",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "2acaead946904b73c03ce1b6",
+						"title": "Drop dragged Self",
+						"enable": "ba9e19c41b6d01d030874f3c",
+						"disable": "04e9a01847afcdeee34d08a7",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "ba9e19c41b6d01d030874f3c",
+								"disable": "04e9a01847afcdeee34d08a7",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"subject": "self",
+												"placement": "drop",
+												"enable": "ba9e19c41b6d01d030874f3c",
+												"disable": "04e9a01847afcdeee34d08a7"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "cd70f78a7e7f60d76955d1ef",
+						"title": "Merge target result",
+						"enable": "ba9e19c41b6d01d030874f3c",
+						"disable": "04e9a01847afcdeee34d08a7",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "ba9e19c41b6d01d030874f3c",
+								"disable": "04e9a01847afcdeee34d08a7",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "r71h9hunog2bxw9yh1frfmcd",
+												"enable": "ba9e19c41b6d01d030874f3c",
+												"disable": "04e9a01847afcdeee34d08a7"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "94e316937f2a82e658297ac3",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "207c974de9d1015e1625e378",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "ba9e19c41b6d01d030874f3c",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "94e316937f2a82e658297ac3",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "04e9a01847afcdeee34d08a7",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "207c974de9d1015e1625e378",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"zdiftp3pubszy1653s4uw15u": {
@@ -6623,18 +9190,128 @@
 				},
 				"merge": [
 					{
+						"uid": "47f389970594480a43e146d9",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "n31j5lvwmiwct63x5ce2c54n"
+						"dragged": [
+							{
+								"lineUid": "6ffeafca7d06fe460650b298",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "426d2d1066138e78d3cfb0b6",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "6ffeafca7d06fe460650b298",
+						"title": "Remove dragged Item",
+						"enable": "3679484911f3cc40700e11a3",
+						"disable": "071c9931bf4e498b21eaeae3",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "3679484911f3cc40700e11a3",
+								"disable": "071c9931bf4e498b21eaeae3",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "3679484911f3cc40700e11a3",
+												"disable": "071c9931bf4e498b21eaeae3"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "426d2d1066138e78d3cfb0b6",
+						"title": "Merge target result",
+						"enable": "3679484911f3cc40700e11a3",
+						"disable": "071c9931bf4e498b21eaeae3",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "3679484911f3cc40700e11a3",
+								"disable": "071c9931bf4e498b21eaeae3",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "n31j5lvwmiwct63x5ce2c54n",
+												"enable": "3679484911f3cc40700e11a3",
+												"disable": "071c9931bf4e498b21eaeae3"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "8c9a14351197bee7d11be8e3",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "7e2bebf7760c033cfaf7cbe4",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "3679484911f3cc40700e11a3",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "8c9a14351197bee7d11be8e3",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "071c9931bf4e498b21eaeae3",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "7e2bebf7760c033cfaf7cbe4",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"zoc0wtgn18a9cvfeky41caz0": {
@@ -6705,7 +9382,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -6833,27 +9511,176 @@
 				},
 				"merge": [
 					{
+						"uid": "790e620a04c325fced371445",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "tmh5e9x414mts48wb9xbt29u"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "aegjbjttr0h2gylp6l52lowu"
+						"dragged": [
+							{
+								"lineUid": "f56512937d3f729173d10bb7",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "39a937fef0950d9f03330cf9",
+								"weight": 1
+							}
+						]
 					},
 					{
+						"uid": "bec641901c752e0c2771c157",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "vv8x88ahiux2uq0mvkhd1chz"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "g18kbci7lcixpzoe42rmczxf"
+						"dragged": [
+							{
+								"lineUid": "f56512937d3f729173d10bb7",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "a3a5b6b17095b4a7a6b80005",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "f56512937d3f729173d10bb7",
+						"title": "Remove dragged Item",
+						"enable": "3baeb50df13cb4f550f965bd",
+						"disable": "351ccfa9e40f51423bf7a4bc",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "3baeb50df13cb4f550f965bd",
+								"disable": "351ccfa9e40f51423bf7a4bc",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "3baeb50df13cb4f550f965bd",
+												"disable": "351ccfa9e40f51423bf7a4bc"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "39a937fef0950d9f03330cf9",
+						"title": "Merge target result",
+						"enable": "3baeb50df13cb4f550f965bd",
+						"disable": "351ccfa9e40f51423bf7a4bc",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "3baeb50df13cb4f550f965bd",
+								"disable": "351ccfa9e40f51423bf7a4bc",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "aegjbjttr0h2gylp6l52lowu",
+												"enable": "3baeb50df13cb4f550f965bd",
+												"disable": "351ccfa9e40f51423bf7a4bc"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "a3a5b6b17095b4a7a6b80005",
+						"title": "Merge target result",
+						"enable": "3baeb50df13cb4f550f965bd",
+						"disable": "351ccfa9e40f51423bf7a4bc",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "3baeb50df13cb4f550f965bd",
+								"disable": "351ccfa9e40f51423bf7a4bc",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "g18kbci7lcixpzoe42rmczxf",
+												"enable": "3baeb50df13cb4f550f965bd",
+												"disable": "351ccfa9e40f51423bf7a4bc"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "c622fca06aa456ed83fb6e16",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "278fd8ae95691e1eaa04728c",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "3baeb50df13cb4f550f965bd",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "c622fca06aa456ed83fb6e16",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "351ccfa9e40f51423bf7a4bc",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "278fd8ae95691e1eaa04728c",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"kjtc423gk7luxgj3vj19n25j": {
@@ -6890,7 +9717,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -7018,18 +9846,128 @@
 				},
 				"merge": [
 					{
+						"uid": "348bb36b8eb15b1d4b643f1b",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "aegjbjttr0h2gylp6l52lowu"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "ycl5tl7hroo0nqmyy5owevsz"
+						"dragged": [
+							{
+								"lineUid": "4e1ac92cb84ee0207c526311",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "72a8a6a031a3ee3aaabf0f0c",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "4e1ac92cb84ee0207c526311",
+						"title": "Remove dragged Item",
+						"enable": "63ad427bacbed07a92d12895",
+						"disable": "4bc66346a3e68fc5b37b3f52",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "63ad427bacbed07a92d12895",
+								"disable": "4bc66346a3e68fc5b37b3f52",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "63ad427bacbed07a92d12895",
+												"disable": "4bc66346a3e68fc5b37b3f52"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "72a8a6a031a3ee3aaabf0f0c",
+						"title": "Merge target result",
+						"enable": "63ad427bacbed07a92d12895",
+						"disable": "4bc66346a3e68fc5b37b3f52",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "63ad427bacbed07a92d12895",
+								"disable": "4bc66346a3e68fc5b37b3f52",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "ycl5tl7hroo0nqmyy5owevsz",
+												"enable": "63ad427bacbed07a92d12895",
+												"disable": "4bc66346a3e68fc5b37b3f52"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "cde52473311dc1e6fe652f2c",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "dac49e77f1382db23df24114",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "63ad427bacbed07a92d12895",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "cde52473311dc1e6fe652f2c",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "4bc66346a3e68fc5b37b3f52",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "dac49e77f1382db23df24114",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"rhgop3z9we0xkflhclq9jmig": {
@@ -7066,7 +10004,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											},
 											{
 												"type": "item",
@@ -7077,7 +10016,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -7221,18 +10161,128 @@
 				},
 				"merge": [
 					{
+						"uid": "5782c3deea485851b6496e11",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "sr2x2xttp2e9wbxkodwsn957"
+						"dragged": [
+							{
+								"lineUid": "d882bec6e677c221123b93c8",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "243b71f4ebaccf1ada851938",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "d882bec6e677c221123b93c8",
+						"title": "Remove dragged Item",
+						"enable": "7de0b016edae826fccce238f",
+						"disable": "7d4ec5a32c51053beffb7b6d",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "7de0b016edae826fccce238f",
+								"disable": "7d4ec5a32c51053beffb7b6d",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "7de0b016edae826fccce238f",
+												"disable": "7d4ec5a32c51053beffb7b6d"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "243b71f4ebaccf1ada851938",
+						"title": "Merge target result",
+						"enable": "7de0b016edae826fccce238f",
+						"disable": "7d4ec5a32c51053beffb7b6d",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "7de0b016edae826fccce238f",
+								"disable": "7d4ec5a32c51053beffb7b6d",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "sr2x2xttp2e9wbxkodwsn957",
+												"enable": "7de0b016edae826fccce238f",
+												"disable": "7d4ec5a32c51053beffb7b6d"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "a9635a5212c57530fdac0b1d",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "1bcfe9af5c46fe661dba7d9a",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "7de0b016edae826fccce238f",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "a9635a5212c57530fdac0b1d",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "7d4ec5a32c51053beffb7b6d",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "1bcfe9af5c46fe661dba7d9a",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"sr2x2xttp2e9wbxkodwsn957": {
@@ -7248,15 +10298,75 @@
 				},
 				"merge": [
 					{
+						"uid": "011442bf9d76f9a4729a3133",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "rhgop3z9we0xkflhclq9jmig"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "614701cb8e33ad01e3bc515a",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "f42a567d24a5e7b09b79ece9",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "614701cb8e33ad01e3bc515a",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "f42a567d24a5e7b09b79ece9",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
 								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "vuwo8nhlf0z53nofbd8usxmi",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									},
 									{
 										"type": "guaranteed",
 										"outcome": [
@@ -7268,13 +10378,17 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"spaceUid": "jachymov-opening",
 												"position": {
 													"x": 3,
 													"y": 1
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												}
 											}
 										]
 									}
@@ -7282,12 +10396,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "replace",
-						"result": "vuwo8nhlf0z53nofbd8usxmi"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -7370,7 +10481,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -7501,11 +10613,60 @@
 				},
 				"merge": [
 					{
+						"uid": "92bc85685b246d53839b363e",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "d73c58988eecb3afbbd7f049",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "bb755fa100b4fbd47f50708a",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "d73c58988eecb3afbbd7f049",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "bb755fa100b4fbd47f50708a",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
@@ -7521,13 +10682,17 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"spaceUid": "jachymov-opening",
 												"position": {
 													"x": 3,
 													"y": 2
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												}
 											},
 											{
 												"type": "item",
@@ -7537,13 +10702,17 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"spaceUid": "jachymov-opening",
 												"position": {
 													"x": 4,
 													"y": 2
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												}
 											}
 										]
 									}
@@ -7551,11 +10720,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "keep"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
@@ -7686,7 +10853,8 @@
 												},
 												"placement": "drop",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item"
 											}
 										]
 									}
@@ -7879,18 +11047,128 @@
 				},
 				"merge": [
 					{
+						"uid": "f75965cb9ce21cfa1a6d4bbe",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "g18kbci7lcixpzoe42rmczxf"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "y7ewsb47rx0i4xjqd826oocw"
+						"dragged": [
+							{
+								"lineUid": "8bd336e7929f7b3c918cac0e",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "32df029a831a6d0cb8fb8ff3",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "8bd336e7929f7b3c918cac0e",
+						"title": "Remove dragged Item",
+						"enable": "e183a968e6145005c31f7626",
+						"disable": "f19fcce2fcf2c0f62e69672c",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "e183a968e6145005c31f7626",
+								"disable": "f19fcce2fcf2c0f62e69672c",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "e183a968e6145005c31f7626",
+												"disable": "f19fcce2fcf2c0f62e69672c"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "32df029a831a6d0cb8fb8ff3",
+						"title": "Merge target result",
+						"enable": "e183a968e6145005c31f7626",
+						"disable": "f19fcce2fcf2c0f62e69672c",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "e183a968e6145005c31f7626",
+								"disable": "f19fcce2fcf2c0f62e69672c",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "y7ewsb47rx0i4xjqd826oocw",
+												"enable": "e183a968e6145005c31f7626",
+												"disable": "f19fcce2fcf2c0f62e69672c"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "4a25285f992f843a227cc8ab",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "8fc0b646504239f77803c1cd",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "e183a968e6145005c31f7626",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "4a25285f992f843a227cc8ab",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "f19fcce2fcf2c0f62e69672c",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "8fc0b646504239f77803c1cd",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"tqpznayz7wxhikc5ktn3woj8": {
@@ -7954,18 +11232,128 @@
 				},
 				"merge": [
 					{
+						"uid": "7a49819528e32a397ba985d1",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "hcv9m0kr675npgyrtoi71yl0"
 						},
-						"action": "consume",
-						"effect": "replace",
-						"result": "d0r61m5nhqt4g4zgna2xww18"
+						"dragged": [
+							{
+								"lineUid": "bf0fcf088d07991f6ae01271",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "85ea3d1959baa43b0fe3bc18",
+								"weight": 1
+							}
+						]
 					}
 				],
-				"lines": [],
-				"ruleSets": [],
-				"conditions": [],
+				"lines": [
+					{
+						"uid": "bf0fcf088d07991f6ae01271",
+						"title": "Remove dragged Item",
+						"enable": "57e5017718eb3614fb9e09a4",
+						"disable": "35612f76ac10e3ba325ae21b",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "57e5017718eb3614fb9e09a4",
+								"disable": "35612f76ac10e3ba325ae21b",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "57e5017718eb3614fb9e09a4",
+												"disable": "35612f76ac10e3ba325ae21b"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "85ea3d1959baa43b0fe3bc18",
+						"title": "Merge target result",
+						"enable": "57e5017718eb3614fb9e09a4",
+						"disable": "35612f76ac10e3ba325ae21b",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "57e5017718eb3614fb9e09a4",
+								"disable": "35612f76ac10e3ba325ae21b",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "replace",
+												"itemUid": "d0r61m5nhqt4g4zgna2xww18",
+												"enable": "57e5017718eb3614fb9e09a4",
+												"disable": "35612f76ac10e3ba325ae21b"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"ruleSets": [
+					{
+						"uid": "d47512f880db19ac4ebac214",
+						"title": "Always",
+						"rules": [
+							{
+								"type": "constant",
+								"value": true,
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "7e9f323e9c7d5781358f0064",
+						"title": "Never",
+						"rules": [
+							{
+								"type": "constant",
+								"value": false,
+								"not": false
+							}
+						]
+					}
+				],
+				"conditions": [
+					{
+						"uid": "57e5017718eb3614fb9e09a4",
+						"title": "Always",
+						"ruleSets": [
+							{
+								"ruleSetUid": "d47512f880db19ac4ebac214",
+								"not": false
+							}
+						]
+					},
+					{
+						"uid": "35612f76ac10e3ba325ae21b",
+						"title": "Never",
+						"ruleSets": [
+							{
+								"ruleSetUid": "7e9f323e9c7d5781358f0064",
+								"not": false
+							}
+						]
+					}
+				],
 				"influences": []
 			},
 			"hcv9m0kr675npgyrtoi71yl0": {
@@ -8036,13 +11424,17 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"spaceUid": "jachymov-opening",
 												"position": {
 													"x": 4,
 													"y": 1
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												}
 											},
 											{
 												"type": "item",
@@ -8052,13 +11444,17 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"spaceUid": "jachymov-opening",
 												"position": {
 													"x": 5,
 													"y": 0
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												}
 											},
 											{
 												"type": "item",
@@ -8068,13 +11464,17 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"spaceUid": "jachymov-opening",
 												"position": {
 													"x": 4,
 													"y": 0
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+												"subject": "item",
+												"destination": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												}
 											}
 										]
 									}
@@ -8178,11 +11578,60 @@
 				},
 				"merge": [
 					{
+						"uid": "e3848590ed2191eec1fedf15",
+						"on": "dragged",
+						"first": "dragged",
 						"target": {
 							"type": "item",
 							"itemUid": "p33k2uyh7x18nnc9z876ofys"
 						},
-						"action": "consume",
+						"dragged": [
+							{
+								"lineUid": "e3f70ec361624fe846dd0687",
+								"weight": 1
+							}
+						],
+						"receiver": [
+							{
+								"lineUid": "13bfb99eab3837a770992330",
+								"weight": 1
+							}
+						]
+					}
+				],
+				"lines": [
+					{
+						"uid": "e3f70ec361624fe846dd0687",
+						"title": "Remove dragged Item",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "remove",
+												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"uid": "13bfb99eab3837a770992330",
+						"title": "Merge target result",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"input": [],
 						"outcome": [
 							{
 								"weight": 1,
@@ -8203,11 +11652,9 @@
 								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 							}
-						],
-						"effect": "keep"
+						]
 					}
 				],
-				"lines": [],
 				"ruleSets": [
 					{
 						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",

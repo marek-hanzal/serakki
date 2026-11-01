@@ -40,10 +40,8 @@ export const readItemConnectionQueryFn = (
 		])
 		.with("produces", "produced-by", () => [
 			"line-item-outcome",
-			"merge-replacement",
-			"merge-stack",
+			"replace-outcome",
 			"stack-outcome",
-			"merge-item-outcome",
 			"space-outcome",
 			"space-reset-outcome",
 			"space-reset-target",

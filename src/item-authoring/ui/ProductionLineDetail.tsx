@@ -1,3 +1,4 @@
+import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
@@ -20,12 +21,23 @@ import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 export const ProductionLineDetail = ({
 	item,
 	line,
+	executionUid,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly line: LineSchema.Type;
+	readonly executionUid?: string;
 }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
+	const subjects = readItemLineSubjectsFn({
+		item,
+		lineUid: line.uid,
+		items: [
+			...project.config.itemById.values(),
+		],
+		executionUid,
+	});
+	const selfItemUid = subjects.length === 1 ? subjects[0].uid : null;
 	return (
 		<StudioRootCard
 			dataUi="StudioProductionLineDetail"
@@ -71,6 +83,7 @@ export const ProductionLineDetail = ({
 						<ProductionLineInputs
 							input={line.input}
 							ownerItem={item}
+							selfItemUid={selfItemUid}
 						/>
 					</div>
 				</section>
@@ -81,6 +94,7 @@ export const ProductionLineDetail = ({
 					<ChevronRight className="size-5" />
 				</div>
 				<OutcomeDetail
+					selfItemUid={selfItemUid}
 					item={item}
 					emptyLabel="No outcome"
 					description={

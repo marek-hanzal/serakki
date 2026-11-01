@@ -1,3 +1,5 @@
+import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
+import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { ArrowRight } from "lucide-react";
@@ -135,7 +137,7 @@ const OperationSummary = ({
 			{
 				kind: "line",
 			},
-			({ data, execution }) => {
+			({ data, execution, selfItemUids }) => {
 				const conditions = [
 					...LineConditionFields.map((field) => ({
 						field,
@@ -192,6 +194,13 @@ const OperationSummary = ({
 								.with(P.nullish, () => "Unbound Line definition")
 								.with(
 									{
+										type: "merge",
+									},
+									(use) =>
+										`Merge · ${use.mergeBranch === "dragged" ? "Dragged Item" : "Target Item"} · Weight ${use.weight}`,
+								)
+								.with(
+									{
 										type: "reaction",
 									},
 									(reaction) =>
@@ -242,6 +251,7 @@ const OperationSummary = ({
 							<ProductionLineInputs
 								input={data.input}
 								ownerItem={ownerItem}
+								selfItemUid={selfItemUids?.length === 1 ? selfItemUids[0] : null}
 							/>
 						)}
 					</>
@@ -252,102 +262,19 @@ const OperationSummary = ({
 			{
 				kind: "merge",
 			},
-			({ data, source }) => {
-				const presentation = match(data)
-					.with(
-						{
-							action: "space",
-						},
-						() => ({
-							drop: "Drop any item onto",
-							target: null,
-							action: "Incoming item: transport",
-							receiver: "Receiver",
-						}),
-					)
-					.otherwise(({ action, target }) => ({
-						drop: "Drop",
-						target: match(target)
-							.with(
-								{
-									type: "item",
-								},
-								({ itemUid }) => (
-									<Node
-										id={`item:${itemUid}`}
-										result={result}
-									/>
-								),
-							)
-							.with(
-								{
-									type: "group",
-								},
-								({ group }) => (
-									<span className="inline-flex flex-wrap items-center gap-2">
-										<strong className="font-medium text-foreground">
-											Group: {group}
-										</strong>
-										{result.edges
-											.filter(
-												(edge) =>
-													edge.operationId === operation.id &&
-													edge.kind === "merge-target",
-											)
-											.map((edge) => (
-												<Node
-													key={edge.id}
-													id={edge.to}
-													result={result}
-												/>
-											))}
-									</span>
-								),
-							)
-							.exhaustive(),
-						action: `Dragged item: ${
-							{
-								use: "keep",
-								consume: "consume",
-							}[action]
-						}`,
-						receiver: "Target",
-					}));
-				return (
-					<>
-						<h4 className="font-semibold text-foreground">
-							Merge {Number(source[3]) + 1}
-						</h4>
-						<div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-							{presentation.drop}
-							<Node
-								id={operation.owner}
-								result={result}
-							/>
-							{presentation.target === null ? null : (
-								<>
-									<span>onto</span>
-									{presentation.target}
-								</>
-							)}
-						</div>
-						<p className="text-xs leading-5 text-muted">
-							{presentation.action}
-							{" · "}
-							{presentation.receiver}:{" "}
-							{
-								{
-									keep: "keep",
-									remove: "remove",
-									replace: "replace",
-									stack: "stack",
-									restore: "restore predecessor",
-								}[data.effect]
-							}
-						</p>
-					</>
-				);
-			},
+			({ data }) => (
+				<>
+					<h4 className="font-semibold text-foreground">
+						Merge · {data.on === "received" ? "When receiving" : "When dragged"}
+					</h4>
+					{data.on === "dragged" ? <SelectorDetail selector={data.target} /> : null}
+					<p className="text-xs text-muted">
+						{data.first === "dragged" ? "Dragged" : "Target"} first · Dragged:{" "}
+						{data.dragged?.length ?? 0} Lines · Target: {data.receiver?.length ?? 0}{" "}
+						Lines
+					</p>
+				</>
+			),
 		)
 		.with(
 			{
@@ -388,6 +315,7 @@ const Relationship = ({
 		.with(
 			{
 				type: "item",
+				subject: "item",
 			},
 			(item) => item,
 		)
@@ -424,9 +352,9 @@ const Relationship = ({
 				{itemOutcome === undefined ? null : (
 					<span>
 						{itemOutcome.placement === "random" ? "Random placement" : "Drop"}
-						{itemOutcome.spaceUid === undefined
+						{itemOutcome.destination === undefined
 							? ""
-							: ` · Space ${itemOutcome.spaceUid}`}
+							: ` · ${readSpaceDestinationLabelFn(itemOutcome.destination)}`}
 						{itemOutcome.position === undefined
 							? ""
 							: ` · Origin (${itemOutcome.position.x}, ${itemOutcome.position.y})`}
@@ -483,7 +411,7 @@ const OperationResults = ({
 	const table = match(operation)
 		.with(
 			{
-				kind: P.union("line", "merge"),
+				kind: "line",
 			},
 			({ data }) => data.outcome,
 		)

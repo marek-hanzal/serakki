@@ -29,15 +29,82 @@ it("reports authored paths even when a later operation names an earlier consumed
 	const result = await readFn(
 		{
 			A: itemFn("A", {
+				lines: [
+					{
+						uid: "merge-line:f96006943641dcb92b3ca990:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "C",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:f96006943641dcb92b3ca990:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
 				merge: [
 					{
-						action: "consume",
-						effect: "replace",
+						uid: "merge:f96006943641dcb92b3ca990",
+						on: "dragged" as const,
+						first: "dragged",
 						target: {
 							type: "item",
 							itemUid: "B",
 						},
-						result: "C",
+						dragged: [
+							{
+								lineUid: "merge-line:f96006943641dcb92b3ca990:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:f96006943641dcb92b3ca990:target",
+								weight: 1,
+							},
+						],
 					},
 				],
 			}),

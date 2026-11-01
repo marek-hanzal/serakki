@@ -1,3 +1,4 @@
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import {
 	constantConditions,
 	constantOutcomeConditions,
@@ -8,11 +9,20 @@ import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { isMatching, P } from "ts-pattern";
 
+export namespace createMergeTestConfig {
+	export interface Binding {
+		readonly rule: MergeSchema.Type;
+		readonly lines: readonly LineSchema.Type[];
+	}
+}
+
 const simpleItem = ({
 	id,
 	merge,
+	lines = [],
 }: {
 	id: string;
+	lines?: readonly LineSchema.Type[];
 	merge?: readonly [
 		MergeSchema.Type,
 		...MergeSchema.Type[],
@@ -21,7 +31,7 @@ const simpleItem = ({
 	ui: "simple-production",
 	trigger: "open",
 	...constantConditions,
-	lines: [],
+	lines,
 	uid: id,
 	progress: "default",
 	title: id,
@@ -39,7 +49,9 @@ export const createMergeTestConfig = ({
 		height: 2,
 	},
 	rule,
+	lines = [],
 }: {
+	lines?: readonly LineSchema.Type[];
 	board?: {
 		width: number;
 		height: number;
@@ -91,10 +103,11 @@ export const createMergeTestConfig = ({
 		items: {
 			source: simpleItem({
 				id: "source",
+				lines,
 
 				merge: isMatching(
 					{
-						effect: P._,
+						on: P._,
 					},
 					rule,
 				)
@@ -193,6 +206,7 @@ export const guaranteedMergeOutput = ({
 				type: "guaranteed",
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item" as const,
 						itemUid,
 						placement,
@@ -217,6 +231,7 @@ export const weightedMergeOutput = (): OutcomeTableSchema.Type => [
 				type: "guaranteed",
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item" as const,
 						itemUid: "output:a",
 						placement: "drop",
@@ -238,6 +253,7 @@ export const weightedMergeOutput = (): OutcomeTableSchema.Type => [
 				type: "guaranteed",
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item" as const,
 						itemUid: "output:b",
 						placement: "drop",

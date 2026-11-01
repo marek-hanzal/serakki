@@ -1,13 +1,12 @@
-import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { MergeOption } from "~/item-authoring/ui/MergeOption";
 import { Combine } from "lucide-react";
+import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { MergeDetail } from "~/item-authoring/ui/MergeDetail";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
-import { match, P } from "ts-pattern";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 
 /** Shows one authored merge selected from the complete collection. */
@@ -34,15 +33,26 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 				<StudioCollectionSelector
 					key={item.uid}
 					count={merges.length}
-					itemLabelFn={(index) => {
-						const merge = merges[index];
-						if (merge.action === "space")
-							return readSpaceDestinationLabelFn(merge.space, project.config.spaces);
-						return `Merge ${index + 1} — ${readSelectorLabelFn({
-							selector: merge.target,
-							items: project.config.itemById,
-						})}`;
-					}}
+					itemLabelFn={(index) =>
+						match(merges[index])
+							.with(
+								{
+									on: "received",
+								},
+								() => "When receiving",
+							)
+							.with(
+								{
+									on: "dragged",
+								},
+								({ target }) =>
+									`Merge ${index + 1} — ${readSelectorLabelFn({
+										selector: target,
+										items: project.config.itemById,
+									})}`,
+							)
+							.exhaustive()
+					}
 					renderItemContentFn={(index, label) => (
 						<MergeOption
 							label={label}
@@ -51,20 +61,8 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 						/>
 					)}
 					itemSearchTermsFn={(index) => [
-						match(merges[index])
-							.with(
-								{
-									target: P.any,
-								},
-								({ target }) =>
-									readSelectorLabelFn({
-										selector: target,
-										items: project.config.itemById,
-									}),
-							)
-							.otherwise(({ space }) => readSpaceDestinationLabelFn(space)),
-						merges[index].action,
-						merges[index].effect,
+						merges[index].on,
+						merges[index].first,
 					]}
 					itemRelatedSearchTermsFn={(index) =>
 						readCapabilityRelatedTermsFn(merges[index], project.config, item)

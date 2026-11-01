@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -11,7 +12,7 @@ export namespace planBestEffortDropPlacementFx {
 	export interface Discarded {
 		readonly itemUid: string;
 		readonly quantity: number;
-		readonly reason: PlacementUnavailableError.Reason;
+		readonly reason: typeof PlacementUnavailableError.Reason.BoardFull;
 	}
 	export interface Result {
 		readonly plan: PlacementPlan;
@@ -46,10 +47,18 @@ export const planBestEffortDropPlacementFx = Effect.fn("planBestEffortDropPlacem
 				plan,
 			})),
 			Effect.catchTag("PlacementUnavailableError", (error) =>
-				Effect.succeed({
-					type: "blocked" as const,
-					error,
-				}),
+				match(error)
+					.with(
+						{
+							reason: PlacementUnavailableError.Reason.BoardFull,
+						},
+						(error) =>
+							Effect.succeed({
+								type: "blocked" as const,
+								error,
+							}),
+					)
+					.otherwise((error) => Effect.fail(error)),
 			),
 		);
 		if (attempt.type === "placed")

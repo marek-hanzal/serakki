@@ -52,6 +52,7 @@ describe("player movement hold", () => {
 										...constantOutcomeConditions,
 									},
 									{
+										subject: "item" as const,
 										type: "item",
 										itemUid: "output",
 										quantity: {
@@ -168,17 +169,84 @@ describe("player movement hold", () => {
 
 	it("does not protect a held target from merge removal or resurrect it during cleanup", () => {
 		const config = createMergeTestConfig({
+			lines: [
+				{
+					uid: "merge-line:a651187b1dc52798f0747d50:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+				{
+					uid: "merge-line:a651187b1dc52798f0747d50:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 			board: {
 				width: 2,
 				height: 1,
 			},
 			rule: {
+				uid: "merge:a651187b1dc52798f0747d50",
+				on: "dragged" as const,
+				first: "dragged",
 				target: {
 					type: "item",
 					itemUid: "target",
 				},
-				action: "consume",
-				effect: "remove",
+				dragged: [
+					{
+						lineUid: "merge-line:a651187b1dc52798f0747d50:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:a651187b1dc52798f0747d50:target",
+						weight: 1,
+					},
+				],
 			},
 		});
 		Effect.runSync(

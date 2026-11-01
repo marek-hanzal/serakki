@@ -16,6 +16,7 @@ This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.m
 | `production-delivery` | Travel, claims, reconciliation and exact input settlement | [settleItemDeliveryRuntimeFx](../production-delivery/fx/settleItemDeliveryRuntimeFx.ts) |
 | `outcome` | Resolve all rolls first; apply resolved variants and report success/noop/block | [resolveOutcomeTableFx](../outcome/fx/resolveOutcomeTableFx.ts), [applyOutcomeFx](../outcome/fx/applyOutcomeFx.ts), [applyOutcomeTableFx](../outcome/fx/applyOutcomeTableFx.ts) |
 | `item-schedule` | Periodic pulses and one-shot Lifetime; atomic timer Line attempts | [advanceItemSchedulesFx](../item-schedule/fx/advanceItemSchedulesFx.ts), [attemptItemTimerLineFx](../item-schedule/fx/attemptItemTimerLineFx.ts) |
+| `item-merge` | Ordered atomic interaction of exact Dragged/Target subjects through weighted local Lines | [MergeSchema](../item-merge/schema/MergeSchema.ts), [applyMergeRuntimeFx](../item-merge/fx/applyMergeRuntimeFx.ts) |
 | `reaction` | Item-local rising-edge Condition stimuli; immediate input-capable Line attempts | [ReactionSchema](../reaction/schema/ReactionSchema.ts) |
 | `production-authoring` | Shared controlled Line, Production, Input and Outcome fields | [LineFields](../production-authoring/ui/LineFields.tsx), [ProductionFields](../production-authoring/ui/ProductionFields.tsx) |
 
@@ -35,13 +36,15 @@ The same Item owns its `ruleSets`, `conditions` and `influences`. References res
 
 A Reaction candidate use encodes `['reaction', reaction.uid, lineUid]`; neither the Reaction UID nor candidate Line UID alone identifies that use. Its projection retains `conditionUid`, `reactionTitle` and the candidate weight without fabricated duration, Default or player interface. Graph additionally qualifies this Item-local identity by the definition owner.
 
+Merge uses `['merge', merge.uid, branch, lineUid]`, qualified by authored owner in Graph. [readItemLineSubjectsFn](../item-definition/fn/readItemLineSubjectsFn.ts) and [readItemRuleSetSubjectsFn](../item-definition/fn/readItemRuleSetSubjectsFn.ts) project actual possible Self namespaces for canonical admission and authored inspection. Conditions stay local to the author. A receiver incoming branch has an arbitrary exact runtime subject, not the author.
+
 ## Shared evaluation and caller policy
 
-[evaluateLineFx](fx/evaluateLineFx.ts) evaluates availability Conditions and resolves input readiness against one explicit Runtime snapshot. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy. Production and immediate reactions import that operation directly.
+[evaluateLineFx](fx/evaluateLineFx.ts) evaluates availability Conditions and resolves input readiness against one explicit Runtime snapshot. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy. Production, Reactions and Merge import that operation directly.
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
-Production material inputs use its buffers and delivery lifecycle. Reaction material inputs instead read eligible direct Board instances, consuming the selected cohort or checking Reserve presence in the same immediate attempt. Counter inputs require an exact payment from one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans every input against one snapshot, sharing only call-local budgets. Interval and Lifetime accept input-free definitions; Item admission rejects either input type at the exact consumer reference. Counter changes may also be explicit saturating Outcomes; those never establish payment semantics. Input buffers, outbound delivery targets, Jobs and queued requests remain Production-only even when a Reaction references the same definition.
+Production material inputs use its buffers and delivery lifecycle. Immediate Reaction/Merge material inputs instead read eligible direct Board instances, consuming the selected cohort or checking Reserve presence in the same immediate attempt. Counter inputs require an exact payment from one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans every input against one snapshot, sharing only call-local budgets. Interval and Lifetime accept input-free definitions; Item admission rejects either input type at the exact consumer reference. Merge passes its earlier branch's complete input plan into later readiness: no double claims or cross-branch backtracking. [selectImmediateLineFx](fx/selectImmediateLineFx.ts) shares candidate readiness/weighted selection; [applyImmediateLineInputsFx](../production-input/fx/applyImmediateLineInputsFx.ts) pays all selected Counter plans before consuming Materials. Counter changes may also be explicit saturating Outcomes; those never establish payment semantics. Input buffers, outbound delivery targets, Jobs and queued requests remain Production-only even when a Reaction references the same definition.
 
 ## Temporal and transaction boundaries
 
@@ -60,6 +63,8 @@ An armed Item Reaction opens one waiting activation while its Condition is true.
 Outcome resolution precedes application for the entire selected set, preserving seeded draw order. [applyOutcomeFx](../outcome/fx/applyOutcomeFx.ts) owns one resolved-variant dispatch. One outermost Outcome table shares the bounded cascade allowance across its rolls and all nested Move/positioned-Item interactions. Rejection or interruption discards that allowance with the unpublished attempt; another independent attempt starts fresh. `success` and `noop` both settle accepted work. `block` exposes no candidate Runtime/effects; the caller rolls back the whole owning transition. Placement, missing destination, rejected output merge and stack-depth exhaustion are expected blocks. Invalid definitions, missing required context and unexpected defects retain their error channel.
 
 Lifecycle decisions remain with callers. Production can wait, Interval can skip a pulse, and a consumer can diagnose an invalid context. Outcome owns none of those policies. Explicit Remove, Stack/Restore, cancellation and independent owners retain their own transaction boundaries. Immediate consumers do not implement their own identity cleanup or return policy.
+
+Drop Item creates fresh identities; Drop Self relocates one existing identity via the same canonical placement policy. [resolveDropPlacementFx](../outcome/fx/resolveDropPlacementFx.ts) owns explicit destination admission, and [replaceOutcomeSelfFx](../outcome/fx/replaceOutcomeSelfFx.ts) owns narrow identity-preserving replacement. These are ordinary Outcomes; Merge owns only participant admission, branch ordering and atomicity.
 
 ## Changing this island
 

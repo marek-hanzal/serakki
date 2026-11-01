@@ -9,6 +9,7 @@ import { match } from "ts-pattern";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
+import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 
 const counterSearchLabels = {
@@ -33,6 +34,7 @@ export namespace readOutcomePresentationFn {
 export const readOutcomePresentationFn = ({
 	outcome,
 	ownerItem,
+	selfItemUid = ownerItem?.uid,
 	items,
 	conditions,
 	spaces,
@@ -40,6 +42,7 @@ export const readOutcomePresentationFn = ({
 	readItemLabelFn,
 }: {
 	readonly outcome: OutcomeSchema.Type;
+	readonly selfItemUid?: string | null;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly items?: GameConfig["itemById"];
 	readonly conditions: readonly ConditionSchema.Type[];
@@ -72,7 +75,7 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "self",
 						},
-						() => ownerItem?.uid,
+						() => selfItemUid ?? undefined,
 					)
 					.with(
 						{
@@ -90,7 +93,7 @@ export const readOutcomePresentationFn = ({
 						{
 							type: "self",
 						},
-						() => "This Item",
+						() => "Self",
 					)
 					.with(
 						{
@@ -101,7 +104,7 @@ export const readOutcomePresentationFn = ({
 					)
 					.exhaustive();
 				const amount = Number.isFinite(value.amount) ? String(value.amount) : "—";
-				const label = `${counter?.title || counter?.name || "Counter"} ${value.operation === "add" ? "+" : "−"}${amount}`;
+				const label = `${counter?.title || counter?.name || value.counterUid || "Counter"} ${value.operation === "add" ? "+" : "−"}${amount}`;
 				return {
 					label,
 					searchTerms: [
@@ -119,14 +122,28 @@ export const readOutcomePresentationFn = ({
 			{
 				type: "stack",
 			},
-			(value) => ({
-				label: `Stack → ${readItemLabelFn(value.itemUid, "No item selected")}`,
+			({ itemUid }) => ({
+				label: `Stack → ${readItemLabelFn(itemUid, "No item selected")}`,
 				searchTerms: [
 					"stack",
-					value.itemUid,
-					readItemLabelFn(value.itemUid, ""),
+					itemUid,
+					readItemLabelFn(itemUid, ""),
 				],
 				summary: "Fresh form · Preserve this Item asleep",
+			}),
+		)
+		.with(
+			{
+				type: "replace",
+			},
+			({ itemUid }) => ({
+				label: `Replace → ${readItemLabelFn(itemUid, "No item selected")}`,
+				searchTerms: [
+					"stack",
+					itemUid,
+					readItemLabelFn(itemUid, ""),
+				],
+				summary: "Retain exact Self identity and Inventory rooms",
 			}),
 		)
 		.with(
@@ -192,9 +209,25 @@ export const readOutcomePresentationFn = ({
 					.exhaustive()}`,
 			}),
 		)
+
 		.with(
 			{
 				type: "item",
+				subject: "self",
+			},
+			(value) => ({
+				label: "Drop Self",
+				searchTerms: [
+					"self",
+					value.placement,
+				],
+				summary: `Preserve exact identity · ${value.placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}`,
+			}),
+		)
+		.with(
+			{
+				type: "item",
+				subject: "item",
 			},
 			(value) => {
 				const { min, max } = value.quantity;
@@ -210,7 +243,7 @@ export const readOutcomePresentationFn = ({
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.spaceUid === undefined ? "" : ` · ${spaces?.find(({ uid }) => uid === value.spaceUid)?.title ?? value.spaceUid}`}${position}`,
+					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${position}`,
 				};
 			},
 		)

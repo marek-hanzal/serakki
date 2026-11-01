@@ -36,7 +36,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 	};
 	for (const operation of facts.operations) {
 		addFn(operation.id, operation.owner, "owner");
-		if (operation.kind === "merge" && operation.data.action === "space") {
+		if (operation.kind === "merge" && operation.data.on === "received") {
 			// Space transport is receiver-owned; its incoming source has no authored identity.
 			addFn(operation.id, operation.owner, "target");
 		}
@@ -53,21 +53,16 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				role: "input" as const,
 			}))
 			.with(
-				"merge-replacement",
-				"merge-stack",
+				"replace-outcome",
 				"stack-outcome",
-				"merge-target-replacement",
-				"merge-target-stack",
 				"restore-outcome",
 				"remove-outcome",
 				"counter-outcome",
-				"merge-restore",
 				"line-item-outcome",
 				"move-outcome",
-				"merge-item-outcome",
+				"self-drop-outcome",
 				"space-outcome",
 				"space-reset-outcome",
-				"merge-space",
 				() => ({
 					nodeId: edge.to,
 					role: "output" as const,
@@ -140,11 +135,9 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 		// Replacement aliases, references and receiver-to-space transport are structural relations.
 		const output = match(edge.kind)
 			.with(
-				"merge-replacement",
-				"merge-stack",
+				"replace-outcome",
 				"stack-outcome",
 				"line-item-outcome",
-				"merge-item-outcome",
 				"space-outcome",
 				"space-reset-outcome",
 				() => true,

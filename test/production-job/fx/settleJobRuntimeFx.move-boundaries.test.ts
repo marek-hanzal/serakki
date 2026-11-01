@@ -13,7 +13,7 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
-	delete current.items.portal.merge![0].outcome;
+	delete current.items.portal.merge![0].receiver;
 	current.items.forbidden.lines = [
 		{
 			uid: "remove",
@@ -135,18 +135,51 @@ it("retains a strict completed job when the live moved destination cannot return
 		}),
 	});
 });
-it("destroys detached reservations when the completing owner is itself consumed inside its Inventory", () => {
+it("rejects a self-contained saved owner before its detached reservations can settle", () => {
 	const current = structuredClone(config);
 	current.items.walker.merge = [
 		{
-			action: "consume",
-			effect: "keep",
+			uid: "merge:90558a03544c8f1a78560992",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "portal",
 			},
+			dragged: [
+				{
+					lineUid: "merge-line:90558a03544c8f1a78560992:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	current.items.walker.lines.push({
+		uid: "merge-line:90558a03544c8f1a78560992:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "remove",
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	let identity = 0;
 	const prepared = Effect.runSync(
 		prepareFx.pipe(
@@ -160,8 +193,7 @@ it("destroys detached reservations when the completing owner is itself consumed 
 			Random.withSeed("self-container"),
 		),
 	);
-	// This self-container state is reachable by returning through a Previous Space receiver.
-	// Hydration validates the cyclic ownership before completion starts.
+	// Admission must reject this topology before retained work can mutate it.
 	const room = readSpaceInstanceIdFn({
 		spaceUid: "room",
 		ownerItemId: prepared.walkerId,
@@ -202,7 +234,7 @@ it("destroys detached reservations when the completing owner is itself consumed 
 					: item,
 			),
 	};
-	const saved = Effect.runSync(
+	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -214,14 +246,24 @@ it("destroys detached reservations when the completing owner is itself consumed 
 				state,
 			}),
 			Random.withSeed("self-completion"),
+			Effect.result,
 		),
 	);
-	expect(saved.items).toEqual([]);
-	expect(saved.jobs).toEqual([]);
-	expect(saved.jobQueue).toEqual([]);
-	expect(saved.spaceUidByInstance).toEqual({
-		[readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		})]: "initial",
+	expect(result).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			_tag: "RuntimeInvalidError",
+			result: {
+				issues: expect.arrayContaining([
+					{
+						type: "space:inventory",
+						itemId: prepared.walkerId,
+						space: room,
+						path: expect.any(Array),
+						reason: "self-contained",
+					},
+				]),
+			},
+		},
 	});
 });

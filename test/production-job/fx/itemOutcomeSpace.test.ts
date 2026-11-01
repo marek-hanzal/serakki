@@ -17,14 +17,49 @@ it("remote output drops around a present return portal while navigation and rule
 	config.spaces![0]!.width = 9;
 	config.items.upgrade!.merge = [
 		{
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "home",
-			},
-			effect: "keep",
+			uid: "merge:8ab1a9544654db1c69f32a68",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:8ab1a9544654db1c69f32a68:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items.upgrade!.lines.push({
+		uid: "merge-line:8ab1a9544654db1c69f32a68:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: {
+									type: "space",
+									spaceUid: "home",
+								},
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");
 	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
 	output.unshift({
@@ -35,7 +70,13 @@ it("remote output drops around a present return portal while navigation and rule
 		},
 		...constantOutcomeConditions,
 	});
-	const remote = output.find((outcome) => outcome.type === "item" && outcome.spaceUid === "room");
+	const remote = output.find(
+		(outcome) =>
+			outcome.type === "item" &&
+			typeof outcome.destination === "object" &&
+			outcome.destination.type === "space" &&
+			outcome.destination.spaceUid === "room",
+	);
 	if (remote?.type !== "item") throw new Error("Expected remote Item outcome");
 	remote.enable = "condition:warehouse-at-origin";
 	const runtime = Effect.runSync(

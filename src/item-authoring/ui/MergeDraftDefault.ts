@@ -1,11 +1,10 @@
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-
-/** Default cloned by item forms when adding one merge contract. */
 export const MergeDraftDefault = {
+	uid: "",
+	on: "dragged",
+	first: "dragged",
 	target: {
 		type: "item",
 		itemUid: "",
 	},
-	action: "use",
-	effect: "keep",
 } satisfies MergeSchema.Type;

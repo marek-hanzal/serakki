@@ -29,6 +29,7 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 it("queued Stack and Restore keep later Move bound to their original owner while ordinary later outputs still settle", () => {
 	const config = configFn();
 	const itemOutput = {
+		subject: "item" as const,
 		type: "item" as const,
 		itemUid: "output:a",
 		quantity: {
@@ -263,6 +264,7 @@ it.each([
 	const outcome = tableFn([
 		action,
 		{
+			subject: "item" as const,
 			type: "item",
 			itemUid: "output:a",
 			placement: "drop",

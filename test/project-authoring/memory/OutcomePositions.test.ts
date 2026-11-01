@@ -26,13 +26,17 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 								type: "guaranteed",
 								outcome: [
 									{
+										subject: "item" as const,
 										type: "item",
 										itemUid: "water",
 										quantity: {
 											min: 1,
 											max: 1,
 										},
-										spaceUid: "initial",
+										destination: {
+											type: "space",
+											spaceUid: "initial",
+										},
 										position: {
 											x: 1,
 											y: 1,

@@ -1,71 +1,58 @@
 import { z } from "zod";
-import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
-
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
-
 import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
-
-const BaseItemOutcomeSchema = z
-	.object({
-		type: OutcomeEnumSchema.extract([
-			"Item",
-		]),
-		/**
-		 * ID of the canonical game item emitted by this outcome.
-		 */
-		itemUid: IdSchema.describe("The ID of the canonical game item emitted by this outcome."),
-		/**
-		 * Number of this item emitted by the outcome.
-		 */
-		quantity: QuantitySchema.describe("The quantity emitted by this outcome."),
-		/**
-		 * Board-placement strategy used after this outcome is resolved.
-		 *
-		 * The default local drop searches from the source by Manhattan distance.
-		 * Regardless of the selected strategy, runtime first checks board capacity.
-		 */
-		placement: PlacementSchema.default(PlacementSchema.enum.Drop).describe(
-			"The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
-		),
-		spaceUid: IdSchema.optional().describe(
-			"Optional destination world space; omission drops around the outcome origin. An explicit destination drops around position when supplied, otherwise around a present return portal or its Board center, without navigation. Random placement uses the destination Board's cells.",
-		),
-		...OutcomeConditionsSchema.shape,
-	})
-	.strict();
-
-/**
- * A quantity of a canonical game item emitted by a successful roll.
- *
- * The positioned variant requires an explicit destination and local drop. The
- * union owns both canonical admission and its generated JSON Schema contract.
- */
+import { DropDestinationSchema } from "./DropDestinationSchema";
+const BaseSchema = z.object({
+	type: z.literal("item"),
+	placement: PlacementSchema.default("drop"),
+	destination: DropDestinationSchema.optional(),
+	...OutcomeConditionsSchema.shape,
+});
+const SpawnSchema = BaseSchema.extend({
+	subject: z.literal("item"),
+	itemUid: IdSchema,
+	quantity: QuantitySchema,
+});
 export const ItemOutcomeSchema = z
 	.union([
-		BaseItemOutcomeSchema.extend({
+		SpawnSchema.extend({
 			position: z.never().optional(),
-		}),
-		BaseItemOutcomeSchema.extend({
-			spaceUid: IdSchema,
-			placement: PlacementSchema.extract([
-				"Drop",
-			]).default(PlacementSchema.enum.Drop),
+		}).strict(),
+		SpawnSchema.extend({
+			placement: z.literal("drop").default("drop"),
+			destination: z
+				.object({
+					type: z.literal("space"),
+					spaceUid: IdSchema,
+				})
+				.strict(),
 			position: PositionSchema.describe(
-				"Zero-based drop origin in an explicit destination space. After ordinary full-quantity nearest-empty placement, each spawned item attempts the standard directional merge at this address; no matching rule leaves placement unchanged. Authoring validates destination bounds, never occupancy; runtime still places if later dimensions change.",
+				"Explicit global drop origin; spawned Items attempt the normal directional Merge at this address after complete placement.",
 			),
-		}),
+		}).strict(),
+		BaseSchema.extend({
+			subject: z.literal("self"),
+			position: z.never().optional(),
+			destination: z
+				.union([
+					DropDestinationSchema.options[0],
+					DropDestinationSchema.options[1],
+					DropDestinationSchema.options[2].extend({
+						owner: z.literal("merge-target"),
+					}),
+				])
+				.optional(),
+		}).strict(),
 	])
 	.meta({
 		id: "ItemOutcomeSchema",
 		description:
-			"A canonical game item, quantity, board-placement strategy, and Condition references for a successful roll's outcome.",
+			"Drop or Drop Random explicitly spawns Item identities or relocates exactly one existing Self, preserving its state. Self has no itemUid or quantity.",
 	});
-
 export type ItemOutcomeSchema = typeof ItemOutcomeSchema;
-
 export namespace ItemOutcomeSchema {
 	export type Type = z.infer<ItemOutcomeSchema>;
 }

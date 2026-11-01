@@ -19,7 +19,6 @@ import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeIt
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import { CrossSpaceBoardOperationError } from "~/item-location/error/CrossSpaceBoardOperationError";
-import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 
 interface MergeItemsProps {
 	readonly movementHoldId?: IdSchema.Type;
@@ -136,13 +135,7 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 				ruleIndex: resolved.index,
 				source,
 				target,
-			}).pipe(
-				// A direct player merge keeps its original placement failure surface.
-				// Move alone interprets transport admission as a rejected candidate.
-				Effect.catchTag("MergeTransportUnavailableError", ({ cause }) =>
-					Effect.fail(cause),
-				),
-			);
+			});
 			const nextRuntime = mergeTransition.runtime;
 			const event = {
 				type: GameEventEnumSchema.enum.ItemMerged,
@@ -151,13 +144,8 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 				sourceItemUid: source.item.uid,
 				targetItemId: target.id,
 				targetItemUid: target.item.uid,
-				action: resolved.rule.action,
-				effect: resolved.rule.effect,
-				resultItemUid:
-					resolved.rule.effect === TargetEffectSchema.enum.Replace ||
-					resolved.rule.effect === TargetEffectSchema.enum.Stack
-						? resolved.rule.result
-						: undefined,
+				mergeUid: resolved.rule.uid,
+				on: resolved.rule.on,
 			} satisfies ItemMergedGameEvent;
 			const sourceAfter = nextRuntime.items.find(
 				(item): item is BoardRuntimeItemSchema.Type =>

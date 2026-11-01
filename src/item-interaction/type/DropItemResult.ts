@@ -1,7 +1,5 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
-import type { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 
 import type { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
@@ -45,9 +43,8 @@ interface DropSwappedResult {
 
 interface DropMergedResult {
 	readonly kind: typeof DropItemResultKind.Merge;
-	readonly action: SourceActionSchema.Type;
-	readonly effect: TargetEffectSchema.Type;
-	readonly resultItemUid?: IdSchema.Type;
+	readonly mergeUid: IdSchema.Type;
+	readonly on: "dragged" | "received";
 	readonly source: DropMergedActor;
 	readonly target: DropMergedActor & {
 		readonly itemUid: IdSchema.Type;

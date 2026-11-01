@@ -1,78 +1,117 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { guaranteedMergeOutput } from "~test/item-merge/support/createMergeTestConfig";
-import { config, prepareFx } from "./mergeItemsFx.destroyedTarget.test/fixture";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { constantLineConditions } from "~test/condition/support/constantConditions";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it.each([
-	"consume",
+	"dragged",
+	"target",
 ] as const)(
-	"settles source %s destruction of its containing Inventory in operation order",
-	(action) => {
-		const current = structuredClone(config);
-		current.spaces.find((space) => space.uid === "room")!.width = 4;
-		current.items.source.lines.push(
-			LineSchema.parse({
-				...constantLineConditions,
-				uid: "remove",
-				title: "Remove",
-				input: [],
-				outcome: [
-					{
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "remove",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
-					},
-				],
-			}),
-		);
-		current.items.source.merge = [
-			{
+	"rolls back when the %s branch consumes the other mandatory subject before application",
+	(first) => {
+		const config = createMergeTestConfig({
+			rule: {
+				uid: "required-subjects",
+				on: "dragged",
+				first,
 				target: {
 					type: "item",
 					itemUid: "target",
 				},
-				action,
-				effect: "replace",
-				result: "output",
-				outcome: guaranteedMergeOutput(),
+				dragged: [
+					{
+						lineUid: "dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "target",
+						weight: 1,
+					},
+				],
 			},
-		];
+			lines: (
+				[
+					"dragged",
+					"target",
+				] as const
+			).map((branch) =>
+				LineSchema.parse({
+					uid: branch,
+					title: branch,
+					...constantLineConditions,
+					input:
+						branch === first
+							? [
+									{
+										type: "materials",
+										mode: "consume",
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										query: {
+											selector: {
+												type: "item",
+												itemUid: branch === "dragged" ? "target" : "source",
+											},
+											distance: "far",
+										},
+									},
+								]
+							: [],
+				}),
+			),
+		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareFx(current);
+				for (const [id, x] of [
+					[
+						"source",
+						0,
+					],
+					[
+						"target",
+						1,
+					],
+				] as const)
+					yield* spawnItemFx({
+						id,
+						itemUid: id,
+						location: {
+							scope: "board",
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x,
+								y: 0,
+							},
+						},
+					});
 				const store = yield* CommittedTransitionsFx;
 				const before = yield* store.read;
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
+				const source = before.runtime.items.find(({ id }) => id === "source");
+				const target = before.runtime.items.find(({ id }) => id === "target");
+				if (source === undefined || target === undefined)
+					return yield* Effect.die("Missing subjects");
+				const attempt = yield* mergeItemsFx({
+					sourceItemId: source.id,
+					sourceRevision: source.revision,
+					targetItemId: target.id,
+					targetRevision: target.revision,
+				}).pipe(Effect.result);
 				const after = yield* store.read;
-				yield* assertRuntimeFx({
-					runtime: after.runtime,
-				});
 				const state = StateSchema.parse(
 					JSON.parse(
 						JSON.stringify(
@@ -82,88 +121,32 @@ it.each([
 						),
 					),
 				);
-				const hydrated = yield* fromStateFx({
-					state,
-				});
 				return {
 					before,
 					after,
-					hydrated,
+					attempt,
+					hydrated: yield* fromStateFx({
+						state,
+					}),
 				};
 			}).pipe(
 				useGameFx({
-					config: current,
+					config,
 				}),
 			),
 		);
-		expect(result.after.sequence).toBe(result.before.sequence + 1);
-		expect(result.after.runtime.items.map((item) => item.id)).toEqual([
-			"portal",
-		]);
-		expect(result.after.runtime.jobs).toEqual([]);
-		expect(result.after.runtime.jobQueue).toEqual([]);
-		expect(
-			result.after.runtime.spaceUidByInstance[
-				readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "moving",
-				})
-			],
-		).toBeUndefined();
-		expect(result.after.runtime.previousSpace).toBeUndefined();
-		expect(result.after.runtime.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		);
-		expect(result.after.events.filter((event) => event.type === "item:merged")).toHaveLength(1);
-		// The projection suppresses spawn effects destroyed in the same transaction.
-		// The removed target still proves whether replacement ran before room teardown.
-		expect(result.after.events.some((event) => event.type === "item:spawned")).toBe(false);
-		const targetId = result.before.runtime.items.find((item) => item.item.uid === "target")!.id;
-		expect(
-			result.after.events.find(
-				(event) => event.type === "item:removed" && event.snapshot.id === targetId,
-			),
-		).toMatchObject({
-			snapshot: {
-				item: {
-					uid: "target",
-				},
+		expect(result.attempt).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				_tag: "MergeUnavailableError",
+				mergeUid: "required-subjects",
+				branch: first === "dragged" ? "target" : "dragged",
+				reason: "subject-changed",
 			},
 		});
-		expect(result.hydrated.items.map((item) => item.id)).toEqual([
-			"portal",
-		]);
+		expect(result.after).toBe(result.before);
+		expect(result.hydrated.items.map(({ id }) => id)).toEqual(
+			result.before.runtime.items.map(({ id }) => id),
+		);
 	},
 );
-
-it("keeps a hydrated session alive when its queued Move destroys its own Inventory", async () => {
-	const state = Effect.runSync(
-		prepareFx(config).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	const session = await createTestGameSession({
-		config: prepareGameConfigFn(config),
-		state,
-		tickIntervalMs: 5,
-	});
-	try {
-		await expect
-			.poll(
-				() =>
-					session.getFatalErrorFn() !== null ||
-					!session.getSnapshotFn().items.some((item) => item.id === "moving"),
-			)
-			.toBe(true);
-		expect(session.getFatalErrorFn()).toBeNull();
-		expect(session.getSnapshotFn().items.map((item) => item.id)).toEqual([
-			"portal",
-		]);
-	} finally {
-		await Effect.runPromise(session.disposeWithoutSaveFx);
-	}
-});

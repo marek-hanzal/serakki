@@ -37,18 +37,85 @@ export const moveFx = (itemId: string) =>
 	);
 export const configFn = () =>
 	createMergeTestConfig({
+		lines: [
+			{
+				uid: "merge-line:64cfe5d0e36554fe9044258f:target",
+				title: "target Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: "result",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+			{
+				uid: "merge-line:64cfe5d0e36554fe9044258f:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
 		board: {
 			width: 4,
 			height: 1,
 		},
 		rule: {
+			uid: "merge:64cfe5d0e36554fe9044258f",
+			on: "dragged" as const,
+			first: "dragged",
 			target: {
 				type: "item",
 				itemUid: "target",
 			},
-			action: "consume",
-			effect: "replace",
-			result: "result",
+			dragged: [
+				{
+					lineUid: "merge-line:64cfe5d0e36554fe9044258f:dragged",
+					weight: 1,
+				},
+			],
+			receiver: [
+				{
+					lineUid: "merge-line:64cfe5d0e36554fe9044258f:target",
+					weight: 1,
+				},
+			],
 		},
 	});
 

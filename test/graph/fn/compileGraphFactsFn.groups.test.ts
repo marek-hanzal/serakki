@@ -79,20 +79,87 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				},
 			],
 			lines: [
-				lineFn("L", {
-					input: [
-						input,
-						input,
+				...[
+					lineFn("L", {
+						input: [
+							input,
+							input,
+						],
+						outcome: outputFn("D"),
+					}),
+				],
+				{
+					uid: "merge-line:d3e8856d50dba86feb7e4110:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "replace",
+											itemUid: "D",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
 					],
-					outcome: outputFn("D"),
-				}),
+				},
+				{
+					uid: "merge-line:d3e8856d50dba86feb7e4110:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			],
 			merge: [
 				{
-					action: "consume",
+					uid: "merge:d3e8856d50dba86feb7e4110",
+					on: "dragged" as const,
+					first: "dragged",
 					target: selector,
-					effect: "replace",
-					result: "D",
+					dragged: [
+						{
+							lineUid: "merge-line:d3e8856d50dba86feb7e4110:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:d3e8856d50dba86feb7e4110:target",
+							weight: 1,
+						},
+					],
 				},
 			],
 		}),
@@ -197,38 +264,50 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		});
 		expect(annotations.patternCell?.expect).toEqual(annotations.selector);
 	}
-	expect(facts.edges.filter(({ kind }) => kind === "merge-target").map(({ to }) => to)).toEqual([
+	const index = compileGraphOperationIndexFn(facts);
+	const header = index.operations.find(({ operation }) => operation.kind === "merge")!;
+	expect(
+		facts.edges
+			.filter(
+				({ kind, operationId }) =>
+					kind === "merge-target" && operationId === header.operation.id,
+			)
+			.map(({ to }) => to),
+	).toEqual([
 		"item:B",
 		"item:C",
 	]);
-	expect(facts.edges.filter(({ kind }) => kind === "merge-target-replacement")).toHaveLength(2);
-	expect(facts.edges.filter(({ kind }) => kind === "merge-replacement")).toHaveLength(1);
+	expect(facts.edges.filter(({ kind }) => kind === "replace-outcome")).toHaveLength(1);
 	expect(new Set(facts.edges.map(({ id }) => id)).size).toBe(facts.edges.length);
-	const index = compileGraphOperationIndexFn(facts);
-	expect(index.operations).toHaveLength(2);
-	const merge = index.operations.find(({ operation }) => operation.kind === "merge")!;
-	expect(merge.sources).toEqual([
-		{
-			node: "item:A",
-			role: "owner",
-		},
-		{
-			node: "item:B",
-			role: "target",
-		},
-		{
-			node: "item:C",
-			role: "target",
-		},
+	expect(index.operations).toHaveLength(4);
+	expect(header.sources.map(({ node }) => node)).toEqual([
+		"item:A",
+		"item:B",
+		"item:C",
 	]);
-	expect(merge.outputs).toHaveLength(1);
-	expect(merge.outputs[0]?.to).toBe("item:D");
-	expect(readGraphOperationSummaryFn(merge.operation, "A")).toMatchObject({
+	expect(header.outputs).toEqual([]);
+	expect(readGraphOperationSummaryFn(header.operation, "A")).toMatchObject({
 		targetGroup: "Pigments",
-		replacement: "item:D",
+		on: "dragged",
 	});
-	expect(readGraphOperationSummaryFn(merge.operation, "A")).not.toHaveProperty("target");
-	const line = index.operations.find(({ operation }) => operation.kind === "line")!;
+	const targetLine = index.operations.find(
+		({ operation }) =>
+			operation.kind === "line" &&
+			operation.execution?.type === "merge" &&
+			operation.execution.mergeBranch === "target",
+	)!;
+	expect(targetLine.operation).toMatchObject({
+		selfItemUids: [
+			"B",
+			"C",
+		],
+	});
+	expect(targetLine.outputs.map(({ to }) => to)).toEqual([
+		"item:D",
+	]);
+	const line = index.operations.find(
+		({ operation }) => operation.kind === "line" && operation.data.uid === "L",
+	)!;
 	expect(line.outputs).toHaveLength(1);
 	expect(
 		index.participants.filter(
@@ -236,8 +315,8 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		),
 	).toHaveLength(4);
 	const evidence = readGraphFlowEvidenceFn(
-		merge.operation,
-		merge.outputs[0]!,
+		targetLine.operation,
+		targetLine.outputs[0]!,
 		"target",
 		[
 			"item:A",
@@ -246,7 +325,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		],
 		index.nodes,
 	);
-	expect(evidence.facts).toContain('Target: Group "Pigments"');
+	expect(evidence.facts.join("\n")).toContain("Merge branch=target");
 	config.items.B!.groups!.reverse();
 	const reordered = compileGraphFactsFn(prepareGameConfigFn(config));
 	expect(reordered.edges.map(({ id }) => id)).toEqual(facts.edges.map(({ id }) => id));

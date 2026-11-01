@@ -76,7 +76,7 @@ it.each([
 	"returns reservations across Spaces to a surviving %s owner while Item outcomes keep their captured origin",
 	(ownerState) => {
 		const current = structuredClone(config);
-		delete current.items.portal.merge![0].outcome;
+		delete current.items.portal.merge![0].receiver;
 		current.items.walker.lines[0].outcome = tableFn([
 			{
 				type: "move",
@@ -93,6 +93,7 @@ it.each([
 					]
 				: []),
 			{
+				subject: "item" as const,
 				type: "item",
 				itemUid: "forbidden",
 				quantity: {

@@ -13,4 +13,4 @@ export const readMergeVisitKeyFn = ({
 	readonly rule: MergeSchema.Type;
 	readonly ruleIndex: number;
 }): string =>
-	`${source.id}:${source.item.uid}:${target.id}:${target.item.uid}:${rule.action === "space" ? "receiver" : "source"}:${ruleIndex}`;
+	`${source.id}:${source.item.uid}:${target.id}:${target.item.uid}:${rule.on === "received" ? "receiver" : "source"}:${ruleIndex}`;

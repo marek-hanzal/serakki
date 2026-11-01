@@ -8,7 +8,7 @@ export type GraphOperationAggregation = {
 	  }
 	| {
 			readonly mode: "group";
-			readonly by: "kind" | "owner" | "action" | "effect" | "ownership" | "lineTitle";
+			readonly by: "kind" | "owner" | "on" | "first" | "ownership" | "lineTitle";
 			readonly groups: readonly {
 				readonly key: string | null;
 				readonly label: string;

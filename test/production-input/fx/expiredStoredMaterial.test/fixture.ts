@@ -148,6 +148,7 @@ export const config = GameConfigSchema.parse({
 									type: "guaranteed",
 									outcome: [
 										{
+											subject: "item" as const,
 											type: "item",
 											itemUid: "waste",
 											placement: "drop",

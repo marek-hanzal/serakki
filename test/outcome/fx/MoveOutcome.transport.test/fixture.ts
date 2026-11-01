@@ -78,10 +78,56 @@ export const createConfigFn = (
 				title: "Portal",
 				merge: [
 					{
-						action: "space",
-						space,
-						effect: "keep",
+						uid: "merge:a01e0ea11341be0232ac5a5d",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:a01e0ea11341be0232ac5a5d:dragged",
+								weight: 1,
+							},
+						],
 					},
+				],
+				lines: [
+					...[
+						{
+							uid: "merge-line:a01e0ea11341be0232ac5a5d:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination:
+														typeof space === "object" &&
+														space.type === "inventory"
+															? {
+																	...space,
+																	owner: "merge-target" as const,
+																}
+															: space,
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
 				],
 			},
 		},

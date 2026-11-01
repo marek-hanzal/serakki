@@ -1,10 +1,12 @@
+import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
+import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
+import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
-import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { Context, type Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -26,7 +28,6 @@ import type { PlacementUnavailableError } from "~/item-placement/error/Placement
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
-import type { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 
@@ -45,6 +46,9 @@ interface MergeRuntimeResult {
 }
 
 export type MergeRuntimeError =
+	| MergeUnavailableError
+	| OutcomeContextError
+	| DropDestinationUnavailableError
 	| CounterEvaluationError
 	| ConditionEvaluationError
 	| InfluenceNotFoundError
@@ -63,8 +67,6 @@ export type MergeRuntimeError =
 	| JobNotFoundError
 	| JobNotReadyError
 	| JobQueueFullError
-	| PreviousSpaceUnavailableError
-	| MergeTransportUnavailableError
 	| SpaceNotFoundError
 	| ItemOutcomeMergeUnavailableError
 	| ItemStackDepthExceededError;

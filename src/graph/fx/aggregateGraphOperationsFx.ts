@@ -18,7 +18,7 @@ const groupKeyFn = (
 		.with("kind", () => operation.kind)
 		.with("owner", () => operation.owner)
 		.with("lineTitle", () => (operation.kind === "line" ? operation.title : null))
-		.with("action", "effect", "ownership", (key) =>
+		.with("on", "first", "ownership", (key) =>
 			operation.kind === "merge" ? operation[key] : null,
 		)
 		.exhaustive();

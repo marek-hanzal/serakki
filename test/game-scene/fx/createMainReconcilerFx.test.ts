@@ -56,10 +56,9 @@ describe("main reconciliation / snapshot ownership", () => {
 							sourceItemUid: source.itemUid,
 							targetItemId: target.id,
 							targetItemUid: target.itemUid,
-							action: "consume",
-							effect: "replace",
-							resultItemUid: "eaten",
 							via: "move",
+							on: "dragged" as const,
+							mergeUid: "merge:test",
 						},
 					],
 					{
@@ -126,9 +125,9 @@ describe("main reconciliation / snapshot ownership", () => {
 								sourceItemUid: source.itemUid,
 								targetItemId: target.id,
 								targetItemUid: target.itemUid,
-								action: "space",
-								effect: "keep",
 								via: "move",
+								on: "received" as const,
+								mergeUid: "merge:test",
 							},
 						],
 						{
@@ -243,9 +242,9 @@ describe("main reconciliation / snapshot ownership", () => {
 				sourceItemUid: source.itemUid,
 				targetItemId: target.id,
 				targetItemUid: target.itemUid,
-				action: "use" as const,
-				effect: "keep" as const,
 				via: "move" as const,
+				on: "dragged" as const,
+				mergeUid: "merge:test",
 			});
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
@@ -354,10 +353,9 @@ describe("main reconciliation / snapshot ownership", () => {
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
 			targetItemUid: target.itemUid,
-			action: "consume" as const,
-			effect: "replace" as const,
-			resultItemUid: "final",
 			via: "move" as const,
+			on: "dragged" as const,
+			mergeUid: "merge:test",
 		});
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
@@ -419,9 +417,9 @@ describe("main reconciliation / snapshot ownership", () => {
 								targetItemId: target.id,
 								targetItemUid: target.itemUid,
 								targetLocation: target.location,
-								action: "use",
-								effect: "remove",
 								via: "move",
+								on: "dragged" as const,
+								mergeUid: "merge:test",
 							},
 							{
 								type: GameEventEnumSchema.enum.ItemSpawned,

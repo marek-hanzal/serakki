@@ -43,14 +43,81 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(
 			createMergeTestConfig({
+				lines: [
+					{
+						uid: "merge-line:3e4a732d11cff60b2a95b366:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "result",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:3e4a732d11cff60b2a95b366:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
 				rule: {
+					uid: "merge:3e4a732d11cff60b2a95b366",
+					on: "dragged" as const,
+					first: "dragged",
 					target: {
 						type: "item",
 						itemUid: "target",
 					},
-					action: "consume",
-					effect: "replace",
-					result: "result",
+					dragged: [
+						{
+							lineUid: "merge-line:3e4a732d11cff60b2a95b366:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:3e4a732d11cff60b2a95b366:target",
+							weight: 1,
+						},
+					],
 				},
 			}),
 		),
@@ -133,15 +200,27 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 			sourceItemUid: "source",
 			targetItemId: "runtime:target",
 			targetItemUid: "target",
-			action: "consume",
-			effect: "replace",
-			resultItemUid: "result",
+			on: "dragged" as const,
+			mergeUid: "merge:3e4a732d11cff60b2a95b366",
 		});
 		expect(published.batch.events).toEqual([
 			event,
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
-				snapshot: source,
+				snapshot: {
+					...source,
+					mergeSequence: 1,
+					revision: expect.any(String),
+				},
+			},
+			{
+				type: GameEventEnumSchema.enum.ItemDisappeared,
+				itemId: source.id,
+				itemUid: source.item.uid,
+				location: source.location,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 			},
 		]);
 		expect(published.runtime.items.find((item) => item.id === "runtime:target")?.item.uid).toBe(
@@ -157,14 +236,62 @@ it("publishes exact merge output placement facts after the merge outcome", async
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(
 			createMergeTestConfig({
+				lines: [
+					{
+						uid: "merge-line:6c051d41a3a46353fd13bc15:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: guaranteedMergeOutput(),
+					},
+					{
+						uid: "merge-line:6c051d41a3a46353fd13bc15:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
 				rule: {
+					uid: "merge:6c051d41a3a46353fd13bc15",
+					on: "dragged" as const,
+					first: "dragged",
 					target: {
 						type: "item",
 						itemUid: "target",
 					},
-					action: "consume",
-					effect: "keep",
-					outcome: guaranteedMergeOutput(),
+					dragged: [
+						{
+							lineUid: "merge-line:6c051d41a3a46353fd13bc15:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:6c051d41a3a46353fd13bc15:target",
+							weight: 1,
+						},
+					],
 				},
 			}),
 		),
@@ -244,13 +371,26 @@ it("publishes exact merge output placement facts after the merge outcome", async
 			event,
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
-				snapshot: source,
+				snapshot: {
+					...source,
+					mergeSequence: 1,
+					revision: expect.any(String),
+				},
+			},
+			{
+				type: GameEventEnumSchema.enum.ItemDisappeared,
+				itemId: source.id,
+				itemUid: source.item.uid,
+				location: source.location,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 			},
 			{
 				type: GameEventEnumSchema.enum.ItemSpawned,
 				itemId: output.id,
 				itemUid: "output",
-				originItemId: "runtime:source",
+				originItemId: "runtime:target",
 				location: output.location,
 			},
 		]);

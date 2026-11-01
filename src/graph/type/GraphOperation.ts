@@ -15,6 +15,8 @@ export type GraphOperation = {
 			readonly data: LineSchema.Type;
 			readonly execution?: ItemLineUse;
 			readonly executionSource?: readonly (string | number)[];
+			/** Possible authored Self namespaces; absent for an arbitrary incoming receiver subject. */
+			readonly selfItemUids?: readonly string[];
 	  }
 	| {
 			readonly kind: "merge";

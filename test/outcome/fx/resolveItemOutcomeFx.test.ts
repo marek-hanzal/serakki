@@ -183,6 +183,7 @@ describe("resolveItemOutcomeFx", () => {
 				const accepted = yield* resolveItemOutcomeFx({
 					definitions: definitions,
 					outcome: {
+						subject: "item" as const,
 						type: "item",
 						itemUid: "item:accepted",
 						placement: "drop",
@@ -204,6 +205,7 @@ describe("resolveItemOutcomeFx", () => {
 				const rejected = yield* resolveItemOutcomeFx({
 					definitions: definitions,
 					outcome: {
+						subject: "item" as const,
 						type: "item",
 						itemUid: "item:rejected",
 						placement: "drop",
@@ -252,6 +254,7 @@ describe("resolveItemOutcomeFx", () => {
 				const rejected = yield* resolveItemOutcomeFx({
 					definitions: definitions,
 					outcome: {
+						subject: "item" as const,
 						type: "item",
 						itemUid: "item:rejected",
 						placement: "drop",
@@ -273,6 +276,7 @@ describe("resolveItemOutcomeFx", () => {
 				const accepted = yield* resolveItemOutcomeFx({
 					definitions: definitions,
 					outcome: {
+						subject: "item" as const,
 						type: "item",
 						itemUid: "item:accepted",
 						placement: "random",

@@ -270,6 +270,7 @@ export const setup = async ({
 														type: "guaranteed",
 														outcome: [
 															{
+																subject: "item" as const,
 																...constantLineConditions,
 																type: "item",
 																itemUid: "ore",

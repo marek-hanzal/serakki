@@ -257,14 +257,49 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 	];
 	requireConfigItem(project.config, "portal").merge = [
 		{
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "second",
-			},
-			effect: "keep",
+			uid: "merge:fe9ecfb61b77412944702800",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:fe9ecfb61b77412944702800:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	requireConfigItem(project.config, "portal").lines.push({
+		uid: "merge-line:fe9ecfb61b77412944702800:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: {
+									type: "space",
+									spaceUid: "second",
+								},
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const connected = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -285,10 +320,12 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		"item:B",
 	]);
 	expect(connected.operations[0]).toMatchObject({
-		kind: "merge",
+		kind: "line",
 		owner: "item:portal",
-		data: {
-			action: "space",
+		execution: {
+			type: "merge",
+			mergeOn: "received",
+			mergeBranch: "dragged",
 		},
 	});
 	expect(

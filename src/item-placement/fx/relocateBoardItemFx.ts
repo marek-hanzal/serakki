@@ -1,4 +1,5 @@
-import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
+import { readBoardPlacementLocationsFx } from "./readBoardPlacementLocationsFx";
+import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { Effect } from "effect";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -7,9 +8,6 @@ import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
-import { readEmptyLocationsFn } from "~/item-placement/fn/readEmptyLocationsFn";
-import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLocationFn";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 /** Moves an existing Board identity in the caller's candidate, preserving all owned state and delivery leases. */
@@ -18,38 +16,40 @@ export const relocateBoardItemFx = Effect.fn("relocateBoardItemFx")(function* ({
 	origin,
 	originItemId,
 	runtime,
+	placement = "drop",
 }: {
 	readonly itemId: IdSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly originItemId: IdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
+	readonly placement?: PlacementSchema.Type;
 }) {
 	const item = yield* readBoardRuntimeItemByIdFx({
 		itemId,
 		runtime,
 	});
-	const available = readEmptyLocationsFn({
-		locations: readBoardLocationsFn({
-			geometry: yield* readBoardGeometryFx({
-				runtime,
-				space: origin.space,
-			}),
-			space: origin.space,
-		}),
+	if (Object.values(item.inventories ?? {}).includes(origin.space))
+		return yield* new PlacementUnavailableError({
+			itemUid: item.item.uid,
+			placement,
+			quantity: 1,
+			remainingQuantity: 1,
+			reason: PlacementUnavailableError.Reason.OwnInventory,
+		});
+	const [location] = yield* readBoardPlacementLocationsFx({
+		origin,
+		placement,
+		quantity: 1,
 		runtime: {
 			...runtime,
 			items: runtime.items.filter((candidate) => candidate.id !== item.id),
 		},
 	});
-	const location = readNearestGridLocationFn({
-		locations: available,
-		origin: origin.position,
-	});
 	if (location === undefined)
 		return yield* Effect.fail(
 			new PlacementUnavailableError({
 				itemUid: item.item.uid,
-				placement: "drop",
+				placement,
 				quantity: 1,
 				remainingQuantity: 1,
 				reason: PlacementUnavailableError.Reason.BoardFull,

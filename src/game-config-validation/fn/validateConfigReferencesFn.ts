@@ -1,3 +1,4 @@
+import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
 import { readItemSpaceReferencesFn } from "~/game-config-validation/fn/readItemSpaceReferencesFn";
 import { isMatching, match, P } from "ts-pattern";
 
@@ -13,7 +14,8 @@ import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
+import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
@@ -120,6 +122,13 @@ const validateLineReferencesFn = ({
 						config,
 						item,
 						target,
+						selfItems: readItemLineSubjectsFn({
+							item,
+							lineUid: line.uid,
+							items: [
+								...config.itemById.values(),
+							],
+						}),
 						counterUid,
 						path: [
 							...path,
@@ -131,6 +140,51 @@ const validateLineReferencesFn = ({
 			)
 			.exhaustive(),
 	);
+	const uses = readItemLineUsesFn({
+		item,
+	}).filter((use) => use.lineUid === line.uid);
+	const requiresOrdinaryContext = uses.length === 0 || uses.some(({ type }) => type !== "merge");
+	const targetSelfUse = uses.some((use) => use.type === "merge" && use.mergeBranch === "target");
+	if (requiresOrdinaryContext || targetSelfUse) {
+		for (const [setIndex, set] of (line.outcome ?? []).entries())
+			for (const [rollIndex, roll] of set.roll.entries())
+				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
+					if (
+						!isMatching(
+							{
+								type: "item",
+								destination: {
+									type: "inventory",
+									owner: "merge-target",
+								},
+							},
+							outcome,
+						)
+					)
+						continue;
+					if (!requiresOrdinaryContext && outcome.subject !== "self") continue;
+					inputDiagnostics.push({
+						code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+						issueCode: "invalid-line-context",
+						severity: DiagnosticSeverityEnumSchema.enum.Error,
+						source,
+						path: [
+							...path,
+							"outcome",
+							setIndex,
+							"roll",
+							rollIndex,
+							"outcome",
+							outcomeIndex,
+							"destination",
+							"owner",
+						],
+						message: requiresOrdinaryContext
+							? "Inventory owner merge-target requires an exclusively Merge-bound Line; an ordinary consumer supplies no receiver."
+							: "Drop Self into its own Inventory is invalid: Target-branch Self is already the merge-target owner.",
+					});
+				}
+	}
 	return [
 		...inputDiagnostics,
 		...LineConditionFields.flatMap((field) =>
@@ -188,6 +242,9 @@ const validateOutcomeConditionsFn = ({
 const validateCounterReferenceFn = ({
 	config,
 	item,
+	selfItems = [
+		item,
+	],
 	target,
 	counterUid,
 	path,
@@ -195,6 +252,7 @@ const validateCounterReferenceFn = ({
 }: {
 	readonly config: GameConfig;
 	readonly item: ItemSchema.Type;
+	readonly selfItems?: readonly ItemSchema.Type[];
 	readonly target: CounterTargetSchema.Type;
 	readonly counterUid: string;
 	readonly path: DiagnosticPathSchema.Type;
@@ -222,26 +280,33 @@ const validateCounterReferenceFn = ({
 					],
 					source,
 				});
-	const owner = query === undefined ? item : config.itemById.get(query.selector.itemUid);
-	if (owner !== undefined && !owner.counters?.some((counter) => counter.uid === counterUid))
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				...path,
-				"counterUid",
-			],
-			source,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Counter,
-			referenceId: counterUid,
-			message: `Counter ${counterUid} does not exist on Item ${owner.title}.`,
-		});
+	const owners =
+		query === undefined
+			? selfItems
+			: [
+					config.itemById.get(query.selector.itemUid),
+				];
+	for (const owner of owners)
+		if (owner !== undefined && !owner.counters?.some((counter) => counter.uid === counterUid))
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path: [
+					...path,
+					"counterUid",
+				],
+				source,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Counter,
+				referenceId: counterUid,
+				message: `Counter ${counterUid} does not exist on Item ${owner.title}.`,
+			});
 	return diagnostics;
 };
 
 const validateOutcomeFn = ({
 	config,
 	item,
+	selfItems,
 	drop,
 	path,
 	source,
@@ -249,6 +314,7 @@ const validateOutcomeFn = ({
 	config: GameConfig;
 	item: ItemSchema.Type;
 	drop: OutcomeSchema.Type;
+	selfItems: readonly ItemSchema.Type[];
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
@@ -266,6 +332,7 @@ const validateOutcomeFn = ({
 				config,
 				item,
 				target: drop.target,
+				selfItems,
 				counterUid: drop.counterUid,
 				path,
 				source,
@@ -294,28 +361,32 @@ const validateOutcomeFn = ({
 			referenceId: drop.playlistUid,
 		});
 	}
-	if (
-		isMatching(
+	match(drop)
+		.with(
 			{
-				type: P.union("item", "stack"),
+				type: P.union("stack", "replace"),
 			},
-			drop,
-		) &&
-		config.itemById.get(drop.itemUid) === undefined
-	) {
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				...path,
-				"itemUid",
-			],
-			source,
-			message: `Item outcome references missing item ${drop.itemUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-			referenceId: drop.itemUid,
-		});
-	}
+			{
+				type: "item",
+				subject: "item",
+			},
+			(outcome) => {
+				if (config.itemById.has(outcome.itemUid)) return;
+				diagnostics.push({
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					severity: DiagnosticSeverityEnumSchema.enum.Error,
+					path: [
+						...path,
+						"itemUid",
+					],
+					source,
+					message: `Item outcome references missing item ${outcome.itemUid}.`,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					referenceId: outcome.itemUid,
+				});
+			},
+		)
+		.otherwise(() => undefined);
 
 	return [
 		...diagnostics,
@@ -331,6 +402,7 @@ const validateOutcomeFn = ({
 const validateOutcomeReferencesFn = ({
 	config,
 	item,
+	selfItems,
 	outcome,
 	path,
 	source,
@@ -338,6 +410,7 @@ const validateOutcomeReferencesFn = ({
 	config: GameConfig;
 	item: ItemSchema.Type;
 	outcome: OutcomeTableSchema.Type;
+	selfItems: readonly ItemSchema.Type[];
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
@@ -359,6 +432,7 @@ const validateOutcomeReferencesFn = ({
 			for (const [dropIndex, drop] of roll.outcome.entries()) {
 				diagnostics.push(
 					...validateOutcomeFn({
+						selfItems,
 						config,
 						item,
 						drop,
@@ -407,6 +481,13 @@ const validateItemLogicReferencesFn = ({
 						config,
 						item,
 						target: rule.target,
+						selfItems: readItemRuleSetSubjectsFn({
+							item,
+							items: [
+								...config.itemById.values(),
+							],
+							ruleSetUid: ruleSet.uid,
+						}),
 						counterUid: rule.counterUid,
 						path: [
 							"items",
@@ -592,6 +673,27 @@ const validateItemLineUsesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const definitionUids = new Set(item.lines.map(({ uid }) => uid));
 	const references = [
+		...(item.merge ?? []).flatMap((merge, mergeIndex) =>
+			(
+				[
+					"dragged",
+					"receiver",
+				] as const
+			).flatMap((branch) =>
+				(merge[branch] ?? []).map(({ lineUid }, index) => ({
+					lineUid,
+					path: [
+						"items",
+						itemUid,
+						"merge",
+						mergeIndex,
+						branch,
+						index,
+						"lineUid",
+					] satisfies DiagnosticPathSchema.Type,
+				})),
+			),
+		),
 		...(item.reactions ?? []).flatMap(({ lines }, reactionIndex) =>
 			lines.map(({ lineUid }, index) => ({
 				lineUid,
@@ -870,7 +972,7 @@ export const validateConfigReferencesFn = ({
 			});
 		}
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
-			if (merge.action !== "space")
+			if (merge.on === "dragged")
 				diagnostics.push(
 					...validateSelectorReferenceFn({
 						config,
@@ -885,52 +987,6 @@ export const validateConfigReferencesFn = ({
 						source,
 					}),
 				);
-
-			match(merge)
-				.with(
-					{
-						effect: TargetEffectSchema.enum.Replace,
-					},
-					{
-						effect: TargetEffectSchema.enum.Stack,
-					},
-					({ result }) => {
-						if (config.itemById.get(result) !== undefined) {
-							return;
-						}
-						diagnostics.push({
-							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-							severity: DiagnosticSeverityEnumSchema.enum.Error,
-							path: [
-								"items",
-								itemUid,
-								"merge",
-								mergeIndex,
-								"result",
-							],
-							source,
-							message: `Merge result references missing item ${result}.`,
-							reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-							referenceId: result,
-						});
-					},
-				)
-				.with(
-					{
-						effect: TargetEffectSchema.enum.Keep,
-					},
-					() => undefined,
-				)
-				.with(
-					{
-						effect: TargetEffectSchema.enum.Remove,
-					},
-					{
-						effect: TargetEffectSchema.enum.Restore,
-					},
-					() => undefined,
-				)
-				.exhaustive();
 		}
 
 		const lines = readItemLineEntriesFn({
@@ -959,6 +1015,13 @@ export const validateConfigReferencesFn = ({
 					config,
 					item,
 					outcome: outcome.outcome,
+					selfItems: readItemLineSubjectsFn({
+						item,
+						lineUid: outcome.lineUid,
+						items: [
+							...config.itemById.values(),
+						],
+					}),
 					path: outcome.path,
 					source,
 				}),

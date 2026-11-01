@@ -114,6 +114,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							(counter) =>
 								`Counter input ${index + 1} — ${
 									readCounterInputPresentationFn({
+										selfItemUid: null,
 										input: counter,
 										ownerItem,
 										items: project.config.itemById,
@@ -141,6 +142,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							},
 							(input) =>
 								readCounterInputPresentationFn({
+									selfItemUid: null,
 									input,
 									ownerItem,
 									items: project.config.itemById,
@@ -185,6 +187,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							},
 							(counter) => {
 								const presentation = readCounterInputPresentationFn({
+									selfItemUid: null,
 									input: counter,
 									ownerItem,
 									items: project.config.itemById,

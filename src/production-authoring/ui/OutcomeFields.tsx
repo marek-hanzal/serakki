@@ -5,9 +5,8 @@ import { useStore } from "@tanstack/react-form";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { CounterTargetControl } from "~/counter/ui/CounterTargetControl";
-import type { ReactNode } from "react";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { SpaceDestinationControl } from "~/authoring-form/ui/SpaceDestinationControl";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -15,6 +14,7 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { StackOutcomeSchema } from "~/outcome/schema/StackOutcomeSchema";
+import type { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
@@ -38,41 +38,20 @@ interface OutcomeFieldProps<Value extends OutcomeSchema.Type> {
 const OutcomeTargetSpaceControl = ({
 	onChangeFn,
 	value,
-	description,
-}: OutcomeFieldProps<ItemOutcomeSchema.Type | SpaceResetOutcomeSchema.Type> & {
-	readonly description: ReactNode;
+}: OutcomeFieldProps<SpaceResetOutcomeSchema.Type> & {
+	readonly description: unknown;
 }) => {
 	const project = useStudioProject();
-	const validationIssues = useFormValidationIssues(value);
-	const { field, selected } = match(value)
-		.with(
-			{
-				type: "item",
-			},
-			({ spaceUid }) => ({
-				field: "spaceUid",
-				selected: spaceUid,
-			}),
-		)
-		.otherwise(({ targetSpaceUid }) => ({
-			field: "targetSpaceUid",
-			selected: targetSpaceUid,
-		}));
 	return (
 		<StudioSearchCombobox
-			emptyLabel="No matching Spaces"
 			label="Target Space"
-			description={description}
-			value={selected ?? ""}
-			displaySelectedLabel
-			error={readStudioFormValidationErrorFn(validationIssues, field)}
+			emptyLabel="No matching Spaces"
+			value={value.targetSpaceUid ?? ""}
 			options={[
 				{
 					id: "",
 					label: "Action origin",
-					terms: [
-						"origin",
-					],
+					terms: [],
 				},
 				...project.config.spaces.map(({ uid, title }) => ({
 					id: uid,
@@ -84,143 +63,337 @@ const OutcomeTargetSpaceControl = ({
 				})),
 			]}
 			renderPreviewFn={() => null}
-			onChangeFn={(uid) =>
-				match(value)
-					.with(
-						{
-							type: "item",
-						},
-						(outcome) => {
-							if (uid === "") {
-								const { spaceUid: _space, position: _position, ...next } = outcome;
-								onChangeFn(next);
-							} else
-								onChangeFn({
-									...outcome,
-									spaceUid: uid,
-								});
-						},
-					)
-					.otherwise((outcome) => {
-						if (uid === "") {
-							const { targetSpaceUid: _space, ...next } = outcome;
-							onChangeFn(next);
-						} else
-							onChangeFn({
-								...outcome,
-								targetSpaceUid: uid,
-							});
-					})
-			}
+			onChangeFn={(uid) => {
+				if (uid === "") {
+					const { targetSpaceUid: _, ...next } = value;
+					onChangeFn(next);
+				} else
+					onChangeFn({
+						...value,
+						targetSpaceUid: uid,
+					});
+			}}
 		/>
 	);
 };
 
+const coerceSelfDropDestinationFn = (destination: ItemOutcomeSchema.Type["destination"]) =>
+	match(destination)
+		.returnType<
+			Extract<
+				ItemOutcomeSchema.Type,
+				{
+					subject: "self";
+				}
+			>["destination"]
+		>()
+		.with(
+			{
+				type: "inventory",
+			},
+			(destination) => ({
+				...destination,
+				owner: "merge-target",
+			}),
+		)
+		.otherwise((destination) => destination);
+
 const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
-	const validationIssues = useFormValidationIssues(value);
-	const onChangePositionFn = (axis: "x" | "y", coordinate: number) => {
-		if (value.spaceUid === undefined || value.placement !== "drop") return;
+	const project = useStudioProject();
+	const issues = useFormValidationIssues(value);
+	const common = {
+		type: value.type,
+		placement: value.placement,
+		enable: value.enable,
+		disable: value.disable,
+		destination: value.destination,
+	};
+	const destination = value.destination;
+	const kind = match(destination)
+		.with(undefined, () => "origin" as const)
+		.with("previous", () => "previous" as const)
+		.otherwise(({ type }) => type);
+	const changeDestinationFn = (next: ItemOutcomeSchema.Type["destination"]) => {
+		onChangeFn(
+			match(value)
+				.returnType<ItemOutcomeSchema.Type>()
+				.with(
+					{
+						subject: "self",
+					},
+					() => ({
+						...common,
+						subject: "self",
+						destination: coerceSelfDropDestinationFn(next),
+					}),
+				)
+				.with(
+					{
+						subject: "item",
+					},
+					({ itemUid, quantity }) => ({
+						...common,
+						subject: "item",
+						itemUid,
+						quantity,
+						destination: next,
+					}),
+				)
+				.exhaustive(),
+		);
+	};
+	const positioned = match(value)
+		.with(
+			{
+				subject: "item",
+				placement: "drop",
+				destination: {
+					type: "space",
+				},
+			},
+			(value) => value,
+		)
+		.otherwise(() => undefined);
+	const changePositionFn = (axis: "x" | "y", coordinate: number) => {
+		if (positioned === undefined) return;
 		const position = {
-			x: value.position?.x ?? Number.NaN,
-			y: value.position?.y ?? Number.NaN,
+			x: positioned.position?.x ?? Number.NaN,
+			y: positioned.position?.y ?? Number.NaN,
 			[axis]: coordinate,
 		};
 		if (Number.isNaN(position.x) && Number.isNaN(position.y)) {
-			const { position: _position, ...next } = value;
+			const { position: _, ...next } = positioned;
 			onChangeFn(next);
-			return;
-		}
-		onChangeFn({
-			...value,
-			spaceUid: value.spaceUid,
-			placement: value.placement,
-			position,
-		});
+		} else
+			onChangeFn({
+				...positioned,
+				placement: "drop",
+				destination: positioned.destination,
+				position,
+			});
 	};
 	return (
 		<>
-			<StudioItemReferenceControl
-				error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
-				label="Item"
-				value={value.itemUid}
-				onChangeFn={(itemUid) =>
-					onChangeFn({
-						...value,
-						itemUid,
-					})
+			<StudioChoiceControl
+				label="Place"
+				value={value.subject}
+				options={[
+					{
+						value: "item",
+						label: "Item",
+						description: "Create the selected Item definition in this quantity.",
+					},
+					{
+						value: "self",
+						label: "Self",
+						description:
+							"Relocate exactly this existing identity, preserving its state.",
+					},
+				]}
+				onChangeFn={(subject) =>
+					onChangeFn(
+						match(subject)
+							.returnType<ItemOutcomeSchema.Type>()
+							.with("self", (subject) => ({
+								...common,
+								subject,
+								destination: coerceSelfDropDestinationFn(common.destination),
+							}))
+							.with("item", (subject) => ({
+								...common,
+								subject,
+								itemUid: "",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+							}))
+							.exhaustive(),
+					)
 				}
 			/>
-			<QuantityControl
-				minimumError={readStudioFormValidationErrorFn(validationIssues, "quantity", "min")}
-				maximumError={readStudioFormValidationErrorFn(validationIssues, "quantity", "max")}
-				value={value.quantity}
-				onChangeFn={(quantity) =>
-					onChangeFn({
-						...value,
-						quantity,
-					})
+			{match(value)
+				.with(
+					{
+						subject: "self",
+					},
+					() => null,
+				)
+				.with(
+					{
+						subject: "item",
+					},
+					(outcome) => (
+						<>
+							<StudioItemReferenceControl
+								label="Item"
+								value={outcome.itemUid}
+								error={readStudioFormValidationErrorFn(issues, "itemUid")}
+								onChangeFn={(itemUid) =>
+									onChangeFn({
+										...outcome,
+										itemUid,
+									})
+								}
+							/>
+							<QuantityControl
+								value={outcome.quantity}
+								minimumError={readStudioFormValidationErrorFn(
+									issues,
+									"quantity",
+									"min",
+								)}
+								maximumError={readStudioFormValidationErrorFn(
+									issues,
+									"quantity",
+									"max",
+								)}
+								onChangeFn={(quantity) =>
+									onChangeFn({
+										...outcome,
+										quantity,
+									})
+								}
+							/>
+						</>
+					),
+				)
+				.exhaustive()}
+			<StudioChoiceControl
+				label="Destination"
+				value={kind}
+				options={[
+					{
+						value: "origin",
+						label: "Placement anchor",
+					},
+					{
+						value: "space",
+						label: "Global Space",
+					},
+					{
+						value: "inventory",
+						label: "Inventory",
+					},
+					{
+						value: "previous",
+						label: "Previous Space",
+					},
+				]}
+				onChangeFn={(selected) =>
+					changeDestinationFn(
+						match(selected)
+							.returnType<ItemOutcomeSchema.Type["destination"]>()
+							.with("origin", () => undefined)
+							.with("previous", () => "previous")
+							.with("space", () => ({
+								type: "space",
+								spaceUid: "",
+							}))
+							.with("inventory", () => ({
+								type: "inventory",
+								owner: "self",
+								spaceUid: "",
+							}))
+							.exhaustive(),
+					)
 				}
 			/>
-			<OutcomeTargetSpaceControl
-				value={value}
-				onChangeFn={onChangeFn}
-				description={
-					<Markdown>
-						{
-							"Leave empty to place the results on the Board where this action happens. To send them to another Board without moving the player, choose its named Space.\n\nItems appear near that Board's return portal or center unless you choose a drop position. A job may wait if there is not enough room for all its results."
-						}
-					</Markdown>
-				}
-			/>
-			{value.spaceUid === undefined || value.placement !== "drop" ? null : (
+			{match(destination)
+				.with(
+					{
+						type: P.union("space", "inventory"),
+					},
+					(destination) => (
+						<SpaceSelector
+							spaces={project.config.spaces}
+							value={destination.spaceUid}
+							error={readStudioFormValidationErrorFn(
+								issues,
+								"destination",
+								"spaceUid",
+							)}
+							onChangeFn={(spaceUid) =>
+								changeDestinationFn({
+									...destination,
+									spaceUid,
+								})
+							}
+						/>
+					),
+				)
+				.otherwise(() => null)}
+			{match(destination)
+				.with(
+					{
+						type: "inventory",
+					},
+					(destination) => (
+						<StudioChoiceControl
+							label="Inventory owner"
+							value={destination.owner}
+							options={[
+								...(value.subject === "self"
+									? []
+									: [
+											{
+												value: "self" as const,
+												label: "Self",
+											},
+										]),
+								{
+									value: "merge-target",
+									label: "Merge Target Item",
+									description:
+										"Requires a Merge Line use. The captured receiver owns this exact room.",
+								},
+							]}
+							onChangeFn={(owner) =>
+								changeDestinationFn({
+									...destination,
+									owner,
+								})
+							}
+						/>
+					),
+				)
+				.otherwise(() => null)}
+			{positioned === undefined ? null : (
 				<div
-					className="grid gap-2"
+					className="grid grid-cols-2 gap-4"
 					data-ui="OutcomeDropOriginFields"
 				>
-					<div className="grid grid-cols-2 gap-x-[var(--ak-panel-padding)]">
+					{(
+						[
+							"x",
+							"y",
+						] as const
+					).map((axis) => (
 						<StudioNumberControl
-							label="Drop origin X"
-							required={value.position !== undefined}
+							key={axis}
+							label={`Drop origin ${axis.toUpperCase()}`}
+							required={positioned.position !== undefined}
 							min={0}
-							value={value.position?.x ?? Number.NaN}
+							value={positioned.position?.[axis] ?? Number.NaN}
 							clearLabel="Clear"
-							error={readStudioFormValidationErrorFn(
-								validationIssues,
-								"position",
-								"x",
-							)}
-							onChangeFn={(coordinate) => onChangePositionFn("x", coordinate)}
+							error={readStudioFormValidationErrorFn(issues, "position", axis)}
+							onChangeFn={(coordinate) => changePositionFn(axis, coordinate)}
 						/>
-						<StudioNumberControl
-							label="Drop origin Y"
-							required={value.position !== undefined}
-							min={0}
-							value={value.position?.y ?? Number.NaN}
-							clearLabel="Clear"
-							error={readStudioFormValidationErrorFn(
-								validationIssues,
-								"position",
-								"y",
-							)}
-							onChangeFn={(coordinate) => onChangePositionFn("y", coordinate)}
-						/>
-					</div>
-					<Markdown>
-						{
-							"Choose the starting point for placing these Items on the destination Board. X counts from the left and Y from the top; both start at 0. Leave both empty to use the return portal or the Board's center.\n\nThe Items will use free cells near this point. Choosing a position does not reserve that cell for them."
-						}
-					</Markdown>
+					))}
 				</div>
 			)}
 		</>
 	);
 };
 
-const StackOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<StackOutcomeSchema.Type>) => {
+const StackOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<StackOutcomeSchema.Type | ReplaceOutcomeSchema.Type>) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioItemReferenceControl
-			label="Active form"
+			label={value.type === "replace" ? "Replacement Item" : "Active form"}
 			error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
 			value={value.itemUid}
 			onChangeFn={(itemUid) =>
@@ -486,6 +659,9 @@ export const OutcomeFields = ({
 				.with(
 					{
 						type: "stack",
+					},
+					{
+						type: "replace",
 					},
 					(outcome) => (
 						<StackOutcomeFields

@@ -23,6 +23,7 @@ export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntri
 			: [
 					{
 						outcome: line.outcome,
+						lineUid: line.uid,
 						path: [
 							...path,
 							"outcome",
@@ -30,23 +31,6 @@ export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntri
 					} satisfies ItemOutcomeEntrySchema.Type,
 				],
 	);
-
-	for (const [index, merge] of (item.merge ?? []).entries()) {
-		if (merge.outcome === undefined) {
-			continue;
-		}
-
-		entries.push({
-			outcome: merge.outcome,
-			path: [
-				"items",
-				itemUid,
-				"merge",
-				index,
-				"outcome",
-			],
-		});
-	}
 
 	return entries;
 };

@@ -25,44 +25,146 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				description: "PRIVATE_ITEM_DOCUMENT",
 				merge: [
 					{
-						action: "consume",
-						effect: "replace",
+						uid: "merge:e8896fdb1d309f0310c18d43",
+						on: "dragged" as const,
+						first: "dragged",
 						target: {
 							type: "item",
 							itemUid: "fawn",
 						},
-						result: "paired",
+						dragged: [
+							{
+								lineUid: "merge-line:e8896fdb1d309f0310c18d43:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:e8896fdb1d309f0310c18d43:target",
+								weight: 1,
+							},
+						],
 					},
 					{
-						action: "use",
-						effect: "keep",
+						uid: "merge:c6f9e7c6530937203d10bac3",
+						on: "dragged" as const,
+						first: "target",
 						target: {
 							type: "item",
 							itemUid: "paired",
 						},
+						dragged: [
+							{
+								lineUid: "merge-line:c6f9e7c6530937203d10bac3:dragged",
+								weight: 1,
+							},
+						],
 					},
 				],
 				lines: [
-					{
-						...base.items.forge!.lines[0],
-						uid: "line:puppy:feed",
-						title: "Feed Puppy",
-						description: "PRIVATE_LINE_DOCUMENT",
-						input: [
-							{
-								type: "materials",
-								mode: "consume",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "fawn",
+					...[
+						{
+							...base.items.forge!.lines[0],
+							uid: "line:puppy:feed",
+							title: "Feed Puppy",
+							description: "PRIVATE_LINE_DOCUMENT",
+							input: [
+								{
+									type: "materials",
+									mode: "consume",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "fawn",
+										},
 									},
 								},
+							],
+						},
+					],
+					{
+						uid: "merge-line:e8896fdb1d309f0310c18d43:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "paired",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:e8896fdb1d309f0310c18d43:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:c6f9e7c6530937203d10bac3:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
 							},
 						],
 					},
@@ -88,13 +190,82 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				title: "Fawn",
 				merge: [
 					{
-						action: "use",
-						effect: "replace",
+						uid: "merge:205d72f83b98f9f5ba712be4",
+						on: "dragged" as const,
+						first: "target",
 						target: {
 							type: "item",
 							itemUid: "puppy",
 						},
-						result: "paired",
+						dragged: [
+							{
+								lineUid: "merge-line:205d72f83b98f9f5ba712be4:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:205d72f83b98f9f5ba712be4:target",
+								weight: 1,
+							},
+						],
+					},
+				],
+				lines: [
+					{
+						uid: "merge-line:205d72f83b98f9f5ba712be4:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "paired",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:205d72f83b98f9f5ba712be4:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			},

@@ -20,11 +20,18 @@ const readLineOriginFn = (
 	readonly sectionId: SectionId;
 	readonly productionUid?: string;
 	readonly reactionUid?: string;
+	readonly merge?: number;
 } => {
-	const executionRoot =
-		operation.execution?.type === "reaction"
-			? operation.executionSource?.slice(0, -2)
-			: operation.executionSource;
+	const executionRoot = match(operation)
+		.with(
+			{
+				execution: {
+					type: P.union("reaction", "merge"),
+				},
+			},
+			({ executionSource }) => executionSource?.slice(0, -2),
+		)
+		.otherwise(({ executionSource }) => executionSource);
 	if (
 		executionRoot === undefined ||
 		!executionRoot.every((segment, index) => source[index] === segment)
@@ -37,6 +44,7 @@ const readLineOriginFn = (
 			readonly sectionId: SectionId;
 			readonly productionUid?: string;
 			readonly reactionUid?: string;
+			readonly merge?: number;
 		}>()
 		.with(
 			{
@@ -62,6 +70,15 @@ const readLineOriginFn = (
 			({ sourceUid }) => ({
 				sectionId: "reactions",
 				reactionUid: sourceUid,
+			}),
+		)
+		.with(
+			{
+				type: "merge",
+			},
+			() => ({
+				sectionId: "merges",
+				merge: Number(executionRoot[3]),
 			}),
 		)
 		.with(
@@ -108,8 +125,9 @@ export const GraphOriginLink = ({
 				{
 					kind: "merge",
 				},
-				() => ({
+				({ source }) => ({
 					sectionId: "merges" as const,
+					merge: Number(source[3]),
 				}),
 			)
 			.with(
@@ -217,7 +235,14 @@ export const GraphOriginLink = ({
 							({ reactionUid }) => reactionUid,
 						)
 						.otherwise(() => undefined),
-					merge: operation.kind === "merge" ? Number(operation.source[3]) : undefined,
+					merge: match(target)
+						.with(
+							{
+								merge: P.number,
+							},
+							({ merge }) => merge,
+						)
+						.otherwise(() => undefined),
 					input: annotations.inputIndex,
 					rule: annotations.ruleIndex,
 					when: annotations.whenIndex,

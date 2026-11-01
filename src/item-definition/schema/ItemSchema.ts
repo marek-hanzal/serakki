@@ -155,17 +155,22 @@ export const ItemSchema = z
 				MergeSchema,
 			)
 			.superRefine((merges, context) => {
+				if (new Set(merges.map(({ uid }) => uid)).size !== merges.length)
+					context.addIssue({
+						code: "custom",
+						message: "Merge UIDs must be unique within this Item.",
+					});
 				let hasSpace = false;
 				for (const [index, merge] of merges.entries()) {
-					if (merge.action !== "space") continue;
+					if (merge.on !== "received") continue;
 					if (hasSpace)
 						context.addIssue({
 							code: "custom",
 							path: [
 								index,
-								"action",
+								"on",
 							],
-							message: "Only one Space interaction is allowed per item.",
+							message: "Only one receiver-owned Merge is allowed per Item.",
 						});
 					hasSpace = true;
 				}
@@ -174,12 +179,12 @@ export const ItemSchema = z
 				contains: {
 					type: "object",
 					properties: {
-						action: {
-							const: "space",
+						on: {
+							const: "received",
 						},
 					},
 					required: [
-						"action",
+						"on",
 					],
 				},
 				minContains: 0,
@@ -187,7 +192,7 @@ export const ItemSchema = z
 			})
 			.optional()
 			.describe(
-				"Optional directional merges and at most one receiver-owned Space interaction.",
+				"Ordered source-owned Merge selectors and at most one receiver-owned fallback, executing two weighted Line branches atomically.",
 			),
 		lifetime: LifetimeSchema.optional(),
 		interval: IntervalSchema.optional(),

@@ -3,6 +3,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
+import { isMatching } from "ts-pattern";
 
 /** Every exact instance is initialized from a valid definition and has one truthful owner. */
 export const checkInventoriesFn = ({
@@ -62,6 +63,26 @@ export const checkInventoriesFn = ({
 			if (!definitions.has(spaceUid)) addIssueFn(space, path, "missing-space", item.id);
 			if (!Object.hasOwn(runtime.spaceUidByInstance, space))
 				addIssueFn(space, path, "uninitialized-instance", item.id);
+			if (
+				isMatching(
+					{
+						scope: "board",
+						space,
+					},
+					item.location,
+				)
+			)
+				addIssueFn(
+					space,
+					[
+						"items",
+						index,
+						"location",
+						"space",
+					],
+					"self-contained",
+					item.id,
+				);
 			owners.add(space);
 		}
 	}

@@ -9,6 +9,7 @@ import { StackOutcomeSchema } from "./StackOutcomeSchema";
 import { RestoreOutcomeSchema } from "./RestoreOutcomeSchema";
 import { RemoveOutcomeSchema } from "./RemoveOutcomeSchema";
 import { CounterOutcomeSchema } from "./CounterOutcomeSchema";
+import { ReplaceOutcomeSchema } from "./ReplaceOutcomeSchema";
 export const OutcomeSchema = z
 	.union([
 		CounterOutcomeSchema,
@@ -21,11 +22,12 @@ export const OutcomeSchema = z
 		StackOutcomeSchema,
 		RestoreOutcomeSchema,
 		RemoveOutcomeSchema,
+		ReplaceOutcomeSchema,
 	])
 	.meta({
 		id: "OutcomeSchema",
 		description:
-			"One authored item, counter, move, stack, restore, remove, space, space-reset, time or playlist outcome.",
+			"One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time or playlist outcome.",
 	});
 export type OutcomeSchema = typeof OutcomeSchema;
 export namespace OutcomeSchema {

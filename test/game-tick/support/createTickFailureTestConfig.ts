@@ -40,6 +40,7 @@ export const createTickFailureTestConfig = () => {
 										type: "guaranteed",
 										outcome: [
 											{
+												subject: "item" as const,
 												type: "item" as const,
 												itemUid: "completionOutput",
 												quantity: {

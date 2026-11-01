@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
@@ -23,12 +24,19 @@ export const readItemOutcomePositionIssuesFn = (
 			for (const [rollIndex, roll] of set.roll.entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					if (
-						outcome.type !== "item" ||
-						outcome.position === undefined ||
-						outcome.spaceUid === undefined
+						!isMatching(
+							{
+								type: "item",
+								subject: "item",
+								position: P.not(undefined),
+								destination: P.not(undefined),
+							},
+							outcome,
+						)
 					)
 						continue;
-					const size = config.spaces.find(({ uid }) => uid === outcome.spaceUid);
+					const destinationUid = outcome.destination.spaceUid;
+					const size = config.spaces.find(({ uid }) => uid === destinationUid);
 					if (size === undefined) continue;
 					const path = [
 						...entry.path.slice(2),
@@ -55,7 +63,7 @@ export const readItemOutcomePositionIssuesFn = (
 								...path,
 								axis,
 							],
-							message: `Target ${axis.toUpperCase()} must be below ${limit} in Space ${outcome.spaceUid} (${size.width} × ${size.height}, zero-based coordinates).`,
+							message: `Target ${axis.toUpperCase()} must be below ${limit} in Space ${destinationUid} (${size.width} × ${size.height}, zero-based coordinates).`,
 						});
 					}
 				}

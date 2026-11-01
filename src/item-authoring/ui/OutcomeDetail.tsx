@@ -85,8 +85,10 @@ export const OutcomeDetail = ({
 	outcome,
 	title,
 	description,
+	selfItemUid = item.uid,
 }: {
 	readonly item: ItemSchema.Type;
+	readonly selfItemUid?: string | null;
 	readonly emptyLabel?: string;
 	readonly outcome?: OutcomeTableSchema.Type;
 	readonly title?: ReactNode;
@@ -121,7 +123,7 @@ export const OutcomeDetail = ({
 					items,
 					project.config.spaces,
 					project.config.music?.playlists,
-					item.uid,
+					selfItemUid ?? undefined,
 				)}
 				renderItemDetailFn={(outputItem) => (
 					<div className="ml-24">

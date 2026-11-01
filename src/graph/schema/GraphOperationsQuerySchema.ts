@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
-import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
 import { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
 import { OutcomeEnumSchema } from "~/outcome/schema/OutcomeEnumSchema";
@@ -54,8 +52,8 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 					by: z.enum([
 						"kind",
 						"owner",
-						"action",
-						"effect",
+						"on",
+						"first",
 						"ownership",
 						"lineTitle",
 					]),
@@ -112,11 +110,27 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 	filter: z
 		.object({
 			hasOutcomes: z.boolean().optional(),
+			on: z
+				.enum([
+					"dragged",
+					"received",
+				])
+				.optional(),
+			first: z
+				.enum([
+					"dragged",
+					"target",
+				])
+				.optional(),
+			mergeBranch: z
+				.enum([
+					"dragged",
+					"target",
+				])
+				.optional(),
 			outcomeType: OutcomeEnumSchema.optional().describe(
 				"Presence of an authored Outcome object of this type in any set or roll, including disabled and zero-chance branches. Merge replacement alone is not an Item outcome.",
 			),
-			action: SourceActionSchema.optional(),
-			effect: TargetEffectSchema.optional(),
 			ownership: z
 				.enum([
 					"source",

@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -5,11 +6,6 @@ import {
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
-import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
-import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -23,6 +19,7 @@ const move = {
 	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const output = {
+	subject: "item" as const,
 	type: "item",
 	itemUid: "output",
 	quantity: {
@@ -33,26 +30,93 @@ export const output = {
 	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 const base = createMergeTestConfig({
+	lines: [
+		{
+			uid: "merge-line:51abcb9704d700cd711e5d49:target",
+			title: "target Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "remove",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			uid: "merge-line:51abcb9704d700cd711e5d49:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: OutcomeTableSchema.parse(
+				tableFn([
+					{
+						type: "space-reset",
+						spaceUid: "cleared",
+						targetSpaceUid: "cleared",
+						...constantOutcomeConditions,
+					},
+					output,
+				]).map((set) => ({
+					...set,
+					roll: [
+						...set.roll,
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				})),
+			),
+		},
+	],
 	board: {
 		width: 2,
 		height: 1,
 	},
 	rule: {
+		uid: "merge:51abcb9704d700cd711e5d49",
+		on: "dragged" as const,
+		first: "target",
 		target: {
 			type: "item",
 			itemUid: "target",
 		},
-		action: "use",
-		effect: "remove",
-		outcome: tableFn([
+		dragged: [
 			{
-				type: "space-reset",
-				spaceUid: "cleared",
-				targetSpaceUid: "cleared",
-				...constantOutcomeConditions,
+				lineUid: "merge-line:51abcb9704d700cd711e5d49:dragged",
+				weight: 1,
 			},
-			output,
-		]),
+		],
+		receiver: [
+			{
+				lineUid: "merge-line:51abcb9704d700cd711e5d49:target",
+				weight: 1,
+			},
+		],
 	},
 });
 export const config = GameConfigSchema.parse({
@@ -101,6 +165,7 @@ export const config = GameConfigSchema.parse({
 			...constantConditions,
 			...base.items.source,
 			lines: [
+				...base.items.source.lines,
 				LineSchema.parse({
 					...constantLineConditions,
 					uid: "walk",
@@ -132,12 +197,52 @@ export const config = GameConfigSchema.parse({
 			...base.items.blocker,
 			merge: [
 				{
-					action: "space",
-					space: {
-						type: "inventory",
-						spaceUid: "room",
-					},
-					effect: "keep",
+					uid: "merge:4b0b133ecb3f7dc473546282",
+					on: "received" as const,
+					first: "dragged",
+					dragged: [
+						{
+							lineUid: "merge-line:4b0b133ecb3f7dc473546282:dragged",
+							weight: 1,
+						},
+					],
+				},
+			],
+			lines: [
+				{
+					uid: "merge-line:4b0b133ecb3f7dc473546282:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: {
+												...{
+													type: "inventory",
+													spaceUid: "room",
+												},
+												owner: "merge-target",
+											},
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 		},
@@ -171,55 +276,3 @@ export const setupFx = Effect.gen(function* () {
 			},
 		});
 });
-
-/** The outer rule snapshot predates the room; the merge's target effect destroys it. */
-export const removeNewRoomOwnerFx = modifyRuntimeFx((runtime) =>
-	Effect.gen(function* () {
-		const inventory = yield* resolveSpaceInstanceFx({
-			ownerItemId: "portal",
-			spaceUid: "room",
-			runtime,
-		});
-		if (inventory === undefined) return yield* Effect.die("Expected live room owner");
-		let draft = inventory.runtime;
-		for (const itemId of [
-			"portal",
-			"moving",
-		]) {
-			const relocated = yield* relocateBoardItemFx({
-				itemId,
-				originItemId: "portal",
-				runtime: draft,
-				origin: {
-					scope: "board",
-					space: inventory.space,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-			});
-			draft = relocated.runtime;
-		}
-		const source = yield* readBoardRuntimeItemByIdFx({
-			itemId: "moving",
-			runtime: draft,
-		});
-		const target = yield* readBoardRuntimeItemByIdFx({
-			itemId: "portal",
-			runtime: draft,
-		});
-		const result = yield* applyMergeRuntimeFx({
-			rule: source.item.merge![0],
-			ruleIndex: 0,
-			runtime: draft,
-			source,
-			target,
-		});
-		return [
-			result.runtime,
-			result.runtime,
-			result.facts,
-		] as const;
-	}),
-);

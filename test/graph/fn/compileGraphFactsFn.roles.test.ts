@@ -111,84 +111,49 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 	);
 });
 
-it("keeps shadowed directional merges and receiver transport ownership distinct", () => {
+it("keeps shadowed directional headers and receiver branch ownership distinct", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
-	const merges = facts.edges.filter((edge) => edge.kind.startsWith("merge-"));
+	const headers = facts.operations.filter((operation) => operation.kind === "merge");
+	expect(headers).toHaveLength(3);
+	for (const header of headers) {
+		expect(
+			facts.edges.filter(
+				({ operationId, kind }) => operationId === header.id && kind !== "merge-target",
+			),
+		).toEqual([]);
+	}
 	expect(
-		merges.map(({ from, to, kind, source, annotations }) => [
-			from,
-			to,
-			kind,
-			source[3],
-			annotations.role,
-		]),
-	).toEqual(
-		expect.arrayContaining([
-			[
-				"item:A",
-				"item:B",
-				"merge-target",
-				0,
-				"target",
-			],
-			[
-				"item:A",
-				"item:B",
-				"merge-target",
-				1,
-				"target",
-			],
-			[
-				"item:A",
-				"item:D",
-				"merge-replacement",
-				1,
-				"target",
-			],
-			[
-				"item:B",
-				"item:D",
-				"merge-target-replacement",
-				1,
-				"target",
-			],
-			[
-				"item:A",
-				"space:T",
-				"merge-space",
-				2,
-				"receiver",
-			],
-			[
-				"item:A",
-				"item:D",
-				"merge-replacement",
-				2,
-				"receiver",
-			],
-		]),
-	);
-	expect(merges.filter((edge) => edge.kind === "merge-target" && edge.source[3] === 2)).toEqual(
-		[],
-	);
-	expect(
-		merges
-			.filter((edge) => edge.kind === "merge-item-outcome")
-			.map((edge) => [
-				edge.from,
-				edge.to,
-				edge.source[3],
-			]),
+		facts.edges
+			.filter(
+				({ kind, operationId }) =>
+					kind === "merge-target" && headers.some(({ id }) => id === operationId),
+			)
+			.map(({ to }) => to),
 	).toEqual([
-		[
-			"item:A",
-			"item:B",
-			0,
+		"item:B",
+		"item:B",
+	]);
+	const receiver = facts.operations.find(
+		(operation) =>
+			operation.kind === "line" &&
+			operation.execution?.type === "merge" &&
+			operation.execution.mergeOn === "received" &&
+			operation.execution.mergeBranch === "target",
+	);
+	expect(receiver).toMatchObject({
+		owner: "item:A",
+		selfItemUids: [
+			"A",
 		],
-		[
-			"item:A",
-			"item:B",
-			2,
-		],
+	});
+	expect(
+		facts.edges
+			.filter(
+				({ operationId, kind }) =>
+					operationId === receiver?.id && kind === "replace-outcome",
+			)
+			.map(({ to }) => to),
+	).toEqual([
+		"item:D",
 	]);
 });

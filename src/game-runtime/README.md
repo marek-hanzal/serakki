@@ -148,7 +148,7 @@ Runtime item IDs, revisions, and job IDs use the injectable [`RuntimeIdentityFx`
 
 `createGameSessionFx` captures the host's exact Effect Clock, Tick Clock and Runtime Identity capability at construction and provides them through the child runtime's bootstrap and retained Context. Hydration, later commands, synchronous reads, Tick and autosave therefore use the same selected host capabilities. The session still owns its child runtime and Scope; other host services and registries are not inherited.
 
-Merge owns the persisted per-item `mergeSequence` random-stream cursor. Successful source merges advance it atomically, including nested participant interactions; blocked retries and hydration retain it. It is history for the surviving identity, not input/production ownership, and does not restrict merge reuse. Runtime and State item schemas carry it; `fromRuntimeFn` and `fromStateFx` preserve it while session revisions remain transient.
+Merge owns the persisted per-item `mergeSequence` random-stream cursor. Successful merges advance the binding owner's cursor atomically (source for dragged, receiver for received), including nested participant interactions; blocked retries and hydration retain it. It is history for the surviving identity, not input/production ownership, and does not restrict merge reuse. Runtime and State item schemas carry it; `fromRuntimeFn` and `fromStateFx` preserve it while session revisions remain transient.
 
 ### Performance diagnostics
 

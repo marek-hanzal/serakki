@@ -67,6 +67,7 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 								type: "guaranteed" as const,
 								outcome: [
 									{
+										subject: "item" as const,
 										type: "item" as const,
 										itemUid: outputItemId,
 										quantity: {

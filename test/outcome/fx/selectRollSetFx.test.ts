@@ -74,6 +74,7 @@ const createSet = (itemId: string, weight = 1): RollSetSchema.Type => {
 				type: "guaranteed",
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item",
 						itemUid: itemId,
 						quantity: {

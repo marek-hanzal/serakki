@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -68,33 +69,56 @@ describe("held item drop", () => {
 
 	it("releases before a use-drop's nested Move runs", () => {
 		const config = createMergeTestConfig({
+			lines: [
+				{
+					uid: "merge-line:50c5ff215b8b77397c186fc3:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: OutcomeTableSchema.parse(
+						[
+							{
+								weight: 1,
+								...constantOutcomeConditions,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "move",
+												distance: "close",
+												...constantOutcomeConditions,
+											},
+										],
+									},
+								],
+							},
+						].map((set) => ({
+							...set,
+							roll: [
+								...set.roll,
+							],
+						})),
+					),
+				},
+			],
 			board: {
 				width: 4,
 				height: 1,
 			},
 			rule: {
+				uid: "merge:50c5ff215b8b77397c186fc3",
+				on: "dragged" as const,
+				first: "target",
 				target: {
 					type: "item",
 					itemUid: "target",
 				},
-				action: "use",
-				effect: "keep",
-				outcome: [
+				dragged: [
 					{
+						lineUid: "merge-line:50c5ff215b8b77397c186fc3:dragged",
 						weight: 1,
-						...constantOutcomeConditions,
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "move",
-										distance: "close",
-										...constantOutcomeConditions,
-									},
-								],
-							},
-						],
 					},
 				],
 			},

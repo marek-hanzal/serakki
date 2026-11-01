@@ -40,6 +40,14 @@ const readRuntimeItemDropLocationFx = Effect.fn("readRuntimeItemDropLocationFx")
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
+	if (Object.values(item.inventories ?? {}).includes(origin.space))
+		return yield* new PlacementUnavailableError({
+			itemUid: item.item.uid,
+			placement: PlacementSchema.enum.Drop,
+			quantity: 1,
+			remainingQuantity: 1,
+			reason: PlacementUnavailableError.Reason.OwnInventory,
+		});
 	const emptyBoard = readEmptyLocationsFn({
 		locations: readBoardLocationsFn({
 			geometry: yield* readBoardGeometryFx({

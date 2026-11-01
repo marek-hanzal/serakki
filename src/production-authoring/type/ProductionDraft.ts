@@ -23,10 +23,5 @@ export namespace ProductionDraft {
 		readonly outcome?: OutcomeTable;
 	};
 
-	export type Merge<Value extends MergeSchema.Type = MergeSchema.Type> =
-		Value extends MergeSchema.Type
-			? Omit<Value, "outcome"> & {
-					readonly outcome?: OutcomeTable;
-				}
-			: never;
+	export type Merge = MergeSchema.Type;
 }

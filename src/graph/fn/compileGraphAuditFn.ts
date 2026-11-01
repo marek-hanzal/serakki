@@ -29,12 +29,12 @@ export const compileGraphAuditFn = (
 			match(edge.kind)
 				.with(
 					"move-outcome",
+					"self-drop-outcome",
 					"playlist-outcome",
 					"restore-outcome",
 					"remove-outcome",
 					"counter-outcome",
 					"counter-input",
-					"merge-restore",
 					() => true,
 				)
 				.otherwise(() => false)
@@ -89,12 +89,11 @@ export const compileGraphAuditFn = (
 				{
 					kind: "line",
 				},
-				({ id, data }) =>
-					outputs.length > 0 ||
+				({ data }) =>
 					data.input.length > 0 ||
-					nonProducingCommands.has(id) ||
+					// A command remains authored behavior when its incoming Self has no static edge.
 					data.outcome?.some(({ roll }) =>
-						roll.some(({ outcome }) => outcome.some(({ type }) => type === "time")),
+						roll.some(({ outcome }) => outcome.length > 0),
 					) === true,
 			)
 			.with(

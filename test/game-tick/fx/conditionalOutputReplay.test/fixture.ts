@@ -18,6 +18,7 @@ const outcome = (itemId: string, conditional = false) => [
 				type: "guaranteed",
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item" as const,
 						itemUid: itemId,
 						quantity: {

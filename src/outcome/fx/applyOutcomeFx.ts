@@ -1,4 +1,11 @@
+import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
+import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
+import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
+import { replaceOutcomeSelfFx } from "./replaceOutcomeSelfFx";
+import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
+import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
@@ -32,6 +39,11 @@ export namespace applyOutcomeFx {
 	}
 	export type Block =
 		| PlacementUnavailableError
+		| MergeUnavailableError
+		| InputRunPlanInvalidError
+		| ItemStatefulError
+		| JobOwnerBusyError
+		| DropDestinationUnavailableError
 		| SpaceNotFoundError
 		| ItemOutcomeMergeUnavailableError
 		| ItemStackDepthExceededError;
@@ -79,6 +91,43 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							runtime: draft,
 							time,
 						});
+					}),
+			)
+			.with(
+				{
+					type: "self-drop",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						const applied = yield* applySelfDropOutcomeFx({
+							outcome,
+							origin,
+							runtime: draft,
+						});
+						draft = applied.runtime;
+						if (applied.facts.length > 0)
+							effects.push({
+								type: "move",
+								facts: applied.facts,
+							});
+					}),
+			)
+			.with(
+				{
+					type: "replace",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						const applied = yield* replaceOutcomeSelfFx({
+							...outcome,
+							runtime: draft,
+						});
+						draft = applied.runtime;
+						if (applied.facts.length > 0)
+							effects.push({
+								type: "replace",
+								facts: applied.facts,
+							});
 					}),
 			)
 			.with(
@@ -310,6 +359,31 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({
+			MergeUnavailableError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+			InputRunPlanInvalidError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+			ItemStatefulError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+			JobOwnerBusyError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
+			DropDestinationUnavailableError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
 			PlacementUnavailableError: (error) =>
 				Effect.succeed({
 					type: "block",

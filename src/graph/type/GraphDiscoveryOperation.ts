@@ -11,9 +11,12 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "line";
 			readonly lineUid: string;
+			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly executionUid?: string;
-			readonly consumer?: "production" | "interval" | "lifetime" | "reaction";
+			readonly consumer?: "production" | "interval" | "lifetime" | "reaction" | "merge";
+			readonly mergeUid?: string;
+			readonly mergeBranch?: "dragged" | "target";
 			readonly reactionTitle?: string;
 			readonly reactionConditionUid?: string;
 			readonly runtimeSeconds?: number;
@@ -28,14 +31,13 @@ export type GraphDiscoveryOperation = {
 	  }
 	| {
 			readonly kind: "merge";
-			readonly action: MergeSchema.Type["action"];
-			readonly effect: MergeSchema.Type["effect"];
+			readonly on: MergeSchema.Type["on"];
+			readonly first: MergeSchema.Type["first"];
+			readonly draggedLineCount: number;
+			readonly targetLineCount: number;
 			readonly ownership: "source" | "receiver";
 			readonly target?: string;
 			readonly targetGroup?: string;
-			readonly replacement?: string;
-			readonly stackForm?: string;
-			readonly destination?: string;
 	  }
 	| {
 			readonly kind: "lifetime";

@@ -125,6 +125,7 @@ it("rolls back a rejected cascade and restores its invocation-local allowance fo
 			const rejection = yield* applyFx([
 				move,
 				{
+					subject: "item" as const,
 					type: "item",
 					itemUid: "output",
 					quantity: {

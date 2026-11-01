@@ -32,7 +32,7 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 		if (!Object.hasOwn(draft.spaceUidByInstance, roll.origin.space)) break;
 		const applied = yield* applyOutcomeFx({
 			outcome,
-			origin: roll.origin,
+			origin: roll.placementOrigin ?? roll.origin,
 			runtime: draft,
 			ownershipRuntime,
 			overflow,

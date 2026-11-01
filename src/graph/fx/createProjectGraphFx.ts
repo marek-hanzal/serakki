@@ -3,7 +3,7 @@ import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn"
 import { compileGraphAuditFn } from "~/graph/fn/compileGraphAuditFn";
 import { queryGraphAuditFx } from "~/graph/fx/queryGraphAuditFx";
 import type { GraphAuditIndex } from "~/graph/type/GraphAuditIndex";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import datascript from "datascript";
 import { Clock, Effect, Random } from "effect";
 import { z } from "zod";
@@ -90,10 +90,7 @@ const readOperationFilterFn = (
 ) => {
 	if (filter === undefined) return true;
 	if (filter.outcomeType !== undefined) {
-		const outcomes =
-			authored.kind === "line" || authored.kind === "merge"
-				? authored.data.outcome
-				: undefined;
+		const outcomes = authored.kind === "line" ? authored.data.outcome : undefined;
 		if (
 			!outcomes?.some((set) =>
 				set.roll.some((roll) =>
@@ -1111,12 +1108,32 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 		): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
 			const query = yield* parseInputFx(GraphDiscoveryQuerySchema, input);
 			yield* assertPinsFx(captured, query);
-			if (query.kind === "search") return yield* runSearchDiscoveryFx(captured, query);
-			if (query.kind === "audit") return yield* runAuditDiscoveryFx(captured, query);
-			if (query.kind === "flow") return yield* runFlowDiscoveryFx(captured, query);
-			if (query.kind === "path" || query.kind === "traverse")
-				return yield* runStructuralDiscoveryFx(captured, query);
-			return yield* runPagedDiscoveryFx(captured, query);
+			return yield* match(query)
+				.with(
+					{
+						kind: "search",
+					},
+					(query) => runSearchDiscoveryFx(captured, query),
+				)
+				.with(
+					{
+						kind: "audit",
+					},
+					(query) => runAuditDiscoveryFx(captured, query),
+				)
+				.with(
+					{
+						kind: "flow",
+					},
+					(query) => runFlowDiscoveryFx(captured, query),
+				)
+				.with(
+					{
+						kind: P.union("path", "traverse"),
+					},
+					(query) => runStructuralDiscoveryFx(captured, query),
+				)
+				.otherwise((query) => runPagedDiscoveryFx(captured, query));
 		});
 		const batchFx = Effect.fn("ProjectGraph.batchFx")(function* (
 			captured: Snapshot,

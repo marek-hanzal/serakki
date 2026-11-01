@@ -3,12 +3,13 @@ import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerS
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
-
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
 /** Selected results after chance, availability and quantities resolve; Inventory destinations bind on application. */
 export type ResolvedOutcome =
 	| ResolvedOutcome.Item
+	| ResolvedOutcome.SelfDrop
+	| ResolvedOutcome.Replace
 	| ResolvedOutcome.Move
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
@@ -24,6 +25,32 @@ export namespace ResolvedOutcome {
 		readonly type: "time";
 		readonly time: GameTimeSchema.Type;
 	}
+	export interface Replace {
+		readonly type: "replace";
+		readonly ownerItemId: IdSchema.Type;
+		readonly itemUid: IdSchema.Type;
+	}
+	export type DropDestination =
+		| {
+				readonly type: "space";
+				readonly spaceUid: IdSchema.Type;
+		  }
+		| {
+				readonly type: "inventory";
+				readonly spaceUid: IdSchema.Type;
+				readonly ownerItemId: IdSchema.Type;
+		  }
+		| {
+				readonly type: "previous";
+				readonly space?: string;
+		  };
+	export interface SelfDrop {
+		readonly type: "self-drop";
+		readonly ownerItemId: IdSchema.Type;
+		readonly placement: PlacementSchema.Type;
+		readonly destination?: DropDestination;
+	}
+
 	export interface Counter {
 		readonly type: "counter";
 		readonly counterUid: IdSchema.Type;
@@ -72,7 +99,7 @@ export namespace ResolvedOutcome {
 		readonly itemUid: IdSchema.Type;
 		readonly quantity: PositiveIntegerSchema.Type;
 		readonly placement: PlacementSchema.Type;
-		readonly spaceUid?: IdSchema.Type;
+		readonly destination?: DropDestination;
 		readonly position?: PositionSchema.Type;
 	}
 	export interface Space {

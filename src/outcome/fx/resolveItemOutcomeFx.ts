@@ -1,3 +1,6 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { match } from "ts-pattern";
+import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
@@ -15,13 +18,17 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 	outcome,
 	origin,
 	contextRuntime,
+	subject,
 	subjectItemId,
+	mergeTargetItemId,
 }: {
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly outcome: ItemOutcomeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
+	readonly subject?: RuntimeItemSchema.Type;
 	readonly subjectItemId?: IdSchema.Type;
+	readonly mergeTargetItemId?: IdSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
 	if (
@@ -34,25 +41,93 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 			subjectItemId,
 
 			contextRuntime,
+			subject,
 		})).active
 	)
 		return undefined;
-	return {
-		type: "item",
-		itemUid: outcome.itemUid,
-		placement: outcome.placement,
-		...(outcome.spaceUid === undefined
-			? {}
-			: {
-					spaceUid: outcome.spaceUid,
+
+	const destination = yield* match(outcome.destination)
+		.with(undefined, () => Effect.succeed(undefined))
+		.with("previous", () =>
+			Effect.succeed({
+				type: "previous",
+				space: runtime.previousSpace,
+			} satisfies ResolvedOutcome.DropDestination),
+		)
+		.with(
+			{
+				type: "space",
+			},
+			(destination) => Effect.succeed(destination),
+		)
+		.with(
+			{
+				type: "inventory",
+			},
+			(destination) =>
+				Effect.gen(function* () {
+					const { ownerItemId, reason } = match(destination.owner)
+						.returnType<{
+							ownerItemId: IdSchema.Type | undefined;
+							reason: OutcomeContextError["reason"];
+						}>()
+						.with("self", () => ({
+							ownerItemId: subjectItemId,
+							reason: "missing-self",
+						}))
+						.with("merge-target", () => ({
+							ownerItemId: mergeTargetItemId,
+							reason: "missing-merge-target",
+						}))
+						.exhaustive();
+					if (ownerItemId === undefined)
+						return yield* new OutcomeContextError({
+							reason,
+						});
+					return {
+						type: "inventory",
+						spaceUid: destination.spaceUid,
+						ownerItemId,
+					} satisfies ResolvedOutcome.DropDestination;
 				}),
-		...(outcome.position === undefined
-			? {}
-			: {
-					position: outcome.position,
+		)
+		.exhaustive();
+	return yield* match(outcome)
+		.with(
+			{
+				subject: "self",
+			},
+			(outcome) =>
+				Effect.gen(function* () {
+					if (subjectItemId === undefined)
+						return yield* new OutcomeContextError({
+							reason: "missing-self",
+						});
+					return {
+						type: "self-drop",
+						ownerItemId: subjectItemId,
+						placement: outcome.placement,
+						destination,
+					} satisfies ResolvedOutcome.SelfDrop;
 				}),
-		quantity: yield* rollQuantityFx({
-			quantity: outcome.quantity,
-		}),
-	} satisfies ResolvedOutcome.Item;
+		)
+		.with(
+			{
+				subject: "item",
+			},
+			(outcome) =>
+				Effect.gen(function* () {
+					return {
+						type: "item",
+						itemUid: outcome.itemUid,
+						placement: outcome.placement,
+						destination,
+						position: outcome.position,
+						quantity: yield* rollQuantityFx({
+							quantity: outcome.quantity,
+						}),
+					} satisfies ResolvedOutcome.Item;
+				}),
+		)
+		.exhaustive();
 });

@@ -8,11 +8,13 @@ import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
-/** Indexes authored references only; it never expands the related items' own capabilities. */
+/** Search follows only authored local references, never the related Items' own behavior. */
 export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Merge,
 	config: GameConfig,
-	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets"> & {
+		readonly lines?: readonly ProductionDraft.Line[];
+	},
 	items: GameConfig["itemById"] = config.itemById,
 ): readonly string[] => {
 	const definitions = [
@@ -41,77 +43,67 @@ export const readCapabilityRelatedTermsFn = (
 				],
 			)
 			.exhaustive();
-	const inputs = match(capability)
+	const references = match(capability)
+		.with(
+			{
+				on: P.union("dragged", "received"),
+			},
+			(merge) => [
+				...(merge.dragged ?? []),
+				...(merge.receiver ?? []),
+			],
+		)
+		.otherwise(() => []);
+	const lines = match(capability)
 		.with(
 			{
 				input: P.array(P._),
 			},
 			(line) => [
-				...line.input.flatMap((input) =>
-					match(input)
-						.with(
-							{
-								type: "materials",
-							},
-							({ query }) => selectorTermsFn(query.selector),
-						)
-						.with(
-							{
-								type: "counter",
-								target: {
-									type: "query",
-								},
-							},
-							({ target }) => [
-								target.query.selector.itemUid,
-							],
-						)
-						.with(
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-							},
-							() => [],
-						)
-						.exhaustive(),
-				),
-				...readLineConditionItemUidsFn(line, logic, definitions),
+				line,
 			],
 		)
+		.otherwise(() =>
+			references.flatMap(
+				({ lineUid }) => logic.lines?.filter(({ uid }) => uid === lineUid) ?? [],
+			),
+		);
+	const target = match(capability)
 		.with(
 			{
-				action: "space",
-				effect: P.union("replace", "stack"),
+				on: "dragged",
 			},
-			({ result }) => [
-				result,
-			],
+			({ target }) => selectorTermsFn(target),
 		)
-		.with(
-			{
-				action: "space",
-			},
-			() => [],
-		)
-		.otherwise((merge) => [
-			...selectorTermsFn(merge.target),
-			...match(merge)
-				.with(
-					{
-						effect: P.union("replace", "stack"),
-					},
-					({ result }) => [
-						result,
-					],
-				)
-				.otherwise(() => []),
-		]);
-	const sets = capability.outcome ?? [];
+		.otherwise(() => []);
+	const sets = lines.flatMap((line) => line.outcome ?? []);
 	const outcomes = sets.flatMap(({ roll }) => roll.flatMap(({ outcome }) => outcome));
 	const ids = new Set([
-		...inputs,
+		...target,
+		...lines.flatMap((line) => [
+			...readLineConditionItemUidsFn(line, logic, definitions),
+			...line.input.flatMap((input) =>
+				match(input)
+					.with(
+						{
+							type: "materials",
+						},
+						({ query }) => selectorTermsFn(query.selector),
+					)
+					.with(
+						{
+							type: "counter",
+							target: {
+								type: "query",
+							},
+						},
+						({ target }) => [
+							target.query.selector.itemUid,
+						],
+					)
+					.otherwise(() => []),
+			),
+		]),
 		...readConditionItemUidsFn(
 			[
 				...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
@@ -126,7 +118,11 @@ export const readCapabilityRelatedTermsFn = (
 			match(outcome)
 				.with(
 					{
-						type: P.union("item", "stack"),
+						type: P.union("stack", "replace"),
+					},
+					{
+						type: "item",
+						subject: "item",
 					},
 					({ itemUid }) => [
 						itemUid,

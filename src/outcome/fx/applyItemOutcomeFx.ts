@@ -1,7 +1,7 @@
-import type { EngineFact } from "~/game-event/type/EngineFact";
-import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
-import { resolveSpaceDropOriginFx } from "~/item-placement/fx/resolveSpaceDropOriginFx";
+import { resolveDropPlacementFx } from "./resolveDropPlacementFx";
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
+import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -40,42 +40,15 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
-	let placementOrigin = origin;
-	let destinationRuntime = runtime;
-	let initialization: EngineFact | undefined;
-	if (drop.spaceUid !== undefined) {
-		const resolved = yield* resolveSpaceInstanceFx({
-			spaceUid: drop.spaceUid,
-			runtime,
-		});
-		if (resolved === undefined)
-			return yield* Effect.die("Global Space admission lost its destination.");
-		destinationRuntime = resolved.runtime;
-		if (resolved.initialization !== undefined)
-			initialization = {
-				type: "space:rebuilt",
-				effect: resolved.initialization,
-			};
-		const space = resolved.space;
-		if (drop.position !== undefined) {
-			placementOrigin = {
-				scope: "board",
-				space,
-				position: drop.position,
-			};
-		} else if (usesRandomBoardPlacement) {
-			placementOrigin = {
-				...origin,
-				space,
-			};
-		} else {
-			placementOrigin = yield* resolveSpaceDropOriginFx({
-				fromSpace: origin.space,
-				space,
-				runtime: destinationRuntime,
-			});
-		}
-	}
+	const destination = yield* resolveDropPlacementFx({
+		destination: drop.destination,
+		origin,
+		position: drop.position,
+		placement: drop.placement,
+		runtime,
+	});
+	const placementOrigin = destination.origin;
+	const destinationRuntime = destination.runtime;
 	const placement: ItemPlacementState = {
 		draft: destinationRuntime,
 		results: [],
@@ -94,7 +67,16 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 			runtime: destinationRuntime,
 		}).pipe(
 			Effect.catchTag("PlacementUnavailableError", (error) => {
-				if (overflow !== "discard") return Effect.fail(error);
+				if (
+					overflow !== "discard" ||
+					!isMatching(
+						{
+							reason: PlacementUnavailableError.Reason.BoardFull,
+						},
+						error,
+					)
+				)
+					return Effect.fail(error);
 				return Effect.sync(() => {
 					quantity -= error.remainingQuantity;
 					placement.discarded.push({
@@ -154,11 +136,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 		merged.runtime,
 		placement.discarded,
 		[
-			...(initialization === undefined
-				? []
-				: [
-						initialization,
-					]),
+			...destination.facts,
 			...merged.facts,
 		],
 	] as const;

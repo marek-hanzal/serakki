@@ -9,8 +9,6 @@ import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema"
 import { InputLocationSchema } from "~/item-location/schema/InputLocationSchema";
 import { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { ReservedLocationSchema } from "~/item-location/schema/ReservedLocationSchema";
-import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
-import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 
 import { GameEventEnumSchema } from "./GameEventEnumSchema";
 
@@ -151,9 +149,11 @@ const itemMergedEventSchema = z
 		sourceItemUid: IdSchema,
 		targetItemId: IdSchema,
 		targetItemUid: IdSchema,
-		action: SourceActionSchema,
-		effect: TargetEffectSchema,
-		resultItemUid: IdSchema.optional(),
+		mergeUid: IdSchema,
+		on: z.enum([
+			"dragged",
+			"received",
+		]),
 		via: z
 			.enum([
 				"move",

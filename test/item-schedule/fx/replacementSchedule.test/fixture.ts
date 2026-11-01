@@ -143,40 +143,107 @@ export const createConfigFn = (
 			mover: itemFn("mover", {
 				merge: [
 					{
-						action: "consume",
-						effect: "replace",
+						uid: "merge:26f92694327e9efd3d6b81cd",
+						on: "dragged" as const,
+						first: "dragged",
 						target: {
 							type: "item",
 							itemUid: "old",
 						},
-						result: replacement.uid,
+						dragged: [
+							{
+								lineUid: "merge-line:26f92694327e9efd3d6b81cd:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:26f92694327e9efd3d6b81cd:target",
+								weight: 1,
+							},
+						],
 					},
 				],
 				lines: [
-					LineSchema.parse({
-						...constantLineConditions,
-						uid: "move",
-						title: "Move",
+					...[
+						LineSchema.parse({
+							...constantLineConditions,
+							uid: "move",
+							title: "Move",
+							input: [],
+							outcome: OutcomeTableSchema.parse([
+								{
+									weight: 1,
+									...constantOutcomeConditions,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "move",
+													distance: "close",
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							]),
+						}),
+					],
+					{
+						uid: "merge-line:26f92694327e9efd3d6b81cd:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
 						input: [],
-						outcome: OutcomeTableSchema.parse([
+						outcome: [
 							{
 								weight: 1,
-								...constantOutcomeConditions,
+								enable: "condition:always",
+								disable: "condition:never",
 								roll: [
 									{
 										type: "guaranteed",
 										outcome: [
 											{
-												type: "move",
-												distance: "close",
-												...constantOutcomeConditions,
+												type: "replace",
+												itemUid: replacement.uid,
+												enable: "condition:always",
+												disable: "condition:never",
 											},
 										],
 									},
 								],
 							},
-						]),
-					}),
+						],
+					},
+					{
+						uid: "merge-line:26f92694327e9efd3d6b81cd:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				],
 				production: {
 					maxQueueSize: 1,

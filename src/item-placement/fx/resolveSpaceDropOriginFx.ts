@@ -3,7 +3,42 @@ import { Effect, Random } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+
+/** Only one unambiguous authored destination can identify a return portal; this never predicts a roll. */
+const readReceiverDestinationFn = (
+	item: ItemSchema.Type,
+): DropDestinationSchema.Type | undefined => {
+	const receiver = item.merge?.find(({ on }) => on === "received");
+	if (receiver === undefined) return undefined;
+	const destinations = (receiver.dragged ?? []).flatMap(
+		({ lineUid }) =>
+			item.lines
+				.find(({ uid }) => uid === lineUid)
+				?.outcome?.flatMap((set) =>
+					set.roll.flatMap((roll) =>
+						roll.outcome.flatMap((outcome) =>
+							match(outcome)
+								.with(
+									{
+										type: "item",
+										subject: "self",
+										destination: P.nonNullable,
+									},
+									({ destination }) => [
+										destination,
+									],
+								)
+								.otherwise(() => []),
+						),
+					),
+				) ?? [],
+	);
+	const keys = new Set(destinations.map((destination) => JSON.stringify(destination)));
+	return keys.size === 1 ? destinations[0] : undefined;
+};
 
 /** Prefers a live return portal, then a Previous portal, then the destination center. */
 export const resolveSpaceDropOriginFx = Effect.fn("resolveSpaceDropOriginFx")(function* ({
@@ -28,17 +63,8 @@ export const resolveSpaceDropOriginFx = Effect.fn("resolveSpaceDropOriginFx")(fu
 			)
 		)
 			continue;
-		// Only the first Space merge can receive an incoming item.
-		const rule = item.item.merge?.find((merge) =>
-			isMatching(
-				{
-					action: "space",
-				},
-				merge,
-			),
-		);
-		if (rule === undefined) continue;
-		const destination = rule.space;
+		const destination = readReceiverDestinationFn(item.item);
+		if (destination === undefined) continue;
 		if (destination === "previous") {
 			previous.push(item.location);
 			continue;
@@ -57,9 +83,16 @@ export const resolveSpaceDropOriginFx = Effect.fn("resolveSpaceDropOriginFx")(fu
 			.with(
 				{
 					type: "inventory",
+					owner: "merge-target",
 					spaceUid: P.select(),
 				},
 				(spaceUid) => item.inventories?.[spaceUid],
+			)
+			.with(
+				{
+					type: "inventory",
+				},
+				() => undefined,
 			)
 			.exhaustive();
 		if (returnSpace === fromSpace) exact.push(item.location);

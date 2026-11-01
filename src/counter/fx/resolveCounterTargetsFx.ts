@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
@@ -12,6 +13,7 @@ export namespace resolveCounterTargetsFx {
 		readonly target: CounterTargetSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
+		readonly subject?: RuntimeItemSchema.Type;
 		readonly subjectItemId?: string;
 		readonly origin?: BoardLocationSchema.Type;
 	}
@@ -21,9 +23,15 @@ export const resolveCounterTargetsFx = Effect.fn("resolveCounterTargetsFx")(func
 	target,
 	runtime,
 	contextRuntime,
+	subject: suppliedSubject,
 	subjectItemId,
 	origin,
 }: resolveCounterTargetsFx.Props) {
+	if (suppliedSubject !== undefined && suppliedSubject.id !== subjectItemId)
+		return yield* new CounterEvaluationError({
+			itemId: subjectItemId,
+			reason: "invalid-subject",
+		});
 	return yield* match(target)
 		.with(
 			{
@@ -32,6 +40,7 @@ export const resolveCounterTargetsFx = Effect.fn("resolveCounterTargetsFx")(func
 			() =>
 				Effect.gen(function* () {
 					const subject =
+						suppliedSubject ??
 						runtime.items.find((item) => item.id === subjectItemId) ??
 						contextRuntime?.items.find((item) => item.id === subjectItemId);
 					if (subject === undefined)

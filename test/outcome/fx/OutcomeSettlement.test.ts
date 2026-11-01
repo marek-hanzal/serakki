@@ -136,6 +136,7 @@ describe("Outcome settlement", () => {
 		expect(result.resolved.roll).toEqual([
 			{
 				origin,
+				placementOrigin: origin,
 				outcome: [
 					{
 						type: "playlist",
@@ -153,6 +154,8 @@ describe("Outcome settlement", () => {
 						itemUid: "reward",
 						quantity: 1,
 						placement: "drop",
+						destination: undefined,
+						position: undefined,
 					},
 					{
 						type: "space",

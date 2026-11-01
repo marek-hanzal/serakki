@@ -91,20 +91,68 @@ const blockedOutputState = () =>
 describe("mergeItemsFx atomicity", () => {
 	it("rolls back source consumption when optional output cannot fit completely", () => {
 		const config = createMergeTestConfig({
+			lines: [
+				{
+					uid: "merge-line:924cd225c5f8cd3174be6799:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: guaranteedMergeOutput({
+						quantity: 2,
+					}),
+				},
+				{
+					uid: "merge-line:924cd225c5f8cd3174be6799:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 			board: {
 				width: 3,
 				height: 1,
 			},
 			rule: {
+				uid: "merge:924cd225c5f8cd3174be6799",
+				on: "dragged" as const,
+				first: "dragged",
 				target: {
 					type: "item",
 					itemUid: "target",
 				},
-				action: "consume",
-				effect: "keep",
-				outcome: guaranteedMergeOutput({
-					quantity: 2,
-				}),
+				dragged: [
+					{
+						lineUid: "merge-line:924cd225c5f8cd3174be6799:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:924cd225c5f8cd3174be6799:target",
+						weight: 1,
+					},
+				],
 			},
 		});
 		const result = Effect.runSync(

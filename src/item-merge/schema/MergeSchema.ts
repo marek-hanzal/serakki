@@ -1,150 +1,44 @@
 import { z } from "zod";
-
-import { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { SourceActionSchema } from "./SourceActionSchema";
-import { TargetEffectSchema } from "./TargetEffectSchema";
+import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSchema";
 
-const BaseSchema = z
-	.object({
-		target: SelectorSchema.describe(
-			"The selector that must match the receiving item for this merge to apply.",
+const BranchesSchema = z.object({
+	uid: IdSchema,
+	first: z
+		.enum([
+			"dragged",
+			"target",
+		])
+		.describe(
+			"Selection, shared input allocation and Outcome application order. Both branches commit together.",
 		),
-		action: SourceActionSchema.exclude([
-			"Space",
-		]).describe("Dragged-item action: use keeps it; consume destroys it."),
-		outcome: OutcomeTableSchema.optional().describe(
-			"The optional extra outcome evaluated after this merge resolves.",
-		),
-	})
-	.strict()
-	.meta({
-		id: "merge.BaseSchema",
-		description:
-			"The common source action, target selector, and outcome fields shared by directional item merges.",
-	});
-
-const KeepSchema = z
-	.object({
-		...BaseSchema.shape,
-		effect: TargetEffectSchema.extract([
-			"Keep",
-		]).describe("Identifies this merge as one that keeps its selected target unchanged."),
-	})
-	.strict()
-	.meta({
-		id: "merge.KeepSchema",
-		description: "A merge that leaves its selected receiving item unchanged.",
-	});
-
-const RemoveSchema = z
-	.object({
-		...BaseSchema.shape,
-		effect: TargetEffectSchema.extract([
-			"Remove",
-		]).describe("Identifies this merge as one that removes its selected target."),
-	})
-	.strict()
-	.meta({
-		id: "merge.RemoveSchema",
-		description: "A merge that removes its selected receiving item.",
-	});
-
-const ReplaceSchema = z
-	.object({
-		...BaseSchema.shape,
-		effect: TargetEffectSchema.extract([
-			"Replace",
-		]).describe("Identifies this merge as one that replaces its selected target."),
-		result: IdSchema.describe("The canonical item that replaces the selected target."),
-	})
-	.strict()
-	.meta({
-		id: "merge.ReplaceSchema",
-		description: "A merge that replaces its selected receiving item with an explicit result.",
-	});
-
-const StackSchema = z
-	.object({
-		...BaseSchema.shape,
-		effect: z.literal("stack"),
-		result: IdSchema.describe("The Item definition of the fresh active receiving form."),
-	})
-	.strict()
-	.meta({
-		id: "merge.StackSchema",
-		description:
-			"A merge that preserves its exact receiving Item asleep beneath a fresh result form.",
-	});
-
-const RestoreSchema = z
-	.object({
-		...BaseSchema.shape,
-		effect: z.literal("restore"),
-	})
-	.strict()
-	.meta({
-		id: "merge.RestoreSchema",
-		description:
-			"A merge that retires its receiver and restores its exact predecessor, or removes a receiver with no predecessor.",
-	});
-
-const SpaceBaseSchema = z
-	.object({
-		action: SourceActionSchema.extract([
-			"Space",
-		]),
-		space: SpaceDestinationSchema.describe(
-			"The destination Board space for the incoming item.",
-		),
-		outcome: OutcomeTableSchema.optional(),
-	})
-	.strict();
-
-/** Source-owned directional merges and receiver-owned transport share target effects and outcomes. */
+	dragged: LineReferencesSchema.optional().describe(
+		"Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
+	),
+	receiver: LineReferencesSchema.optional().describe(
+		"Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
+	),
+});
 export const MergeSchema = z
-	.discriminatedUnion("action", [
-		z.discriminatedUnion("effect", [
-			KeepSchema,
-			RemoveSchema,
-			ReplaceSchema,
-			StackSchema,
-			RestoreSchema,
-		]),
-		z.discriminatedUnion("effect", [
-			SpaceBaseSchema.extend({
-				effect: TargetEffectSchema.extract([
-					"Keep",
-				]),
-			}),
-			SpaceBaseSchema.extend({
-				effect: TargetEffectSchema.extract([
-					"Remove",
-				]),
-			}),
-
-			SpaceBaseSchema.extend({
-				effect: z.literal("stack"),
-				result: IdSchema,
-			}),
-			SpaceBaseSchema.extend({
-				effect: z.literal("restore"),
-			}),
-			SpaceBaseSchema.extend({
-				effect: TargetEffectSchema.extract([
-					"Replace",
-				]),
-				result: IdSchema,
-			}),
-		]),
+	.discriminatedUnion("on", [
+		BranchesSchema.extend({
+			on: z.literal("dragged"),
+			target: SelectorSchema,
+		}).strict(),
+		BranchesSchema.extend({
+			on: z
+				.literal("received")
+				.describe(
+					"Receiver-owned fallback when no source selector matches. Receives any incoming Item; never swaps after rejection.",
+				),
+		}).strict(),
 	])
 	.meta({
 		id: "MergeSchema",
-		description: "A source-owned directional merge or receiver-owned Space transport.",
+		description:
+			"One atomic immediate interaction with two exact Self subjects and weighted local Line pools. No implicit participant effects.",
 	});
-
 export type MergeSchema = typeof MergeSchema;
 export namespace MergeSchema {
 	export type Type = z.infer<MergeSchema>;

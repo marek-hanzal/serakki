@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -12,6 +13,7 @@ export namespace evaluateConditionGateFx {
 		readonly veto: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
+		readonly subject?: RuntimeItemSchema.Type;
 		readonly origin?: BoardLocationSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
 	}
@@ -29,6 +31,7 @@ export const evaluateConditionGateFx = Effect.fn("evaluateConditionGateFx")(func
 	veto,
 	runtime,
 	contextRuntime,
+	subject,
 	origin,
 	subjectItemId,
 }: evaluateConditionGateFx.Props) {
@@ -37,6 +40,7 @@ export const evaluateConditionGateFx = Effect.fn("evaluateConditionGateFx")(func
 		origin,
 		subjectItemId,
 		contextRuntime,
+		subject,
 	};
 	const result = yield* Effect.gen(function* () {
 		const permission = yield* evaluateConditionFx({

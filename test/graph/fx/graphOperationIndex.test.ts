@@ -209,8 +209,8 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						action: "use",
-						effect: "keep",
+						on: "dragged",
+						first: "target",
 						ownership: "source",
 						hasOutcomes: false,
 					},

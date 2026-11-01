@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
@@ -76,50 +77,115 @@ const factsFn = (count: number) =>
 				A: itemFn("A", {
 					title: "Puppy",
 					lines: [
-						lineFn("line", {
-							description: "large authored prose ".repeat(count),
-							input: [
-								{
-									type: "materials",
-									query: queryFn("B"),
-									mode: "reserve",
-									quantity: {
-										min: 1,
-										max: 2,
+						...[
+							lineFn("line", {
+								description: "large authored prose ".repeat(count),
+								input: [
+									{
+										type: "materials",
+										query: queryFn("B"),
+										mode: "reserve",
+										quantity: {
+											min: 1,
+											max: 2,
+										},
 									},
-								},
-							],
+								],
+								outcome: [
+									{
+										...outputFn("D")[0],
+										enable: "unselected-guard",
+									},
+								],
+							}),
+						],
+						{
+							uid: "merge-line:412b3e33699ab0e2d1dcaba2:target",
+							title: "target Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: OutcomeTableSchema.parse(
+								[
+									{
+										...constantOutcomeConditions,
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: Array.from(
+													{
+														length: count,
+													},
+													() => outputFn("D")[0].roll[0].outcome[0],
+												),
+											},
+										],
+									},
+								].map((set) => ({
+									...set,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "C",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+										...set.roll,
+									],
+								})),
+							),
+						},
+						{
+							uid: "merge-line:412b3e33699ab0e2d1dcaba2:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
 							outcome: [
 								{
-									...outputFn("D")[0],
-									enable: "unselected-guard",
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "remove",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
 								},
 							],
-						}),
+						},
 					],
 					merge: [
 						{
-							action: "consume",
-							effect: "replace",
+							uid: "merge:412b3e33699ab0e2d1dcaba2",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "B",
 							},
-							result: "C",
-							outcome: [
+							dragged: [
 								{
-									...constantOutcomeConditions,
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: Array.from(
-												{
-													length: count,
-												},
-												() => outputFn("D")[0].roll[0].outcome[0],
-											),
-										},
-									],
+									lineUid: "merge-line:412b3e33699ab0e2d1dcaba2:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:412b3e33699ab0e2d1dcaba2:target",
+									weight: 1,
 								},
 							],
 						},
@@ -149,16 +215,85 @@ describe("compact graph discovery", () => {
 			prepareGameConfigFn(
 				configFn({
 					A: itemFn("A", {
+						lines: [
+							{
+								uid: "merge-line:4b195fca8c3d96a94d01b49f:target",
+								title: "target Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "missing",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+							{
+								uid: "merge-line:4b195fca8c3d96a94d01b49f:dragged",
+								title: "dragged Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-9",
+														},
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						],
 						title: "Portal",
 						merge: [
 							{
-								action: "space",
-								space: {
-									type: "space",
-									spaceUid: "room-9",
-								},
-								effect: "replace",
-								result: "missing",
+								uid: "merge:4b195fca8c3d96a94d01b49f",
+								on: "received" as const,
+								first: "dragged",
+								dragged: [
+									{
+										lineUid: "merge-line:4b195fca8c3d96a94d01b49f:dragged",
+										weight: 1,
+									},
+								],
+								receiver: [
+									{
+										lineUid: "merge-line:4b195fca8c3d96a94d01b49f:target",
+										weight: 1,
+									},
+								],
 							},
 						],
 					}),
@@ -173,18 +308,19 @@ describe("compact graph discovery", () => {
 			"snapshot",
 			facts,
 		);
-		expect(result.operations[0]).toMatchObject({
+		expect(result.operations.find(({ kind }) => kind === "merge")).toMatchObject({
 			owner: "item:A",
 			ownership: "receiver",
-			destination: "space:room-9",
-			replacement: "item:missing",
+			on: "received",
+			first: "dragged",
+			draggedLineCount: 1,
+			targetLineCount: 1,
 		});
-		expect(result.nodes.map(({ id }) => id)).toEqual([
-			"item:A",
-			"item:missing",
-			"space:room-9",
-		]);
-		expect(result.nodes.find(({ id }) => id === "item:missing")?.missing).toBe(true);
+		expect(result.nodes.map(({ id }) => id)).toContain("item:A");
+		expect(result.operations.find(({ kind }) => kind === "merge")).not.toHaveProperty(
+			"replacement",
+		);
+		expect(result.operations.filter(({ kind }) => kind === "line")).toHaveLength(2);
 	});
 });
 
@@ -194,6 +330,7 @@ it("retains relationship meaning while leaving outcome bookkeeping to hydration"
 		(edge) =>
 			edge.kind === "line-item-outcome" &&
 			edge.annotations.outcome?.type === "item" &&
+			edge.annotations.outcome.subject === "item" &&
 			edge.annotations.outcome.quantity.min === 2,
 	)!;
 	const compact = readGraphDiscoveryFn(

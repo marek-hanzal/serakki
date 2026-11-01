@@ -5,6 +5,7 @@ export class CounterEvaluationError extends Data.TaggedError("CounterEvaluationE
 	readonly itemId?: IdSchema.Type;
 	readonly counterUid?: IdSchema.Type;
 	readonly reason:
+		| "invalid-subject"
 		| "missing-subject"
 		| "missing-origin"
 		| "missing-counter"

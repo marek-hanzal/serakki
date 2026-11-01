@@ -137,35 +137,75 @@ export const inventoryTestConfigFn = () =>
 				...itemFn("warehouse"),
 				merge: [
 					{
-						action: "space",
-						space: {
-							type: "inventory",
-							spaceUid: "room",
-						},
-						effect: "keep",
+						uid: "merge:3e2849d9c223f23d23cf083d",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:3e2849d9c223f23d23cf083d:dragged",
+								weight: 1,
+							},
+						],
 					},
 				],
 				lines: [
+					...[
+						{
+							...constantLineConditions,
+							uid: "enter",
+							title: "Enter",
+							description: "Enter",
+							input: [],
+							outcome: [
+								{
+									...constantOutcomeConditions,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "space",
+													space: {
+														type: "inventory",
+														spaceUid: "room",
+													},
+													...constantOutcomeConditions,
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
 					{
-						...constantLineConditions,
-						uid: "enter",
-						title: "Enter",
-						description: "Enter",
+						uid: "merge-line:3e2849d9c223f23d23cf083d:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
 						input: [],
 						outcome: [
 							{
-								...constantOutcomeConditions,
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
 								roll: [
 									{
 										type: "guaranteed",
 										outcome: [
 											{
-												type: "space",
-												space: {
-													type: "inventory",
-													spaceUid: "room",
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													...{
+														type: "inventory",
+														spaceUid: "room",
+													},
+													owner: "merge-target",
 												},
-												...constantOutcomeConditions,
+												enable: "condition:always",
+												disable: "condition:never",
 											},
 										],
 									},
@@ -194,13 +234,80 @@ export const inventoryTestConfigFn = () =>
 				...itemFn("upgrade"),
 				merge: [
 					{
-						action: "consume",
+						uid: "merge:82f1b99b32b4adbe37b2ef2a",
+						on: "dragged" as const,
+						first: "dragged",
 						target: {
 							type: "item",
 							itemUid: "warehouse",
 						},
-						effect: "replace",
-						result: "warehouse",
+						dragged: [
+							{
+								lineUid: "merge-line:82f1b99b32b4adbe37b2ef2a:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:82f1b99b32b4adbe37b2ef2a:target",
+								weight: 1,
+							},
+						],
+					},
+				],
+				lines: [
+					{
+						uid: "merge-line:82f1b99b32b4adbe37b2ef2a:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "warehouse",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:82f1b99b32b4adbe37b2ef2a:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			},

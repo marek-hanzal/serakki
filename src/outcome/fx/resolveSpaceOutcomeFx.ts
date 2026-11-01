@@ -1,7 +1,9 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -15,12 +17,14 @@ export const resolveSpaceOutcomeFx = Effect.fn("resolveSpaceOutcomeFx")(function
 	ownerItemId,
 	origin,
 	contextRuntime,
+	subject,
 }: {
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly ownerItemId: IdSchema.Type;
 	readonly outcome: SpaceOutcomeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
+	readonly subject?: RuntimeItemSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
 	if (
@@ -33,29 +37,43 @@ export const resolveSpaceOutcomeFx = Effect.fn("resolveSpaceOutcomeFx")(function
 			subjectItemId: ownerItemId,
 
 			contextRuntime,
+			subject,
 		})).active
 	)
 		return undefined;
-	if (outcome.space === "previous") {
-		const space = runtime.previousSpace;
-		return space === undefined
-			? undefined
-			: ({
+	return match(outcome.space)
+		.with("previous", () => {
+			const space = runtime.previousSpace;
+			return space === undefined
+				? undefined
+				: ({
+						type: "space",
+						space,
+					} satisfies ResolvedOutcome.Space);
+		})
+		.with(
+			{
+				type: "inventory",
+			},
+			({ spaceUid }) =>
+				({
+					type: "inventory",
+					ownerItemId,
+					spaceUid,
+				}) satisfies ResolvedOutcome.Inventory,
+		)
+		.with(
+			{
+				type: "space",
+			},
+			({ spaceUid }) =>
+				({
 					type: "space",
-					space,
-				} satisfies ResolvedOutcome.Space);
-	}
-	if (outcome.space.type === "inventory")
-		return {
-			type: "inventory",
-			ownerItemId,
-			spaceUid: outcome.space.spaceUid,
-		} satisfies ResolvedOutcome.Inventory;
-	return {
-		type: "space",
-		space: readSpaceInstanceIdFn({
-			spaceUid: outcome.space.spaceUid,
-		}),
-		spaceUid: outcome.space.spaceUid,
-	} satisfies ResolvedOutcome.Space;
+					space: readSpaceInstanceIdFn({
+						spaceUid,
+					}),
+					spaceUid,
+				}) satisfies ResolvedOutcome.Space,
+		)
+		.exhaustive();
 });

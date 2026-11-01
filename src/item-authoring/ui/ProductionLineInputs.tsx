@@ -37,14 +37,17 @@ const MaterialInput = ({ input }: { readonly input: MaterialSchema.Type }) => {
 const CounterInput = ({
 	input,
 	ownerItem,
+	selfItemUid,
 }: {
 	readonly input: CounterInputSchema.Type;
+	readonly selfItemUid?: string | null;
 	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
 }) => {
 	const project = useStudioProject();
 	const presentation = readCounterInputPresentationFn({
 		input,
 		ownerItem,
+		selfItemUid,
 		items: project.config.itemById,
 	});
 	return (
@@ -94,9 +97,11 @@ export const ProductionLineInputs = ({
 	emptyLabel,
 	input,
 	ownerItem,
+	selfItemUid,
 }: {
 	readonly emptyLabel?: string;
 	readonly input: readonly LineInputSchema.Type[];
+	readonly selfItemUid?: string | null;
 	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
 }) => {
 	return (
@@ -129,6 +134,7 @@ export const ProductionLineInputs = ({
 									<CounterInput
 										input={counter}
 										ownerItem={ownerItem}
+										selfItemUid={selfItemUid}
 										key={`counter:${index}`}
 									/>
 								),

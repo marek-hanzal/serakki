@@ -1,0 +1,66 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
+const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] => [
+	line.enable,
+	line.disable,
+	...(line.outcome ?? []).flatMap((set) => [
+		set.enable,
+		set.disable,
+		...set.roll.flatMap((roll) =>
+			roll.outcome.flatMap((outcome) => [
+				outcome.enable,
+				outcome.disable,
+			]),
+		),
+	]),
+];
+
+/** A shared predicate may bind Self to several definitions; every authored use must be valid. */
+export const readItemRuleSetSubjectsFn = ({
+	item,
+	items,
+	ruleSetUid,
+}: {
+	readonly item: ItemSchema.Type;
+	readonly items: readonly ItemSchema.Type[];
+	readonly ruleSetUid: string;
+}): readonly ItemSchema.Type[] => {
+	const subjects = new Map<string, ItemSchema.Type>();
+	for (const condition of item.conditions.filter(({ ruleSets }) =>
+		ruleSets.some((ref) => ref.ruleSetUid === ruleSetUid),
+	)) {
+		const bound: ItemSchema.Type[] = [];
+		for (const line of item.lines) {
+			if (readLineConditionUidsFn(line).includes(condition.uid))
+				bound.push(
+					...readItemLineSubjectsFn({
+						item,
+						lineUid: line.uid,
+						items,
+					}),
+				);
+		}
+		if (
+			(item.reactions ?? []).some(({ conditionUid }) => conditionUid === condition.uid) ||
+			item.influences.some(({ conditionUid }) => conditionUid === condition.uid) ||
+			(item.production?.lines ?? []).some(
+				({ show, hide }) => show === condition.uid || hide === condition.uid,
+			)
+		)
+			bound.push(item);
+		for (const subject of bound.length === 0
+			? [
+					item,
+				]
+			: bound)
+			subjects.set(subject.uid, subject);
+	}
+	return subjects.size === 0
+		? [
+				item,
+			]
+		: [
+				...subjects.values(),
+			];
+};

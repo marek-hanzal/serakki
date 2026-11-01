@@ -165,7 +165,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		{
 			aggregate: {
 				mode: "group",
-				by: "action",
+				by: "on",
 			},
 		},
 		{
@@ -173,7 +173,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		},
 		{
 			filter: {
-				action: "use",
+				on: "dragged",
 			},
 		},
 	]) {
@@ -254,7 +254,7 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 					kind: "operations",
 					aggregate: {
 						mode: "group",
-						by: "action",
+						by: "on",
 					},
 				}),
 			),
@@ -268,7 +268,7 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 				count: 6,
 			},
 			{
-				key: "use",
+				key: "dragged",
 				count: 1,
 			},
 		],

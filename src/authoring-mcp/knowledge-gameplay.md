@@ -74,19 +74,21 @@ Use `consume` for ingredients: completion or abort destroys them without automat
 
 ## Merges
 
-Hint: Space Merge, Source Action, Target Effect
+Hint: Merge, Dragged Item, Target Item, weighted Lines, Drop Self
 
-An explicit Merge belongs to the dragged source: `use` keeps it and `consume` destroys it. The target effect independently keeps, removes, replaces, stacks, or restores the receiver. A surviving source is placed near the target; `use` preserves its identity, timers, Default selection, stored inputs, and outbound deliveries. Active or queued production blocks `use`. Merge direction is not inferred in reverse.
+Merge identifies two participants and references ordinary local Lines. Source-owned `{ uid, on: "dragged", target: { type: "item", itemUid }, first: "target", dragged: [{ lineUid, weight }], receiver: [{ lineUid, weight }] }` uses the first matching selector; Group targets use the ordinary selector. Reverse direction is never inferred. Receiver-owned `{ uid, on: "received", first, dragged?, receiver? }` accepts the exact incoming identity only when no source rule matches. At most one received binding exists. A selected rejection never falls through to another rule, transport or Swap.
 
-Use that direction deliberately for puzzles or humor: dragging a Key onto a Door can unlock it, while dragging the Door onto the Key does nothing unless the Door owns a separate matching Merge.
+Both pools belong to the Merge author. Dragged Self is the incoming Item; Target Self is the receiver. Conditions/RuleSets remain local to the author, but Self Counter UIDs resolve on each actual participant definition. Canonical validation checks every consuming use and every Group member. Each branch's Condition origin is its own captured physical cell. Both observe one pinned world; placement separately anchors at the captured Target location.
 
-A receiver-owned Space Merge transports any dragged Item to a Space or its Inventory, unless the source has a matching explicit Merge. Transport does not move the player; `space: "previous"` rejects the drop when no previous Space exists.
+An absent branch succeeds neutrally; a configured branch without a ready Line rejects. In explicit `first: "dragged" | "target"` order, ordinary immediate-Line readiness and weighted selection claim complete disjoint input plans. The other branch sees those claims; there is no backtracking or reroll. All Counter costs are paid before Material cleanup, then Outcomes apply in that same order. Reserve checks presence; Consume removes selected identities. Chance with no results can be paid success. Both branches, placement, cleanup, facts and validation commit atomically, with no Job, delivery or waiting activation. Destruction or definition replacement of a mandatory later Self rejects the whole attempt.
+
+Merge has no hidden Keep/Use/Consume or target mutation. Put Remove, Replace, Stack, Restore, Move or Drop in the relevant Line. For tool use, run Target effects/results first, then Dragged Drop Self. For source consumption, run Dragged Remove first. Without an explicit move, surviving identities stay in their original cells. Drop Self preserves identity and state; receiver transport is an incoming-branch Drop Self with an explicit global, previous or receiver-owned Inventory destination. Transport does not navigate the player.
 
 ## Stack and Restore
 
 Hint: Stack Restore Sleeping Item Temporary Transformation In Stack
 
-Use `{ type: "stack", itemUid, enable: alwaysConditionUid, disable: neverConditionUid }` as an Outcome, or Merge target `{ effect: "stack", result: itemUid }`, to preserve the exact owner/receiver asleep and create one fresh active form with its own defaults. Restore is `{ type: "restore", enable: alwaysConditionUid, disable: neverConditionUid }` or target `{ effect: "restore" }`. It retires the active form, aborts its own work normally, and returns its immediate preserved predecessor at the active form's current location. With no predecessor, Restore removes the form. Nested transformations are LIFO; at most 64 forms include the active top. Merge source costs and all results settle atomically. Production uses the ordinary queue; timer-selected Lines execute atomically. An external target Stack can pause a busy producer.
+Use `{ type: "stack", itemUid, enable: alwaysConditionUid, disable: neverConditionUid }` as an Outcome, including in either Merge branch, to preserve the exact owner/receiver asleep and create one fresh active form with its own defaults. Restore is `{ type: "restore", enable: alwaysConditionUid, disable: neverConditionUid }`. It retires the active form, aborts its own work normally, and returns its immediate preserved predecessor at the active form's current location. With no predecessor, Restore removes the form. Nested transformations are LIFO; at most 64 forms include the active top. Merge source costs and all results settle atomically. Production uses the ordinary queue; timer-selected Lines execute atomically. An external target Stack can pause a busy producer.
 
 The sleeping root's own Lifetime, Interval, queued starts and Job progress/completion freeze, including a Job already ready for output. Held material's own Lifetime reactions continue; an explicit removal can affect its accepted work. Accepted deliveries still reach the original input, but sleep admits no new demand. Restore never refunds consumed material, recreates spoiled material or resets preserved timers. Restore preserves remaining Lifetime; a spent Lifetime does not restart or fire again merely because its owner is restored. Each form owns separate Inventory rooms; sleeping owners' rooms remain alive with normal simulation. Permanent removal, consumption or Replace destroys the attached sleeping chain; use another Stack for a reversible transformation.
 
@@ -98,9 +100,11 @@ Every Outcome retains its captured exact owner. Stack → Move does not move the
 
 Hint: Item Outcome, Move Outcome, Space Outcome, Reset Space Outcome, Roll Order
 
-Line and Merge Outcomes create Items, explicitly remove, stack or restore their exact owner, move their existing owner, navigate the player to a named global Space, Previous Space, or Inventory, or explicitly rebuild an instance with a Reset Space outcome. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after an explicit removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `spaceUid` remain in the origin Space even after navigation; an explicit Item `spaceUid` drops on that Board around a present return portal (exact origin Space first, then `previous`, then Board center) without navigating, retaining origin-based rules and ordinary pending/discard policies. Optional `position: { x, y }` requires explicit `spaceUid` and `placement: "drop"`, overrides that portal/center origin and first uses ordinary nearest-empty placement for the complete quantity. Each newly placed identity then checks the originally addressed cell in order for a standard directional Merge (source rule first, then receiver Space transport). No matching rule leaves placement unchanged; matching-rule rejection rolls back the owning settlement. This check never swaps or searches neighboring occupants. A Reset Space outcome (`type: "space-reset", spaceUid`) rebuilds the exact captured origin instance; optional `targetSpaceUid` instead targets that definition's global instance. Rebuild preserves instance identity and changes its active definition.
+Line Outcomes operate on exact Self. Item Drop (`type: "item", subject: "item", itemUid, quantity, placement`) creates new identities; Self Drop (`type: "item", subject: "self", placement`) relocates exactly one existing identity with all state and no quantity. `placement` is drop or random; random chooses an enabled origin, including occupied cells, then nearest empty placement. Both use optional `destination`: omitted for placement anchor, `{ type: "space", spaceUid }`, `"previous"`, or `{ type: "inventory", spaceUid, owner: "self" | "merge-target" }`. merge-target requires Merge; Self cannot enter its own Inventory. Missing destination/history or capacity rejects the attempt. Production and Reaction support Self Drop too.
 
-Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns a Space Merge; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
+Conditions retain the branch's own origin; Merge placement uses captured Target, while ordinary consumers use their own origin. Positioned Item Drop requires a global destination and `placement: "drop"`; first place the complete quantity, then check only the addressed cell for a source rule or receiver binding. No match retains placement; selected rejection rolls back. There is no Swap or neighbor search. Replace (`type: "replace", itemUid, enable, disable`) preserves exact Self identity and Inventory bindings, transfers Counter values by technical name, and initializes new definition/schedule state. Owned Production state blocks Replace; Remove instead uses ordinary cancellation and return cleanup. Remove plus Item Drop are distinct lifecycle operations.
+
+Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns an incoming Merge binding; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
 
 One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and Outcome Conditions may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
@@ -204,23 +208,33 @@ const oneOrTwoHops = [{
 
 ## Wash a tool while replacing its receiver
 
-Schemas: `MergeSchema` / `merge.ReplaceSchema`, `ItemOutcomeSchema`. Append the following branch to the **dirty brush's** current Merge array, preserving painting and other washing branches.
+Schemas: `MergeSchema`, `LineSchema`, `ReplaceOutcomeSchema`, `ItemOutcomeSchema`. Append the binding and both Lines to the dirty brush, retaining its existing peers and using fresh immutable local UIDs.
 
 ```js
+const removeBrush = {
+  uid: removeBrushLineUid, title: 'Spend dirty brush', input: [],
+  enable: alwaysConditionUid, disable: neverConditionUid,
+  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
+    roll: [{ type: 'guaranteed', outcome: [{ type: 'remove', enable: alwaysConditionUid, disable: neverConditionUid }] }] }]
+};
+const washAtWater = {
+  uid: washAtWaterLineUid, title: 'Wash brush', input: [],
+  enable: alwaysConditionUid, disable: neverConditionUid,
+  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
+    roll: [{ type: 'guaranteed', outcome: [
+      { type: 'replace', itemUid: dirtyWaterUid, enable: alwaysConditionUid, disable: neverConditionUid },
+      { type: 'item', subject: 'item', itemUid: cleanBrushUid, quantity: { min: 1, max: 1 }, placement: 'drop', enable: alwaysConditionUid, disable: neverConditionUid }
+    ] }] }]
+};
 const washBrush = {
+  uid: washBrushMergeUid, on: 'dragged', first: 'dragged',
   target: { type: 'item', itemUid: waterUid },
-  action: 'consume', effect: 'replace', result: dirtyWaterUid,
-  outcome: [{
-    weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
-    roll: [{ type: 'guaranteed', outcome: [{
-      type: 'item', itemUid: cleanBrushUid,
-      quantity: { min: 1, max: 1 }, placement: 'drop', enable: alwaysConditionUid, disable: neverConditionUid
-    }] }]
-  }]
+  dragged: [{ lineUid: removeBrush.uid, weight: 1 }],
+  receiver: [{ lineUid: washAtWater.uid, weight: 1 }]
 };
 ```
 
-**Pitfall:** the source action consumes the dragged brush; the target effect replaces Water with Dirty Water. `result` belongs only to a replace effect. The clean brush is a new output around the receiver's captured cell, and needs Board capacity. Reverse dragging requires a separately authored branch. A Dirty Bucket washing branch can use the same structure with its own exact target and replacement UIDs.
+**Pitfall:** Dragged Remove spends the brush; Target Replace changes Water while preserving its identity. The clean brush is a new identity around the captured receiver and needs capacity. Reverse dragging requires its own source binding. For a surviving tool instead, run Target first and author Dragged Drop Self last.
 
 ## A portable container with separate Item and player routes
 
@@ -228,7 +242,14 @@ Schemas: `MergeSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `LineSch
 
 ```js
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };
-const bagTransport = { action: 'space', space: destination, effect: 'keep' };
+const carryIntoBag = {
+  uid: carryIntoBagLineUid, title: 'Carry into bag', input: [],
+  enable: alwaysConditionUid, disable: neverConditionUid,
+  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
+    type: 'guaranteed', outcome: [{ type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'merge-target' }, enable: alwaysConditionUid, disable: neverConditionUid }]
+  }] }]
+};
+const bagTransport = { uid: bagMergeUid, on: 'received', first: 'dragged', dragged: [{ lineUid: carryIntoBag.uid, weight: 1 }] };
 const enterBag = {
   uid: 'line:open-bag', title: 'Open bag',
   enable: alwaysConditionUid, disable: neverConditionUid,
@@ -237,7 +258,13 @@ const enterBag = {
     type: 'guaranteed', outcome: [{ type: 'space', space: destination, enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
-const windowTransport = { action: 'space', space: 'previous', effect: 'keep' };
+const carryOutside = {
+  ...carryIntoBag, uid: carryOutsideLineUid, title: 'Carry outside',
+  outcome: [{ weight: 1, enable: alwaysConditionUid, disable: neverConditionUid, roll: [{
+    type: 'guaranteed', outcome: [{ type: 'item', subject: 'self', placement: 'drop', destination: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }]
+  }] }]
+};
+const windowTransport = { uid: windowMergeUid, on: 'received', first: 'dragged', dragged: [{ lineUid: carryOutside.uid, weight: 1 }] };
 const leaveBag = {
   uid: 'line:look-outside', title: 'Look outside',
   enable: alwaysConditionUid, disable: neverConditionUid,
@@ -257,7 +284,7 @@ const leaveBagProduction = {
 };
 ```
 
-Put `bagTransport` in the bag Merge array, `enterBag` in its `lines`, and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport`, `leaveBag` and `leaveBagProduction` on the Inventory window Item in their corresponding fields. Keep only one Default per Item Production; retain existing peer definitions and bindings when replacing arrays.
+Put `bagTransport` in the bag Merge array, `carryIntoBag` and `enterBag` in its `lines`, and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport`, `carryOutside`, `leaveBag` and `leaveBagProduction` on the Inventory window Item in their corresponding fields. Keep only one Default per Item Production; retain existing peer definitions and bindings when replacing arrays.
 
 **Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.
 
@@ -267,13 +294,13 @@ Schema: `ItemOutcomeSchema`.
 
 ```js
 const notifyHome = {
-  type: 'item', itemUid: noticeUid,
-  quantity: { min: 1, max: 1 }, placement: 'drop', spaceUid: homeSpaceUid,
+  type: 'item', subject: 'item', itemUid: noticeUid,
+  quantity: { min: 1, max: 1 }, placement: 'drop', destination: { type: 'space', spaceUid: homeSpaceUid },
   position: { x: 2, y: 1 }, enable: alwaysConditionUid, disable: neverConditionUid
 };
 ```
 
-**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (selected Space definition). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Merge against a different occupant at the authored address. Keep at least one free cell for one output even if its Merge consumes it. No matching rule retains ordinary placement; a matching Merge that cannot settle blocks the owning attempt. Production may await its result under normal completion policy, while a blocked timer event is consumed without automatic retry. Placement-born merges and nested Move/reaction interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Space can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` to drop around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Space reset; capacity still matters. Omitting `spaceUid` uses the captured physical origin, even when a preceding outcome navigates the player. Discover the actual home Space UID from project reads. To emit once, use a one-shot Lifetime response, or explicitly Remove the producer as part of its intended Production result. Room revisits do not reset its state. The marker must have a consumer in its destination Space.
+**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (selected Space definition). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Merge against a different occupant at the authored address. Keep at least one free cell for one output even if its Merge consumes it. No matching rule retains ordinary placement; a matching Merge that cannot settle blocks the owning attempt. Production may await its result under normal completion policy, while a blocked timer event is consumed without automatic retry. Placement-born merges and nested Move/reaction interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Space can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` to drop around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Space reset; capacity still matters. Omitting `destination` uses the captured physical origin, even when a preceding outcome navigates the player. Discover the actual home Space UID from project reads. To emit once, use a one-shot Lifetime response, or explicitly Remove the producer as part of its intended Production result. Room revisits do not reset its state. The marker must have a consumer in its destination Space.
 
 ## An actor retires when that marker arrives
 

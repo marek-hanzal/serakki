@@ -1,3 +1,6 @@
+import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
+import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
+import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
@@ -5,7 +8,6 @@ import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Random } from "effect";
-import { isMatching, P } from "ts-pattern";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
 import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
@@ -46,6 +48,9 @@ import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
+	| MergeUnavailableError
+	| OutcomeContextError
+	| DropDestinationUnavailableError
 	| CounterEvaluationError
 	| ItemLineUseNotFoundError
 	| ConditionEvaluationError
@@ -169,7 +174,7 @@ export const applyMoveOutcomeFx: (props: {
 		const sourceRuleIndex =
 			source.item.merge?.findIndex(
 				(rule) =>
-					rule.action !== "space" &&
+					rule.on === "dragged" &&
 					selectItemsFn({
 						items: [
 							target.item,
@@ -179,7 +184,7 @@ export const applyMoveOutcomeFx: (props: {
 			) ?? -1;
 		const receiverOwned = sourceRuleIndex < 0;
 		const ruleIndex = receiverOwned
-			? (target.item.merge?.findIndex((rule) => rule.action === "space") ?? -1)
+			? (target.item.merge?.findIndex((rule) => rule.on === "received") ?? -1)
 			: sourceRuleIndex;
 		const rule = receiverOwned
 			? target.item.merge?.[ruleIndex]
@@ -281,8 +286,8 @@ export const applyMoveOutcomeFx: (props: {
 			Effect.catchTags({
 				ItemStatefulError: () => Effect.succeed(undefined),
 				JobOwnerBusyError: () => Effect.succeed(undefined),
-				PreviousSpaceUnavailableError: () => Effect.succeed(undefined),
-				MergeTransportUnavailableError: () => Effect.succeed(undefined),
+				DropDestinationUnavailableError: (error) =>
+					rule.on === "received" ? Effect.succeed(undefined) : Effect.fail(error),
 			}),
 		);
 		if (merged === undefined) continue;
@@ -304,16 +309,8 @@ export const applyMoveOutcomeFx: (props: {
 					targetItemId: target.id,
 					targetItemUid: target.item.uid,
 					targetLocation: target.location,
-					action: rule.action,
-					effect: rule.effect,
-					resultItemUid: isMatching(
-						{
-							effect: P.union("replace", "stack"),
-						},
-						rule,
-					)
-						? rule.result
-						: undefined,
+					mergeUid: rule.uid,
+					on: rule.on,
 					via: "move",
 				},
 				...merged.facts,

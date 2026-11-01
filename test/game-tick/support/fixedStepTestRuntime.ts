@@ -83,6 +83,7 @@ export const createFixedStepTestConfig = () => {
 										type: "guaranteed",
 										outcome: [
 											{
+												subject: "item" as const,
 												type: "item" as const,
 												itemUid: "permit",
 												quantity: {

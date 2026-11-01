@@ -139,6 +139,7 @@ export const configuredDrop = ({
 	quantity: number;
 }) => {
 	return {
+		subject: "item" as const,
 		type: "item" as const,
 		itemUid: itemId,
 		placement,

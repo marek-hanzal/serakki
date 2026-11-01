@@ -35,12 +35,49 @@ it("returns locally admitted deliveries after their transported owner is erased 
 				uid: "portal",
 				merge: [
 					{
-						action: "space",
-						space: {
-							type: "space",
-							spaceUid: "room-7",
-						},
-						effect: "keep",
+						uid: "merge:291e95d2f39943773e5c5664",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:291e95d2f39943773e5c5664:dragged",
+								weight: 1,
+							},
+						],
+					},
+				],
+				lines: [
+					{
+						uid: "merge-line:291e95d2f39943773e5c5664:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-7",
+												},
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			},

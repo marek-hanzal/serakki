@@ -7,6 +7,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { rollFx } from "~/outcome/fx/rollFx";
 
 const logDrop: OutcomeSchema.Type = {
+	subject: "item" as const,
 	type: "item",
 	itemUid: "item:log",
 	quantity: {

@@ -32,7 +32,7 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 			...game.config.itemById.values(),
 		];
 		for (const rule of game.config.itemById.get(source.itemUid)?.merge ?? []) {
-			if (rule.action === "space") continue;
+			if (rule.on === "received") continue;
 			match(rule.target)
 				.with(
 					{
@@ -67,7 +67,7 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 			const item = actors.canonicalItems.get(actor.item.id) ?? actor.item;
 			const receivesTransport = game.config.itemById
 				.get(item.itemUid)
-				?.merge?.some((rule) => rule.action === "space");
+				?.merge?.some((rule) => rule.on === "received");
 			const alpha =
 				hint === null ||
 				hint.sourceId === item.id ||

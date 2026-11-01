@@ -153,14 +153,13 @@ export const config = GameConfigSchema.parse({
 			},
 		}),
 		portal: itemFn("portal", {
-			merge: [
+			lines: [
 				{
-					action: "space",
-					space: {
-						type: "space",
-						spaceUid: "room-7",
-					},
-					effect: "keep",
+					uid: "merge-line:69b7e306616b7af114d99da2:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
 					outcome: tableFn([
 						{
 							type: "space-reset",
@@ -169,6 +168,57 @@ export const config = GameConfigSchema.parse({
 							...constantOutcomeConditions,
 						},
 					]),
+				},
+				{
+					uid: "merge-line:69b7e306616b7af114d99da2:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: {
+												type: "space",
+												spaceUid: "room-7",
+											},
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
+			merge: [
+				{
+					uid: "merge:69b7e306616b7af114d99da2",
+					on: "received" as const,
+					first: "dragged",
+					dragged: [
+						{
+							lineUid: "merge-line:69b7e306616b7af114d99da2:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:69b7e306616b7af114d99da2:target",
+							weight: 1,
+						},
+					],
 				},
 			],
 		}),
@@ -201,6 +251,7 @@ export const config = GameConfigSchema.parse({
 				lineFn("expire-tool", {
 					outcome: tableFn([
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "forbidden",
 							quantity: {
@@ -237,6 +288,7 @@ export const config = GameConfigSchema.parse({
 				lineFn("long-work", {
 					outcome: tableFn([
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "forbidden",
 							quantity: {

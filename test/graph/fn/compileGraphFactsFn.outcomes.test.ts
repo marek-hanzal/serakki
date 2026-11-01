@@ -14,7 +14,17 @@ import {
 
 it("does not collapse repeated drops or lose Condition gates inside zero-chance Space and Reset outcomes", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
-	const outputs = facts.edges.filter((edge) => edge.kind === "line-item-outcome");
+	const outputs = facts.edges.filter(
+		(edge) =>
+			edge.kind === "line-item-outcome" &&
+			facts.operations.find(({ id }) => id === edge.operationId)?.kind === "line" &&
+			!facts.operations.some(
+				(operation) =>
+					operation.id === edge.operationId &&
+					operation.kind === "line" &&
+					operation.execution?.type === "merge",
+			),
+	);
 	expect(
 		outputs.map(({ from, to, annotations }) => [
 			from,
@@ -455,31 +465,68 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	const config = configFn({
 		A: itemFn("A", {
 			lines: [
-				lineFn("return", {
+				...[
+					lineFn("return", {
+						outcome: [
+							{
+								...constantOutcomeConditions,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space: "previous",
+												...constantOutcomeConditions,
+											},
+										],
+									},
+								],
+							},
+						],
+					}),
+				],
+				{
+					uid: "merge-line:cff0c07d4c12c9a73c9f0c14:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
 					outcome: [
 						{
-							...constantOutcomeConditions,
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
 							roll: [
 								{
 									type: "guaranteed",
 									outcome: [
 										{
-											type: "space",
-											space: "previous",
-											...constantOutcomeConditions,
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: "previous",
+											enable: "condition:always",
+											disable: "condition:never",
 										},
 									],
 								},
 							],
 						},
 					],
-				}),
+				},
 			],
 			merge: [
 				{
-					action: "space",
-					space: "previous",
-					effect: "keep",
+					uid: "merge:cff0c07d4c12c9a73c9f0c14",
+					on: "received" as const,
+					first: "dragged",
+					dragged: [
+						{
+							lineUid: "merge-line:cff0c07d4c12c9a73c9f0c14:dragged",
+							weight: 1,
+						},
+					],
 				},
 			],
 		}),
@@ -491,7 +538,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	});
 	const edges = facts.edges.filter(({ to }) => to === "destination:previous");
 	expect(edges.map(({ kind }) => kind).sort()).toEqual([
-		"merge-space",
+		"item-space",
 		"space-outcome",
 	]);
 	expect(edges.find(({ kind }) => kind === "space-outcome")?.source).toEqual([
@@ -507,11 +554,17 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		0,
 		"space",
 	]);
-	expect(edges.find(({ kind }) => kind === "merge-space")?.source).toEqual([
+	expect(edges.find(({ kind }) => kind === "item-space")?.source).toEqual([
 		"items",
 		"A",
-		"merge",
+		"lines",
+		1,
+		"outcome",
 		0,
-		"space",
+		"roll",
+		0,
+		"outcome",
+		0,
+		"destination",
 	]);
 });

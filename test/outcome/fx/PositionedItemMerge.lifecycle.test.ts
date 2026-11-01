@@ -47,7 +47,10 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 			{
 				...dropFn(),
 				position: undefined,
-				spaceUid: "home",
+				destination: {
+					type: "space",
+					spaceUid: "home",
+				},
 				itemUid: "output",
 			},
 		]),
@@ -60,6 +63,7 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 				...constantConditions,
 				...base.items.source,
 				lines: [
+					...base.items.source.lines,
 					send,
 				],
 				production: {
@@ -234,15 +238,52 @@ it.each([
 				...base.items.target,
 				merge: [
 					{
-						action: "space",
-						effect: "keep",
-						space:
-							mode === "previous"
-								? "previous"
-								: {
-										type: "space",
-										spaceUid: "room-2",
+						uid: "merge:3d49f4c410e4366d237b9c8e",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:3d49f4c410e4366d237b9c8e:dragged",
+								weight: 1,
+							},
+						],
+					},
+				],
+				lines: [
+					{
+						uid: "merge-line:3d49f4c410e4366d237b9c8e:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination:
+													mode === "previous"
+														? "previous"
+														: {
+																type: "space",
+																spaceUid: "room-2",
+															},
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
 									},
+								],
+							},
+						],
 					},
 				],
 			},
@@ -291,8 +332,8 @@ it.each([
 			_tag: "ItemOutcomeMergeUnavailableError",
 			cause: {
 				_tag: {
-					previous: "PreviousSpaceUnavailableError",
-					transport: "MergeTransportUnavailableError",
+					previous: "DropDestinationUnavailableError",
+					transport: "DropDestinationUnavailableError",
 				}[mode],
 			},
 		},

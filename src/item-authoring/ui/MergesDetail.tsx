@@ -23,7 +23,7 @@ export const MergesDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 				<div className="grid content-start gap-3">
 					{item.merge.slice(0, 1).map((merge, index) => (
 						<MergeDetail
-							key={`${merge.effect}-${index}`}
+							key={merge.uid}
 							index={index}
 							item={item}
 							merge={merge}

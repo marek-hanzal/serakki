@@ -31,6 +31,7 @@ export const origin = {
 	},
 };
 export const itemOutcome = {
+	subject: "item" as const,
 	type: "item",
 	itemUid: "reward",
 	quantity: {

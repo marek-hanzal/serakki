@@ -1,3 +1,5 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { resolveCounterOutcomeFx } from "./resolveCounterOutcomeFx";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
@@ -26,7 +28,10 @@ export namespace resolveOutcomeTableFx {
 		readonly lineUid?: IdSchema.Type;
 		readonly mergeActionId?: string;
 		readonly origin: BoardLocationSchema.Type;
+		readonly placementOrigin?: BoardLocationSchema.Type;
+		readonly mergeTargetItemId?: IdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
+		readonly subject?: RuntimeItemSchema.Type;
 		readonly outcome: OutcomeTableSchema.Type;
 	}
 	export interface Result {
@@ -39,10 +44,13 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 	definitions,
 	origin,
 	contextRuntime,
+	subject,
 	outcome,
 	ownerItemId,
 	lineUid,
 	mergeActionId,
+	placementOrigin = origin,
+	mergeTargetItemId,
 }: resolveOutcomeTableFx.Props) {
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
@@ -52,6 +60,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 			subjectItemId: ownerItemId,
 			origin,
 			contextRuntime,
+			subject,
 		});
 		if (selected === undefined)
 			return {
@@ -68,7 +77,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					entry,
 				): Effect.Effect<
 					ResolvedOutcome | undefined,
-					evaluateConditionFx.Error | CounterEvaluationError,
+					evaluateConditionFx.Error | CounterEvaluationError | OutcomeContextError,
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)
@@ -82,12 +91,16 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									definitions,
 									origin,
 									contextRuntime,
+									subject,
 									subjectItemId: ownerItemId,
 								}),
 						)
 						.with(
 							{
 								type: "stack",
+							},
+							{
+								type: "replace",
 							},
 							{
 								type: "restore",
@@ -107,6 +120,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 											subjectItemId: ownerItemId,
 
 											contextRuntime,
+											subject,
 										})).active
 									)
 										return undefined;
@@ -115,14 +129,19 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 											{
 												type: "stack",
 											},
+											{
+												type: "replace",
+											},
 											(outcome) =>
 												({
-													type: "stack",
+													type: outcome.type,
 													ownerItemId,
 													itemUid: outcome.itemUid,
 													lineUid,
 													mergeActionId,
-												}) satisfies ResolvedOutcome.Stack,
+												}) satisfies
+													| ResolvedOutcome.Stack
+													| ResolvedOutcome.Replace,
 										)
 										.with(
 											{
@@ -158,6 +177,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 											subjectItemId: ownerItemId,
 
 											contextRuntime,
+											subject,
 										})).active
 									)
 										return undefined;
@@ -180,6 +200,8 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									origin,
 
 									contextRuntime,
+									subject,
+									mergeTargetItemId,
 								}),
 						)
 						.with(
@@ -194,6 +216,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									origin,
 
 									contextRuntime,
+									subject,
 								}),
 						)
 						.with(
@@ -215,6 +238,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 											subjectItemId: ownerItemId,
 
 											contextRuntime,
+											subject,
 										})).active
 									)
 										return undefined;
@@ -262,6 +286,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 											subjectItemId: ownerItemId,
 
 											contextRuntime,
+											subject,
 										})).active
 									)
 										return undefined;
@@ -281,6 +306,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 			);
 			rolls.push({
 				origin,
+				placementOrigin,
 				outcome: results.filter((result) => result !== undefined),
 			});
 		}

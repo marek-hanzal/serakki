@@ -229,27 +229,101 @@ export const factualAuditProjectFn = () => ({
 				}),
 				templateOnly: itemFn("templateOnly"),
 				mergeSource: itemFn("mergeSource", {
+					lines: [
+						{
+							uid: "merge-line:6f94c3f46e9cf1747a900628:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
 					merge: [
 						{
+							uid: "merge:6f94c3f46e9cf1747a900628",
+							on: "dragged" as const,
+							first: "target",
 							target: {
 								type: "item",
 								itemUid: "mergeTarget",
 							},
-							action: "use",
-							effect: "keep",
+							dragged: [
+								{
+									lineUid: "merge-line:6f94c3f46e9cf1747a900628:dragged",
+									weight: 1,
+								},
+							],
 						},
 					],
 				}),
 				mergeTarget: itemFn("mergeTarget"),
 				receiver: itemFn("receiver", {
+					lines: [
+						{
+							uid: "merge-line:d4255aaced5772b59784e2ce:dragged",
+							title: "dragged Merge",
+							enable: "condition:always",
+							disable: "condition:never",
+							input: [],
+							outcome: [
+								{
+									weight: 1,
+									enable: "condition:always",
+									disable: "condition:never",
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														type: "space",
+														spaceUid: "remote",
+													},
+													enable: "condition:always",
+													disable: "condition:never",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
 					merge: [
 						{
-							action: "space",
-							space: {
-								type: "space",
-								spaceUid: "remote",
-							},
-							effect: "keep",
+							uid: "merge:d4255aaced5772b59784e2ce",
+							on: "received" as const,
+							first: "dragged",
+							dragged: [
+								{
+									lineUid: "merge-line:d4255aaced5772b59784e2ce:dragged",
+									weight: 1,
+								},
+							],
 						},
 					],
 				}),

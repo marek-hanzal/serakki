@@ -25,14 +25,49 @@ it("autonomous transport finds the return portal for the mover's home Space, not
 	);
 	config.items.reward.merge = [
 		{
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "initial",
-			},
-			effect: "keep",
+			uid: "merge:d4fb1bfd81219f79ece313a8",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:d4fb1bfd81219f79ece313a8:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items.reward.lines.push({
+		uid: "merge-line:d4fb1bfd81219f79ece313a8:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: {
+									type: "space",
+									spaceUid: "initial",
+								},
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("moving", "owner", 0);

@@ -211,14 +211,49 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 	const changed = structuredClone(project);
 	requireConfigItem(changed.config, "B").merge = [
 		{
-			action: "use",
-			effect: "keep",
+			uid: "merge:6fb5a4bf70c4523f4fe8f210",
+			on: "dragged" as const,
+			first: "target",
 			target: {
 				type: "item",
 				itemUid: "D",
 			},
+			dragged: [
+				{
+					lineUid: "merge-line:6fb5a4bf70c4523f4fe8f210:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	requireConfigItem(changed.config, "B").lines.push({
+		uid: "merge-line:6fb5a4bf70c4523f4fe8f210:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	const replacement = await Effect.runPromise(graph.publishFx(changed));
 	expect(replacement.revision).toBe(original.revision);
 	expect(replacement.snapshotId).not.toBe(original.snapshotId);
@@ -234,6 +269,11 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 			)
 		).paths.map((path) => path.nodes),
 	).toEqual([
+		[
+			"item:A",
+			"item:B",
+			"item:D",
+		],
 		[
 			"item:A",
 			"item:B",

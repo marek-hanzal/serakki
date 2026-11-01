@@ -5,11 +5,10 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
-import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
+import { selectImmediateLineFx } from "./selectImmediateLineFx";
 import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import type { InputRun } from "~/production-input/type/InputRun";
 
 export namespace attemptImmediateLineFx {
 	export interface Candidate {
@@ -29,54 +28,6 @@ export namespace attemptImmediateLineFx {
 	}
 }
 
-interface ReadyCandidate extends attemptImmediateLineFx.Candidate {
-	readonly input: readonly InputRun.Plan[];
-}
-
-/** Readiness filters the whole pool; one stable draw selects both the Line and its exact input plan. */
-const selectReadyLineFx = Effect.fnUntraced(function* ({
-	item,
-	candidates,
-	origin,
-	runtime,
-	randomSeed,
-}: attemptImmediateLineFx.Props) {
-	const pool: ReadyCandidate[] = [];
-	for (const candidate of candidates) {
-		const evaluated = yield* evaluateLineFx({
-			definitions: item.item,
-			line: candidate.line,
-			ownerItemId: item.id,
-			executionUid: candidate.executionUid,
-			origin,
-			runtime,
-			materialSource: "world",
-		});
-		if (evaluated.plan !== undefined)
-			pool.push({
-				...candidate,
-				input: evaluated.plan.input,
-			});
-	}
-	if (pool.length < 2) return pool[0];
-	let draw = yield* Random.nextBetween(
-		0,
-		pool.reduce((sum, candidate) => sum + candidate.weight, 0),
-	).pipe(
-		Random.withSeed(
-			JSON.stringify([
-				"immediate-line-selection",
-				randomSeed,
-			]),
-		),
-	);
-	for (const candidate of pool) {
-		draw -= candidate.weight;
-		if (draw < 0) return candidate;
-	}
-	return pool[pool.length - 1];
-});
-
 /** One pinned attempt commits payments and all nested Outcomes together, or exposes no changes. */
 export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(function* ({
 	item,
@@ -91,7 +42,8 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 		facts: [],
 	});
 	return yield* Effect.gen(function* () {
-		const selected = yield* selectReadyLineFx({
+		const selected = yield* selectImmediateLineFx({
+			definitions: item.item,
 			item,
 			candidates,
 			origin,
@@ -112,9 +64,13 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 						outcome: line.outcome,
 					});
 		const paid = yield* applyImmediateLineInputsFx({
-			input,
-			ownerItemId: item.id,
-			executionUid,
+			lines: [
+				{
+					input,
+					ownerItemId: item.id,
+					executionUid,
+				},
+			],
 			runtime,
 		});
 		if (resolved === undefined)

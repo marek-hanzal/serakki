@@ -1,8 +1,10 @@
+import { Effect } from "effect";
+import { match } from "ts-pattern";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
-import { match, P } from "ts-pattern";
 import { MergeOption } from "~/item-authoring/ui/MergeOption";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 
@@ -36,7 +38,12 @@ const MergeFields = ({
 	const { form } = useFormSession();
 	const conditions = useStore(form.store, ({ values }) => values.conditions);
 	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const lines = useStore(form.store, ({ values }) => values.lines);
 	const merges = value ?? [];
+	const freshMergeFn = () => ({
+		...structuredClone(MergeDraftDefault),
+		uid: RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx)),
+	});
 	const updateFn = (index: number, merge: ProductionDraft.Merge) => {
 		const next = [
 			...merges,
@@ -52,7 +59,7 @@ const MergeFields = ({
 					icon={Combine}
 					onEnableFn={() =>
 						onChangeFn([
-							structuredClone(MergeDraftDefault),
+							freshMergeFn(),
 						])
 					}
 					title="No merges for this item"
@@ -65,7 +72,7 @@ const MergeFields = ({
 						description={
 							<Markdown>
 								{
-									"A merge starts when you drop this item onto the selected **Merge with** item.\n\n- **Dragged item** decides what happens to the item you moved.\n- **Target item** decides what happens to the item receiving it.\n- **Merge output** may create extra items afterward.\n\nDirection matters: A onto B is not B onto A. Changes start working after **Save**.\n"
+									"Each Merge binds two exact Items to weighted local Lines. Both configured branches must succeed atomically. Effects, removal and placement belong to ordinary Outcomes; an absent branch makes no change. Direction matters. Changes start working after **Save**."
 								}
 							</Markdown>
 						}
@@ -74,18 +81,26 @@ const MergeFields = ({
 					<StudioCollectionSelector
 						count={merges.length}
 						initialSelectedIndex={initialSelectedIndex}
-						itemLabelFn={(index) => {
-							const merge = merges[index];
-							if (merge.action === "space")
-								return readSpaceDestinationLabelFn(
-									merge.space,
-									project.config.spaces,
-								);
-							return `Merge ${index + 1} — ${readSelectorLabelFn({
-								selector: merge.target,
-								items: targetItems,
-							})}`;
-						}}
+						itemLabelFn={(index) =>
+							match(merges[index])
+								.with(
+									{
+										on: "received",
+									},
+									() => "When receiving",
+								)
+								.with(
+									{
+										on: "dragged",
+									},
+									({ target }) =>
+										`Merge ${index + 1} — ${readSelectorLabelFn({
+											selector: target,
+											items: targetItems,
+										})}`,
+								)
+								.exhaustive()
+						}
 						renderItemContentFn={(index, label) => (
 							<MergeOption
 								label={label}
@@ -94,20 +109,8 @@ const MergeFields = ({
 							/>
 						)}
 						itemSearchTermsFn={(index) => [
-							match(merges[index])
-								.with(
-									{
-										target: P.any,
-									},
-									({ target }) =>
-										readSelectorLabelFn({
-											selector: target,
-											items: targetItems,
-										}),
-								)
-								.otherwise(({ space }) => readSpaceDestinationLabelFn(space)),
-							merges[index].action,
-							merges[index].effect,
+							merges[index].on,
+							merges[index].first,
 						]}
 						itemRelatedSearchTermsFn={(index) =>
 							readCapabilityRelatedTermsFn(
@@ -116,6 +119,7 @@ const MergeFields = ({
 								{
 									conditions,
 									ruleSets,
+									lines,
 								},
 								targetItems,
 							)
@@ -126,7 +130,7 @@ const MergeFields = ({
 						onAddFn={() =>
 							onChangeFn([
 								...merges,
-								structuredClone(MergeDraftDefault),
+								freshMergeFn(),
 							])
 						}
 						onRemoveFn={(index) => {

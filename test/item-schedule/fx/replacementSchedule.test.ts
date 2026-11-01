@@ -215,14 +215,49 @@ it("transport still ages the preserved schedule using its step-start physical ru
 	};
 	config.items.old!.merge = [
 		{
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "room-7",
-			},
-			effect: "keep",
+			uid: "merge:179e7a6c0425e27175ab3ee7",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:179e7a6c0425e27175ab3ee7:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items.old!.lines.push({
+		uid: "merge-line:179e7a6c0425e27175ab3ee7:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: {
+									type: "space",
+									spaceUid: "room-7",
+								},
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* setupFx;

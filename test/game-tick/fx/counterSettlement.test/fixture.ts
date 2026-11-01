@@ -88,13 +88,50 @@ const influencedItemFn = (
 
 export const createCounterSettlementConfigFn = () => {
 	const base = createMergeTestConfig({
+		lines: [
+			{
+				uid: "merge-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
 		rule: {
+			uid: "merge:143cd2ad8aa535dcbb4bd3fe",
+			on: "dragged" as const,
+			first: "target",
 			target: {
 				type: "item",
 				itemUid: "target",
 			},
-			action: "use",
-			effect: "keep",
+			dragged: [
+				{
+					lineUid: "merge-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+					weight: 1,
+				},
+			],
 		},
 	});
 	return GameConfigSchema.parse({

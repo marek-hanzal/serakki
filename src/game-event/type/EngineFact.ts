@@ -9,6 +9,7 @@ export namespace EngineFact {
 	/** Ordered outcome effects and their nested transition facts form one recursive contract. */
 	export type AppliedOutcome =
 		| EngineFact.AppliedOutcome.Item
+		| EngineFact.AppliedOutcome.Replace
 		| EngineFact.AppliedOutcome.Move
 		| EngineFact.AppliedOutcome.Stack
 		| EngineFact.AppliedOutcome.Restore
@@ -16,6 +17,10 @@ export namespace EngineFact {
 		| EngineFact.AppliedOutcome.Counter
 		| EngineFact.AppliedOutcome.SpaceReset;
 	export namespace AppliedOutcome {
+		export interface Replace {
+			readonly type: "replace";
+			readonly facts: readonly EngineFact[];
+		}
 		export interface Counter {
 			readonly type: "counter";
 			readonly facts: readonly EngineFact[];

@@ -17,6 +17,8 @@ type NonItemOutcome =
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Playlist
 	| OutcomeProjection.Time
+	| OutcomeProjection.Replace
+	| OutcomeProjection.SelfDrop
 	| OutcomeProjection.Stack
 	| OutcomeProjection.Restore
 	| OutcomeProjection.Counter
@@ -51,6 +53,9 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	readonly eyebrow?: ReactNode;
 }) => {
 	const { translate } = useGameTranslation();
+	const destinationLabel =
+		item.destinationLabel ??
+		(item.spaceUid === undefined ? undefined : (item.spaceTitle ?? item.spaceUid));
 	return (
 		<div
 			className="grid gap-1.5"
@@ -67,9 +72,9 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 					×<QuantityValue quantity={item.quantity} />
 				</span>
 			</div>
-			{item.spaceUid === undefined ? null : (
+			{destinationLabel === undefined ? null : (
 				<p className="text-xs text-muted">
-					{translate("Target space:")} {item.spaceTitle ?? item.spaceUid}
+					{translate("Target space:")} {destinationLabel}
 				</p>
 			)}
 			{item.position === undefined ? null : (
@@ -127,6 +132,23 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 			)
 			.with(
 				{
+					type: "self-drop",
+				},
+				(value) => (
+					<span>
+						Drop Self · {value.placement === "random" ? "Random" : "Local"}
+						{value.destinationLabel === undefined ? "" : ` · ${value.destinationLabel}`}
+					</span>
+				),
+			)
+			.with(
+				{
+					type: "replace",
+				},
+				(value) => <span>Replace Self → {value.title}</span>,
+			)
+			.with(
+				{
 					type: "counter",
 				},
 				(counter) => {
@@ -145,7 +167,7 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 							},
 							({ title }) => title,
 						)
-						.otherwise(() => translate("Counter not found."));
+						.otherwise(() => counter.counterUid || translate("Counter not found."));
 					return (
 						<>
 							{title}

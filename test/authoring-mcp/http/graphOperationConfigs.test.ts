@@ -46,8 +46,17 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	]);
 	expect(hydrated.operations[0]).toMatchObject({
 		kind: "merge",
-		data: config.items.puppy!.merge![0],
+		data: expect.objectContaining({
+			uid: expect.any(String),
+			on: "dragged",
+		}),
 	});
+	expect(
+		config.items.puppy!.merge!.some(
+			({ uid }) =>
+				hydrated.operations[0].kind === "merge" && hydrated.operations[0].data.uid === uid,
+		),
+	).toBe(true);
 	expect(hydrated.operations[1]).toMatchObject({
 		kind: "line",
 		data: config.items.puppy!.lines[0],

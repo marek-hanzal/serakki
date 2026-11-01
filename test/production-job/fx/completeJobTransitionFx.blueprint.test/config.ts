@@ -110,6 +110,7 @@ const guaranteedOutput = (
 					type: "guaranteed" as const,
 					outcome: drops.map(({ itemId, quantity, placement = "drop" }) => ({
 						type: "item" as const,
+						subject: "item" as const,
 						itemUid: itemId,
 						quantity,
 						placement,

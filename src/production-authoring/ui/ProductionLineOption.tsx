@@ -20,6 +20,7 @@ const readItemSidesFn = (
 	line: ProductionDraft.Line,
 	config: GameConfig,
 	ownerItem: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets" | "counters">,
+	selfItemUid: string | null,
 ) => {
 	const definitions = [
 		...config.itemById.values(),
@@ -62,6 +63,7 @@ const readItemSidesFn = (
 					const presentation = readCounterInputPresentationFn({
 						input: counter,
 						ownerItem,
+						selfItemUid,
 						items: config.itemById,
 					});
 					costs.push(`${presentation.label} · ${presentation.payerLabel}`);
@@ -80,6 +82,15 @@ const readItemSidesFn = (
 		for (const roll of set.roll) {
 			for (const outcome of roll.outcome) {
 				match(outcome)
+					.with(
+						{
+							type: "item",
+							subject: "self",
+						},
+						() => {
+							actions.push("Drop Self");
+						},
+					)
 					.with(
 						{
 							type: "playlist",
@@ -108,6 +119,7 @@ const readItemSidesFn = (
 							actions.push(
 								readOutcomePresentationFn({
 									outcome,
+									selfItemUid,
 									ownerItem,
 									items: config.itemById,
 									conditions: ownerItem.conditions,
@@ -122,9 +134,13 @@ const readItemSidesFn = (
 					.with(
 						{
 							type: "item",
+							subject: "item",
 						},
 						{
 							type: "stack",
+						},
+						{
+							type: "replace",
 						},
 						({ itemUid }) => {
 							outputs.add(itemUid);
@@ -234,15 +250,17 @@ export const ProductionLineOption = ({
 	label,
 	items,
 	ownerItem,
+	selfItemUid = null,
 }: {
 	readonly line: ProductionDraft.Line;
+	readonly selfItemUid?: string | null;
 	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets" | "counters">;
 	readonly label: string;
 	readonly items: GameConfig["itemById"];
 }) => {
 	const project = useStudioProject();
 	const { inputs, groups, costs, outputs, spaces, resetDefinitions, playlists, actions } =
-		readItemSidesFn(line, project.config, ownerItem);
+		readItemSidesFn(line, project.config, ownerItem, selfItemUid);
 	return (
 		<StudioCollectionOption label={label}>
 			<span

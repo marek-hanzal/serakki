@@ -18,29 +18,96 @@ it("retains authored group selectors separately from expanded definition members
 		configFn({
 			A: itemFn("A", {
 				lines: [
-					lineFn("L", {
-						input: [
+					...[
+						lineFn("L", {
+							input: [
+								{
+									type: "materials",
+									query: {
+										selector,
+										distance: "close",
+									},
+									quantity: {
+										min: 1,
+										max: 2,
+									},
+								},
+							],
+							outcome: outputFn("D"),
+						}),
+					],
+					{
+						uid: "merge-line:f80e11681e372cb23b14dcc7:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
 							{
-								type: "materials",
-								query: {
-									selector,
-									distance: "close",
-								},
-								quantity: {
-									min: 1,
-									max: 2,
-								},
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "D",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
 							},
 						],
-						outcome: outputFn("D"),
-					}),
+					},
+					{
+						uid: "merge-line:f80e11681e372cb23b14dcc7:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				],
 				merge: [
 					{
-						action: "consume",
+						uid: "merge:f80e11681e372cb23b14dcc7",
+						on: "dragged" as const,
+						first: "dragged",
 						target: selector,
-						effect: "replace",
-						result: "D",
+						dragged: [
+							{
+								lineUid: "merge-line:f80e11681e372cb23b14dcc7:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:f80e11681e372cb23b14dcc7:target",
+								weight: 1,
+							},
+						],
 					},
 				],
 			}),
@@ -76,7 +143,7 @@ it("retains authored group selectors separately from expanded definition members
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.target_selector_type,m.target_item_uid,m.target_group_name,m.result_item_uid,
+				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.target_selector_type,m.target_item_uid,m.target_group_name,m.interaction_on,m.first_branch,
 			(SELECT count(*) FROM item_groups) AS memberships,
 			(SELECT count(*) FROM line_inputs) AS inputs,
 			(SELECT count(*) FROM merges) AS merges,
@@ -94,13 +161,14 @@ it("retains authored group selectors separately from expanded definition members
 			target_selector_type: "group",
 			target_item_uid: null,
 			target_group_name: "Pigments",
-			result_item_uid: "D",
+			interaction_on: "dragged",
+			first_branch: "dragged",
 			memberships: 2,
 			inputs: 1,
 			merges: 1,
 			material_participants: 2,
-			operations: 2,
-			outcomes: 1,
+			operations: 4,
+			outcomes: 3,
 		});
 		const members = await Effect.runPromise(
 			owner.handleFx({

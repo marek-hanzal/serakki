@@ -15,6 +15,35 @@ const ConditionUid = {
 	never: "tutorial:condition:never",
 } as const;
 
+const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
+	uid,
+	title: "dragged Merge",
+	enable: ConditionUid.always,
+	disable: ConditionUid.never,
+	input: [],
+	outcome: [
+		{
+			weight: 1,
+			enable: ConditionUid.always,
+			disable: ConditionUid.never,
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							subject: "self",
+							placement: "drop",
+							enable: ConditionUid.always,
+							disable: ConditionUid.never,
+						},
+					],
+				},
+			],
+		},
+	],
+});
+
 const ItemUid = {
 	axe: "axe",
 	log: "log",
@@ -95,16 +124,58 @@ const items = {
 			scale: 1,
 			materialUid: "axe-art",
 		},
-		lines: [],
+		lines: [
+			...[],
+			{
+				uid: "merge-line:cb70162a8ae3194597d9d417:target",
+				title: "target Merge",
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: ItemUid.wood,
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+			toolReturnLineFn("merge-line:cb70162a8ae3194597d9d417:dragged"),
+		],
 		merge: [
 			{
+				uid: "merge:cb70162a8ae3194597d9d417",
+				on: "dragged",
+				first: "target",
 				target: {
 					type: "item",
 					itemUid: ItemUid.log,
 				},
-				action: "use",
-				effect: "replace",
-				result: ItemUid.wood,
+				dragged: [
+					{
+						lineUid: "merge-line:cb70162a8ae3194597d9d417:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:cb70162a8ae3194597d9d417:target",
+						weight: 1,
+					},
+				],
 			},
 		],
 	},
@@ -148,16 +219,58 @@ const items = {
 			scale: 1,
 			materialUid: "flint-art",
 		},
-		lines: [],
+		lines: [
+			...[],
+			{
+				uid: "merge-line:11f39633032b9647763d383b:target",
+				title: "target Merge",
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: ItemUid.fire,
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+			toolReturnLineFn("merge-line:11f39633032b9647763d383b:dragged"),
+		],
 		merge: [
 			{
+				uid: "merge:11f39633032b9647763d383b",
+				on: "dragged",
+				first: "target",
 				target: {
 					type: "item",
 					itemUid: ItemUid.camp,
 				},
-				action: "use",
-				effect: "replace",
-				result: ItemUid.fire,
+				dragged: [
+					{
+						lineUid: "merge-line:11f39633032b9647763d383b:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:11f39633032b9647763d383b:target",
+						weight: 1,
+					},
+				],
 			},
 		],
 	},
@@ -253,16 +366,83 @@ const items = {
 			scale: 1,
 			materialUid: "pillow-art",
 		},
-		lines: [],
+		lines: [
+			...[],
+			{
+				uid: "merge-line:c03080739c523d3eaea168ba:target",
+				title: "target Merge",
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "replace",
+										itemUid: ItemUid.playfulPuppy,
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+			{
+				uid: "merge-line:c03080739c523d3eaea168ba:dragged",
+				title: "dragged Merge",
+				enable: ConditionUid.always,
+				disable: ConditionUid.never,
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: ConditionUid.always,
+						disable: ConditionUid.never,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "remove",
+										enable: ConditionUid.always,
+										disable: ConditionUid.never,
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
 		merge: [
 			{
+				uid: "merge:c03080739c523d3eaea168ba",
+				on: "dragged",
+				first: "dragged",
 				target: {
 					type: "item",
 					itemUid: ItemUid.puppy,
 				},
-				action: "consume",
-				effect: "replace",
-				result: ItemUid.playfulPuppy,
+				dragged: [
+					{
+						lineUid: "merge-line:c03080739c523d3eaea168ba:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:c03080739c523d3eaea168ba:target",
+						weight: 1,
+					},
+				],
 			},
 		],
 	},
@@ -305,6 +485,7 @@ const items = {
 								type: "guaranteed",
 								outcome: [
 									{
+										subject: "item",
 										type: "item",
 										itemUid: ItemUid.puppy,
 										quantity: {
@@ -316,6 +497,7 @@ const items = {
 										disable: ConditionUid.never,
 									},
 									{
+										subject: "item",
 										type: "item",
 										itemUid: ItemUid.fluff,
 										quantity: {
@@ -438,6 +620,7 @@ const items = {
 								type: "guaranteed",
 								outcome: [
 									{
+										subject: "item",
 										type: "item",
 										itemUid: ItemUid.fire,
 										quantity: {

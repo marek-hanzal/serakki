@@ -2,8 +2,6 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
-import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
-import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 const MovedActorSchema = z
@@ -45,9 +43,11 @@ export const DropItemResultSchema = z
 		z
 			.object({
 				kind: z.literal("merge"),
-				action: SourceActionSchema,
-				effect: TargetEffectSchema,
-				resultItemUid: IdSchema.optional(),
+				mergeUid: IdSchema,
+				on: z.enum([
+					"dragged",
+					"received",
+				]),
 				source: MergedActorSchema,
 				target: MergedActorSchema.extend({
 					itemUid: IdSchema,

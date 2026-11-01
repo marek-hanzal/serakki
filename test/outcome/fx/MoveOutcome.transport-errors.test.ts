@@ -12,7 +12,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
-import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
+import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
@@ -30,8 +30,22 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 		type: "inventory",
 		spaceUid: "room",
 	});
-	config.items.portal.merge![0].outcome = tableFn([
+	const receiverLine = LineSchema.parse({
+		...constantLineConditions,
+		uid: "receiver-output",
+		title: "Receiver output",
+		input: [],
+	});
+	config.items.portal.lines.push(receiverLine);
+	config.items.portal.merge![0].receiver = [
 		{
+			lineUid: receiverLine.uid,
+			weight: 1,
+		},
+	];
+	receiverLine.outcome = tableFn([
+		{
+			subject: "item" as const,
 			type: "item",
 			itemUid: "reward",
 			quantity: {
@@ -196,12 +210,13 @@ it("keeps direct player transport's original placement failure and does not publ
 	expect(result.attempt._tag).toBe("Failure");
 	if (result.attempt._tag !== "Failure") throw new Error("Expected rejected transport");
 	expect(result.attempt.failure).toMatchObject({
-		_tag: "PlacementUnavailableError",
-		reason: "board:full",
+		_tag: "DropDestinationUnavailableError",
+		reason: "full",
 	});
 });
 it("does not treat a defect with a transport rejection tag as an unavailable candidate", () => {
-	const defect = new MergeTransportUnavailableError({
+	const defect = new DropDestinationUnavailableError({
+		reason: "full",
 		cause: new PlacementUnavailableError({
 			itemUid: "owner",
 			placement: "drop",

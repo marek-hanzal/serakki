@@ -23,6 +23,7 @@ const outcome = [
 				type: "guaranteed" as const,
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item" as const,
 						itemUid: "item:gift",
 						quantity: {

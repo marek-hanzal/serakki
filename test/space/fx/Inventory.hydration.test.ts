@@ -25,6 +25,7 @@ it.each([
 	"duplicate-owner",
 	"invalid-instance",
 	"missing-space",
+	"self-contained",
 ] as const)("rejects corrupted saved Inventory bindings: %s", (reason) => {
 	const config = inventoryTestConfigFn();
 	const state = inventoryStateFn();
@@ -48,6 +49,15 @@ it.each([
 			}),
 		};
 	if (reason === "missing-space") state.spaceUidByInstance[room] = "absent";
+	if (reason === "self-contained")
+		state.items[0]!.location = {
+			scope: "board",
+			space: room,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		};
 	const result = hydrateFn(state, config);
 	expect(Result.isFailure(result)).toBe(true);
 	if (Result.isFailure(result))

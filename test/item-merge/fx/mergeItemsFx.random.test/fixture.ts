@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
@@ -12,18 +13,53 @@ import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 
 export const createConfigFn = (small = false) =>
 	createMergeTestConfig({
+		lines: [
+			{
+				uid: "merge-line:337f30eda5f621d5b8ef5fce:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: OutcomeTableSchema.parse(
+					weightedMergeOutput().map((set) => ({
+						...set,
+						roll: [
+							...set.roll,
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					})),
+				),
+			},
+		],
 		board: {
 			width: small ? 4 : 20,
 			height: small ? 1 : 20,
 		},
 		rule: {
+			uid: "merge:337f30eda5f621d5b8ef5fce",
+			on: "dragged" as const,
+			first: "target",
 			target: {
 				type: "item",
 				itemUid: "target",
 			},
-			action: "use",
-			effect: "keep",
-			outcome: weightedMergeOutput(),
+			dragged: [
+				{
+					lineUid: "merge-line:337f30eda5f621d5b8ef5fce:dragged",
+					weight: 1,
+				},
+			],
 		},
 	});
 export const initialState = StateSchema.parse({

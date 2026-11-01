@@ -163,15 +163,82 @@ it("keeps each production input bound to its own outputs and never follows owner
 it("follows merge replacement and expiry through exact operations", async () => {
 	const config = configFn({
 		match: itemFn("match", {
+			lines: [
+				{
+					uid: "merge-line:045b153df4c09550c2f23ad4:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "replace",
+											itemUid: "lit",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+				{
+					uid: "merge-line:045b153df4c09550c2f23ad4:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 			merge: [
 				{
-					action: "consume",
-					effect: "replace",
+					uid: "merge:045b153df4c09550c2f23ad4",
+					on: "dragged" as const,
+					first: "dragged",
 					target: {
 						type: "item",
 						itemUid: "unlit",
 					},
-					result: "lit",
+					dragged: [
+						{
+							lineUid: "merge-line:045b153df4c09550c2f23ad4:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:045b153df4c09550c2f23ad4:target",
+							weight: 1,
+						},
+					],
 				},
 			],
 		}),
@@ -186,15 +253,84 @@ it("follows merge replacement and expiry through exact operations", async () => 
 		}),
 		ash: itemFn("ash"),
 		portal: itemFn("portal", {
+			lines: [
+				{
+					uid: "merge-line:40bda70f6b034c4349e77a9b:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "replace",
+											itemUid: "ash",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+				{
+					uid: "merge-line:40bda70f6b034c4349e77a9b:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: {
+												type: "space",
+												spaceUid: "room-9",
+											},
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 			merge: [
 				{
-					action: "space",
-					space: {
-						type: "space",
-						spaceUid: "room-9",
-					},
-					effect: "replace",
-					result: "ash",
+					uid: "merge:40bda70f6b034c4349e77a9b",
+					on: "received" as const,
+					first: "dragged",
+					dragged: [
+						{
+							lineUid: "merge-line:40bda70f6b034c4349e77a9b:dragged",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "merge-line:40bda70f6b034c4349e77a9b:target",
+							weight: 1,
+						},
+					],
 				},
 			],
 		}),
@@ -207,7 +343,7 @@ it("follows merge replacement and expiry through exact operations", async () => 
 		"item:ash",
 	]);
 	expect(result.flows[0].steps.map((step) => step.kind)).toEqual([
-		"merge",
+		"line",
 		"line",
 	]);
 	expect(result.flows[0].steps[0].evidence).toMatchObject({

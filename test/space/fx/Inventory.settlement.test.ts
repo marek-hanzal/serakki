@@ -36,6 +36,7 @@ describe("Inventory settlement", () => {
 								type: "guaranteed",
 								outcome: [
 									{
+										subject: "item" as const,
 										type: "item",
 										itemUid: "token",
 										placement: "drop",

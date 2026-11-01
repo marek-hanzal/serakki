@@ -48,6 +48,20 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly hide?: never;
 		  }
 		| {
+				readonly type: "merge";
+				readonly trigger: "merge";
+				readonly mergeOn: "dragged" | "received";
+				readonly mergeBranch: "dragged" | "target";
+				readonly runtimeMs?: never;
+				readonly default?: never;
+				readonly ui?: never;
+				readonly weight: LineReferenceSchema.Type["weight"];
+				readonly artwork?: never;
+				readonly show?: never;
+				readonly hide?: never;
+				readonly terminationCause?: never;
+		  }
+		| {
 				readonly type: "reaction";
 				readonly trigger: "condition";
 				readonly conditionUid: IdSchema.Type;

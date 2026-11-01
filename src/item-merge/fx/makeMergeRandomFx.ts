@@ -1,11 +1,10 @@
 import { Effect, Random } from "effect";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import { MergeRandomSeedFx } from "~/item-merge/context/MergeRandomSeedFx";
 
 /** Bump only when intentionally changing directional-merge random compatibility. */
-const MergeRandomVersion = 6;
+const MergeRandomVersion = 7;
 
 export const makeMergeRandomFx = Effect.fn("makeMergeRandomFx")(function* <
 	Result,
@@ -30,12 +29,7 @@ export const makeMergeRandomFx = Effect.fn("makeMergeRandomFx")(function* <
 			Random.withSeed(`serakki:placement-merge:v1:${yield* inheritedSeedFx}`),
 		);
 	// Seed tags are stable gameplay identity; renaming an operation must not reroll outcome.
-	const owner = rule.action === "space" ? target : source;
-	const result =
-		rule.effect === TargetEffectSchema.enum.Replace ||
-		rule.effect === TargetEffectSchema.enum.Stack
-			? rule.result
-			: "none";
+	const owner = rule.on === "received" ? target : source;
 
 	return yield* program.pipe(
 		Random.withSeed(
@@ -48,9 +42,9 @@ export const makeMergeRandomFx = Effect.fn("makeMergeRandomFx")(function* <
 				target.id,
 				target.item.uid,
 				ruleIndex,
-				rule.action,
-				rule.effect,
-				result,
+				rule.uid,
+				rule.on,
+				rule.first,
 			].join(":"),
 		),
 	);

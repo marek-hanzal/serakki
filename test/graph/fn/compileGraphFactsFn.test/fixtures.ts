@@ -1,3 +1,4 @@
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import {
@@ -48,6 +49,7 @@ export const outputFn = (itemUid: string) => [
 				type: "guaranteed",
 				outcome: [
 					{
+						subject: "item" as const,
 						type: "item",
 						itemUid,
 						quantity: {
@@ -139,6 +141,7 @@ export const adversarialConfigFn = () => {
 					chance: 0,
 					outcome: [
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "B",
 							quantity: {
@@ -165,6 +168,7 @@ export const adversarialConfigFn = () => {
 							enable: "blocked",
 						},
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "B",
 							quantity: {
@@ -179,6 +183,7 @@ export const adversarialConfigFn = () => {
 					type: "guaranteed",
 					outcome: [
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "B",
 							quantity: {
@@ -199,6 +204,7 @@ export const adversarialConfigFn = () => {
 					type: "guaranteed",
 					outcome: [
 						{
+							subject: "item" as const,
 							type: "item",
 							itemUid: "B",
 							quantity: {
@@ -272,61 +278,226 @@ export const adversarialConfigFn = () => {
 					intervalMs: 100,
 				},
 				lines: [
-					lineFn("A-L", {
-						enable: "available",
-						disable: "blocked",
-						input: [
-							{
-								type: "materials",
-								query: queryFn("B"),
-								mode: "consume",
-								quantity: {
-									min: 1,
-									max: 3,
+					...[
+						lineFn("A-L", {
+							enable: "available",
+							disable: "blocked",
+							input: [
+								{
+									type: "materials",
+									query: queryFn("B"),
+									mode: "consume",
+									quantity: {
+										min: 1,
+										max: 3,
+									},
 								},
-							},
-							{
-								type: "materials",
-								query: queryFn("B", "close"),
-								mode: "reserve",
-								quantity: {
-									min: 1,
-									max: 1,
+								{
+									type: "materials",
+									query: queryFn("B", "close"),
+									mode: "reserve",
+									quantity: {
+										min: 1,
+										max: 1,
+									},
 								},
+							],
+							outcome: mixedOutcome,
+						}),
+						expiryLineFn("A-expiry", outputFn("B")),
+					],
+					{
+						uid: "merge-line:e04830cc1ea727fee02771a5:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: OutcomeTableSchema.parse(
+							outputFn("B").map((set) => ({
+								...set,
+								roll: [
+									...set.roll,
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							})),
+						),
+					},
+					{
+						uid: "merge-line:fc8c05994609f0ea31c2e446:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "D",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
 							},
 						],
-						outcome: mixedOutcome,
-					}),
-					expiryLineFn("A-expiry", outputFn("B")),
+					},
+					{
+						uid: "merge-line:fc8c05994609f0ea31c2e446:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "remove",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "merge-line:3e705c72bfe4f3ce3cea30d0:target",
+						title: "target Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: OutcomeTableSchema.parse(
+							outputFn("B").map((set) => ({
+								...set,
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "replace",
+												itemUid: "D",
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+									...set.roll,
+								],
+							})),
+						),
+					},
+					{
+						uid: "merge-line:3e705c72bfe4f3ce3cea30d0:dragged",
+						title: "dragged Merge",
+						enable: "condition:always",
+						disable: "condition:never",
+						input: [],
+						outcome: [
+							{
+								weight: 1,
+								enable: "condition:always",
+								disable: "condition:never",
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "T",
+												},
+												enable: "condition:always",
+												disable: "condition:never",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				],
 				merge: [
 					{
+						uid: "merge:e04830cc1ea727fee02771a5",
+						on: "dragged" as const,
+						first: "target",
 						target: {
 							type: "item",
 							itemUid: "B",
 						},
-						action: "use",
-						effect: "keep",
-						outcome: outputFn("B"),
+						dragged: [
+							{
+								lineUid: "merge-line:e04830cc1ea727fee02771a5:dragged",
+								weight: 1,
+							},
+						],
 					},
 					{
+						uid: "merge:fc8c05994609f0ea31c2e446",
+						on: "dragged" as const,
+						first: "dragged",
 						target: {
 							type: "item",
 							itemUid: "B",
 						},
-						action: "consume",
-						effect: "replace",
-						result: "D",
+						dragged: [
+							{
+								lineUid: "merge-line:fc8c05994609f0ea31c2e446:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:fc8c05994609f0ea31c2e446:target",
+								weight: 1,
+							},
+						],
 					},
 					{
-						action: "space",
-						space: {
-							type: "space",
-							spaceUid: "T",
-						},
-						effect: "replace",
-						result: "D",
-						outcome: outputFn("B"),
+						uid: "merge:3e705c72bfe4f3ce3cea30d0",
+						on: "received" as const,
+						first: "dragged",
+						dragged: [
+							{
+								lineUid: "merge-line:3e705c72bfe4f3ce3cea30d0:dragged",
+								weight: 1,
+							},
+						],
+						receiver: [
+							{
+								lineUid: "merge-line:3e705c72bfe4f3ce3cea30d0:target",
+								weight: 1,
+							},
+						],
 					},
 				],
 			}),

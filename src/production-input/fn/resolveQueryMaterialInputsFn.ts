@@ -12,12 +12,19 @@ export const resolveQueryMaterialInputsFn = ({
 	ownerItemId,
 	origin,
 	runtime,
+	priorInput = [],
 }: {
 	readonly inputs: readonly InputSchema.Type[];
 	readonly ownerItemId: string;
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
+	readonly priorInput?: readonly InputRun.Plan[];
 }): ReadonlyMap<number, InputRun.Resolution> => {
+	const claimed = new Set(
+		priorInput.flatMap((plan) =>
+			plan.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
+		),
+	);
 	const slots = inputs.flatMap((input, index) => {
 		if (input.type !== "materials") return [];
 		const candidates = [
@@ -29,16 +36,18 @@ export const resolveQueryMaterialInputsFn = ({
 				runtime,
 				query: input.query,
 			}),
-		].sort(
-			(a, b) =>
-				Math.abs(a.location.position.x - origin.position.x) +
-					Math.abs(a.location.position.y - origin.position.y) -
-					Math.abs(b.location.position.x - origin.position.x) -
-					Math.abs(b.location.position.y - origin.position.y) ||
-				a.location.position.y - b.location.position.y ||
-				a.location.position.x - b.location.position.x ||
-				a.id.localeCompare(b.id),
-		);
+		]
+			.filter(({ id }) => !claimed.has(id))
+			.sort(
+				(a, b) =>
+					Math.abs(a.location.position.x - origin.position.x) +
+						Math.abs(a.location.position.y - origin.position.y) -
+						Math.abs(b.location.position.x - origin.position.x) -
+						Math.abs(b.location.position.y - origin.position.y) ||
+					a.location.position.y - b.location.position.y ||
+					a.location.position.x - b.location.position.x ||
+					a.id.localeCompare(b.id),
+			);
 		return [
 			{
 				input,

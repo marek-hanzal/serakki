@@ -142,18 +142,85 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createMergeTestConfig({
+						lines: [
+							{
+								uid: "merge-line:ff0dd005b78f3c92d0812611:target",
+								title: "target Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+							{
+								uid: "merge-line:ff0dd005b78f3c92d0812611:dragged",
+								title: "dragged Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "remove",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						],
 						board: {
 							width: 3,
 							height: 3,
 						},
 						rule: {
+							uid: "merge:ff0dd005b78f3c92d0812611",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "target",
 							},
-							action: "consume",
-							effect: "replace",
-							result: "result",
+							dragged: [
+								{
+									lineUid: "merge-line:ff0dd005b78f3c92d0812611:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:ff0dd005b78f3c92d0812611:target",
+									weight: 1,
+								},
+							],
 						},
 					}),
 				}),
@@ -200,18 +267,85 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createMergeTestConfig({
+						lines: [
+							{
+								uid: "merge-line:771412ce39e58419fcf6ad0a:target",
+								title: "target Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "result",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+							{
+								uid: "merge-line:771412ce39e58419fcf6ad0a:dragged",
+								title: "dragged Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "remove",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						],
 						board: {
 							width: 3,
 							height: 3,
 						},
 						rule: {
+							uid: "merge:771412ce39e58419fcf6ad0a",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "target",
 							},
-							action: "consume",
-							effect: "replace",
-							result: "result",
+							dragged: [
+								{
+									lineUid: "merge-line:771412ce39e58419fcf6ad0a:dragged",
+									weight: 1,
+								},
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:771412ce39e58419fcf6ad0a:target",
+									weight: 1,
+								},
+							],
 						},
 					}),
 				}),
@@ -239,29 +373,99 @@ describe("Move outcome", () => {
 
 	it("prefers the mover's explicit merge over receiver-owned transport", () => {
 		const config = createMergeTestConfig({
+			lines: [
+				{
+					uid: "merge-line:de3fb8add23d88cff104fa32:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 			board: {
 				width: 3,
 				height: 3,
 			},
 			rule: {
+				uid: "merge:de3fb8add23d88cff104fa32",
+				on: "dragged" as const,
+				first: "dragged",
 				target: {
 					type: "item",
 					itemUid: "target",
 				},
-				action: "consume",
-				effect: "keep",
+				dragged: [
+					{
+						lineUid: "merge-line:de3fb8add23d88cff104fa32:dragged",
+						weight: 1,
+					},
+				],
 			},
 		});
 		config.items.target.merge = [
 			{
-				action: "space",
-				space: {
-					type: "space",
-					spaceUid: "room-7",
-				},
-				effect: "keep",
+				uid: "merge:defcdce9298144b18cd91ec3",
+				on: "received" as const,
+				first: "dragged",
+				dragged: [
+					{
+						lineUid: "merge-line:defcdce9298144b18cd91ec3:dragged",
+						weight: 1,
+					},
+				],
 			},
 		];
+		config.items.target.lines.push({
+			uid: "merge-line:defcdce9298144b18cd91ec3:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									destination: {
+										type: "space",
+										spaceUid: "room-7",
+									},
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -295,7 +499,7 @@ describe("Move outcome", () => {
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:merged",
-				action: "consume",
+				on: "dragged",
 				via: "move",
 			}),
 		);
@@ -303,26 +507,96 @@ describe("Move outcome", () => {
 
 	it("leaves the mover intact when a receiver's Previous Space is unavailable", () => {
 		const config = createMergeTestConfig({
+			lines: [
+				{
+					uid: "merge-line:7c6f06e3bf99e2602fbf50fa:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "remove",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			],
 			board: {
 				width: 3,
 				height: 3,
 			},
 			rule: {
+				uid: "merge:7c6f06e3bf99e2602fbf50fa",
+				on: "dragged" as const,
+				first: "dragged",
 				target: {
 					type: "item",
 					itemUid: "result",
 				},
-				action: "consume",
-				effect: "keep",
+				dragged: [
+					{
+						lineUid: "merge-line:7c6f06e3bf99e2602fbf50fa:dragged",
+						weight: 1,
+					},
+				],
 			},
 		});
 		config.items.target.merge = [
 			{
-				action: "space",
-				space: "previous",
-				effect: "keep",
+				uid: "merge:c2f29fe0e388e213c7502662",
+				on: "received" as const,
+				first: "dragged",
+				dragged: [
+					{
+						lineUid: "merge-line:c2f29fe0e388e213c7502662:dragged",
+						weight: 1,
+					},
+				],
 			},
 		];
+		config.items.target.lines.push({
+			uid: "merge-line:c2f29fe0e388e213c7502662:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									destination: "previous",
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
@@ -357,31 +631,121 @@ describe("Move outcome", () => {
 
 	it("can visit a replaced target's different receiver-owned rule in a nested Move", () => {
 		const config = createMergeTestConfig({
+			lines: [
+				{
+					uid: "merge-line:dab0fe8e7bf15bc96abf85dd:target",
+					title: "target Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: [
+						{
+							weight: 1,
+							enable: "condition:always",
+							disable: "condition:never",
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "replace",
+											itemUid: "result",
+											enable: "condition:always",
+											disable: "condition:never",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+				{
+					uid: "merge-line:dab0fe8e7bf15bc96abf85dd:dragged",
+					title: "dragged Merge",
+					enable: "condition:always",
+					disable: "condition:never",
+					input: [],
+					outcome: OutcomeTableSchema.parse(
+						tableFn().map((set) => ({
+							...set,
+							roll: [
+								...set.roll,
+							],
+						})),
+					),
+				},
+			],
 			board: {
 				width: 3,
 				height: 3,
 			},
 			rule: {
+				uid: "merge:dab0fe8e7bf15bc96abf85dd",
+				on: "dragged" as const,
+				first: "target",
 				target: {
 					type: "item",
 					itemUid: "target",
 				},
-				action: "use",
-				effect: "replace",
-				result: "result",
-				outcome: tableFn(),
+				dragged: [
+					{
+						lineUid: "merge-line:dab0fe8e7bf15bc96abf85dd:dragged",
+						weight: 1,
+					},
+				],
+				receiver: [
+					{
+						lineUid: "merge-line:dab0fe8e7bf15bc96abf85dd:target",
+						weight: 1,
+					},
+				],
 			},
 		});
 		config.items.result.merge = [
 			{
-				action: "space",
-				space: {
-					type: "space",
-					spaceUid: "room-7",
-				},
-				effect: "keep",
+				uid: "merge:f0d742404f098741c987776b",
+				on: "received" as const,
+				first: "dragged",
+				dragged: [
+					{
+						lineUid: "merge-line:f0d742404f098741c987776b:dragged",
+						weight: 1,
+					},
+				],
 			},
 		];
+		config.items.result.lines.push({
+			uid: "merge-line:f0d742404f098741c987776b:dragged",
+			title: "dragged Merge",
+			enable: "condition:always",
+			disable: "condition:never",
+			input: [],
+			outcome: [
+				{
+					weight: 1,
+					enable: "condition:always",
+					disable: "condition:never",
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									destination: {
+										type: "space",
+										spaceUid: "room-7",
+									},
+									enable: "condition:always",
+									disable: "condition:never",
+								},
+							],
+						},
+					],
+				},
+			],
+		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -438,29 +802,78 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createMergeTestConfig({
+						lines: [
+							{
+								uid: "merge-line:d411c50ad94ff03290516df8:target",
+								title: "target Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: tableFn([
+									{
+										subject: "item" as const,
+										type: "item",
+										itemUid: "output",
+										quantity: {
+											min: 2,
+											max: 2,
+										},
+										placement: "drop",
+										...constantOutcomeConditions,
+									},
+								]),
+							},
+							{
+								uid: "merge-line:d411c50ad94ff03290516df8:dragged",
+								title: "dragged Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "remove",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						],
 						board: {
 							width: 2,
 							height: 1,
 						},
 						rule: {
+							uid: "merge:d411c50ad94ff03290516df8",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "target",
 							},
-							action: "consume",
-							effect: "keep",
-							outcome: tableFn([
+							dragged: [
 								{
-									type: "item",
-									itemUid: "output",
-									quantity: {
-										min: 2,
-										max: 2,
-									},
-									placement: "drop",
-									...constantOutcomeConditions,
+									lineUid: "merge-line:d411c50ad94ff03290516df8:dragged",
+									weight: 1,
 								},
-							]),
+							],
+							receiver: [
+								{
+									lineUid: "merge-line:d411c50ad94ff03290516df8:target",
+									weight: 1,
+								},
+							],
 						},
 					}),
 				}),
@@ -494,17 +907,52 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createMergeTestConfig({
+						lines: [
+							{
+								uid: "merge-line:3e5259138379966f51bca538:dragged",
+								title: "dragged Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: [
+									{
+										weight: 1,
+										enable: "condition:always",
+										disable: "condition:never",
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "remove",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						],
 						board: {
 							width: 3,
 							height: 3,
 						},
 						rule: {
+							uid: "merge:3e5259138379966f51bca538",
+							on: "dragged" as const,
+							first: "dragged",
 							target: {
 								type: "item",
 								itemUid: "target",
 							},
-							action: "consume",
-							effect: "keep",
+							dragged: [
+								{
+									lineUid: "merge-line:3e5259138379966f51bca538:dragged",
+									weight: 1,
+								},
+							],
 						},
 					}),
 				}),
@@ -543,18 +991,53 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createMergeTestConfig({
+						lines: [
+							{
+								uid: "merge-line:5c85757919787e1ac31f58a2:dragged",
+								title: "dragged Merge",
+								enable: "condition:always",
+								disable: "condition:never",
+								input: [],
+								outcome: OutcomeTableSchema.parse(
+									tableFn().map((set) => ({
+										...set,
+										roll: [
+											...set.roll,
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														enable: "condition:always",
+														disable: "condition:never",
+													},
+												],
+											},
+										],
+									})),
+								),
+							},
+						],
 						board: {
 							width: 3,
 							height: 3,
 						},
 						rule: {
+							uid: "merge:5c85757919787e1ac31f58a2",
+							on: "dragged" as const,
+							first: "target",
 							target: {
 								type: "item",
 								itemUid: "target",
 							},
-							action: "use",
-							effect: "keep",
-							outcome: tableFn(),
+							dragged: [
+								{
+									lineUid: "merge-line:5c85757919787e1ac31f58a2:dragged",
+									weight: 1,
+								},
+							],
 						},
 					}),
 				}),

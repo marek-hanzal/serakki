@@ -1,5 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperationParticipant } from "~/graph/type/GraphOperationParticipant";
@@ -29,9 +29,10 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
-				kind: P.union("line-item-outcome", "merge-item-outcome"),
+				kind: "line-item-outcome",
 				outcome: {
 					type: "item",
+					subject: "item",
 				},
 			},
 			({ outcome }) => outcome.quantity,
@@ -291,6 +292,7 @@ export const readGraphDiscoveryFn = (
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
 		if (operation.kind === "line") {
+			for (const uid of operation.selfItemUids ?? []) nodeIds.add(`item:${uid}`);
 			if (operation.reactionConditionUid !== undefined)
 				nodeIds.add(
 					readGraphLogicIdFn({
@@ -332,9 +334,6 @@ export const readGraphDiscoveryFn = (
 		}
 		if (operation.kind === "merge") {
 			if (operation.target !== undefined) nodeIds.add(operation.target);
-			if (operation.replacement !== undefined) nodeIds.add(operation.replacement);
-			if (operation.stackForm !== undefined) nodeIds.add(operation.stackForm);
-			if (operation.destination !== undefined) nodeIds.add(operation.destination);
 		}
 	}
 	return {

@@ -7,6 +7,7 @@ import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 
 const itemOutcome = {
 	type: "item",
+	subject: "item",
 	itemUid: "",
 	quantity: {
 		min: 1,

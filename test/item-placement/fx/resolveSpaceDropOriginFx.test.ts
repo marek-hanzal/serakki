@@ -14,40 +14,182 @@ it.each([
 	0.99,
 ])("chooses among present exact return portals before Previous portals (random %s)", (random) => {
 	const config = createMergeTestConfig({
-		rule: {
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "home",
+		lines: [
+			{
+				uid: "merge-line:3437bad191262c8d2470e286:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											type: "space",
+											spaceUid: "home",
+										},
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
 			},
-			effect: "keep",
+		],
+		rule: {
+			uid: "merge:3437bad191262c8d2470e286",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:3437bad191262c8d2470e286:dragged",
+					weight: 1,
+				},
+			],
 		},
 	});
 	config.items.target.merge = [
 		{
-			action: "space",
-			space: "previous",
-			effect: "keep",
+			uid: "merge:eb86073dad9664c05826b2e0",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:eb86073dad9664c05826b2e0:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items.target.lines.push({
+		uid: "merge-line:eb86073dad9664c05826b2e0:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: "previous",
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	config.items.blocker.merge = [
 		{
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "room-9",
-			},
-			effect: "keep",
+			uid: "merge:106b123bb720e2fcc13f5fb6",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:106b123bb720e2fcc13f5fb6:dragged",
+					weight: 1,
+				},
+			],
 		},
 		{
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "home",
-			},
-			effect: "keep",
+			uid: "merge:60f8078214d8f369cae4bfcf",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:60f8078214d8f369cae4bfcf:dragged",
+					weight: 1,
+				},
+			],
 		},
 	];
+	config.items.blocker.lines.push({
+		uid: "merge-line:60f8078214d8f369cae4bfcf:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: {
+									type: "space",
+									spaceUid: "home",
+								},
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
+	config.items.blocker.lines.push({
+		uid: "merge-line:106b123bb720e2fcc13f5fb6:dragged",
+		title: "dragged Merge",
+		enable: "condition:always",
+		disable: "condition:never",
+		input: [],
+		outcome: [
+			{
+				weight: 1,
+				enable: "condition:always",
+				disable: "condition:never",
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: {
+									type: "space",
+									spaceUid: "room-9",
+								},
+								enable: "condition:always",
+								disable: "condition:never",
+							},
+						],
+					},
+				],
+			},
+		],
+	});
 	const origin = Effect.runSync(
 		Effect.gen(function* () {
 			for (const [id, itemUid, x, space] of [
@@ -139,13 +281,53 @@ it.each([
 
 it("recognizes an already bound Inventory return without allocating a new room", () => {
 	const config = createMergeTestConfig({
-		rule: {
-			action: "space",
-			space: {
-				type: "inventory",
-				spaceUid: "room",
+		lines: [
+			{
+				uid: "merge-line:07e5f5cb1855bc276b512346:dragged",
+				title: "dragged Merge",
+				enable: "condition:always",
+				disable: "condition:never",
+				input: [],
+				outcome: [
+					{
+						weight: 1,
+						enable: "condition:always",
+						disable: "condition:never",
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											...{
+												type: "inventory",
+												spaceUid: "room",
+											},
+											owner: "merge-target",
+										},
+										enable: "condition:always",
+										disable: "condition:never",
+									},
+								],
+							},
+						],
+					},
+				],
 			},
-			effect: "keep",
+		],
+		rule: {
+			uid: "merge:07e5f5cb1855bc276b512346",
+			on: "received" as const,
+			first: "dragged",
+			dragged: [
+				{
+					lineUid: "merge-line:07e5f5cb1855bc276b512346:dragged",
+					weight: 1,
+				},
+			],
 		},
 	});
 	config.spaces = [

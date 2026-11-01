@@ -56,6 +56,7 @@ const reset: OutcomeSchema.Type = {
 	...constantOutcomeConditions,
 };
 const item: OutcomeSchema.Type = {
+	subject: "item" as const,
 	type: "item",
 	itemUid: "log",
 	quantity: {

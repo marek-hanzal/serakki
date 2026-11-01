@@ -4,6 +4,12 @@ import { match } from "ts-pattern";
 export namespace readItemLineUseUidFn {
 	export type Props =
 		| {
+				readonly type: "merge";
+				readonly uid: IdSchema.Type;
+				readonly lineUid: IdSchema.Type;
+				readonly branch: "dragged" | "target";
+		  }
+		| {
 				readonly type: "production" | "interval" | "lifetime";
 				readonly uid: IdSchema.Type;
 				readonly lineUid?: never;
@@ -19,6 +25,17 @@ export namespace readItemLineUseUidFn {
 export const readItemLineUseUidFn = (props: readItemLineUseUidFn.Props) =>
 	JSON.stringify(
 		match(props)
+			.with(
+				{
+					type: "merge",
+				},
+				({ type, uid, branch, lineUid }) => [
+					type,
+					uid,
+					branch,
+					lineUid,
+				],
+			)
 			.with(
 				{
 					type: "reaction",

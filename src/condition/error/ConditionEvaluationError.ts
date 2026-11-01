@@ -16,6 +16,7 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 		| "empty-ruleset"
 		| "missing-origin"
 		| "invalid-origin"
+		| "invalid-subject"
 		| "missing-subject"
 		| "missing-counter"
 		| "missing-group";

@@ -1,5 +1,3 @@
-import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
-import type { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 import { Context, type Effect } from "effect";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -9,11 +7,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { MergeRuntimeFx, MergeRuntimeError } from "~/item-merge/context/MergeRuntimeFx";
 
 export namespace ItemStackFx {
-	/** Nested Move/positioned outcomes settle transport admission before this boundary. */
-	export type Error = Exclude<
-		MergeRuntimeError,
-		MergeTransportUnavailableError | PreviousSpaceUnavailableError
-	>;
+	export type Error = MergeRuntimeError;
 	export type Props = {
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
