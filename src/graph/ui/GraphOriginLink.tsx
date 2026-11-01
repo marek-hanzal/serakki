@@ -19,10 +19,15 @@ const readLineOriginFn = (
 ): {
 	readonly sectionId: SectionId;
 	readonly productionUid?: string;
+	readonly reactionUid?: string;
 } => {
+	const executionRoot =
+		operation.execution?.type === "reaction"
+			? operation.executionSource?.slice(0, -2)
+			: operation.executionSource;
 	if (
-		operation.executionSource === undefined ||
-		!operation.executionSource.every((segment, index) => source[index] === segment)
+		executionRoot === undefined ||
+		!executionRoot.every((segment, index) => source[index] === segment)
 	)
 		return {
 			sectionId: "lines",
@@ -31,6 +36,7 @@ const readLineOriginFn = (
 		.returnType<{
 			readonly sectionId: SectionId;
 			readonly productionUid?: string;
+			readonly reactionUid?: string;
 		}>()
 		.with(
 			{
@@ -47,6 +53,15 @@ const readLineOriginFn = (
 			},
 			() => ({
 				sectionId: "interval",
+			}),
+		)
+		.with(
+			{
+				type: "reaction",
+			},
+			({ sourceUid }) => ({
+				sectionId: "reactions",
+				reactionUid: sourceUid,
 			}),
 		)
 		.with(
@@ -192,6 +207,14 @@ export const GraphOriginLink = ({
 								productionUid: P.string,
 							},
 							({ productionUid }) => productionUid,
+						)
+						.otherwise(() => undefined),
+					reactionUid: match(target)
+						.with(
+							{
+								reactionUid: P.string,
+							},
+							({ reactionUid }) => reactionUid,
 						)
 						.otherwise(() => undefined),
 					merge: operation.kind === "merge" ? Number(operation.source[3]) : undefined,

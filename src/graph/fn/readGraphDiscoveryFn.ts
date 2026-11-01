@@ -259,6 +259,14 @@ export const readGraphDiscoveryFn = (
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
 		if (operation.kind === "line") {
+			if (operation.reactionConditionUid !== undefined)
+				nodeIds.add(
+					readGraphLogicIdFn({
+						kind: "condition",
+						ownerItemUid: operation.owner.slice("item:".length),
+						uid: operation.reactionConditionUid,
+					}),
+				);
 			if (operation.showConditionUid !== undefined)
 				nodeIds.add(
 					readGraphLogicIdFn({

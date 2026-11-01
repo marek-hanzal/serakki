@@ -787,11 +787,52 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 						outcome: outputFn(a),
 					}),
 				],
+				reactions: [
+					{
+						uid: "R",
+						title: "Other owner",
+						conditionUid: "condition:always",
+						lines: [
+							{
+								lineUid: `B:${l}`,
+								weight: 1,
+							},
+						],
+					},
+				],
 			}),
 		},
 		{},
 	);
 	const boundUid = "P";
+	config.items[a]!.reactions = [
+		{
+			uid: "R",
+			title: "First reaction",
+			conditionUid: "condition:always",
+			lines: [
+				{
+					lineUid: l,
+					weight: 3,
+				},
+				{
+					lineUid: "second",
+					weight: 7,
+				},
+			],
+		},
+		{
+			uid: "R2",
+			title: "Second reaction",
+			conditionUid: "condition:never",
+			lines: [
+				{
+					lineUid: l,
+					weight: 1,
+				},
+			],
+		},
+	];
 	const collisionUid = JSON.stringify([
 		"production",
 		boundUid,
@@ -842,6 +883,16 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				influences: [
 					...config.items[a]!.influences,
 				].reverse(),
+				reactions: [
+					...config.items[a]!.reactions!,
+				]
+					.reverse()
+					.map((reaction) => ({
+						...reaction,
+						lines: [
+							...reaction.lines,
+						].reverse(),
+					})),
 				lines: [
 					...config.items[a]!.lines,
 				].reverse(),
@@ -856,6 +907,109 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		{},
 	);
 	const after = compileGraphFactsFn(prepareGameConfigFn(reordered));
+	const reactionOperationIds = [
+		a,
+		"B",
+	].map((ownerUid) =>
+		JSON.stringify([
+			"line-execution",
+			ownerUid,
+			JSON.stringify([
+				"reaction",
+				"R",
+				ownerUid === a ? l : `B:${l}`,
+			]),
+		]),
+	);
+	expect(before.operations.filter(({ id }) => reactionOperationIds.includes(id))).toHaveLength(2);
+	const trigger = before.edges.find(
+		(edge) =>
+			edge.kind === "reaction-condition" && edge.operationId === reactionOperationIds[0],
+	);
+	expect(trigger).toMatchObject({
+		to: readGraphLogicIdFn({
+			kind: "condition",
+			ownerItemUid: a,
+			uid: "condition:always",
+		}),
+		source: [
+			"items",
+			a,
+			"reactions",
+			0,
+			"conditionUid",
+		],
+	});
+	expect(after.edges.find(({ id }) => id === trigger?.id)?.source).toEqual([
+		"items",
+		a,
+		"reactions",
+		1,
+		"conditionUid",
+	]);
+	expect(before.operations.find(({ id }) => id === reactionOperationIds[0])).toMatchObject({
+		data: {
+			uid: l,
+		},
+		execution: {
+			sourceUid: "R",
+			type: "reaction",
+			conditionUid: "condition:always",
+			weight: 3,
+		},
+		executionSource: [
+			"items",
+			a,
+			"reactions",
+			0,
+			"lines",
+			0,
+		],
+	});
+	expect(after.operations.find(({ id }) => id === reactionOperationIds[0])).toMatchObject({
+		executionSource: [
+			"items",
+			a,
+			"reactions",
+			1,
+			"lines",
+			1,
+		],
+		execution: {
+			lineUid: l,
+			sourceUid: "R",
+			weight: 3,
+		},
+	});
+	expect(
+		before.operations.filter(
+			(operation) =>
+				operation.kind === "line" &&
+				operation.execution?.type === "reaction" &&
+				operation.owner === `item:${a}` &&
+				operation.execution.sourceUid === "R",
+		),
+	).toHaveLength(2);
+	expect(
+		compileGraphOperationIndexFn(before).participants.filter(
+			({ edgeId }) => edgeId === trigger?.id,
+		),
+	).toMatchObject([
+		{
+			role: "reference",
+			nodeId: trigger?.to,
+		},
+	]);
+	expect(
+		compileGraphOperationIndexFn(before).operations.find(
+			({ operation }) => operation.id === reactionOperationIds[0],
+		)?.sources,
+	).toEqual([
+		{
+			node: `item:${a}`,
+			role: "owner",
+		},
+	]);
 	expect(
 		after.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id),
 	).toEqual(before.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id));

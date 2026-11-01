@@ -87,7 +87,7 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			item: owner.item,
 			executionUid: target.executionUid,
 		});
-		if (line === undefined) {
+		if (line?.type !== "production") {
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.LineMissing));
 			continue;
 		}

@@ -76,6 +76,7 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 							"conditions",
 							"influences",
 							"counters",
+							"reactions",
 							"lines",
 							"production",
 							"interval",

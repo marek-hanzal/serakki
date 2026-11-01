@@ -2,6 +2,7 @@ import { RuleSetHelp } from "~/ruleset/ui/RuleSetHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
 import { InfluenceHelp } from "~/influence/ui/InfluenceHelp";
 import { CounterHelp } from "~/counter/ui/CounterHelp";
+import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -29,6 +30,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 	conditions: ConditionHelp.alternatives,
 	influences: InfluenceHelp.general,
 	counters: CounterHelp,
+	reactions: ReactionHelp,
 	lines: {
 		title: "Lines",
 		content: (

@@ -125,7 +125,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 			owner?.location.scope === LocationScopeEnumSchema.enum.Board ||
 			owner?.location.scope === "stack";
 
-		if (!returnRequested && ownerAcceptsInput && line !== undefined) {
+		if (!returnRequested && ownerAcceptsInput && line?.type === "production") {
 			const input = line.input[target.inputIndex];
 			if (
 				input !== undefined &&

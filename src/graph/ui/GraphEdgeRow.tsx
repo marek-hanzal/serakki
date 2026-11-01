@@ -141,6 +141,48 @@ const GraphOperationDetails = ({
 								/>
 							),
 						)
+						.with(
+							{
+								type: "reaction",
+							},
+							(reaction) => (
+								<>
+									<DetailFact
+										label="Reaction"
+										value={reaction.reactionTitle}
+									/>
+									<DetailFact
+										label="When it runs"
+										value="When its Condition becomes true; waits until a Line settles"
+									/>
+									<DetailFact
+										label="Trigger Condition"
+										value={
+											<GraphNodeReference
+												id={readGraphLogicIdFn({
+													kind: "condition",
+													ownerItemUid: operation.owner.slice(
+														"item:".length,
+													),
+													uid: reaction.conditionUid,
+												})}
+												node={nodes.find(
+													(node) =>
+														node.id ===
+														readGraphLogicIdFn({
+															kind: "condition",
+															ownerItemUid: operation.owner.slice(
+																"item:".length,
+															),
+															uid: reaction.conditionUid,
+														}),
+												)}
+											/>
+										}
+									/>
+								</>
+							),
+						)
 						.with(P.nullish, () => (
 							<DetailFact
 								label="Use"

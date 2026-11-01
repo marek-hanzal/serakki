@@ -13,7 +13,9 @@ export type GraphDiscoveryOperation = {
 			readonly lineUid: string;
 			readonly artworkUid?: string;
 			readonly executionUid?: string;
-			readonly consumer?: "production" | "interval" | "lifetime";
+			readonly consumer?: "production" | "interval" | "lifetime" | "reaction";
+			readonly reactionTitle?: string;
+			readonly reactionConditionUid?: string;
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
 			readonly trigger?: LineTriggerEnumSchema.Type;

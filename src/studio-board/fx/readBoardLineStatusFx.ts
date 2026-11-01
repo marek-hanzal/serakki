@@ -70,15 +70,16 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 		itemId: ownerItemId,
 		runtime,
 	});
+	const productionLines = readItemLineUsesFn({
+		item: owner.item,
+	}).filter((line) => line.type === "production");
 	const selected = readEffectiveLineFn({
 		ownerItemId,
 		ownerItem: owner.item,
 		runtime,
 	});
 	const queue =
-		readItemLineUsesFn({
-			item: owner.item,
-		}).length === 0
+		productionLines.length === 0
 			? undefined
 			: yield* resolveJobQueueFx({
 					owner,
@@ -122,138 +123,134 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 			};
 		}),
 	);
-	const lines = yield* Effect.forEach(
-		readItemLineUsesFn({
-			item: owner.item,
-		}).filter((line) => line.type === "production"),
-		(line) =>
-			Effect.gen(function* () {
-				const start = yield* resolveLineStartFx({
-					ownerItemId,
-					executionUid: line.uid,
-					runtime,
+	const lines = yield* Effect.forEach(productionLines, (line) =>
+		Effect.gen(function* () {
+			const start = yield* resolveLineStartFx({
+				ownerItemId,
+				executionUid: line.uid,
+				runtime,
+			});
+			const coverage = yield* readLineInputAutofillCoverageFx({
+				ownerItemId,
+				executionUid: line.uid,
+				runtime,
+			});
+			const ruleBlockers = readLineRuleBlockersFn({
+				line,
+				gate: start.run.availability,
+			});
+			const open = isLineAdmissionOpenFn({
+				owner,
+				executionUid: line.uid,
+			});
+			const enqueueBlockers: BoardLineStatusSchema.Type["lines"][number]["enqueue"]["blockers"] =
+				[
+					...ruleBlockers,
+				];
+			if (!open)
+				enqueueBlockers.push({
+					type: "owner-unavailable",
 				});
-				const coverage = yield* readLineInputAutofillCoverageFx({
-					ownerItemId,
-					executionUid: line.uid,
-					runtime,
+			if (!start.queue.available)
+				enqueueBlockers.push({
+					type: "queue-full",
 				});
-				const ruleBlockers = readLineRuleBlockersFn({
-					line,
-					gate: start.run.availability,
-				});
-				const open = isLineAdmissionOpenFn({
-					owner,
-					executionUid: line.uid,
-				});
-				const enqueueBlockers: BoardLineStatusSchema.Type["lines"][number]["enqueue"]["blockers"] =
-					[
-						...ruleBlockers,
-					];
-				if (!open)
-					enqueueBlockers.push({
-						type: "owner-unavailable",
-					});
-				if (!start.queue.available)
-					enqueueBlockers.push({
-						type: "queue-full",
-					});
-				const rejection = yield* assertLineEnqueueConditionsFx({
-					resolution: start,
-				}).pipe(
-					Effect.as(undefined),
-					Effect.catchTag("LineRunUnavailableError", (error) => Effect.succeed(error)),
-				);
-				enqueueBlockers.push(...readEnqueueRejectionBlockersFn(rejection));
-				const startBlockers: BoardLineStatusSchema.Type["lines"][number]["start"]["blockers"] =
-					[
-						...enqueueBlockers,
-					];
-				const inputs = start.run.input.map(({ resolution }, inputIndex) =>
-					match(resolution)
-						.returnType<BoardLineStatusSchema.Type["lines"][number]["inputs"][number]>()
+			const rejection = yield* assertLineEnqueueConditionsFx({
+				resolution: start,
+			}).pipe(
+				Effect.as(undefined),
+				Effect.catchTag("LineRunUnavailableError", (error) => Effect.succeed(error)),
+			);
+			enqueueBlockers.push(...readEnqueueRejectionBlockersFn(rejection));
+			const startBlockers: BoardLineStatusSchema.Type["lines"][number]["start"]["blockers"] =
+				[
+					...enqueueBlockers,
+				];
+			const inputs = start.run.input.map(({ resolution }, inputIndex) =>
+				match(resolution)
+					.returnType<BoardLineStatusSchema.Type["lines"][number]["inputs"][number]>()
+					.with(
+						{
+							type: "materials",
+						},
+						({ missingQuantity, ready }) => ({
+							inputIndex,
+							type: "materials",
+							ready,
+							missingQuantity,
+						}),
+					)
+					.with(
+						{
+							type: "counter",
+						},
+						({ ready, counterUid, cost, available, payer }) => ({
+							inputIndex,
+							type: "counter",
+							ready,
+							counterUid,
+							cost,
+							available,
+							payerItemId: payer?.itemId,
+							payerItemUid: payer?.itemUid,
+						}),
+					)
+					.exhaustive(),
+			);
+			for (const input of inputs) {
+				if (input.ready) continue;
+				startBlockers.push(
+					match(input)
+						.returnType<(typeof startBlockers)[number]>()
 						.with(
 							{
 								type: "materials",
+								missingQuantity: P.number.gt(0),
 							},
-							({ missingQuantity, ready }) => ({
+							({ inputIndex, missingQuantity }) => ({
+								type: "missing-material",
 								inputIndex,
-								type: "materials",
-								ready,
 								missingQuantity,
 							}),
 						)
-						.with(
-							{
-								type: "counter",
-							},
-							({ ready, counterUid, cost, available, payer }) => ({
-								inputIndex,
-								type: "counter",
-								ready,
-								counterUid,
-								cost,
-								available,
-								payerItemId: payer?.itemId,
-								payerItemUid: payer?.itemUid,
-							}),
-						)
-						.exhaustive(),
+						.otherwise(({ inputIndex }) => ({
+							type: "input-unavailable",
+							inputIndex,
+						})),
 				);
-				for (const input of inputs) {
-					if (input.ready) continue;
-					startBlockers.push(
-						match(input)
-							.returnType<(typeof startBlockers)[number]>()
-							.with(
-								{
-									type: "materials",
-									missingQuantity: P.number.gt(0),
-								},
-								({ inputIndex, missingQuantity }) => ({
-									type: "missing-material",
-									inputIndex,
-									missingQuantity,
-								}),
-							)
-							.otherwise(({ inputIndex }) => ({
-								type: "input-unavailable",
-								inputIndex,
-							})),
-					);
-				}
-				if (jobs.length > 0)
-					startBlockers.push({
-						type: "owner-busy",
-					});
-				if (start.hasPendingDeliveries)
-					startBlockers.push({
-						type: "pending-delivery",
-					});
-				return {
-					executionUid: line.uid,
-					title: line.title,
-					shown: start.run.show,
-					enabled: start.run.enable,
-					runtimeMs: start.run.runtimeMs ?? null,
-					inputsReady: inputs.every((input) => input.ready),
-					inputs,
-					ruleBlockers,
-					enqueue: {
-						allowed: enqueueBlockers.length === 0,
-						blockers: enqueueBlockers,
-					},
-					start: {
-						allowed: start.ready && startBlockers.length === 0,
-						blockers: startBlockers,
-					},
-					autofill: {
-						complete: coverage.type === "complete",
-						selectedItemCount: coverage.plan.entry.length,
-						missingQuantity: coverage.plan.remainingMissingQuantity,
-					},
-				};
-			}),
+			}
+			if (jobs.length > 0)
+				startBlockers.push({
+					type: "owner-busy",
+				});
+			if (start.hasPendingDeliveries)
+				startBlockers.push({
+					type: "pending-delivery",
+				});
+			return {
+				executionUid: line.uid,
+				title: line.title,
+				shown: start.run.show,
+				enabled: start.run.enable,
+				runtimeMs: start.run.runtimeMs ?? null,
+				inputsReady: inputs.every((input) => input.ready),
+				inputs,
+				ruleBlockers,
+				enqueue: {
+					allowed: enqueueBlockers.length === 0,
+					blockers: enqueueBlockers,
+				},
+				start: {
+					allowed: start.ready && startBlockers.length === 0,
+					blockers: startBlockers,
+				},
+				autofill: {
+					complete: coverage.type === "complete",
+					selectedItemCount: coverage.plan.entry.length,
+					missingQuantity: coverage.plan.remainingMissingQuantity,
+				},
+			};
+		}),
 	);
 	return {
 		ownerItemId,
@@ -274,9 +271,7 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 			requestId: request.id,
 			executionUid: request.executionUid,
 			lineTitle:
-				readItemLineUsesFn({
-					item: owner.item,
-				}).find((line) => line.uid === request.executionUid)?.title ?? null,
+				productionLines.find((line) => line.uid === request.executionUid)?.title ?? null,
 		})),
 		lines,
 	} satisfies BoardLineStatusSchema.Type;

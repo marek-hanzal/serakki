@@ -29,6 +29,7 @@ export const readItemConnectionQueryFn = (
 			"item-counter",
 			"counter-influence",
 			"line-condition",
+			"reaction-condition",
 			"line-influence",
 			"outcome-set-condition",
 			"outcome-condition",

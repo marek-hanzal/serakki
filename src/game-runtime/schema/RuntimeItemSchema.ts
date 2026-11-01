@@ -7,6 +7,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
+import { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
 
 /**
  * A hydrated live item that owns its current location.
@@ -29,6 +30,10 @@ export const RuntimeItemSchema = z
 		location: LocationSchema.describe("The current concrete location owned by this item."),
 		schedule: ScheduleStateSchema.optional(),
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
+		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
+		reactionSequence: NonNegativeIntegerSchema.optional().describe(
+			"Identity-owned Reaction random cursor, retained across in-place replacement independently of local observations.",
+		),
 		inventories: z
 			.record(IdSchema, IdSchema)
 			.optional()

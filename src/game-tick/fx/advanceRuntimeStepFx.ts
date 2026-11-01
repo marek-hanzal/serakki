@@ -1,4 +1,6 @@
 import { settleCountersFx } from "~/counter/fx/settleCountersFx";
+import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
+import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
@@ -159,6 +161,7 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
  * Frozen Jobs settle by stable ID, followed by timer reactions and one queue pass.
  * New timed work starts at this boundary; admitted instant work settles here too.
  * Nested Outcomes complete inside their caller's draft, never in a later Tick.
+ * Reaction waves observe those results before the one final Counter settlement.
  * Navigation history settles once before the next replayed step.
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
@@ -223,7 +226,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	draft = dispatched.runtime;
 	facts.push(...dispatched.facts);
 
-	const completed = yield* settleCountersFx({
+	const reacted = yield* settleReactionsFx({
 		...draft,
 		time: advanceGameTimeFn(stepStart.time),
 		...(draft.atmosphereBySpace === undefined
@@ -235,12 +238,22 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 					),
 				}),
 	});
+	facts.push(...reacted.facts);
+	const completed = yield* settleCountersFx(reacted.runtime);
 	facts.push(...completed.facts);
 	return {
 		facts,
+		reactions: {
+			evaluations: reacted.evaluations,
+			attempts: reacted.attempts,
+			waves: reacted.waves,
+			rejections: Number(reacted.limited),
+		},
 		runtime: settleRuntimeNavigationFn({
 			previousRuntime: stepStart,
 			runtime: completed.runtime,
 		}),
-	} satisfies RuntimeStepResult;
+	} satisfies RuntimeStepResult & {
+		readonly reactions: ReactionWork;
+	};
 });

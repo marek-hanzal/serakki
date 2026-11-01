@@ -24,6 +24,8 @@ const fromStateItemFx = Effect.fn("fromStateItemFx")(function* (state: StateItem
 		inventories: state.inventories,
 		schedule: state.schedule,
 		counters: state.counters,
+		reactions: state.reactions,
+		reactionSequence: state.reactionSequence,
 		revision: yield* createRevisionFx(),
 	} satisfies RuntimeItemSchema.Type;
 });

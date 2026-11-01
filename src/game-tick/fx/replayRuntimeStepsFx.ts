@@ -4,6 +4,7 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
+import type { ReactionWork } from "~/reaction/type/ReactionWork";
 
 interface ReplayRuntimeStepsProps {
 	readonly elapsedMs: number;
@@ -13,6 +14,7 @@ interface ReplayRuntimeStepsProps {
 interface ReplayRuntimeStepsResult {
 	readonly facts: readonly EngineFact[];
 	readonly runtime: RuntimeSchema.Type;
+	readonly reactions: ReactionWork;
 }
 
 /** Replays every fixed step over one locked runtime draft, retaining ordered facts. */
@@ -29,15 +31,29 @@ export const replayRuntimeStepsFx = Effect.fn("replayRuntimeStepsFx")(function* 
 	const totalSteps = elapsedMs / SimulationStepMs;
 	let draft = runtime;
 	const facts: EngineFact[] = [];
+	let evaluations = 0,
+		attempts = 0,
+		waves = 0,
+		rejections = 0;
 
 	for (let stepIndex = 0; stepIndex < totalSteps; stepIndex += 1) {
 		const step = yield* advanceRuntimeStepFx(draft);
 		draft = step.runtime;
 		facts.push(...step.facts);
+		evaluations += step.reactions.evaluations;
+		attempts += step.reactions.attempts;
+		waves += step.reactions.waves;
+		rejections += step.reactions.rejections;
 	}
 
 	return {
 		facts,
+		reactions: {
+			evaluations,
+			attempts,
+			waves,
+			rejections,
+		},
 		runtime: draft,
 	} satisfies ReplayRuntimeStepsResult;
 });

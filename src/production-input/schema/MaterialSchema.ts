@@ -13,6 +13,8 @@ import { ModeSchema } from "./ModeSchema";
  * owned state at start and discards the committed root at completion; `reserve`
  * retains the same live instance and relocates it after completion. Quantity
  * aggregates every item matched by the selector.
+ * Immediate consumers select available Board materials directly; Consume spends
+ * them in the atomic attempt and Reserve checks presence without relocation.
  */
 export const MaterialSchema = z
 	.object({
@@ -26,7 +28,7 @@ export const MaterialSchema = z
 		 * Canonical item accepted by this input.
 		 */
 		query: QuerySchema.describe(
-			"The required item and the search scope used by automatic material delivery. Manual delivery uses only the selector.",
+			"The required item and search scope. Production uses it for automatic delivery; Reaction selects available Board items immediately. Manual Production delivery uses only the selector.",
 		),
 		/**
 		 * Whether this input is consumed or temporarily reserved by the line.
@@ -38,7 +40,7 @@ export const MaterialSchema = z
 		 * remaining committed quantity no longer satisfies this input's minimum.
 		 */
 		mode: ModeSchema.default(ModeSchema.enum.Consume).describe(
-			"Whether this input is consumed or reserved; defaults to consume.",
+			"Consume spends the selected items. Production reserves retain and return them after work; an immediate Reaction reserve checks presence and leaves them in place. Defaults to consume.",
 		),
 		/**
 		 * Exact or bounded total amount accepted by this input.

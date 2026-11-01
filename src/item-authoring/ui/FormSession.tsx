@@ -41,6 +41,7 @@ export const FormSession = ({
 	ruleSetUid,
 	conditionUid,
 	counterUid,
+	reactionUid,
 	influenceUid,
 	productionUid,
 	resourceUid,
@@ -62,6 +63,7 @@ export const FormSession = ({
 	readonly ruleSetUid?: string;
 	readonly conditionUid?: string;
 	readonly counterUid?: string;
+	readonly reactionUid?: string;
 	readonly influenceUid?: string;
 	readonly productionUid?: string;
 	readonly resourceUid?: string;
@@ -90,6 +92,7 @@ export const FormSession = ({
 		ruleSetUid,
 		conditionUid,
 		counterUid,
+		reactionUid,
 		influenceUid,
 		defaultTitle,
 		create,
@@ -118,6 +121,7 @@ export const FormSession = ({
 			ruleSetUid,
 			conditionUid,
 			counterUid,
+			reactionUid,
 			influenceUid,
 			productionUid,
 		}),
@@ -136,6 +140,7 @@ export const FormSession = ({
 			ruleSetUid,
 			conditionUid,
 			counterUid,
+			reactionUid,
 			influenceUid,
 			productionUid,
 		],

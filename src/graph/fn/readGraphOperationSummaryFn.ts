@@ -34,9 +34,13 @@ export const readGraphOperationSummaryFn = (
 				title: data.title,
 				lineUid: data.uid,
 				artworkUid: execution?.type === "production" ? execution.artwork : undefined,
-				runtimeSeconds: execution === undefined ? undefined : execution.runtimeMs / 1000,
+				runtimeSeconds:
+					execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
 				executionUid: execution?.uid,
 				consumer: execution?.type,
+				reactionTitle: execution?.type === "reaction" ? execution.reactionTitle : undefined,
+				reactionConditionUid:
+					execution?.type === "reaction" ? execution.conditionUid : undefined,
 				default: execution?.default,
 				trigger: execution?.trigger,
 				...(execution?.terminationCause === undefined

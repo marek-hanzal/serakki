@@ -43,7 +43,12 @@ const linePresenceMotion = {
 
 interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly ownerItemUid: IdSchema.Type;
-	readonly line: ItemLineUse;
+	readonly line: Extract<
+		ItemLineUse,
+		{
+			type: "production";
+		}
+	>;
 	readonly runtimeMs: ItemLineUse["runtimeMs"] | undefined;
 	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
@@ -314,7 +319,7 @@ export const ItemLines = ({
 	disabled,
 	makeDisabled,
 }: {
-	readonly lines: readonly ItemLineUse[];
+	readonly lines: useItemDetailSceneController.Detail["lines"];
 	readonly detachedJobs: readonly useItemDetailSceneController.DetachedJob[];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];

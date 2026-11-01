@@ -6,6 +6,7 @@ import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeIt
 import { matchesQueryLocationFn } from "~/item-query/fn/matchesQueryLocationFn";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 /** Shared source eligibility for automatic delivery and the player's available stock count. */
 export const readLineInputAutofillSourcesFn = ({
@@ -13,7 +14,10 @@ export const readLineInputAutofillSourcesFn = ({
 	runtime,
 	query,
 }: {
-	readonly owner: BoardRuntimeItemSchema.Type;
+	readonly owner: {
+		readonly id: string;
+		readonly location: BoardLocationSchema.Type;
+	};
 	readonly runtime: RuntimeSchema.Type;
 	readonly query: QuerySchema.Type;
 }): readonly BoardRuntimeItemSchema.Type[] => {

@@ -468,6 +468,24 @@ const validateItemLogicReferencesFn = ({
 		}
 	}
 	const conditionUids = new Set(item.conditions.map(({ uid }) => uid));
+	for (const [index, reaction] of (item.reactions ?? []).entries()) {
+		if (conditionUids.has(reaction.conditionUid)) continue;
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				"items",
+				itemUid,
+				"reactions",
+				index,
+				"conditionUid",
+			],
+			source,
+			message: `Reaction ${reaction.title} references missing Item-local Condition ${reaction.conditionUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+			referenceId: reaction.conditionUid,
+		});
+	}
 	for (const [index, influence] of item.influences.entries()) {
 		if (conditionUids.has(influence.conditionUid)) continue;
 		diagnostics.push({
@@ -539,6 +557,20 @@ const validateItemLineUsesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const definitionUids = new Set(item.lines.map(({ uid }) => uid));
 	const references = [
+		...(item.reactions ?? []).flatMap(({ lines }, reactionIndex) =>
+			lines.map(({ lineUid }, index) => ({
+				lineUid,
+				path: [
+					"items",
+					itemUid,
+					"reactions",
+					reactionIndex,
+					"lines",
+					index,
+					"lineUid",
+				] satisfies DiagnosticPathSchema.Type,
+			})),
+		),
 		...(item.production?.lines ?? []).map((production, index) => ({
 			lineUid: production.lineUid,
 			path: [

@@ -124,6 +124,18 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			);
 			candidate.lines = lines;
 			const retained = new Set(lines.map(({ uid }) => uid));
+			if (owner.reactions !== undefined)
+				candidate.reactions = owner.reactions.flatMap((reaction) => {
+					const lines = reaction.lines.filter(({ lineUid }) => retained.has(lineUid));
+					return lines.length === 0
+						? []
+						: [
+								{
+									...reaction,
+									lines,
+								},
+							];
+				});
 			if (owner.production !== undefined)
 				candidate.production = {
 					...owner.production,

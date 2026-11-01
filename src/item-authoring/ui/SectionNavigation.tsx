@@ -62,6 +62,7 @@ const SectionGroups = [
 			"production",
 			"interval",
 			"lifetime",
+			"reactions",
 		],
 	},
 	{

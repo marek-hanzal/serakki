@@ -128,7 +128,7 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 		if (
 			(owner?.location.scope === LocationScopeEnumSchema.enum.Board ||
 				owner?.location.scope === "stack") &&
-			line !== undefined &&
+			line?.type === "production" &&
 			input?.type === TypeSchema.enum.Materials &&
 			!isLineInputClosedFn({
 				ownerItemId: owner.id,

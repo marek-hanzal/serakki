@@ -1,0 +1,350 @@
+import {
+	createReactionInputsConfigFn,
+	createReactionBlockedConfigFn,
+	createReactionCycleConfigFn,
+} from "./settleReactionsFx.test/fixture";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
+import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
+import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { useGameFx } from "~test/support/useGameFx";
+import {
+	addRuntimeItemFx,
+	createReactionConfigFn,
+	locationFn,
+	setCounterFn,
+	valueFn,
+} from "./settleReactionsFx.test/fixture";
+
+// Protect exact instance edges and saved observation history; evaluator primitive semantics already have their own proofs.
+it("observes source and target movement per instance, rearms on false and never replays saved active reactions", () => {
+	const config = createReactionConfigFn();
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "a",
+				itemUid: "source",
+				location: locationFn(0),
+			});
+			yield* spawnItemFx({
+				id: "b",
+				itemUid: "source",
+				location: locationFn(5),
+			});
+			yield* spawnItemFx({
+				id: "permit",
+				itemUid: "target",
+				location: locationFn(1),
+			});
+			const seed = yield* readRuntimeFx();
+			const first = yield* advanceRuntimeStepFx(seed);
+			expect([
+				valueFn(first.runtime, "a"),
+				valueFn(first.runtime, "b"),
+			]).toEqual([
+				1,
+				0,
+			]);
+			const stable = yield* advanceRuntimeStepFx(first.runtime);
+			expect(valueFn(stable.runtime, "a")).toBe(1);
+			const moved = {
+				...stable.runtime,
+				items: stable.runtime.items.map((item) =>
+					item.id === "permit"
+						? {
+								...item,
+								location: locationFn(4),
+							}
+						: item,
+				),
+			};
+			const second = yield* advanceRuntimeStepFx(moved);
+			expect([
+				valueFn(second.runtime, "a"),
+				valueFn(second.runtime, "b"),
+			]).toEqual([
+				1,
+				1,
+			]);
+			const saved = (yield* decodeSerakkiSaveFx(
+				encodeSerakkiSaveFn({
+					version: "1.0",
+					state: fromRuntimeFn({
+						runtime: second.runtime,
+					}),
+				}),
+			)).state;
+			const restored = yield* fromStateFx({
+				state: saved,
+			});
+			expect(
+				fromRuntimeFn({
+					runtime: restored,
+				}),
+			).toEqual(saved);
+			const loadedStep = yield* advanceRuntimeStepFx(restored);
+			expect([
+				valueFn(loadedStep.runtime, "a"),
+				valueFn(loadedStep.runtime, "b"),
+			]).toEqual([
+				1,
+				1,
+			]);
+			const ownerMoved = {
+				...loadedStep.runtime,
+				items: loadedStep.runtime.items.map((item) =>
+					item.id === "a"
+						? {
+								...item,
+								location: locationFn(3),
+							}
+						: item,
+				),
+			};
+			expect(valueFn((yield* advanceRuntimeStepFx(ownerMoved)).runtime, "a")).toBe(2);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+// Immediate inputs lack Production buffers; protect pending activation and exact atomic cohort allocation.
+it("waits for missing inputs, then pays once and fills narrow minima before broad optional supply", () => {
+	const config = createReactionInputsConfigFn();
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "owner",
+				itemUid: "source",
+				location: locationFn(0),
+			});
+			const rejected = yield* settleReactionsFx(yield* readRuntimeFx());
+			expect(rejected.attempts).toBe(1);
+			expect(valueFn(rejected.runtime, "owner", "energy")).toBe(10);
+			const restored = yield* fromStateFx({
+				state: fromRuntimeFn({
+					runtime: rejected.runtime,
+				}),
+			});
+			let stocked = yield* addRuntimeItemFx(restored, "near", "target", 1);
+			stocked = yield* addRuntimeItemFx(stocked, "far", "target", 4);
+			const applied = yield* settleReactionsFx(stocked);
+			expect(applied.attempts).toBe(1);
+			expect([
+				valueFn(applied.runtime, "owner", "energy"),
+				valueFn(applied.runtime, "owner"),
+			]).toEqual([
+				7,
+				1,
+			]);
+			expect(applied.runtime.items.map(({ id }) => id).sort()).toEqual([
+				"near",
+				"owner",
+			]);
+			expect(applied.runtime.items.find(({ id }) => id === "near")?.location).toEqual(
+				locationFn(1),
+			);
+			expect(applied.runtime.jobs).toEqual([]);
+			expect(applied.runtime.jobQueue).toEqual([]);
+			expect(
+				applied.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch,
+			).toEqual({
+				status: "fired",
+				sequence: 1,
+			});
+			expect((yield* settleReactionsFx(applied.runtime)).attempts).toBe(0);
+			const rearmed = yield* settleReactionsFx(
+				setCounterFn(applied.runtime, "owner", "gate", 0),
+			);
+			const pendingAgain = yield* settleReactionsFx(
+				setCounterFn(rearmed.runtime, "owner", "gate", 1),
+			);
+			expect(
+				pendingAgain.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch,
+			).toEqual({
+				status: "waiting",
+				sequence: 2,
+			});
+			const cancelled = yield* settleReactionsFx(
+				setCounterFn(pendingAgain.runtime, "owner", "gate", 0),
+			);
+			expect(
+				cancelled.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch.status,
+			).toBe("armed");
+			const events = projectCommittedEngineFactsFn({
+				previousRuntime: stocked,
+				runtime: applied.runtime,
+				facts: applied.facts,
+			});
+			expect(
+				events.some(
+					(event) => event.type === "item:consumed" && event.sourceItemId === "far",
+				),
+			).toBe(true);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+it("rolls back blocked payment and Outcomes, keeps the seeded choice and retries until output fits", () => {
+	const config = createReactionBlockedConfigFn();
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "owner",
+				itemUid: "source",
+				location: locationFn(0),
+			});
+			yield* spawnItemFx({
+				id: "material",
+				itemUid: "target",
+				location: locationFn(1),
+			});
+			yield* spawnItemFx({
+				id: "blocker",
+				itemUid: "blocker",
+				location: locationFn(2),
+			});
+			const seed = yield* readRuntimeFx();
+			const blocked = yield* settleReactionsFx(seed);
+			expect([
+				valueFn(blocked.runtime, "owner", "energy"),
+				valueFn(blocked.runtime, "owner"),
+			]).toEqual([
+				10,
+				0,
+			]);
+			expect(blocked.runtime.items.map(({ id }) => id)).toEqual(
+				seed.items.map(({ id }) => id),
+			);
+			expect(blocked.facts).toEqual([]);
+			expect(
+				blocked.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch,
+			).toEqual({
+				status: "waiting",
+				sequence: 1,
+			});
+			const freed = {
+				...blocked.runtime,
+				items: blocked.runtime.items.filter(({ id }) => id !== "blocker"),
+			};
+			const later = yield* settleReactionsFx(freed);
+			expect((yield* settleReactionsFx(blocked.runtime)).facts).toEqual([]);
+			expect(later.attempts).toBe(1);
+			expect(valueFn(later.runtime, "owner", "energy")).toBe(7);
+			expect(valueFn(later.runtime, "owner")).toBe(1);
+			expect(later.runtime.items.filter((item) => item.item.uid === "output")).toHaveLength(
+				2,
+			);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+// A content cycle must remain contained and must not resubmit its unchanged initial stimulus every Tick.
+it("admits the complete entry cohort but rejects a cyclic cascade as one phase and faults its entry windows", () => {
+	const cohortConfig = createReactionConfigFn({
+		width: 16,
+		height: 16,
+		source: {
+			reactions: [
+				{
+					uid: "watch",
+					title: "Watch",
+					conditionUid: "condition:always",
+					lines: [
+						{
+							lineUid: "react",
+							weight: 1,
+						},
+					],
+				},
+			],
+		},
+	});
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "seed",
+				itemUid: "source",
+				location: locationFn(0),
+			});
+			const seed = yield* readRuntimeFx();
+			const owner = seed.items[0];
+			if (owner === undefined) throw new Error("Missing cohort owner");
+			const population = ReactionAttemptLimit + 2;
+			const runtime = {
+				...seed,
+				items: Array.from(
+					{
+						length: population,
+					},
+					(_, index) => ({
+						...owner,
+						id: `cohort:${index}`,
+						location: locationFn(index % 16, Math.floor(index / 16)),
+					}),
+				),
+			};
+			const settled = yield* settleReactionsFx(runtime);
+			expect(settled.limited).toBe(false);
+			expect(settled.attempts).toBe(population);
+			expect(
+				settled.runtime.items.every((item) => item.reactions?.watch.status === "fired"),
+			).toBe(true);
+			expect((yield* settleReactionsFx(settled.runtime)).attempts).toBe(0);
+		}).pipe(
+			useGameFx({
+				config: cohortConfig,
+			}),
+		),
+	);
+	const config = createReactionCycleConfigFn();
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "owner",
+				itemUid: "source",
+				location: locationFn(0),
+			});
+			const rejected = yield* settleReactionsFx(yield* readRuntimeFx());
+			expect(rejected.limited).toBe(true);
+			expect(rejected.attempts).toBe(ReactionAttemptLimit + 1);
+			expect(valueFn(rejected.runtime, "owner", "energy")).toBe(0);
+			expect(rejected.facts).toEqual([]);
+			expect(rejected.runtime.items[0]?.reactions).toEqual({
+				up: {
+					status: "faulted",
+					sequence: 1,
+				},
+				down: {
+					status: "armed",
+					sequence: 0,
+				},
+			});
+			const next = yield* settleReactionsFx(rejected.runtime);
+			expect(next.limited).toBe(false);
+			expect(next.attempts).toBe(0);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});

@@ -27,6 +27,9 @@ describe("forceDeleteFx", () => {
 				id: "clock",
 				lines: [
 					createExpiryLine(waterOutput, "expiry:clock"),
+					createLine({
+						uid: "safe:clock",
+					}),
 				],
 			}),
 			lifetime: {
@@ -38,6 +41,34 @@ describe("forceDeleteFx", () => {
 					},
 				],
 			},
+			reactions: [
+				{
+					uid: "reaction:clock",
+					title: "Clock strike",
+					conditionUid: "condition:always",
+					lines: [
+						{
+							lineUid: "expiry:clock",
+							weight: 1,
+						},
+					],
+				},
+				{
+					uid: "reaction:retained",
+					title: "Still useful",
+					conditionUid: "condition:always",
+					lines: [
+						{
+							lineUid: "expiry:clock",
+							weight: 5,
+						},
+						{
+							lineUid: "safe:clock",
+							weight: 2,
+						},
+					],
+				},
+			],
 			interval: {
 				intervalMs: 1000,
 				lines: [
@@ -76,6 +107,17 @@ describe("forceDeleteFx", () => {
 			}),
 		);
 		expect(result.config.itemById.get("clock")).toMatchObject({
+			reactions: [
+				{
+					uid: "reaction:retained",
+					lines: [
+						{
+							lineUid: "safe:clock",
+							weight: 2,
+						},
+					],
+				},
+			],
 			lifetime: {
 				durationMs: 1000,
 				lines: [],
@@ -88,7 +130,11 @@ describe("forceDeleteFx", () => {
 				intervalMs: 1000,
 				lines: [],
 			},
-			lines: [],
+			lines: [
+				{
+					uid: "safe:clock",
+				},
+			],
 		});
 		expect(result.impact.removedLines).toEqual(
 			expect.arrayContaining([

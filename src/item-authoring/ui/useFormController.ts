@@ -59,6 +59,7 @@ export namespace useFormController {
 const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	...item,
 	counters: item.counters ?? [],
+	reactions: item.reactions ?? [],
 	lines: item.lines.map((line) => ({
 		...line,
 		description: line.description ?? "",

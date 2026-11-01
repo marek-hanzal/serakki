@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
 import { expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -42,6 +43,16 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 			completionOutput: {
 				...constantConditions,
 				...base.items.completionOutput,
+				counters: [
+					{
+						uid: "energy",
+						name: "energy",
+						title: "Energy",
+						initial: 5,
+						min: 0,
+						max: 10,
+					},
+				],
 				lifetime: {
 					durationMs: 100,
 					lines: [
@@ -64,6 +75,16 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 									{
 										type: "guaranteed",
 										outcome: [
+											{
+												type: "counter",
+												target: {
+													type: "self",
+												},
+												counterUid: "energy",
+												operation: "subtract",
+												amount: 1,
+												...constantOutcomeConditions,
+											},
 											{
 												type: "remove",
 												...constantOutcomeConditions,
@@ -155,12 +176,34 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 	expect(split.state.jobs).toEqual([]);
 	expect(split.commits).toHaveLength(2);
 	expect(grouped.commits).toHaveLength(1);
-	expect(split.commits[0]?.events).toContainEqual(
-		expect.objectContaining({
-			type: "item:spawned",
-			itemUid: "completionOutput",
-		}),
+	const spawned = split.commits[0]?.events.find((event) =>
+		isMatching(
+			{
+				type: "item:spawned",
+				itemUid: "completionOutput",
+			},
+			event,
+		),
 	);
+	if (spawned === undefined) throw new Error("Expected the split commit to expose the Item.");
+	expect(split.commits[1]?.events.filter((event) => event.type === "counter:changed")).toEqual([
+		{
+			type: "counter:changed",
+			itemId: spawned.itemId,
+			itemUid: "completionOutput",
+			counterUid: "energy",
+			previous: {
+				min: 0,
+				max: 10,
+				value: 5,
+			},
+			state: {
+				min: 0,
+				max: 10,
+				value: 4,
+			},
+		},
+	]);
 	expect(split.commits[1]?.events).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -181,5 +224,10 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 		grouped.commits
 			.flatMap((commit) => commit.events)
 			.filter((event) => event.type.startsWith("item:")),
+	).toEqual([]);
+	expect(
+		grouped.commits
+			.flatMap((commit) => commit.events)
+			.filter((event) => event.type === "counter:changed"),
 	).toEqual([]);
 });

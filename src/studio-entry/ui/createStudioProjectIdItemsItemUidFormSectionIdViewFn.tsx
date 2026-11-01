@@ -2,6 +2,7 @@ import { RuleSetsSection } from "~/item-authoring/ui/RuleSetsSection";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
 import { InfluencesSection } from "~/item-authoring/ui/InfluencesSection";
 import { CountersSection } from "~/item-authoring/ui/CountersSection";
+import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
 import { LinesSection } from "~/item-authoring/ui/LinesSection";
 import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -46,6 +47,7 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					.with("conditions", () => <ConditionsSection />)
 					.with("influences", () => <InfluencesSection />)
 					.with("counters", () => <CountersSection />)
+					.with("reactions", () => <ReactionsSection />)
 					.with("lines", () => <LinesSection />)
 					.with("production", () => {
 						return <ProductionSection />;

@@ -19,6 +19,7 @@ import { Form } from "~/item-authoring/ui/Form";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
 import { CountersSection } from "~/item-authoring/ui/CountersSection";
 import { RuleSetsSection } from "~/item-authoring/ui/RuleSetsSection";
+import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
@@ -573,12 +574,19 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const Probe = ({
 		section = "lines",
 	}: {
-		readonly section?: "lines" | "production" | "conditions" | "counters" | "rulesets";
+		readonly section?:
+			| "lines"
+			| "production"
+			| "conditions"
+			| "counters"
+			| "rulesets"
+			| "reactions";
 	}) => {
 		session = useFormSession();
 		if (section === "conditions") return <ConditionsSection />;
 		if (section === "counters") return <CountersSection />;
 		if (section === "rulesets") return <RuleSetsSection />;
+		if (section === "reactions") return <ReactionsSection />;
 		return section === "production" ? <ProductionSection /> : <LinesSection />;
 	};
 	const configured = ItemSchema.parse({
@@ -619,6 +627,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(duplicateUid).toBeTruthy();
 	expect(duplicateUid).not.toBe("line:original");
 	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
+	await act(async () => session?.form.setFieldValue("lines[1].title", "Draft action"));
 
 	await renderSection(<Probe section="conditions" />, "conditions");
 	const addCondition = container.querySelector<HTMLButtonElement>(
@@ -733,6 +742,61 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	});
 	expect(state.saveItem).not.toHaveBeenCalled();
 
+	await renderSection(<Probe section="reactions" />, "reactions");
+	const addReaction = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioItemReactionsCollection"] [data-ui="StudioCollectionAdd"]',
+	);
+	if (addReaction === null) throw new Error("Missing Add Reaction.");
+	await act(async () => addReaction.click());
+	const reactionUid = session.form.state.values.reactions[0]?.uid;
+	if (reactionUid === undefined) throw new Error("Missing draft Reaction.");
+	expect(
+		container.querySelector('[data-ui="ReactionFields"] [data-ui-invalid="true"]'),
+	).toBeNull();
+	const reactionName = container.querySelector<HTMLInputElement>(
+		`input[name="reaction-${reactionUid}-title"]`,
+	);
+	if (reactionName === null) throw new Error("Missing Reaction name.");
+	await changeInput(reactionName, "Respond to permission");
+	const addReactionLine = container.querySelector<HTMLButtonElement>(
+		'[data-ui="ReactionFields"] [data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionAdd"]',
+	);
+	if (addReactionLine === null) throw new Error("Missing Add Reaction Line.");
+	await act(async () => addReactionLine.click());
+	for (const [placeholder, action] of [
+		[
+			"Choose a Condition…",
+			"select draft permission",
+		],
+		[
+			"Choose a Line…",
+			"select draft action",
+		],
+	]) {
+		const picker = container.querySelector<HTMLInputElement>(
+			`[data-ui="ReactionFields"] input[placeholder="${placeholder}"]`,
+		);
+		if (picker === null) throw new Error(`Missing Reaction picker ${placeholder}.`);
+		await act(async () => picker.focus());
+		const option = document.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);
+		if (option === null) throw new Error(`Missing unsaved Reaction option ${action}.`);
+		await act(async () => option.click());
+	}
+	expect(session.form.state.values.reactions).toEqual([
+		{
+			uid: reactionUid,
+			title: "Respond to permission",
+			conditionUid,
+			lines: [
+				{
+					lineUid: duplicateUid,
+					weight: 1,
+				},
+			],
+		},
+	]);
+	expect(state.saveItem).not.toHaveBeenCalled();
+
 	await renderSection(<Probe section="production" />, "production");
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioProductionBindingsCollection"] [data-ui="StudioCollectionDuplicate"]',
@@ -788,6 +852,19 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		type: "counter",
 		counterUid,
 	});
+	expect(saved.reactions).toEqual([
+		{
+			uid: reactionUid,
+			title: "Respond to permission",
+			conditionUid,
+			lines: [
+				{
+					lineUid: duplicateUid,
+					weight: 1,
+				},
+			],
+		},
+	]);
 });
 
 beforeAll(() => {

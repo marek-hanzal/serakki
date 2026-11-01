@@ -49,7 +49,12 @@ export namespace useItemDetailSceneController {
 			readonly max?: number;
 		}[];
 		readonly itemUid: string;
-		readonly lines: readonly ItemLineUse[];
+		readonly lines: readonly Extract<
+			ItemLineUse,
+			{
+				type: "production";
+			}
+		>[];
 		readonly detachedJobs: readonly DetachedJob[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];

@@ -77,5 +77,26 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 			});
 		}
 	}
+	for (const reaction of item.reactions ?? []) {
+		for (const { lineUid, weight } of reaction.lines) {
+			const line = item.lines.find(({ uid }) => uid === lineUid);
+			if (line === undefined) continue;
+			executions.push({
+				...line,
+				uid: readItemLineUseUidFn({
+					type: "reaction",
+					uid: reaction.uid,
+					lineUid,
+				}),
+				lineUid,
+				weight,
+				type: "reaction",
+				sourceUid: reaction.uid,
+				trigger: "condition",
+				conditionUid: reaction.conditionUid,
+				reactionTitle: reaction.title,
+			});
+		}
+	}
 	return executions;
 };

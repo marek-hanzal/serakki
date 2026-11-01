@@ -14,6 +14,7 @@ This document owns implemented gameplay meaning. [`CONFIG.md`](CONFIG.md) owns a
   - [Item-owned Inventory spaces](#item-owned-inventory-spaces)
 - [Counters](#counters)
 - [Tick, jobs, and item lifetimes](#tick-jobs-and-item-lifetimes)
+- [Reactions](#reactions)
 - [Scheduled Line reactions](#scheduled-line-reactions)
   - [Line triggers and authoring](#line-triggers-and-authoring)
   - [Item Detail and Board clicks](#item-detail-and-board-clicks)
@@ -174,10 +175,11 @@ Each fixed step settles these phases in order:
 3. Advance the scheduled identities present at step start, in stable Item-ID order. For one owner, Interval precedes Lifetime. A replacement schedule starts earning time in the next step; an earlier reaction may cancel a later reaction by removing, replacing or stacking its owner.
 4. Make one ordered pass through the live Production queue. A start or useful material delivery claims that owner for the step. New timed work and transport earn time from the next step. A newly admitted zero-duration Job settles its Outcomes immediately; a blocked result remains a ready Job. Even instant completion admits no second request for the same owner in that pass.
 5. Advance world time and Atmosphere transitions.
-6. Settle all Counter limits from that shared post-step snapshot, then apply the prepared clamps together.
-7. Settle navigation history.
+6. Observe Item Reactions and close their bounded immediate cascades.
+7. Settle all Counter limits from that shared post-reaction snapshot, then apply the prepared clamps together.
+8. Settle navigation history.
 
-Every admitted Outcome and its nested interactions finish inside that phase's unpublished draft. There is no deferred Outcome queue or simulation wait for presentation. Finite queue/schedule cohorts and the shared Outcome cascade allowance bound one step; future timed work and unavailable or blocked Production remain explicit canonical state for later steps. Timer presence never changes queue cadence.
+Every admitted Outcome and its nested interactions finish inside that phase's unpublished draft. There is no deferred Outcome queue or simulation wait for presentation. Finite queue/schedule cohorts, the shared Outcome cascade allowance and the separate Reaction attempt limit bound one step; future timed work and unavailable or blocked Production remain explicit canonical state for later steps. Timer presence never changes queue cadence.
 
 Outcome Conditions for each start, completion and immediate reaction use that operation's pre-operation Runtime snapshot. Earlier lifecycle results in the same Tick are visible; partial changes within the current operation are not. A replay may include several complete fixed steps in one serialized transaction. Only its validated final Runtime and projected facts are published; failure or interruption publishes none of its partial steps.
 
@@ -225,13 +227,27 @@ Lifetime is a one-shot trigger, not an instruction to destroy its Item. The sche
 
 The selected Line decides the result. `remove` explicitly removes its owner; `stack` preserves it asleep beneath another form; `restore` restores its predecessor. A Line without an owner-changing Outcome leaves the Item alive at zero Lifetime. There is no final exhausted-Item scan, termination mode or hidden terminal work.
 
+## Reactions
+
+Each Item may bind named Reactions from one local Condition to a weighted pool of local Lines. Each exact live instance owns an activation window: observing true while armed opens a waiting window; an accepted success or no-op marks it fired. Missing inputs, unavailable Lines and blocked Outcomes leave it waiting. Observing false cancels a waiting window or rearms a completed one. Fresh forms begin armed, so an initially true Condition can activate in their first Reaction phase. Hydration restores the exact saved window without evaluating the Condition. Sleeping Stack forms retain their windows without running; Restore resumes them. In-place Replace initializes the replacement's observations but preserves the identity-owned random cursor, including when replacing with the same definition.
+
+Reactions run in every fixed step after ordinary Production/timer results, queue admission and world time/Atmosphere progression, before the one final Counter settlement. Commands are observed in the next running fixed step; pause does not run a hidden command-time Reaction pass. Final Counter clamps become observable in the next step. Batched replay includes this phase separately for every step, inside the ordinary single outer publication.
+
+One wave evaluates Conditions against one frozen Runtime in stable Item-ID and authored Reaction order, then attempts its captured activations in that order against the evolving draft. That captured stimulus remains valid for its turn even if an earlier activation in the same wave changed the world. The Line's own enable/disable, input readiness and Outcome Conditions use its actual attempt-start snapshot. Another wave observes the preceding complete wave's result. Intermediate true/false changes within one Line or one wave are not independently observed. Reaction outputs, including nested interactions and freshly created instances' Reactions, close inside the same Tick.
+
+Each waiting activation attempts at most once per fixed step, even if a later Reaction supplies its missing inputs in that same step. Readiness filters the weighted pool before one seeded draw. The activation ordinal pins its random stream across retries; an unchanged eligible pool selects the same Line, including when that Line's Outcome remains blocked. There is no automatic cycling through blocked candidates. A later false-to-true window receives a new ordinal. Invalid definitions/context and unexpected defects retain their error channel.
+
+Each immediate attempt pays exact Counter costs, selects disjoint available Board materials through the authored queries, consumes its selected materials, and applies Outcomes atomically. Required material minima precede optional range top-ups. Immediate Reserve checks presence and leaves the selected tools in place, without a Job, buffer, transport or retained reservation. A later block exposes none of that attempt's payments, consumption or effects. Waiting retains only the activation window, never an input plan or ownership claim.
+
+Every activation captured at phase entry may attempt once, regardless of the entry cohort's size. The step then allows at most 128 additional cascade attempts from newly opened windows. Unused entry opportunities cannot be spent by a cascade. On overflow, the complete Reaction phase's world changes and facts are discarded and a diagnostic identifies the rejected cascade. Only observations of the phase-entry world survive; all its waiting windows become faulted, including unattempted or innocent entry activations. Faulted is distinct from successful firing and remains quarantined until an observed false rearms it. The unchanged stimulus therefore does not replay the same cycle forever. Earlier ordinary Tick phases remain valid, and failure of a later phase still rolls back the whole enclosing transaction. There is no dependency Planner, invalidation registry or second Runtime store.
+
 ## Scheduled Line reactions
 
 `Item.interval` contains only `intervalMs` and an ordered pool of unique local `{ lineUid, weight }` references; `Item.lifetime` contains only `durationMs` and its own weighted reference pool. The same definition can be assigned to Production, Interval or Lifetime independently. Timers supply no additional work duration.
 
 Each pulse evaluates its referenced Lines against current availability and draws one eligible candidate by the `weight` on its Interval reference. Outcomes form one atomic attempt. An empty pool, unavailable Line or blocked Outcome consumes the pulse without partial changes, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. Selection and Outcome draws use distinct random streams, so selection cannot predetermine a Chance roll. A later pulse is a new attempt.
 
-Immediate Interval and Lifetime reactions support input-free Lines. Material and Counter inputs belong to Production admission; binding a definition with either input to an immediate consumer is rejected at authoring/config admission. Timers own no Job, request, delivery claim or material buffer.
+Immediate Interval and Lifetime reactions support input-free Lines. Binding a definition with Material or Counter inputs to either timer consumer is rejected at authoring/config admission; Production and Item Reactions support those inputs under their own admission rules. Timers own no Job, request, delivery claim or material buffer.
 
 `interval.intervalMs` and `lifetime.durationMs` are each at least 100 ms. Missing Lifetime means no one-shot trigger; missing Interval means no pulses. Both clocks advance while the exact form is not sleeping. Each referenced Line controls execution availability; an unavailable Line does not pause the timer. A fired Lifetime does not close Interval or Production admission.
 

@@ -358,6 +358,10 @@ describe("Game diagnostics", () => {
 			items: 187,
 			jobs: 180,
 			queuedJobs: 0,
+			reactionEvaluations: 12,
+			reactionAttempts: 3,
+			reactionWaves: 2,
+			reactionRejections: 0,
 		};
 		const retainedPerformanceListener = performanceListener;
 		performanceListener?.(sample);

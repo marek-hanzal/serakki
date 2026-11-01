@@ -52,14 +52,14 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		{
 			id: "materials-consume",
 			label: "Materials — Consume",
-			description: "Consume delivered items when production finishes.",
+			description: "Spend matching material items.",
 			icon: <Flame className="size-5" />,
 			onSelectFn: () => addInputFn(DraftDefaults.inputs.materials),
 		},
 		{
 			id: "materials-reserve",
 			label: "Materials — Reserve",
-			description: "Hold delivered items, then return them.",
+			description: "Require matching items without spending them.",
 			icon: <LockKeyhole className="size-5" />,
 			onSelectFn: () =>
 				addInputFn({
@@ -70,7 +70,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		{
 			id: "counter",
 			label: "Counter cost",
-			description: "Pay a fixed amount from one Item when the Job starts.",
+			description: "Pay a fixed amount from one Item when the Line starts.",
 			icon: <Gauge className="size-5" />,
 			onSelectFn: () => addInputFn(DraftDefaults.inputs.counter),
 		},
@@ -81,7 +81,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				description={
 					<Markdown>
 						{
-							"**Every input must be ready before Production starts.**\n\nMaterials must be delivered. Consumed materials disappear when the Job finishes; reserved materials return afterward. A Counter cost is paid once at the actual start, from one eligible Item. Queueing only checks availability; it does not pay or reserve a balance. Cancellation does not refund a paid cost.\n\nLeave the list empty if the Line needs nothing. Timer reactions use Lines without inputs."
+							"**Every input must be ready before the Line starts.**\n\nProduction delivers materials before starting a Job. Consumed materials disappear when work finishes; reserved materials return afterward. Queueing checks Counter affordability without paying or reserving a balance. A started Job pays once, and cancellation does not refund it.\n\nA Reaction takes matching materials directly from the Board. Consume spends them immediately; Reserve checks their presence and leaves them in place. Counter costs and Outcomes belong to the same attempt: a blocked result spends nothing. A missing input leaves the Reaction waiting; it tries again on a later tick while its Condition remains true.\n\nLeave the list empty if the Line needs nothing. Interval and Lifetime use input-free Lines."
 						}
 					</Markdown>
 				}

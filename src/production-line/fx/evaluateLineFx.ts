@@ -15,6 +15,7 @@ export namespace evaluateLineFx {
 		readonly executionUid: IdSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		readonly materialSource?: "buffers" | "world";
 	}
 	export interface Result {
 		readonly availability: evaluateConditionGateFx.Result;
@@ -33,6 +34,7 @@ export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
 	executionUid,
 	origin,
 	runtime,
+	materialSource,
 }: evaluateLineFx.Props) {
 	const availability = yield* evaluateConditionGateFx({
 		definitions,
@@ -44,6 +46,7 @@ export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
 	});
 	const input = yield* resolveLineInputsFx({
 		inputs: line.input,
+		materialSource,
 		ownerItemId,
 		executionUid,
 		origin,

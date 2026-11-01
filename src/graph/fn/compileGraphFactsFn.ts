@@ -243,15 +243,20 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		// JSON tuples avoid collisions between legal UIDs, separators and authored array indices.
 		const operation = operationId === undefined ? undefined : operationById.get(operationId);
 		const executionSource = operation?.kind === "line" ? operation.executionSource : undefined;
+		// Candidate uses share their Reaction header's trigger, independent of pool position.
+		const executionRoot =
+			operation?.kind === "line" && operation.execution?.type === "reaction"
+				? executionSource?.slice(0, -2)
+				: executionSource;
 		const isExecutionReference =
-			executionSource !== undefined &&
-			executionSource.every((part, index) => source[index] === part);
+			executionRoot !== undefined &&
+			executionRoot.every((part, index) => source[index] === part);
 		let localSource: Source = source;
 		if (operation !== undefined) localSource = source.slice(operation.source.length);
 		if (isExecutionReference)
 			localSource = [
 				"execution",
-				...source.slice(executionSource.length),
+				...source.slice(executionRoot.length),
 			];
 
 		edges.push({
@@ -626,10 +631,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		owner: string;
 		base: Source;
 	}) => {
-		const id = JSON.stringify([
-			execution === undefined ? "line" : "line-execution",
-			execution?.uid ?? line.uid,
-		]);
+		const id = JSON.stringify(
+			execution?.type === "reaction"
+				? [
+						"line-execution",
+						item.uid,
+						execution.uid,
+					]
+				: [
+						execution === undefined ? "line" : "line-execution",
+						execution?.uid ?? line.uid,
+					],
+		);
 		const executionSource = match(execution)
 			.returnType<Source | undefined>()
 			.with(undefined, () => undefined)
@@ -645,6 +658,23 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						({ uid }) => uid === execution.sourceUid,
 					),
 				],
+			)
+			.with(
+				{
+					type: "reaction",
+				},
+				({ sourceUid, lineUid }) => {
+					const index = (item.reactions ?? []).findIndex(({ uid }) => uid === sourceUid);
+					return [
+						...base,
+						"reactions",
+						index,
+						"lines",
+						item.reactions?.[index]?.lines.findIndex(
+							(reference) => reference.lineUid === lineUid,
+						) ?? -1,
+					];
+				},
 			)
 			.otherwise((execution) => [
 				...base,
@@ -664,6 +694,19 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			execution,
 			executionSource,
 		});
+		if (execution?.type === "reaction" && executionSource !== undefined) {
+			const triggerSource = [
+				...executionSource.slice(0, -2),
+				"conditionUid",
+			];
+			edgeFn(
+				owner,
+				logicNodeFn("condition", item.uid, execution.conditionUid, triggerSource),
+				"reaction-condition",
+				triggerSource,
+				id,
+			);
+		}
 		for (const [inputIndex, input] of line.input.entries()) {
 			const inputPath = [
 				...source,

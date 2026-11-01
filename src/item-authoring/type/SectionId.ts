@@ -11,6 +11,7 @@ const SectionIds = [
 	"production",
 	"interval",
 	"lifetime",
+	"reactions",
 	"connections",
 	"chain",
 	"paths",

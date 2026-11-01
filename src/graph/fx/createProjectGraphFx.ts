@@ -441,6 +441,12 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 									operationSummaries.map((operation, index) => ({
 										terms: [
 											operation.title,
+											...(operation.kind === "line" &&
+											operation.reactionTitle !== undefined
+												? [
+														operation.reactionTitle,
+													]
+												: []),
 										],
 										value: index,
 									})),
@@ -465,6 +471,12 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 									operationSummaries.map((operation, index) => ({
 										terms: [
 											operation.title,
+											...(operation.kind === "line" &&
+											operation.reactionTitle !== undefined
+												? [
+														operation.reactionTitle,
+													]
+												: []),
 											nodeTitles.get(operation.owner) ?? operation.owner,
 										],
 										relatedTerms: [

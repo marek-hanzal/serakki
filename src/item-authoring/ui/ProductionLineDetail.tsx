@@ -61,7 +61,7 @@ export const ProductionLineDetail = ({
 							content={
 								<Markdown>
 									{
-										"Every requirement must be ready before Production starts.\n\n- **Consumed materials** disappear when the Job finishes.\n- **Reserved materials** return afterward.\n- **Counter costs** are paid once at actual start by one eligible Item. Queueing does not pay or reserve a balance; cancelling started work does not refund it.\n"
+										"Every requirement must be ready before the Line starts.\n\nProduction delivers materials, spends consumed items and returns reserved tools after work. Counter costs are paid once at Job start; queueing does not pay, and cancelling started work does not refund it.\n\nA Reaction selects materials directly from the Board. Consume spends them immediately; Reserve checks presence without moving them. Its Counter payments and Outcomes form one atomic attempt, so a blocked result spends nothing. Missing inputs leave the Reaction waiting for a later tick while its Condition remains true."
 									}
 								</Markdown>
 							}

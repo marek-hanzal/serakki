@@ -31,7 +31,7 @@ export const readItemMaterialInputFx = Effect.fn("readItemMaterialInputFx")(func
 		item,
 		executionUid,
 	});
-	if (line === undefined) {
+	if (line?.type !== "production") {
 		return yield* Effect.fail(
 			new ItemLineUseNotFoundError({
 				itemId: ownerItemId,

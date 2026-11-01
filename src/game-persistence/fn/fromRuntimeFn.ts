@@ -6,6 +6,16 @@ const fromRuntimeItemFn = ({ item }: { readonly item: RuntimeItemSchema.Type }) 
 	id: item.id,
 	itemUid: item.item.uid,
 	location: item.location,
+	...(item.reactions === undefined
+		? {}
+		: {
+				reactions: structuredClone(item.reactions),
+			}),
+	...(item.reactionSequence === undefined
+		? {}
+		: {
+				reactionSequence: item.reactionSequence,
+			}),
 	...(item.counters === undefined
 		? {}
 		: {

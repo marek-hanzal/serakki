@@ -223,6 +223,7 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 							states: target.counters,
 						}),
 						mergeSequence: target.mergeSequence,
+						reactionSequence: target.reactionSequence,
 						inventories: target.inventories,
 						movementHoldId: target.movementHoldId,
 					};

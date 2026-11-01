@@ -153,6 +153,14 @@ const OperationSummary = ({
 								})),
 						)
 						.otherwise(() => []),
+					...(execution?.type === "reaction"
+						? [
+								{
+									field: "trigger",
+									uid: execution.conditionUid,
+								},
+							]
+						: []),
 				];
 				return (
 					<>
@@ -182,6 +190,13 @@ const OperationSummary = ({
 									({ weight }) => `When Lifetime ends · Weight ${weight}`,
 								)
 								.with(P.nullish, () => "Unbound Line definition")
+								.with(
+									{
+										type: "reaction",
+									},
+									(reaction) =>
+										`Reaction: ${reaction.reactionTitle} · Weight ${reaction.weight} · Waits until a Line settles`,
+								)
 								.exhaustive()}
 						</p>
 						<dl className="grid gap-1 text-xs">

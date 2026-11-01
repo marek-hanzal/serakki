@@ -80,7 +80,7 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 			item: owner.item,
 			executionUid: location.executionUid,
 		});
-		if (line === undefined) {
+		if (line?.type !== "production") {
 			lineIssues.push({
 				itemId: item.id,
 				location,

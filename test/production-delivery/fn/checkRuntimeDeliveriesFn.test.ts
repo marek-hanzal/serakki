@@ -16,12 +16,36 @@ import {
 describe("delivery invariant snapshot indexes", () => {
 	it("preserves admission precedence and places aggregate overflow after individual diagnostics", () => {
 		const owner = ownerFn();
+		owner.item = {
+			...owner.item,
+			reactions: [
+				{
+					uid: "reaction:line",
+					title: "React",
+					conditionUid: "condition:always",
+					lines: [
+						{
+							lineUid: "line",
+							weight: 1,
+						},
+					],
+				},
+			],
+		};
 		const closed = ownerFn("closed");
 		const nonBoard = storedFn("non-board");
 		const first = deliveryFn("first");
 		const missing = deliveryFn("missing", targetFn("absent", "absent", 9));
 		const offBoard = deliveryFn("off-board", targetFn(nonBoard.id, "absent", 9));
 		const line = deliveryFn("line-missing", targetFn(owner.id, "absent", 9));
+		const reaction = deliveryFn("reaction-target", {
+			...targetFn(owner.id),
+			executionUid: readItemLineUseUidFn({
+				type: "reaction",
+				uid: "reaction:line",
+				lineUid: "line",
+			}),
+		});
 		const slot = deliveryFn("slot-invalid", targetFn(owner.id, "line", 9));
 		const mismatch = {
 			...deliveryFn("selector-mismatch", targetFn(closed.id)),
@@ -47,6 +71,7 @@ describe("delivery invariant snapshot indexes", () => {
 			missing,
 			offBoard,
 			line,
+			reaction,
 			slot,
 			mismatch,
 			closedClaim,
@@ -78,6 +103,10 @@ describe("delivery invariant snapshot indexes", () => {
 			],
 			[
 				line,
+				"line-missing",
+			],
+			[
+				reaction,
 				"line-missing",
 			],
 			[

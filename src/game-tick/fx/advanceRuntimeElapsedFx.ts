@@ -1,5 +1,7 @@
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
+import type { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
+import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
@@ -34,6 +36,7 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| ReactionEvaluationError
 		| CounterEvaluationError
 		| ItemOutcomeMergeUnavailableError
 		| ConditionEvaluationError
@@ -62,11 +65,11 @@ export namespace advanceRuntimeElapsedFx {
 export const advanceRuntimeElapsedFx: (
 	props: AdvanceRuntimeElapsedProps,
 ) => Effect.Effect<
-	void,
+	ReactionWork,
 	advanceRuntimeElapsedFx.Error,
 	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx | ItemStackFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
-	yield* modifyRuntimeWithTransitionFx(
+	const modification = yield* modifyRuntimeWithTransitionFx(
 		(runtime) =>
 			Effect.gen(function* () {
 				const replay = yield* replayRuntimeStepsFx({
@@ -74,7 +77,7 @@ export const advanceRuntimeElapsedFx: (
 					runtime,
 				});
 				return [
-					undefined,
+					replay.reactions,
 					replay.runtime,
 					replay.facts,
 				] as const;
@@ -83,4 +86,5 @@ export const advanceRuntimeElapsedFx: (
 			navigationHistory: "settled",
 		},
 	);
+	return modification.result;
 });

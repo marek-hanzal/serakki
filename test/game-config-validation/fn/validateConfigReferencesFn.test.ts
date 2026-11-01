@@ -356,7 +356,37 @@ describe("completed config reference validation", () => {
 			},
 		});
 		const result = await compileItems({
-			[producer.uid]: producer,
+			[producer.uid]: {
+				...producer,
+				reactions: [
+					{
+						uid: "reaction:valid",
+						title: "Valid",
+						conditionUid: "condition:always",
+						lines: [
+							{
+								lineUid: "line:first",
+								weight: 1,
+							},
+						],
+					},
+					{
+						uid: "reaction:missing",
+						title: "Missing",
+						conditionUid: "condition:missing-reaction",
+						lines: [
+							{
+								lineUid: "line:first",
+								weight: 2,
+							},
+							{
+								lineUid: "line:missing-reaction",
+								weight: 3,
+							},
+						],
+					},
+				],
+			},
 		});
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
@@ -388,6 +418,38 @@ describe("completed config reference validation", () => {
 				],
 			}),
 		);
+		for (const [field, referenceId] of [
+			[
+				"conditionUid",
+				"condition:missing-reaction",
+			],
+			[
+				"lineUid",
+				"line:missing-reaction",
+			],
+		] as const)
+			expect(result.diagnostics).toContainEqual(
+				expect.objectContaining({
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					source: "/game/game.json",
+					path: [
+						"items",
+						producer.uid,
+						"reactions",
+						1,
+						...(field === "lineUid"
+							? [
+									"lines",
+									1,
+									field,
+								]
+							: [
+									field,
+								]),
+					],
+					referenceId,
+				}),
+			);
 	});
 
 	it("preserves set and leaf Condition reference paths across termination Lines and Merge outputs", async () => {

@@ -16,6 +16,7 @@ This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.m
 | `production-delivery` | Travel, claims, reconciliation and exact input settlement | [settleItemDeliveryRuntimeFx](../production-delivery/fx/settleItemDeliveryRuntimeFx.ts) |
 | `outcome` | Resolve all rolls first; apply resolved variants and report success/noop/block | [resolveOutcomeTableFx](../outcome/fx/resolveOutcomeTableFx.ts), [applyOutcomeFx](../outcome/fx/applyOutcomeFx.ts), [applyOutcomeTableFx](../outcome/fx/applyOutcomeTableFx.ts) |
 | `item-schedule` | Periodic pulses and one-shot Lifetime; atomic timer Line attempts | [advanceItemSchedulesFx](../item-schedule/fx/advanceItemSchedulesFx.ts), [attemptItemTimerLineFx](../item-schedule/fx/attemptItemTimerLineFx.ts) |
+| `reaction` | Item-local rising-edge Condition stimuli; immediate input-capable Line attempts | [ReactionSchema](../reaction/schema/ReactionSchema.ts) |
 | `production-authoring` | Shared controlled Line, Production, Input and Outcome fields | [LineFields](../production-authoring/ui/LineFields.tsx), [ProductionFields](../production-authoring/ui/ProductionFields.tsx) |
 
 ## Definitions, uses and identity
@@ -24,11 +25,15 @@ This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.m
 
 Interval and Lifetime are duration plus an ordered pool of unique `{ lineUid, weight }` references. Each consumer owns selection weight, so shared definitions can have different chances in different pools. Definitions contain enable/disable Conditions, inputs, Outcomes, a name and description. Production owns Artwork, show/hide, duration and duration Influences.
 
+Optional `Item.reactions` contains `{ uid, title, conditionUid, lines: [{ lineUid, weight }] }`. Each nonempty candidate pool references unique Lines on the same Item; its Condition is local too. Several Reactions may share definitions while retaining independent immutable UIDs and activation state. A fresh instance starts armed, so a true Condition opens a waiting activation in its first eligible Reaction phase. A saved instance resumes its exact state without dispatch during load. Selection weights belong to pool entries; no work duration, visibility, queue or Job belongs to a Reaction.
+
 The same Item owns its `ruleSets`, `conditions` and `influences`. References resolve only in those local definitions; UIDs may repeat on another Item. Runtime callers supply the authored Item explicitly to evaluation and Outcome resolution, independently of the physical origin or subject. A Merge replacement cannot change whose rules are being evaluated. Studio edits the three collections in Item sections within the same draft; its Condition and Influence pickers read that current draft directly.
 
 [readItemLineUseUidFn](../item-definition/fn/readItemLineUseUidFn.ts) encodes source type and source UID as a JSON tuple. Production uses its own UID; each timer uses the selected definition UID. Production queues, input slots and delivery targets use `executionUid`. Jobs also capture the actual `lineUid`, so accepted work can resolve its definition independently of later binding changes. The Default map stores plain Production UIDs. These identities must never be substituted for one another.
 
 [ItemLineUse](../item-definition/type/ItemLineUse.ts) is an ephemeral projection, not a second catalogue or persisted execution model. Jobs and pending requests belong only to Production.
+
+A Reaction candidate use encodes `['reaction', reaction.uid, lineUid]`; neither the Reaction UID nor candidate Line UID alone identifies that use. Its projection retains `conditionUid`, `reactionTitle` and the candidate weight without fabricated duration, Default or player interface. Graph additionally qualifies this Item-local identity by the definition owner.
 
 ## Shared evaluation and caller policy
 
@@ -36,7 +41,7 @@ The same Item owns its `ruleSets`, `conditions` and `influences`. References res
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
-Material inputs require Production's buffers and delivery lifecycle. Counter inputs require an exact payment from one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans every input against one snapshot, sharing only a call-local Counter budget. Interval and Lifetime accept input-free definitions; Item admission rejects either input type at the exact consumer reference. Counter changes may also be explicit saturating Outcomes; those never establish payment semantics.
+Production material inputs use its buffers and delivery lifecycle. Reaction material inputs instead read eligible direct Board instances, consuming the selected cohort or checking Reserve presence in the same immediate attempt. Counter inputs require an exact payment from one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans every input against one snapshot, sharing only call-local budgets. Interval and Lifetime accept input-free definitions; Item admission rejects either input type at the exact consumer reference. Counter changes may also be explicit saturating Outcomes; those never establish payment semantics. Input buffers, outbound delivery targets, Jobs and queued requests remain Production-only even when a Reaction references the same definition.
 
 ## Temporal and transaction boundaries
 
@@ -44,11 +49,13 @@ Enqueue accepts intent only, checking Counter affordability without spending or 
 
 Production captures its effective duration at start. Later availability and owned-material validity control progress; continuation does not recheck new-start supply. Commit and hydration require every active Job's complete paid cohort, including input quantities and consume/reserve scope. Ready completion retains earned output and current physical origin.
 
-Tick advances existing deliveries, freezes and advances active Jobs, settles their ready outputs, then applies timer reactions. One queue pass follows those results, independently of timers. A start or useful delivery claims its owner for that pass. Newly admitted timed work first earns time next step; zero-duration work settles its complete Outcome attempt at admission. Expected output blocks retain a ready Job. No consumer defers its admitted Outcomes to another Tick.
+Tick advances existing deliveries, freezes and advances active Jobs, settles their ready outputs, then applies timer attempts. One queue pass follows those results, independently of timers. Reaction settlement follows the clock/environment advance and precedes final Counter settlement. A start or useful delivery claims its owner for the queue pass. Newly admitted timed work first earns time next step; zero-duration work settles its complete Outcome attempt at admission. Expected output blocks retain a ready Job. No consumer defers its admitted Outcomes to another Tick.
 
 At each Interval pulse, its caller evaluates the candidates, chooses one eligible definition and applies Outcomes in one transaction. An unavailable Line or a blocked Outcome skips that pulse with no input mutation, pending request or retry queue. The saved pulse sequence supplies deterministic randomness; a later pulse is a new attempt. Interval adds no Job or work timer.
 
-Lifetime composes the same operations on its positive-to-zero transition, exactly once. Unavailable or blocked immediate reactions consume the event without partial changes or a hidden retry. Zero alone neither removes the Item nor closes another capability. Only an explicit owner-changing Outcome removes, stacks or restores it. Production completion and cancellation settle only their own work and material ownership.
+Lifetime composes the same operations on its positive-to-zero transition, exactly once. Unavailable or blocked timer attempts consume the event without partial changes or a hidden retry. Zero alone neither removes the Item nor closes another capability. Only an explicit owner-changing Outcome removes, stacks or restores it. Production completion and cancellation settle only their own work and material ownership.
+
+An armed Item Reaction opens one waiting activation while its Condition is true. Eligible requirements and inputs filter its weighted Line pool. Success or `noop` completes that activation; missing candidates or blocked Outcomes leave it waiting, without publishing a partial attempt. A waiting activation tries at most once per fixed step and reuses its activation seed. False cancels/rearms it; after completion a still-true Condition does not run it again. Newly opened activations may cascade within the same Tick under the Reaction owner's finite work bound. Activation state and sequence belong to the exact live Item and Reaction UID, independently of Production work.
 
 Outcome resolution precedes application for the entire selected set, preserving seeded draw order. [applyOutcomeFx](../outcome/fx/applyOutcomeFx.ts) owns one resolved-variant dispatch. One outermost Outcome table shares the bounded cascade allowance across its rolls and all nested Move/positioned-Item interactions. Rejection or interruption discards that allowance with the unpublished attempt; another independent attempt starts fresh. `success` and `noop` both settle accepted work. `block` exposes no candidate Runtime/effects; the caller rolls back the whole owning transition. Placement, missing destination, rejected output merge and stack-depth exhaustion are expected blocks. Invalid definitions, missing required context and unexpected defects retain their error channel.
 

@@ -21,6 +21,7 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 					ruleSetUid,
 					conditionUid,
 					counterUid,
+					reactionUid,
 					influenceUid,
 					productionUid,
 					input,
@@ -52,6 +53,7 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 						ruleSetUid={ruleSetUid}
 						conditionUid={conditionUid}
 						counterUid={counterUid}
+						reactionUid={reactionUid}
 						influenceUid={influenceUid}
 						productionUid={productionUid}
 						resourceUid={resourceUid}

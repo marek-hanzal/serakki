@@ -6,6 +6,7 @@ import { resolveInputRunFn } from "~/production-input/fn/resolveInputRunFn";
 import { resolveCounterInputFx } from "~/production-input/fx/resolveCounterInputFx";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
+import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 
 export namespace resolveLineInputsFx {
 	export interface Props {
@@ -14,6 +15,7 @@ export namespace resolveLineInputsFx {
 		readonly executionUid: string;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		readonly materialSource?: "buffers" | "world";
 	}
 	export type Result = readonly InputRun.Resolution[];
 }
@@ -25,7 +27,17 @@ export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
 	executionUid,
 	origin,
 	runtime,
+	materialSource = "buffers",
 }: resolveLineInputsFx.Props) {
+	const materials =
+		materialSource === "world"
+			? resolveQueryMaterialInputsFn({
+					inputs,
+					ownerItemId,
+					origin,
+					runtime,
+				})
+			: undefined;
 	const spent = new Map<string, number>();
 	const resolved: InputRun.Resolution[] = [];
 	for (const [inputIndex, input] of inputs.entries()) {
@@ -36,13 +48,14 @@ export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
 				},
 				(input) =>
 					Effect.succeed(
-						resolveInputRunFn({
-							input,
-							inputIndex,
-							ownerItemId,
-							executionUid,
-							runtime,
-						}),
+						materials?.get(inputIndex) ??
+							resolveInputRunFn({
+								input,
+								inputIndex,
+								ownerItemId,
+								executionUid,
+								runtime,
+							}),
 					),
 			)
 			.with(

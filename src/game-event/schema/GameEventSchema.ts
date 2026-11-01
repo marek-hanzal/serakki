@@ -239,7 +239,7 @@ const itemConsumedEventSchema = z
 		space: IdSchema.describe("The physical Space where this event occurred."),
 		sourceItemId: IdSchema,
 		itemUid: IdSchema,
-		sourceLocation: InputLocationSchema,
+		sourceLocation: z.union([InputLocationSchema, BoardLocationSchema]),
 	})
 	.strict();
 

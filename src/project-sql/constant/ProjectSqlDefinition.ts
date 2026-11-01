@@ -25,6 +25,8 @@ CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
 CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) AS owner_item_uid, line_uid, execution_uid, use_type,
  json_extract(json,'$.execution.sourceUid') AS source_uid,
+	json_extract(json,'$.execution.reactionTitle') AS reaction_title,
+	json_extract(json,'$.execution.conditionUid') AS reaction_condition_uid,
  json_extract(json,'$.execution.artwork') AS artwork_uid,
  json_extract(json,'$.execution.runtimeMs') AS runtime_ms,
  json_extract(json,'$.execution.weight') AS weight,
@@ -35,6 +37,18 @@ CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CAST(substr(CAST(
  json_extract(json,'$.execution') AS json
  FROM graph_operations WHERE execution_uid IS NOT NULL;
 CREATE INDEX line_uses_line ON line_uses(line_uid);
+CREATE TABLE reactions AS SELECT i.uid AS owner_item_uid, r.key AS reaction_index,
+ json_extract(r.value,'$.uid') AS uid, json_extract(r.value,'$.title') AS title,
+ json_extract(r.value,'$.conditionUid') AS condition_uid,
+ json_array('items',i.uid,'reactions',r.key) AS source_json, r.value AS json
+ FROM items i,json_each(i.json,'$.reactions') r;
+CREATE UNIQUE INDEX reactions_owner_uid ON reactions(owner_item_uid,uid);
+CREATE TABLE reaction_lines AS SELECT r.owner_item_uid, r.uid AS reaction_uid,
+ l.key AS line_index, json_extract(l.value,'$.lineUid') AS line_uid,
+ json_extract(l.value,'$.weight') AS weight,
+ json_insert(r.source_json,'$[#]','lines','$[#]',l.key) AS source_json, l.value AS json
+ FROM reactions r,json_each(r.json,'$.lines') l;
+CREATE UNIQUE INDEX reaction_lines_owner_uid ON reaction_lines(owner_item_uid,reaction_uid,line_uid);
 CREATE TABLE line_inputs AS SELECT l.uid AS line_uid, i.key AS input_index,
  l.item_uid AS owner_item_uid, json_extract(i.value,'$.type') AS type,
  json_extract(i.value,'$.query.selector.itemUid') AS item_uid,
@@ -136,9 +150,13 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		items: "One Item definition. uid is an authored definition UID, never a live instance ID. Optional capabilities yield NULL scalar columns.",
 		lines: "One atemporal Line definition. uid is project-unique; item_uid -> items.uid. enable_condition_uid/disable_condition_uid -> conditions.uid only together with this item_uid as conditions.owner_item_uid. No duration or selection weight belongs to this definition.",
 		line_uses:
-			"One bound use of a Line: production, interval or lifetime. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid is the engine execution identity; source_uid is the authored consumer identity. owner_item_uid -> items.uid qualifies show/hide Condition and Influence references; artwork_uid belongs only to Production. runtime_ms is work duration (timers execute immediately); timer scheduling is on items. weight is timer selection weight; production weight is NULL.",
+			"One bound use of a Line: production, interval, lifetime or reaction. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid identifies an exact consumer/candidate pair; source_uid is the authored consumer UID (Reaction UID, never its Line UID). owner_item_uid -> items.uid qualifies show/hide, reaction_condition_uid and Influence references; artwork_uid belongs only to Production. Reaction uses expose reaction_title, reaction_condition_uid and the candidate's authored weight; runtime_ms and is_default are NULL. Timers execute immediately; their scheduling is on items. Selection weight belongs to each Reaction or timer pool reference, never the shared Line.",
+		reactions:
+			"One Item-local Reaction header, keyed by (owner_item_uid,uid). condition_uid joins conditions on BOTH owner_item_uid and uid. Candidates live in reaction_lines, never a fabricated scalar line_uid on the header. source_json is the exact authored occurrence. A true activation remains waiting until success/noop; unavailable candidates or blocked Outcomes keep it pending, and false cancels/rearms it. No work duration, queue, Job or runtime pending state is projected.",
+		reaction_lines:
+			"One ordered weighted candidate in a Reaction, keyed by (owner_item_uid,reaction_uid,line_uid); line_index is its zero-based position. Join reactions on owner_item_uid + reaction_uid=uid and lines on owner_item_uid=item_uid + line_uid=uid. Match line_uses on use_type='reaction' AND owner_item_uid AND source_uid=reaction_uid AND line_uid. weight is authored relative selection weight, not a normalized probability. source_json points to reactions[index].lines[line_index]; it never implies that this candidate ran.",
 		line_inputs:
-			"One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_item_uid is the Line owner. type distinguishes materials and counter. Materials use item_uid -> items.uid, mode and quantity_min/max; NULL max means unbounded. Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters, with counter_target_type, optional counter_distance and counter_cost. One queried payer supplies the entire cost at Production start; this is not Item delivery or an inferred runtime payment. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
+			"One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_item_uid is the Line owner. type distinguishes materials and counter. Materials use item_uid -> items.uid, mode and quantity_min/max; NULL max means unbounded. Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters, with counter_target_type, optional counter_distance and counter_cost. One queried payer supplies the entire cost when the Line starts; this is not Item delivery or an inferred runtime payment. Production owns buffers/delivery; Reaction reads direct Board candidates. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
 		merges: "One authored directional Merge or receiver-owned transport, keyed by (item_uid,merge_index). item_uid,target_item_uid,result_item_uid -> items.uid. NULL target is valid for Space transport. Inspect json for destinations and full policy.",
 		outcome_sets:
 			"One alternative set per graph operation, keyed by (operation_id,set_index). operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_item_uid qualifies their enable/disable references into conditions.",

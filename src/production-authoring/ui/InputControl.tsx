@@ -7,7 +7,7 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 
-/** Edits the delivered material and its per-run quantity limits. */
+/** Edits a material requirement and its per-attempt quantity limits. */
 export const InputControl = ({
 	input,
 	issues = [],
@@ -24,7 +24,7 @@ export const InputControl = ({
 					description={
 						<Markdown>
 							{
-								"The item delivered into this input.\n\nProduction waits for **Minimum**, then takes up to **Maximum**. **Consume** removes them when production finishes; **Reserve** returns them afterward.\n"
+								"The matching material or tool required by this input.\n\nProduction delivers the selected items before work starts. **Consume** spends them; **Reserve** keeps them for the Job and returns them afterward.\n\nA Reaction selects available matching items directly from the Board. Consume spends them inside its immediate attempt; Reserve checks their presence and leaves them in place. Missing materials leave the Reaction waiting for a later tick while its Condition remains true."
 							}
 						</Markdown>
 					}
@@ -75,7 +75,7 @@ export const InputControl = ({
 							description={
 								<Markdown>
 									{
-										"Most items one run may consume or reserve.\n\nLeave empty to collect every available matching item. Material is selected once for each run; items appearing during delivery wait for the next run.\n"
+										"Most matching items one run may use.\n\nLeave empty to use every available match. Production selects its material cohort once; later arrivals wait for another run. A Reaction chooses its complete cohort at the start of its immediate attempt."
 									}
 								</Markdown>
 							}

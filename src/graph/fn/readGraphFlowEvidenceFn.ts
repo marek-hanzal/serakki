@@ -69,13 +69,29 @@ export const readGraphFlowEvidenceFn = (
 					: [
 							`Selection weight=${execution.weight}`,
 						]),
-				...(execution === undefined
-					? [
-							"Standalone definition; no execution binding",
-						]
-					: [
-							`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${execution.runtimeMs / 1000}; default=${execution.default}`,
-						]),
+				...match(execution)
+					.with(undefined, () => [
+						"Standalone definition; no execution binding",
+					])
+					.with(
+						{
+							type: "reaction",
+						},
+						(reaction) => [
+							`Reaction ${textFn(reaction.reactionTitle)}; uid=${reaction.sourceUid}; executionUid=${reaction.uid}`,
+							`Trigger Condition: ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									ownerItemUid: operation.owner.slice("item:".length),
+									uid: reaction.conditionUid,
+								}),
+							)}; pending until success or noop while true`,
+						],
+					)
+					.otherwise((execution) => [
+						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${execution.runtimeMs / 1000}; default=${execution.default}`,
+					]),
 				...LineConditionFields.map(
 					(field) =>
 						`${field} Condition: ${labelFn(
@@ -133,7 +149,7 @@ export const readGraphFlowEvidenceFn = (
 										ownerItemUid,
 										uid: input.counterUid,
 									}),
-								)}; cost=${input.cost}; one payer at Production start`;
+								)}; cost=${input.cost}; one payer when the Line starts`;
 							},
 						)
 						.exhaustive(),

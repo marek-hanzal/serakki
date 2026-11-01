@@ -184,7 +184,11 @@ export const projectCommittedEngineFactsFn = ({
 		if (
 			isMatching(
 				{
-					type: P.union("lifecycle:settled", GameEventEnumSchema.enum.ItemExpired),
+					type: P.union(
+						"lifecycle:settled",
+						GameEventEnumSchema.enum.ItemExpired,
+						GameEventEnumSchema.enum.CounterChanged,
+					),
 				},
 				candidate,
 			) &&

@@ -5,6 +5,7 @@ export const LineTriggerEnumSchema = z.enum([
 	"manual",
 	"clock-interval",
 	"item-termination",
+	"condition",
 ]);
 
 export type LineTriggerEnumSchema = typeof LineTriggerEnumSchema;

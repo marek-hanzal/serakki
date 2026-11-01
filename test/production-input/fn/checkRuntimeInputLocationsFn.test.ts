@@ -79,7 +79,31 @@ describe("checkRuntimeInputLocationsFn", () => {
 					})]: "home",
 				},
 				items: [
-					owner,
+					{
+						...owner,
+						item: {
+							...owner.item,
+							reactions: [
+								{
+									uid: "reaction:build",
+									title: "Build now",
+									lines: [
+										{
+											lineUid: "line:workshop:build",
+											weight: 1,
+										},
+									],
+									conditionUid: "condition:always",
+								},
+							],
+						},
+						reactions: {
+							"reaction:build": {
+								status: "armed",
+								sequence: 0,
+							},
+						},
+					},
 					inputItem({
 						id: "runtime:missing-owner",
 						ownerItemId: "runtime:missing",
@@ -88,6 +112,19 @@ describe("checkRuntimeInputLocationsFn", () => {
 						id: "runtime:missing-line",
 						lineUid: "line:missing",
 					}),
+					{
+						...inputItem({
+							id: "runtime:reaction-buffer",
+						}),
+						location: {
+							...inputItem({}).location,
+							executionUid: readItemLineUseUidFn({
+								type: "reaction",
+								uid: "reaction:build",
+								lineUid: "line:workshop:build",
+							}),
+						},
+					},
 					inputItem({
 						id: "runtime:invalid-slot",
 						inputIndex: 1,
@@ -118,6 +155,7 @@ describe("checkRuntimeInputLocationsFn", () => {
 
 		expect(result.issues.map((issue) => issue.type)).toEqual([
 			RuntimeCheckIssueEnumSchema.enum.InputOwnerMissing,
+			RuntimeCheckIssueEnumSchema.enum.InputLineMissing,
 			RuntimeCheckIssueEnumSchema.enum.InputLineMissing,
 			RuntimeCheckIssueEnumSchema.enum.InputSlotInvalid,
 			RuntimeCheckIssueEnumSchema.enum.InputSelectorMismatch,

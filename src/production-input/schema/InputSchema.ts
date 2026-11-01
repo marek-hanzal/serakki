@@ -3,7 +3,7 @@ import { z } from "zod";
 import { MaterialSchema } from "./MaterialSchema";
 import { CounterInputSchema } from "./CounterInputSchema";
 
-/** Production commits material ownership and exact Counter payments at start. */
+/** The consumer owns material commitment; Counter payments remain exact for every consumer. */
 export const InputSchema = z
 	.discriminatedUnion("type", [
 		MaterialSchema,
@@ -11,7 +11,8 @@ export const InputSchema = z
 	])
 	.meta({
 		id: "InputSchema",
-		description: "A delivered material or Counter payment required by a Line's Production use.",
+		description:
+			"A material requirement or exact Counter payment committed by a Line's consumer.",
 	});
 
 export type InputSchema = typeof InputSchema;

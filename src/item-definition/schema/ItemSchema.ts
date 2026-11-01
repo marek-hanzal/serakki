@@ -17,6 +17,7 @@ import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
+import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /**
  * An Item's independent authored capabilities and reusable Line definitions.
@@ -166,6 +167,12 @@ export const ItemSchema = z
 			),
 		lifetime: LifetimeSchema.optional(),
 		interval: IntervalSchema.optional(),
+		reactions: z.array(ReactionSchema)
+			.refine((entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Reaction UIDs must be unique within this Item.")
+			.optional()
+			.describe("This Item's one-shot rising-edge Condition-to-Line reactions.")
+			.meta({ "x-serakki-canonical-validation": ["unique-item-reaction-uids"] }),
 		production: z
 			.object({
 				maxQueueSize: PositiveIntegerSchema.default(1).describe(
@@ -204,14 +211,14 @@ export const ItemSchema = z
 						index,
 						"lineUid",
 					],
-					message: `Line ${line.title} requires Production inputs. Immediate reactions require input-free Lines.`,
+					message: `Line ${line.title} requires inputs. Interval and Lifetime require input-free Lines.`,
 				});
 			}
 	})
 	.meta({
 		id: "ItemSchema",
 		description:
-			"An ordinary Item with standalone Lines, optional Production, Lifetime and Interval.",
+			"An ordinary Item with standalone Lines, optional Production, Lifetime, Interval and Reactions.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

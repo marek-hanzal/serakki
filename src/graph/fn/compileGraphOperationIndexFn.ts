@@ -78,6 +78,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 			.with(
 				"rule-reference",
 				"line-condition",
+				"reaction-condition",
 				"line-influence",
 				"outcome-set-condition",
 				"outcome-condition",

@@ -55,7 +55,7 @@ export const CounterInputControl = ({
 				description={
 					<Markdown>
 						{
-							"The exact amount paid **once, when the Job starts**. For example, a cost of **2.5 Energy** requires one payer that can lose 2.5 without going below its current minimum.\n\nAdding a request to the queue checks affordability but takes nothing and reserves nothing. Start checks again. Cancelling a started Job does not refund the payment. Later balance changes do not stop paid work."
+							"The exact amount paid **once, when the Line starts**. For example, a cost of **2.5 Energy** requires one payer that can lose 2.5 without going below its current minimum.\n\nProduction checks affordability when queued and again at Job start. Queueing takes nothing and reserves nothing. Cancelling started work does not refund its payment, and later balance changes do not stop paid work.\n\nA Reaction pays inside its immediate attempt. If an input is missing or an Outcome blocks, that attempt spends nothing. The Reaction stays waiting and can try again on a later tick while its Condition remains true."
 						}
 					</Markdown>
 				}

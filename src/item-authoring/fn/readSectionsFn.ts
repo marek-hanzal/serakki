@@ -61,6 +61,11 @@ const FormSections = [
 		label: "Lifetime",
 		shortcut: "f",
 	},
+	{
+		id: "reactions",
+		label: "Reactions",
+		shortcut: "b",
+	},
 ] as const satisfies ReadonlyArray<SectionDescriptor>;
 
 const DetailSections = [

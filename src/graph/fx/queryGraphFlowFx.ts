@@ -29,6 +29,9 @@ const readSchedulerFn = (
 			{
 				type: "production",
 			},
+			{
+				type: "reaction",
+			},
 			() => undefined,
 		)
 		.with(

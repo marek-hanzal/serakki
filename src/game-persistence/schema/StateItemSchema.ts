@@ -5,6 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
+import { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
 
 /**
  * A persisted live item that owns its current location.
@@ -13,6 +14,8 @@ export const StateItemSchema = z
 	.object({
 		schedule: ScheduleStateSchema.optional(),
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
+		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
+		reactionSequence: NonNegativeIntegerSchema.optional(),
 		inventories: z
 			.record(IdSchema, IdSchema)
 			.optional()

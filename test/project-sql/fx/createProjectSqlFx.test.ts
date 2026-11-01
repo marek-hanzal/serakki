@@ -17,6 +17,23 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 	const config = prepareGameConfigFn(
 		configFn({
 			A: itemFn("A", {
+				reactions: [
+					{
+						uid: "edge",
+						title: "Warm up",
+						conditionUid: "condition:always",
+						lines: [
+							{
+								lineUid: "shared",
+								weight: 3,
+							},
+							{
+								lineUid: "unused",
+								weight: 5,
+							},
+						],
+					},
+				],
 				counters: [
 					{
 						uid: "energy",
@@ -121,6 +138,22 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				},
 			}),
 			B: itemFn("B", {
+				lines: [
+					lineFn("b-reaction"),
+				],
+				reactions: [
+					{
+						uid: "edge",
+						title: "Cool down",
+						conditionUid: "condition:always",
+						lines: [
+							{
+								lineUid: "b-reaction",
+								weight: 1,
+							},
+						],
+					},
+				],
 				counters: [
 					{
 						uid: "energy",
@@ -189,12 +222,12 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 		expect(JSON.parse(rows)).toMatchObject({
 			uid: "A",
 			definitions: 2,
-			uses: 2,
-			leaves: 3,
-			minimum: 3,
+			uses: 4,
+			leaves: 4,
+			minimum: 4,
 			conditions: 4,
 			condition_uids: 2,
-			qualified_gates: 2,
+			qualified_gates: 3,
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
 		const raw = await Effect.runPromise(
@@ -297,6 +330,81 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			minimum_inclusive: 0,
 			bound_influences: 1,
 		});
+		const reactions = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 8,
+				kind: "query",
+				format: "jsonl",
+				params: [],
+				query: `SELECT r.owner_item_uid,r.uid,r.title,c.title AS condition_title,l.uid AS line_uid,u.source_uid,u.runtime_ms,u.weight,u.is_default,rl.weight AS pool_weight,rl.source_json
+			FROM reactions r JOIN conditions c ON c.owner_item_uid=r.owner_item_uid AND c.uid=r.condition_uid
+			JOIN reaction_lines rl ON rl.owner_item_uid=r.owner_item_uid AND rl.reaction_uid=r.uid
+			JOIN lines l ON l.item_uid=rl.owner_item_uid AND l.uid=rl.line_uid
+			JOIN line_uses u ON u.use_type='reaction' AND u.owner_item_uid=r.owner_item_uid AND u.source_uid=r.uid AND u.line_uid=rl.line_uid ORDER BY r.owner_item_uid,rl.line_index`,
+			}),
+		);
+		expect(reactions.split("\n").map((row) => JSON.parse(row))).toEqual([
+			{
+				owner_item_uid: "A",
+				uid: "edge",
+				title: "Warm up",
+				condition_title: "Always",
+				line_uid: "shared",
+				source_uid: "edge",
+				runtime_ms: null,
+				weight: 3,
+				pool_weight: 3,
+				source_json: JSON.stringify([
+					"items",
+					"A",
+					"reactions",
+					0,
+					"lines",
+					0,
+				]),
+				is_default: null,
+			},
+			{
+				owner_item_uid: "A",
+				uid: "edge",
+				title: "Warm up",
+				condition_title: "Always",
+				line_uid: "unused",
+				source_uid: "edge",
+				runtime_ms: null,
+				weight: 5,
+				pool_weight: 5,
+				is_default: null,
+				source_json: JSON.stringify([
+					"items",
+					"A",
+					"reactions",
+					0,
+					"lines",
+					1,
+				]),
+			},
+			{
+				owner_item_uid: "B",
+				uid: "edge",
+				title: "Cool down",
+				condition_title: "Always",
+				line_uid: "b-reaction",
+				source_uid: "edge",
+				runtime_ms: null,
+				weight: 1,
+				pool_weight: 1,
+				source_json: JSON.stringify([
+					"items",
+					"B",
+					"reactions",
+					0,
+					"lines",
+					0,
+				]),
+				is_default: null,
+			},
+		]);
 	} finally {
 		await Effect.runPromise(owner.closeFx);
 	}

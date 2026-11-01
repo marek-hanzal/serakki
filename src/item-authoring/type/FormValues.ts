@@ -2,11 +2,12 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { InfluenceDraft } from "~/influence/type/InfluenceDraft";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
 	ItemSchema.Type,
-	"description" | "keywords" | "merge" | "lines" | "influences" | "counters"
+	"description" | "keywords" | "merge" | "lines" | "influences" | "counters" | "reactions"
 > & {
 	readonly description: string;
 	readonly keywords: string;
@@ -14,4 +15,5 @@ export type FormValues = Omit<
 	readonly merge?: ProductionDraft.Merge[];
 	readonly influences: InfluenceDraft[];
 	readonly counters: CounterSchema.Type[];
+	readonly reactions: ReactionSchema.Type[];
 };
