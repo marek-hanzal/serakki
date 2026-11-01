@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793549540478,
+	"revision": 1793556091117,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -566,12 +566,25 @@
 				"title": "Lotus Candelabrum",
 				"artworkUid": "zcjoikivecrca2wu2n0w1trm",
 				"emissive": {
-					"artworkUid": "zcjoikivecrca2wu2n0w1trm",
-					"color": "#FFD48A",
-					"intensity": 0.45,
+					"artworkUid": "pz2ijk6gibug2r7ey83gtgsl",
+					"color": "#FFD58F",
+					"intensity": 1.45,
 					"bloom": {
-						"intensity": 0.45,
-						"radius": 0.8
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "pz2ijk6gibug2r7ey83gtgsl",
+					"color": "#FFD58D",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -1058,12 +1071,25 @@
 				"title": "Eclipse Lantern",
 				"artworkUid": "q4q4gspirh0ymn1hxoe5n9yj",
 				"emissive": {
-					"artworkUid": "q4q4gspirh0ymn1hxoe5n9yj",
-					"color": "#FFC777",
-					"intensity": 0.6,
+					"artworkUid": "bjqj6si3dkfxksfamyt44z3m",
+					"color": "#FFE1A8",
+					"intensity": 1.3,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.75
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "bjqj6si3dkfxksfamyt44z3m",
+					"color": "#FFD18E",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -2230,12 +2256,25 @@
 					"influence": 0.6
 				},
 				"emissive": {
-					"artworkUid": "ou8lzg3gtx05gooueyhsybjf",
-					"color": "#FFF0D4",
-					"intensity": 6,
+					"artworkUid": "kqz2ht9a9vm4uspn672o8en1",
+					"color": "#FFD184",
+					"intensity": 1.8,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.5
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "kqz2ht9a9vm4uspn672o8en1",
+					"color": "#FFD17D",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -2389,12 +2428,25 @@
 				"title": "Shutter Lantern Diffuse",
 				"artworkUid": "k5147z9hc4iho7d17mydb89g",
 				"emissive": {
-					"artworkUid": "k5147z9hc4iho7d17mydb89g",
-					"color": "#FFD48A",
-					"intensity": 0.38,
+					"artworkUid": "vghcet6n6z129fyg7p7bk6ag",
+					"color": "#FFFFFF",
+					"intensity": 1.5,
 					"bloom": {
-						"intensity": 0.38,
-						"radius": 0.5
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "r10no0bq4kwxwr9ap4xiu23e",
+					"color": "#FFE2A6",
+					"intensity": 1,
+					"offset": {
+						"x": 64.66,
+						"y": -3.14
+					},
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.12
 					}
 				}
 			},
@@ -2708,14 +2760,27 @@
 			{
 				"uid": "c5734897-495b-4b16-9e86-a7a3f0f0a349",
 				"title": "Lit Enchanted Jack-o-Lantern",
-				"artworkUid": "r4sbj8d61qshrqn4szjwheyh",
+				"artworkUid": "k0eglmi8pa2y7xsijjtzgikm",
 				"emissive": {
-					"artworkUid": "r4sbj8d61qshrqn4szjwheyh",
-					"color": "#FFBD69",
-					"intensity": 0.55,
+					"artworkUid": "bur1epbvjz0b4kne3tbrje1d",
+					"color": "#FFD176",
+					"intensity": 1.3,
 					"bloom": {
-						"intensity": 0.55,
-						"radius": 1
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "r9v1fyg0wp303v46fjmb3a23",
+					"color": "#FFFFFF",
+					"intensity": 0.12,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -2853,12 +2918,25 @@
 					"influence": 0.6
 				},
 				"emissive": {
-					"artworkUid": "x8q9z119l8zywy8w69h3l5op",
-					"color": "#FFFFFF",
-					"intensity": 0.9,
+					"artworkUid": "kpq17b8ogtfumlj7pn1xm1ac",
+					"color": "#FFCE7A",
+					"intensity": 1.35,
 					"bloom": {
-						"intensity": 1.15,
-						"radius": 0.8
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "kpq17b8ogtfumlj7pn1xm1ac",
+					"color": "#FFCC7F",
+					"intensity": 0.08,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -2955,12 +3033,25 @@
 				"title": "Twisted Brass Candelabrum With Purple Candles",
 				"artworkUid": "ajgfjydh1xhlsauax6yt10iy",
 				"emissive": {
-					"artworkUid": "ajgfjydh1xhlsauax6yt10iy",
-					"color": "#FFC778",
-					"intensity": 0.48,
+					"artworkUid": "qav50lis9kntsk6ac21hwpn7",
+					"color": "#FFD08A",
+					"intensity": 1.5,
 					"bloom": {
-						"intensity": 0.48,
-						"radius": 1
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "qav50lis9kntsk6ac21hwpn7",
+					"color": "#FFD28C",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -3003,12 +3094,25 @@
 				"title": "Green Glass Sconce",
 				"artworkUid": "l97itolbqdgkhoby8driguc4",
 				"emissive": {
-					"artworkUid": "l97itolbqdgkhoby8driguc4",
-					"color": "#C9DBA3",
-					"intensity": 0.35,
+					"artworkUid": "j5d294bvl714ufoaatcktzk1",
+					"color": "#D5E9AD",
+					"intensity": 0.85,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.6
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "j5d294bvl714ufoaatcktzk1",
+					"color": "#D7F1A8",
+					"intensity": 0.08,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -3298,12 +3402,25 @@
 				"title": "Everlasting Campfire",
 				"artworkUid": "rzzqso9ziloiqmqwlq98fydv",
 				"emissive": {
-					"artworkUid": "rzzqso9ziloiqmqwlq98fydv",
-					"color": "#FFE0B8",
-					"intensity": 3.84,
+					"artworkUid": "uybkm6ufr09kqa0v0b9x9rbd",
+					"color": "#FFC982",
+					"intensity": 1.65,
 					"bloom": {
-						"intensity": 0.65,
-						"radius": 1
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "uybkm6ufr09kqa0v0b9x9rbd",
+					"color": "#FFB964",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -3426,12 +3543,25 @@
 				"title": "Lit Purple Candle",
 				"artworkUid": "gajb9e08yyk7njw0n1luk4c0",
 				"emissive": {
-					"artworkUid": "gajb9e08yyk7njw0n1luk4c0",
-					"color": "#FFE9BE",
-					"intensity": 0.396,
+					"artworkUid": "a3o47pk7k7krfeh8x3atl7za",
+					"color": "#FFD992",
+					"intensity": 1.4,
 					"bloom": {
-						"intensity": 0.5,
-						"radius": 0.75
+						"intensity": 0.28,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "a3o47pk7k7krfeh8x3atl7za",
+					"color": "#FFC97B",
+					"intensity": 0.08,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.24,
+						"radius": 0.1
 					}
 				}
 			},
@@ -53570,7 +53700,7 @@
 			"d5t3k0nb7h2kuurk2wrd8lzd": {
 				"uid": "d5t3k0nb7h2kuurk2wrd8lzd",
 				"title": "Candelabrum — Lit",
-				"description": "Three warm flames burn for one minute, until the candles have melted down to their cups.",
+				"description": "Three warm flames burn for five minutes, until the candles have melted down to their cups.",
 				"keywords": "candelabrum candles fire svícen hořící svíčky",
 				"ui": "simple-production",
 				"trigger": "open",
@@ -53580,7 +53710,7 @@
 					"materialUid": "eaccedee-99fe-44b2-ba45-d8f7008e915b"
 				},
 				"lifetime": {
-					"durationMs": 60000,
+					"durationMs": 300000,
 					"lines": [
 						{
 							"lineUid": "yjeb6zqhf6ma2t07pjrwxfpu",
@@ -53679,7 +53809,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFC866",
+						"intensity": 0.5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFC866",
+							"strength": 1
+						},
+						"radius": 3
+					}
+				}
 			},
 			"d7brgj8kx7gdejtb9xo19c9n": {
 				"uid": "d7brgj8kx7gdejtb9xo19c9n",
@@ -53749,7 +53897,7 @@
 			"df5ollb363jh3o392jpk1qo4": {
 				"uid": "df5ollb363jh3o392jpk1qo4",
 				"title": "Lotus Candelabrum",
-				"description": "Three small flames warm the quiet around this lotus-shaped candelabrum.",
+				"description": "Three small flames warm the quiet around this lotus-shaped candelabrum. The candles burn for five minutes.",
 				"ui": "simple-production",
 				"trigger": "open",
 				"progress": "default",
@@ -53758,7 +53906,7 @@
 					"materialUid": "e702e603-3999-4738-8032-73bc14cdd0cb"
 				},
 				"lifetime": {
-					"durationMs": 100,
+					"durationMs": 300000,
 					"lines": [
 						{
 							"lineUid": "309232eb-00cc-42c9-b21e-2babe8476698",
@@ -53857,7 +54005,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFD48A",
+						"intensity": 0.45,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFD48A",
+							"strength": 1
+						},
+						"radius": 3
+					}
+				}
 			},
 			"dfmjvl9jxalun69niugexabk": {
 				"uid": "dfmjvl9jxalun69niugexabk",
@@ -64001,7 +64167,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFD592",
+						"intensity": 1,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFD592",
+							"strength": 1
+						},
+						"radius": 4
+					}
+				}
 			},
 			"gohic2b8s1kdbu7axhmh7m7d": {
 				"uid": "gohic2b8s1kdbu7axhmh7m7d",
@@ -77948,7 +78132,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFEAC4",
+						"intensity": 1.2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFEAC4",
+							"strength": 1
+						},
+						"radius": 4
+					}
+				}
 			},
 			"kqvmlurf1rvr5s476uwa1jma": {
 				"uid": "kqvmlurf1rvr5s476uwa1jma",
@@ -84142,7 +84344,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFD592",
+						"intensity": 0.8,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFD592",
+							"strength": 1
+						},
+						"radius": 3.5
+					}
+				}
 			},
 			"mmo87xbzcpkn15vsxmpqapqi": {
 				"uid": "mmo87xbzcpkn15vsxmpqapqi",
@@ -86296,7 +86516,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFE1AC",
+						"intensity": 0.65,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFE1AC",
+							"strength": 1
+						},
+						"radius": 3.5
+					}
+				}
 			},
 			"ne8x68xsxv4ioy613xnhhg8p": {
 				"uid": "ne8x68xsxv4ioy613xnhhg8p",
@@ -93655,7 +93893,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFE2A6",
+						"intensity": 0.45,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFE2A6",
+							"strength": 1
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"oolclv5gy2f9i70mpvvs7jsd": {
 				"uid": "oolclv5gy2f9i70mpvvs7jsd",
@@ -93933,7 +94189,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFD48A",
+						"intensity": 1,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFD48A",
+							"strength": 1
+						},
+						"radius": 4
+					}
+				}
 			},
 			"ox92zpksrjdk81jcrv6za16n": {
 				"uid": "ox92zpksrjdk81jcrv6za16n",
@@ -103546,7 +103820,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFBD69",
+						"intensity": 0.4,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFBD69",
+							"strength": 1
+						},
+						"radius": 3
+					}
+				}
 			},
 			"s885duao5h4wqjppwb6jkcns": {
 				"uid": "s885duao5h4wqjppwb6jkcns",
@@ -111952,7 +112244,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFC778",
+						"intensity": 0.5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFC778",
+							"strength": 1
+						},
+						"radius": 3
+					}
+				}
 			},
 			"u4gcqmxkqlzteew40jyq1xcr": {
 				"uid": "u4gcqmxkqlzteew40jyq1xcr",
@@ -112607,7 +112917,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFE0AD",
+						"intensity": 1.2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFE0AD",
+							"strength": 1
+						},
+						"radius": 4
+					}
+				}
 			},
 			"uhybtj1y0oy07iviwse3z6g8": {
 				"uid": "uhybtj1y0oy07iviwse3z6g8",
@@ -117266,7 +117594,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFE1AC",
+						"intensity": 0.25,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFE1AC",
+							"strength": 1
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"w6vq9yw5xx4jtckgszv6g4yg": {
 				"uid": "w6vq9yw5xx4jtckgszv6g4yg",
@@ -133998,6 +134344,66 @@
 			"uid": "fp92e1ftw2fxu2i0zhv07dqt",
 			"type": "artwork",
 			"title": "Dusk Veils"
+		},
+		{
+			"uid": "kqz2ht9a9vm4uspn672o8en1",
+			"type": "artwork",
+			"title": "Torch Flame Emissive"
+		},
+		{
+			"uid": "kpq17b8ogtfumlj7pn1xm1ac",
+			"type": "artwork",
+			"title": "Campfire Flame Emissive"
+		},
+		{
+			"uid": "uybkm6ufr09kqa0v0b9x9rbd",
+			"type": "artwork",
+			"title": "Everlasting Campfire Embers Emissive"
+		},
+		{
+			"uid": "a3o47pk7k7krfeh8x3atl7za",
+			"type": "artwork",
+			"title": "Purple Candle Flame Emissive"
+		},
+		{
+			"uid": "pz2ijk6gibug2r7ey83gtgsl",
+			"type": "artwork",
+			"title": "Lotus Candelabrum Flames Emissive"
+		},
+		{
+			"uid": "qav50lis9kntsk6ac21hwpn7",
+			"type": "artwork",
+			"title": "Twisted Candelabrum Flames Emissive"
+		},
+		{
+			"uid": "bur1epbvjz0b4kne3tbrje1d",
+			"type": "artwork",
+			"title": "Jack O Lantern Carved Openings Emissive"
+		},
+		{
+			"uid": "j5d294bvl714ufoaatcktzk1",
+			"type": "artwork",
+			"title": "Green Glass Sconce Glass Emissive"
+		},
+		{
+			"uid": "bjqj6si3dkfxksfamyt44z3m",
+			"type": "artwork",
+			"title": "Eclipse Lantern Star Panes Emissive"
+		},
+		{
+			"uid": "r10no0bq4kwxwr9ap4xiu23e",
+			"type": "artwork",
+			"title": "Shutter Lantern Diffuse Glow Beam"
+		},
+		{
+			"uid": "r9v1fyg0wp303v46fjmb3a23",
+			"type": "artwork",
+			"title": "Jack O Lantern Magic Glow"
+		},
+		{
+			"uid": "vghcet6n6z129fyg7p7bk6ag",
+			"type": "artwork",
+			"title": "Shutter Lantern Diffuse Aperture Emissive"
 		}
 	],
 	"notes": {
