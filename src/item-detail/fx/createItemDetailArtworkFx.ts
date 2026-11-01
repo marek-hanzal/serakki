@@ -3,13 +3,16 @@ import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmos
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
+import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisualFx";
 
 export namespace createItemDetailArtworkFx {
 	export interface Owner {
-		readonly readFx: (itemUid: string) => Effect.Effect<MediaUrl, unknown>;
+		readonly readFx: (
+			itemUid: string,
+			material?: ArtworkMaterial,
+		) => Effect.Effect<MediaUrl, unknown>;
 		readonly closeFx: Effect.Effect<void>;
 	}
 }
@@ -50,20 +53,6 @@ const thumbnailLighting = {
 		},
 	],
 } as const satisfies Omit<createAtmospherePreviewFx.Frame, "items">;
-
-const readMaterialKeyFn = (material: ArtworkMaterial): string =>
-	JSON.stringify([
-		material.definition,
-		...[
-			material.albedo,
-			material.normal,
-			material.roughness,
-			material.metallic,
-			material.specular,
-			material.emissive,
-			material.glow,
-		].map((source) => (source === undefined ? null : readMediaUrlKeyFn(source))),
-	]);
 
 /** One open Detail owns native acquisition and static pixels; individual readers only join them. */
 export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(function* ({
@@ -106,7 +95,10 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 		),
 	);
 	return {
-		readFx: Effect.fn("ItemDetailArtwork.readFx")(function* (itemUid: string) {
+		readFx: Effect.fn("ItemDetailArtwork.readFx")(function* (
+			itemUid: string,
+			selectedMaterial?: ArtworkMaterial,
+		) {
 			if (closed) return yield* Effect.interrupt;
 			const item = game.config.itemById.get(itemUid);
 			if (item === undefined)
@@ -115,11 +107,13 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 						itemUid,
 					}),
 				);
-			const visual = yield* readTileActorVisualFx({
-				game,
-				item,
-			});
-			const material = visual.material;
+			// Live readers supply the shared committed projection; reference icons use the base face.
+			const material =
+				selectedMaterial ??
+				(yield* readTileActorVisualFx({
+					game,
+					item,
+				})).material;
 			const definition = material.definition;
 			if (
 				[
@@ -132,7 +126,7 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 				].every((channel) => channel === undefined)
 			)
 				return material.albedo;
-			const key = readMaterialKeyFn(material);
+			const key = readArtworkMaterialKeyFn(material);
 			let pending = pixels.get(key);
 			if (pending === undefined) {
 				pending = yield* Effect.forkIn(

@@ -30,6 +30,11 @@ export const readItemCollectionTextFn = (
 				`  UID: ${item.uid}`,
 				`  UI: ${item.ui}`,
 				`  Trigger: ${item.trigger}`,
+				`  Fallback Material: ${item.artwork.materialUid}`,
+				...(item.artwork.alternatives ?? []).map(
+					(alternative, index) =>
+						`  Appearance ${index + 1}: ${item.conditions.find(({ uid }) => uid === alternative.conditionUid)?.title ?? "Missing Condition"} (${alternative.conditionUid}) → Material ${alternative.materialUid}`,
+				),
 				...((item.groups?.length ?? 0) === 0
 					? []
 					: [

@@ -720,6 +720,25 @@ const validateItemLogicReferencesFn = ({
 		}
 	}
 	const conditionUids = new Set(item.conditions.map(({ uid }) => uid));
+	for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
+		if (conditionUids.has(alternative.conditionUid)) continue;
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				"items",
+				itemUid,
+				"artwork",
+				"alternatives",
+				index,
+				"conditionUid",
+			],
+			source,
+			message: `Appearance ${index + 1} references missing Item-local Condition ${alternative.conditionUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+			referenceId: alternative.conditionUid,
+		});
+	}
 	for (const [index, reaction] of (item.reactions ?? []).entries()) {
 		if (conditionUids.has(reaction.conditionUid)) continue;
 		diagnostics.push({
@@ -1334,16 +1353,33 @@ export const validateConfigReferencesFn = ({
 
 	for (const [itemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(itemUid);
-		const materialUid = item.artwork.materialUid;
-		if (!materialUids.has(materialUid)) {
+		const artworkMaterials = [
+			{
+				materialUid: item.artwork.materialUid,
+				path: [
+					"artwork",
+					"materialUid",
+				],
+			},
+			...(item.artwork.alternatives ?? []).map((alternative, index) => ({
+				materialUid: alternative.materialUid,
+				path: [
+					"artwork",
+					"alternatives",
+					index,
+					"materialUid",
+				],
+			})),
+		];
+		for (const { materialUid, path } of artworkMaterials) {
+			if (materialUids.has(materialUid)) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
 					"items",
 					itemUid,
-					"artwork",
-					"materialUid",
+					...path,
 				],
 				source,
 				message: `Item ${item.title} references missing Material ${materialUid}.`,

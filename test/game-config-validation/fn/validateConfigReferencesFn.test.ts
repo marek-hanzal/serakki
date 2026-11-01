@@ -57,7 +57,19 @@ describe("completed config reference validation", () => {
 			compileGameSourcesFx([
 				createRootSource({
 					items: {
-						water: createSimpleItem("water"),
+						water: {
+							...createSimpleItem("water"),
+							artwork: {
+								materialUid: "artwork:water",
+								scale: 1,
+								alternatives: [
+									{
+										conditionUid: "missing-condition",
+										materialUid: "missing-material",
+									},
+								],
+							},
+						},
 					},
 					materials: [],
 				}),
@@ -76,6 +88,34 @@ describe("completed config reference validation", () => {
 					"materialUid",
 				],
 			}),
+		);
+		expect(result.diagnostics).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Material,
+					referenceId: "missing-material",
+					path: [
+						"items",
+						"water",
+						"artwork",
+						"alternatives",
+						0,
+						"materialUid",
+					],
+				}),
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+					referenceId: "missing-condition",
+					path: [
+						"items",
+						"water",
+						"artwork",
+						"alternatives",
+						0,
+						"conditionUid",
+					],
+				}),
+			]),
 		);
 	});
 

@@ -10,6 +10,8 @@ import { ItemDetailArtworkProvider } from "~/item-detail/ui/ItemDetailArtworkPro
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted<{
@@ -50,33 +52,47 @@ afterEach(async () => {
 	for (const root of roots.splice(0)) await act(async () => root.unmount());
 });
 
-it("publishes only the current target when the previous material finishes late", async () => {
+it("publishes only the current target and Material when a previous face finishes late", async () => {
 	const oldPixels = Effect.runSync(Deferred.make<MediaUrl>());
 	const newPixels = Effect.runSync(Deferred.make<MediaUrl>());
 	const owner: createItemDetailArtworkFx.Owner = {
-		readFx: (itemUid) =>
-			Deferred.await(itemUid === "old" ? oldPixels : newPixels).pipe(Effect.uninterruptible),
+		readFx: vi.fn((itemUid, material) =>
+			Deferred.await(
+				itemUid === "old" && material === undefined ? oldPixels : newPixels,
+			).pipe(Effect.uninterruptible),
+		),
 		closeFx: Effect.void,
 	};
 	const host = document.createElement("div");
 	const root = createRoot(host);
 	roots.push(root);
-	const renderFn = (itemUid: string) =>
+	const renderFn = (itemUid: string, material?: ArtworkMaterial) =>
 		act(async () =>
 			root.render(
 				<ItemDetailArtworkContext value={owner}>
 					<ItemDetailArtwork
 						itemUid={itemUid}
+						material={material}
 						className="size-12"
 					/>
 				</ItemDetailArtworkContext>,
 			),
 		);
 	await renderFn("old");
-	await renderFn("new");
+	const selected: ArtworkMaterial = {
+		definition: createTestMaterial("new", "new"),
+		albedo: "new",
+	};
+	await renderFn("old", selected);
+	await renderFn("old", {
+		...selected,
+	});
+	expect(owner.readFx).toHaveBeenCalledTimes(2);
 	await act(async () => {
 		await Effect.runPromise(Deferred.succeed(newPixels, "new-pixels"));
 	});
+	expect(host.querySelector("[data-source]")?.getAttribute("data-source")).toBe("new-pixels");
+	await renderFn("new");
 	expect(host.querySelector("[data-source]")?.getAttribute("data-source")).toBe("new-pixels");
 	await act(async () => {
 		await Effect.runPromise(Deferred.succeed(oldPixels, "old-pixels"));

@@ -24,6 +24,8 @@ export const readItemConnectionQueryFn = (
 			"merge-target",
 		])
 		.with("references", "referenced-by", () => [
+			"item-material",
+			"artwork-condition",
 			"rule-reference",
 			"order-outcome",
 			"drop-target",

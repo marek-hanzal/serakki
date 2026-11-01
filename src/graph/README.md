@@ -59,6 +59,7 @@ Edges reference reified operation records. Full operation data preserves pure Li
 
 | Edge kinds | Direction and meaning |
 | --- | --- |
+| `item-material`, `artwork-condition` | Item → alternative visual Material or local appearance Condition. Exact `artwork.alternatives[index]` paths preserve first-match priority; no operation, gameplay input/output or runtime activity. Base assignments remain in the Item catalogue. |
 | `line-material` | Selected material → line owner. Input data keeps consume/reserve, quantity and query distance. |
 | `counter-input` | Owner-qualified Counter → line owner. One candidate pays the exact cost when the Line starts; the occurrence is excluded from acquisition-flow sources. |
 | `line-item-outcome` | Line owner → outcome item; Interval-selected and manual lines share this kind and preserve their flags. |

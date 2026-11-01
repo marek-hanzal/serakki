@@ -2,6 +2,8 @@ import { z } from "zod";
 
 /** Each kind keeps one authored role; consumers may select several without merging occurrences. */
 export const GraphEdgeKindSchema = z.enum([
+	"item-material",
+	"artwork-condition",
 	"line-material",
 	"counter-input",
 	"line-item-outcome",

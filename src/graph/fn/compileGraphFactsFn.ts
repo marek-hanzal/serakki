@@ -1860,6 +1860,34 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		compileItemLineFactsFn(item, owner, base);
 		compileItemMergeFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);
+		for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
+			const source = [
+				...base,
+				"artwork",
+				"alternatives",
+				index,
+				"conditionUid",
+			];
+			const materialSource = [
+				...base,
+				"artwork",
+				"alternatives",
+				index,
+				"materialUid",
+			];
+			edgeFn(
+				owner,
+				nodeFn("material", alternative.materialUid, materialSource),
+				"item-material",
+				materialSource,
+			);
+			edgeFn(
+				owner,
+				logicNodeFn("condition", item.uid, alternative.conditionUid, source),
+				"artwork-condition",
+				source,
+			);
+		}
 	}
 	for (const [index, space] of (config.spaces ?? []).entries()) {
 		const owner = `space:${space.uid}`;

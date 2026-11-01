@@ -15,18 +15,34 @@ export namespace readMaterialUsagesFn {
 export const readMaterialUsagesFn = (
 	config: Pick<GameConfig, "itemById" | "atmospheres">,
 ): readonly readMaterialUsagesFn.Usage[] => [
-	...Array.from(config.itemById.values(), (item) => ({
-		kind: "item" as const,
-		materialUid: item.artwork.materialUid,
-		ownerUid: item.uid,
-		title: item.title,
-		path: [
-			"items",
-			item.uid,
-			"artwork",
-			"materialUid",
-		],
-	})),
+	...Array.from(config.itemById.values()).flatMap((item) => [
+		{
+			kind: "item" as const,
+			materialUid: item.artwork.materialUid,
+			ownerUid: item.uid,
+			title: item.title,
+			path: [
+				"items",
+				item.uid,
+				"artwork",
+				"materialUid",
+			],
+		},
+		...(item.artwork.alternatives ?? []).map((alternative, index) => ({
+			kind: "item" as const,
+			materialUid: alternative.materialUid,
+			ownerUid: item.uid,
+			title: `${item.title} · appearance ${index + 1}`,
+			path: [
+				"items",
+				item.uid,
+				"artwork",
+				"alternatives",
+				index,
+				"materialUid",
+			],
+		})),
+	]),
 	...config.atmospheres.flatMap((atmosphere, index) =>
 		readAtmosphereBackgroundsFn(atmosphere.lighting).flatMap(({ background, path }) =>
 			background?.materialUid === undefined

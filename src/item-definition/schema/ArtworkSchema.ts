@@ -14,7 +14,26 @@ export const ArtworkSchema = z
 			.min(0.25)
 			.max(1)
 			.describe("The artwork canvas scale within its full tile, from 0.25 through 1."),
-		materialUid: IdSchema.describe("The Item's Material UID."),
+		materialUid: IdSchema.describe(
+			"The Item's fallback Material UID; also used without a live subject.",
+		),
+		alternatives: z
+			.array(
+				z
+					.object({
+						conditionUid: IdSchema.describe(
+							"A Condition owned by this Item, evaluated for the exact live instance.",
+						),
+						materialUid: IdSchema.describe(
+							"The complete Material used when this is the first active alternative.",
+						),
+					})
+					.strict(),
+			)
+			.optional()
+			.describe(
+				"Ordered visual alternatives. First active Condition wins; otherwise use the fallback. Shares scale and changes no gameplay state.",
+			),
 	})
 	.strict()
 	.meta({

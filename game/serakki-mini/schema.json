@@ -3816,8 +3816,30 @@
 					"description": "The artwork canvas scale within its full tile, from 0.25 through 1."
 				},
 				"materialUid": {
-					"description": "The Item's Material UID.",
+					"description": "The Item's fallback Material UID; also used without a live subject.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"alternatives": {
+					"description": "Ordered visual alternatives. First active Condition wins; otherwise use the fallback. Shares scale and changes no gameplay state.",
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"conditionUid": {
+								"description": "A Condition owned by this Item, evaluated for the exact live instance.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"materialUid": {
+								"description": "The complete Material used when this is the first active alternative.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							}
+						},
+						"required": [
+							"conditionUid",
+							"materialUid"
+						],
+						"additionalProperties": false
+					}
 				}
 			},
 			"required": [
