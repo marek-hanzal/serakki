@@ -705,7 +705,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		expect(result.runtime).toEqual(result.before);
 	});
 
-	it("keeps a busy target, removes it with Job cleanup, and rejects Replace", () => {
+	it("keeps a busy target or retires it through ordinary Remove and Replace cleanup", () => {
 		for (const effect of [
 			"keep",
 			"remove",
@@ -772,19 +772,13 @@ describe("mergeItemsFx participant lifecycle", () => {
 				expect(
 					result.after.items.find((item) => item.id === "runtime:target")?.item.uid,
 				).toBe("target");
-			} else if (effect === "remove") {
+			} else {
 				expect(Result.isSuccess(result.attempt)).toBe(true);
 				expect(result.after.jobs).toEqual([]);
 				expect(result.after.items.some(({ id }) => id === "runtime:target")).toBe(false);
 				expect(
 					result.after.items.find(({ id }) => id === "runtime:material")?.location.scope,
 				).toBe("board");
-			} else {
-				expect(Result.isFailure(result.attempt)).toBe(true);
-				if (Result.isFailure(result.attempt)) {
-					expect(result.attempt.failure._tag).toBe("JobOwnerBusyError");
-				}
-				expect(result.after).toEqual(result.before);
 			}
 		}
 	});
@@ -1154,9 +1148,10 @@ describe("mergeItemsFx participant lifecycle", () => {
 			_tag: "Success",
 		});
 		const beforeTarget = result.before.items.find((item) => item.id === "runtime:target");
-		const replaced = result.after.items.find((item) => item.id === "runtime:target");
+		const replaced = result.after.items.find((item) => item.item.uid === "result");
+		expect(result.after.items.some(({ id }) => id === "runtime:target")).toBe(false);
+		expect(replaced?.id).not.toBe(beforeTarget?.id);
 		expect(replaced).toMatchObject({
-			id: "runtime:target",
 			item: {
 				uid: "result",
 			},
@@ -1167,7 +1162,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 			"new-energy": {
 				min: 0,
 				max: 5,
-				value: 5,
+				value: 2,
 			},
 			coincidental: {
 				min: 0,
@@ -1225,7 +1220,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		);
 
 		expect(Result.isSuccess(result.attempt)).toBe(true);
-		expect(result.after.items.find((item) => item.id === "runtime:target")).toMatchObject({
+		expect(result.after.items.find((item) => item.item.uid === "result")).toMatchObject({
 			item: {
 				uid: "result",
 			},
@@ -1235,7 +1230,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		});
 	});
 
-	it("rejects replacing stateful targets but remove releases buffered inputs", () => {
+	it("returns buffered inputs through ordinary cleanup for both Remove and Replace", () => {
 		for (const effect of [
 			"replace",
 			"remove",
@@ -1288,24 +1283,16 @@ describe("mergeItemsFx participant lifecycle", () => {
 				),
 			);
 
-			if (effect === "replace") {
-				expect(Result.isFailure(result.attempt)).toBe(true);
-				if (Result.isFailure(result.attempt)) {
-					expect(result.attempt.failure._tag).toBe("ItemStatefulError");
-				}
-				expect(result.after).toEqual(result.before);
-			} else {
-				expect(Result.isSuccess(result.attempt)).toBe(true);
-				expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
-				const released = result.after.items.find(
-					(item) => item.id === "runtime:target:material",
-				);
-				expect(released).toMatchObject({
-					location: {
-						scope: "board",
-					},
-				});
-			}
+			expect(Result.isSuccess(result.attempt)).toBe(true);
+			expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
+			const released = result.after.items.find(
+				(item) => item.id === "runtime:target:material",
+			);
+			expect(released).toMatchObject({
+				location: {
+					scope: "board",
+				},
+			});
 		}
 	});
 });

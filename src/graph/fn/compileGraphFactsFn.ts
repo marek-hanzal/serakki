@@ -691,10 +691,25 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							},
 							({ target }) => ({
 								kind: "item" as const,
-								key:
-									target.type === "self"
-										? owner.slice("item:".length)
-										: target.query.selector.itemUid,
+								key: match(target)
+									.with(
+										{
+											type: "self",
+										},
+										() => owner.slice("item:".length),
+									)
+									.with(
+										{
+											type: "query",
+											query: {
+												selector: {
+													itemUid: P.select(),
+												},
+											},
+										},
+										(itemUid) => itemUid,
+									)
+									.exhaustive(),
 								field: "productionUid",
 								edgeKind: "order-outcome" as const,
 							}),

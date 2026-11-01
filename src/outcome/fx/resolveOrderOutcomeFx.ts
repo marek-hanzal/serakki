@@ -81,6 +81,7 @@ export const resolveOrderOutcomeFx = Effect.fn("resolveOrderOutcomeFx")(function
 		});
 	return {
 		type: "order",
+		selfItemId: outcome.target.type === "self" ? subjectItemId : undefined,
 		productionUid: outcome.productionUid,
 		candidates: candidates
 			.toSorted((left, right) =>

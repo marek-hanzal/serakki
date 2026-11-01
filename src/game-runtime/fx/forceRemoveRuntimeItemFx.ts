@@ -11,6 +11,11 @@ import { placeRuntimeItemBestEffortFx } from "~/item-placement/fx/placeRuntimeIt
 import { placeRuntimeItemFx } from "~/item-placement/fx/placeRuntimeItemFx";
 import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
 import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
+import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import { readBoardPlacementLocationsFx } from "~/item-placement/fx/readBoardPlacementLocationsFx";
+import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
+import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import { applyPlacementPlanFn } from "~/item-placement/fn/applyPlacementPlanFn";
 
 export namespace forceRemoveRuntimeItemFx {
 	export interface Props {
@@ -20,6 +25,8 @@ export namespace forceRemoveRuntimeItemFx {
 		/** Completion can detach a Job before its reservations leave that captured ownership. */
 		readonly ownershipRuntime?: RuntimeSchema.Type;
 		readonly overflow?: "discard";
+		/** A hard replacement occupies the released cell before ordinary material returns. */
+		readonly replacement?: BoardRuntimeItemSchema.Type;
 	}
 
 	export interface Result {
@@ -36,6 +43,7 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 	runtime,
 	ownershipRuntime = runtime,
 	overflow,
+	replacement,
 }: forceRemoveRuntimeItemFx.Props) {
 	const jobs = runtime.jobs.filter((job) => job.ownerItemId === item.id);
 	const jobIds = new Set([
@@ -84,6 +92,47 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 	});
 	draft = removed.runtime;
 	facts.push(...removed.events);
+	if (replacement !== undefined) {
+		const [location] = yield* readBoardPlacementLocationsFx({
+			origin,
+			placement: "drop",
+			quantity: 1,
+			runtime: draft,
+		});
+		if (
+			location === undefined ||
+			!isSameGridLocationFn({
+				left: location,
+				right: replacement.location,
+			}) ||
+			!isSameGridLocationFn({
+				left: origin,
+				right: replacement.location,
+			})
+		)
+			return yield* new PlacementUnavailableError({
+				itemUid: replacement.item.uid,
+				placement: "drop",
+				quantity: 1,
+				remainingQuantity: 1,
+				reason: PlacementUnavailableError.Reason.BoardFull,
+			});
+		draft = applyPlacementPlanFn({
+			plan: {
+				spawn: [
+					replacement,
+				],
+			},
+			runtime: draft,
+		});
+		facts.push({
+			type: "item:spawned",
+			itemId: replacement.id,
+			itemUid: replacement.item.uid,
+			originItemId: item.id,
+			location: replacement.location,
+		});
+	}
 	for (const reservation of reservations) {
 		if (!draft.items.some((candidate) => candidate.id === reservation.id)) continue;
 		const placed = yield* overflow === "discard"

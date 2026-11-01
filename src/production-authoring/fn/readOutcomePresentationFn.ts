@@ -223,7 +223,7 @@ export const readOutcomePresentationFn = ({
 					itemUid,
 					readItemLabelFn(itemUid, ""),
 				],
-				summary: "Retain exact Self identity and Inventory rooms",
+				summary: "Fresh identity · Exact cell · Ordinary removal cleanup",
 			}),
 		)
 		.with(

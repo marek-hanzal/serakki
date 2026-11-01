@@ -14,6 +14,14 @@ export const applyOrderOutcomeFx = Effect.fn("applyOrderOutcomeFx")(function* ({
 	readonly outcome: ResolvedOutcome.Order;
 	readonly runtime: RuntimeSchema.Type;
 }) {
+	if (
+		outcome.selfItemId !== undefined &&
+		!runtime.items.some(({ id }) => id === outcome.selfItemId)
+	)
+		return {
+			runtime,
+			events: [],
+		};
 	const conditionRuntime = yield* readRuntimeFx();
 	const executionUid = readItemLineUseUidFn({
 		type: "production",

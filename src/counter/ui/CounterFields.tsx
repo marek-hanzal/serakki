@@ -28,7 +28,7 @@ export const CounterFields = ({
 					name={`counter-${value.uid}-name`}
 					value={value.name}
 					clearLabel="Clear"
-					description="A unique name within this Item, such as energy or water-level. Use lowercase letters, digits, _ or -. References keep their identity when this name changes. Replacements transfer values between matching names."
+					description="A unique name within this Item, such as energy or water-level. Use lowercase letters, digits, _ or -. References keep their identity when this name changes. Fresh instances always use their own initial values."
 					error={readStudioFormValidationErrorFn(validationIssues, "name")}
 					onChangeFn={(name) =>
 						onChangeFn({

@@ -638,7 +638,12 @@ const StackOutcomeFields = ({
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioItemReferenceControl
-			label={value.type === "replace" ? "Replacement Item" : "Active form"}
+			label={value.type === "replace" ? "Item" : "Active form"}
+			description={
+				value.type === "replace"
+					? "Remove Self and create a fresh Item in this exact cell. Work and Inventory rooms use ordinary removal cleanup; unused material still needs space. Later Self operations keep the retired original ID and do nothing."
+					: undefined
+			}
 			error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
 			value={value.itemUid}
 			onChangeFn={(itemUid) =>

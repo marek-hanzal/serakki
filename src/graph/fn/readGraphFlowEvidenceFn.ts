@@ -288,7 +288,7 @@ export const readGraphFlowEvidenceFn = (
 						type: "replace",
 					},
 					() =>
-						"Outcome: Replace Self in place; preserves identity and Inventory bindings",
+						"Outcome: Retire Self and spawn a fresh identity in its exact cell; ordinary removal cleanup",
 				)
 				.with(
 					{

@@ -412,13 +412,11 @@ it.each([
 			expect(result.items.find(({ id }) => id === "top-buffered")?.location.scope).toBe(
 				"board",
 			);
-		if (operation === "replace") {
-			expect(result.items.find(({ id }) => id === "top")?.item.uid).toBe("target");
-			expect(result.items.some(({ id }) => id === "top-content")).toBe(true);
-			expect(result.spaceUidByInstance[topRoom]).toBe("room-7");
-		} else {
-			expect(result.items.some(({ id }) => id === "top" || id === "top-content")).toBe(false);
-			expect(result.spaceUidByInstance[topRoom]).toBeUndefined();
-		}
+		expect(result.items.some(({ id }) => id === "top" || id === "top-content")).toBe(false);
+		expect(result.spaceUidByInstance[topRoom]).toBeUndefined();
+		if (operation === "replace")
+			expect(result.items.find(({ item }) => item.uid === "target")?.location).toEqual(
+				boardFn(1),
+			);
 	},
 );

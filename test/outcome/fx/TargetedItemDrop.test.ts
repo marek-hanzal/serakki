@@ -116,21 +116,30 @@ it("spawns the complete quantity then merges only its first planned identity wit
 			}),
 		),
 	);
-	expect(result.runtime.items).toMatchObject([
-		{
-			id: "target",
-			item: {
-				uid: "result",
-			},
-			location: locationFn(1),
-		},
-		{
-			item: {
-				uid: "source",
-			},
-			location: locationFn(2),
-		},
-	]);
+	expect(result.runtime.items).toHaveLength(2);
+	expect(result.runtime.items).toEqual(
+		expect.arrayContaining(
+			[
+				{
+					item: {
+						uid: "result",
+					},
+					location: locationFn(1),
+				},
+				{
+					item: {
+						uid: "source",
+					},
+					location: locationFn(2),
+				},
+			].map((item) =>
+				expect.objectContaining({
+					...item,
+					item: expect.objectContaining(item.item),
+				}),
+			),
+		),
+	);
 	expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(1);
 });
 

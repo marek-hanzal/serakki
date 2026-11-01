@@ -34,6 +34,8 @@ export namespace ResolvedOutcome {
 	}
 	export interface Order {
 		readonly type: "order";
+		/** Only authored Self may no-op after retirement; Query candidates remain exact targets. */
+		readonly selfItemId?: IdSchema.Type;
 		readonly productionUid: OrderOutcomeSchema.Type["productionUid"];
 		/** Query population and namespaces are pinned; application rechecks live admission. */
 		readonly candidates: readonly {
@@ -64,6 +66,7 @@ export namespace ResolvedOutcome {
 		  }
 		| {
 				readonly type: "inventory";
+				readonly owner: "self" | "merge-target";
 				readonly spaceUid: IdSchema.Type;
 				readonly ownerItemId: IdSchema.Type;
 		  }

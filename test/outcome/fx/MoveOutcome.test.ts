@@ -352,7 +352,10 @@ describe("Move outcome", () => {
 			),
 		);
 		expect(result.runtime.items.some((item) => item.id === "moving")).toBe(false);
-		expect(result.runtime.items.find((item) => item.id === "prey")?.item.uid).toBe("result");
+		expect(result.runtime.items.some((item) => item.id === "prey")).toBe(false);
+		expect(result.runtime.items.find((item) => item.item.uid === "result")?.location).toEqual(
+			locationFn(2, 1),
+		);
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:moved",

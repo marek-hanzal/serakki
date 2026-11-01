@@ -66,7 +66,7 @@ Edges reference reified operation records. Full operation data preserves pure Li
 | `restore-outcome` | Exact retiring Self participation; predecessor identity remains runtime-only, with no invented producer. |
 | `move-outcome` | Outcome owner → itself; preserves authored distance and movement of the existing instance, possibly through a source-owned Merge or receiver-owned Space transport. Source-owned matching takes precedence. This is not production. |
 | `merge-target` | Source-owned merge owner → selected target. Never a claim of production. |
-| `self-drop-outcome`, `replace-outcome` | Exact Self relocation or identity-preserving definition replacement; no parallel Merge executor. |
+| `self-drop-outcome`, `replace-outcome` | Exact Self relocation or destructive replacement by a fresh identity; no parallel Merge executor. |
 | `line-condition` | Line owner → the exact Condition used by enable, disable, show or hide. Each occurrence retains its gate field, Line operation and source identity, including repeated targets. This is an operation reference, never consumption or production. |
 | `reaction-condition` | Line owner → the Condition observed by one exact Reaction use. Its source is the Reaction's `conditionUid`; this trigger is a reference, never a material input, gate veto or acquisition source. |
 | `line-influence` | Line owner → a bound Influence, preserving list index, Line operation and exact authored occurrence. Follow `influence-condition` and `condition-ruleset` to inspect requirements; no runtime activity or duration is evaluated. |
@@ -172,7 +172,7 @@ Studio worker creation, lazy publication and view queries execute through the re
 | Audit | Exact match |
 | --- | --- |
 | `dangling` | No authored edge of any kind (including references and space placement), and no configured behavior. Bare Lifetime/Interval configuration does not prevent this match. A Line has authored Condition references, even when it has no inputs or outcomes. |
-| `no-producer` | No authored operation outputs this Item definition, including identity-preserving Replace. Move of an existing instance and Space placement never suppress this match. |
+| `no-producer` | No authored operation outputs this Item definition, including fresh-identity Replace. Move of an existing instance and Space placement never suppress this match. |
 | `no-usage` | No line material-input role or explicit merge source/target/receiver participation. Mere ownership of a Line, Lifetime or Interval operation, outputs, references and space placement do not count as usage. |
 | `no-behavior` | No configured behavior under the structural definition below. This is independent of use by other operations. |
 | `source-only` | Present in an authored space and has no authored producer; spaces may be unassigned. |

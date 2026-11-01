@@ -47,13 +47,13 @@ it("places then consumes a remote output through canonical replacement in one pu
 	);
 	expect(result.after.runtime.items).toMatchObject([
 		{
-			id: "target",
 			item: {
 				uid: "result",
 			},
 			location: locationFn(1),
 		},
 	]);
+	expect(result.after.runtime.items.some(({ id }) => id === "target")).toBe(false);
 	expect(result.after.events).toEqual([
 		expect.objectContaining({
 			type: "item:merged",
@@ -63,6 +63,18 @@ it("places then consumes a remote output through canonical replacement in one pu
 			mergeUid: replaceRule.rule.uid,
 			via: "placement",
 			targetLocation: locationFn(1),
+		}),
+		expect.objectContaining({
+			type: "item:removed",
+			snapshot: expect.objectContaining({
+				id: "target",
+			}),
+		}),
+		expect.objectContaining({
+			type: "item:spawned",
+			itemUid: "result",
+			originItemId: "target",
+			location: locationFn(1),
 		}),
 	]);
 });
@@ -190,14 +202,24 @@ it("never merges a newly placed identity with itself even when its selector matc
 			}),
 		),
 	);
-	expect(result.runtime.items).toMatchObject([
-		{
-			item: {
-				uid: "source",
-			},
-			location: locationFn(1),
-		},
-	]);
+	expect(result.runtime.items).toHaveLength(1);
+	expect(result.runtime.items).toEqual(
+		expect.arrayContaining(
+			[
+				{
+					item: {
+						uid: "source",
+					},
+					location: locationFn(1),
+				},
+			].map((item) =>
+				expect.objectContaining({
+					...item,
+					item: expect.objectContaining(item.item),
+				}),
+			),
+		),
+	);
 	expect(result.events.map((event) => event.type)).toEqual([
 		"item:spawned",
 		"space:reset",
@@ -222,21 +244,30 @@ it("merges only the first placed identity and leaves its sibling despite a match
 			}),
 		),
 	);
-	expect(result.runtime.items).toMatchObject([
-		{
-			id: "target",
-			item: {
-				uid: "result",
-			},
-			location: locationFn(1),
-		},
-		{
-			item: {
-				uid: "source",
-			},
-			location: locationFn(2),
-		},
-	]);
+	expect(result.runtime.items).toHaveLength(2);
+	expect(result.runtime.items).toEqual(
+		expect.arrayContaining(
+			[
+				{
+					item: {
+						uid: "result",
+					},
+					location: locationFn(1),
+				},
+				{
+					item: {
+						uid: "source",
+					},
+					location: locationFn(2),
+				},
+			].map((item) =>
+				expect.objectContaining({
+					...item,
+					item: expect.objectContaining(item.item),
+				}),
+			),
+		),
+	);
 	expect(
 		result.events
 			.filter((event) => event.type === "item:merged")
@@ -353,7 +384,8 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 			}),
 		),
 	);
-	expect(result.runtime.items.find((item) => item.id === "explicit")?.item.uid).toBe("result");
+	expect(result.runtime.items.some((item) => item.id === "explicit")).toBe(false);
+	expect(result.runtime.items.find((item) => item.item.uid === "result")).toBeDefined();
 	expect(result.runtime.items.find((item) => item.item.uid === "source")).toBeUndefined();
 	expect(result.runtime.items.find((item) => item.item.uid === "output")?.location).toMatchObject(
 		{

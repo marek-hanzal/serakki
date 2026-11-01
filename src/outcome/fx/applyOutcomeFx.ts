@@ -14,7 +14,7 @@ import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
@@ -96,10 +96,11 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							runtime: draft,
 						});
 						draft = accepted.runtime;
-						effects.push({
-							type: "order",
-							facts: accepted.events,
-						});
+						if (accepted.events.length > 0)
+							effects.push({
+								type: "order",
+								facts: accepted.events,
+							});
 					}),
 			)
 			.with(
@@ -165,6 +166,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 						const applied = yield* replaceOutcomeSelfFx({
 							...outcome,
 							runtime: draft,
+							ownershipRuntime,
 						});
 						draft = applied.runtime;
 						if (applied.facts.length > 0)
@@ -306,6 +308,19 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 				},
 				(drop) =>
 					Effect.gen(function* () {
+						const destination = drop.destination;
+						if (
+							isMatching(
+								{
+									type: "inventory",
+									owner: "self",
+								},
+								destination,
+							)
+						) {
+							const ownerItemId = destination.ownerItemId;
+							if (!draft.items.some(({ id }) => id === ownerItemId)) return;
+						}
 						const [placement, next, loss, facts] = yield* applyItemOutcomeFx({
 							drop,
 							origin: origin,

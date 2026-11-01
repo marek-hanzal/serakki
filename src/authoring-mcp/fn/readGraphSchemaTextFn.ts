@@ -32,7 +32,8 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Line author → a leaf Outcome's enable/disable Condition. Each occurrence preserves outcomeConditionField, set/roll/outcome indices, operation and exact source path, including repeated targets and chance-zero rolls. This is a reference, never consumption or production.",
 	"move-outcome":
 		"Line author → each statically known exact Self definition; moves its existing instance at the authored distance, possibly through a source-owned Merge or receiver-owned incoming binding. Source-owned matching takes precedence. Unknown incoming Self has no fabricated endpoint. This is not an Item producer.",
-	"replace-outcome": "Replace exact Self definition, preserving its identity.",
+	"replace-outcome":
+		"Retire exact Self and create a fresh independent identity at its released cell.",
 	"self-drop-outcome": "Relocate exact Self without creating an Item.",
 	"stack-outcome":
 		"Line author → fresh active Item definition; preserves the exact Self asleep, which may differ from the author in a Merge branch.",
@@ -147,7 +148,7 @@ export const readGraphSchemaTextFn = () =>
 					dangling:
 						"No authored relationship of any kind and no configured behavior. Bare Lifetime/Interval configuration does not prevent this match. Lines have authored Condition relationships even without inputs or outcomes.",
 					"no-producer":
-						"No authored operation outputs this Item definition, including identity-preserving Replace. Move of an existing instance and Space placement never suppress this match.",
+						"No authored operation outputs this Item definition, including fresh-identity Replace. Move of an existing instance and Space placement never suppress this match.",
 					"no-usage":
 						"No actual line material input or merge source/target/receiver participation. Mere line/Lifetime/Interval ownership, outputs, references and spaces are not usage.",
 					"no-behavior":

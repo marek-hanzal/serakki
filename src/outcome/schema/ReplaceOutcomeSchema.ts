@@ -11,7 +11,7 @@ export const ReplaceOutcomeSchema = z
 	.meta({
 		id: "ReplaceOutcomeSchema",
 		description:
-			"Replace exact Self in place, retaining identity and Inventory bindings; initializes the new definition's schedule and transfers Counter values by technical name. Owned Production state blocks replacement.",
+			"Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing.",
 	});
 export type ReplaceOutcomeSchema = typeof ReplaceOutcomeSchema;
 export namespace ReplaceOutcomeSchema {

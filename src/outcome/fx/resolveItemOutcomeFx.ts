@@ -87,6 +87,7 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 						});
 					return {
 						type: "inventory",
+						owner: destination.owner,
 						spaceUid: destination.spaceUid,
 						ownerItemId,
 					} satisfies ResolvedOutcome.DropDestination;

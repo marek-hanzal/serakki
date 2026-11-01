@@ -2629,7 +2629,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Order one exact Production use through normal player queue admission. Self is the actual execution subject; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
+			"description": "Order one exact Production use through normal player queue admission. Self is the captured exact execution subject and does nothing after that identity is retired; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -3351,7 +3351,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Replace exact Self in place, retaining identity and Inventory bindings; initializes the new definition's schedule and transfers Counter values by technical name. Owned Production state blocks replacement."
+			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
 		},
 		"roll.ChanceSchema": {
 			"type": "object",
@@ -4034,7 +4034,7 @@
 				"name": {
 					"type": "string",
 					"pattern": "^[a-z][a-z0-9_-]{0,63}$",
-					"description": "Unique name within this Item. References use the UID; replacement transfers values between matching names."
+					"description": "Unique technical name within this Item. References use the immutable Counter UID."
 				},
 				"title": {
 					"description": "English player-facing name, translated through the pack text pipeline.",

@@ -14,7 +14,7 @@ export const CounterSchema = CounterBoundsSchema.safeExtend({
 			"Use a name beginning with a lowercase letter, followed by lowercase letters, digits, _ or -.",
 		)
 		.describe(
-			"Unique name within this Item. References use the UID; replacement transfers values between matching names.",
+			"Unique technical name within this Item. References use the immutable Counter UID.",
 		),
 	title: TitleSchema.describe(
 		"English player-facing name, translated through the pack text pipeline.",

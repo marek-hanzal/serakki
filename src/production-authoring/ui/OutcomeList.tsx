@@ -131,7 +131,7 @@ const readOutcomeAddOptionsFn = (
 			id: "replace",
 			label: "Replace",
 			description:
-				"Replace Self in place, preserving its exact identity and Inventory rooms.",
+				"Remove Self and create a fresh Item in its exact cell. Work and owned rooms use ordinary removal cleanup.",
 			icon: <Layers className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({

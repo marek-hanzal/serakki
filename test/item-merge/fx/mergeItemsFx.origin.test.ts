@@ -257,7 +257,7 @@ describe("merge interaction origin", () => {
 			}),
 		);
 		expect(runtime.items.find((item) => item.id === "tool")).toBeUndefined();
-		expect(runtime.items.find((item) => item.id === "receiver")).toMatchObject({
+		expect(runtime.items.find((item) => item.item.uid === "result")).toMatchObject({
 			item: {
 				uid: "result",
 			},

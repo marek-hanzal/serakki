@@ -216,7 +216,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		influences:
 			"One Item-local Influence, keyed by (owner_item_uid,uid). condition_uid resolves to conditions using BOTH owner_item_uid and uid. Production and Counter Influence references use the same owner. json.modifier retains the compatible duration or Counter-bound change. No effective runtime value or limit is computed.",
 		counters:
-			"One Item-local Counter definition, keyed by (owner_item_uid,uid). name is the technical replacement-transfer key; title is the English translatable player label. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
+			"One Item-local Counter definition, keyed by (owner_item_uid,uid). name is an editable technical label, never a value-transfer key; title is the English translatable player label. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
 		counter_influences:
 			"One ordered Counter-to-Influence reference, keyed by (owner_item_uid,counter_uid,influence_index). Join counters on owner_item_uid + counter_uid=uid and influences on the SAME owner_item_uid + influence_uid=uid. source_json keeps the exact occurrence. No conditions are evaluated.",
 		counter_rules:

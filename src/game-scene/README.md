@@ -131,7 +131,7 @@ authored Material or Engine state.
   Dragged items keep their live pose through canonical updates.
   An actual drag acquires an engine movement hold and joins acquisition during cancellation,
   drop and teardown. Incoming Move contacts still target the held item's canonical cell;
-  same-identity replacement updates its held face immediately, and removal ends the gesture
+  Replace and removal retire the held identity and end the gesture
   even when contact presentation temporarily retains the departing actor.
   The hold owner reports acquisition failure once with its exact Cause; gesture and drop
   consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition

@@ -366,8 +366,29 @@ const validateOutcomeFn = ({
 				source,
 			}),
 		);
-	if (drop.type === "order") {
-		const query = drop.target.type === "query" ? drop.target.query : undefined;
+	if (
+		isMatching(
+			{
+				type: "order",
+			},
+			drop,
+		)
+	) {
+		const query = match(drop.target)
+			.with(
+				{
+					type: "query",
+					query: P.select(),
+				},
+				(query) => query,
+			)
+			.with(
+				{
+					type: "self",
+				},
+				() => undefined,
+			)
+			.exhaustive();
 		if (query !== undefined)
 			diagnostics.push(
 				...validateSelectorReferenceFn({

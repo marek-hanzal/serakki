@@ -101,7 +101,7 @@ describe("merge random stream lifecycle", () => {
 		expect(restored).toEqual(live.outcome);
 	});
 
-	it("keeps an existing identity's stream when another merge replaces its definition", () => {
+	it("starts a fresh identity stream when another merge replaces its definition", () => {
 		const base = createConfigFn();
 		const config = GameConfigSchema.parse({
 			...base,
@@ -211,8 +211,9 @@ describe("merge random stream lifecycle", () => {
 				}),
 			),
 		);
-		expect(result.items.find((item) => item.id === "reusable-source")).toMatchObject({
-			mergeSequence: 1,
-		});
+		expect(result.items.some(({ id }) => id === "reusable-source")).toBe(false);
+		expect(
+			result.items.find(({ item }) => item.uid === "result")?.mergeSequence,
+		).toBeUndefined();
 	});
 });

@@ -222,9 +222,20 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 					spaceUid: "home",
 				}),
 			},
+			{
+				type: GameEventEnumSchema.enum.ItemRemoved,
+				snapshot: target,
+			},
+			expect.objectContaining({
+				type: GameEventEnumSchema.enum.ItemSpawned,
+				itemUid: "result",
+				originItemId: target.id,
+				location: target.location,
+			}),
 		]);
-		expect(published.runtime.items.find((item) => item.id === "runtime:target")?.item.uid).toBe(
-			"result",
+		expect(published.runtime.items.some((item) => item.id === target.id)).toBe(false);
+		expect(published.runtime.items.find((item) => item.item.uid === "result")?.id).not.toBe(
+			target.id,
 		);
 	} finally {
 		publication.unsubscribe();

@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { expect, it } from "vitest";
 import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -10,9 +11,10 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createReactionChanceConfigFn, locationFn } from "./settleReactionsFx.test/fixture";
 
-// Same-ID same-definition Replace must not repeat its first chance draw until cascade rejection.
-it("continues Reaction randomness across same-definition Replace and preserves history through load and Stack/Restore", () => {
+// Fresh identities own fresh Reaction streams; save/load and sleep preserve a surviving identity.
+it("starts fresh Reaction randomness after same-definition Replace and preserves the survivor through load and Stack/Restore", () => {
 	const config = createReactionChanceConfigFn();
+	let entropy = 0;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -23,20 +25,24 @@ it("continues Reaction randomness across same-definition Replace and preserves h
 			const seed = yield* readRuntimeFx();
 			const settled = yield* settleReactionsFx(seed);
 			expect(settled.limited).toBe(false);
-			expect(settled.attempts).toBe(2);
-			const owner = settled.runtime.items.find(({ id }) => id === "chance:1");
+			expect(settled.attempts).toBeGreaterThan(1);
+			const owner = settled.runtime.items.find(({ item }) => item.uid === "source");
+			if (owner === undefined) throw new Error("Expected the surviving fresh identity.");
+			expect(owner.id).not.toBe("chance:1");
 			expect(owner?.item.uid).toBe("source");
-			expect(owner?.reactionSequence).toBe(2);
+			expect(owner.reactionSequence).toBe(1);
 			expect(owner?.reactions?.watch).toEqual({
 				status: "fired",
-				sequence: 2,
+				sequence: 1,
 			});
 			const events = projectCommittedEngineFactsFn({
 				previousRuntime: seed,
 				runtime: settled.runtime,
 				facts: settled.facts,
 			});
-			expect(events.filter((event) => event.type === "item:merged")).toHaveLength(1);
+			expect(events.filter((event) => event.type === "item:merged")).toHaveLength(
+				settled.attempts - 1,
+			);
 			const state = fromRuntimeFn({
 				runtime: settled.runtime,
 			});
@@ -51,7 +57,7 @@ it("continues Reaction randomness across same-definition Replace and preserves h
 			expect((yield* settleReactionsFx(hydrated)).attempts).toBe(0);
 			const stack = yield* ItemStackFx;
 			const stacked = yield* stack.applyFx({
-				ownerItemId: "chance:1",
+				ownerItemId: owner.id,
 				itemUid: "target",
 				type: "stack",
 				runtime: hydrated,
@@ -66,13 +72,17 @@ it("continues Reaction randomness across same-definition Replace and preserves h
 				runtime: sleeping.runtime,
 			});
 			expect((yield* settleReactionsFx(restored.runtime)).attempts).toBe(0);
-			expect(
-				restored.runtime.items.find(({ id }) => id === "chance:1")?.reactionSequence,
-			).toBe(2);
+			expect(restored.runtime.items.find(({ id }) => id === owner.id)?.reactionSequence).toBe(
+				1,
+			);
 		}).pipe(
 			useGameFx({
 				config,
 			}),
+			Effect.provideService(
+				RuntimeIdentityFx,
+				Effect.sync(() => `reaction-proof:${++entropy}`),
+			),
 		),
 	);
 });
