@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { discardRuntimeItemTreeFx } from "~/game-runtime/fx/discardRuntimeItemTreeFx";
@@ -102,17 +103,19 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 		draft = placed.runtime;
 		facts.push(...placed.events);
 	}
+	const materialLocation = item.location;
 	if (
-		(item.location.scope === "job" || item.location.scope === "reserved") &&
-		draft.jobs.some(
-			(job) =>
-				(item.location.scope === "job" || item.location.scope === "reserved") &&
-				job.id === item.location.jobId,
-		)
+		isMatching(
+			{
+				scope: P.union("job", "reserved"),
+			},
+			materialLocation,
+		) &&
+		draft.jobs.some((job) => job.id === materialLocation.jobId)
 	) {
 		const reconciled = yield* abortJobRuntimeFx({
 			reason: "material-removed",
-			jobId: item.location.jobId,
+			jobId: materialLocation.jobId,
 			runtime: draft,
 			overflow,
 		});

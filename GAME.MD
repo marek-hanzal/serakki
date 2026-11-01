@@ -110,7 +110,7 @@ A successful start counts as progress for that queue pass. Only progress marks i
 
 **A blocked probe changes no Runtime state, stored inputs, reservations, deliveries, events or gameplay randomness.** Skipping preserves the request's identity, line, relative array position and valid line-input ownership. Once actionable again, an older request wins over later requests for that owner.
 
-An already travelling delivery alone is not new progress. Active Jobs remain non-preemptive during queue dispatch; explicit forced owner removal can abort them. Each dispatch pass admits at most one progress-producing request per owner, including the separate passes after completion or timer reactions within the same fixed step. Queue reads retain accepted request order without promising execution order.
+An already travelling delivery alone is not new progress. Active Jobs remain non-preemptive during queue dispatch; explicit forced owner removal can abort them. Each fixed step makes one queue pass after Job completions and timer attempts, admitting at most one progress-producing request per owner. Queue reads retain accepted request order without promising execution order.
 
 The player may clear all pending requests for one owner without affecting its active job, consumed material, or reservations. Clearing atomically returns unused stored input roots for the removed request lines and reverses their outbound deliveries through canonical placement; if a stored root cannot be returned, nothing is cleared.
 

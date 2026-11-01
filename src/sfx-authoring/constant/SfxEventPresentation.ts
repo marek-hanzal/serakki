@@ -110,7 +110,7 @@ export const SfxEventPresentation = [
 		event: GameEventEnumSchema.enum.ItemConsumed,
 		group: "Item",
 		label: "Item consumed",
-		description: "When production consumes an input.",
+		description: "When a Line consumes a material input.",
 	},
 	{
 		event: GameEventEnumSchema.enum.ItemInputStored,

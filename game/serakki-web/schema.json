@@ -1142,7 +1142,6 @@
 		"SfxEventEnumSchema": {
 			"type": "string",
 			"enum": [
-				"counter:changed",
 				"current-space:changed",
 				"job:queued",
 				"line-input:autofill-started",

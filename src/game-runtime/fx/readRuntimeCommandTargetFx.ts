@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
@@ -31,8 +32,15 @@ export const readRuntimeCommandTargetFx = Effect.fn("readValidatedRuntimeItemFx"
 		expectedRevision: revision,
 	});
 	if (
-		item.location.scope === LocationScopeEnumSchema.enum.Job ||
-		item.location.scope === LocationScopeEnumSchema.enum.Reserved
+		isMatching(
+			{
+				scope: P.union(
+					LocationScopeEnumSchema.enum.Job,
+					LocationScopeEnumSchema.enum.Reserved,
+				),
+			},
+			item.location,
+		)
 	) {
 		return yield* Effect.fail(
 			new ItemJobScopedError({

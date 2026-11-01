@@ -278,7 +278,7 @@ describe("delivery invariant snapshot indexes", () => {
 			if (item.location.scope !== "delivery" || item.location.phase !== "outbound") continue;
 			item.location.target = new Proxy(item.location.target, {
 				get(target, key, receiver) {
-					if (key === "ownerItemId" || key === "lineUid" || key === "inputIndex")
+					if (key === "ownerItemId" || key === "executionUid" || key === "inputIndex")
 						targetReads++;
 					return Reflect.get(target, key, receiver);
 				},

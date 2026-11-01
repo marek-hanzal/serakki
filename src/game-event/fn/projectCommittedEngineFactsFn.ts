@@ -15,42 +15,54 @@ type Candidate = GameEventSchema.Type | LifecycleFact;
 
 const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 	facts.flatMap((fact): EngineFact[] =>
-		fact.type !== "outcome:applied"
-			? [
-					fact,
-				]
-			: fact.effects.flatMap((effect): EngineFact[] => {
-					if (
-						isMatching(
-							{
-								type: P.union(
-									"move",
-									"stack",
-									"restore",
-									"remove",
-									"replace",
-									"counter",
-								),
-							},
-							effect,
+		match(fact)
+			.with(
+				{
+					type: "outcome:applied",
+				},
+				(fact) =>
+					fact.effects.flatMap((effect): EngineFact[] => {
+						if (
+							isMatching(
+								{
+									type: P.union(
+										"move",
+										"stack",
+										"restore",
+										"remove",
+										"replace",
+										"counter",
+									),
+								},
+								effect,
+							)
 						)
-					)
-						return expandOutcomeFactsFn(effect.facts);
-					const applied: EngineFact = {
-						...fact,
-						effects: [
-							effect,
-						],
-					};
-					return effect.type === "item" && effect.facts !== undefined
-						? [
+							return expandOutcomeFactsFn(effect.facts);
+						const applied: EngineFact = {
+							...fact,
+							effects: [
+								effect,
+							],
+						};
+						return match(effect)
+							.with(
+								{
+									type: "item",
+									facts: P.not(undefined),
+								},
+								({ facts }) => [
+									applied,
+									...expandOutcomeFactsFn(facts),
+								],
+							)
+							.otherwise(() => [
 								applied,
-								...expandOutcomeFactsFn(effect.facts),
-							]
-						: [
-								applied,
-							];
-				}),
+							]);
+					}),
+			)
+			.otherwise((fact) => [
+				fact,
+			]),
 	);
 
 const projectSpaceResetEventsFn = (
@@ -141,13 +153,20 @@ export const projectCommittedEngineFactsFn = ({
 				(fact) => {
 					const quantity = fact.deliveries.filter(({ id, revision }) => {
 						const item = finalItemsById.get(id);
-						return (
-							item?.revision === revision &&
-							item.location.scope === "delivery" &&
-							item.location.phase === "outbound" &&
-							item.location.target.kind === "line-input" &&
-							item.location.target.ownerItemId === fact.ownerItemId &&
-							item.location.target.executionUid === fact.executionUid
+						return isMatching(
+							{
+								revision,
+								location: {
+									scope: "delivery",
+									phase: "outbound",
+									target: {
+										kind: "line-input",
+										ownerItemId: fact.ownerItemId,
+										executionUid: fact.executionUid,
+									},
+								},
+							},
+							item,
 						);
 					}).length;
 					if (quantity > 0)
@@ -185,8 +204,15 @@ export const projectCommittedEngineFactsFn = ({
 	const liveOrSettledJobIds = new Set(runtime.jobs.map((job) => job.id));
 	for (const candidate of candidates) {
 		if (
-			candidate.type === GameEventEnumSchema.enum.JobCompleted ||
-			candidate.type === GameEventEnumSchema.enum.JobAborted
+			isMatching(
+				{
+					type: P.union(
+						GameEventEnumSchema.enum.JobCompleted,
+						GameEventEnumSchema.enum.JobAborted,
+					),
+				},
+				candidate,
+			)
 		)
 			liveOrSettledJobIds.add(candidate.jobId);
 	}
@@ -211,20 +237,38 @@ export const projectCommittedEngineFactsFn = ({
 		)
 			continue;
 		if (
-			candidate.type === GameEventEnumSchema.enum.ItemSpawned ||
-			candidate.type === GameEventEnumSchema.enum.ItemPlaced
+			isMatching(
+				{
+					type: P.union(
+						GameEventEnumSchema.enum.ItemSpawned,
+						GameEventEnumSchema.enum.ItemPlaced,
+					),
+				},
+				candidate,
+			)
 		) {
-			const item = finalItemsById.get(candidate.itemId);
-			// biome-ignore-start lint/plugin/review-long-condition: Birth survives only when the final canonical item still has the same identity and Board location.
+			const position = match(finalItemsById.get(candidate.itemId))
+				.with(
+					{
+						item: {
+							uid: candidate.itemUid,
+						},
+						location: {
+							scope: "board",
+							space: candidate.location.space,
+							position: P.select(),
+						},
+					},
+					(position) => position,
+				)
+				.otherwise(() => undefined);
+			// Strict numeric equality keeps -0 and 0 on the same cell.
 			if (
-				item?.item.uid !== candidate.itemUid ||
-				item.location.scope !== "board" ||
-				item.location.space !== candidate.location.space ||
-				item.location.position.x !== candidate.location.position.x ||
-				item.location.position.y !== candidate.location.position.y
+				position === undefined ||
+				position.x !== candidate.location.position.x ||
+				position.y !== candidate.location.position.y
 			)
 				continue;
-			// biome-ignore-end lint/plugin/review-long-condition: Canonical birth validation ends here.
 		}
 		if (
 			candidate.type === GameEventEnumSchema.enum.JobStarted &&

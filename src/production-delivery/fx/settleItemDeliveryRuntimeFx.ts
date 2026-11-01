@@ -209,5 +209,3 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 		] as const;
 	});
 });
-
-/** Commits one guarded delivery settlement against the serialized runtime store. */

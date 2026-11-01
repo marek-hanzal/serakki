@@ -7,6 +7,7 @@ import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationS
 export const SfxEventEnumSchema = z
 	.enum({
 		...GameEventEnumSchema.exclude([
+			"CounterChanged",
 			"ItemRemoved",
 			"SpaceReset",
 		]).enum,
