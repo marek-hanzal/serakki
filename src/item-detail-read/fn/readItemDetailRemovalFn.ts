@@ -5,7 +5,6 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 export namespace readItemDetailRemovalFn {
 	export interface Snapshot {
 		readonly snapshot: RuntimeItemSchema.Type;
-		readonly reason: "expired" | "gone";
 	}
 }
 
@@ -16,7 +15,6 @@ export const readItemDetailRemovalFn = (
 ): readItemDetailRemovalFn.Snapshot | undefined => {
 	if (transition.runtime.items.some((item) => item.id === itemId)) return undefined;
 	let snapshot: RuntimeItemSchema.Type | undefined;
-	let reason: readItemDetailRemovalFn.Snapshot["reason"] = "gone";
 	for (const event of transition.events) {
 		match(event)
 			.with(
@@ -30,21 +28,11 @@ export const readItemDetailRemovalFn = (
 					snapshot = removed;
 				},
 			)
-			.with(
-				{
-					type: "item:expired",
-					itemId,
-				},
-				() => {
-					reason = "expired";
-				},
-			)
 			.otherwise(() => {});
 	}
 	return snapshot === undefined
 		? undefined
 		: {
 				snapshot,
-				reason,
 			};
 };

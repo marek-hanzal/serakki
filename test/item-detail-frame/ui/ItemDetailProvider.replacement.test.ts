@@ -123,7 +123,6 @@ it("follows external replacements through batched commits and retains the final 
 			origin,
 			removal: {
 				snapshot: final,
-				reason: "gone",
 			},
 		},
 	});

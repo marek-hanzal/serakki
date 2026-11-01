@@ -59,17 +59,10 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 				type: "item:removed",
 				snapshot: final,
 			},
-			{
-				type: "item:expired",
-				itemId: owner.id,
-				itemUid: owner.item.uid,
-				location: owner.location,
-			},
 		],
 	});
 	expect(readItemDetailRemovalFn(transition, owner.id)).toMatchObject({
 		snapshot: final,
-		reason: "expired",
 	});
 	expect(readItemDetailRemovalFn(transition, "another-instance")).toBeUndefined();
 });

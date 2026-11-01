@@ -2,7 +2,6 @@ import { Effect, Equal, Exit, Result } from "effect";
 import { useCallback } from "react";
 import { match } from "ts-pattern";
 
-import type { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -89,7 +88,6 @@ export namespace useItemDetailSceneController {
 	export interface Output {
 		readonly detail?: Detail;
 		readonly stale: boolean;
-		readonly removalReason?: readItemDetailRemovalFn.Snapshot["reason"];
 	}
 }
 
@@ -490,6 +488,5 @@ export const useItemDetailSceneController = ({
 	return {
 		detail: retained.value,
 		stale: finalSnapshot !== undefined || retained.stale,
-		removalReason: finalSnapshot?.reason,
 	};
 };
