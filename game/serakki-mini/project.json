@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793495197889,
+	"revision": 1793549038095,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -44,14 +44,14 @@
 			{
 				"uid": "833b3fcb-647f-47c1-8008-06331c84358f",
 				"title": "Yellow Orb On Pedestal",
-				"artworkUid": "qei1zf07pfpmcl4uqsxdcm5b",
+				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
 				"emissive": {
-					"artworkUid": "qei1zf07pfpmcl4uqsxdcm5b",
-					"color": "#FFD354",
-					"intensity": 0.6,
+					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"color": "#FFC400",
+					"intensity": 1.6,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -107,7 +107,16 @@
 			{
 				"uid": "9664d631-8779-497e-b05d-3bedac7edb83",
 				"title": "Color Puzzle Colorless Orb",
-				"artworkUid": "liwm6cqyw6kv81w8ymnjtkc4"
+				"artworkUid": "jvpt0kptvumwfgl2faimw557",
+				"emissive": {
+					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
+					"color": "#FFFFFF",
+					"intensity": 4,
+					"bloom": {
+						"intensity": 0.3,
+						"radius": 0.12
+					}
+				}
 			},
 			{
 				"uid": "10c6546f-6508-4feb-b6c7-64f93cebd853",
@@ -356,14 +365,14 @@
 			{
 				"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9",
 				"title": "Blue Orb On Pedestal",
-				"artworkUid": "vxc52dl2gx85uq7r0j7ytt2z",
+				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
 				"emissive": {
-					"artworkUid": "vxc52dl2gx85uq7r0j7ytt2z",
-					"color": "#527FFF",
-					"intensity": 0.6,
+					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"color": "#2869FF",
+					"intensity": 1.6,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -517,14 +526,18 @@
 			{
 				"uid": "eaccedee-99fe-44b2-ba45-d8f7008e915b",
 				"title": "Candelabrum — Lit",
-				"artworkUid": "j04rrghbm4yh80czed84aci8",
-				"emissive": {
-					"artworkUid": "j04rrghbm4yh80czed84aci8",
-					"color": "#FFD48A",
-					"intensity": 0.45,
+				"artworkUid": "xw50ry22b87ff0z3wk33pgqw",
+				"glow": {
+					"artworkUid": "tna9cm6ejo498oy98qm53f47",
+					"color": "#FFC866",
+					"intensity": 1.8,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
 					"bloom": {
-						"intensity": 0.45,
-						"radius": 0.8
+						"intensity": 0.35,
+						"radius": 0.1
 					}
 				}
 			},
@@ -655,14 +668,14 @@
 			{
 				"uid": "421b6e79-8b1f-495c-bbcc-e3f33d45459d",
 				"title": "Blue Orb",
-				"artworkUid": "t3aefr3v5e117rkvlpoxg5r8",
+				"artworkUid": "jvpt0kptvumwfgl2faimw557",
 				"emissive": {
-					"artworkUid": "t3aefr3v5e117rkvlpoxg5r8",
-					"color": "#527FFF",
-					"intensity": 0.6,
+					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
+					"color": "#2869FF",
+					"intensity": 4,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -784,14 +797,14 @@
 			{
 				"uid": "38074ace-3579-4b0f-a34a-3bce385d5f02",
 				"title": "Red Orb",
-				"artworkUid": "xcqkrrl1eda6ctbp296pvmkw",
+				"artworkUid": "jvpt0kptvumwfgl2faimw557",
 				"emissive": {
-					"artworkUid": "xcqkrrl1eda6ctbp296pvmkw",
-					"color": "#FF8A8A",
-					"intensity": 2.8,
+					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
+					"color": "#FF1F32",
+					"intensity": 4,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -1024,14 +1037,14 @@
 			{
 				"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110",
 				"title": "Green Orb On Pedestal",
-				"artworkUid": "b0h2xgxiefei8uogxqcbbdwy",
+				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
 				"emissive": {
-					"artworkUid": "b0h2xgxiefei8uogxqcbbdwy",
-					"color": "#55D86B",
-					"intensity": 0.6,
+					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"color": "#10E936",
+					"intensity": 1.6,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -1125,7 +1138,16 @@
 			{
 				"uid": "8563f42f-8922-4b84-903e-9377741e6cb0",
 				"title": "Purple Pedestal",
-				"artworkUid": "e7j8ih56eh25lvm6gj1281wl"
+				"artworkUid": "mhzuf8ixv1irk4hq60adm2o4",
+				"emissive": {
+					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"color": "#A53DFF",
+					"intensity": 0.5,
+					"bloom": {
+						"intensity": 0.1,
+						"radius": 0.05
+					}
+				}
 			},
 			{
 				"uid": "ef5ab7ed-c3ee-48b2-928a-e9d27a6a17e2",
@@ -1415,6 +1437,19 @@
 						"intensity": 0.65,
 						"radius": 0.18
 					}
+				},
+				"glow": {
+					"artworkUid": "qruj9c0rdubnnq6zs2nzmo67",
+					"color": "#FFE1AF",
+					"intensity": 0.24,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
+					}
 				}
 			},
 			{
@@ -1631,14 +1666,27 @@
 			{
 				"uid": "2da58234-7da9-45c1-8936-57cbad2bb3b5",
 				"title": "Green Glass Reading Lamp — Pristine Lit",
-				"artworkUid": "i366hpr2cw9xpn5zwp4wy8am",
+				"artworkUid": "wo560ndj0h6751edugvrdw9n",
 				"emissive": {
-					"artworkUid": "i366hpr2cw9xpn5zwp4wy8am",
-					"color": "#FFD48A",
-					"intensity": 0.45,
+					"artworkUid": "pn6o4kacmkwnyslu0l82ho6g",
+					"color": "#FFFFFF",
+					"intensity": 1.2,
 					"bloom": {
-						"intensity": 0.45,
-						"radius": 0.8
+						"intensity": 0.4,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "qruj9c0rdubnnq6zs2nzmo67",
+					"color": "#FFEAC4",
+					"intensity": 0.16,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.1
 					}
 				}
 			},
@@ -1772,14 +1820,14 @@
 			{
 				"uid": "6f292e7a-a082-43b2-9555-cb6a36c0133d",
 				"title": "Green Orb",
-				"artworkUid": "jmn0ghslzserkxuia136z51t",
+				"artworkUid": "jvpt0kptvumwfgl2faimw557",
 				"emissive": {
-					"artworkUid": "jmn0ghslzserkxuia136z51t",
-					"color": "#55D86B",
-					"intensity": 0.6,
+					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
+					"color": "#10E936",
+					"intensity": 4,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -1887,14 +1935,14 @@
 			{
 				"uid": "6b0159f1-85ef-4e43-a176-915d72af77c0",
 				"title": "Purple Orb",
-				"artworkUid": "g77kxiijkwcfw6f3fskdyf91",
+				"artworkUid": "jvpt0kptvumwfgl2faimw557",
 				"emissive": {
-					"artworkUid": "g77kxiijkwcfw6f3fskdyf91",
-					"color": "#AB65F2",
-					"intensity": 0.6,
+					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
+					"color": "#A53DFF",
+					"intensity": 4,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -1906,14 +1954,27 @@
 			{
 				"uid": "2f3cecd2-a130-4687-a7d1-1768f5329ce6",
 				"title": "Glowing Astral Lantern",
-				"artworkUid": "cxbopiotpwxk3mcvqrgs7aar",
+				"artworkUid": "yd1a40o5wqz4k8vtqp2cyx9b",
 				"emissive": {
-					"artworkUid": "cxbopiotpwxk3mcvqrgs7aar",
-					"color": "#FFC777",
-					"intensity": 0.4,
+					"artworkUid": "hd4v2vmpuocxxc4z2yxpdkal",
+					"color": "#FFFFFF",
+					"intensity": 1.4,
 					"bloom": {
-						"intensity": 0.4,
-						"radius": 1
+						"intensity": 0.45,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "dzw2g5e16c1t0azcmanmt9p9",
+					"color": "#FFD592",
+					"intensity": 0.14,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.1
 					}
 				}
 			},
@@ -2014,14 +2075,27 @@
 			{
 				"uid": "049dcd92-3cb2-4641-8dc0-a90b7ad136c5",
 				"title": "Lamp Rack",
-				"artworkUid": "oo4nji1m9hiqg89ogqmm1iwz",
+				"artworkUid": "zyh6gudjq1gzqtejokvv42cz",
 				"emissive": {
-					"artworkUid": "oo4nji1m9hiqg89ogqmm1iwz",
-					"color": "#FFD48A",
-					"intensity": 0.55,
+					"artworkUid": "m44ygqgi3ddur6plovq8zdw6",
+					"color": "#FFFFFF",
+					"intensity": 1.2,
 					"bloom": {
-						"intensity": 0.55,
-						"radius": 0.6
+						"intensity": 0.35,
+						"radius": 0.12
+					}
+				},
+				"glow": {
+					"artworkUid": "styoxqiahqkkhkpyscp228it",
+					"color": "#FFE1AC",
+					"intensity": 0.14,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.1
 					}
 				}
 			},
@@ -2137,12 +2211,12 @@
 				"title": "Foundry",
 				"artworkUid": "ieif91evaanw6qqlv6qhztdz",
 				"emissive": {
-					"artworkUid": "ieif91evaanw6qqlv6qhztdz",
-					"color": "#FFB35C",
-					"intensity": 0.55,
+					"artworkUid": "c529yehf4m3ec6jwox265vfa",
+					"color": "#FFFFFF",
+					"intensity": 1.6,
 					"bloom": {
-						"intensity": 0.55,
-						"radius": 0.911765
+						"intensity": 0.4,
+						"radius": 0.15
 					}
 				}
 			},
@@ -2294,14 +2368,14 @@
 			{
 				"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea",
 				"title": "Purple Orb On Pedestal",
-				"artworkUid": "taqiil4qqwrpqku2wbgoxzn0",
+				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
 				"emissive": {
-					"artworkUid": "taqiil4qqwrpqku2wbgoxzn0",
-					"color": "#AB65F2",
-					"intensity": 0.6,
+					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"color": "#A53DFF",
+					"intensity": 1.6,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -2491,7 +2565,16 @@
 			{
 				"uid": "f3a70a69-d13d-41f6-9b38-0285fc24208d",
 				"title": "Red Pedestal",
-				"artworkUid": "lv1f9sj1zla02znh4w8fcl48"
+				"artworkUid": "mhzuf8ixv1irk4hq60adm2o4",
+				"emissive": {
+					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"color": "#FF1F32",
+					"intensity": 0.5,
+					"bloom": {
+						"intensity": 0.1,
+						"radius": 0.05
+					}
+				}
 			},
 			{
 				"uid": "603a8e53-cf7d-41c7-87ec-b60f9baab03f",
@@ -2644,7 +2727,16 @@
 			{
 				"uid": "fdf5e79c-b008-405d-bfb7-c2474df7e075",
 				"title": "Blue Pedestal",
-				"artworkUid": "j3yiz8v7xf5qzah7v4vu384e"
+				"artworkUid": "mhzuf8ixv1irk4hq60adm2o4",
+				"emissive": {
+					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"color": "#2869FF",
+					"intensity": 0.5,
+					"bloom": {
+						"intensity": 0.1,
+						"radius": 0.05
+					}
+				}
 			},
 			{
 				"uid": "a5e8bd62-ede4-431a-88df-85e7b4a1edc2",
@@ -3180,7 +3272,16 @@
 			{
 				"uid": "a75e7f58-3cf2-48c7-8190-ad5d01370240",
 				"title": "Green Pedestal",
-				"artworkUid": "awi3o9o2jvlo9x7fn1dulbyq"
+				"artworkUid": "mhzuf8ixv1irk4hq60adm2o4",
+				"emissive": {
+					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"color": "#10E936",
+					"intensity": 0.5,
+					"bloom": {
+						"intensity": 0.1,
+						"radius": 0.05
+					}
+				}
 			},
 			{
 				"uid": "4299107c-4ca0-427f-87d2-5c87d8fa8e55",
@@ -3484,14 +3585,14 @@
 			{
 				"uid": "565f7529-7c21-463c-9cae-99946a33aba1",
 				"title": "Color Puzzle Cyan Orb",
-				"artworkUid": "uzsyycrnvbx94cs5n14fvnud",
+				"artworkUid": "jvpt0kptvumwfgl2faimw557",
 				"emissive": {
-					"artworkUid": "uzsyycrnvbx94cs5n14fvnud",
-					"color": "#43DDE8",
-					"intensity": 0.6,
+					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
+					"color": "#04DAF5",
+					"intensity": 4,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -3508,14 +3609,14 @@
 			{
 				"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e",
 				"title": "Red Orb On Pedestal",
-				"artworkUid": "opv5a86nmhrbb98cpnabvxa8",
+				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
 				"emissive": {
-					"artworkUid": "opv5a86nmhrbb98cpnabvxa8",
-					"color": "#FF485B",
-					"intensity": 0.6,
+					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"color": "#FF1F32",
+					"intensity": 1.6,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -3586,7 +3687,16 @@
 			{
 				"uid": "5cfb970b-231f-4928-a1b8-e9f84badc73b",
 				"title": "Yellow Pedestal",
-				"artworkUid": "or4q0gsypf16j18oi9kplo3t"
+				"artworkUid": "mhzuf8ixv1irk4hq60adm2o4",
+				"emissive": {
+					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"color": "#FFC400",
+					"intensity": 0.5,
+					"bloom": {
+						"intensity": 0.1,
+						"radius": 0.05
+					}
+				}
 			},
 			{
 				"uid": "e4917880-9979-4530-8fdc-4e94ebc8cee8",
@@ -3616,7 +3726,7 @@
 			{
 				"uid": "a82463bd-2f7d-44e6-80c0-4aa265314807",
 				"title": "Ghost With Colorless Orb",
-				"artworkUid": "t4v6kbr53kqrlquhvh5x7x3l",
+				"artworkUid": "netoy7escggw67raug4m68tv",
 				"normal": {
 					"artworkUid": "l1fr6hqkr8hj7n5u6h8r2i78",
 					"strength": 1,
@@ -3635,12 +3745,25 @@
 					"artworkUid": "dsrurxhhvkwn0v60zd0t669z"
 				},
 				"emissive": {
-					"artworkUid": "bt3mi5hkatxvy8t9qe17lidv",
+					"artworkUid": "o0yxy8ru6jw5kt98qpty0al9",
 					"color": "#FFFFFF",
 					"intensity": 0.75,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.3
+						"intensity": 0.2,
+						"radius": 0.15
+					}
+				},
+				"glow": {
+					"artworkUid": "cw89tlmr4zl056cmqw2ogzp9",
+					"color": "#FFFFFF",
+					"intensity": 1.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
 					}
 				}
 			},
@@ -4143,28 +4266,41 @@
 			{
 				"uid": "dcfcfd6c-dc5c-5ea6-aec7-77eb80ffdd74",
 				"title": "Lamp Rack (Emissive FFD48A)",
-				"artworkUid": "oo4nji1m9hiqg89ogqmm1iwz",
+				"artworkUid": "zyh6gudjq1gzqtejokvv42cz",
 				"emissive": {
-					"artworkUid": "oo4nji1m9hiqg89ogqmm1iwz",
-					"color": "#FFD48A",
-					"intensity": 0.4,
+					"artworkUid": "m44ygqgi3ddur6plovq8zdw6",
+					"color": "#FFFFFF",
+					"intensity": 0.55,
 					"bloom": {
-						"intensity": 0.4,
-						"radius": 0.6
+						"intensity": 0.18,
+						"radius": 0.1
+					}
+				},
+				"glow": {
+					"artworkUid": "styoxqiahqkkhkpyscp228it",
+					"color": "#FFE1AC",
+					"intensity": 0.06,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.1
 					}
 				}
 			},
 			{
 				"uid": "e699ed11-7f28-582e-9cf4-f18370a4ecaa",
 				"title": "Yellow Orb (Emissive FFD354)",
-				"artworkUid": "tteve43jeib1mryo5o9v6tlu",
+				"artworkUid": "jvpt0kptvumwfgl2faimw557",
 				"emissive": {
-					"artworkUid": "tteve43jeib1mryo5o9v6tlu",
-					"color": "#FFD354",
-					"intensity": 0.6,
+					"artworkUid": "ikhpokvf12ai7usk5b104mgo",
+					"color": "#FFC400",
+					"intensity": 4,
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 1
+						"intensity": 0.3,
+						"radius": 0.12
 					}
 				}
 			},
@@ -4288,15 +4424,15 @@
 			{
 				"uid": "0bfa7afa-891d-4c18-8072-b9b412d32dda",
 				"title": "Ghost With Blue Orb",
-				"artworkUid": "uwubyny5mjg4d80hwsivl5d9",
+				"artworkUid": "netoy7escggw67raug4m68tv",
 				"normal": {
-					"artworkUid": "mq648y5e5k3qx72h37gkapgc",
+					"artworkUid": "l1fr6hqkr8hj7n5u6h8r2i78",
 					"strength": 1,
 					"influence": 0.6
 				},
 				"roughness": {
 					"factor": 1,
-					"artworkUid": "k4sm83ci0kb2ut6dat5o0gh6"
+					"artworkUid": "oa9y0zfwc3h8s5yz82x6uo95"
 				},
 				"metallic": {
 					"factor": 0,
@@ -4304,15 +4440,28 @@
 				},
 				"specular": {
 					"factor": 1,
-					"artworkUid": "u3thta2uul0e7wlq126a4z4d"
+					"artworkUid": "dsrurxhhvkwn0v60zd0t669z"
 				},
 				"emissive": {
-					"artworkUid": "gf4bqhjvrzo4x4drfjtq2jol",
+					"artworkUid": "o0yxy8ru6jw5kt98qpty0al9",
 					"color": "#FFFFFF",
 					"intensity": 0.75,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.3
+						"intensity": 0.2,
+						"radius": 0.15
+					}
+				},
+				"glow": {
+					"artworkUid": "cw89tlmr4zl056cmqw2ogzp9",
+					"color": "#2869FF",
+					"intensity": 1.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
 					}
 				}
 			},
@@ -4350,15 +4499,15 @@
 			{
 				"uid": "104dacad-b4f0-47af-b870-ace3c7476079",
 				"title": "Ghost With Red Orb",
-				"artworkUid": "nshzh9u7uh0dqxie6zitgvks",
+				"artworkUid": "netoy7escggw67raug4m68tv",
 				"normal": {
-					"artworkUid": "egijlfd6mbpoyk4q2axz6r17",
+					"artworkUid": "l1fr6hqkr8hj7n5u6h8r2i78",
 					"strength": 1,
 					"influence": 0.6
 				},
 				"roughness": {
 					"factor": 1,
-					"artworkUid": "w211ina38r0ng307nujgzx7b"
+					"artworkUid": "oa9y0zfwc3h8s5yz82x6uo95"
 				},
 				"metallic": {
 					"factor": 0,
@@ -4366,30 +4515,43 @@
 				},
 				"specular": {
 					"factor": 1,
-					"artworkUid": "lmj0nxtlbr3jwe0xr4u4942i"
+					"artworkUid": "dsrurxhhvkwn0v60zd0t669z"
 				},
 				"emissive": {
-					"artworkUid": "faxn3s3qwbmwydo2t0qu36fw",
+					"artworkUid": "o0yxy8ru6jw5kt98qpty0al9",
 					"color": "#FFFFFF",
 					"intensity": 0.75,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.3
+						"intensity": 0.2,
+						"radius": 0.15
+					}
+				},
+				"glow": {
+					"artworkUid": "cw89tlmr4zl056cmqw2ogzp9",
+					"color": "#FF1F32",
+					"intensity": 1.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
 					}
 				}
 			},
 			{
 				"uid": "aec62188-96b1-4d56-a605-0e4c3769b275",
 				"title": "Ghost With Yellow Orb",
-				"artworkUid": "fb9qt9bdklqdwpm3i7zbcmca",
+				"artworkUid": "netoy7escggw67raug4m68tv",
 				"normal": {
-					"artworkUid": "usdh1y7m6647xd8brsj63c7h",
+					"artworkUid": "l1fr6hqkr8hj7n5u6h8r2i78",
 					"strength": 1,
 					"influence": 0.6
 				},
 				"roughness": {
 					"factor": 1,
-					"artworkUid": "ka4x8rqdcw9cba93qj5u9xog"
+					"artworkUid": "oa9y0zfwc3h8s5yz82x6uo95"
 				},
 				"metallic": {
 					"factor": 0,
@@ -4397,30 +4559,43 @@
 				},
 				"specular": {
 					"factor": 1,
-					"artworkUid": "bb0fslufu0mezowfqehnweh7"
+					"artworkUid": "dsrurxhhvkwn0v60zd0t669z"
 				},
 				"emissive": {
-					"artworkUid": "kk3lcv07n5svuzg84ophq4ht",
+					"artworkUid": "o0yxy8ru6jw5kt98qpty0al9",
 					"color": "#FFFFFF",
 					"intensity": 0.75,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.3
+						"intensity": 0.2,
+						"radius": 0.15
+					}
+				},
+				"glow": {
+					"artworkUid": "cw89tlmr4zl056cmqw2ogzp9",
+					"color": "#FFC400",
+					"intensity": 1.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
 					}
 				}
 			},
 			{
 				"uid": "359e58c2-b89e-4326-8e65-d10b0c9a2883",
 				"title": "Ghost With Green Orb",
-				"artworkUid": "me6vn6nyi7p9cyeuggac2tba",
+				"artworkUid": "netoy7escggw67raug4m68tv",
 				"normal": {
-					"artworkUid": "x3c2x36k2ei08kbpx87wdhha",
+					"artworkUid": "l1fr6hqkr8hj7n5u6h8r2i78",
 					"strength": 1,
 					"influence": 0.6
 				},
 				"roughness": {
 					"factor": 1,
-					"artworkUid": "yghu6tvnosw7pm8j0l9c62mv"
+					"artworkUid": "oa9y0zfwc3h8s5yz82x6uo95"
 				},
 				"metallic": {
 					"factor": 0,
@@ -4428,30 +4603,43 @@
 				},
 				"specular": {
 					"factor": 1,
-					"artworkUid": "bhcye1pj5jk4x4jds0qfizv5"
+					"artworkUid": "dsrurxhhvkwn0v60zd0t669z"
 				},
 				"emissive": {
-					"artworkUid": "v95w4qcz1k790hnx1gq0wzp3",
+					"artworkUid": "o0yxy8ru6jw5kt98qpty0al9",
 					"color": "#FFFFFF",
 					"intensity": 0.75,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.3
+						"intensity": 0.2,
+						"radius": 0.15
+					}
+				},
+				"glow": {
+					"artworkUid": "cw89tlmr4zl056cmqw2ogzp9",
+					"color": "#10E936",
+					"intensity": 1.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
 					}
 				}
 			},
 			{
 				"uid": "6c27b62d-b7e0-476b-bc81-417f71cfc75d",
 				"title": "Ghost With Purple Orb",
-				"artworkUid": "nyvxmvhh0qmkk9dxn5poe2zy",
+				"artworkUid": "netoy7escggw67raug4m68tv",
 				"normal": {
-					"artworkUid": "ofhuwyffwgt8uqtbv4by1rv6",
+					"artworkUid": "l1fr6hqkr8hj7n5u6h8r2i78",
 					"strength": 1,
 					"influence": 0.6
 				},
 				"roughness": {
 					"factor": 1,
-					"artworkUid": "jbhxlm15dqwpedzsky97s13u"
+					"artworkUid": "oa9y0zfwc3h8s5yz82x6uo95"
 				},
 				"metallic": {
 					"factor": 0,
@@ -4459,30 +4647,43 @@
 				},
 				"specular": {
 					"factor": 1,
-					"artworkUid": "yihltnvu65pxdmc20bwumq8b"
+					"artworkUid": "dsrurxhhvkwn0v60zd0t669z"
 				},
 				"emissive": {
-					"artworkUid": "dwam27ggppovrsuqau6e27ox",
+					"artworkUid": "o0yxy8ru6jw5kt98qpty0al9",
 					"color": "#FFFFFF",
 					"intensity": 0.75,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.3
+						"intensity": 0.2,
+						"radius": 0.15
+					}
+				},
+				"glow": {
+					"artworkUid": "cw89tlmr4zl056cmqw2ogzp9",
+					"color": "#A53DFF",
+					"intensity": 1.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
 					}
 				}
 			},
 			{
 				"uid": "64cbdfec-6fe6-4b02-86bc-1cfcd046c755",
 				"title": "Ghost With Cyan Orb",
-				"artworkUid": "yhbjajc7c1ffom5hr4ryt5zu",
+				"artworkUid": "netoy7escggw67raug4m68tv",
 				"normal": {
-					"artworkUid": "xfbt2xs1mzgeegzmle5gwd7o",
+					"artworkUid": "l1fr6hqkr8hj7n5u6h8r2i78",
 					"strength": 1,
 					"influence": 0.6
 				},
 				"roughness": {
 					"factor": 1,
-					"artworkUid": "zdmvpvdwawcidytt4xjz9cza"
+					"artworkUid": "oa9y0zfwc3h8s5yz82x6uo95"
 				},
 				"metallic": {
 					"factor": 0,
@@ -4490,15 +4691,28 @@
 				},
 				"specular": {
 					"factor": 1,
-					"artworkUid": "iab33ur3ydgjq6u8aidokhlv"
+					"artworkUid": "dsrurxhhvkwn0v60zd0t669z"
 				},
 				"emissive": {
-					"artworkUid": "v6978btux52id5p20i1ntxf0",
+					"artworkUid": "o0yxy8ru6jw5kt98qpty0al9",
 					"color": "#FFFFFF",
 					"intensity": 0.75,
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.3
+						"intensity": 0.2,
+						"radius": 0.15
+					}
+				},
+				"glow": {
+					"artworkUid": "cw89tlmr4zl056cmqw2ogzp9",
+					"color": "#04DAF5",
+					"intensity": 1.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
 					}
 				}
 			},
@@ -43399,7 +43613,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFC400",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFC400",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"a7971cye81omc3u9dz3oxui3": {
 				"uid": "a7971cye81omc3u9dz3oxui3",
@@ -44547,7 +44779,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFFFFF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFFFFF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"ael4yrdwu2duf8knnjp2rott": {
 				"uid": "ael4yrdwu2duf8knnjp2rott",
@@ -49541,7 +49791,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#2869FF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#2869FF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"buent2xuisf0oggapj8ovbqi": {
 				"uid": "buent2xuisf0oggapj8ovbqi",
@@ -54992,7 +55260,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#2869FF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#2869FF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"e2ydbkegqxpjoj62vf4gd1at": {
 				"uid": "e2ydbkegqxpjoj62vf4gd1at",
@@ -56682,7 +56968,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#2869FF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#2869FF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"egf37xymbw2fgbuz36zdqgvl": {
 				"uid": "egf37xymbw2fgbuz36zdqgvl",
@@ -62022,7 +62326,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FF1F32",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FF1F32",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"fvhsxc1kh39b8vkm1n9mps5w": {
 				"uid": "fvhsxc1kh39b8vkm1n9mps5w",
@@ -63447,7 +63769,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#10E936",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#10E936",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"gmycqv72ss5ye3fq8rpas5t7": {
 				"uid": "gmycqv72ss5ye3fq8rpas5t7",
@@ -73389,7 +73729,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFE1AF",
+						"intensity": 1.8,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFE1AF",
+							"strength": 1
+						},
+						"radius": 3
+					}
+				}
 			},
 			"j6x8r7cushrnahda471lqx8t": {
 				"uid": "j6x8r7cushrnahda471lqx8t",
@@ -81140,7 +81498,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#10E936",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#10E936",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"lnc0uhgopzli54qppyiztd68": {
 				"uid": "lnc0uhgopzli54qppyiztd68",
@@ -83048,7 +83424,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#A53DFF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#A53DFF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"mm8i12065kmvlu062gzo6ja8": {
 				"uid": "mm8i12065kmvlu062gzo6ja8",
@@ -87504,7 +87898,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFC400",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFC400",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"ni1njyqjqgv73ccxau8i2xk1": {
 				"uid": "ni1njyqjqgv73ccxau8i2xk1",
@@ -93127,7 +93539,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#A53DFF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#A53DFF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"otjpdkdjtej8seuwp74npy7b": {
 				"uid": "otjpdkdjtej8seuwp74npy7b",
@@ -97213,7 +97643,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFFFFF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFFFFF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"pq85fwc5jogp4uogpkq98rka": {
 				"uid": "pq85fwc5jogp4uogpkq98rka",
@@ -107620,7 +108068,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#10E936",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#10E936",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"tn84hjsqq8n0ed5nohdhbq2g": {
 				"uid": "tn84hjsqq8n0ed5nohdhbq2g",
@@ -117106,7 +117572,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFC400",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFC400",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"wrl85s7diyywo3ms84hhq90i": {
 				"uid": "wrl85s7diyywo3ms84hhq90i",
@@ -124649,7 +125133,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#04DAF5",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#04DAF5",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"z9i33cpmry9ggs6m43r35enr": {
 				"uid": "z9i33cpmry9ggs6m43r35enr",
@@ -126150,7 +126652,25 @@
 				"lines": [],
 				"ruleSets": [],
 				"conditions": [],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FF1F32",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FF1F32",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"zi197fywjmcxdlaa5chjgc19": {
 				"uid": "zi197fywjmcxdlaa5chjgc19",
@@ -126723,7 +127243,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#A53DFF",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#A53DFF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"znonuex9nhzo9jqlbu1w4udq": {
 				"uid": "znonuex9nhzo9jqlbu1w4udq",
@@ -128035,7 +128573,25 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#04DAF5",
+						"intensity": 2,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#04DAF5",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
+				}
 			},
 			"zwxu23fv2js37w321sgxevss": {
 				"uid": "zwxu23fv2js37w321sgxevss",
@@ -128332,11 +128888,6 @@
 			"title": "Curled Iron Fence With Sleepy Bat"
 		},
 		{
-			"uid": "awi3o9o2jvlo9x7fn1dulbyq",
-			"type": "artwork",
-			"title": "Green Pedestal"
-		},
-		{
 			"uid": "axwdcpbdlme6di6nu22dwcv1",
 			"type": "artwork",
 			"title": "Blasting Machine"
@@ -128350,11 +128901,6 @@
 			"uid": "azlm1n9u640q9a2uox7668c3",
 			"type": "artwork",
 			"title": "Ghost Blanket Indignant Base"
-		},
-		{
-			"uid": "b0h2xgxiefei8uogxqcbbdwy",
-			"type": "artwork",
-			"title": "Green Orb On Pedestal"
 		},
 		{
 			"uid": "b2h9w7l85fftw6mq3vbliwx3",
@@ -128385,11 +128931,6 @@
 			"uid": "ba8yybck1l5zjee9j4i5et9e",
 			"type": "sfx",
 			"title": "Unit spent"
-		},
-		{
-			"uid": "bb0fslufu0mezowfqehnweh7",
-			"type": "artwork",
-			"title": "Ghost With Yellow Orb Specular"
 		},
 		{
 			"uid": "bckedcqz1mfa1mcnyxriweyt",
@@ -128435,11 +128976,6 @@
 			"uid": "bgubx9vc9x7u2vgge8az87k3",
 			"type": "artwork",
 			"title": "Faded Open Catalogue"
-		},
-		{
-			"uid": "bhcye1pj5jk4x4jds0qfizv5",
-			"type": "artwork",
-			"title": "Ghost With Green Orb Specular"
 		},
 		{
 			"uid": "bjdbvyf1pgy92zthq4n5a14u",
@@ -128500,11 +129036,6 @@
 			"uid": "bspykbxwyp4b5l57awl1r6cj",
 			"type": "artwork",
 			"title": "Cyan Loose Pigment"
-		},
-		{
-			"uid": "bt3mi5hkatxvy8t9qe17lidv",
-			"type": "artwork",
-			"title": "Ghost With Colorless Orb Emissive"
 		},
 		{
 			"uid": "bt6ckotvfojho09oc91v698h",
@@ -128650,11 +129181,6 @@
 			"uid": "cx5lypa71so27xu8k9xgi6l8",
 			"type": "artwork",
 			"title": "Library Building"
-		},
-		{
-			"uid": "cxbopiotpwxk3mcvqrgs7aar",
-			"type": "artwork",
-			"title": "Glowing Astral Lantern"
 		},
 		{
 			"uid": "cxd0v15mtd6oedtc4xvgogje",
@@ -128807,11 +129333,6 @@
 			"title": "Burning Magpie Specular"
 		},
 		{
-			"uid": "dwam27ggppovrsuqau6e27ox",
-			"type": "artwork",
-			"title": "Ghost With Purple Orb Emissive"
-		},
-		{
 			"uid": "e03fpvhdv3u9f3u0dgcjavjk",
 			"type": "artwork",
 			"title": "Portal Boarded Roughness"
@@ -128837,11 +129358,6 @@
 			"title": "Ghost Possessed Suit Of Armour"
 		},
 		{
-			"uid": "e7j8ih56eh25lvm6gj1281wl",
-			"type": "artwork",
-			"title": "Purple Pedestal"
-		},
-		{
 			"uid": "e8zw8blyzk1dde4gxyx99ae5",
 			"type": "artwork",
 			"title": "Plum Urn With Mustard And Purple Socks"
@@ -128865,11 +129381,6 @@
 			"uid": "eg3x7avoz2ms3m5w2cdwl60z",
 			"type": "sfx",
 			"title": "rollover2"
-		},
-		{
-			"uid": "egijlfd6mbpoyk4q2axz6r17",
-			"type": "artwork",
-			"title": "Ghost With Red Orb Normal"
 		},
 		{
 			"uid": "egje8n6qu8arwfjc9c5xt80n",
@@ -129022,11 +129533,6 @@
 			"title": "Burning Magpie Emissive"
 		},
 		{
-			"uid": "faxn3s3qwbmwydo2t0qu36fw",
-			"type": "artwork",
-			"title": "Ghost With Red Orb Emissive"
-		},
-		{
 			"uid": "fayn14hc8mqdn2796t5kx3bx",
 			"type": "artwork",
 			"title": "Burning Magpie Roughness"
@@ -129035,11 +129541,6 @@
 			"uid": "fb1l4mjyxd8gs2sgtqyfz72e",
 			"type": "artwork",
 			"title": "Leather Book Stack — Weathered"
-		},
-		{
-			"uid": "fb9qt9bdklqdwpm3i7zbcmca",
-			"type": "artwork",
-			"title": "Ghost With Yellow Orb"
 		},
 		{
 			"uid": "fc43zaigohbh3j9jdhjxly4b",
@@ -129250,11 +129751,6 @@
 			"uid": "geedqij7487wtr6tbjwmdrej",
 			"type": "artwork",
 			"title": "Hand Winch"
-		},
-		{
-			"uid": "gf4bqhjvrzo4x4drfjtq2jol",
-			"type": "artwork",
-			"title": "Ghost With Blue Orb Emissive"
 		},
 		{
 			"uid": "gg96z92xuz94safzggaksg5v",
@@ -129482,11 +129978,6 @@
 			"title": "Three Position Lever Middle"
 		},
 		{
-			"uid": "i366hpr2cw9xpn5zwp4wy8am",
-			"type": "artwork",
-			"title": "Green Glass Reading Lamp — Pristine Lit"
-		},
-		{
 			"uid": "i3pyw1t27p1w2nqrqrnl7vp9",
 			"type": "artwork",
 			"title": "Burning Tree Emissive"
@@ -129510,11 +130001,6 @@
 			"uid": "i9quc1a0rc49uuuhai1014on",
 			"type": "artwork",
 			"title": "Leafstone Cap Sprout With Bird Droppings"
-		},
-		{
-			"uid": "iab33ur3ydgjq6u8aidokhlv",
-			"type": "artwork",
-			"title": "Ghost With Cyan Orb Specular"
 		},
 		{
 			"uid": "iau0j54twa6jebh9zogaktk1",
@@ -129682,11 +130168,6 @@
 			"title": "Rootbound Paving"
 		},
 		{
-			"uid": "j3yiz8v7xf5qzah7v4vu384e",
-			"type": "artwork",
-			"title": "Blue Pedestal"
-		},
-		{
 			"uid": "j53bupbczywldpete3o24irz",
 			"type": "artwork",
 			"title": "Sleeping King Portrait"
@@ -129720,11 +130201,6 @@
 			"uid": "j9ujzjh5suxw51526s5gi4mn",
 			"type": "artwork",
 			"title": "Empty Bucket"
-		},
-		{
-			"uid": "jbhxlm15dqwpedzsky97s13u",
-			"type": "artwork",
-			"title": "Ghost With Purple Orb Roughness"
 		},
 		{
 			"uid": "jds2ufexkrwsd8d971fr167p",
@@ -129842,11 +130318,6 @@
 			"title": "Sun Oculus"
 		},
 		{
-			"uid": "k4sm83ci0kb2ut6dat5o0gh6",
-			"type": "artwork",
-			"title": "Ghost With Blue Orb Roughness"
-		},
-		{
 			"uid": "k5147z9hc4iho7d17mydb89g",
 			"type": "artwork",
 			"title": "Shutter Lantern Diffuse"
@@ -129860,11 +130331,6 @@
 			"uid": "k6mdxxfm23cgh34qioumge2q",
 			"type": "artwork",
 			"title": "Bookbinding Press"
-		},
-		{
-			"uid": "ka4x8rqdcw9cba93qj5u9xog",
-			"type": "artwork",
-			"title": "Ghost With Yellow Orb Roughness"
 		},
 		{
 			"uid": "kdfuzxm662qd4ui44ikc4g1a",
@@ -129910,11 +130376,6 @@
 			"uid": "khv2oz72ftqpkuizwdwbk6hl",
 			"type": "artwork",
 			"title": "Gallery Insight Token"
-		},
-		{
-			"uid": "kk3lcv07n5svuzg84ophq4ht",
-			"type": "artwork",
-			"title": "Ghost With Yellow Orb Emissive"
 		},
 		{
 			"uid": "kkebqtwb0rh3mbg42sp9zr9g",
@@ -130137,11 +130598,6 @@
 			"title": "Dirty Feather Duster"
 		},
 		{
-			"uid": "lmj0nxtlbr3jwe0xr4u4942i",
-			"type": "artwork",
-			"title": "Ghost With Red Orb Specular"
-		},
-		{
 			"uid": "lmwtnhghqzwiwcv8jo1my4wj",
 			"type": "artwork",
 			"title": "Wood Propped Reading Armchair"
@@ -130185,11 +130641,6 @@
 			"uid": "lula4qfkfa4l9ipapdewuk9h",
 			"type": "artwork",
 			"title": "Purple Pigment Jar"
-		},
-		{
-			"uid": "lv1f9sj1zla02znh4w8fcl48",
-			"type": "artwork",
-			"title": "Red Pedestal"
 		},
 		{
 			"uid": "lvhukparv1d806cwl0mea64e",
@@ -130267,11 +130718,6 @@
 			"title": "Ghost Carrying Purple Sock"
 		},
 		{
-			"uid": "me6vn6nyi7p9cyeuggac2tba",
-			"type": "artwork",
-			"title": "Ghost With Green Orb"
-		},
-		{
 			"uid": "me8qbk7uudmmxy1cufc9295l",
 			"type": "artwork",
 			"title": "Ghost Blanket Calm Normal"
@@ -130335,11 +130781,6 @@
 			"uid": "mpwzl11un0ct0i53ekql3dxz",
 			"type": "artwork",
 			"title": "Observatory Insight Token"
-		},
-		{
-			"uid": "mq648y5e5k3qx72h37gkapgc",
-			"type": "artwork",
-			"title": "Ghost With Blue Orb Normal"
 		},
 		{
 			"uid": "mr0bqw0z74b6jrgcwa1hm5tg",
@@ -130462,11 +130903,6 @@
 			"title": "Three Position Lever Left"
 		},
 		{
-			"uid": "nshzh9u7uh0dqxie6zitgvks",
-			"type": "artwork",
-			"title": "Ghost With Red Orb"
-		},
-		{
 			"uid": "nsmj2l5y79snc7w7x5wa7zwb",
 			"type": "artwork",
 			"title": "Mineral Tailings"
@@ -130507,11 +130943,6 @@
 			"title": "Tess Observing Book"
 		},
 		{
-			"uid": "nyvxmvhh0qmkk9dxn5poe2zy",
-			"type": "artwork",
-			"title": "Ghost With Purple Orb"
-		},
-		{
 			"uid": "oa9y0zfwc3h8s5yz82x6uo95",
 			"type": "artwork",
 			"title": "Ghost With Colorless Orb Roughness"
@@ -130535,11 +130966,6 @@
 			"uid": "ocnj05jjm92jfyy581tb3a3h",
 			"type": "artwork",
 			"title": "Clipped Paper Bundle"
-		},
-		{
-			"uid": "ofhuwyffwgt8uqtbv4by1rv6",
-			"type": "artwork",
-			"title": "Ghost With Purple Orb Normal"
 		},
 		{
 			"uid": "ogw5k5x84i82n7w3shg91kds",
@@ -130570,16 +130996,6 @@
 			"uid": "oo8zb8y6m3s6o9nvdc70281u",
 			"type": "artwork",
 			"title": "Aligned Silver Mirror"
-		},
-		{
-			"uid": "opv5a86nmhrbb98cpnabvxa8",
-			"type": "artwork",
-			"title": "Red Orb On Pedestal"
-		},
-		{
-			"uid": "or4q0gsypf16j18oi9kplo3t",
-			"type": "artwork",
-			"title": "Yellow Pedestal"
 		},
 		{
 			"uid": "orarky417d4du92iysna6mda",
@@ -130815,11 +131231,6 @@
 			"uid": "qdztzabn0rdckmb7a85x0ir2",
 			"type": "artwork",
 			"title": "Pumpkin With Curled Stem"
-		},
-		{
-			"uid": "qei1zf07pfpmcl4uqsxdcm5b",
-			"type": "artwork",
-			"title": "Yellow Orb On Pedestal"
 		},
 		{
 			"uid": "qfa12nfl8zj97muqqyxxp1s7",
@@ -131257,11 +131668,6 @@
 			"title": "switch38"
 		},
 		{
-			"uid": "t4v6kbr53kqrlquhvh5x7x3l",
-			"type": "artwork",
-			"title": "Ghost With Colorless Orb"
-		},
-		{
 			"uid": "t79tpgn98wsnphybxgxhpxuc",
 			"type": "sfx",
 			"title": "rollover6"
@@ -131280,11 +131686,6 @@
 			"uid": "t81qq3rh1pms0mkxpsnkpjum",
 			"type": "artwork",
 			"title": "Charred Game Meat"
-		},
-		{
-			"uid": "taqiil4qqwrpqku2wbgoxzn0",
-			"type": "artwork",
-			"title": "Purple Orb On Pedestal"
 		},
 		{
 			"uid": "tau6u94yzeat9rkqfwzddezg",
@@ -131402,11 +131803,6 @@
 			"title": "Folded Written Signatures"
 		},
 		{
-			"uid": "u3thta2uul0e7wlq126a4z4d",
-			"type": "artwork",
-			"title": "Ghost With Blue Orb Specular"
-		},
-		{
 			"uid": "u4a2ym9tbuyqchld9kney3l0",
 			"type": "artwork",
 			"title": "Gallery Folded Paint Notice"
@@ -131517,11 +131913,6 @@
 			"title": "Celestial Dust Catcher"
 		},
 		{
-			"uid": "usdh1y7m6647xd8brsj63c7h",
-			"type": "artwork",
-			"title": "Ghost With Yellow Orb Normal"
-		},
-		{
 			"uid": "ustskyopm5x3uk9hix6rw7qp",
 			"type": "artwork",
 			"title": "Moon Nap Gravestone"
@@ -131535,11 +131926,6 @@
 			"uid": "utl49r4jp9xzylr6vqzgsr8h",
 			"type": "artwork",
 			"title": "Roasted Apple On Stick"
-		},
-		{
-			"uid": "uwubyny5mjg4d80hwsivl5d9",
-			"type": "artwork",
-			"title": "Ghost With Blue Orb"
 		},
 		{
 			"uid": "ux1qf3fjqudmjr8dl6sich84",
@@ -131572,11 +131958,6 @@
 			"title": "Stone Maintenance Stair"
 		},
 		{
-			"uid": "v6978btux52id5p20i1ntxf0",
-			"type": "artwork",
-			"title": "Ghost With Cyan Orb Emissive"
-		},
-		{
 			"uid": "v84lteiusbdwrd3f14lm94q8",
 			"type": "sfx",
 			"title": "Mixkit Single Classic Click 1116"
@@ -131585,11 +131966,6 @@
 			"uid": "v8rsenp3n2oohmc6av07lpk0",
 			"type": "sfx",
 			"title": "switch12"
-		},
-		{
-			"uid": "v95w4qcz1k790hnx1gq0wzp3",
-			"type": "artwork",
-			"title": "Ghost With Green Orb Emissive"
 		},
 		{
 			"uid": "va0h4dcflf17ui0fc2d8arr8",
@@ -131692,11 +132068,6 @@
 			"title": "The Colour Galleries"
 		},
 		{
-			"uid": "vxc52dl2gx85uq7r0j7ytt2z",
-			"type": "artwork",
-			"title": "Blue Orb On Pedestal"
-		},
-		{
 			"uid": "vyg2kve857sjajaxl3s8p59j",
 			"type": "artwork",
 			"title": "Empty Eclipse Lantern Stand"
@@ -131715,11 +132086,6 @@
 			"uid": "w1v289htioc7lwo96p2rw2gd",
 			"type": "sfx",
 			"title": "Mixkit Heavy Sliding Door 1523"
-		},
-		{
-			"uid": "w211ina38r0ng307nujgzx7b",
-			"type": "artwork",
-			"title": "Ghost With Red Orb Roughness"
 		},
 		{
 			"uid": "w7yaif2ncdngyx13h1mh1sam",
@@ -131882,11 +132248,6 @@
 			"title": "Charred Rosette Stone"
 		},
 		{
-			"uid": "x3c2x36k2ei08kbpx87wdhha",
-			"type": "artwork",
-			"title": "Ghost With Green Orb Normal"
-		},
-		{
 			"uid": "x3merux30oksez9e62qs9qr1",
 			"type": "artwork",
 			"title": "Portal Open Specular"
@@ -131965,11 +132326,6 @@
 			"uid": "xf42ijt468pze79t8mml04yy",
 			"type": "artwork",
 			"title": "Clean Wooden Sign"
-		},
-		{
-			"uid": "xfbt2xs1mzgeegzmle5gwd7o",
-			"type": "artwork",
-			"title": "Ghost With Cyan Orb Normal"
 		},
 		{
 			"uid": "xfmx6pkb53844svhxrj6t7ox",
@@ -132152,11 +132508,6 @@
 			"title": "Dozing Gargoyle"
 		},
 		{
-			"uid": "yghu6tvnosw7pm8j0l9c62mv",
-			"type": "artwork",
-			"title": "Ghost With Green Orb Roughness"
-		},
-		{
 			"uid": "ygn49u1pof7q7b40ijrn6y00",
 			"type": "artwork",
 			"title": "Torch Normal Generated"
@@ -132165,16 +132516,6 @@
 			"uid": "ygpw0x1zaflfm064eh48d1hn",
 			"type": "artwork",
 			"title": "Crowned Keys Paving"
-		},
-		{
-			"uid": "yhbjajc7c1ffom5hr4ryt5zu",
-			"type": "artwork",
-			"title": "Ghost With Cyan Orb"
-		},
-		{
-			"uid": "yihltnvu65pxdmc20bwumq8b",
-			"type": "artwork",
-			"title": "Ghost With Purple Orb Specular"
 		},
 		{
 			"uid": "yj1v0tjnrshs6nv1bv9c0dz7",
@@ -132317,11 +132658,6 @@
 			"title": "Stoneworkers Workbench With Dusty Carving"
 		},
 		{
-			"uid": "zdmvpvdwawcidytt4xjz9cza",
-			"type": "artwork",
-			"title": "Ghost With Cyan Orb Roughness"
-		},
-		{
 			"uid": "zdtvgkbga2p0jbx32jhl8e33",
 			"type": "sfx",
 			"title": "switch24"
@@ -132445,6 +132781,91 @@
 			"uid": "zyh6gudjq1gzqtejokvv42cz",
 			"type": "artwork",
 			"title": "Lamp Rack Unlit"
+		},
+		{
+			"uid": "c529yehf4m3ec6jwox265vfa",
+			"type": "artwork",
+			"title": "Foundry Molten Metal Emissive"
+		},
+		{
+			"uid": "cw89tlmr4zl056cmqw2ogzp9",
+			"type": "artwork",
+			"title": "Shared Ghost Orb Glow"
+		},
+		{
+			"uid": "dzw2g5e16c1t0azcmanmt9p9",
+			"type": "artwork",
+			"title": "Astral Lantern Glow"
+		},
+		{
+			"uid": "hd4v2vmpuocxxc4z2yxpdkal",
+			"type": "artwork",
+			"title": "Astral Lantern Emissive"
+		},
+		{
+			"uid": "ikhpokvf12ai7usk5b104mgo",
+			"type": "artwork",
+			"title": "Shared Orb Emissive"
+		},
+		{
+			"uid": "jvpt0kptvumwfgl2faimw557",
+			"type": "artwork",
+			"title": "Shared Orb Base"
+		},
+		{
+			"uid": "m44ygqgi3ddur6plovq8zdw6",
+			"type": "artwork",
+			"title": "Lamp Rack Center Emissive"
+		},
+		{
+			"uid": "mhzuf8ixv1irk4hq60adm2o4",
+			"type": "artwork",
+			"title": "Shared Empty Orb Pedestal Base"
+		},
+		{
+			"uid": "netoy7escggw67raug4m68tv",
+			"type": "artwork",
+			"title": "Shared Ghost With Orb Base"
+		},
+		{
+			"uid": "o0yxy8ru6jw5kt98qpty0al9",
+			"type": "artwork",
+			"title": "Shared Ghost Body Emissive"
+		},
+		{
+			"uid": "pn6o4kacmkwnyslu0l82ho6g",
+			"type": "artwork",
+			"title": "Pristine Green Glass Reading Lamp Emissive"
+		},
+		{
+			"uid": "qruj9c0rdubnnq6zs2nzmo67",
+			"type": "artwork",
+			"title": "Pristine Green Glass Reading Lamp Glow"
+		},
+		{
+			"uid": "styoxqiahqkkhkpyscp228it",
+			"type": "artwork",
+			"title": "Lamp Rack Center Glow"
+		},
+		{
+			"uid": "t95mssffzub1lt4ldjdkve0c",
+			"type": "artwork",
+			"title": "Shared Empty Orb Pedestal Emissive"
+		},
+		{
+			"uid": "tna9cm6ejo498oy98qm53f47",
+			"type": "artwork",
+			"title": "Three Candle Candelabrum Glow"
+		},
+		{
+			"uid": "z9jupiaipc4yub6d17e9e4n9",
+			"type": "artwork",
+			"title": "Shared Occupied Orb Pedestal Base"
+		},
+		{
+			"uid": "zrgiq6wed7vdf29ka3ofwl7h",
+			"type": "artwork",
+			"title": "Shared Occupied Orb Pedestal Emissive"
 		}
 	],
 	"notes": {

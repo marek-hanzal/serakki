@@ -1,9 +1,6 @@
-import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
-import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
-import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { match, P } from "ts-pattern";
 import {
 	Check,
@@ -24,9 +21,10 @@ import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputCon
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import type { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
@@ -34,35 +32,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
-
-const ItemInputArtwork = ({
-	itemUid,
-	className,
-}: {
-	readonly itemUid: string;
-	readonly className: string;
-}) => {
-	const game = useGameEngine();
-	const item = game.config.itemById.get(itemUid);
-	if (item === undefined)
-		throw new ItemNotFoundError({
-			itemUid,
-		});
-	const material = readArtworkMaterialFn({
-		materials: game.config.materials,
-		uid: item.artwork.materialUid,
-	});
-	if (material === undefined)
-		throw new ArtworkMaterialNotFoundError({
-			materialUid: item.artwork.materialUid,
-		});
-	return (
-		<ItemArtwork
-			className={className}
-			sourceUrl={game.getResourceUrlFn(material.artworkUid)}
-		/>
-	);
-};
 
 /** Lists accepted definitions, independently of current Board availability. */
 const GroupInputMembers = ({ group }: { readonly group: string }) => {
@@ -92,7 +61,7 @@ const GroupInputMembers = ({ group }: { readonly group: string }) => {
 						key={item.uid}
 						className="flex min-w-0 items-center gap-2"
 					>
-						<ItemInputArtwork
+						<ItemDetailArtwork
 							itemUid={item.uid}
 							className="size-10 shrink-0"
 						/>
@@ -632,7 +601,7 @@ export const ItemLineInputs = ({
 											title: translateItemFn(item.uid, "title", item.title),
 											groupMembers: undefined,
 											artwork: (
-												<ItemInputArtwork
+												<ItemDetailArtwork
 													itemUid={itemUid}
 													className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
 												/>

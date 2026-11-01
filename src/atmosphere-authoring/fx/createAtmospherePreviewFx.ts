@@ -65,10 +65,13 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 	host,
 	reportFailureFn,
 	layout: composition = "board",
+	transparent = false,
 }: {
 	readonly host: HTMLElement;
 	readonly reportFailureFn: (cause: unknown) => void;
 	readonly layout?: "board" | "item";
+	/** Thumbnail copies keep only material pixels, without ground or contact shadows. */
+	readonly transparent?: boolean;
 }) {
 	const scope = yield* Scope.make();
 	let closed = false;
@@ -128,6 +131,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		});
 		const mask = new Graphics();
 		const occlusionLayer = new RenderLayer();
+		lightingContainer.visible = !transparent;
+		occlusionLayer.visible = !transparent;
 		const foregroundLayer = yield* Effect.acquireRelease(
 			Effect.sync(() => new RenderLayer()),
 			(layer) => Effect.sync(() => layer.destroy()),
