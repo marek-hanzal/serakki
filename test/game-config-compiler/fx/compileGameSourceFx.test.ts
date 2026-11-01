@@ -1,15 +1,15 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
-import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
+import type { GameSourceFile } from "~/game-config-source/type/GameSourceFile";
 import { createRootSource } from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 
-const compile = (...sources: GameSourceFileSchema.Type[]) =>
-	Effect.runPromise(compileGameSourcesFx(sources));
+const compile = (source: GameSourceFile | undefined) =>
+	Effect.runPromise(compileGameSourceFx(source));
 
-describe("compileGameSourcesFx", () => {
+describe("compileGameSourceFx", () => {
 	it("blocks builds when the selected initial Space is not initialized at startup", async () => {
 		const root = createRootSource({
 			start: {
@@ -149,32 +149,15 @@ describe("compileGameSourcesFx", () => {
 		);
 	});
 
-	it("reports missing completed root fields instead of packing a fragment", async () => {
-		const result = await compile(
-			GameSourceFileSchema.parse({
-				path: "/game/game.json",
-				value: {
-					meta: {
-						id: "game:test",
-						title: "Test",
-						board: {
-							width: 1,
-							height: 1,
-						},
-					},
-					items: {},
-				},
-			}),
-		);
+	it("reports an unavailable completed config instead of packing it", async () => {
+		const result = await compile(undefined);
 
 		expect(result.config).toBeUndefined();
 		expect(result.diagnostics).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
-					path: [
-						"start",
-					],
+					path: [],
 				}),
 			]),
 		);

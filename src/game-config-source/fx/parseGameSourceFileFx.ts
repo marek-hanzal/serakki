@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
+import type { GameSourceFile } from "~/game-config-source/type/GameSourceFile";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
@@ -18,7 +18,7 @@ export namespace parseGameSourceFileFx {
 	}
 
 	export interface Result {
-		readonly source?: GameSourceFileSchema.Type;
+		readonly source?: GameSourceFile;
 		readonly project?: ProjectSchema.Type;
 		readonly projectIdentity?: {
 			readonly packageId: string;

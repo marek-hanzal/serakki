@@ -1,7 +1,7 @@
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
@@ -84,7 +84,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 		},
 	});
 	const compilation = await Effect.runPromise(
-		compileGameSourcesFx([
+		compileGameSourceFx(
 			createRootSource({
 				items: {
 					producer: item,
@@ -111,7 +111,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					],
 				},
 			}),
-		]),
+		),
 	);
 	const diagnostics = compilation.diagnostics.filter(
 		({ code }) => code === "outcome:position-invalid",
@@ -137,7 +137,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"position",
 				"x",
 			],
-			source: "/game/game.json",
+			source: "/game/project.json",
 		},
 		{
 			path: [
@@ -154,7 +154,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"position",
 				"y",
 			],
-			source: "/game/game.json",
+			source: "/game/project.json",
 		},
 	]);
 	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toThrow();
@@ -224,13 +224,13 @@ it("rejects a missing named destination instead of applying the project dimensio
 		},
 	});
 	const compilation = await Effect.runPromise(
-		compileGameSourcesFx([
+		compileGameSourceFx(
 			createRootSource({
 				items: {
 					producer: item,
 				},
 			}),
-		]),
+		),
 	);
 	expect(
 		compilation.diagnostics.filter(({ code }) => code === "outcome:position-invalid"),

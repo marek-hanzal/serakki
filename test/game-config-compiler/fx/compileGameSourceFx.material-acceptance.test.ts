@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import {
 	createProducerItem,
@@ -74,11 +74,11 @@ it.each([
 			]),
 		);
 		const result = await Effect.runPromise(
-			compileGameSourcesFx([
+			compileGameSourceFx(
 				createRootSource({
 					items,
 				}),
-			]),
+			),
 		);
 
 		expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);

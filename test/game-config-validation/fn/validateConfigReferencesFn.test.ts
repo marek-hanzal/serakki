@@ -3,7 +3,7 @@ import { constantOutcomeConditions } from "~test/condition/support/constantCondi
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
 import {
 	createLine,
@@ -27,12 +27,12 @@ const compileItems = (
 	},
 ) =>
 	Effect.runPromise(
-		compileGameSourcesFx([
+		compileGameSourceFx(
 			createRootSource({
 				items,
 				start,
 			}),
-		]),
+		),
 	);
 
 const materialInput = (itemUid: string) => ({
@@ -54,7 +54,7 @@ const materialInput = (itemUid: string) => ({
 describe("completed config reference validation", () => {
 	it("reports an Item Material reference at its authored field without treating it as Artwork", async () => {
 		const result = await Effect.runPromise(
-			compileGameSourcesFx([
+			compileGameSourceFx(
 				createRootSource({
 					items: {
 						water: {
@@ -73,14 +73,14 @@ describe("completed config reference validation", () => {
 					},
 					materials: [],
 				}),
-			]),
+			),
 		);
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Material,
 				referenceId: "artwork:water",
-				source: "/game/game.json",
+				source: "/game/project.json",
 				path: [
 					"items",
 					"water",
@@ -284,7 +284,7 @@ describe("completed config reference validation", () => {
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
 					referenceId: "playlist:missing",
-					source: "/game/game.json",
+					source: "/game/project.json",
 					path: [
 						"items",
 						producer.uid,
@@ -520,7 +520,7 @@ describe("completed config reference validation", () => {
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
 				referenceId: "influence:second-missing",
-				source: "/game/game.json",
+				source: "/game/project.json",
 				path: [
 					"items",
 					producer.uid,
@@ -545,7 +545,7 @@ describe("completed config reference validation", () => {
 			expect(result.diagnostics).toContainEqual(
 				expect.objectContaining({
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-					source: "/game/game.json",
+					source: "/game/project.json",
 					path: [
 						"items",
 						producer.uid,
@@ -715,7 +715,7 @@ describe("completed config reference validation", () => {
 				expect.objectContaining({
 					referenceId,
 					path,
-					source: "/game/game.json",
+					source: "/game/project.json",
 				}),
 			);
 	});

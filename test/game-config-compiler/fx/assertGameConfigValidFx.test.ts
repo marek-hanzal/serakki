@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import {
@@ -17,13 +17,13 @@ describe("assertGameConfigValidFx", () => {
 			...createSimpleItem("item:plain"),
 		});
 		const compilation = await Effect.runPromise(
-			compileGameSourcesFx([
+			compileGameSourceFx(
 				createRootSource({
 					items: {
 						[item.uid]: item,
 					},
 				}),
-			]),
+			),
 		);
 		const withWarning = {
 			...compilation,

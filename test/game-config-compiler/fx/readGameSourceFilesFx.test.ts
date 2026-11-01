@@ -67,7 +67,7 @@ describe("readGameSourceFilesFx", () => {
 						input,
 					});
 					expect(rejected.project).toBeUndefined();
-					expect(rejected.sources).toEqual([]);
+					expect(rejected.source).toBeUndefined();
 					expect(rejected.diagnostics).toContainEqual(
 						expect.objectContaining({
 							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
@@ -120,7 +120,7 @@ describe("readGameSourceFilesFx", () => {
 						readFile: () => Effect.die("Body opened during snapshot admission"),
 					}),
 				);
-				expect(result.sources).toHaveLength(1);
+				expect(result.source?.path).toBe(projectPath);
 				expect(result.project?.revision).toBe(0);
 				expect(result.resources.some(({ uid }) => uid === "unlisted")).toBe(false);
 				expect(result.diagnostics).toEqual([
@@ -159,7 +159,7 @@ describe("readGameSourceFilesFx", () => {
 				const result = yield* readGameSourceFilesFx({
 					input,
 				});
-				expect(result.sources).toEqual([]);
+				expect(result.source).toBeUndefined();
 				expect(result.diagnostics).toEqual(
 					expect.arrayContaining([
 						expect.objectContaining({

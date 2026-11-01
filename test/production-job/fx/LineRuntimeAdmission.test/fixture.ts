@@ -8,7 +8,7 @@ import {
 	createSimpleItem,
 	createLine,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -174,9 +174,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				},
 			],
 		});
-		const compiled = yield* compileGameSourcesFx([
-			source,
-		]);
+		const compiled = yield* compileGameSourceFx(source);
 		return yield* assertGameConfigValidFx(compiled);
 	},
 );

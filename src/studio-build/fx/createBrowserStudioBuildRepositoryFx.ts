@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
@@ -89,13 +89,11 @@ export const createBrowserStudioBuildRepositoryFx = Effect.fn(
 					type,
 					path: `${type}/${uid}.${type === "artwork" || type === "image" ? "avif" : "ogg"}`,
 				}));
-				const compilation = yield* compileGameSourcesFx(
-					[
-						{
-							path: "project.json",
-							value: source.config,
-						},
-					],
+				const compilation = yield* compileGameSourceFx(
+					{
+						path: "project.json",
+						value: source.config,
+					},
 					false,
 					descriptors,
 				);

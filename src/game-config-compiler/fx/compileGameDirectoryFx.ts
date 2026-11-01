@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { compileGameSourcesFx } from "./compileGameSourcesFx";
+import { compileGameSourceFx } from "./compileGameSourceFx";
 import { readGameSourceFilesFx } from "./readGameSourceFilesFx";
 
 export namespace compileGameDirectoryFx {
@@ -13,7 +13,7 @@ export namespace compileGameDirectoryFx {
 /**
  * Reads one authoring directory and runs the canonical completed-game compiler.
  *
- * User-authored parse, assembly, schema, semantic, and resource problems accumulate
+ * User-authored parse, schema, semantic, and resource problems accumulate
  * as provenance-aware diagnostics instead of failing fast. A parsed config may
  * therefore coexist with diagnostics; delivery callers own the explicit
  * `assertGameConfigValidFx` gate.
@@ -26,7 +26,7 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 		input,
 	});
 	const resources = sourceFiles.resources;
-	const compilation = yield* compileGameSourcesFx(sourceFiles.sources, skipValidation, resources);
+	const compilation = yield* compileGameSourceFx(sourceFiles.source, skipValidation, resources);
 	const diagnostics = [
 		...sourceFiles.diagnostics,
 		...compilation.diagnostics,
@@ -37,6 +37,6 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 		project: sourceFiles.project,
 		diagnostics,
 		resources,
-		json: sourceFiles.sources.length,
+		json: sourceFiles.source === undefined ? 0 : 1,
 	};
 });

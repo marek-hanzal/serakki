@@ -19,7 +19,7 @@ export const ConfigSchemaDiagnosticSchema = z
 	.strict()
 	.meta({
 		id: "ConfigSchemaDiagnosticSchema",
-		description: "The assembled game object violates the completed config schema.",
+		description: "The supplied game config violates the completed config schema.",
 	});
 
 export type ConfigSchemaDiagnosticSchema = typeof ConfigSchemaDiagnosticSchema;

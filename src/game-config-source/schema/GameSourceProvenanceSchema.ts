@@ -1,11 +1,15 @@
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { SchemaReferenceProviderSchema } from "./SchemaReferenceProviderSchema";
 
 export const GameSourceProvenanceSchema = z
 	.object({
-		schema: SchemaReferenceProviderSchema.optional(),
+		schema: z
+			.object({
+				path: z.string().min(1),
+			})
+			.strict()
+			.optional(),
 		meta: z.string().min(1).optional(),
 		music: z.string().min(1).optional(),
 		sfx: z.string().min(1).optional(),
@@ -21,7 +25,7 @@ export const GameSourceProvenanceSchema = z
 	.strict()
 	.meta({
 		id: "GameSourceProvenanceSchema",
-		description: "The source path that first provided each completed game field and record.",
+		description: "The project snapshot source path for each completed game field and Item.",
 	});
 
 export type GameSourceProvenanceSchema = typeof GameSourceProvenanceSchema;

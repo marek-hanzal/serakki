@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import {
 	createLine,
 	createProducerItem,
@@ -12,22 +12,22 @@ import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/Diagno
 const lineDiagnostics = async (items: Record<string, unknown>) =>
 	(
 		await Effect.runPromise(
-			compileGameSourcesFx([
+			compileGameSourceFx(
 				createRootSource({
 					items,
 				}),
-			]),
+			),
 		)
 	).diagnostics.filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.LineDuplicateUid);
 
 const selectionDiagnostics = async (items: Record<string, unknown>) =>
 	(
 		await Effect.runPromise(
-			compileGameSourcesFx([
+			compileGameSourceFx(
 				createRootSource({
 					items,
 				}),
-			]),
+			),
 		)
 	).diagnostics.filter(
 		({ code }) => code === DiagnosticCodeEnumSchema.enum.ProductionMultipleSelections,
@@ -280,13 +280,13 @@ describe("validateItemLineUidsFn", () => {
 			],
 		});
 		const result = await Effect.runPromise(
-			compileGameSourcesFx([
+			compileGameSourceFx(
 				createRootSource({
 					items: {
 						[owner.uid]: owner,
 					},
 				}),
-			]),
+			),
 		);
 		expect(result.config).toBeDefined();
 		expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
@@ -367,7 +367,7 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 		id: "owner",
 	});
 	const result = await Effect.runPromise(
-		compileGameSourcesFx([
+		compileGameSourceFx(
 			createRootSource({
 				items: {
 					owner: {
@@ -386,7 +386,7 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 					},
 				},
 			}),
-		]),
+		),
 	);
 	const warnings = result.diagnostics.filter(
 		({ code }) => code === DiagnosticCodeEnumSchema.enum.ItemMissingDefaultProduction,
@@ -415,7 +415,7 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 		},
 	]);
 	const configured = await Effect.runPromise(
-		compileGameSourcesFx([
+		compileGameSourceFx(
 			createRootSource({
 				items: {
 					owner: {
@@ -436,7 +436,7 @@ it("warns only for structural Default dependencies and keeps missing-Default Ite
 					},
 				},
 			}),
-		]),
+		),
 	);
 	expect(
 		configured.diagnostics.some(

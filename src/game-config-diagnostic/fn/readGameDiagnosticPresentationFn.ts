@@ -7,15 +7,12 @@ const diagnosticTitles = {
 	"resource:duplicate": "Duplicate resource",
 	"resource:missing": "Missing resource",
 	"resource:type-mismatch": "Wrong resource type",
-	"source:duplicate-record": "Duplicate source record",
 	"start:invalid": "Invalid game start",
 	"resource:unused": "Unused resource",
-	"source:duplicate-provider": "Duplicate source provider",
 	"config:missing-reference": "Missing configuration reference",
 	"influence:incompatible": "Incompatible Influence",
 	"source:schema-invalid": "Invalid source value",
 	"outcome:position-invalid": "Invalid outcome drop origin",
-	"source:schema-reference-conflict": "Conflicting schema references",
 	"config:schema": "Invalid project value",
 	"line:duplicate-uid": "Duplicate Line UID",
 	"production:duplicate-uid": "Duplicate Production UID",
@@ -80,24 +77,6 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 				code: "config:key-uid-mismatch",
 			},
 			(diagnostic) => `${diagnostic.key} / ${diagnostic.uid}`,
-		)
-		.with(
-			{
-				code: "source:duplicate-record",
-			},
-			(diagnostic) => `${diagnostic.entity} · ${diagnostic.key}`,
-		)
-		.with(
-			{
-				code: "source:duplicate-provider",
-			},
-			(diagnostic) => diagnostic.provider,
-		)
-		.with(
-			{
-				code: "source:schema-reference-conflict",
-			},
-			(diagnostic) => diagnostic.values.join(" / "),
 		)
 		.with(
 			{

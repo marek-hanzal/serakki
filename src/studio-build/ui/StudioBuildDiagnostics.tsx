@@ -63,9 +63,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 			{
 				code: "config:key-uid-mismatch",
 			},
-			{
-				code: "source:duplicate-record",
-			},
 			(diagnostic) => {
 				return diagnostic.entity === "item"
 					? [

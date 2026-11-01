@@ -1,7 +1,7 @@
 import { Effect, FileSystem } from "effect";
 
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
-import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
+import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
@@ -23,12 +23,10 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 			}),
 	});
 	yield* admitSerakkiVersionFx("Studio project", snapshot.serakki);
-	const compilation = yield* compileGameSourcesFx([
-		{
-			path: paths.projectFile,
-			value: snapshot.config,
-		},
-	]);
+	const compilation = yield* compileGameSourceFx({
+		path: paths.projectFile,
+		value: snapshot.config,
+	});
 	if (compilation.config === undefined)
 		return yield* Effect.fail(new Error("Studio project config is structurally invalid."));
 	const config = compilation.config;

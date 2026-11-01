@@ -19,7 +19,7 @@ export const SourceSchemaDiagnosticSchema = z
 	.strict()
 	.meta({
 		id: "SourceSchemaDiagnosticSchema",
-		description: "One parsed JSON source violates the game-fragment schema.",
+		description: "The project snapshot violates the current authoring schema.",
 	});
 
 export type SourceSchemaDiagnosticSchema = typeof SourceSchemaDiagnosticSchema;

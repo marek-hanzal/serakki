@@ -103,12 +103,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 	}
 	return {
 		root: files.root,
-		sources:
-			parsed.source !== undefined
-				? [
-						parsed.source,
-					]
-				: [],
+		source: parsed.source,
 		diagnostics,
 		project,
 		projectIdentity: parsed.projectIdentity,

@@ -4,7 +4,7 @@ import {
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -137,7 +137,7 @@ export const createOutput = (
 	]);
 
 export const createRootSource = ({
-	path = "/game/game.json",
+	path = "/game/project.json",
 	items = {},
 	materials = Object.keys(items).map((uid) =>
 		createTestMaterial(`artwork:${uid}`, `artwork:${uid}`),
@@ -169,37 +169,36 @@ export const createRootSource = ({
 	materials?: MaterialSchema.Type[];
 	start?: StartSchema.Type;
 	spaces?: SpaceSchema.Type[];
-} = {}) =>
-	GameSourceFileSchema.parse({
-		path,
-		value: {
-			materials,
-			atmospheres: [
-				{
-					lighting: {
-						type: "off",
-						maxBrightness: 0.9,
-						shadowCapacity: 1,
-					},
-					uid: "atmosphere:default",
-					title: "Default",
+} = {}) => ({
+	path,
+	value: GameConfigSchema.parse({
+		materials,
+		atmospheres: [
+			{
+				lighting: {
+					type: "off",
+					maxBrightness: 0.9,
+					shadowCapacity: 1,
 				},
-			],
-			cursors: {},
-			$schema: "schema.json",
-			resources: {
-				hero: "hero",
+				uid: "atmosphere:default",
+				title: "Default",
 			},
-			meta: {
-				id: "game:test",
-				title: "Test",
-				board: {
-					width: 3,
-					height: 3,
-				},
-			},
-			start,
-			spaces,
-			items,
+		],
+		cursors: {},
+		$schema: "schema.json",
+		resources: {
+			hero: "hero",
 		},
-	});
+		meta: {
+			id: "game:test",
+			title: "Test",
+			board: {
+				width: 3,
+				height: 3,
+			},
+		},
+		start,
+		spaces,
+		items,
+	}),
+});
