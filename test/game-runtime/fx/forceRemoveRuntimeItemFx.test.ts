@@ -9,8 +9,8 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { boardFn, fixtureFn } from "./forceRemoveRuntimeItemFx.test/fixture";
 
 describe("forceRemoveRuntimeItemFx", () => {
-	it("gives reservations the freed owner cell and audits discarded buffer descendants without orphaned work or defaults", () => {
-		const { config, runtime, owner, reserve } = fixtureFn();
+	it("rejects the complete removal when reservations leave no room for buffered material", () => {
+		const { config, runtime, owner } = fixtureFn();
 		const original = structuredClone(runtime);
 		Effect.runSync(
 			Effect.gen(function* () {
@@ -20,60 +20,17 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 				const result = yield* forceRemoveRuntimeItemFx({
-					overflow: "discard",
 					item: owner,
 					origin: boardFn(0),
 					runtime,
+				}).pipe(Effect.result);
+				expect(result).toMatchObject({
+					_tag: "Failure",
+					failure: {
+						_tag: "PlacementUnavailableError",
+						reason: "board:full",
+					},
 				});
-				expect(result.runtime.items.map((item) => item.id).sort()).toEqual([
-					"blocker",
-					"reserve",
-				]);
-				expect(result.runtime.items.find((item) => item.id === reserve.id)).toMatchObject({
-					id: reserve.id,
-
-					location: boardFn(0),
-				});
-				expect(result.runtime.jobs).toEqual([]);
-				expect(result.runtime.jobQueue).toEqual([]);
-				expect(result.runtime.defaultProductionByOwnerItemId).toEqual({});
-				expect(result.facts).toEqual(
-					expect.arrayContaining([
-						expect.objectContaining({
-							type: "job:aborted",
-							itemUid: owner.item.uid,
-							jobId: "job",
-							ownerItemId: owner.id,
-							reason: "owner-removed",
-						}),
-						expect.objectContaining({
-							type: "item:discarded",
-							itemId: "consumed",
-							quantity: 1,
-							source: "consumed-input",
-							reason: "job-aborted",
-						}),
-						expect.objectContaining({
-							type: "item:discarded",
-							itemId: "buffer",
-							quantity: 1,
-							source: "buffer",
-							reason: "board:full",
-						}),
-						expect.objectContaining({
-							type: "item:discarded",
-							itemId: "child",
-							quantity: 1,
-							source: "buffer",
-							reason: "board:full",
-						}),
-					]),
-				);
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: result.runtime,
-					})).issues,
-				).toEqual([]);
 				expect(runtime).toEqual(original);
 			}).pipe(
 				Effect.provide(
@@ -86,11 +43,10 @@ describe("forceRemoveRuntimeItemFx", () => {
 		);
 	});
 	it("preserves a returned stateful buffer identity, its nested materials and selected line when they fit", () => {
-		const { config, runtime, owner, buffer, child } = fixtureFn(3);
+		const { config, runtime, owner, reserve, buffer, child } = fixtureFn(3);
 		Effect.runSync(
 			Effect.gen(function* () {
 				const result = yield* forceRemoveRuntimeItemFx({
-					overflow: "discard",
 					item: owner,
 					origin: boardFn(0),
 					runtime,
@@ -100,6 +56,29 @@ describe("forceRemoveRuntimeItemFx", () => {
 					location: boardFn(2),
 				});
 				expect(result.runtime.items.find((item) => item.id === child.id)).toEqual(child);
+				expect(result.runtime.items.find((item) => item.id === reserve.id)).toMatchObject({
+					id: reserve.id,
+					location: boardFn(0),
+				});
+				expect(result.runtime.jobs).toEqual([]);
+				expect(result.runtime.jobQueue).toEqual([]);
+				expect(result.facts).toEqual(
+					expect.arrayContaining([
+						expect.objectContaining({
+							type: "job:aborted",
+							jobId: "job",
+							ownerItemId: owner.id,
+							reason: "owner-removed",
+						}),
+						expect.objectContaining({
+							type: "item:discarded",
+							itemId: "consumed",
+							quantity: 1,
+							source: "consumed-input",
+							reason: "job-aborted",
+						}),
+					]),
+				);
 				expect(result.runtime.defaultProductionByOwnerItemId).toEqual({
 					[buffer.id]: "line:forge:run",
 				});
@@ -118,62 +97,8 @@ describe("forceRemoveRuntimeItemFx", () => {
 			),
 		);
 	});
-	it("returns one buffered identity to the freed cell and records the excess identity", () => {
-		const { config, runtime, owner, itemFn, inputFn } = fixtureFn();
-		const draft = {
-			...runtime,
-			jobs: [],
-			jobQueue: [],
-			defaultProductionByOwnerItemId: {},
-			items: [
-				owner,
-				itemFn("existing", "water", boardFn(1)),
-				itemFn("buffer-a", "water", inputFn(owner.id, 0, "line:forge:stored-water")),
-				itemFn("buffer-b", "water", inputFn(owner.id, 0, "line:forge:stored-water")),
-			],
-		};
-		Effect.runSync(
-			Effect.gen(function* () {
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: draft,
-					})).issues,
-				).toEqual([]);
-				const result = yield* forceRemoveRuntimeItemFx({
-					overflow: "discard",
-					item: owner,
-					origin: boardFn(0),
-					runtime: draft,
-				});
-				expect(result.runtime.items.map((item) => item.id).sort()).toEqual([
-					"buffer-a",
-					"existing",
-				]);
-				expect(result.facts.filter((event) => event.type === "item:discarded")).toEqual([
-					expect.objectContaining({
-						itemUid: "water",
-						quantity: 1,
-						source: "buffer",
-						reason: "board:full",
-					}),
-				]);
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: result.runtime,
-					})).issues,
-				).toEqual([]);
-			}).pipe(
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: prepareGameConfigFn(config),
-						initialRuntime: runtime,
-					}),
-				),
-			),
-		);
-	});
 	it("redirects incoming deliveries while preserving their return-cell lease before material unloading", () => {
-		const { config, runtime, owner, itemFn } = fixtureFn();
+		const { config, runtime, owner, itemFn } = fixtureFn(3);
 		const delivery = itemFn("delivery", "water", {
 			scope: "delivery",
 			phase: "outbound",
@@ -205,12 +130,13 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 				const result = yield* forceRemoveRuntimeItemFx({
-					overflow: "discard",
 					item: owner,
 					origin: boardFn(0),
 					runtime: draft,
 				});
 				expect(result.runtime.items.map((item) => item.id).sort()).toEqual([
+					"buffer",
+					"child",
 					"delivery",
 					"reserve",
 				]);
@@ -244,7 +170,6 @@ describe("forceRemoveRuntimeItemFx", () => {
 		let identities = 0;
 		const result = Effect.runSyncExit(
 			forceRemoveRuntimeItemFx({
-				overflow: "discard",
 				item: owner,
 				origin: boardFn(0),
 				runtime,

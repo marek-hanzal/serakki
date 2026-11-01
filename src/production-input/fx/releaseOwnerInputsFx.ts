@@ -1,4 +1,3 @@
-import { placeRuntimeItemBestEffortFx } from "~/item-placement/fx/placeRuntimeItemBestEffortFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { Effect, Option } from "effect";
 
@@ -15,7 +14,6 @@ export namespace releaseOwnerInputsFx {
 	export interface Props {
 		owner: RuntimeItemSchema.Type;
 		origin?: BoardLocationSchema.Type;
-		overflow?: "discard";
 		runtime: RuntimeSchema.Type;
 	}
 
@@ -33,7 +31,6 @@ export const releaseOwnerInputsFx = Effect.fn("releaseOwnerInputsFx")(function* 
 	owner,
 	origin,
 	runtime,
-	overflow,
 }: releaseOwnerInputsFx.Props) {
 	const bufferedItems = runtime.items.filter(
 		(item): item is InputRuntimeItemSchema.Type =>
@@ -67,20 +64,12 @@ export const releaseOwnerInputsFx = Effect.fn("releaseOwnerInputsFx")(function* 
 
 	for (const bufferedItem of bufferedItems) {
 		if (!state.runtime.items.some((item) => item.id === bufferedItem.id)) continue;
-		const placement = yield* overflow === "discard"
-			? placeRuntimeItemBestEffortFx({
-					itemId: bufferedItem.id,
-					origin: physicalOrigin,
-					originItemId: owner.id,
-					runtime: state.runtime,
-					source: "buffer",
-				})
-			: placeRuntimeItemFx({
-					itemId: bufferedItem.id,
-					origin: physicalOrigin,
-					originItemId: owner.id,
-					runtime: state.runtime,
-				});
+		const placement = yield* placeRuntimeItemFx({
+			itemId: bufferedItem.id,
+			origin: physicalOrigin,
+			originItemId: owner.id,
+			runtime: state.runtime,
+		});
 		state = {
 			events: [
 				...state.events,

@@ -22,7 +22,6 @@ import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutco
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
-import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { readItemPhysicalAncestryFx } from "~/item-location/fx/readItemPhysicalAncestryFx";
@@ -35,7 +34,6 @@ export namespace applyOutcomeFx {
 		readonly runtime: RuntimeSchema.Type;
 		/** Live pre-settlement ancestry, independent of the pinned condition snapshot. */
 		readonly ownershipRuntime?: RuntimeSchema.Type;
-		readonly overflow?: "discard";
 		readonly visitedMerges?: ReadonlySet<string>;
 	}
 	export type Block =
@@ -53,7 +51,6 @@ export namespace applyOutcomeFx {
 				readonly type: "success" | "noop";
 				readonly runtime: RuntimeSchema.Type;
 				readonly effects: readonly EngineFact.AppliedOutcome[];
-				readonly discarded: readonly planBestEffortDropPlacementFx.Discarded[];
 		  }
 		| {
 				readonly type: "block";
@@ -67,19 +64,16 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 	origin,
 	runtime,
 	ownershipRuntime = runtime,
-	overflow,
 	visitedMerges,
 }: applyOutcomeFx.Props) {
 	return yield* Effect.gen(function* () {
 		let draft = runtime;
 		const effects: EngineFact.AppliedOutcome[] = [];
-		const discarded: planBestEffortDropPlacementFx.Discarded[] = [];
 		if (!Object.hasOwn(runtime.spaceUidByInstance, origin.space))
 			return {
 				type: "noop",
 				runtime,
 				effects,
-				discarded,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
 			.with(
@@ -295,11 +289,10 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							const ownerItemId = destination.ownerItemId;
 							if (!draft.items.some(({ id }) => id === ownerItemId)) return;
 						}
-						const [placement, next, loss, facts] = yield* applyItemOutcomeFx({
+						const [placement, next, facts] = yield* applyItemOutcomeFx({
 							drop,
 							origin: origin,
 							runtime: draft,
-							overflow,
 							visitedMerges,
 						});
 						draft = next;
@@ -308,7 +301,6 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							placement,
 							facts,
 						});
-						discarded.push(...loss);
 					}),
 			)
 			.with(
@@ -382,13 +374,9 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 			)
 			.exhaustive();
 		return {
-			type:
-				draft === runtime && effects.length === 0 && discarded.length === 0
-					? "noop"
-					: "success",
+			type: draft === runtime && effects.length === 0 ? "noop" : "success",
 			runtime: draft,
 			effects,
-			discarded,
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({

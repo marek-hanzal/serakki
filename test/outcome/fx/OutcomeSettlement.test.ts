@@ -714,7 +714,6 @@ describe("Outcome settlement", () => {
 				expect(rejected).toMatchObject({
 					type: "noop",
 					effects: [],
-					discarded: [],
 				});
 				yield* settleFx(outcome);
 				return yield* (yield* CommittedTransitionsFx).read;

@@ -163,11 +163,11 @@ For a slow Board, compare normal and accelerated windows for the same session an
 
 ### Forced owner removal
 
-[`forceRemoveRuntimeItemFx`](fx/forceRemoveRuntimeItemFx.ts) plans general forced removal on an explicit Runtime: cancel owned jobs/queue, consume aborted inputs, remove the root, return reservations before buffers, and reconcile any parent material job. [`discardRuntimeItemTreeFx`](fx/discardRuntimeItemTreeFx.ts) destroys only an idle passive ownership tree and returns exact loss facts. [`placeRuntimeItemBestEffortFx`](../item-placement/fx/placeRuntimeItemBestEffortFx.ts) returns the exact item identity when a cell is available and reports explicit capacity overflow otherwise. These operations never publish; the enclosing Runtime transaction commits state and all events together.
+[`forceRemoveRuntimeItemFx`](fx/forceRemoveRuntimeItemFx.ts) plans general forced removal on an explicit Runtime: cancel owned jobs/queue, consume aborted inputs, remove the root, return reservations before buffers, and reconcile any parent material job. [`discardRuntimeItemTreeFx`](fx/discardRuntimeItemTreeFx.ts) destroys only an idle passive ownership tree and returns exact loss facts. These operations never publish; the enclosing Runtime transaction commits state and all events together.
 
 Hard Replace passes one fresh Board successor into this same cleanup owner: after exact identity removal, ordinary geometry/claims admit its captured cell before reservations and buffers return. Returns therefore see a real successor occupying that cell; no extra slot, transient fake claim or duplicated cleanup is needed. A failure abandons both identities and all cleanup facts.
 
-The explicit Remove Outcome uses strict return capacity through this same cleanup owner; a bulk caller must request discard overflow explicitly. Lifetime never chooses removal policy implicitly. Speed-up changes neither removal nor Outcome policy. Removal, returns, authored output and facts remain within their enclosing unpublished transaction.
+The explicit Remove Outcome uses strict return capacity through this same cleanup owner; insufficient capacity rejects the complete operation. Lifetime never chooses removal policy implicitly. Speed-up changes neither removal nor Outcome policy. Removal, returns, authored output and facts remain within their enclosing unpublished transaction.
 
 
 ### Installed save slots

@@ -326,7 +326,7 @@ Removal cancels that owner's active Production and queued intent, consumes commi
 
 Removal inside another operation is destructive cleanup and dispatches no authored timer reactions. An explicit `remove` followed by an Item Drop is two ordered Outcomes: placement uses the captured origin after the owner's cell is freed. Replace instead claims that exact released cell for a fresh successor before ordinary unused-material returns; it never relocates the successor nearby.
 
-Explicit bulk callers may retain discard-on-overflow removal. That policy is selected by the caller, not an Item termination flag. Unexpected failures always abort the owning transaction.
+Unexpected failures always abort the owning transaction.
 
 ## Material ownership
 
@@ -343,7 +343,7 @@ Delivery and input storage retain the material's runtime Default selection, incl
 
 Reservation returns resolve the surviving owner's current Board origin after line outcomes. If the Inventory containing the job at the start of completion or abort was destroyed during settlement, its still-detached reservations are destroyed instead, including their passive input trees and recursively owned rooms and work. This destruction wins even if the owner escaped to another live Board.
 
-It emits removal facts but dispatches no authored reactions, refunds, or replacement outcomes, and never blocks waiting for capacity or falls back to the owner, player, or start space. A room belonging to a different Item identity is never the original instance. A full surviving destination remains an ordinary capacity failure governed by the existing strict or forced-overflow policy.
+It emits removal facts but dispatches no authored reactions, refunds, or replacement outcomes, and never blocks waiting for capacity or falls back to the owner, player, or start space. A room belonging to a different Item identity is never the original instance. A full surviving destination blocks the complete owning operation through ordinary strict capacity admission.
 
 Neither mode remembers a historical Board cell. Each committed root retains its material input index so live requirements remain attributable. Commit and hydration validate the aggregate min/max quantity for every active Job input, its exact selector and its consume/reserve scope. A Job without its required paid cohort is invalid. Job-owned material is inaccessible to generic mutations. A material input closes while its line runs.
 
@@ -416,7 +416,7 @@ Local targets and remote targets in an existing pinned Space capture exact ident
 
 The complete quantity first passes ordinary placement, capacity, mask and claims. Only the **first new identity in the canonical placement plan** then attempts one ordinary directional Merge against the addressed target, never against a nearby free cell's occupant. Its Conditions use its real placement location and exact Self; the target uses its captured real location. The author's Condition origin, subject namespace and placement anchor remain distinct. An empty coordinate, missing first source, self target or absent matching rule leaves ordinary spawn; no sibling retries and no implicit Swap occur. Other independent Drop Outcomes remain eligible. Siblings remain ordinary Items and can participate in later normal interactions or Reactions.
 
-A selected Merge rejection rolls back the entire owning attempt, including every sibling, payment and fact. A full Board rejects before Merge even when Merge could free a cell. Existing explicit overflow policies of other callers remain unchanged. All nested Outcomes use the existing cascade/RNG/transaction owners and publish once; no pending spawn, extra Tick phase, queue, watcher or retained target list exists. Ready Production Jobs wait and timer pulses skip under their ordinary policies. Committed placement Merges emit `item:merged` with `via: "placement"`; presentation never delays admission for flight animation.
+A selected Merge rejection rolls back the entire owning attempt, including every sibling, payment and fact. A full Board rejects before Merge even when Merge could free a cell. All nested Outcomes use the existing cascade/RNG/transaction owners and publish once; no pending spawn, extra Tick phase, queue, watcher or retained target list exists. Ready Production Jobs wait and timer pulses skip under their ordinary policies. Committed placement Merges emit `item:merged` with `via: "placement"`; presentation never delays admission for flight animation.
 
 ### Directional merge
 

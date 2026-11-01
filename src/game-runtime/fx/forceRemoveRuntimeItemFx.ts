@@ -7,7 +7,6 @@ import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItem
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { placeRuntimeItemBestEffortFx } from "~/item-placement/fx/placeRuntimeItemBestEffortFx";
 import { placeRuntimeItemFx } from "~/item-placement/fx/placeRuntimeItemFx";
 import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
 import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
@@ -24,7 +23,6 @@ export namespace forceRemoveRuntimeItemFx {
 		readonly runtime: RuntimeSchema.Type;
 		/** Completion can detach a Job before its reservations leave that captured ownership. */
 		readonly ownershipRuntime?: RuntimeSchema.Type;
-		readonly overflow?: "discard";
 		/** A hard replacement occupies the released cell before ordinary material returns. */
 		readonly replacement?: BoardRuntimeItemSchema.Type;
 	}
@@ -36,13 +34,12 @@ export namespace forceRemoveRuntimeItemFx {
 }
 
 /** Cancels work, frees the exact identity, then returns reservations before buffers.
- * Returns are strict unless the caller explicitly admits capacity loss. Nothing publishes here. */
+ * Returns require complete capacity. Nothing publishes here. */
 export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(function* ({
 	item,
 	origin,
 	runtime,
 	ownershipRuntime = runtime,
-	overflow,
 	replacement,
 }: forceRemoveRuntimeItemFx.Props) {
 	const jobs = runtime.jobs.filter((job) => job.ownerItemId === item.id);
@@ -135,20 +132,12 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 	}
 	for (const reservation of reservations) {
 		if (!draft.items.some((candidate) => candidate.id === reservation.id)) continue;
-		const placed = yield* overflow === "discard"
-			? placeRuntimeItemBestEffortFx({
-					itemId: reservation.id,
-					origin,
-					originItemId: item.id,
-					source: "reservation",
-					runtime: draft,
-				})
-			: placeRuntimeItemFx({
-					itemId: reservation.id,
-					origin,
-					originItemId: item.id,
-					runtime: draft,
-				});
+		const placed = yield* placeRuntimeItemFx({
+			itemId: reservation.id,
+			origin,
+			originItemId: item.id,
+			runtime: draft,
+		});
 		draft = placed.runtime;
 		facts.push(...placed.events);
 	}
@@ -166,7 +155,6 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 			reason: "material-removed",
 			jobId: materialLocation.jobId,
 			runtime: draft,
-			overflow,
 		});
 		draft = reconciled.runtime;
 		facts.push(...reconciled.facts);
@@ -174,7 +162,6 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 	const released = yield* releaseOwnerInputsFx({
 		owner: item,
 		origin,
-		overflow,
 		runtime: draft,
 	});
 	draft = released.runtime;

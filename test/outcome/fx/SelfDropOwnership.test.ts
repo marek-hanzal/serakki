@@ -290,7 +290,6 @@ it("retains a reservation when a busy producer reaches the reserved owner's room
 				yield* abortJobRuntimeFx({
 					jobId: job.id,
 					reason: "player-cancelled",
-					overflow: "discard",
 					runtime: full,
 				}).pipe(Effect.result),
 			).toMatchObject({

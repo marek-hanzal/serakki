@@ -66,8 +66,8 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 				itemUid: "forge",
 				itemId: `runtime:material:${index}`,
 				quantity: index + 1,
-				source: "reservation",
-				reason: "board:full",
+				source: "consumed-input",
+				reason: "job-aborted",
 			}),
 		),
 	];
@@ -154,8 +154,8 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			itemUid: "forge",
 			itemId: "runtime:material:100",
 			quantity: 101,
-			source: "reservation",
-			reason: "board:full",
+			source: "consumed-input",
+			reason: "job-aborted",
 		},
 	});
 	const entry = readGameDiagnosticHistoryEntryFn({
@@ -178,8 +178,8 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 		"ownerItemId",
 		"itemUid",
 		"quantity",
-		"reservation",
-		"board:full",
+		"consumed-input",
+		"job-aborted",
 	])
 		expect(text).toContain(detail);
 	diagnostics.close("discarded");

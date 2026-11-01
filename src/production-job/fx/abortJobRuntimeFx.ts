@@ -17,13 +17,7 @@ import { releaseJobReservationsFx } from "./releaseJobReservationsFx";
 export namespace abortJobRuntimeFx {
 	export interface Props {
 		readonly jobId: IdSchema.Type;
-		readonly reason:
-			| "material-expired"
-			| "material-transformed"
-			| "material-removed"
-			| "player-cancelled"
-			| "owner-removed";
-		readonly overflow?: "discard";
+		readonly reason: "material-removed" | "player-cancelled" | "owner-removed";
 		readonly runtime: RuntimeSchema.Type;
 	}
 
@@ -38,7 +32,6 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 	jobId,
 	reason,
 	runtime,
-	overflow,
 }: abortJobRuntimeFx.Props) {
 	const job = runtime.jobs.find((candidate) => candidate.id === jobId);
 	if (job === undefined) return yield* Effect.die(new Error(`Job ${jobId} is missing.`));
@@ -124,7 +117,6 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 			})).origin,
 			originItemId: jobOwner.id,
 			reservations,
-			overflow,
 			runtime: draft,
 		}),
 	});

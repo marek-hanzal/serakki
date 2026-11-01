@@ -70,10 +70,7 @@ describe("random Item outcome capacity", () => {
 		]);
 	});
 
-	it.each([
-		undefined,
-		"discard",
-	] as const)("draws and allocates only admitted instances with overflow %s", (overflow) => {
+	it("rejects oversized placement before drawing randomness or allocating identities", () => {
 		let identities = 0;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -87,7 +84,6 @@ describe("random Item outcome capacity", () => {
 						quantity: hugeQuantity,
 					},
 					origin,
-					overflow,
 					runtime,
 				}).pipe(
 					Effect.provideService(
@@ -114,35 +110,16 @@ describe("random Item outcome capacity", () => {
 				}),
 			),
 		);
-		if (overflow === undefined) {
-			expect(result.attempt).toMatchObject({
-				_tag: "Failure",
-				failure: {
-					_tag: "PlacementUnavailableError",
-					quantity: hugeQuantity,
-					remainingQuantity: hugeQuantity - 2,
-				},
-			});
-			expect(result.nextRandom).toBe(0.9);
-			expect(identities).toBe(0);
-			return;
-		}
-		if (result.attempt._tag !== "Success") throw new Error("Expected forced placement.");
-		const [placement, runtime, discarded] = result.attempt.success;
-		expect(placement.spawn.map(({ location }) => location.position.x)).toEqual([
-			2,
-			1,
-		]);
-		expect(runtime.items).toHaveLength(3);
-		expect(discarded).toEqual([
-			{
-				itemUid: "reward",
-				quantity: hugeQuantity - 2,
-				reason: "board:full",
+		expect(result.attempt).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				_tag: "PlacementUnavailableError",
+				quantity: hugeQuantity,
+				remainingQuantity: hugeQuantity - 2,
 			},
-		]);
-		expect(result.nextRandom).toBe(0.123);
-		expect(identities).toBe(4);
+		});
+		expect(result.nextRandom).toBe(0.9);
+		expect(identities).toBe(0);
 	});
 
 	it("blocks an oversized Drop after Remove without allocating or publishing partial removal", () => {

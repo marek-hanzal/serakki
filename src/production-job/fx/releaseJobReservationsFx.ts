@@ -1,4 +1,3 @@
-import { placeRuntimeItemBestEffortFx } from "~/item-placement/fx/placeRuntimeItemBestEffortFx";
 import { Effect } from "effect";
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
@@ -16,7 +15,6 @@ export namespace releaseJobReservationsFx {
 		ownershipRuntime: RuntimeSchema.Type;
 		originItemId: IdSchema.Type;
 		reservations: readonly ReservedRuntimeItemSchema.Type[];
-		overflow?: "discard";
 		runtime: RuntimeSchema.Type;
 	}
 }
@@ -29,7 +27,6 @@ export const releaseJobReservationsFx = Effect.fn("releaseJobReservationsFx")(fu
 	originItemId,
 	reservations,
 	runtime,
-	overflow,
 }: releaseJobReservationsFx.Props) {
 	return yield* Effect.reduce(
 		reservations,
@@ -70,20 +67,12 @@ export const releaseJobReservationsFx = Effect.fn("releaseJobReservationsFx")(fu
 				}
 				const owner = state.runtime.items.find((item) => item.id === originItemId);
 				const returnOrigin = owner?.location.scope === "board" ? owner.location : origin;
-				const placement = yield* overflow === "discard"
-					? placeRuntimeItemBestEffortFx({
-							itemId: reservation.id,
-							origin: returnOrigin,
-							originItemId,
-							runtime: state.runtime,
-							source: "reservation",
-						})
-					: placeRuntimeItemFx({
-							itemId: reservation.id,
-							origin: returnOrigin,
-							originItemId,
-							runtime: state.runtime,
-						});
+				const placement = yield* placeRuntimeItemFx({
+					itemId: reservation.id,
+					origin: returnOrigin,
+					originItemId,
+					runtime: state.runtime,
+				});
 				return {
 					events: [
 						...state.events,

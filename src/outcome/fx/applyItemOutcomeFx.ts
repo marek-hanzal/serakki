@@ -4,8 +4,7 @@ import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorF
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { resolveDropPlacementFx } from "./resolveDropPlacementFx";
 import { Effect } from "effect";
-import { isMatching, match } from "ts-pattern";
-import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import { match } from "ts-pattern";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -13,7 +12,6 @@ import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { applyPlacementPlanFn } from "~/item-placement/fn/applyPlacementPlanFn";
 import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
-import { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
 import { assertDropPlacementCapacityFx } from "~/item-placement/fx/assertDropPlacementCapacityFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { applyPositionedItemMergesFx } from "./applyPositionedItemMergesFx";
@@ -24,23 +22,15 @@ import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeI
 export namespace applyItemOutcomeFx {
 	export interface Props {
 		readonly drop: ResolvedOutcome.Item;
-		readonly overflow?: "discard";
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly visitedMerges?: ReadonlySet<string>;
 	}
 }
 
-type ItemPlacementState = {
-	draft: RuntimeSchema.Type;
-	results: PlacementPlan[];
-	discarded: planBestEffortDropPlacementFx.Discarded[];
-};
-
-/** Item settlement owns placement and its explicit overflow policy. */
+/** Item settlement requires capacity for the complete authored quantity. */
 export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	drop,
-	overflow,
 	origin,
 	runtime,
 	visitedMerges,
@@ -142,11 +132,8 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 							right: placementOrigin,
 						}),
 				));
-	const placement: ItemPlacementState = {
-		draft: destinationRuntime,
-		results: [],
-		discarded: [],
-	};
+	let draft = destinationRuntime;
+	const results: PlacementPlan[] = [];
 	let quantity = drop.quantity;
 	if (usesRandomBoardPlacement) {
 		const item = yield* resolveItemFx({
@@ -158,28 +145,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 			item,
 			origin: placementOrigin,
 			runtime: destinationRuntime,
-		}).pipe(
-			Effect.catchTag("PlacementUnavailableError", (error) => {
-				if (
-					overflow !== "discard" ||
-					!isMatching(
-						{
-							reason: PlacementUnavailableError.Reason.BoardFull,
-						},
-						error,
-					)
-				)
-					return Effect.fail(error);
-				return Effect.sync(() => {
-					quantity -= error.remainingQuantity;
-					placement.discarded.push({
-						itemUid: drop.itemUid,
-						quantity: error.remainingQuantity,
-						reason: error.reason,
-					});
-				});
-			}),
-		);
+		});
 	}
 	const resolvedDrop = usesRandomBoardPlacement
 		? {
@@ -188,46 +154,37 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 			}
 		: drop;
 	while (quantity > 0) {
-		const props = {
+		const planned = yield* planDropPlacementFx({
 			drop: resolvedDrop,
 			origin: placementOrigin,
-			runtime: placement.draft,
-		};
-		const planned =
-			overflow === "discard"
-				? yield* planBestEffortDropPlacementFx(props)
-				: {
-						plan: yield* planDropPlacementFx(props),
-						discarded: [],
-					};
-		placement.draft = applyPlacementPlanFn({
-			plan: planned.plan,
-			runtime: placement.draft,
+			runtime: draft,
 		});
-		placement.results.push(planned.plan);
-		placement.discarded.push(...planned.discarded);
+		draft = applyPlacementPlanFn({
+			plan: planned,
+			runtime: draft,
+		});
+		results.push(planned);
 		quantity -= resolvedDrop.quantity;
 	}
 
 	const plan = {
-		spawn: placement.results.flatMap(({ spawn }) => spawn),
+		spawn: results.flatMap(({ spawn }) => spawn),
 	} satisfies PlacementPlan;
 	const merged =
 		mergeTarget === undefined
 			? {
-					runtime: placement.draft,
+					runtime: draft,
 					facts: [],
 				}
 			: yield* applyPositionedItemMergesFx({
 					placement: plan,
 					target: mergeTarget,
-					runtime: placement.draft,
+					runtime: draft,
 					visitedMerges,
 				});
 	return [
 		plan,
 		merged.runtime,
-		placement.discarded,
 		[
 			...prepared.facts,
 			...destination.facts,

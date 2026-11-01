@@ -107,8 +107,6 @@ const jobAbortedEventSchema = z
 		executionUid: IdSchema,
 		reason: z.enum([
 			"owner-removed",
-			"material-expired",
-			"material-transformed",
 			"material-removed",
 			"player-cancelled",
 		]),
@@ -127,13 +125,9 @@ const itemDiscardedEventSchema = z
 		quantity: PositiveIntegerSchema,
 		source: z.enum([
 			"consumed-input",
-			"reservation",
-			"buffer",
-			"expiry-outcome",
 		]),
 		reason: z.enum([
 			"job-aborted",
-			"board:full",
 		]),
 	})
 	.strict();
