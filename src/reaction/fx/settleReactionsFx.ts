@@ -1,5 +1,5 @@
 import { Effect, Option } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -607,10 +607,14 @@ export const settleReactionsFx = Effect.fn("settleReactionsFx")(function* (
 					.exhaustive(),
 			});
 			changed ||= applied.runtime !== draft;
-			draft =
-				applied.type === "success" || applied.type === "noop"
-					? markActivationFn(applied.runtime, activation, "fired")
-					: applied.runtime;
+			draft = match(applied)
+				.with(
+					{
+						type: P.union("success", "noop"),
+					},
+					({ runtime }) => markActivationFn(runtime, activation, "fired"),
+				)
+				.otherwise(({ runtime }) => runtime);
 			facts.push(...applied.facts);
 		}
 		if (!changed) break;

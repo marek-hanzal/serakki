@@ -11,6 +11,7 @@ import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/Locat
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -235,32 +236,40 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 				config,
 			}),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
-				.filter(
-					([space, state]) =>
+				.filter(([space, state]) => {
+					if (
 						!AtmosphereStateBySpaceSchema.valueType.safeParse(state).success ||
-						runtime.spaceUidByInstance[space] === undefined ||
-						!config.atmospheres.some((a) => a.uid === state.atmosphereUid) ||
-						(state.transition?.blend !== undefined &&
-							[
-								...state.transition.blend.atmospheres.map(
-									({ atmosphereUid }) => atmosphereUid,
-								),
-								...(state.transition.blend.front === undefined
-									? []
-									: [
-											state.transition.blend.front.atmosphereUid,
-											state.transition.blend.front.fromAtmosphereUid,
-										]),
-							].some(
-								(uid) =>
-									uid !== undefined &&
-									!config.atmospheres.some((a) => a.uid === uid),
-							)) ||
-						(state.transition?.fromAtmosphereUid !== undefined &&
-							!config.atmospheres.some(
-								(a) => a.uid === state.transition?.fromAtmosphereUid,
-							)),
-				)
+						!Object.hasOwn(runtime.spaceUidByInstance, space) ||
+						!config.atmospheres.some((a) => a.uid === state.atmosphereUid)
+					)
+						return true;
+					const sources = match(state.transition)
+						.with(undefined, () => [])
+						.with(
+							{
+								blend: P.select(P.nonNullable),
+							},
+							(blend) => [
+								...blend.atmospheres.map(({ atmosphereUid }) => atmosphereUid),
+								...match(blend.front)
+									.with(undefined, () => [])
+									.otherwise(({ atmosphereUid, fromAtmosphereUid }) => [
+										atmosphereUid,
+										fromAtmosphereUid,
+									]),
+							],
+						)
+						.with(
+							{
+								fromAtmosphereUid: P.select(P.string),
+							},
+							(uid) => [
+								uid,
+							],
+						)
+						.exhaustive();
+					return sources.some((uid) => !config.atmospheres.some((a) => a.uid === uid));
+				})
 				.map(([space]) => ({
 					type: RuntimeCheckIssueEnumSchema.enum.AtmosphereState,
 					space,
