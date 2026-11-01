@@ -79,8 +79,17 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		.with(
 			{
 				kind: "move-outcome",
+				outcome: {
+					type: "move",
+				},
 			},
-			() => (annotations.outcome?.type === "move" ? annotations.outcome.distance : undefined),
+			({ outcome }) => outcome.distance,
+		)
+		.with(
+			{
+				kind: "move-outcome",
+			},
+			() => undefined,
 		)
 		.otherwise(() =>
 			match(annotations.counterRule?.target)
@@ -173,11 +182,22 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				: {
 						inputType: input.type,
 					}),
-			...(edge.kind === "line-material" && input?.type === "materials"
-				? {
+			...match({
+				kind: edge.kind,
+				input,
+			})
+				.with(
+					{
+						kind: "line-material",
+						input: {
+							type: "materials",
+						},
+					},
+					({ input }) => ({
 						mode: input.mode,
-					}
-				: {}),
+					}),
+				)
+				.otherwise(() => ({})),
 			...(distance === undefined
 				? {}
 				: {
