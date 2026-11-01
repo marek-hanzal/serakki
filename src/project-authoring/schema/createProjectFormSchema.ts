@@ -1,7 +1,6 @@
 import { z } from "zod";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
-import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
 import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectConfigFn";
 import { applyProjectFormDraftFn } from "~/project-authoring/fn/applyProjectFormDraftFn";
 import { ProjectFormSchema } from "./ProjectFormSchema";
@@ -10,7 +9,7 @@ import { match } from "ts-pattern";
 /** Gives project form controls the same authoring issues as the persisted config. */
 export const createProjectFormSchema = (
 	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
-	baseline?: ProjectFormSchema.Type,
+	baseline: ProjectFormSchema.Type,
 ) =>
 	z.custom<ProjectFormSchema.Type>().transform((draftValue, context) => {
 		const parsed = ProjectFormSchema.safeParse(draftValue);
@@ -25,9 +24,8 @@ export const createProjectFormSchema = (
 			return z.NEVER;
 		}
 		const value = parsed.data;
-		const draft =
-			baseline === undefined ? undefined : applyProjectFormDraftFn(project, value, baseline);
-		for (const uid of draft?.missingSpaceUids ?? [])
+		const draft = applyProjectFormDraftFn(project, value, baseline);
+		for (const uid of draft.missingSpaceUids)
 			context.addIssue({
 				code: "custom",
 				message: "This edited space was deleted while you were editing.",
@@ -37,7 +35,7 @@ export const createProjectFormSchema = (
 				],
 			});
 		const { issues } = prepareProjectConfigFn({
-			candidate: draft?.config ?? createProjectConfigFn(project, value),
+			candidate: draft.config,
 			project,
 			scope: "all",
 		});
