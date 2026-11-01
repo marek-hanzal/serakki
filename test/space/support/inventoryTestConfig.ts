@@ -15,6 +15,8 @@ import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 
 const itemFn = (uid: string) => ({
+	ui: "simple-production",
+	trigger: "open",
 	...constantConditions,
 	uid,
 	progress: "default",

@@ -18,6 +18,8 @@ const simpleItem = ({
 		...MergeSchema.Type[],
 	];
 }) => ({
+	ui: "simple-production",
+	trigger: "open",
 	...constantConditions,
 	lines: [],
 	uid: id,

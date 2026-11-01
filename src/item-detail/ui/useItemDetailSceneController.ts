@@ -28,6 +28,7 @@ import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
+import { readItemReactionsFx } from "~/item-detail-read/fx/readItemReactionsFx";
 
 export namespace useItemDetailSceneController {
 	export interface DetachedJob {
@@ -41,6 +42,7 @@ export namespace useItemDetailSceneController {
 		readonly target: ItemDetailControl.Target;
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
+		readonly reactions: readonly readItemReactionsFx.Reaction[];
 		readonly counters?: readonly {
 			readonly uid: string;
 			readonly title: string;
@@ -224,7 +226,7 @@ const readDetachedJobsFx = Effect.fn("readDetachedJobsFx")(function* ({
 	readonly productionLines: readonly ItemLineUse[];
 }) {
 	const detachedJobs: useItemDetailSceneController.DetachedJob[] = [];
-	if (owner === undefined || owner.item.ui !== "default") return detachedJobs;
+	if (owner === undefined || owner.item.ui !== "production") return detachedJobs;
 	for (const job of runtime.jobs) {
 		if (
 			job.ownerItemId !== owner.id ||
@@ -285,7 +287,9 @@ export const useItemDetailSceneController = ({
 
 			const productionLines = readItemLineUsesFn({
 				item,
-			}).filter((line) => line.type === "production");
+			})
+				.filter((line) => line.type === "production")
+				.filter(() => item.ui === "production" || item.ui === "simple-production");
 			const lineStates = game.readFn(
 				Effect.forEach(productionLines, (line) =>
 					readDetailLineStateFx({
@@ -315,7 +319,7 @@ export const useItemDetailSceneController = ({
 				(state) => state.line.uid === defaultLine?.uid,
 			);
 			const displayedLines =
-				item.ui === "default"
+				item.ui === "production"
 					? visibleLines
 					: visibleLines.filter((state) => state.line.uid === defaultLine?.uid);
 			let canMake = false;
@@ -343,7 +347,18 @@ export const useItemDetailSceneController = ({
 				}),
 			);
 			if (Exit.isFailure(detachedJobs)) throw detachedJobs.cause;
+			const reactions = game.readFn(
+				item.ui !== "reaction"
+					? Effect.succeed([])
+					: readItemReactionsFx({
+							item,
+							owner: finalSnapshot === undefined ? runtimeItem : undefined,
+							runtime,
+						}),
+			);
+			if (Exit.isFailure(reactions)) throw reactions.cause;
 			return {
+				reactions: reactions.value,
 				itemUid: item.uid,
 				counters: (item.counters ?? []).flatMap((counter) => {
 					const state =

@@ -12,6 +12,14 @@ export const CreateItemInputSchema = z
 		uid: true,
 	})
 	.extend({
+		ui: ItemSchema.shape.ui
+			.optional()
+			.describe(
+				"New Item presentation; the draft seeds explicit simple-production when omitted.",
+			),
+		trigger: ItemSchema.shape.trigger
+			.optional()
+			.describe("New Item primary activation; the draft seeds explicit open when omitted."),
 		progress: ItemSchema.shape.progress
 			.optional()
 			.describe("Optional Board progress visibility for a new Item; starts at default."),

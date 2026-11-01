@@ -272,7 +272,8 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
 	...constantConditions,
-	ui: "default",
+	ui: "production",
+	trigger: "open",
 	progress: "default",
 	lines: [],
 

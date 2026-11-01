@@ -128,7 +128,7 @@ export const createItem = (
 	itemUid: "water",
 
 	location,
-	ui: "simple",
+
 	primaryAction: {
 		kind: "none",
 	},
@@ -146,6 +146,8 @@ export const createRuntimeItem = (
 ): RuntimeItemSchema.Type => ({
 	id: item.id,
 	item: ItemSchema.parse({
+		ui: "simple-production",
+		trigger: "open",
 		...constantConditions,
 		uid: item.itemUid,
 		progress: "default",

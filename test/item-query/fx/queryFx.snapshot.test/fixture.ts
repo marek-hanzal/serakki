@@ -15,6 +15,8 @@ import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 // Synthetic resolver snapshots are not engine-admission or runtime-validity evidence.
 const definitionFn = (uid: string) =>
 	ItemSchema.parse({
+		ui: "simple-production",
+		trigger: "open",
 		...constantConditions,
 		uid,
 		progress: "default",

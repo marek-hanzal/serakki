@@ -70,6 +70,8 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 	},
 	items: {
 		water: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "water",
 			progress: "default",

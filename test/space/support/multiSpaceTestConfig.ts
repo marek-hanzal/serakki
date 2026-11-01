@@ -7,6 +7,8 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
+	ui: "simple-production",
+	trigger: "open",
 	uid: id,
 	progress: "default",
 

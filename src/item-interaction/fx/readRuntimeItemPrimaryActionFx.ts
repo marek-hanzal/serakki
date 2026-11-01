@@ -42,6 +42,10 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 	queueIndex,
 	snapshot,
 }: readRuntimeItemPrimaryActionFx.Props) {
+	if (item.item.trigger === "open")
+		return {
+			kind: "none" as const,
+		} satisfies readRuntimeItemPrimaryActionFx.Result;
 	const lineOwnerItem = Option.getOrUndefined(narrowLineOwnerItemFn(item.item));
 	if (lineOwnerItem === undefined) {
 		return {

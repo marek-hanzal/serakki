@@ -37,6 +37,8 @@ describe("main drag controller: preview", () => {
 		const portal = createItem("portal", 3);
 		const definitionFn = (uid: string, merge: unknown) =>
 			ItemSchema.parse({
+				ui: "simple-production",
+				trigger: "open",
 				...constantConditions,
 				uid,
 				progress: "default",

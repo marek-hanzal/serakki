@@ -20,7 +20,8 @@ const simpleItem = (id: string) => ({
 	uid: id,
 	title: id,
 	description: id,
-	ui: "simple" as const,
+	ui: "simple-production" as const,
+	trigger: "open",
 	progress: "default",
 	artwork: {
 		scale: 0.8,
@@ -81,7 +82,8 @@ const producer = ({
 	uid: id,
 	title: id,
 	description: id,
-	ui: "default" as const,
+	ui: "production" as const,
+	trigger: "open",
 	progress: "default",
 	artwork: {
 		scale: 0.8,

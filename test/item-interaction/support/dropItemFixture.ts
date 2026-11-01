@@ -45,6 +45,8 @@ export const configInput = {
 	},
 	items: {
 		water: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "water",
 			progress: "default",
@@ -57,6 +59,8 @@ export const configInput = {
 			lines: [],
 		},
 		stone: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "stone",
 			progress: "default",

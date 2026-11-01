@@ -13,6 +13,8 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) => {
 	const baseFn = (uid: string) => ({
+		ui: "simple-production",
+		trigger: "open",
 		uid,
 		progress: "default",
 		title: uid,

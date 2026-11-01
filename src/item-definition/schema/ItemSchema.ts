@@ -60,13 +60,21 @@ export const ItemSchema = z
 			.describe("Optional free-text search keywords and aliases for this item."),
 		ui: z
 			.enum([
-				"direct",
-				"simple",
-				"default",
+				"detail",
+				"reaction",
+				"simple-production",
+				"production",
 			])
-			.default("simple")
 			.describe(
-				"Player interface: default shows item information and all visible manual lines; simple uses the same layout with only the visible effective Default manual line and no line-selection toggle; direct uses that single-line Detail for references, while a Board click only enqueues its effective Default manual line without a Detail fallback. A missing or hidden Default leaves single-line Detail with item information only. Engine production admission is independent of this setting.",
+				"Required authored presentation: detail shows Item information; reaction shows Reactions and their requirements; simple-production shows the visible effective Default Production; production shows all visible Productions. Presentation never selects gameplay capabilities or primary activation.",
+			),
+		trigger: z
+			.enum([
+				"open",
+				"default-production",
+			])
+			.describe(
+				"Required primary Board activation: open displays the authored Item UI; default-production attempts the canonical effective Default Production enqueue and opens that UI when no Default exists or admission is unavailable. Accepted queued work may wait for material and Autofill. References always open UI. Neither choice changes Reactions, timers or other gameplay.",
 			),
 		progress: ItemProgressEnumSchema.describe(
 			"Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting.",

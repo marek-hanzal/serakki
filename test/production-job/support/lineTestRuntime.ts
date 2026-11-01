@@ -43,6 +43,8 @@ export const lineTestConfig = GameConfigSchema.parse({
 	},
 	items: {
 		source: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "source",
 			progress: "default",
@@ -55,6 +57,8 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 		},
 		permit: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "permit",
 			progress: "default",
@@ -67,6 +71,8 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 		},
 		booster: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "booster",
 			progress: "default",
@@ -79,6 +85,8 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 		},
 		blocker: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "blocker",
 			progress: "default",

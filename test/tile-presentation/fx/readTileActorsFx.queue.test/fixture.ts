@@ -49,6 +49,8 @@ export const queueConfig = prepareGameConfigFn(
 		},
 		items: {
 			producer: {
+				ui: "simple-production",
+				trigger: "open",
 				uid: "producer",
 				progress: "default",
 				title: "Producer",
@@ -160,6 +162,8 @@ export const queueConfig = prepareGameConfigFn(
 				],
 			},
 			supply: {
+				ui: "simple-production",
+				trigger: "open",
 				...constantConditions,
 				uid: "supply",
 				progress: "default",
@@ -171,6 +175,8 @@ export const queueConfig = prepareGameConfigFn(
 				lines: [],
 			},
 			blocker: {
+				ui: "simple-production",
+				trigger: "open",
 				...constantConditions,
 				uid: "blocker",
 				progress: "default",

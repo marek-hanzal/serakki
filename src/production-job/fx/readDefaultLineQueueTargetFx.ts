@@ -7,11 +7,14 @@ import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
+import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
 
 export namespace readDefaultLineQueueTargetFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		readonly ownerRevision?: RevisionSchema.Type;
 	}
 }
 
@@ -19,11 +22,18 @@ export namespace readDefaultLineQueueTargetFx {
 export const readDefaultLineQueueTargetFx = Effect.fn("readDefaultLineQueueTargetFx")(function* ({
 	ownerItemId,
 	runtime,
+	ownerRevision,
 }: readDefaultLineQueueTargetFx.Props) {
 	const owner = yield* readRuntimeItemByIdFx({
 		itemId: ownerItemId,
 		runtime,
 	});
+	if (ownerRevision !== undefined)
+		yield* assertRevisionFx({
+			entityId: owner.id,
+			actualRevision: owner.revision,
+			expectedRevision: ownerRevision,
+		});
 	const ownerItem = Option.getOrUndefined(narrowLineOwnerItemFn(owner.item));
 	if (ownerItem === undefined) {
 		return yield* Effect.fail(

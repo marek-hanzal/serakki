@@ -125,7 +125,7 @@ export const createClockConfig = (
 			clock: {
 				...constantConditions,
 				...createSimpleItem("clock"),
-				ui: "default",
+				ui: "production",
 				lines: [
 					createLine({
 						uid: "a",

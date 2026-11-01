@@ -1,5 +1,6 @@
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { Cause, Effect, Exit } from "effect";
+import { isMatching } from "ts-pattern";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRef from "effect/reactivity/AtomRef";
 
@@ -8,12 +9,10 @@ import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRen
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
-import { fillDefaultLineQueueFx } from "~/production-job/fx/fillDefaultLineQueueFx";
+import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 
-interface Command {
-	readonly kind: "enqueue" | "fill";
-	readonly ownerItemId: string;
+interface Command extends activateRuntimeItemFx.Props {
+	readonly onOpenFx: Effect.Effect<void>;
 }
 
 interface AdmittedCommand extends Command {
@@ -21,13 +20,13 @@ interface AdmittedCommand extends Command {
 }
 
 /**
- * Immediately admits independent default-line queue actions for the mounted Pixi game surface.
+ * Immediately admits independent Item activations for the mounted Pixi game surface.
  *
  * Repeated actions for the same owner coalesce while their engine command is
  * unsettled. Different owners still overlap and revalidate
  * against canonical engine state without a presentation-wide lock.
  */
-export const TileDefaultLineCommandAtom = Effect.runSync(
+export const TileItemActivationAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game) => {
 		const activeOwners = AtomRef.make<ReadonlySet<string>>(new Set<string>());
 		let commandGeneration = 0;
@@ -39,28 +38,10 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 				Effect.gen(function* () {
 					// Keep command rejection distinct from Game admission or teardown failure.
 					const exit = yield* Effect.exit(
-						game.runFx(
-							Effect.exit(
-								Effect.gen(function* () {
-									if (command.kind === "enqueue") {
-										return {
-											kind: command.kind,
-											result: yield* enqueueDefaultLineFx({
-												ownerItemId: command.ownerItemId,
-											}),
-										} as const;
-									}
-									return {
-										kind: command.kind,
-										result: yield* fillDefaultLineQueueFx({
-											ownerItemId: command.ownerItemId,
-										}),
-									} as const;
-								}),
-							),
-						),
+						game.runFx(Effect.exit(activateRuntimeItemFx(command))),
 					);
-					const commandExit = Exit.isFailure(exit) ? exit : exit.value;
+					const commandExit: Exit.Exit<activateRuntimeItemFx.Result, unknown> =
+						Exit.isFailure(exit) ? Exit.failCause(exit.cause) : exit.value;
 					if (commandExit._tag === "Failure") {
 						yield* writeDiagnosticRecordFx({
 							category: [
@@ -68,8 +49,8 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 								"command",
 							],
 							event: Exit.isFailure(exit)
-								? "default-line-command-failed"
-								: "default-line-queue-rejected",
+								? "item-activation-failed"
+								: "item-activation-rejected",
 							level: Exit.isFailure(exit) ? "error" : "warning",
 							sessionId: game.diagnosticSessionId,
 							data: {
@@ -82,17 +63,43 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 						return yield* settleRendererCommandFailureFx({
 							cause: commandExit.cause,
 							game,
-							// Expected rejection has no Board presentation to acknowledge or reset.
-							onFailureFx: () => Effect.void,
+							// Expected activation rejection is already an Open result. Other typed
+							// failures are invariants; session retirement alone is cancellation.
+							onFailureFx: (failure) =>
+								Effect.gen(function* () {
+									if (
+										isMatching(
+											{
+												_tag: "GameSessionNotRunningError",
+											},
+											failure,
+										)
+									)
+										return;
+									game.failStopFn("ui", commandExit.cause);
+									yield* Atom.set(fatalCauseAtom, commandExit.cause);
+									return yield* Effect.failCause(commandExit.cause);
+								}),
 							setFatalCauseFx: (cause) => Atom.set(fatalCauseAtom, cause),
 						});
+					}
+					// Accepted commands settle independently; only the latest player intent may open UI.
+					if (commandExit.value === "open" && command.generation === commandGeneration) {
+						const runtime = game.getSnapshotFn();
+						const owner = runtime.items.find((item) => item.id === command.ownerItemId);
+						if (
+							owner?.revision === command.ownerRevision &&
+							owner.location.scope === "board" &&
+							owner.location.space === runtime.currentSpace
+						)
+							yield* command.onOpenFx;
 					}
 					yield* writeDiagnosticRecordFx({
 						category: [
 							"game",
 							"command",
 						],
-						event: "default-line-queue-succeeded",
+						event: "item-activation-settled",
 						level: "info",
 						sessionId: game.diagnosticSessionId,
 						data: {
@@ -140,7 +147,7 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 							"game",
 							"command",
 						],
-						event: "default-line-queue-admitted",
+						event: "item-activation-admitted",
 						level: "info",
 						sessionId: game.diagnosticSessionId,
 						data: {

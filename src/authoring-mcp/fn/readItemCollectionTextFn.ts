@@ -28,6 +28,8 @@ export const readItemCollectionTextFn = (
 			[
 				`- ${item.title}`,
 				`  UID: ${item.uid}`,
+				`  UI: ${item.ui}`,
+				`  Trigger: ${item.trigger}`,
 				...((item.groups?.length ?? 0) === 0
 					? []
 					: [

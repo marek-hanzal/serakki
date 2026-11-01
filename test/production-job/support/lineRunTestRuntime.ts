@@ -12,7 +12,8 @@ const itemFn = (uid: string) => ({
 	uid,
 	title: uid,
 	description: uid,
-	ui: "default",
+	ui: "production",
+	trigger: "open",
 	progress: "default",
 	artwork: {
 		scale: 0.8,

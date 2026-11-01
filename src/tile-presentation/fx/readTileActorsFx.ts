@@ -139,7 +139,6 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 
 			return {
 				...visual,
-				ui: item.item.ui,
 				...(queueBadgeCount === undefined
 					? {}
 					: {

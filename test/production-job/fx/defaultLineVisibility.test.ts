@@ -31,6 +31,7 @@ const config = GameConfigSchema.parse({
 		forge: {
 			...constantConditions,
 			...base.items.forge,
+			trigger: "default-production",
 			lines: [
 				{
 					...constantLineConditions,

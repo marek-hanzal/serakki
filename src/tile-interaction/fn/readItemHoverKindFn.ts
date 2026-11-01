@@ -7,7 +7,7 @@ export namespace readItemHoverKindFn {
 
 /** An available explicit shortcut previews its action; ordinary running-job hover still waits. */
 export const readItemHoverKindFn = (
-	item: Pick<TileActorItem, "ui" | "primaryAction" | "running">,
+	item: Pick<TileActorItem, "primaryAction" | "running">,
 	intent: MainActivationIntent = "detail",
 ): readItemHoverKindFn.Result => {
 	const available =
@@ -15,5 +15,5 @@ export const readItemHoverKindFn = (
 	if (available && intent === "fill-default-line-queue") return "queue";
 	if (available && intent === "primary") return "action";
 	if (item.running) return "wait";
-	return available && item.ui === "direct" ? "action" : "grab";
+	return available ? "action" : "grab";
 };

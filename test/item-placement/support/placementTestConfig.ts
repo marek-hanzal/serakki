@@ -10,6 +10,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) => {
 	return {
+		ui: "simple-production",
+		trigger: "open",
 		...constantConditions,
 		uid: id,
 		progress: "default",

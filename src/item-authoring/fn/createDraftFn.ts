@@ -22,7 +22,8 @@ export const createDraftFn = ({
 		...createItemLogicFn(),
 		uid,
 		title: "",
-		ui: "simple",
+		ui: "simple-production",
+		trigger: "open",
 		progress: "default",
 		artwork: {
 			scale: 1,

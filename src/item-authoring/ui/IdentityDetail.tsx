@@ -61,18 +61,18 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							/>
 							<DetailFact
 								label="Item interface"
-								description={
-									<Markdown>
-										{
-											"Choose what happens when the player clicks this Item.\n\n- **Direct:** run the Default recipe straight from the Board. If it cannot run, the click does nothing.\n- **Simple:** open the Item's details with just the Default recipe and its controls. If there is no visible Default recipe, show the Item's information only.\n- **Default:** open the Item's details with all visible manual recipes so the player can choose.\n\nShift-click or middle-click runs the Default recipe; Ctrl-click fills its queue. In Simple and Default modes, these clicks open the Item's details if the recipe cannot run. Direct mode keeps the player on the Board instead.\n\nLinks from recipes can still open a Direct Item's details. Timers and merges work the same in all three modes."
-										}
-									</Markdown>
-								}
+								description="Authored presentation, independent of primary activation and gameplay capabilities."
 								value={match(item.ui)
-									.with("direct", () => "Direct")
-									.with("simple", () => "Simple")
-									.with("default", () => "Default")
+									.with("detail", () => "Detail")
+									.with("reaction", () => "Reaction")
+									.with("simple-production", () => "Simple Production")
+									.with("production", () => "Production")
 									.exhaustive()}
+							/>
+							<DetailFact
+								label="Primary activation"
+								description="Default Production enqueues the effective Default, falling back to the selected interface if missing or unavailable. References always open the interface."
+								value={item.trigger === "open" ? "Open" : "Default Production"}
 							/>
 							<DetailFact
 								label="Board progress"

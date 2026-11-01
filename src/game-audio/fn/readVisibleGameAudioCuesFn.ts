@@ -1,5 +1,4 @@
 import { match } from "ts-pattern";
-import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -8,7 +7,6 @@ import { readGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
 /** Filters by the captured event-time Space; endpoint snapshots cannot reconstruct earlier movement or ancestry. */
 export const readVisibleGameAudioCuesFn = (
 	transition: CommittedTransitionSchema.Type,
-	items: GameConfig["itemById"],
 ): ReadonlyArray<GameAudioCue> => {
 	const visibleEvents = transition.events.filter((event) => {
 		const space = match(event)
@@ -95,10 +93,7 @@ export const readVisibleGameAudioCuesFn = (
 	});
 	return visibleEvents.length === 0
 		? []
-		: readGameAudioCuesFn(
-				{
-					events: visibleEvents,
-				},
-				items,
-			);
+		: readGameAudioCuesFn({
+				events: visibleEvents,
+			});
 };

@@ -20,3 +20,5 @@ Counter projections distinguish explicit `initial_value`, optional authored boun
 `line_inputs` distinguishes delivered `materials` from `counter` costs. Counter rows qualify the target using `counter_owner_item_uid` and `counter_uid`, retaining target type, optional query distance and exact positive cost. Material columns stay NULL for Counter payments; these authored rows never identify a live payer or a completed payment.
 
 `reactions` retains each Item-local `{ uid, title, conditionUid, lines }` header and its source path. `reaction_lines` retains each ordered candidate's local Line UID, selection weight and exact child source path. Join Conditions, Reaction headers and candidate Lines with their owner keys. A Reaction `line_uses` row is identified by both `source_uid` (Reaction UID) and `line_uid`; it retains the candidate's authored weight, with no duration or Default invented. These are authored candidates, never saved activation state, an inferred selection or a Job.
+
+`items.ui` and `items.trigger` expose the independent required authored presentation and primary activation. They are scalar metadata, not Graph operations or gameplay evaluation.

@@ -217,7 +217,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					...visual,
 					id: `preview:${revision}:${index}`,
 					revision: String(revision),
-					ui: "simple",
 					location: {
 						scope: "board",
 						space: "atmosphere-preview",

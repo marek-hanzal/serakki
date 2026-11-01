@@ -5,7 +5,7 @@ export namespace readActorCursorFn {
 	export interface Props {
 		readonly hasDropTarget?: boolean;
 		readonly phase: "dragging" | "idle" | "pending";
-		readonly item: Pick<TileActorItem, "ui" | "primaryAction" | "running">;
+		readonly item: Pick<TileActorItem, "primaryAction" | "running">;
 	}
 }
 

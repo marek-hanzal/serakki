@@ -58,7 +58,8 @@ export const runtime = {
 				uid: "owner-definition",
 				title: "Owner",
 				progress: "default",
-				ui: "default",
+				ui: "production",
+				trigger: "open",
 				artwork: {
 					materialUid: "owner-artwork",
 					scale: 1,

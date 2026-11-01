@@ -26,6 +26,8 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 
 const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 	ItemSchema.parse({
+		ui: "simple-production",
+		trigger: "open",
 		...constantConditions,
 		uid,
 		progress: "default",

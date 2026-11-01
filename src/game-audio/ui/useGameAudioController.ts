@@ -165,7 +165,7 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 			(transition: CommittedTransitionSchema.Type, get) =>
 				get.result(audioAtom).pipe(
 					Effect.flatMap((audio) => {
-						const cues = readVisibleGameAudioCuesFn(transition, game.config.itemById);
+						const cues = readVisibleGameAudioCuesFn(transition);
 						return cues.length === 0 ? Effect.void : audio.playFx(cues);
 					}),
 					Effect.catchCause((cause) =>

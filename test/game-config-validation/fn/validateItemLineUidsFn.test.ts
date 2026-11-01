@@ -355,3 +355,86 @@ describe("validateItemLineUidsFn", () => {
 		]);
 	});
 });
+
+it("warns only for structural Default dependencies and keeps missing-Default Item configurations buildable", async () => {
+	const owner = createProducerItem({
+		id: "owner",
+	});
+	const result = await Effect.runPromise(
+		compileGameSourcesFx([
+			createRootSource({
+				items: {
+					owner: {
+						...owner,
+						ui: "simple-production",
+						trigger: "default-production",
+						production: undefined,
+					},
+					full: {
+						...owner,
+						uid: "full",
+						ui: "production",
+						trigger: "open",
+						production: undefined,
+						lines: [],
+					},
+				},
+			}),
+		]),
+	);
+	const warnings = result.diagnostics.filter(
+		({ code }) => code === DiagnosticCodeEnumSchema.enum.ItemMissingDefaultProduction,
+	);
+	expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
+	expect(warnings).toMatchObject([
+		{
+			severity: "warning",
+			ownerItemUid: "owner",
+			purpose: "ui",
+			path: [
+				"items",
+				"owner",
+				"ui",
+			],
+		},
+		{
+			severity: "warning",
+			ownerItemUid: "owner",
+			purpose: "trigger",
+			path: [
+				"items",
+				"owner",
+				"trigger",
+			],
+		},
+	]);
+	const configured = await Effect.runPromise(
+		compileGameSourcesFx([
+			createRootSource({
+				items: {
+					owner: {
+						...owner,
+						ui: "simple-production",
+						trigger: "default-production",
+						lines: owner.lines.map((line) => ({
+							...line,
+							disable: "condition:always",
+						})),
+						production: {
+							...owner.production,
+							lines: owner.production?.lines.map((line) => ({
+								...line,
+								default: true,
+							})),
+						},
+					},
+				},
+			}),
+		]),
+	);
+	expect(
+		configured.diagnostics.some(
+			({ code }) => code === DiagnosticCodeEnumSchema.enum.ItemMissingDefaultProduction,
+		),
+	).toBe(false);
+});

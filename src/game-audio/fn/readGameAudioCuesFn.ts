@@ -3,7 +3,6 @@ import { match } from "ts-pattern";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 
 type AudibleGameEvent = Exclude<
@@ -46,22 +45,7 @@ const cueFn = (event: AudibleGameEvent, strength: number): GameEventAudioCue => 
 	strength: clampStrengthFn(strength),
 });
 
-const readJobAudioCueFn = (
-	event: {
-		readonly type: AudibleGameEvent;
-		readonly itemUid: string;
-	},
-	items: GameConfig["itemById"],
-	strength: number,
-): GameEventAudioCue | undefined => {
-	const ui = items.get(event.itemUid)?.ui;
-	return ui === "simple" || ui === "direct" ? undefined : cueFn(event.type, strength);
-};
-
-const readGameAudioCueFn = (
-	event: GameEventSchema.Type,
-	items: GameConfig["itemById"],
-): GameEventAudioCue | undefined =>
+const readGameAudioCueFn = (event: GameEventSchema.Type): GameEventAudioCue | undefined =>
 	match(event)
 		.with(
 			{
@@ -88,39 +72,37 @@ const readGameAudioCueFn = (
 			{
 				type: GameEventEnumSchema.enum.LineInputAutofillStarted,
 			},
-			(event) =>
-				readJobAudioCueFn(event, items, strengthForQuantityFn(event.scheduledQuantity)),
+			(event) => cueFn(event.type, strengthForQuantityFn(event.scheduledQuantity)),
 		)
 		.with(
 			{
 				type: GameEventEnumSchema.enum.JobQueued,
 			},
-			(event) => readJobAudioCueFn(event, items, 1),
+			(event) => cueFn(event.type, 1),
 		)
 		.with(
 			{
 				type: GameEventEnumSchema.enum.JobQueueCleared,
 			},
-			(event) =>
-				readJobAudioCueFn(event, items, strengthForQuantityFn(event.clearedRequestCount)),
+			(event) => cueFn(event.type, strengthForQuantityFn(event.clearedRequestCount)),
 		)
 		.with(
 			{
 				type: GameEventEnumSchema.enum.JobStarted,
 			},
-			(event) => readJobAudioCueFn(event, items, 1),
+			(event) => cueFn(event.type, 1),
 		)
 		.with(
 			{
 				type: GameEventEnumSchema.enum.JobCompleted,
 			},
-			(event) => readJobAudioCueFn(event, items, 2),
+			(event) => cueFn(event.type, 2),
 		)
 		.with(
 			{
 				type: GameEventEnumSchema.enum.JobAborted,
 			},
-			(event) => readJobAudioCueFn(event, items, 2),
+			(event) => cueFn(event.type, 2),
 		)
 		.with(
 			{
@@ -190,7 +172,6 @@ const readGameAudioCueFn = (
 
 const coalesceCuesFn = (
 	events: ReadonlyArray<GameEventSchema.Type>,
-	items: GameConfig["itemById"],
 ): ReadonlyArray<GameEventAudioCue> => {
 	const cues: Array<GameEventAudioCue> = [];
 	const indexByEvent = new Map<GameEventEnumSchema.Type, number>();
@@ -209,7 +190,7 @@ const coalesceCuesFn = (
 	for (const event of events) {
 		if (event.type === GameEventEnumSchema.enum.ItemPlaced && movedItemIds.has(event.itemId))
 			continue;
-		const next = readGameAudioCueFn(event, items);
+		const next = readGameAudioCueFn(event);
 		if (next === undefined) continue;
 		const existingIndex = indexByEvent.get(next.event);
 		if (existingIndex === undefined) {
@@ -231,9 +212,8 @@ const coalesceCuesFn = (
 /** Projects one committed event batch into a small, readable set of audio intentions. */
 export const readGameAudioCuesFn = (
 	batch: GameEventBatchSchema.Type,
-	items: GameConfig["itemById"],
 ): ReadonlyArray<GameAudioCue> => {
-	const cues = coalesceCuesFn(batch.events, items);
+	const cues = coalesceCuesFn(batch.events);
 	if (cues.length <= maximumBatchCues) return cues;
 
 	const ranked = cues

@@ -14,6 +14,8 @@ import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const createItemBase = (id: string) => ({
+	ui: "detail",
+	trigger: "open",
 	...constantConditions,
 	uid: id,
 	progress: "default",
@@ -28,7 +30,8 @@ export const createItemBase = (id: string) => ({
 export const createSimpleItem = (id: string) =>
 	ItemSchema.parse({
 		...createItemBase(id),
-		ui: "simple",
+		ui: "detail",
+		trigger: "open",
 	});
 
 export const createLine = ({
@@ -75,7 +78,8 @@ export const createProducerItem = ({
 }) =>
 	ItemSchema.parse({
 		...createSimpleItem(id),
-		ui: "default",
+		ui: "production",
+		trigger: "open",
 		lifetime,
 		interval,
 		lines: lines ?? [

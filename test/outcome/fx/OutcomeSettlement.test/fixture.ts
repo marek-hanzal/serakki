@@ -59,6 +59,8 @@ export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type 
 	...constantOutcomeConditions,
 });
 const definitionFn = (id: string) => ({
+	ui: "simple-production",
+	trigger: "open",
 	...constantConditions,
 	uid: id,
 	progress: "default",

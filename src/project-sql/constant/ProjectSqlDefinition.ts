@@ -10,7 +10,7 @@ CREATE TABLE graph_edges(id TEXT PRIMARY KEY, from_id TEXT, to_id TEXT, kind TEX
 CREATE TABLE items AS SELECT
  json_extract(i.value,'$.uid') AS uid, json_extract(i.value,'$.title') AS title,
  json_extract(i.value,'$.description') AS description, json_extract(i.value,'$.keywords') AS keywords,
- json_extract(i.value,'$.ui') AS ui, json_extract(i.value,'$.progress') AS progress,
+ json_extract(i.value,'$.ui') AS ui, json_extract(i.value,'$.trigger') AS trigger, json_extract(i.value,'$.progress') AS progress,
  json_extract(i.value,'$.lifetime.durationMs') AS lifetime_ms,
  json_extract(i.value,'$.interval.intervalMs') AS interval_ms,
  json_extract(i.value,'$.production.maxQueueSize') AS max_queue_size, i.value AS json

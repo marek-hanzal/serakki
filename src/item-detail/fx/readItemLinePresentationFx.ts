@@ -27,8 +27,9 @@ export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx"
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
 	if (owner === undefined || owner.location.scope !== "board") return false;
+	if (owner.item.ui === "detail" || owner.item.ui === "reaction") return false;
 	if (jobId !== undefined) {
-		if (owner.item.ui !== "default" || defaultOnly) return false;
+		if (owner.item.ui !== "production" || defaultOnly) return false;
 		const job = runtime.jobs.find(
 			(candidate) =>
 				candidate.id === jobId &&
@@ -54,7 +55,7 @@ export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx"
 	});
 	if (line === undefined || line.trigger !== "manual") return false;
 	if (
-		(defaultOnly || owner.item.ui !== "default") &&
+		(defaultOnly || owner.item.ui !== "production") &&
 		readEffectiveLineFn({
 			ownerItemId,
 			ownerItem: owner.item,

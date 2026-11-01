@@ -2,11 +2,13 @@ import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
 import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
+import { ItemDetailReaction } from "~/item-detail/ui/ItemDetailReaction";
+import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { useMemo, useRef, type RefObject } from "react";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 
@@ -47,7 +49,35 @@ const ItemDetailContent = ({
 	const content = match(detail)
 		.with(
 			{
-				ui: "default",
+				ui: "detail",
+			},
+			(detail) => (
+				<div
+					className="grid min-h-full items-center"
+					data-ui="ItemDetailInformation"
+				>
+					<ItemInfo
+						detail={detail}
+						stale={stale}
+						layout="simple"
+					/>
+				</div>
+			),
+		)
+		.with(
+			{
+				ui: "reaction",
+			},
+			(detail) => (
+				<ItemDetailReaction
+					detail={detail}
+					stale={stale}
+				/>
+			),
+		)
+		.with(
+			{
+				ui: "production",
 			},
 			(detail) => (
 				<ItemDetailDefault
@@ -60,7 +90,7 @@ const ItemDetailContent = ({
 		)
 		.with(
 			{
-				ui: P.union("simple", "direct"),
+				ui: "simple-production",
 			},
 			(detail) => (
 				<ItemDetailSimple

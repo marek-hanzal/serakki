@@ -34,7 +34,7 @@ export const createItemFn = (artworkScale: number): TileActorItem => ({
 			y: 0,
 		},
 	},
-	ui: "simple",
+
 	primaryAction: {
 		kind: "none",
 	},

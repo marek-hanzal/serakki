@@ -20,11 +20,11 @@ import { setup } from "./ItemLineControlAdmission.test/fixture";
 
 it.each([
 	{
-		ui: "simple",
+		ui: "simple-production",
 		blocker: "disable",
 	},
 	{
-		ui: "direct",
+		ui: "simple-production",
 		blocker: "hide",
 	},
 ] as const)(
@@ -69,7 +69,7 @@ it.each([
 	"rejects a retained Simple start after %s supersession before React publication",
 	async (supersession) => {
 		const f = await setup({
-			ui: "simple",
+			ui: "simple-production",
 			lineUi: "simple",
 		});
 		await f.renderFn();
@@ -130,7 +130,7 @@ it("rejects connected Make, Input, Default and Clear intents superseded before R
 		const f = await setup(
 			supersession === "default"
 				? {
-						ui: "simple",
+						ui: "simple-production",
 					}
 				: {
 						blocker: supersession,
@@ -519,3 +519,31 @@ it.each([
 		expect(f.game.getSnapshotFn().items.some((item) => item.id === f.oreId)).toBe(false);
 	},
 );
+
+it("reference and explicit live opening never activate an Item's Default Production trigger", async () => {
+	const f = await setup({
+		ui: "simple-production",
+		trigger: "default-production",
+		lineUi: "simple",
+	});
+	await f.renderFn();
+	const before = f.game.getSnapshotFn();
+	await act(async () => {
+		const opened = Effect.runSync(
+			f.readControlFn().openItemDefinitionDetailFx({
+				itemUid: "owner",
+			}),
+		);
+		expect(opened).toBe(true);
+	});
+	expect(f.game.getSnapshotFn()).toBe(before);
+	await act(async () => {
+		Effect.runSync(
+			f.readControlFn().openItemDetailFx({
+				itemId: f.ownerId,
+			}),
+		);
+	});
+	expect(f.game.getSnapshotFn()).toBe(before);
+	expect(before.jobQueue).toHaveLength(0);
+});

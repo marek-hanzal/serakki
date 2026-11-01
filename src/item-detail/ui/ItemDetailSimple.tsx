@@ -10,7 +10,7 @@ interface ItemDetailSimpleProps {
 	readonly target: ItemDetailControl.Target;
 }
 
-/** Simple and Direct expose only their visible effective Default, with an independently owned layout. */
+/** Simple Production exposes only their visible effective Default, with an independently owned layout. */
 export const ItemDetailSimple = (props: ItemDetailSimpleProps) => {
 	const line = props.detail.lines.find((line) => line.uid === props.detail.defaultLine?.uid);
 	return line?.ui === "default" ? (

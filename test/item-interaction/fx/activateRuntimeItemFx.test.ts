@@ -1,0 +1,276 @@
+import { Effect, Result } from "effect";
+import { describe, expect, it } from "vitest";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
+import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { useGameFx } from "~test/support/useGameFx";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+
+const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
+	const base = createJobTestConfig(1);
+	const forge = base.items.forge;
+	return GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			forge: {
+				...forge,
+				ui: "detail",
+				trigger: "default-production",
+				production: {
+					...forge.production,
+					lines: forge.production?.lines.map((line) => ({
+						...line,
+						default: true,
+					})),
+				},
+				...patch,
+			},
+		},
+	});
+};
+
+const spawnOwnerFx = spawnItemFx({
+	id: "owner",
+	itemUid: "forge",
+	location: {
+		scope: "board",
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		position: {
+			x: 0,
+			y: 0,
+		},
+	},
+});
+
+describe("activateRuntimeItemFx", () => {
+	it("uses trigger independently of presentation and preserves a missing-material enqueue through Autofill", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const owner = yield* spawnOwnerFx;
+				const action = yield* activateRuntimeItemFx({
+					ownerItemId: owner.id,
+					ownerRevision: owner.revision,
+					kind: "enqueue",
+				});
+				const queued = yield* readRuntimeFx();
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				});
+				const waiting = yield* readRuntimeFx();
+				for (const [index, itemUid] of [
+					"water",
+					"water",
+					"water",
+					"tool",
+				].entries())
+					yield* spawnItemFx({
+						id: `input:${index}`,
+						itemUid,
+						location: {
+							scope: "board",
+							space: owner.location.scope === "board" ? owner.location.space : "",
+							position: {
+								x: index + 1,
+								y: 0,
+							},
+						},
+					});
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				});
+				const delivering = yield* readRuntimeFx();
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 2_000,
+				});
+				return {
+					action,
+					queued,
+					waiting,
+					delivering,
+					after: yield* readRuntimeFx(),
+				};
+			}).pipe(
+				useGameFx({
+					config: configFn(),
+				}),
+			),
+		);
+		expect(result.action).toBe("accepted");
+		expect(result.queued.jobQueue).toHaveLength(1);
+		expect(result.waiting.jobQueue).toHaveLength(1);
+		expect(result.waiting.jobs).toHaveLength(0);
+		expect(
+			result.delivering.items.filter((item) => item.location.scope === "delivery"),
+		).toHaveLength(4);
+		expect(result.after.jobQueue).toHaveLength(0);
+		expect(result.after.jobs).toHaveLength(0);
+		expect(result.after.items.filter((item) => item.item.uid === "water")).toHaveLength(0);
+		expect(result.after.items.filter((item) => item.item.uid === "tool")).toHaveLength(1);
+	});
+
+	it("Open never produces through queue modifiers even when full Production is available", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const owner = yield* spawnOwnerFx;
+				const before = yield* readRuntimeFx();
+				const projection = yield* readRuntimeItemPrimaryActionFx({
+					item: owner,
+					runtime: before,
+				});
+				const action = yield* activateRuntimeItemFx({
+					ownerItemId: owner.id,
+					ownerRevision: owner.revision,
+					kind: "fill",
+				});
+				return {
+					before,
+					projection,
+					action,
+					after: yield* readRuntimeFx(),
+				};
+			}).pipe(
+				useGameFx({
+					config: configFn({
+						ui: "production",
+						trigger: "open",
+					}),
+				}),
+			),
+		);
+		expect(result.action).toBe("open");
+		expect(result.projection.kind).toBe("none");
+		expect(result.after).toBe(result.before);
+	});
+
+	it("opens the authored UI on absent, hidden, disabled or full Default without changing canonical state", () => {
+		const base = configFn();
+		for (const [patch, fill] of [
+			[
+				{
+					production: undefined,
+				},
+				false,
+			],
+			[
+				{
+					production: {
+						maxQueueSize: 1,
+						lines:
+							base.items.forge.production?.lines.map((line) => ({
+								...line,
+								hide: "condition:always",
+							})) ?? [],
+					},
+				},
+				false,
+			],
+			[
+				{
+					lines: base.items.forge.lines.map((line) => ({
+						...line,
+						disable: "condition:always",
+					})),
+				},
+				false,
+			],
+			[
+				{},
+				true,
+			],
+		] as const) {
+			const result = Effect.runSync(
+				Effect.gen(function* () {
+					const owner = yield* spawnOwnerFx;
+					if (fill)
+						yield* activateRuntimeItemFx({
+							ownerItemId: owner.id,
+							ownerRevision: owner.revision,
+							kind: "enqueue",
+						});
+					const before = yield* readRuntimeFx();
+					const action = yield* activateRuntimeItemFx({
+						ownerItemId: owner.id,
+						ownerRevision: owner.revision,
+						kind: fill ? "fill" : "enqueue",
+					});
+					return {
+						action,
+						before,
+						after: yield* readRuntimeFx(),
+					};
+				}).pipe(
+					useGameFx({
+						config: configFn(patch),
+					}),
+				),
+			);
+			expect(result.action).toBe("open");
+			expect(result.after).toBe(result.before);
+		}
+	});
+
+	it("retires a stale owner and preserves invariant failures instead of disguising them as Open", () => {
+		const invalid = configFn();
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const owner = yield* spawnOwnerFx;
+				const before = yield* readRuntimeFx();
+				const stale = yield* activateRuntimeItemFx({
+					ownerItemId: owner.id,
+					ownerRevision: "obsolete",
+					kind: "enqueue",
+				});
+				const failure = yield* Effect.result(
+					activateRuntimeItemFx({
+						ownerItemId: owner.id,
+						ownerRevision: owner.revision,
+						kind: "enqueue",
+					}),
+				);
+				return {
+					stale,
+					failure,
+					before,
+					after: yield* readRuntimeFx(),
+				};
+			}).pipe(
+				useGameFx({
+					config: configFn({
+						ruleSets: invalid.items.forge.ruleSets.map((ruleSet) => ({
+							...ruleSet,
+							rules: [
+								{
+									type: "exists",
+									not: false,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "missing-definition",
+										},
+										distance: "any",
+									},
+								},
+							],
+						})),
+					}),
+				}),
+			),
+		);
+		expect(result.stale).toBe("stale");
+		expect(Result.isFailure(result.failure)).toBe(true);
+		if (Result.isFailure(result.failure))
+			expect(result.failure.failure).toMatchObject({
+				_tag: "ItemNotFoundError",
+				itemUid: "missing-definition",
+			});
+		expect(result.after).toBe(result.before);
+	});
+});

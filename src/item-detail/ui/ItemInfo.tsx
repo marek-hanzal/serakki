@@ -60,7 +60,7 @@ const ItemInfoProgress = ({
 export const ItemInfo = ({
 	detail,
 	stale,
-	layout = detail.ui === "default" ? "default" : "simple",
+	layout = detail.ui === "production" ? "default" : "simple",
 	requirements,
 	descriptionFooter,
 	children,
@@ -78,7 +78,9 @@ export const ItemInfo = ({
 			/>
 		);
 	const jobProgress =
-		detail.activeJob === undefined || detail.activeJob.durationMs <= 0 ? null : (
+		(detail.ui !== "production" && detail.ui !== "simple-production") ||
+		detail.activeJob === undefined ||
+		detail.activeJob.durationMs <= 0 ? null : (
 			<ItemInfoProgress
 				dataUi="ItemJobProgress"
 				fraction={1 - detail.activeJob.remainingMs / detail.activeJob.durationMs}

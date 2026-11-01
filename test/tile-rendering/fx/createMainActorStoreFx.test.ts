@@ -44,7 +44,7 @@ const item = (
 	itemUid: id,
 
 	location,
-	ui: "simple",
+
 	primaryAction: {
 		kind: "none",
 	},

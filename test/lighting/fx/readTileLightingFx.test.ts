@@ -110,6 +110,8 @@ const config = GameConfigSchema.parse({
 	],
 	items: {
 		lamp: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "lamp",
 			progress: "default",

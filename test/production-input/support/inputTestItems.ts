@@ -5,6 +5,8 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 
 const simpleItem = ({ id }: { id: string }) => {
 	return ItemSchema.parse({
+		ui: "simple-production",
+		trigger: "open",
 		...constantConditions,
 		uid: id,
 		progress: "default",

@@ -7,10 +7,12 @@ import { readDefaultLineQueueTargetFx } from "~/production-job/fx/readDefaultLin
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 
 export namespace fillDefaultLineQueueFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
+		readonly ownerRevision?: RevisionSchema.Type;
 	}
 
 	export interface Result {
@@ -30,11 +32,13 @@ export namespace fillDefaultLineQueueFx {
  */
 export const fillDefaultLineQueueFx = Effect.fn("fillDefaultLineQueueFx")(function* ({
 	ownerItemId,
+	ownerRevision,
 }: fillDefaultLineQueueFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const line = yield* readDefaultLineQueueTargetFx({
 				ownerItemId,
+				ownerRevision,
 				runtime,
 			});
 			const initial = yield* resolveLineStartFx({

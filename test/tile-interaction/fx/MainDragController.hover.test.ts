@@ -18,7 +18,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	);
 	const direct = {
 		...item,
-		ui: "direct",
+
 		running: false,
 		primaryAction: {
 			kind: "enqueue-default-line",
@@ -61,15 +61,12 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	);
 	mounted.setItem(direct);
 	Effect.runSync(mounted.controller.refreshHoverFx);
-	const normal = {
-		...direct,
-		ui: "default",
-	} satisfies TileActorItem;
+	const normal = direct;
 	mounted.setItem(normal);
 	mounted.setOccupant(normal);
 	Effect.runSync(mounted.controller.refreshHoverFx);
 	const hoverKindFn = () => mounted.dispatchCanvasEvent.mock.lastCall?.[0].detail;
-	expect(hoverKindFn()).toBe("grab");
+	expect(hoverKindFn()).toBe("action");
 	const shift = {
 		...keyboard("Shift"),
 		shiftKey: true,
@@ -111,7 +108,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		altKey: true,
 		key: "Alt",
 	});
-	expect(hoverKindFn()).toBe("grab");
+	expect(hoverKindFn()).toBe("action");
 	mounted.keyboardTarget.emit(ctrl, "keyup");
 	expect(hoverKindFn()).toBe("queue");
 	mounted.setItem({
@@ -127,7 +124,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	Effect.runSync(mounted.controller.refreshHoverFx);
 	expect(hoverKindFn()).toBe("queue");
 	mounted.keyboardTarget.emit(keyboard("blur"), "blur");
-	expect(hoverKindFn()).toBe("grab");
+	expect(hoverKindFn()).toBe("action");
 	mounted.stage.emit("globalpointermove", {
 		...pointer(10, 20),
 		ctrlKey: true,
@@ -140,9 +137,9 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	mounted.keyboardTarget.emit(keyboard("Control"), "keyup");
 	expect(hoverKindFn()).toBe("queue");
 	mounted.stage.emit("pointerup", pointer(10, 20));
-	expect(hoverKindFn()).toBe("grab");
+	expect(hoverKindFn()).toBe("action");
 	mounted.stage.emit("globalpointermove", pointer(10, 20));
-	expect(hoverKindFn()).toBe("grab");
+	expect(hoverKindFn()).toBe("action");
 	mounted.setItem(direct);
 	mounted.setOccupant(direct);
 	Effect.runSync(mounted.controller.refreshHoverFx);

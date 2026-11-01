@@ -20,11 +20,18 @@ const diagnosticTitles = {
 	"line:duplicate-uid": "Duplicate Line UID",
 	"production:duplicate-uid": "Duplicate Production UID",
 	"production:multiple-selections": "Multiple Default Productions",
+	"item:missing-default-production": "Missing Default Production",
 	"config:key-uid-mismatch": "Item key and UID differ",
 } satisfies Record<DiagnosticCodeEnumSchema.Type, string>;
 
 const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string | undefined => {
 	return match(diagnostic)
+		.with(
+			{
+				code: "item:missing-default-production",
+			},
+			(diagnostic) => diagnostic.ownerItemUid,
+		)
 		.with(
 			{
 				code: "line:duplicate-uid",

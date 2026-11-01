@@ -86,7 +86,8 @@ const config = GameConfigSchema.parse({
 
 			title: "Producer",
 			description: "Owns two lines.",
-			ui: "default",
+			ui: "production",
+			trigger: "open",
 			progress: "default",
 			artwork: {
 				scale: 0.8,

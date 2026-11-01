@@ -50,7 +50,8 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	let receipt = await callFn("create_item", {
 		...constantConditions,
 		title: "Receipt fixture",
-		ui: "direct",
+		ui: "simple-production",
+		trigger: "default-production",
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -78,14 +79,14 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(created?.config.itemById.get(itemUid)?.lines[0]?.uid).toBe(firstLineUid);
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.ui).toBe("simple");
-	expect(created?.config.itemById.get(itemUid)?.ui).toBe("direct");
+	expect(created?.config.itemById.get(itemUid)?.ui).toBe("simple-production");
 
 	receipt = await callFn("edit_item", {
 		revision: receipt.revision,
 		itemUid,
 		patch: {
 			title: "Edited",
-			ui: "simple",
+			ui: "reaction",
 		},
 	});
 	expect(receipt.itemUids).toEqual([
@@ -96,7 +97,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.get(
 			itemUid,
 		)?.ui,
-	).toBe("simple");
+	).toBe("reaction");
 	receipt = await callFn("edit_items", {
 		revision: receipt.revision,
 		items: [
@@ -104,7 +105,8 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 				itemUid,
 				patch: {
 					description: "Batch change",
-					ui: "direct",
+					ui: "simple-production",
+					trigger: "default-production",
 				},
 			},
 			{
@@ -124,7 +126,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.get(
 			itemUid,
 		)?.ui,
-	).toBe("direct");
+	).toBe("simple-production");
 	receipt = await callFn("create_item_line", {
 		revision: receipt.revision,
 		itemUid,

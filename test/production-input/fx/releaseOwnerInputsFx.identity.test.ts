@@ -17,6 +17,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
+	ui: "simple-production",
+	trigger: "open",
 	uid: id,
 	progress: "default",
 

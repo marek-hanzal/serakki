@@ -52,6 +52,8 @@ afterEach(async () => {
 });
 
 const itemFn = (uid: string) => ({
+	ui: "simple-production",
+	trigger: "open",
 	uid,
 	progress: "default",
 	title: uid,
@@ -70,13 +72,15 @@ const queryFn = (itemUid: string, distance = "any") => ({
 });
 export const setup = async ({
 	blocker = "disable",
-	ui = "default",
+	ui = "production",
+	trigger = "open",
 	lineUi = "default",
 	hint,
 	detachedProduction,
 }: {
 	readonly blocker?: "disable" | "hide" | "duration-overflow";
-	readonly ui?: "default" | "simple" | "direct";
+	readonly ui?: "detail" | "reaction" | "simple-production" | "production";
+	readonly trigger?: "open" | "default-production";
 	readonly lineUi?: "default" | "simple";
 	readonly hint?: string;
 	readonly detachedProduction?: "binding" | "capability";
@@ -178,6 +182,7 @@ export const setup = async ({
 				owner: {
 					...itemFn("owner"),
 					ui,
+					trigger,
 					production: {
 						maxQueueSize: 5,
 						lines: [
@@ -199,7 +204,7 @@ export const setup = async ({
 											]
 										: undefined,
 							},
-							...(ui !== "default" || detachedProduction !== undefined
+							...(ui !== "production" || detachedProduction !== undefined
 								? [
 										{
 											...constantProductionConditions,
@@ -260,7 +265,7 @@ export const setup = async ({
 									? "condition:nearby-flag"
 									: constantLineConditions.disable,
 						},
-						...(ui !== "default"
+						...(ui !== "production"
 							? [
 									{
 										...constantLineConditions,

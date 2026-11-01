@@ -11,7 +11,8 @@ const baseItem = ({ id }: { id: string }) => ({
 
 	title: id,
 	description: id,
-	ui: "default" as const,
+	ui: "production" as const,
+	trigger: "open",
 	progress: "default",
 	artwork: {
 		scale: 0.8,

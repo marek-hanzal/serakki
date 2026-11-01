@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
@@ -30,7 +29,16 @@ const boardState = vi.hoisted(
 		registerInteraction: ReturnType<
 			typeof vi.fn<(scene: GameInteractionControl.Scene) => void>
 		>;
-		enqueueLine: ReturnType<typeof vi.fn<() => void>>;
+		enqueueLine: ReturnType<
+			typeof vi.fn<
+				(command: {
+					kind: string;
+					ownerItemId: string;
+					ownerRevision: string;
+					onOpenFx: Effect.Effect<void>;
+				}) => void
+			>
+		>;
 		unregisterInteraction: ReturnType<typeof vi.fn<() => void>>;
 		deferAcquisition: boolean;
 		cancelAcquisition: ReturnType<typeof vi.fn<() => void>>;
@@ -76,8 +84,8 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 		}) satisfies Pick<GameEngine, "reportCriticalFailureFn">,
 }));
 
-vi.mock("~/tile-interaction/atom/TileDefaultLineCommandAtom", () => ({
-	TileDefaultLineCommandAtom: () => ({}),
+vi.mock("~/tile-interaction/atom/TileItemActivationAtom", () => ({
+	TileItemActivationAtom: () => ({}),
 }));
 
 vi.mock("~/game-menu/ui/useGameMenuControl", () => ({
@@ -242,18 +250,13 @@ describe("PixiBoardSurface", () => {
 		expect(boardState.unregisterInteraction).toHaveBeenCalledOnce();
 		expect(boardState.close).not.toHaveBeenCalled();
 	});
-	it.each([
-		"simple",
-		"direct",
-	] as const)("handles a %s item with no Default action", async (ui) => {
+	it("passes exact identity, modifier intent and Open feedback to canonical activation even when the projection is unavailable", async () => {
 		await renderSurface();
 		const createProps = boardState.createProps;
 		if (createProps === null) throw new Error("Board scene did not create its runtime.");
-		const owner = {
+		const producer = {
 			id: "runtime:producer",
 			itemUid: "producer",
-			ui,
-
 			location: {
 				scope: "board",
 				space: readSpaceInstanceIdFn({
@@ -267,118 +270,33 @@ describe("PixiBoardSurface", () => {
 			primaryAction: {
 				kind: "none",
 			},
-			revision: "revision:producer",
-			running: false,
-
-			artworkScale: 0.8,
-			material: createTestArtworkMaterial("resource:producer"),
-		} satisfies TileActorItem;
-		const canvas = document.createElement("canvas");
-
-		await createProps.onActivateFn(owner, "primary", canvas);
-
-		expect(boardState.enqueueLine).not.toHaveBeenCalled();
-		if (ui === "direct") expect(boardState.openItemDetail).not.toHaveBeenCalled();
-		else
-			expect(boardState.openItemDetail).toHaveBeenCalledWith({
-				itemId: owner.id,
-				origin: canvas,
-			});
-		expect(boardState.navigate).not.toHaveBeenCalled();
-	});
-
-	it.each([
-		"simple",
-		"direct",
-	] as const)("uses %s Board click policy while preserving modifier intents", async (ui) => {
-		await renderSurface();
-		const createProps = boardState.createProps;
-		if (createProps === null) throw new Error("Board scene did not create its runtime.");
-		const producer = {
-			id: "runtime:producer",
-			itemUid: "producer",
-			ui,
-
-			location: {
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
-			},
-			primaryAction: {
-				kind: "enqueue-default-line",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:default",
-				}),
-				canEnqueue: true,
-				queue: {
-					available: true,
-					capacity: 5,
-					used: 2,
-				},
-			},
 			revision: "revision:producer:running",
 			running: true,
-
 			artworkScale: 0.8,
 			material: createTestArtworkMaterial("resource:producer"),
 		} satisfies TileActorItem;
-
 		const canvas = document.createElement("canvas");
 		await createProps.onActivateFn(producer, "detail", canvas);
-		if (ui === "direct") {
-			expect(boardState.openItemDetail).not.toHaveBeenCalled();
-			expect(boardState.enqueueLine).toHaveBeenCalledWith({
-				kind: "enqueue",
-				ownerItemId: producer.id,
-			});
-		} else {
-			expect(boardState.openItemDetail).toHaveBeenCalledWith({
-				itemId: producer.id,
-				origin: canvas,
-			});
-			expect(boardState.enqueueLine).not.toHaveBeenCalled();
-		}
-		boardState.enqueueLine.mockClear();
-		boardState.openItemDetail.mockClear();
-
 		await createProps.onActivateFn(producer, "primary", canvas);
-
-		expect(boardState.enqueueLine).toHaveBeenCalledWith({
-			kind: "enqueue",
-			ownerItemId: producer.id,
-		});
-		expect(boardState.openItemDetail).not.toHaveBeenCalled();
 		await createProps.onActivateFn(producer, "fill-default-line-queue", canvas);
-
-		expect(boardState.enqueueLine).toHaveBeenLastCalledWith({
-			kind: "fill",
-			ownerItemId: producer.id,
-		});
-		expect(boardState.enqueueLine).toHaveBeenCalledTimes(2);
-		expect(boardState.openItemDetail).not.toHaveBeenCalled();
-		await createProps.onActivateFn(
-			{
-				...producer,
-				primaryAction: {
-					...producer.primaryAction,
-					canEnqueue: false,
-				},
-			},
-			"primary",
-			canvas,
-		);
-		expect(boardState.enqueueLine).toHaveBeenCalledTimes(2);
-		if (ui === "direct") expect(boardState.openItemDetail).not.toHaveBeenCalled();
-		else
-			expect(boardState.openItemDetail).toHaveBeenCalledWith({
-				itemId: producer.id,
-				origin: canvas,
+		expect(boardState.enqueueLine).toHaveBeenCalledTimes(3);
+		for (const [index, kind] of [
+			"enqueue",
+			"enqueue",
+			"fill",
+		].entries()) {
+			const command = boardState.enqueueLine.mock.calls[index]?.[0];
+			expect(command).toMatchObject({
+				kind,
+				ownerItemId: producer.id,
+				ownerRevision: producer.revision,
 			});
+			await Effect.runPromise(command.onOpenFx);
+		}
+		expect(boardState.openItemDetail).toHaveBeenCalledWith({
+			itemId: producer.id,
+			origin: canvas,
+		});
+		expect(boardState.navigate).not.toHaveBeenCalled();
 	});
 });

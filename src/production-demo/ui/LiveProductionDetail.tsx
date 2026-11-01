@@ -23,7 +23,7 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 			lines={detail.lines}
 			ownerItemUid={detail.itemUid}
 			detachedJobs={detail.detachedJobs}
-			allowDefaultSelection={detail.ui === "default"}
+			allowDefaultSelection={detail.ui === "production"}
 			disabledLineUids={detail.disabledLineUids}
 			lineRuntimeMs={detail.lineRuntimeMs}
 			lineBlockingHints={detail.lineBlockingHints}

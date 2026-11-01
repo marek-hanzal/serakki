@@ -38,7 +38,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 			owner: {
 				...constantConditions,
 				...base.items.owner,
-				ui: "default",
+				ui: "production",
 				lines: [
 					base.items.owner.lines[0],
 					{
@@ -158,18 +158,15 @@ it("keeps each completion at its event-time Space after portal transport and own
 	]);
 	// Reversing endpoint lookup order would incorrectly bring the earlier completion into Space 1.
 	expect(
-		readVisibleGameAudioCuesFn(
-			{
-				...result.after,
-				runtime: {
-					...result.after.runtime,
-					currentSpace: readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					}),
-				},
+		readVisibleGameAudioCuesFn({
+			...result.after,
+			runtime: {
+				...result.after.runtime,
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				}),
 			},
-			new Map(Object.entries(config.items)),
-		).filter((cue) => cue.event === "job:completed"),
+		}).filter((cue) => cue.event === "job:completed"),
 	).toEqual([
 		{
 			event: "job:completed",
@@ -177,8 +174,6 @@ it("keeps each completion at its event-time Space after portal transport and own
 		},
 	]);
 	expect(
-		readVisibleGameAudioCuesFn(result.after, new Map(Object.entries(config.items))).some(
-			(cue) => cue.event === "job:completed",
-		),
+		readVisibleGameAudioCuesFn(result.after).some((cue) => cue.event === "job:completed"),
 	).toBe(true);
 });

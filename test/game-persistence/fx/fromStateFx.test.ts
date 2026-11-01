@@ -60,6 +60,8 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		tree: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "tree",
 			progress: "default",

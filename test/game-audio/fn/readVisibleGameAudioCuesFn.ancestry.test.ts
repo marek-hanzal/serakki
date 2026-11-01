@@ -192,26 +192,21 @@ it("captures nested input ancestry before removal without requiring that identit
 			ownerItemId: "inner-live",
 		},
 	});
-	expect(
-		readVisibleGameAudioCuesFn(result.transition, new Map(Object.entries(config.items))),
-	).toEqual([
+	expect(readVisibleGameAudioCuesFn(result.transition)).toEqual([
 		{
 			event: "item:disappeared",
 			strength: 1,
 		},
 	]);
 	expect(
-		readVisibleGameAudioCuesFn(
-			{
-				...result.transition,
-				runtime: {
-					...result.transition.runtime,
-					currentSpace: readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					}),
-				},
+		readVisibleGameAudioCuesFn({
+			...result.transition,
+			runtime: {
+				...result.transition.runtime,
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				}),
 			},
-			new Map(Object.entries(config.items)),
-		),
+		}),
 	).toEqual([]);
 });

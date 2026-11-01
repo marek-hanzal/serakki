@@ -6,7 +6,8 @@ import { GraphicsSettingsAtom } from "~/application-settings/atom/GraphicsSettin
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { TileDefaultLineCommandAtom } from "~/tile-interaction/atom/TileDefaultLineCommandAtom";
+import { TileItemActivationAtom } from "~/tile-interaction/atom/TileItemActivationAtom";
+import { Effect } from "effect";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { useBoardRuntime } from "~/game-scene/ui/useBoardRuntime";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
@@ -59,32 +60,21 @@ export const usePixiBoardSurfaceController = ({
 	);
 	const { openItemDetailFx } = useItemDetailControl();
 	const { textures } = usePixiGameRuntime();
-	const [pendingOwners, enqueueLineFn] = useAtom(TileDefaultLineCommandAtom(game));
+	const [pendingOwners, activateItemFn] = useAtom(TileItemActivationAtom(game));
 	const activateFn = useCallback(
 		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {
-			const direct = item.ui === "direct";
-			if (
-				(direct || intent !== "detail") &&
-				item.location.scope === "board" &&
-				item.primaryAction.kind === "enqueue-default-line" &&
-				item.primaryAction.canEnqueue
-			) {
-				enqueueLineFn({
-					kind: intent === "fill-default-line-queue" ? "fill" : "enqueue",
-					ownerItemId: item.id,
-				});
-				return;
-			}
-			if (direct) return;
-			RendererRuntime.runSync(
-				openItemDetailFx({
+			activateItemFn({
+				kind: intent === "fill-default-line-queue" ? "fill" : "enqueue",
+				ownerItemId: item.id,
+				ownerRevision: item.revision,
+				onOpenFx: openItemDetailFx({
 					itemId: item.id,
 					origin,
-				}),
-			);
+				}).pipe(Effect.asVoid),
+			});
 		},
 		[
-			enqueueLineFn,
+			activateItemFn,
 			openItemDetailFx,
 		],
 	);

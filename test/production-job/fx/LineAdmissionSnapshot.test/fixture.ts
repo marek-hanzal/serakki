@@ -17,6 +17,8 @@ export const line = LineSchema.parse({
 	input: [],
 });
 export const definition = ItemSchema.parse({
+	ui: "simple-production",
+	trigger: "open",
 	...constantConditions,
 	uid: "owner",
 	progress: "default",

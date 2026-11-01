@@ -75,7 +75,8 @@ const config = GameConfigSchema.parse({
 			...constantConditions,
 			uid: "producer",
 			title: "Producer",
-			ui: "direct",
+			ui: "simple-production",
+			trigger: "default-production",
 			progress: "default",
 			description: "Produces resources.",
 			artwork: {
@@ -107,6 +108,8 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		resource: {
+			ui: "simple-production",
+			trigger: "open",
 			...constantConditions,
 			uid: "resource",
 			progress: "default",
