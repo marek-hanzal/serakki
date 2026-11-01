@@ -3,17 +3,15 @@ import { match } from "ts-pattern";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { queryFx } from "~/item-query/fx/queryFx";
-import { compareItemQueryCandidatesFn } from "~/item-query/fn/compareItemQueryCandidatesFn";
+import { selectDropTargetFn } from "~/outcome/fn/selectDropTargetFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
-import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 
-/** Only the pinned population selects a target. Application rechecks this exact identity and cell. */
+/** Existing populations pin exact targets; only an absent remote Space defers selection to its first use. */
 export const resolveDropTargetFx = Effect.fn("resolveDropTargetFx")(function* ({
 	target,
 	origin,
@@ -58,6 +56,16 @@ export const resolveDropTargetFx = Effect.fn("resolveDropTargetFx")(function* ({
 			reason: "missing-space",
 			reference: target.spaceUid,
 		});
+	if (
+		target.type === "space" &&
+		!Object.hasOwn(
+			runtime.spaceUidByInstance,
+			readSpaceInstanceIdFn({
+				spaceUid: target.spaceUid,
+			}),
+		)
+	)
+		return target;
 	const selected = yield* match(target)
 		.with(
 			{
@@ -97,20 +105,8 @@ export const resolveDropTargetFx = Effect.fn("resolveDropTargetFx")(function* ({
 			},
 		)
 		.exhaustive();
-	const first = selected
-		.filter((item): item is BoardRuntimeItemSchema.Type => item.location.scope === "board")
-		.toSorted((left, right) =>
-			compareItemQueryCandidatesFn({
-				left,
-				right,
-				origin: target.type === "query" ? origin : undefined,
-			}),
-		)[0];
-	return first === undefined
-		? null
-		: ({
-				itemId: first.id,
-				itemUid: first.item.uid,
-				location: first.location,
-			} satisfies ResolvedOutcome.DropTarget);
+	return selectDropTargetFn({
+		candidates: selected,
+		origin: target.type === "query" ? origin : undefined,
+	});
 });

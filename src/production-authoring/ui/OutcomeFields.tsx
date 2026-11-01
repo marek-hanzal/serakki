@@ -184,7 +184,7 @@ const DropTargetFields = ({
 			<Markdown>
 				{target.type === "query"
 					? "Capture the nearest matching Board Item from the action's actual origin, with stable ties. The placement anchor does not change this search."
-					: "Capture one matching Board Item in this initialized global Space, ordered by Y, X and identity. There is no relative distance or invented origin. An uninitialized Space has no target."}
+					: "Capture one matching Board Item in this global Space, ordered by Y, X and identity. First use initializes a missing Space in the same transaction before selection. There is no relative distance or invented origin."}
 			</Markdown>
 			<Markdown>
 				{

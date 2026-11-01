@@ -1,3 +1,4 @@
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -127,8 +128,16 @@ export namespace ResolvedOutcome {
 		readonly placement: PlacementSchema.Type;
 		readonly destination?: DropDestination;
 		readonly position?: PositionSchema.Type;
-		/** null retains a missing pinned target until ordered application blocks the attempt. */
-		readonly target?: DropTarget | null;
+		/** Existing targets stay pinned; an absent remote Space binds once after ordinary first-use initialization. */
+		readonly target?:
+			| DropTarget
+			| Extract<
+					DropTargetSchema.Type,
+					{
+						type: "space";
+					}
+			  >
+			| null;
 	}
 	export interface Space {
 		readonly type: "space";

@@ -23,7 +23,7 @@ export const DropTargetSchema = z
 	.meta({
 		id: "DropTargetSchema",
 		description:
-			"Capture one real Board Item: nearest from the action origin with Query, or stable y/x/ID in an explicit initialized global Space without distance. Missing or changed targets block the owning attempt.",
+			"Capture one real Board Item: nearest from the action origin with Query, or stable y/x/ID in an explicit global Space without distance. First use initializes a missing Space transactionally before selecting a real Item. Missing or changed targets block the owning attempt.",
 	});
 export type DropTargetSchema = typeof DropTargetSchema;
 export namespace DropTargetSchema {

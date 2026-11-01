@@ -1,6 +1,10 @@
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
+import { selectDropTargetFn } from "~/outcome/fn/selectDropTargetFn";
+import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
+import type { EngineFact } from "~/game-event/type/EngineFact";
 import { resolveDropPlacementFx } from "./resolveDropPlacementFx";
 import { Effect } from "effect";
-import { isMatching } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -43,15 +47,62 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
-	if (drop.target === null)
+	const prepared = yield* match(drop.target)
+		.with(
+			{
+				type: "space",
+			},
+			(target) =>
+				Effect.gen(function* () {
+					const destination = yield* resolveSpaceInstanceFx({
+						runtime,
+						spaceUid: target.spaceUid,
+					});
+					if (destination === undefined)
+						return yield* new DropDestinationUnavailableError({
+							reason: "missing-target",
+						});
+					return {
+						runtime: destination.runtime,
+						target: selectDropTargetFn({
+							candidates: destination.runtime.items.filter(
+								(item) =>
+									item.location.scope === "board" &&
+									item.location.space === destination.space &&
+									matchesItemSelectorFn({
+										item: item.item,
+										selector: target.selector,
+									}),
+							),
+						}),
+						facts:
+							destination.initialization === undefined
+								? []
+								: [
+										{
+											type: "space:rebuilt",
+											effect: destination.initialization,
+										} satisfies EngineFact,
+									],
+					};
+				}),
+		)
+		.otherwise((target) =>
+			Effect.succeed({
+				runtime,
+				target,
+				facts: [],
+			}),
+		);
+	if (prepared.target === null)
 		return yield* new DropDestinationUnavailableError({
 			reason: "missing-target",
 		});
-	const target = drop.target;
+	const target = prepared.target;
 	const selected =
 		target === undefined
 			? undefined
-			: runtime.items.find(
+			: prepared.runtime.items.find(
 					(item): item is BoardRuntimeItemSchema.Type =>
 						item.id === target.itemId &&
 						item.item.uid === target.itemUid &&
@@ -64,7 +115,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	if (
 		target !== undefined &&
 		(selected === undefined ||
-			!Object.hasOwn(runtime.spaceUidByInstance, target.location.space))
+			!Object.hasOwn(prepared.runtime.spaceUidByInstance, target.location.space))
 	)
 		return yield* new DropDestinationUnavailableError({
 			reason: "changed-target",
@@ -75,7 +126,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 		origin: target?.location ?? origin,
 		position: drop.position,
 		placement: drop.placement,
-		runtime,
+		runtime: prepared.runtime,
 	});
 	const placementOrigin = destination.origin;
 	const destinationRuntime = destination.runtime;
@@ -178,6 +229,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 		merged.runtime,
 		placement.discarded,
 		[
+			...prepared.facts,
 			...destination.facts,
 			...merged.facts,
 		],
