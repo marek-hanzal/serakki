@@ -192,11 +192,6 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 		},
 		appearancePreferences: {
 			readAccentFx: readValueFx((snapshot) => snapshot.accent),
-			writeAccentFx: (accent) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					accent,
-				})),
 		},
 		cheatPreferences: {
 			readFx: readValueFx((snapshot) => snapshot.cheats),

@@ -21,7 +21,6 @@ import { savesRestoreFn } from "~/game-persistence/serverfn/savesRestoreFn";
 import { savesListFn } from "~/game-persistence/serverfn/savesListFn";
 import { savesClearFn } from "~/game-persistence/serverfn/savesClearFn";
 import { preferencesAccentReadFn } from "~/application-backend/serverfn/preferencesAccentReadFn";
-import { preferencesAccentWriteFn } from "~/application-backend/serverfn/preferencesAccentWriteFn";
 import { preferencesCheatsReadFn } from "~/application-backend/serverfn/preferencesCheatsReadFn";
 import { preferencesCheatsWriteFn } from "~/application-backend/serverfn/preferencesCheatsWriteFn";
 import { preferencesSoundReadFn } from "~/application-backend/serverfn/preferencesSoundReadFn";
@@ -100,7 +99,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/studio-mcp/context/clear": studioMcpContextClearFn,
 	"/api/studio-mcp/result": studioMcpResultFn,
 	"/api/preferences/accent/read": preferencesAccentReadFn,
-	"/api/preferences/accent/write": preferencesAccentWriteFn,
 	"/api/preferences/cheats/read": preferencesCheatsReadFn,
 	"/api/preferences/cheats/write": preferencesCheatsWriteFn,
 	"/api/preferences/sound/read": preferencesSoundReadFn,

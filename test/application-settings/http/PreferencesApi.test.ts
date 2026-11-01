@@ -63,7 +63,6 @@ it("retires all departed preference reads before the next write acquires backend
 			},
 			appearancePreferences: {
 				readAccentFx: pendingFx,
-				writeAccentFx: () => Effect.void,
 			},
 			launcherPreferences: {
 				readLastPackageIdFx: pendingFx,

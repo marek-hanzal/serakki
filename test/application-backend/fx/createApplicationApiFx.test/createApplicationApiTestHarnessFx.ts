@@ -91,7 +91,6 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				},
 				appearancePreferences: {
 					readAccentFx: unusedFx,
-					writeAccentFx: () => unusedFx,
 				},
 				cheatPreferences: {
 					readFx: unusedFx,

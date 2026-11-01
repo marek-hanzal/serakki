@@ -12,7 +12,16 @@ it.effect(
 	"loads once and coalesces accepted cross-field patches without persisting duplicates",
 	() =>
 		Effect.gen(function* () {
-			const readFn = vi.fn(async () => null);
+			const readFn = vi.fn(async () =>
+				new TextEncoder().encode(
+					JSON.stringify({
+						sound: defaultSoundSettings,
+						cheats: false,
+						accent: "amber",
+						lastPackageId: null,
+					}),
+				),
+			);
 			const saved: PreferencesSchema.Type[] = [];
 			const preferences = yield* createPreferencesFx({
 				readFx: Effect.tryPromise(readFn),
@@ -32,7 +41,6 @@ it.effect(
 					preferences.gameLanguagePreferences.writeFx("cs"),
 					preferences.cursorSizePreferences.writeFx(64),
 					preferences.gameOnboardingPreferences.writeFx(true),
-					preferences.appearancePreferences.writeAccentFx("amber"),
 					preferences.launcherPreferences.writeLastPackageIdFx(" exact/\u0000\ud800 "),
 				],
 				{
@@ -40,6 +48,7 @@ it.effect(
 				},
 			);
 			expect(saved).toHaveLength(0);
+			expect(yield* preferences.appearancePreferences.readAccentFx).toBe("amber");
 			expect(yield* preferences.gameLanguagePreferences.readFx).toBe("cs");
 			expect(yield* preferences.gameOnboardingPreferences.readFx).toBe(true);
 			expect(yield* preferences.simpleModePreferences.readFx).toBe(true);

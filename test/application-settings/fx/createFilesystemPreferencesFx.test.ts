@@ -1,5 +1,5 @@
 import { Cause, Effect, Exit, FileSystem, PlatformError, Scope } from "effect";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
@@ -14,6 +14,16 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 	let rejectRename = false;
 	let failedRenames = 0;
 	try {
+		const target = join(root, "preferences.json");
+		await writeFile(
+			target,
+			JSON.stringify({
+				sound: defaultSoundSettings,
+				cheats: false,
+				accent: "blue",
+				lastPackageId: null,
+			}),
+		);
 		await Effect.runPromise(
 			Effect.scoped(
 				createFilesystemPreferencesFx({
@@ -24,7 +34,6 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 				),
 			),
 		);
-		const target = join(root, "preferences.json");
 		const before = await readFile(target);
 		const preferences = await Effect.runPromise(
 			Effect.gen(function* () {
@@ -59,7 +68,6 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 			});
 		});
 		rejectRename = false;
-		await Effect.runPromise(preferences.appearancePreferences.writeAccentFx("blue"));
 		await Effect.runPromise(preferences.cursorSizePreferences.writeFx(64));
 		await Effect.runPromise(preferences.gameOnboardingPreferences.writeFx(true));
 		await Effect.runPromise(preferences.simpleModePreferences.writeFx(true));
@@ -90,6 +98,7 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 				}).pipe(
 					Effect.flatMap((reopened) =>
 						Effect.gen(function* () {
+							expect(yield* reopened.appearancePreferences.readAccentFx).toBe("blue");
 							expect(yield* reopened.cursorSizePreferences.readFx).toBe(64);
 							expect(yield* reopened.gameOnboardingPreferences.readFx).toBe(true);
 							expect(yield* reopened.simpleModePreferences.readFx).toBe(true);
@@ -105,9 +114,10 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 				),
 			),
 		);
-		expect(
-			PreferencesSchema.parse(JSON.parse(await readFile(target, "utf8"))).tutorialSeen,
-		).toBe(false);
+		expect(PreferencesSchema.parse(JSON.parse(await readFile(target, "utf8")))).toMatchObject({
+			tutorialSeen: false,
+			accent: "blue",
+		});
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		await rm(root, {
