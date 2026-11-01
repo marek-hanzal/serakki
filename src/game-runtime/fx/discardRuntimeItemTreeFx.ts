@@ -20,8 +20,6 @@ export namespace discardRuntimeItemTreeFx {
 		readonly item: RuntimeItemSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly space: string;
-		readonly source: DiscardEvent["source"];
-		readonly reason: DiscardEvent["reason"];
 		readonly runtime: RuntimeSchema.Type;
 		readonly ownershipRuntime?: RuntimeSchema.Type;
 	}
@@ -32,13 +30,11 @@ export namespace discardRuntimeItemTreeFx {
 	}
 }
 
-/** Discards one idle root and its passive inputs, auditing every lost identity in the same draft. */
+/** Discards aborted consumed inputs and their passive children, auditing each exact identity. */
 export const discardRuntimeItemTreeFx = Effect.fn("discardRuntimeItemTreeFx")(function* ({
 	item,
 	ownerItemId,
 	space,
-	source,
-	reason,
 	runtime,
 	ownershipRuntime = runtime,
 }: discardRuntimeItemTreeFx.Props) {
@@ -72,8 +68,8 @@ export const discardRuntimeItemTreeFx = Effect.fn("discardRuntimeItemTreeFx")(fu
 					itemId: lost.id,
 					itemUid: lost.item.uid,
 					quantity: 1,
-					source,
-					reason,
+					source: "consumed-input",
+					reason: "job-aborted",
 				}),
 			),
 		],

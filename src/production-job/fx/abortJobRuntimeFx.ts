@@ -100,8 +100,6 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 			item: consumedItem,
 			space,
 			ownerItemId: jobOwner.id,
-			source: "consumed-input",
-			reason: "job-aborted",
 			runtime: draft,
 		});
 		draft = discarded.runtime;

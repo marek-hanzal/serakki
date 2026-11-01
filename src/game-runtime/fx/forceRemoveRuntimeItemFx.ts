@@ -75,8 +75,6 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 			item: consumedItem,
 			space: origin.space,
 			ownerItemId: item.id,
-			source: "consumed-input",
-			reason: "job-aborted",
 			runtime: draft,
 		});
 		draft = discarded.runtime;

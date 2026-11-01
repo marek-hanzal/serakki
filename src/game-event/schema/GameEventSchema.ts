@@ -121,8 +121,8 @@ const itemDiscardedEventSchema = z
 		space: IdSchema.describe("The physical Space where this event occurred."),
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		itemId: IdSchema.optional(),
-		quantity: PositiveIntegerSchema,
+		itemId: IdSchema,
+		quantity: z.literal(1),
 		source: z.enum([
 			"consumed-input",
 		]),
