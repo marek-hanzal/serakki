@@ -5,6 +5,8 @@ import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistanceDimAlpha";
+import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import { match } from "ts-pattern";
 
 interface Hint {
 	readonly sourceId: string;
@@ -26,8 +28,33 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 		const source = readDraggedItemFn();
 		if (source === null || game.getSnapshotFn().simpleMode !== true) return null;
 		const targets = new Set<string>();
+		const definitions = [
+			...game.config.itemById.values(),
+		];
 		for (const rule of game.config.itemById.get(source.itemUid)?.merge ?? []) {
-			if (rule.action !== "space") targets.add(rule.target.itemUid);
+			if (rule.action === "space") continue;
+			match(rule.target)
+				.with(
+					{
+						type: "item",
+					},
+					({ itemUid }) => {
+						targets.add(itemUid);
+					},
+				)
+				.with(
+					{
+						type: "group",
+					},
+					(selector) => {
+						for (const target of selectItemsFn({
+							items: definitions,
+							selector,
+						}))
+							targets.add(target.uid);
+					},
+				)
+				.exhaustive();
 		}
 		return {
 			sourceId: source.id,

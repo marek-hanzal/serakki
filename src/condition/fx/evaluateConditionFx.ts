@@ -21,6 +21,7 @@ import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { evaluateCounterRuleFx } from "~/counter/fx/evaluateCounterRuleFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 
 export namespace evaluateConditionFx {
 	export interface Props {
@@ -390,9 +391,40 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				)
 				.otherwise(() => undefined);
 			if (query !== undefined)
-				yield* resolveItemFx({
-					itemUid: query.selector.itemUid,
-				});
+				yield* match(query.selector)
+					.with(
+						{
+							type: "item",
+						},
+						({ itemUid }) =>
+							resolveItemFx({
+								itemUid,
+							}),
+					)
+					.with(
+						{
+							type: "group",
+						},
+						({ group }) =>
+							Effect.gen(function* () {
+								const config = yield* GameConfigFx;
+								if (
+									[
+										...config.itemById.values(),
+									].some((item) => item.groups?.includes(group))
+								)
+									return;
+								return yield* new ConditionEvaluationError({
+									ownerItemUid: definitions.uid,
+									conditionUid,
+									ruleSetUid: ruleSet.uid,
+									ruleIndex,
+									group,
+									reason: "missing-group",
+								});
+							}),
+					)
+					.exhaustive();
 			const spatial = match(rule)
 				.with(
 					{

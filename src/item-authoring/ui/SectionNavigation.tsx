@@ -70,6 +70,7 @@ const SectionGroups = [
 		label: "Explore",
 		icon: Compass,
 		sections: [
+			"groups",
 			"chain",
 			"paths",
 			"connections",

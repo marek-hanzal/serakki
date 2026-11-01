@@ -4,6 +4,7 @@ import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
+import { allocateMaterialSourcesFn } from "~/production-input/fn/allocateMaterialSourcesFn";
 
 /** Immediate consumers allocate one disjoint world cohort, without buffers or transport. */
 export const resolveQueryMaterialInputsFn = ({
@@ -38,34 +39,27 @@ export const resolveQueryMaterialInputsFn = ({
 				a.location.position.x - b.location.position.x ||
 				a.id.localeCompare(b.id),
 		);
-		const selected: string[] = [];
 		return [
 			{
 				input,
 				index,
 				candidates,
-				selected,
 			},
 		];
 	});
-	const allocated = new Set<string>();
-	const allocateFn = (slot: (typeof slots)[number], limit: number) => {
-		for (const candidate of slot.candidates) {
-			if (slot.selected.length >= limit) break;
-			if (allocated.has(candidate.id)) continue;
-			allocated.add(candidate.id);
-			slot.selected.push(candidate.id);
-		}
-	};
-	// The same exact selectors/distances as delivery form nested or disjoint sets.
-	// Satisfy narrow minima before broad slots and optional range top-ups.
-	for (const slot of [
-		...slots,
-	].sort((a, b) => a.candidates.length - b.candidates.length))
-		allocateFn(slot, slot.input.quantity.min);
-	for (const slot of slots) allocateFn(slot, slot.input.quantity.max ?? Infinity);
+	const allocations = allocateMaterialSourcesFn(
+		slots.map(({ index, input, candidates }) => ({
+			inputIndex: index,
+			itemIds: candidates.map(({ id }) => id),
+			min: input.quantity.min,
+			max: input.quantity.max ?? Infinity,
+		})),
+	);
 	return new Map(
-		slots.map(({ index, input, selected }) => {
+		slots.map(({ index, input }) => {
+			const selected = allocations
+				.filter(({ inputIndex }) => inputIndex === index)
+				.map(({ sourceItemId }) => sourceItemId);
 			const resolution = resolveInputMaterialFn({
 				input,
 				storedQuantity: selected.length,

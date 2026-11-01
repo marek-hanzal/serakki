@@ -1,11 +1,13 @@
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 
 /** Ordered authored query references for preview and search; no runtime facts are evaluated. */
 export const readConditionItemUidsFn = (
 	conditionUids: readonly IdSchema.Type[],
 	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	items: readonly ItemSchema.Type[],
 ): ReadonlyArray<IdSchema.Type> => {
 	const itemUids = new Set<IdSchema.Type>();
 	for (const conditionUid of new Set(conditionUids)) {
@@ -18,7 +20,13 @@ export const readConditionItemUidsFn = (
 						{
 							query: P.select(),
 						},
-						(query) => itemUids.add(query.selector.itemUid),
+						(query) => {
+							for (const item of selectItemsFn({
+								items,
+								selector: query.selector,
+							}))
+								itemUids.add(item.uid);
+						},
 					)
 					.with(
 						{

@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
+import { match } from "ts-pattern";
+import { Tags } from "lucide-react";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 
 /** Presents one authored item selector in Studio detail copy. */
 export const SelectorDetail = ({
@@ -11,10 +15,57 @@ export const SelectorDetail = ({
 	readonly selector: SelectorSchema.Type;
 	readonly description?: ReactNode;
 	readonly eyebrow?: ReactNode;
-}) => (
-	<DetailReference
-		itemUid={selector.itemUid}
-		eyebrow={eyebrow}
-		description={description}
-	/>
-);
+}) => {
+	const project = useStudioProject();
+	return match(selector)
+		.with(
+			{
+				type: "item",
+			},
+			({ itemUid }) => (
+				<DetailReference
+					itemUid={itemUid}
+					eyebrow={eyebrow}
+					description={description}
+				/>
+			),
+		)
+		.with(
+			{
+				type: "group",
+			},
+			({ group }) => (
+				<div
+					className="grid min-w-0 gap-3"
+					data-ui="StudioGroupSelectorDetail"
+				>
+					<div className="flex min-w-0 items-center gap-2">
+						<Tags className="size-5 shrink-0 text-accent" />
+						<div className="min-w-0">
+							{eyebrow}
+							<strong className="block break-words text-foreground">
+								Group: {group}
+							</strong>
+							{description === undefined ? null : (
+								<span className="block text-xs text-muted">{description}</span>
+							)}
+						</div>
+					</div>
+					<div className="flex min-w-0 flex-wrap gap-3">
+						{selectItemsFn({
+							items: [
+								...project.config.itemById.values(),
+							],
+							selector,
+						}).map((item) => (
+							<DetailReference
+								key={item.uid}
+								itemUid={item.uid}
+							/>
+						))}
+					</div>
+				</div>
+			),
+		)
+		.exhaustive();
+};

@@ -146,7 +146,10 @@ export const CounterTargetControl = ({
 									onChangeFn({
 										target: {
 											...current,
-											query,
+											query: {
+												...current.query,
+												distance: query.distance,
+											},
 										},
 										counterUid,
 									})

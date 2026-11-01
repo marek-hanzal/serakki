@@ -103,6 +103,16 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					operationId: edge.operationId,
 				}),
 		metadata: {
+			...match(annotations.selector)
+				.with(
+					{
+						type: "group",
+					},
+					({ group }) => ({
+						group,
+					}),
+				)
+				.otherwise(() => ({})),
 			...match(input)
 				.with(
 					{

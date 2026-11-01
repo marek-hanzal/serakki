@@ -8,21 +8,24 @@ import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagn
 import { publishStudioProjectFx } from "~/authoring-session/fx/publishStudioProjectFx";
 import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GroupMembershipChanges } from "~/item-authoring/type/GroupMembershipChanges";
 
 export namespace saveFx {
 	export interface Props {
 		readonly config: GameConfig;
 		readonly expectedRevision: number;
 		readonly item: ItemSchema.Type;
+		readonly groupMembershipChanges?: GroupMembershipChanges;
 		readonly projectId: string;
 	}
 }
 
-/** Atomically validates and saves one UID-owned item into the canonical project. */
+/** Saves one Item and its draft's sibling memberships under one publication boundary. */
 export const saveFx = Effect.fn("saveStudioItemFx")(function* ({
 	config,
 	expectedRevision,
 	item: candidate,
+	groupMembershipChanges,
 	projectId,
 }: saveFx.Props) {
 	const admission = yield* ProjectWriteAdmission;
@@ -58,6 +61,7 @@ export const saveFx = Effect.fn("saveStudioItemFx")(function* ({
 						config,
 						expectedRevision,
 						item: candidate,
+						groupMembershipChanges,
 						projectId,
 					});
 					yield* writeDiagnosticRecordFx({

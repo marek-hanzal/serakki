@@ -32,6 +32,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 						DiagnosticRecordEntityEnumSchema.enum.Influence,
 						DiagnosticRecordEntityEnumSchema.enum.Line,
 						DiagnosticRecordEntityEnumSchema.enum.Counter,
+						DiagnosticRecordEntityEnumSchema.enum.Group,
 					),
 				},
 				{

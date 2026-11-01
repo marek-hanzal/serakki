@@ -32,6 +32,7 @@ export type GraphDiscoveryOperation = {
 			readonly effect: MergeSchema.Type["effect"];
 			readonly ownership: "source" | "receiver";
 			readonly target?: string;
+			readonly targetGroup?: string;
 			readonly replacement?: string;
 			readonly stackForm?: string;
 			readonly destination?: string;

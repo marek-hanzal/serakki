@@ -1,6 +1,8 @@
 {
 	"en": {},
 	"cs": {
+		"Group": "Skupina",
+		"Any of these Items": "Kterýkoli z těchto Itemů",
 		"Left click": "Levým tlačítkem",
 		"Right click": "Pravým tlačítkem",
 		"Bring it here": "Přinést sem",
@@ -350,6 +352,8 @@
 		"Canceling work does not return this payment.": "Zrušením práce se tato platba nevrací."
 	},
 	"zh-Hans": {
+		"Group": "分组",
+		"Any of these Items": "以下任意一种物品",
 		"Left click": "鼠标左键",
 		"Right click": "鼠标右键",
 		"Bring it here": "补充到这里",

@@ -173,3 +173,39 @@ it("rejects retained save and discard callbacks after pristine native Form repla
 	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 });
+
+it("keeps sibling-only group edits inside the Item draft and discards them without writing", async () => {
+	const fixture = await createFixture();
+	cleanups.push(fixture.disposeFn);
+	const sibling = {
+		...fixture.item,
+		uid: "sibling",
+		title: "Sibling",
+		lines: [],
+	};
+	await fixture.publishFn({
+		...fixture.project,
+		revision: 2,
+		config: {
+			...fixture.project.config,
+			itemById: new Map(fixture.project.config.itemById).set(sibling.uid, sibling),
+		},
+	});
+	const readFn = fixture.readControllerFn;
+	await act(async () =>
+		readFn().form.setFieldValue("groupMembershipChanges", {
+			sibling: [
+				"Resources",
+			],
+		}),
+	);
+	expect(readFn().isDirty).toBe(true);
+	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
+	expect(readFn().project.config.itemById.get(sibling.uid)?.groups).toBeUndefined();
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () => readFn().discardFn());
+	expect(readFn().form.state.values.groupMembershipChanges).toEqual({});
+	expect(readFn().isDirty).toBe(false);
+	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(false);
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+});

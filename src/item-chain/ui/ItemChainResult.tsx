@@ -260,14 +260,51 @@ const OperationSummary = ({
 						},
 						() => ({
 							drop: "Drop any item onto",
-							targetId: undefined,
+							target: null,
 							action: "Incoming item: transport",
 							receiver: "Receiver",
 						}),
 					)
 					.otherwise(({ action, target }) => ({
 						drop: "Drop",
-						targetId: `item:${target.itemUid}`,
+						target: match(target)
+							.with(
+								{
+									type: "item",
+								},
+								({ itemUid }) => (
+									<Node
+										id={`item:${itemUid}`}
+										result={result}
+									/>
+								),
+							)
+							.with(
+								{
+									type: "group",
+								},
+								({ group }) => (
+									<span className="inline-flex flex-wrap items-center gap-2">
+										<strong className="font-medium text-foreground">
+											Group: {group}
+										</strong>
+										{result.edges
+											.filter(
+												(edge) =>
+													edge.operationId === operation.id &&
+													edge.kind === "merge-target",
+											)
+											.map((edge) => (
+												<Node
+													key={edge.id}
+													id={edge.to}
+													result={result}
+												/>
+											))}
+									</span>
+								),
+							)
+							.exhaustive(),
 						action: `Dragged item: ${
 							{
 								use: "keep",
@@ -287,13 +324,10 @@ const OperationSummary = ({
 								id={operation.owner}
 								result={result}
 							/>
-							{presentation.targetId === undefined ? null : (
+							{presentation.target === null ? null : (
 								<>
 									<span>onto</span>
-									<Node
-										id={presentation.targetId}
-										result={result}
-									/>
+									{presentation.target}
 								</>
 							)}
 						</div>

@@ -1,6 +1,6 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { DoorOpen } from "lucide-react";
-import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioSelectorThumbnail } from "~/authoring-form/ui/StudioSelectorThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -14,7 +14,6 @@ export const MergeOption = ({
 	readonly merge: ProductionDraft.Merge;
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 }) => {
-	const target = merge.action === "space" ? undefined : items.get(merge.target.itemUid);
 	const effects = {
 		keep: "Keep",
 		remove: "Remove",
@@ -48,10 +47,9 @@ export const MergeOption = ({
 					<DoorOpen className="size-9" />
 				</span>
 			) : (
-				<StudioItemThumbnail
-					size="md"
-					className="rounded-md"
-					materialUid={target?.artwork.materialUid ?? ""}
+				<StudioSelectorThumbnail
+					selector={merge.target}
+					items={items}
 				/>
 			)}
 		</StudioCollectionOption>

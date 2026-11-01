@@ -18,6 +18,7 @@ import {
 	Undo2,
 	Scan,
 	Gauge,
+	Tags,
 } from "lucide-react";
 import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
@@ -32,6 +33,78 @@ import type { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInp
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Scrollable } from "~/ui/ui/Scrollable";
+import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+
+const ItemInputArtwork = ({
+	itemUid,
+	className,
+}: {
+	readonly itemUid: string;
+	readonly className: string;
+}) => {
+	const game = useGameEngine();
+	const item = game.config.itemById.get(itemUid);
+	if (item === undefined)
+		throw new ItemNotFoundError({
+			itemUid,
+		});
+	const material = readArtworkMaterialFn({
+		materials: game.config.materials,
+		uid: item.artwork.materialUid,
+	});
+	if (material === undefined)
+		throw new ArtworkMaterialNotFoundError({
+			materialUid: item.artwork.materialUid,
+		});
+	return (
+		<ItemArtwork
+			className={className}
+			sourceUrl={game.getResourceUrlFn(material.artworkUid)}
+		/>
+	);
+};
+
+/** Lists accepted definitions, independently of current Board availability. */
+const GroupInputMembers = ({ group }: { readonly group: string }) => {
+	const game = useGameEngine();
+	const { translate } = useGameTranslation();
+	const { translateItemFn } = useGamePackTranslation();
+	const items = selectItemsFn({
+		items: [
+			...game.config.itemById.values(),
+		],
+		selector: {
+			type: "group",
+			group,
+		},
+	});
+	return (
+		<div
+			className="grid gap-2 border-t border-line/60 pt-3"
+			data-ui="ItemLineInputGroupMembers"
+		>
+			<strong className="text-xs font-semibold text-foreground">
+				{translate("Any of these Items")}
+			</strong>
+			<div className="grid max-h-60 gap-2 overflow-y-auto">
+				{items.map((item) => (
+					<div
+						key={item.uid}
+						className="flex min-w-0 items-center gap-2"
+					>
+						<ItemInputArtwork
+							itemUid={item.uid}
+							className="size-10 shrink-0"
+						/>
+						<span className="min-w-0 text-xs leading-5 text-foreground">
+							{translateItemFn(item.uid, "title", item.title)}
+						</span>
+					</div>
+				))}
+			</div>
+		</div>
+	);
+};
 
 // Player input reach excludes held material; Studio's query descriptions also cover rule queries.
 const inputReachDescription = {
@@ -203,11 +276,13 @@ const ItemLineInputTooltipHint = ({
 const ItemLineInputTooltip = ({
 	input,
 	title,
+	groupMembers,
 	disabled,
 	pending,
 }: {
 	readonly input: readItemLineInputsFx.MaterialInput;
 	readonly title: string;
+	readonly groupMembers?: ReactNode;
 	readonly disabled: boolean;
 	readonly pending: boolean;
 }) => {
@@ -324,6 +399,7 @@ const ItemLineInputTooltip = ({
 					<span className="min-w-0 leading-5">{status.label}</span>
 				</div>
 			</div>
+			{groupMembers}
 			<div
 				className="grid auto-cols-fr grid-flow-col gap-3 border-t border-line/60 pt-3 tabular-nums"
 				data-ui="ItemLineInputTooltipQuantities"
@@ -541,19 +617,47 @@ export const ItemLineInputs = ({
 							type: "materials",
 						},
 						(input) => {
-							const item = game.config.itemById.get(input.itemUid);
-							if (item === undefined)
-								throw new ItemNotFoundError({
-									itemUid: input.itemUid,
-								});
-							const material = readArtworkMaterialFn({
-								materials: game.config.materials,
-								uid: item.artwork.materialUid,
-							});
-							if (material === undefined)
-								throw new ArtworkMaterialNotFoundError({
-									materialUid: item.artwork.materialUid,
-								});
+							const selection = match(input.selector)
+								.with(
+									{
+										type: "item",
+									},
+									({ itemUid }) => {
+										const item = game.config.itemById.get(itemUid);
+										if (item === undefined)
+											throw new ItemNotFoundError({
+												itemUid,
+											});
+										return {
+											title: translateItemFn(item.uid, "title", item.title),
+											groupMembers: undefined,
+											artwork: (
+												<ItemInputArtwork
+													itemUid={itemUid}
+													className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
+												/>
+											),
+										};
+									},
+								)
+								.with(
+									{
+										type: "group",
+									},
+									({ group }) => ({
+										title: `${translate("Group")}: ${group}`,
+										groupMembers: <GroupInputMembers group={group} />,
+										artwork: (
+											<span className="grid size-[var(--ak-item-detail-line-input-size)] place-content-center gap-1 rounded-xl bg-canvas/70 p-2 text-accent group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22">
+												<Tags className="mx-auto size-9" />
+												<span className="line-clamp-2 text-xs font-semibold text-foreground">
+													{group}
+												</span>
+											</span>
+										),
+									}),
+								)
+								.exhaustive();
 
 							const total = input.quantity.max;
 							const full = total !== undefined && input.filled >= total;
@@ -570,7 +674,8 @@ export const ItemLineInputs = ({
 									content={
 										<ItemLineInputTooltip
 											input={input}
-											title={translateItemFn(item.uid, "title", item.title)}
+											title={selection.title}
+											groupMembers={selection.groupMembers}
 											disabled={disabled || controller.pending}
 											pending={controller.pending}
 										/>
@@ -615,12 +720,7 @@ export const ItemLineInputs = ({
 												},
 											})}
 										>
-											<ItemArtwork
-												className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
-												sourceUrl={game.getResourceUrlFn(
-													material.artworkUid,
-												)}
-											/>
+											{selection.artwork}
 										</span>
 										{input.clock !== undefined ? (
 											<ItemClockProgress

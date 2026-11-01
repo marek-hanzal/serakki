@@ -9,6 +9,7 @@ import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySch
 import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 const quantityFn = ({ min, max }: MaterialQuantitySchema.Type): string =>
 	min === max ? `×${min}` : `×${min}–${max ?? "∞"}`;
@@ -18,8 +19,23 @@ const labelFn = (nodes: ReadonlyMap<string, GraphNode>, id: string): string => {
 	const identity = /^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : JSON.stringify(id);
 	return `${textFn(node?.title ?? id)} [${identity}]${node?.missing ? " (missing)" : ""}`;
 };
+const selectorFn = (selector: SelectorSchema.Type, nodes: ReadonlyMap<string, GraphNode>): string =>
+	match(selector)
+		.with(
+			{
+				type: "item",
+			},
+			({ itemUid }) => labelFn(nodes, `item:${itemUid}`),
+		)
+		.with(
+			{
+				type: "group",
+			},
+			({ group }) => `Group ${JSON.stringify(group)}`,
+		)
+		.exhaustive();
 const queryFn = (query: ConditionQuerySchema.Type, nodes: ReadonlyMap<string, GraphNode>): string =>
-	`${labelFn(nodes, `item:${query.selector.itemUid}`)}; distance=${query.distance}`;
+	`${selectorFn(query.selector, nodes)}; distance=${query.distance}`;
 /** Projects authored facts for one selected output occurrence, without evaluating availability. */
 export const readGraphFlowEvidenceFn = (
 	operation: GraphOperation,
@@ -164,7 +180,7 @@ export const readGraphFlowEvidenceFn = (
 				`Merge action=${data.action}; effect=${data.effect}; ownership=${data.action === "space" ? "receiver" : "source"}`,
 				data.action === "space"
 					? `Transport destination: ${labelFn(nodes, readGraphSpaceDestinationIdFn(data.space))}; incoming item identity is unspecified`
-					: `Target: ${labelFn(nodes, `item:${data.target.itemUid}`)}`,
+					: `Target: ${selectorFn(data.target, nodes)}`,
 				...(data.effect === "stack"
 					? [
 							`Fresh active form: ${labelFn(nodes, `item:${data.result}`)}; preserve exact receiver asleep`,

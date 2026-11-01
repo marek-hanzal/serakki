@@ -18,6 +18,7 @@ export namespace prepareItemForSaveFn {
 	export interface Props {
 		readonly candidate: unknown;
 		readonly config: GameConfig;
+		readonly referenceBaseline?: GameConfig;
 	}
 }
 
@@ -25,6 +26,7 @@ export namespace prepareItemForSaveFn {
 export const prepareItemForSaveFn = ({
 	candidate,
 	config,
+	referenceBaseline,
 }: prepareItemForSaveFn.Props): prepareItemForSaveFn.Result => {
 	const parsed = ItemSchema.safeParse(candidate);
 	if (!parsed.success)
@@ -37,7 +39,7 @@ export const prepareItemForSaveFn = ({
 			})),
 		};
 	const item = parsed.data;
-	const issues = createItemAuthoringValidatorFn(config)(item);
+	const issues = createItemAuthoringValidatorFn(config, referenceBaseline)(item);
 	return issues.length > 0
 		? {
 				success: false,

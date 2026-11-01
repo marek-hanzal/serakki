@@ -11,6 +11,7 @@ import {
 	ownerDefinition,
 	query,
 	runtimeFn,
+	water,
 } from "./queryFx.snapshot.test/fixture";
 
 it("counts each live identity across world, Inventory and held locations without depending on the viewed Space", () => {
@@ -104,4 +105,83 @@ it("counts each live identity across world, Inventory and held locations without
 	);
 	expect(result).toHaveLength(selected.length);
 	selected.forEach((item, index) => expect(result[index]).toBe(item));
+});
+
+it("counts group members once while preserving sleeping ancestry and the direct Board population", () => {
+	const member = {
+		...water,
+		groups: [
+			"Stock",
+			"Other",
+		],
+	};
+	const peer = {
+		...ownerDefinition,
+		groups: [
+			"Stock",
+		],
+	};
+	const inventory = {
+		...boardFn(),
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "sleeping",
+		}),
+	};
+	const snapshot = runtimeFn([
+		itemFn("top", boardFn(1), peer),
+		itemFn(
+			"sleeping",
+			{
+				scope: "stack",
+				ownerItemId: "top",
+			},
+			member,
+		),
+		itemFn("hidden-held", inputFn("sleeping"), member),
+		itemFn("visible-held", inputFn("top"), member),
+		itemFn("room-member", inventory, member),
+		itemFn("board-member", boardFn(2), member),
+		itemFn("outsider", boardFn(3)),
+	]);
+	const selected = Effect.runSync(
+		Effect.gen(function* () {
+			const selector = {
+				type: "group",
+				group: "Stock",
+			} as const;
+			return {
+				physical: yield* queryFx({
+					origin: boardFn(),
+					candidates: "physical",
+					query: {
+						selector,
+						distance: "spaces",
+					},
+				}),
+				board: yield* queryFx({
+					origin: boardFn(),
+					candidates: "board",
+					query: {
+						selector,
+						distance: "any",
+					},
+				}),
+			};
+		}).pipe(
+			Effect.provideService(RuntimeFx, {
+				read: Effect.succeed(snapshot),
+			}),
+		),
+	);
+	expect(selected.physical.map(({ id }) => id)).toEqual([
+		"top",
+		"visible-held",
+		"room-member",
+		"board-member",
+	]);
+	expect(selected.board.map(({ id }) => id)).toEqual([
+		"top",
+		"board-member",
+	]);
 });

@@ -7,10 +7,12 @@ import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn"
 export const readLineConditionItemUidsFn = (
 	line: Pick<LineSchema.Type, "enable" | "disable">,
 	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	items: readonly ItemSchema.Type[],
 ): ReadonlyArray<string> =>
 	readConditionItemUidsFn(
 		[
 			...LineConditionFields.map((field) => line[field]),
 		],
 		catalog,
+		items,
 	);

@@ -18,6 +18,7 @@ import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
 
 /**
  * An Item's independent authored capabilities and reusable Line definitions.
@@ -30,6 +31,21 @@ export const ItemSchema = z
 		 * Human-readable title of this item.
 		 */
 		title: TitleSchema.describe("The human-readable title of this item."),
+		groups: z
+			.array(GroupNameSchema)
+			.refine(
+				(groups) => new Set(groups).size === groups.length,
+				"Item group memberships must be unique.",
+			)
+			.optional()
+			.describe(
+				"Zero or more case-sensitive group names shared by every runtime instance of this definition.",
+			)
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-item-group-memberships",
+				],
+			}),
 		/**
 		 * Optional human-readable explanation of this item's purpose.
 		 */

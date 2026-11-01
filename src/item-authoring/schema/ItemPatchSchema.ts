@@ -12,6 +12,7 @@ export const ItemPatchSchema = z
 		title: editableFields.title.optional(),
 		description: editableFields.description.nullable(),
 		keywords: editableFields.keywords.nullable(),
+		groups: editableFields.groups.nullable(),
 		ui: editableFields.ui.removeDefault().optional(),
 		progress: editableFields.progress.optional(),
 		music: editableFields.music.nullable(),

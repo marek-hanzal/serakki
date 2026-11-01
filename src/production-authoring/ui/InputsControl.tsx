@@ -5,7 +5,7 @@ import { match } from "ts-pattern";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioSelectorThumbnail } from "~/authoring-form/ui/StudioSelectorThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
@@ -14,7 +14,7 @@ import { InputControl } from "~/production-authoring/ui/InputControl";
 import { CounterInputControl } from "~/production-authoring/ui/CounterInputControl";
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
-import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
+import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
@@ -28,7 +28,6 @@ interface InputsControlProps {
 /** Authors material requirements and exact Counter costs committed by Production. */
 export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 	const project = useStudioProject();
-	const readItemLabelFn = useStudioItemOptionLabel();
 	const { form, inputIndex } = useFormSession();
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const validationIssues = useFormValidationIssues(value);
@@ -101,7 +100,12 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								type: "materials",
 							},
 							(material) =>
-								`Material input ${index + 1} · ${material.mode === "consume" ? "Consume" : "Reserve"} — ${readItemLabelFn(material.query.selector.itemUid, "No item selected")}`,
+								`Material input ${index + 1} · ${material.mode === "consume" ? "Consume" : "Reserve"} — ${readSelectorLabelFn(
+									{
+										selector: material.query.selector,
+										items: project.config.itemById,
+									},
+								)}`,
 						)
 						.with(
 							{
@@ -125,7 +129,10 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								type: "materials",
 							},
 							({ query }) => [
-								query.selector.itemUid,
+								readSelectorLabelFn({
+									selector: query.selector,
+									items: project.config.itemById,
+								}),
 							],
 						)
 						.with(
@@ -164,14 +171,9 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 											</span>
 										}
 									>
-										<StudioItemThumbnail
-											size="md"
-											className="rounded-md"
-											materialUid={
-												project.config.itemById.get(
-													material.query.selector.itemUid,
-												)?.artwork.materialUid ?? ""
-											}
+										<StudioSelectorThumbnail
+											selector={material.query.selector}
+											items={project.config.itemById}
 										/>
 									</StudioCollectionOption>
 								);

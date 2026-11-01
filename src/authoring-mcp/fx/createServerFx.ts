@@ -351,6 +351,7 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 				`UID: ${item.uid}`,
 				`UI: ${item.ui}`,
 				`Board progress: ${item.progress}`,
+				`Groups: ${(item.groups ?? []).map((group) => JSON.stringify(group)).join(", ") || "none"}`,
 				...(item.description === undefined
 					? []
 					: [

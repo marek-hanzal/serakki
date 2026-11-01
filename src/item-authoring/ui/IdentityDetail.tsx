@@ -55,6 +55,11 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					<div className="grid content-start gap-5">
 						<FactList>
 							<DetailFact
+								label="Groups"
+								description="Definition memberships shared by every runtime instance. Open Explore → Group to inspect or edit them."
+								value={item.groups?.join(", ") || "No groups"}
+							/>
+							<DetailFact
 								label="Item interface"
 								description={
 									<Markdown>

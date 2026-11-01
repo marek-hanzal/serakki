@@ -35,19 +35,45 @@ const validateSelectorReferenceFn = ({
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
-	if (config.itemById.get(selector.itemUid) !== undefined) return [];
+	const reference = match(selector)
+		.with(
+			{
+				type: "item",
+			},
+			({ itemUid }) => ({
+				exists: config.itemById.has(itemUid),
+				field: "itemUid",
+				type: DiagnosticRecordEntityEnumSchema.enum.Item,
+				id: itemUid,
+			}),
+		)
+		.with(
+			{
+				type: "group",
+			},
+			({ group }) => ({
+				exists: [
+					...config.itemById.values(),
+				].some((item) => item.groups?.includes(group)),
+				field: "group",
+				type: DiagnosticRecordEntityEnumSchema.enum.Group,
+				id: group,
+			}),
+		)
+		.exhaustive();
+	if (reference.exists) return [];
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
 				...path,
-				"itemUid",
+				reference.field,
 			],
 			source,
-			message: `Selector references missing item ${selector.itemUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-			referenceId: selector.itemUid,
+			message: `Selector references missing ${reference.type} ${reference.id}.`,
+			reference: reference.type,
+			referenceId: reference.id,
 		} satisfies GameDiagnosticSchema.Type,
 	];
 };

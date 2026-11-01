@@ -17,6 +17,7 @@ import { useStudioCatalogNavigation } from "~/studio-entry/ui/useStudioCatalogNa
 import { ConnectionsSection } from "~/item-authoring/ui/ConnectionsSection";
 import { DeleteSection } from "~/item-authoring/ui/DeleteSection";
 import { IdentityDetail } from "~/item-authoring/ui/IdentityDetail";
+import { GroupsDetail } from "~/item-authoring/ui/GroupsDetail";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
 import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
@@ -92,6 +93,12 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 						);
 					})
 					.with("lighting", () => <LightingDetail item={item} />)
+					.with("groups", () => (
+						<GroupsDetail
+							key={item.uid}
+							item={item}
+						/>
+					))
 					.with("lifetime", () => {
 						return <LifetimeDetail item={item} />;
 					})

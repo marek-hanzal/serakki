@@ -56,6 +56,8 @@ A `space-reset` outcome chooses the rebuilding `spaceUid` and optional global `t
 
 Board-relative queries and merge admission remain in their exact origin instance. Item outcomes may select another global Space definition for placement while rules retain the captured origin. Autofill remains in the producer's home instance. Items have no authored storage scope.
 
+Queries select either one exact Item definition or one authored group. Group membership belongs to the definition and applies to each of its runtime instances; it adds no runtime state. Matching a group changes no physical visibility, sleep, reach or material-eligibility rule below. Each live identity is counted once. Separate Condition facts may have separate witnesses; two group queries do not require a shared matching instance. Counter queries retain an exact Item definition because Counter UIDs are local to that definition. Output and replacement definitions always remain exact Item references.
+
 Queries have one `distance`; rules additionally support global `spaces` reach:
 
 - `any` matches every cell in the origin's Board space, including the origin;
@@ -68,7 +70,7 @@ Queries have one `distance`; rules additionally support global `spaces` reach:
 
 Query callers supply a physical Board origin; **Board distances stay in that space**, while `spaces` observes the complete pinned Runtime. Rule conditions (`exists`, `count`, `range`) count each matching live identity once at its physical origin: input material follows its owner, job-consumed and reserved material follow the Job owner, and nested ownership follows the same chain. Delivery and departed terminal identities retain their canonical Board origin. Moving material into an active building does not erase its existence. Sleeping forms and material whose physical ancestry crosses a sleeping form are excluded from these queries, including `spaces`. Independent live Inventory rooms retain their own query-visible Board contents. Apart from the explicit sleep boundary, `spaces` cannot be evaded by moving an item to another Space, Inventory or held location. `any` includes material held by the condition owner; `far` still excludes that cell.
 
-Actionable selection is separate: material Autofill selects only items directly on the Board. Autofill always excludes its owner by runtime identity, independently of selector or distance; held material is never available stock for another producer.
+Actionable selection is separate: material Autofill selects only items directly on the Board. Autofill always excludes its owner by runtime identity, independently of selector or distance; held material is never available stock for another producer. Inputs matching overlapping groups allocate every runtime identity to at most one slot. Required minima are filled before optional quantities; a deterministic reassignment may rescue a minimum without changing fixed stored or incoming claims.
 
 Every runtime item represents one instance. Each start entry creates one identity in its exact cell; authored input and outcome quantities count separate instances. Schedules and production ownership stay attached to that identity.
 
@@ -317,7 +319,7 @@ Explicit bulk callers may retain discard-on-overflow removal. That policy is sel
 
 ## Material ownership
 
-Material input requires a `query` containing the exact canonical item selector and the Autofill distance. `any`, `self`, `close`, `near-close`, `near`, and `far` search relative to the owner in its Board space. Automatic source selection and displayed availability apply this query independently for each input, while allocating each source identity to at most one input and excluding the owner and busy producers. Already admitted deliveries and buffered material remain accepted when the owner moves.
+Material input requires a `query` containing one exact Item or one group selector and the Autofill distance. `any`, `self`, `close`, `near-close`, `near`, and `far` search relative to the owner in its Board space. Automatic source selection and displayed availability apply this query independently for each input, while allocating each source identity to at most one input and excluding the owner and busy producers. Already admitted deliveries and buffered material remain accepted when the owner moves.
 
 Material recipes may accept another instance of their own definition or form reciprocal definition relationships, in either consume or reserve mode. These relationships do not create runtime ownership cycles: admission selects distinct direct Board roots, and runtime validation rejects actual cyclic identity ownership at commit and load. Mutually queued producers remain unavailable as material until their work is completed or cancelled; the compiler does not infer liveness from the definition graph.
 

@@ -36,19 +36,17 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 	};
 	for (const operation of facts.operations) {
 		addFn(operation.id, operation.owner, "owner");
-		if (operation.kind === "merge") {
+		if (operation.kind === "merge" && operation.data.action === "space") {
 			// Space transport is receiver-owned; its incoming source has no authored identity.
-			addFn(
-				operation.id,
-				operation.data.action === "space"
-					? operation.owner
-					: `item:${operation.data.target.itemUid}`,
-				"target",
-			);
+			addFn(operation.id, operation.owner, "target");
 		}
 	}
 	for (const edge of facts.edges) {
 		if (edge.operationId === undefined) continue;
+		if (edge.kind === "merge-target") {
+			addFn(edge.operationId, edge.to, "target");
+			continue;
+		}
 		const participant = match(edge.kind)
 			.with("line-material", "counter-input", () => ({
 				nodeId: edge.from,
@@ -91,7 +89,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				}),
 			)
 			.with(
-				"merge-target",
 				"inventory-space",
 				"space-item",
 				"space-atmosphere",

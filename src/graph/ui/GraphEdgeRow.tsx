@@ -268,13 +268,28 @@ const GraphOperationDetails = ({
 									<div>
 										<dt className="mb-1 text-muted">Target</dt>
 										<dd>
-											<GraphNodeReference
-												id={`item:${merge.target.itemUid}`}
-												node={nodes.find(
-													(node) =>
-														node.id === `item:${merge.target.itemUid}`,
-												)}
-											/>
+											{match(merge.target)
+												.with(
+													{
+														type: "item",
+													},
+													({ itemUid }) => (
+														<GraphNodeReference
+															id={`item:${itemUid}`}
+															node={nodes.find(
+																(node) =>
+																	node.id === `item:${itemUid}`,
+															)}
+														/>
+													),
+												)
+												.with(
+													{
+														type: "group",
+													},
+													({ group }) => <>Group · {group}</>,
+												)
+												.exhaustive()}
 										</dd>
 									</div>
 								),

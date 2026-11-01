@@ -83,9 +83,26 @@ export const readGraphOperationSummaryFn = (
 							destination: readGraphSpaceDestinationIdFn(space),
 						}),
 					)
-					.otherwise(({ target }) => ({
-						target: `item:${target.itemUid}`,
-					})),
+					.otherwise(({ target }) =>
+						match(target)
+							.with(
+								{
+									type: "item",
+								},
+								({ itemUid }) => ({
+									target: `item:${itemUid}`,
+								}),
+							)
+							.with(
+								{
+									type: "group",
+								},
+								({ group }) => ({
+									targetGroup: group,
+								}),
+							)
+							.exhaustive(),
+					),
 				...match(data)
 					.with(
 						{

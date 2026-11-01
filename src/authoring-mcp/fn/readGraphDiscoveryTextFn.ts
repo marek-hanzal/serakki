@@ -1,5 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
 import type { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
 import type { GraphBatchResult } from "~/graph/type/GraphBatchResult";
@@ -194,8 +194,23 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 			{
 				kind: "merge",
 			},
-			(merge) =>
-				`${labelFn(merge.owner)} + ${merge.target === undefined ? "unknown target" : labelFn(merge.target)}${merge.replacement === undefined ? "" : ` → ${labelFn(merge.replacement)}`}${merge.stackForm === undefined ? "" : `; target stack → ${labelFn(merge.stackForm)}`}`,
+			(merge) => {
+				const target = match(merge)
+					.with(
+						{
+							targetGroup: P.string,
+						},
+						({ targetGroup }) => `Group ${titleFn(targetGroup)}`,
+					)
+					.with(
+						{
+							target: P.string,
+						},
+						({ target }) => labelFn(target),
+					)
+					.otherwise(() => "unknown target");
+				return `${labelFn(merge.owner)} + ${target}${merge.replacement === undefined ? "" : ` → ${labelFn(merge.replacement)}`}${merge.stackForm === undefined ? "" : `; target stack → ${labelFn(merge.stackForm)}`}`;
+			},
 		)
 		.otherwise((operation) => labelFn(operation.owner));
 	return `- ${operation.kind}: ${subject}; ${operationDetailsFn(operation, labelFn).join("; ")}`;

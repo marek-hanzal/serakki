@@ -11,6 +11,7 @@ import { formatConditionRangeFn } from "~/production-condition/fn/formatConditio
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 
 type Props = (
 	| {
@@ -199,7 +200,12 @@ const ruleBodyFn = (
 				type: "exists",
 			},
 			({ query }) => [
-				itemFn(query.selector.itemUid),
+				valueFn(
+					readSelectorLabelFn({
+						selector: query.selector,
+						items: config.itemById,
+					}),
+				),
 				{
 					text: " is present ",
 				},
@@ -214,7 +220,12 @@ const ruleBodyFn = (
 				{
 					text: "the count of ",
 				},
-				itemFn(query.selector.itemUid),
+				valueFn(
+					readSelectorLabelFn({
+						selector: query.selector,
+						items: config.itemById,
+					}),
+				),
 				{
 					text: " ",
 				},
@@ -233,7 +244,12 @@ const ruleBodyFn = (
 				{
 					text: "the count of ",
 				},
-				itemFn(query.selector.itemUid),
+				valueFn(
+					readSelectorLabelFn({
+						selector: query.selector,
+						items: config.itemById,
+					}),
+				),
 				{
 					text: " ",
 				},

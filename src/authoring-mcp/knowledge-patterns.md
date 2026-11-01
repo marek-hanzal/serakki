@@ -211,6 +211,8 @@ No-match after interrupted exploration is `unknown`, never proof of absence. Eve
 
 Discovery returns compact facts and exact identities without authored configuration bodies. Pass selected opaque operation references unchanged to `graph_operations_json({ operationIds, revision, snapshotId })`; it hydrates 1–20 references, deduplicates repeated ones and reports missing ones. Never decode references into source positions. For complete Items use `items_json`; pair an owner Item UID with a `lineUid` for `item_lines_json`, comparing revisions before combining reads.
 
+Group selectors expand each authored material, Merge target or Rule mention into concrete Item-definition participants. Edges retain `group` metadata and exact source provenance; a Merge summary uses `targetGroup` instead of claiming one exact `target`. The operation and its output occurrences still count once. This describes accepted definition memberships, not runtime witnesses or consumption eligibility. SQL's `item_groups` and the selector columns on `line_inputs`/`merges` expose the same distinction without multiplying authored rows.
+
 ## Auditing Authored Item Facts
 
 Hint: graph_audit, dangling, no-producer, no-usage, no-behavior, source-only, reference-only

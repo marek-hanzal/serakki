@@ -28,6 +28,11 @@ export const readItemCollectionTextFn = (
 			[
 				`- ${item.title}`,
 				`  UID: ${item.uid}`,
+				...((item.groups?.length ?? 0) === 0
+					? []
+					: [
+							`  Groups: ${(item.groups ?? []).map((group) => JSON.stringify(group)).join(", ")}`,
+						]),
 				...(item.description === undefined
 					? []
 					: [

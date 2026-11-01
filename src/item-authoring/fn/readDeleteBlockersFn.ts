@@ -22,6 +22,7 @@ export const readDeleteBlockersFn = ({
 	config,
 	itemUid,
 }: readDeleteBlockersFn.Props): ReadonlyArray<readDeleteBlockersFn.Blocker> => {
+	const groups = new Set(config.itemById.get(itemUid)?.groups ?? []);
 	const itemById = new Map(config.itemById);
 	itemById.delete(itemUid);
 	const diagnostics = validateConfigReferencesFn({
@@ -36,8 +37,10 @@ export const readDeleteBlockersFn = ({
 	return diagnostics.flatMap(
 		(diagnostic): ReadonlyArray<readDeleteBlockersFn.Blocker> =>
 			diagnostic.code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference &&
-			diagnostic.reference === DiagnosticRecordEntityEnumSchema.enum.Item &&
-			diagnostic.referenceId === itemUid
+			((diagnostic.reference === DiagnosticRecordEntityEnumSchema.enum.Item &&
+				diagnostic.referenceId === itemUid) ||
+				(diagnostic.reference === DiagnosticRecordEntityEnumSchema.enum.Group &&
+					groups.has(diagnostic.referenceId)))
 				? [
 						{
 							message: diagnostic.message.replace(
@@ -46,6 +49,8 @@ export const readDeleteBlockersFn = ({
 							),
 							path: diagnostic.path,
 							forceDeletable:
+								diagnostic.reference !==
+									DiagnosticRecordEntityEnumSchema.enum.Group &&
 								!isMatching(
 									[
 										"items",

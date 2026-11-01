@@ -8,7 +8,9 @@ export const BaseSchema = z
 		/**
 		 * Canonical item used to select query candidates.
 		 */
-		selector: SelectorSchema.describe("The canonical item used to select query candidates."),
+		selector: SelectorSchema.describe(
+			"One exact Item or one definition-membership group used to select candidates.",
+		),
 	})
 	.strict()
 	.meta({

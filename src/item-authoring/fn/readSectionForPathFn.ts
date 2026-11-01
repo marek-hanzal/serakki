@@ -6,6 +6,7 @@ export const readSectionForPathFn = (path: ReadonlyArray<PropertyKey>): SectionI
 	return match(path[0])
 		.returnType<SectionId>()
 		.with("artwork", () => "artwork")
+		.with("groups", "groupMembershipChanges", () => "groups")
 		.with("lighting", () => "lighting")
 		.with("merge", () => "merges")
 		.with("lifetime", () => "lifetime")

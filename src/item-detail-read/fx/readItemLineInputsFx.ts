@@ -12,6 +12,7 @@ import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAuto
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 export namespace readItemLineInputsFx {
 	export interface Props {
@@ -24,7 +25,7 @@ export namespace readItemLineInputsFx {
 	export interface MaterialInput {
 		readonly type: "materials";
 		readonly inputIndex: number;
-		readonly itemUid: IdSchema.Type;
+		readonly selector: SelectorSchema.Type;
 		readonly distance: MaterialSchema.Type["query"]["distance"];
 		readonly quantity: MaterialSchema.Type["quantity"];
 		readonly filled: number;
@@ -270,7 +271,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 		inputs.push({
 			type: "materials",
 			inputIndex,
-			itemUid: input.query.selector.itemUid,
+			selector: input.query.selector,
 			distance: input.query.distance,
 			quantity: input.quantity,
 			filled,

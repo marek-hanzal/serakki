@@ -16,6 +16,11 @@ CREATE TABLE items AS SELECT
  json_extract(i.value,'$.production.maxQueueSize') AS max_queue_size, i.value AS json
  FROM project p, json_each(p.config_json,'$.items') i;
 CREATE UNIQUE INDEX items_uid ON items(uid);
+CREATE TABLE item_groups AS SELECT i.uid AS item_uid, g.value AS group_name,
+ g.key AS membership_index, json_array('items',i.uid,'groups',g.key) AS source_json
+ FROM items i,json_each(i.json,'$.groups') g;
+CREATE UNIQUE INDEX item_groups_membership ON item_groups(item_uid,group_name);
+CREATE INDEX item_groups_name ON item_groups(group_name);
 CREATE TABLE lines AS SELECT i.uid AS item_uid, l.key AS line_index,
  json_extract(l.value,'$.uid') AS uid, json_extract(l.value,'$.title') AS title,
  json_extract(l.value,'$.enable') AS enable_condition_uid,
@@ -51,7 +56,10 @@ CREATE TABLE reaction_lines AS SELECT r.owner_item_uid, r.uid AS reaction_uid,
 CREATE UNIQUE INDEX reaction_lines_owner_uid ON reaction_lines(owner_item_uid,reaction_uid,line_uid);
 CREATE TABLE line_inputs AS SELECT l.uid AS line_uid, i.key AS input_index,
  l.item_uid AS owner_item_uid, json_extract(i.value,'$.type') AS type,
+ json_extract(i.value,'$.query.selector.type') AS selector_type,
  json_extract(i.value,'$.query.selector.itemUid') AS item_uid,
+ json_extract(i.value,'$.query.selector.group') AS group_name,
+ json_extract(i.value,'$.query.distance') AS distance,
  json_extract(i.value,'$.mode') AS mode,
  json_extract(i.value,'$.quantity.min') AS quantity_min,
  json_extract(i.value,'$.quantity.max') AS quantity_max,
@@ -65,7 +73,9 @@ CREATE INDEX line_inputs_line ON line_inputs(line_uid);
 CREATE INDEX line_inputs_item ON line_inputs(item_uid);
 CREATE TABLE merges AS SELECT i.uid AS item_uid, m.key AS merge_index,
  json_extract(m.value,'$.action') AS action, json_extract(m.value,'$.effect') AS effect,
+ json_extract(m.value,'$.target.type') AS target_selector_type,
  json_extract(m.value,'$.target.itemUid') AS target_item_uid,
+ json_extract(m.value,'$.target.group') AS target_group_name,
  json_extract(m.value,'$.result') AS result_item_uid, m.value AS json
  FROM items i, json_each(i.json,'$.merge') m;
 CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) AS owner_item_uid, s.key AS set_index,
@@ -148,6 +158,8 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		project:
 			"Exactly one accepted snapshot. project_id + revision identify content; config_json is the entire canonical GameConfig, including translations, start, playlists, cursors and resource assignments.",
 		items: "One Item definition. uid is an authored definition UID, never a live instance ID. Optional capabilities yield NULL scalar columns.",
+		item_groups:
+			"One authored Item-definition membership, keyed by (item_uid,group_name). group_name is a trimmed case-sensitive project-derived name, not a UID entity. membership_index/source_json retain the exact authored occurrence. Join group selectors to group_name to inspect concrete definition members; no runtime instances or availability are projected.",
 		lines: "One atemporal Line definition. uid is project-unique; item_uid -> items.uid. enable_condition_uid/disable_condition_uid -> conditions.uid only together with this item_uid as conditions.owner_item_uid. No duration or selection weight belongs to this definition.",
 		line_uses:
 			"One bound use of a Line: production, interval, lifetime or reaction. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid identifies an exact consumer/candidate pair; source_uid is the authored consumer UID (Reaction UID, never its Line UID). owner_item_uid -> items.uid qualifies show/hide, reaction_condition_uid and Influence references; artwork_uid belongs only to Production. Reaction uses expose reaction_title, reaction_condition_uid and the candidate's authored weight; runtime_ms and is_default are NULL. Timers execute immediately; their scheduling is on items. Selection weight belongs to each Reaction or timer pool reference, never the shared Line.",
@@ -156,8 +168,8 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		reaction_lines:
 			"One ordered weighted candidate in a Reaction, keyed by (owner_item_uid,reaction_uid,line_uid); line_index is its zero-based position. Join reactions on owner_item_uid + reaction_uid=uid and lines on owner_item_uid=item_uid + line_uid=uid. Match line_uses on use_type='reaction' AND owner_item_uid AND source_uid=reaction_uid AND line_uid. weight is authored relative selection weight, not a normalized probability. source_json points to reactions[index].lines[line_index]; it never implies that this candidate ran.",
 		line_inputs:
-			"One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_item_uid is the Line owner. type distinguishes materials and counter. Materials use item_uid -> items.uid, mode and quantity_min/max; NULL max means unbounded. Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters, with counter_target_type, optional counter_distance and counter_cost. One queried payer supplies the entire cost when the Line starts; this is not Item delivery or an inferred runtime payment. Production owns buffers/delivery; Reaction reads direct Board candidates. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
-		merges: "One authored directional Merge or receiver-owned transport, keyed by (item_uid,merge_index). item_uid,target_item_uid,result_item_uid -> items.uid. NULL target is valid for Space transport. Inspect json for destinations and full policy.",
+			"One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_item_uid is the Line owner. type distinguishes materials and counter. Material selector_type='item' uses item_uid -> items.uid; selector_type='group' uses group_name -> item_groups.group_name and leaves item_uid NULL. This row is not multiplied by group membership; graph_edges line-material expands concrete members with the original selector provenance. Materials retain distance, mode and quantity_min/max; NULL max means unbounded. Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters, with counter_target_type, optional counter_distance and counter_cost. Counter queries remain exact-Item only. One queried payer supplies the entire cost when the Line starts; this is not Item delivery or an inferred runtime payment. Production owns buffers/delivery; Reaction reads direct Board candidates. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
+		merges: "One authored directional Merge or receiver-owned transport, keyed by (item_uid,merge_index). item_uid/result_item_uid -> items.uid. target_selector_type='item' selects target_item_uid; 'group' selects target_group_name -> item_groups.group_name, leaving target_item_uid NULL. Space transport has no target selector. Existing graph merge-target edges expand concrete target members without multiplying this operation or its outputs. Inspect json for destinations and full policy.",
 		outcome_sets:
 			"One alternative set per graph operation, keyed by (operation_id,set_index). operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_item_uid qualifies their enable/disable references into conditions.",
 		outcome_rolls:
@@ -194,6 +206,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 Start with sql_schema, then small SELECTs; use LIMIT and explicit ORDER BY for repeatable pages.
 SQL values: TEXT/INTEGER/REAL/NULL; booleans are 0/1. All *_ms columns are milliseconds; indexes are zero-based. json/config_json/source_json columns are JSON TEXT, preserved as strings in JSONL. Use json_extract, json_each or json_tree to explore every field, including fields without normalized columns.
 Logic UIDs are scoped to one Item. Always join rule_sets, conditions, influences and counters on owner_item_uid AND uid; a UID-only join mixes unrelated definitions. Counter rules and mutations carry counter_owner_item_uid separately from the operation/rule owner. Counter values, bounds, adjustments and amounts use authored decimal values; duration adjustments remain milliseconds in their modifier JSON.
+Item groups are authored definition memberships in item_groups. Group selectors retain one authored row; join group_name (or target_group_name) to inspect all concrete member definitions. Membership expansion never changes Line/operation/Outcome counts and never establishes runtime presence or consumability.
 Only one read statement is admitted (SELECT, WITH, EXPLAIN). Bind ? placeholders through params, never interpolate values. Writes, ATTACH, transaction control and PRAGMA statements are rejected.
 Limits: 1000 rows, 256 KiB UTF-8 output, 5 seconds of SQL execution, 64 KiB SQL, 128 params, 16 MiB SQLite value length. Overflow/timeout is an error without partial results. Use aggregates or smaller LIMIT pages. JSONL is text, not transport streaming; no header, metadata rows or Markdown fences. Zero rows means empty text. Duplicate output column names require AS aliases. Large integers become exact decimal strings; BLOBs become lowercase hex strings; non-finite numbers are rejected (CAST AS TEXT to inspect them).
 Each call captures one accepted project snapshot; a publication/revision change rebuilds the entire database lazily. sql text identifies project/revision; JSONL rows contain only selected columns. To include freshness in JSONL, SELECT project_id,revision,... FROM project CROSS JOIN ... in that same query.
@@ -201,6 +214,7 @@ Examples:
 SELECT uid,title FROM items WHERE title LIKE ? ORDER BY title,uid LIMIT 20; params=["%wood%"]
 SELECT i.uid,i.title,COUNT(l.uid) AS definition_count FROM items i LEFT JOIN lines l ON l.item_uid=i.uid GROUP BY i.uid,i.title ORDER BY definition_count DESC,i.uid LIMIT 20;
 SELECT use_type,COUNT(*) AS uses FROM line_uses GROUP BY use_type ORDER BY use_type;
+SELECT g.group_name,i.uid,i.title FROM item_groups g JOIN items i ON i.uid=g.item_uid ORDER BY g.group_name,i.uid;
 SELECT kind,COUNT(*) AS occurrences FROM graph_edges GROUP BY kind ORDER BY occurrences DESC,kind;
 SELECT i.uid,i.title,json_extract(i.json,'$.artwork.materialUid') AS material_uid FROM items i ORDER BY i.uid LIMIT 10;
 SELECT o.item_uid,COUNT(*) AS authored_outputs FROM outcomes o JOIN graph_operations op ON op.id=o.operation_id WHERE op.execution_uid IS NOT NULL GROUP BY o.item_uid ORDER BY authored_outputs DESC LIMIT 20;

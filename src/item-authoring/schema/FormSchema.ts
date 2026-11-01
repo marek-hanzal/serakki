@@ -11,7 +11,12 @@ import type { FormValues } from "~/item-authoring/type/FormValues";
  * at their exact field path instead of silently coercing them to zero.
  */
 export const FormSchema = z.custom<FormValues>().transform((candidate, context) => {
-	const { description, keywords, ...item } = candidate;
+	const {
+		description,
+		keywords,
+		groupMembershipChanges: _groupMembershipChanges,
+		...item
+	} = candidate;
 	const canonical = {
 		...item,
 		...(item.lines === undefined

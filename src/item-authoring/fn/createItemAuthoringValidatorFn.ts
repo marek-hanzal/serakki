@@ -14,13 +14,16 @@ export namespace createItemAuthoringValidatorFn {
 }
 
 /** Prepares project-relative checks for one published config, shared by forms and writes. */
-export const createItemAuthoringValidatorFn = (config: GameConfig) => {
+export const createItemAuthoringValidatorFn = (
+	config: GameConfig,
+	referenceBaseline: GameConfig = config,
+) => {
 	const provenance = {
 		itemSourceById: new Map<string, string>(),
 	};
 	const priorReferenceIssues = new Set(
 		validateConfigReferencesFn({
-			config,
+			config: referenceBaseline,
 			provenance,
 		}).map((issue) =>
 			JSON.stringify([
@@ -102,10 +105,17 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 					]),
 				)
 			) {
-				// Removing a Counter can invalidate a query owned by another Item.
+				// Removing the last group membership or a Counter can invalidate another Item's query.
 				issues.push({
 					path: [
-						"counters",
+						isMatching(
+							{
+								reference: "group",
+							},
+							issue,
+						)
+							? "groups"
+							: "counters",
 					],
 					message: `${issue.path.join(".")}: ${issue.message}`,
 				});

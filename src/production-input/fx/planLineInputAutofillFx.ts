@@ -9,6 +9,7 @@ import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
+import { allocateMaterialSourcesFn } from "~/production-input/fn/allocateMaterialSourcesFn";
 
 export namespace planLineInputAutofillFx {
 	export interface Props {
@@ -74,7 +75,6 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 		runtime,
 	});
 	const candidatesById = new Map<string, BoardRuntimeItemSchema.Type>();
-	const entries: planLineInputAutofillFx.Entry[] = [];
 	const materialByInputIndex = new Map<number, planLineInputAutofillFx.MaterialCounts>();
 	const slots: {
 		readonly closed: boolean;
@@ -149,44 +149,24 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 	const candidates = [
 		...candidatesById.values(),
 	].sort(compareCandidatesFn(owner));
-	const allocatedItemIds = new Set<IdSchema.Type>();
-	const allocateToFn = (slot: (typeof slots)[number], targetQuantity: number) => {
-		for (const candidate of candidates) {
-			if (slot.plannedQuantity >= targetQuantity || slot.occupiedQuantity >= slot.maxQuantity)
-				break;
-			if (
-				allocatedItemIds.has(candidate.id) ||
-				!slot.matchingRuntimeItemIds.has(candidate.id)
-			)
-				continue;
-			entries.push({
-				inputIndex: slot.inputIndex,
-				sourceItemId: candidate.id,
-			});
-			allocatedItemIds.add(candidate.id);
-			slot.plannedQuantity += 1;
-			slot.occupiedQuantity += 1;
-		}
-	};
-
-	// Exact selectors and query reaches form nested or disjoint source sets for one owner.
-	// Fill narrower sets first so a broad input cannot strand an otherwise satisfiable minimum.
-	const requiredSlots = [
-		...slots,
-	].sort((left, right) => left.matchingRuntimeItemIds.size - right.matchingRuntimeItemIds.size);
-	for (const slot of requiredSlots) {
-		if (!slot.closed) allocateToFn(slot, slot.minQuantity);
-	}
+	const entries = allocateMaterialSourcesFn(
+		slots.map((slot) => ({
+			inputIndex: slot.inputIndex,
+			itemIds: candidates
+				.filter(({ id }) => slot.matchingRuntimeItemIds.has(id))
+				.map(({ id }) => id),
+			min: slot.closed ? 0 : Math.max(0, slot.minQuantity - slot.plannedQuantity),
+			max: slot.closed ? 0 : Math.max(0, slot.maxQuantity - slot.occupiedQuantity),
+		})),
+	);
+	for (const slot of slots)
+		slot.plannedQuantity += entries.filter(
+			({ inputIndex }) => inputIndex === slot.inputIndex,
+		).length;
 	const remainingMissingQuantity = slots.reduce(
 		(total, slot) => total + Math.max(0, slot.minQuantity - slot.plannedQuantity),
 		0,
 	);
-	// Only material still unclaimed after every minimum may optimize range inputs toward max.
-	for (const slot of slots) {
-		if (!slot.closed && slot.maxQuantity > slot.minQuantity) {
-			allocateToFn(slot, slot.maxQuantity);
-		}
-	}
 
 	return {
 		entry: entries,

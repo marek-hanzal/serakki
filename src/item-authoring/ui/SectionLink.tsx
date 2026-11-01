@@ -23,6 +23,7 @@ import {
 	Route,
 	Sparkles,
 	StickyNote,
+	Tags,
 	Trash2,
 	Workflow,
 	type LucideIcon,
@@ -31,6 +32,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 const SectionIcons = {
 	identity: Package,
+	groups: Tags,
 	artwork: Image,
 	lighting: Lightbulb,
 	rulesets: ListChecks,

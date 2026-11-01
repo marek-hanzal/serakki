@@ -1483,6 +1483,16 @@
 					"description": "The human-readable title of this item.",
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
+				"groups": {
+					"description": "Zero or more case-sensitive group names shared by every runtime instance of this definition.",
+					"x-serakki-canonical-validation": [
+						"unique-item-group-memberships"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
+					}
+				},
 				"description": {
 					"description": "The optional human-readable explanation of this item's purpose.",
 					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
@@ -1644,6 +1654,12 @@
 			],
 			"additionalProperties": false,
 			"description": "An ordinary Item with standalone Lines, optional Production, Lifetime, Interval and Reactions."
+		},
+		"GroupNameSchema": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 80,
+			"description": "An exact case-sensitive group name, trimmed and 1–80 characters long. Groups exist through Item definition memberships, without a separate catalogue or runtime state."
 		},
 		"DescriptionSchema": {
 			"type": "string",
@@ -2011,7 +2027,20 @@
 							"const": "query"
 						},
 						"query": {
-							"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+							"type": "object",
+							"properties": {
+								"selector": {
+									"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
+								},
+								"distance": {
+									"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+								}
+							},
+							"required": [
+								"selector",
+								"distance"
+							],
+							"additionalProperties": false
 						}
 					},
 					"required": [
@@ -2021,27 +2050,9 @@
 					"additionalProperties": false
 				}
 			],
-			"description": "Self identifies the exact caller-supplied subject. Query selects physical candidates of one Item definition. The consuming Rule, Outcome or Input defines how candidates and an empty result are handled."
+			"description": "Self identifies the exact caller-supplied subject. Query selects physical candidates of one exact Item definition; groups cannot identify an Item-local Counter namespace. The consuming Rule, Outcome or Input defines how candidates and an empty result are handled."
 		},
-		"QuerySchema": {
-			"type": "object",
-			"properties": {
-				"selector": {
-					"description": "The canonical item used to select query candidates.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				},
-				"distance": {
-					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
-				}
-			},
-			"required": [
-				"selector",
-				"distance"
-			],
-			"additionalProperties": false,
-			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
-		},
-		"SelectorSchema": {
+		"ItemSelectorSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
@@ -2049,7 +2060,7 @@
 					"const": "item"
 				},
 				"itemUid": {
-					"description": "The immutable UID of the selected canonical item.",
+					"description": "The immutable UID of the selected canonical Item.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -2058,7 +2069,7 @@
 				"itemUid"
 			],
 			"additionalProperties": false,
-			"description": "A selector that resolves one canonical game item by immutable UID."
+			"description": "Selects one exact Item definition by immutable UID."
 		},
 		"DistanceSchema": {
 			"type": "string",
@@ -2112,11 +2123,36 @@
 			"additionalProperties": false,
 			"description": "A condition that checks whether an item query returns any quantity."
 		},
+		"SelectorSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "group"
+						},
+						"group": {
+							"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
+						}
+					},
+					"required": [
+						"type",
+						"group"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "Selects one exact Item UID or one group name. Groups match definition membership; the consumer still owns population, visibility, distance, order and eligibility. A selector never chooses an output definition."
+		},
 		"ConditionQuerySchema": {
 			"type": "object",
 			"properties": {
 				"selector": {
-					"description": "The canonical item used to select query candidates.",
+					"description": "One exact Item or one definition-membership group used to select candidates.",
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				},
 				"distance": {
@@ -3723,6 +3759,24 @@
 			],
 			"additionalProperties": false,
 			"description": "A directly delivered material item required by a product line."
+		},
+		"QuerySchema": {
+			"type": "object",
+			"properties": {
+				"selector": {
+					"description": "One exact Item or one definition-membership group used to select candidates.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"distance": {
+					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+				}
+			},
+			"required": [
+				"selector",
+				"distance"
+			],
+			"additionalProperties": false,
+			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
 		},
 		"input.ModeSchema": {
 			"type": "string",

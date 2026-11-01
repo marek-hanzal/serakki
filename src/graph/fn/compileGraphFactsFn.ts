@@ -16,6 +16,9 @@ import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
+import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 
 type Source = readonly (string | number)[];
 
@@ -34,6 +37,9 @@ const orderFn = (
 /** Compiles occurrences, never availability: even impossible guards and zero-chance rolls are facts. */
 export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const nodes = new Map<string, GraphNode>();
+	const items = [
+		...config.itemById.values(),
+	];
 	const spaces = new Map(
 		(config.spaces ?? []).map((space) => [
 			space.uid,
@@ -186,6 +192,44 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		nodes.set(id, node);
 		return id;
 	};
+	const selectorNodesFn = (selector: SelectorSchema.Type, source: Source): readonly string[] =>
+		match(selector)
+			.with(
+				{
+					type: "item",
+				},
+				({ itemUid }) => [
+					nodeFn("item", itemUid, source),
+				],
+			)
+			.with(
+				{
+					type: "group",
+				},
+				() =>
+					selectItemsFn({
+						items,
+						selector,
+					}).map(({ uid }) => nodeFn("item", uid, source)),
+			)
+			.exhaustive();
+	const selectorSourceFn = (selector: SelectorSchema.Type, source: Source): Source => [
+		...source,
+		match(selector)
+			.with(
+				{
+					type: "item",
+				},
+				() => "itemUid",
+			)
+			.with(
+				{
+					type: "group",
+				},
+				() => "group",
+			)
+			.exhaustive(),
+	];
 	const logicNodeFn = (
 		kind: "ruleset" | "condition" | "influence" | "counter",
 		ownerItemUid: string,
@@ -264,6 +308,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				operationId ?? "config",
 				localSource,
 				kind,
+				// Group expansion shares one authored occurrence, with one edge per concrete participant.
+				...(annotations.selector?.type === "group"
+					? [
+							from,
+							to,
+						]
+					: []),
 			]),
 			from,
 			to,
@@ -754,20 +805,16 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				);
 				continue;
 			}
-			const selectorRef = [
+			const selectorRef = selectorSourceFn(input.query.selector, [
 				...inputPath,
 				"query",
 				"selector",
-				"itemUid",
-			];
-			edgeFn(
-				nodeFn("item", input.query.selector.itemUid, selectorRef),
-				owner,
-				"line-material",
-				selectorRef,
-				id,
-				annotations,
-			);
+			]);
+			for (const selected of selectorNodesFn(input.query.selector, selectorRef))
+				edgeFn(selected, owner, "line-material", selectorRef, id, {
+					...annotations,
+					selector: input.query.selector,
+				});
 		}
 		for (const conditionField of LineConditionFields) {
 			const conditionSource = [
@@ -858,6 +905,76 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	};
 
+	// Receiver effects keep one produced result while group aliases retain each concrete receiver.
+	const compileMergeEffectFactsFn = ({
+		merge,
+		owner,
+		targets,
+		source,
+		id,
+	}: {
+		readonly merge: MergeSchema.Type;
+		readonly owner: string;
+		readonly targets: readonly string[];
+		readonly source: Source;
+		readonly id: string;
+	}) => {
+		const role = merge.action === "space" ? "receiver" : "target";
+		if (merge.effect === "restore")
+			for (const target of targets)
+				edgeFn(
+					owner,
+					target,
+					"merge-restore",
+					[
+						...source,
+						"effect",
+					],
+					id,
+					{
+						role: role,
+						boardLocal: true,
+						...(merge.action === "space"
+							? {}
+							: {
+									selector: merge.target,
+								}),
+					},
+				);
+		if (merge.effect === "replace" || merge.effect === "stack") {
+			const ref = [
+				...source,
+				"result",
+			];
+			edgeFn(
+				owner,
+				nodeFn("item", merge.result, ref),
+				merge.effect === "stack" ? "merge-stack" : "merge-replacement",
+				ref,
+				id,
+				{
+					role: role,
+					boardLocal: true,
+				},
+			);
+			if (merge.action !== "space")
+				for (const target of targets)
+					edgeFn(
+						target,
+						nodeFn("item", merge.result, ref),
+						merge.effect === "stack"
+							? "merge-target-stack"
+							: "merge-target-replacement",
+						ref,
+						id,
+						{
+							role: "target",
+							boardLocal: true,
+							selector: merge.target,
+						},
+					);
+		}
+	};
 	const compileItemMergeFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
 			const source = [
@@ -878,14 +995,19 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				data: merge,
 			});
 			const role = merge.action === "space" ? "receiver" : "source";
-			const targetRole = merge.action === "space" ? "receiver" : "target";
-			const targetPath = [
-				...source,
-				"target",
-				"itemUid",
-			];
-			const target =
-				merge.action === "space" ? owner : nodeFn("item", merge.target.itemUid, targetPath);
+			const targetPath =
+				merge.action === "space"
+					? source
+					: selectorSourceFn(merge.target, [
+							...source,
+							"target",
+						]);
+			const targets =
+				merge.action === "space"
+					? [
+							owner,
+						]
+					: selectorNodesFn(merge.target, targetPath);
 			if (merge.action === "space") {
 				const ref = [
 					...source,
@@ -904,57 +1026,20 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						role,
 					});
 			} else {
-				edgeFn(owner, target, "merge-target", targetPath, id, {
-					role: "target",
-					boardLocal: true,
-				});
-			}
-			if (merge.effect === "restore")
-				edgeFn(
-					owner,
-					target,
-					"merge-restore",
-					[
-						...source,
-						"effect",
-					],
-					id,
-					{
-						role: targetRole,
+				for (const target of targets)
+					edgeFn(owner, target, "merge-target", targetPath, id, {
+						role: "target",
 						boardLocal: true,
-					},
-				);
-			if (merge.effect === "replace" || merge.effect === "stack") {
-				const ref = [
-					...source,
-					"result",
-				];
-				edgeFn(
-					owner,
-					nodeFn("item", merge.result, ref),
-					merge.effect === "stack" ? "merge-stack" : "merge-replacement",
-					ref,
-					id,
-					{
-						role: targetRole,
-						boardLocal: true,
-					},
-				);
-				if (merge.action !== "space")
-					edgeFn(
-						target,
-						nodeFn("item", merge.result, ref),
-						merge.effect === "stack"
-							? "merge-target-stack"
-							: "merge-target-replacement",
-						ref,
-						id,
-						{
-							role: "target",
-							boardLocal: true,
-						},
-					);
+						selector: merge.target,
+					});
 			}
+			compileMergeEffectFactsFn({
+				merge,
+				owner,
+				targets,
+				source,
+				id,
+			});
 
 			outcomeFn(
 				owner,
@@ -1121,7 +1206,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					)
 				)
 					continue;
-				const source = [
+				const source = selectorSourceFn(rule.query.selector, [
 					...base,
 					"ruleSets",
 					index,
@@ -1129,20 +1214,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					ruleIndex,
 					"query",
 					"selector",
-					"itemUid",
-				];
-				edgeFn(
-					owner,
-					nodeFn("item", rule.query.selector.itemUid, source),
-					"rule-reference",
-					source,
-					undefined,
-					{
+				]);
+				for (const selected of selectorNodesFn(rule.query.selector, source))
+					edgeFn(owner, selected, "rule-reference", source, undefined, {
 						condition: rule,
+						selector: rule.query.selector,
 						not: rule.not,
 						boardLocal: rule.query.distance !== "spaces",
-					},
-				);
+					});
 			}
 		}
 		for (const [index, condition] of item.conditions.entries()) {

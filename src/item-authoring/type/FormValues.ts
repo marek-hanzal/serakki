@@ -3,6 +3,7 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import type { InfluenceDraft } from "~/influence/type/InfluenceDraft";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import type { GroupMembershipChanges } from "~/item-authoring/type/GroupMembershipChanges";
 
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
@@ -16,4 +17,5 @@ export type FormValues = Omit<
 	readonly influences: InfluenceDraft[];
 	readonly counters: CounterSchema.Type[];
 	readonly reactions: ReactionSchema.Type[];
+	readonly groupMembershipChanges?: GroupMembershipChanges;
 };

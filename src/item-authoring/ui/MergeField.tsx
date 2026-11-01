@@ -126,7 +126,7 @@ export const MergeField = ({
 				description={
 					<Markdown>
 						{
-							"Choose which Item this one can be dropped **onto**. For example, a Key can be dropped onto a Chest.\n\n**Dragged item** decides what happens to the Item you move. **Target item** decides what happens to the Item receiving it. **Merge output** adds any extra results near the receiving Item.\n\nThe reverse direction needs its own merge rule: Chest onto Key is a different interaction."
+							"Choose which Item or Group this one can be dropped **onto**. A Group accepts any one receiving Item whose definition belongs to it. For example, a Key can be dropped onto a Chest.\n\n**Dragged item** decides what happens to the Item you move. **Target item** decides what happens to the Item receiving it. **Merge output** adds any extra results near the receiving Item. Replace and Stack still require one exact resulting Item.\n\nThe reverse direction needs its own merge rule: Chest onto Key is a different interaction."
 						}
 					</Markdown>
 				}

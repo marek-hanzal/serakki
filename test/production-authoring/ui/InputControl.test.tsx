@@ -61,6 +61,10 @@ vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
 	StudioItemSearchThumbnail: () => null,
 }));
 
+vi.mock("~/production-authoring/ui/SelectorControl", () => ({
+	SelectorControl: () => null,
+}));
+
 import { InputControl } from "~/production-authoring/ui/InputControl";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

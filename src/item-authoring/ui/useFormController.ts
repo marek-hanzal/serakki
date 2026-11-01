@@ -58,6 +58,7 @@ export namespace useFormController {
 
 const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	...item,
+	groupMembershipChanges: {},
 	counters: item.counters ?? [],
 	reactions: item.reactions ?? [],
 	lines: item.lines.map((line) => ({
@@ -206,6 +207,7 @@ export const useFormController = ({
 						config: fresh.config,
 						expectedRevision: token,
 						item,
+						groupMembershipChanges: value.groupMembershipChanges,
 					}),
 			});
 			if (!attempt.saved) return;

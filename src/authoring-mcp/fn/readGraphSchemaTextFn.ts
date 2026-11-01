@@ -6,7 +6,7 @@ import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 
 const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-material":
-		"Selected material item → line owner; compact metadata identifies quantity and consume/reserve mode.",
+		"Each concrete selected material definition → line owner; compact metadata identifies quantity, consume/reserve mode and authored group when selected. Group membership expands participants, never operation/output counts or runtime availability.",
 	"counter-input":
 		"Selected Item-local Counter → Line owner. This is an exact cost paid by one instance when the Line starts, never delivered material or an acquisition-flow source. Compact metadata retains input index, cost and query distance.",
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
@@ -34,14 +34,15 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Selected receiver → fresh active Item definition; alias retains the exact directional merge operation, not a second produced form.",
 	"merge-restore":
 		"Merge owner → receiver being retired; restores that receiver's runtime predecessor or removes it. Not a producer edge.",
-	"merge-target": "Merge owner → selected merge target; distinct from produced-item edges.",
+	"merge-target":
+		"Merge owner → each concrete selected merge target; group metadata retains the authored selector. Distinct from produced-item edges and never a second operation.",
 	"merge-replacement": "Merge owner → replacement item; distinct from a production line outcome.",
 	"merge-target-replacement":
 		"Selected merge target → replacement item; the referenced operation identifies the directional merge source.",
 	"merge-item-outcome": "Merge owner → item outcome from the merge outcome table.",
 	"merge-space": "Merge owner → referenced space.",
 	"rule-reference":
-		"RuleSet → referenced Item; a query mention is not a production or consumption relation. Lines, Production uses, Outcome sets and leaves use named Condition references.",
+		"RuleSet → each referenced Item definition, including group members with authored group metadata; a query mention is not a production or consumption relation. Counter queries remain exact-Item only. Lines, Production uses, Outcome sets and leaves use named Condition references.",
 	"condition-ruleset":
 		"Condition → referenced RuleSet; each occurrence retains its own negation and source path.",
 	"influence-condition":
@@ -89,7 +90,7 @@ export const readGraphSchemaTextFn = () =>
 		edgeKinds,
 		operationKinds: {
 			line: "One Line definition or one explicit consumer use. Carries owner, immutable lineUid and title. Bound operations also identify their consumer and executionUid; Production contributes duration, Default and visibility. Reaction candidate uses preserve their Reaction UID plus Line UID, reactionTitle, reactionConditionUid and authored pool weight with trigger=condition; no duration or Default is fabricated. Unbound definitions have no fabricated timing or trigger. Timer uses remain Line operations and expose their ending cause when applicable.",
-			merge: "One authored player-triggered merge, including receiver-owned Space transport. Carries owner, explicit target when present, replacement or stackForm when present, action/effect and hasOutcomes. This is not inferred from production edges.",
+			merge: "One authored player-triggered merge, including receiver-owned Space transport. Carries owner, exact target or targetGroup when selected, replacement or stackForm when present, action/effect and hasOutcomes. A targetGroup is an exact case-sensitive authored group name, not a graph node ID; concrete member participation lives on merge-target edges. This is not inferred from production edges.",
 			lifetime:
 				"The owner's finite duration and ordered local ending-Line references; no inline rules or enable flag.",
 			interval:

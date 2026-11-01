@@ -27,6 +27,16 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		),
 	},
 	rulesets: RuleSetHelp.rules,
+	groups: {
+		title: "Group",
+		content: (
+			<Markdown>
+				{
+					"An Item can belong to several named groups. Search existing groups or explicitly create one, then remove memberships individually. Names are trimmed, case-sensitive and shared within this project.\n\nChoose a group to inspect its other members and open their Item forms. Add or remove members here to stage membership changes alongside this Item draft. Save commits all changed memberships together; Discard removes the pending edits.\n\nA group selector matches any member definition. It does not combine runtime Items, choose output definitions or alter distance, sleeping or consumption rules. Counter targets still choose a specific Item."
+				}
+			</Markdown>
+		),
+	},
 	conditions: ConditionHelp.alternatives,
 	influences: InfluenceHelp.general,
 	counters: CounterHelp,

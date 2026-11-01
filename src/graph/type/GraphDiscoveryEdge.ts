@@ -20,6 +20,7 @@ export interface GraphDiscoveryEdge {
 		| "outcomeConditionField"
 		| "influenceIndex"
 	> & {
+		readonly group?: string;
 		readonly inputType?: "materials" | "counter";
 		readonly mode?: "consume" | "reserve";
 		readonly distance?: ConditionQuerySchema.Type["distance"];

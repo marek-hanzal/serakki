@@ -5,6 +5,8 @@ import { readLineConditionItemUidsFn } from "~/production-authoring/fn/readLineC
 import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import { match, P } from "ts-pattern";
+import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 /** Indexes authored references only; it never expands the related items' own capabilities. */
 export const readCapabilityRelatedTermsFn = (
@@ -13,6 +15,32 @@ export const readCapabilityRelatedTermsFn = (
 	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 	items: GameConfig["itemById"] = config.itemById,
 ): readonly string[] => {
+	const definitions = [
+		...items.values(),
+	];
+	const selectorTermsFn = (selector: SelectorSchema.Type) =>
+		match(selector)
+			.with(
+				{
+					type: "item",
+				},
+				({ itemUid }) => [
+					itemUid,
+				],
+			)
+			.with(
+				{
+					type: "group",
+				},
+				({ group }) => [
+					group,
+					...selectItemsFn({
+						items: definitions,
+						selector,
+					}).map(({ uid }) => uid),
+				],
+			)
+			.exhaustive();
 	const inputs = match(capability)
 		.with(
 			{
@@ -25,9 +53,7 @@ export const readCapabilityRelatedTermsFn = (
 							{
 								type: "materials",
 							},
-							({ query }) => [
-								query.selector.itemUid,
-							],
+							({ query }) => selectorTermsFn(query.selector),
 						)
 						.with(
 							{
@@ -51,7 +77,7 @@ export const readCapabilityRelatedTermsFn = (
 						)
 						.exhaustive(),
 				),
-				...readLineConditionItemUidsFn(line, logic),
+				...readLineConditionItemUidsFn(line, logic, definitions),
 			],
 		)
 		.with(
@@ -70,7 +96,7 @@ export const readCapabilityRelatedTermsFn = (
 			() => [],
 		)
 		.otherwise((merge) => [
-			merge.target.itemUid,
+			...selectorTermsFn(merge.target),
 			...match(merge)
 				.with(
 					{
@@ -94,6 +120,7 @@ export const readCapabilityRelatedTermsFn = (
 				),
 			],
 			logic,
+			definitions,
 		),
 		...outcomes.flatMap((outcome) =>
 			match(outcome)

@@ -60,7 +60,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		return yield* Effect.fail(
 			new ProjectRepositoryError({
 				operation: "delete-item",
-				message: `Item ${itemUid} is referenced by RuleSets. Remove those references before deleting it; force delete does not remove RuleSets.`,
+				message: `Item ${itemUid} has protected references; force delete does not remove RuleSets, Counter references or group selectors. Remove those references or retain another member of its referenced groups before deleting it.`,
 			}),
 		);
 	const itemCleanups = new Map<string, ItemCleanup>();

@@ -8,6 +8,7 @@ import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapability
 import { MergeDetail } from "~/item-authoring/ui/MergeDetail";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 import { match, P } from "ts-pattern";
+import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 
 /** Shows one authored merge selected from the complete collection. */
 export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
@@ -37,8 +38,10 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 						const merge = merges[index];
 						if (merge.action === "space")
 							return readSpaceDestinationLabelFn(merge.space, project.config.spaces);
-						const targetId = merge.target.itemUid;
-						return `Merge ${index + 1} — ${project.config.itemById.get(targetId)?.title || targetId}`;
+						return `Merge ${index + 1} — ${readSelectorLabelFn({
+							selector: merge.target,
+							items: project.config.itemById,
+						})}`;
 					}}
 					renderItemContentFn={(index, label) => (
 						<MergeOption
@@ -53,7 +56,11 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 								{
 									target: P.any,
 								},
-								({ target }) => target.itemUid,
+								({ target }) =>
+									readSelectorLabelFn({
+										selector: target,
+										items: project.config.itemById,
+									}),
 							)
 							.otherwise(({ space }) => readSpaceDestinationLabelFn(space)),
 						merges[index].action,

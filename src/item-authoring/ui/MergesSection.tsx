@@ -15,7 +15,7 @@ import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionD
 import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
 import { MergeField } from "~/item-authoring/ui/MergeField";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
+import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 
@@ -32,7 +32,6 @@ const MergeFields = ({
 	readonly targetItems: GameConfig["itemById"];
 	readonly value: ProductionDraft.Merge[] | undefined;
 }) => {
-	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const { form } = useFormSession();
 	const conditions = useStore(form.store, ({ values }) => values.conditions);
@@ -82,11 +81,10 @@ const MergeFields = ({
 									merge.space,
 									project.config.spaces,
 								);
-							const itemUid = merge.target.itemUid;
-							return `Merge ${index + 1} — ${readItemLabelFn(
-								itemUid,
-								"No item selected",
-							)}`;
+							return `Merge ${index + 1} — ${readSelectorLabelFn({
+								selector: merge.target,
+								items: targetItems,
+							})}`;
 						}}
 						renderItemContentFn={(index, label) => (
 							<MergeOption
@@ -101,7 +99,11 @@ const MergeFields = ({
 									{
 										target: P.any,
 									},
-									({ target }) => target.itemUid,
+									({ target }) =>
+										readSelectorLabelFn({
+											selector: target,
+											items: targetItems,
+										}),
 								)
 								.otherwise(({ space }) => readSpaceDestinationLabelFn(space)),
 							merges[index].action,

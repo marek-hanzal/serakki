@@ -6,6 +6,7 @@ import type { ProductionConditionFields } from "~/production/constant/Production
 import type { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import type { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 export interface GraphEdge {
 	readonly id: string;
@@ -16,6 +17,8 @@ export interface GraphEdge {
 	/** Exact config path of the reference, including each distinct repeated occurrence. */
 	readonly source: readonly (string | number)[];
 	readonly annotations: {
+		/** Authored selector shared by its expanded concrete definition participants. */
+		readonly selector?: SelectorSchema.Type;
 		readonly conditionField?:
 			| (typeof LineConditionFields)[number]
 			| (typeof ProductionConditionFields)[number];

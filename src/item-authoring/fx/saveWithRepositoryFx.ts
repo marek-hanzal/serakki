@@ -5,6 +5,9 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
+import type { GroupMembershipChanges } from "~/item-authoring/type/GroupMembershipChanges";
+import { applyGroupMembershipChangesFn } from "~/item-authoring/fn/applyGroupMembershipChangesFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 	path.reduce<string>(
@@ -15,21 +18,35 @@ const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 		"",
 	);
 
-/** Validates and persists one item through the canonical Studio repository. */
+/** Validates one Item and commits its sibling membership edits in the same repository write. */
 export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(function* ({
 	config,
 	expectedRevision,
 	item: candidate,
+	groupMembershipChanges,
 	projectId,
 }: {
 	readonly config: GameConfig;
 	readonly expectedRevision?: number;
 	readonly item: Pick<ItemSchema.Type, "uid"> & Record<string, unknown>;
+	readonly groupMembershipChanges?: GroupMembershipChanges;
 	readonly projectId: string;
 }) {
+	const membershipCandidate = applyGroupMembershipChangesFn({
+		config,
+		changes: groupMembershipChanges,
+	});
+	if (!membershipCandidate.success)
+		return yield* Effect.fail(
+			new ProjectOperationError({
+				reason: "invalid-item",
+				message: membershipCandidate.message,
+			}),
+		);
 	const result = prepareItemForSaveFn({
 		candidate,
-		config,
+		config: membershipCandidate.config,
+		referenceBaseline: config,
 	});
 	if (!result.success) {
 		const details = result.issues
@@ -47,11 +64,29 @@ export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(
 	}
 	const item = result.item;
 	const repository = yield* ProjectRepository;
-	const commit = yield* repository.upsertItemFx({
-		expectedRevision,
-		projectId,
-		item,
-	});
+	const hasMembershipChanges = Object.keys(groupMembershipChanges ?? {}).length > 0;
+	if (hasMembershipChanges && expectedRevision === undefined)
+		return yield* Effect.fail(
+			new ProjectOperationError({
+				reason: "invalid-item",
+				message: "Group membership changes require the current project revision.",
+			}),
+		);
+	const commit =
+		hasMembershipChanges && expectedRevision !== undefined
+			? yield* repository.replaceConfigFx({
+					expectedRevision,
+					projectId,
+					config: serializeGameConfigFn({
+						...membershipCandidate.config,
+						itemById: new Map(membershipCandidate.config.itemById).set(item.uid, item),
+					}),
+				})
+			: yield* repository.upsertItemFx({
+					expectedRevision,
+					projectId,
+					item,
+				});
 	return {
 		commit,
 		item,

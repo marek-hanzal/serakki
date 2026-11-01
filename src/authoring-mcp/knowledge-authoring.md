@@ -10,6 +10,16 @@ Read the owning Item as complete JSON before changing its `ruleSets`, `condition
 
 Anonymous Rules combine with AND inside a named RuleSet. A named Condition combines references to its owner's RuleSets with OR; each reference has independent NOT. An Influence references a Condition on that same Item. Every gate and Influence UID is local to its owner; identical UIDs on another Item are unrelated. Primitive/reference NOT preserves the hint selected before negation. Rule queries may reference other Items. Missing local references reject before publication. A RuleSet on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production duration modifiers remain a multiplier or signed millisecond adjustment; other modifier types are not implemented.
 
+## Item groups and selectors
+
+Hint: groups GroupNameSchema SelectorSchema item_groups edit_items membership materials Merge
+
+Each Item may have optional `groups: ['Colored Orbs', 'Glass']`. Names are trimmed, nonempty, case-sensitive strings of at most 80 characters, unique within that Item. Current memberships are the complete source of the project group list; there is no group UID or separate mutable catalog. Discover membership through Item JSON or `sql_schema` and `item_groups`. Read complete Items before replacing their group arrays, preserve unrelated memberships, and use ordinary revision-guarded `edit_item` or `edit_items`.
+
+`SelectorSchema` accepts exactly one `{ type: 'item', itemUid: exactItemUid }` or `{ type: 'group', group: 'Colored Orbs' }`. Group selection is available to ordinary presence/count/range Queries, material inputs and directional Merge targets. Counter queries still select one exact Item because `counterUid` belongs to that definition. Spawn/Replace/Stack results also require one exact Item UID. No selector accepts a list, group intersection, nesting or boolean expression.
+
+Removing the final member of a referenced group rejects canonical publication. A coordinated rename must update all memberships and references together through one `edit_items` batch at the current revision; changing one string has no implicit cascade. Groups are definition membership, not runtime identity merging. Existing distance, Stack visibility, direct-Board material eligibility and deterministic allocation rules still apply. Separate Condition facts may be witnessed by different runtime Items.
+
 ## Atmospheres and Space assignment
 
 Hint: atmosphere_collection atmosphere_read create_atmosphere edit_atmosphere delete_atmosphere atmosphereUid Space

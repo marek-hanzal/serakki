@@ -1,0 +1,141 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
+import {
+	configFn,
+	itemFn,
+	lineFn,
+	outputFn,
+} from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
+
+it("retains authored group selectors separately from expanded definition membership and outputs", async () => {
+	const selector = {
+		type: "group",
+		group: "Pigments",
+	};
+	const config = prepareGameConfigFn(
+		configFn({
+			A: itemFn("A", {
+				lines: [
+					lineFn("L", {
+						input: [
+							{
+								type: "materials",
+								query: {
+									selector,
+									distance: "close",
+								},
+								quantity: {
+									min: 1,
+									max: 2,
+								},
+							},
+						],
+						outcome: outputFn("D"),
+					}),
+				],
+				merge: [
+					{
+						action: "consume",
+						target: selector,
+						effect: "replace",
+						result: "D",
+					},
+				],
+			}),
+			B: itemFn("B", {
+				groups: [
+					"Pigments",
+				],
+			}),
+			C: itemFn("C", {
+				groups: [
+					"Pigments",
+				],
+			}),
+			D: itemFn("D"),
+		}),
+	);
+	const owner = await Effect.runPromise(createProjectSqlFx());
+	try {
+		await Effect.runPromise(
+			owner.handleFx({
+				requestId: 1,
+				kind: "publish",
+				source: {
+					projectId: "test",
+					revision: 1,
+					config,
+				},
+			}),
+		);
+		const result = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 2,
+				kind: "query",
+				format: "jsonl",
+				params: [],
+				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.target_selector_type,m.target_item_uid,m.target_group_name,m.result_item_uid,
+			(SELECT count(*) FROM item_groups) AS memberships,
+			(SELECT count(*) FROM line_inputs) AS inputs,
+			(SELECT count(*) FROM merges) AS merges,
+			(SELECT count(*) FROM graph_edges WHERE kind='line-material') AS material_participants,
+			(SELECT count(*) FROM graph_operations) AS operations,
+			(SELECT count(*) FROM outcomes) AS outcomes
+			FROM line_inputs i CROSS JOIN merges m`,
+			}),
+		);
+		expect(JSON.parse(result)).toEqual({
+			selector_type: "group",
+			item_uid: null,
+			group_name: "Pigments",
+			distance: "close",
+			target_selector_type: "group",
+			target_item_uid: null,
+			target_group_name: "Pigments",
+			result_item_uid: "D",
+			memberships: 2,
+			inputs: 1,
+			merges: 1,
+			material_participants: 2,
+			operations: 2,
+			outcomes: 1,
+		});
+		const members = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 3,
+				kind: "query",
+				format: "jsonl",
+				params: [
+					"Pigments",
+				],
+				query: "SELECT item_uid,membership_index,source_json FROM item_groups WHERE group_name=? ORDER BY item_uid",
+			}),
+		);
+		expect(members.split("\n").map((row) => JSON.parse(row))).toEqual([
+			{
+				item_uid: "B",
+				membership_index: 0,
+				source_json: JSON.stringify([
+					"items",
+					"B",
+					"groups",
+					0,
+				]),
+			},
+			{
+				item_uid: "C",
+				membership_index: 0,
+				source_json: JSON.stringify([
+					"items",
+					"C",
+					"groups",
+					0,
+				]),
+			},
+		]);
+	} finally {
+		await Effect.runPromise(owner.closeFx);
+	}
+});

@@ -11,6 +11,7 @@ import { TimerSection } from "~/item-authoring/ui/TimerSection";
 import { getRouteApi } from "@tanstack/react-router";
 import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
+import { GroupsSection } from "~/item-authoring/ui/GroupsSection";
 import { MergesSection } from "~/item-authoring/ui/MergesSection";
 import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
 import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
@@ -34,6 +35,7 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 						return <ArtworkSection />;
 					})
 					.with("lighting", () => <LightingSection />)
+					.with("groups", () => <GroupsSection />)
 					.with("merges", () => {
 						return <MergesSection />;
 					})

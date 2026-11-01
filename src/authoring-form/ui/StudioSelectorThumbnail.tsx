@@ -1,0 +1,41 @@
+import { Tags } from "lucide-react";
+import { match } from "ts-pattern";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+
+/** A Group has its own marker; no member is presented as the required definition. */
+export const StudioSelectorThumbnail = ({
+	selector,
+	items,
+}: {
+	readonly selector: SelectorSchema.Type;
+	readonly items: ReadonlyMap<string, ItemSchema.Type>;
+}) =>
+	match(selector)
+		.with(
+			{
+				type: "item",
+			},
+			({ itemUid }) => (
+				<StudioItemThumbnail
+					size="md"
+					className="rounded-md"
+					materialUid={items.get(itemUid)?.artwork.materialUid ?? ""}
+				/>
+			),
+		)
+		.with(
+			{
+				type: "group",
+			},
+			() => (
+				<span
+					className="grid size-18 shrink-0 place-items-center rounded-md bg-canvas/70 text-accent"
+					data-ui="StudioGroupThumbnail"
+				>
+					<Tags className="size-9" />
+				</span>
+			),
+		)
+		.exhaustive();
