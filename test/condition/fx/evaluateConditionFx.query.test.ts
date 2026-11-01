@@ -5,11 +5,15 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
+import { startFx } from "~/game-start/fx/startFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
-import { whenFx } from "~/production-condition/fx/whenFx";
+import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
+import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import type { z } from "zod";
 
 const config = GameConfigSchema.parse({
 	materials: [
@@ -32,8 +36,8 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		id: "game:when-test",
-		title: "When test",
+		id: "game:condition-query-test",
+		title: "Condition query test",
 		board: {
 			width: 10,
 			height: 10,
@@ -100,9 +104,46 @@ const placeItemFx = ({
 	});
 };
 
+const evaluateQueryFx = ({
+	origin,
+	rule,
+}: {
+	readonly origin: BoardLocationSchema.Type;
+	readonly rule: z.input<RuleSchema>;
+}) =>
+	evaluateConditionFx({
+		origin,
+		conditionUid: "query",
+		definitions: {
+			uid: "source",
+			ruleSets: [
+				RuleSetSchema.parse({
+					uid: "query",
+					title: "Query",
+					rules: [
+						rule,
+					],
+				}),
+			],
+			conditions: [
+				{
+					uid: "query",
+					title: "Query",
+					ruleSets: [
+						{
+							ruleSetUid: "query",
+							not: false,
+						},
+					],
+				},
+			],
+		},
+	}).pipe(Effect.map(({ active }) => active));
+
 it("evaluates exists, exact count, and inclusive range over matching identities", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
+			yield* startFx();
 			const origin = yield* placeItemFx({
 				id: "origin",
 				itemUid: "source",
@@ -163,7 +204,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					},
 				},
 			});
-			const exists = yield* whenFx({
+			const exists = yield* evaluateQueryFx({
 				origin: {
 					scope: "board",
 					space: readSpaceInstanceIdFn({
@@ -171,7 +212,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					}),
 					position: origin.location.position,
 				},
-				when: {
+				rule: {
 					query: {
 						distance: "far" as const,
 						selector: {
@@ -182,7 +223,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					type: "exists",
 				},
 			});
-			const count = yield* whenFx({
+			const count = yield* evaluateQueryFx({
 				origin: {
 					scope: "board",
 					space: readSpaceInstanceIdFn({
@@ -190,7 +231,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					}),
 					position: origin.location.position,
 				},
-				when: {
+				rule: {
 					count: 3,
 					query: {
 						distance: "far" as const,
@@ -202,7 +243,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					type: "count",
 				},
 			});
-			const range = yield* whenFx({
+			const range = yield* evaluateQueryFx({
 				origin: {
 					scope: "board",
 					space: readSpaceInstanceIdFn({
@@ -210,7 +251,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					}),
 					position: origin.location.position,
 				},
-				when: {
+				rule: {
 					max: 1,
 					min: 1,
 					query: {
@@ -223,7 +264,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					type: "range",
 				},
 			});
-			const rejected = yield* whenFx({
+			const rejected = yield* evaluateQueryFx({
 				origin: {
 					scope: "board",
 					space: readSpaceInstanceIdFn({
@@ -231,7 +272,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					}),
 					position: origin.location.position,
 				},
-				when: {
+				rule: {
 					count: 4,
 					query: {
 						distance: "far" as const,
@@ -325,7 +366,7 @@ it.each([
 ])(
 	"evaluates one-sided count bounds inclusively at $quantity matching items with $bounds",
 	({ quantity, bounds, accepted }) => {
-		const when = RangeSchema.parse({
+		const rule = RangeSchema.parse({
 			type: "range",
 			query: {
 				distance: "far",
@@ -338,6 +379,7 @@ it.each([
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				yield* startFx();
 				for (let index = 0; index < quantity; index++) {
 					yield* placeItemFx({
 						id: `tree-${index}`,
@@ -354,7 +396,7 @@ it.each([
 						},
 					});
 				}
-				return yield* whenFx({
+				return yield* evaluateQueryFx({
 					origin: {
 						scope: "board",
 						space: readSpaceInstanceIdFn({
@@ -365,7 +407,7 @@ it.each([
 							y: 5,
 						},
 					},
-					when,
+					rule,
 				});
 			}).pipe(
 				useGameFx({

@@ -14,7 +14,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import { whenFx } from "~/production-condition/fx/whenFx";
+import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
@@ -209,13 +209,12 @@ it("separates hidden sleeping material from live nested rooms and evaluates rule
 			for (const item of items)
 				facts.set(
 					item.id,
-					yield* whenFx({
+					yield* evaluateConditionFx({
+						definitions: authoredDefinition,
+						conditionUid: "condition:in-stack",
 						origin: boardFn(),
 						subjectItemId: item.id,
-						when: {
-							type: "in-stack",
-						},
-					}),
+					}).pipe(Effect.map(({ active }) => active)),
 				);
 			const present = yield* queryFx({
 				origin: boardFn(),

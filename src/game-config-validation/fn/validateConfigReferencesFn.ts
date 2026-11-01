@@ -20,7 +20,6 @@ import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionField
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import type { CounterTargetSchema } from "~/counter/schema/CounterTargetSchema";
-import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
@@ -51,30 +50,6 @@ const validateSelectorReferenceFn = ({
 			referenceId: selector.itemUid,
 		} satisfies GameDiagnosticSchema.Type,
 	];
-};
-
-const validateWhenReferenceFn = ({
-	config,
-	when,
-	path,
-	source,
-}: {
-	config: GameConfig;
-	when: WhenSchema.Type;
-	path: DiagnosticPathSchema.Type;
-	source?: string;
-}) => {
-	if (when.type === "in-stack") return [];
-	return validateSelectorReferenceFn({
-		config,
-		selector: when.query.selector,
-		path: [
-			...path,
-			"query",
-			"selector",
-		],
-		source,
-	});
 };
 
 const validateLineReferencesFn = ({
@@ -428,9 +403,9 @@ const validateItemLogicReferencesFn = ({
 			)
 				continue;
 			diagnostics.push(
-				...validateWhenReferenceFn({
+				...validateSelectorReferenceFn({
 					config,
-					when: rule,
+					selector: rule.query.selector,
 					path: [
 						"items",
 						itemUid,
@@ -438,6 +413,8 @@ const validateItemLogicReferencesFn = ({
 						setIndex,
 						"rules",
 						ruleIndex,
+						"query",
+						"selector",
 					],
 					source,
 				}),

@@ -8,8 +8,9 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { whenFx } from "~/production-condition/fx/whenFx";
+import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -58,6 +59,13 @@ it.each([
 		} as const;
 		const config = GameConfigSchema.parse({
 			...inputRuntimeTestConfig,
+			start: {
+				...inputRuntimeTestConfig.start,
+				initialSpaceUids: [
+					...inputRuntimeTestConfig.start.initialSpaceUids,
+					"remote",
+				],
+			},
 			items: {
 				...inputRuntimeTestConfig.items,
 				workshop: {
@@ -82,7 +90,7 @@ it.each([
 									},
 								},
 							],
-							enable: "condition:fixture:whenFx.materialLifecycle:0:enable",
+							enable: "condition:material-present",
 						},
 					],
 					production: {
@@ -102,7 +110,7 @@ it.each([
 					ruleSets: [
 						...inputRuntimeTestConfig.items.workshop.ruleSets,
 						{
-							uid: "ruleset:fixture:whenFx.materialLifecycle:0:enable",
+							uid: "ruleset:material-present",
 							title: "enable gate",
 							rules: [
 								{
@@ -116,11 +124,11 @@ it.each([
 					conditions: [
 						...inputRuntimeTestConfig.items.workshop.conditions,
 						{
-							uid: "condition:fixture:whenFx.materialLifecycle:0:enable",
+							uid: "condition:material-present",
 							title: "enable gate",
 							ruleSets: [
 								{
-									ruleSetUid: "ruleset:fixture:whenFx.materialLifecycle:0:enable",
+									ruleSetUid: "ruleset:material-present",
 									not: false,
 								},
 							],
@@ -131,6 +139,7 @@ it.each([
 		});
 		Effect.runSync(
 			Effect.gen(function* () {
+				yield* startFx();
 				yield* spawnItemFx({
 					id: target.ownerItemId,
 					itemUid: "workshop",
@@ -139,7 +148,9 @@ it.each([
 				const checkPresenceFx = (expected: boolean) =>
 					Effect.gen(function* () {
 						expect(
-							yield* whenFx({
+							yield* evaluateConditionFx({
+								definitions: config.items.workshop,
+								conditionUid: "condition:material-present",
 								origin:
 									distance === "spaces"
 										? {
@@ -149,11 +160,7 @@ it.each([
 												}),
 											}
 										: workshopLocation,
-								when: {
-									type: "exists",
-									query,
-								},
-							}),
+							}).pipe(Effect.map(({ active }) => active)),
 						).toBe(expected);
 					});
 				yield* checkPresenceFx(false);

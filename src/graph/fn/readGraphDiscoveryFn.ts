@@ -90,11 +90,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 					({ query }) => query.distance,
 				)
-				.otherwise(() =>
-					annotations.condition?.type === "in-stack"
-						? undefined
-						: annotations.condition?.query.distance,
-				),
+				.otherwise(() => annotations.condition?.query.distance),
 		);
 	return {
 		id: edge.id,

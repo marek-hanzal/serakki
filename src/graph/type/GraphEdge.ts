@@ -1,8 +1,7 @@
 import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
-import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { RuleSchema } from "~/production-action/schema/RuleSchema";
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import type { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import type { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
@@ -24,8 +23,12 @@ export interface GraphEdge {
 		readonly influenceIndex?: number;
 		readonly not?: boolean;
 		readonly input?: InputSchema.Type;
-		readonly rule?: RuleSchema.Type;
-		readonly condition?: WhenSchema.Type;
+		readonly condition?: Extract<
+			RuleSchema.Type,
+			{
+				readonly type: "exists" | "count" | "range";
+			}
+		>;
 		readonly counterRule?: CounterRuleSchema.Type;
 		readonly outcome?: OutcomeSchema.Type;
 		readonly setId?: string;

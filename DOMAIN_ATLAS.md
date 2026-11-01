@@ -75,9 +75,8 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `production-condition` | Authored runtime condition evaluation | [`src/production-condition/fx/whenFx.ts`](src/production-condition/fx/whenFx.ts) |
+| `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`ExistsSchema`](src/production-condition/schema/ExistsSchema.ts), [`CountSchema`](src/production-condition/schema/CountSchema.ts), [`RangeSchema`](src/production-condition/schema/RangeSchema.ts), [`InStackSchema`](src/production-condition/schema/InStackSchema.ts), [`formatConditionRangeFn`](src/production-condition/fn/formatConditionRangeFn.ts) |
 | `outcome` | Typed Item/Move/Space/Space-reset/Playlist outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](src/outcome/fx/resolveOutcomeTableFx.ts) |
-| `production-action` | Boolean action rule evaluation | [`src/production-action/fx/resolveActionRuleFx.ts`](src/production-action/fx/resolveActionRuleFx.ts) |
 | `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fx/resolveInputRunFx.ts`](src/production-input/fx/resolveInputRunFx.ts) |
 | `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](src/production-line/README.md) |
 | `production-job` | Queue, reservation, start, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](src/production-job/fx/enqueueLineFx.ts) |

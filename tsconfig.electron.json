@@ -51,7 +51,6 @@
 		"src/item-placement",
 		"src/item-merge",
 		"src/space-action",
-		"src/production-action",
 		"src/production-condition",
 		"src/production-delivery",
 		"src/production-input",

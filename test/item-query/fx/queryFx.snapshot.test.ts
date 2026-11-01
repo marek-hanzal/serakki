@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { queryFx } from "~/item-query/fx/queryFx";
-import { whenFx } from "~/production-condition/fx/whenFx";
 import {
 	boardFn,
 	inputFn,
@@ -156,13 +155,6 @@ describe("physical query snapshot ownership", () => {
 				origin: boardFn(),
 				candidates: "physical",
 				query,
-			}),
-			whenFx({
-				origin: boardFn(),
-				when: {
-					type: "exists",
-					query,
-				},
 			}),
 		];
 		for (const effect of effects) {
