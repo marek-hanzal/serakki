@@ -1,7 +1,6 @@
 import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { compareGameDirectorySourcesFn } from "~/game-catalog/fn/compareGameDirectorySourcesFn";
 import { Effect } from "effect";
-import { SerakkiVersionIncompatibleError } from "~/application-version/error/SerakkiVersionIncompatibleError";
 import { readGameDirectoryDescriptorFn } from "~/game-catalog/fn/readGameDirectoryDescriptorFn";
 import { type GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -13,7 +12,6 @@ export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandida
 	const candidates = [
 		...files,
 	].sort((left, right) => compareGameDirectorySourcesFn(left.source, right.source));
-	let incompatibility: SerakkiVersionIncompatibleError | undefined;
 	for (const file of candidates) {
 		const result = yield* Effect.result(
 			Effect.try({
@@ -30,7 +28,6 @@ export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandida
 						descriptor,
 						payload: {
 							version: descriptor.version,
-							serakki: descriptor.serakki,
 							config,
 							resources: file.resources,
 							resourceAccess:
@@ -44,9 +41,6 @@ export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandida
 			}),
 		);
 		if (result._tag === "Success") return result.success;
-		if (result.failure instanceof SerakkiVersionIncompatibleError)
-			incompatibility ??= result.failure;
 	}
-	if (incompatibility !== undefined) return yield* Effect.fail(incompatibility);
 	return undefined;
 });

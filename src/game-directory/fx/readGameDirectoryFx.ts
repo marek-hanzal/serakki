@@ -37,7 +37,7 @@ export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 						cause,
 					}),
 	});
-	const diagnostics = yield* admitGamePackFx(pack);
+	yield* admitGamePackFx(pack);
 	if (expectedPackageId !== undefined && expectedPackageId !== pack.projectId)
 		return yield* Effect.fail(
 			new Error(
@@ -62,7 +62,5 @@ export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 				title: resource.title,
 			},
 		})),
-		json: 1,
-		diagnostics,
 	} satisfies GameDirectory;
 });

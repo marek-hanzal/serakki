@@ -1,5 +1,4 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import type { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 
@@ -19,6 +18,4 @@ export interface GameDirectory {
 			readonly metadata: ResourceMetadataSchema.Type;
 		}
 	>;
-	readonly json: number;
-	readonly diagnostics: GameDiagnosticsSchema.Type;
 }
