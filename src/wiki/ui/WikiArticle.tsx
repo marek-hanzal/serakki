@@ -1,4 +1,5 @@
 import { FileText, List } from "lucide-react";
+import navigation from "../../../wiki/navigation.json";
 import type { WikiDocument } from "../type/WikiDocument";
 
 export function WikiArticle({
@@ -8,6 +9,12 @@ export function WikiArticle({
 	readonly document: WikiDocument;
 	readonly html: string;
 }) {
+	const category = navigation.find((entry) =>
+		entry.groups.some((group) => group.pages.some((page) => page.slug === document.slug)),
+	);
+	const group = category?.groups.find((entry) =>
+		entry.pages.some((page) => page.slug === document.slug),
+	);
 	return (
 		<div
 			data-ui="WikiArticle"
@@ -16,9 +23,7 @@ export function WikiArticle({
 			<div className="min-w-0">
 				<div className="mb-8 flex items-center justify-between gap-4 text-xs text-muted-paper">
 					<span className="font-semibold tracking-widest uppercase">
-						{document.slug === "index"
-							? "The shared Serakki library"
-							: document.slug.split("/").join(" / ")}
+						{category?.title ?? "Serakki"} / {group?.title ?? "Guide"}
 					</span>
 					<a
 						href={`/wiki/${document.slug}.md`}
@@ -29,7 +34,7 @@ export function WikiArticle({
 					</a>
 				</div>
 				<article
-					className="wiki-document"
+					className="wiki-document max-w-[76ch]"
 					dangerouslySetInnerHTML={{
 						__html: html,
 					}}

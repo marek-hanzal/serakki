@@ -8,6 +8,14 @@
 					{
 						"slug": "index",
 						"title": "Overview"
+					},
+					{
+						"slug": "engine/game",
+						"title": "Playing Serakki"
+					},
+					{
+						"slug": "engine/config",
+						"title": "Shape your world"
 					}
 				]
 			}
@@ -17,89 +25,61 @@
 		"title": "Studio",
 		"groups": [
 			{
-				"title": "Agent handbook",
+				"title": "Make a world",
 				"pages": [
 					{
 						"slug": "studio/overview",
-						"title": "Start here"
+						"title": "Start in Studio"
 					},
 					{
 						"slug": "studio/authoring",
-						"title": "Saved project authoring"
+						"title": "Items and Spaces"
 					},
 					{
 						"slug": "studio/board",
-						"title": "Live Board verification"
+						"title": "Try your world"
 					}
 				]
 			},
 			{
-				"title": "Designing worlds",
+				"title": "Build behavior",
 				"pages": [
 					{
 						"slug": "studio/gameplay",
-						"title": "Core model"
+						"title": "Actions and timing"
 					},
 					{
-						"slug": "studio/patterns",
-						"title": "What you can build"
-					}
-				]
-			}
-		]
-	},
-	{
-		"title": "Engine",
-		"groups": [
-			{
-				"title": "Reference",
-				"pages": [
-					{
-						"slug": "engine/game",
-						"title": "Gameplay contract"
+						"slug": "studio/outcomes",
+						"title": "Outcomes"
 					},
 					{
-						"slug": "engine/config",
-						"title": "Game authoring"
-					}
-				]
-			}
-		]
-	},
-	{
-		"title": "Engineering",
-		"groups": [
-			{
-				"title": "Design",
-				"pages": [
-					{
-						"slug": "engineering/architecture",
-						"title": "Architecture"
-					},
-					{
-						"slug": "engineering/domain-atlas",
-						"title": "Domain atlas"
-					},
-					{
-						"slug": "engineering/code-grammar",
-						"title": "Code grammar"
+						"slug": "studio/rules",
+						"title": "Rules and Conditions"
 					}
 				]
 			},
 			{
-				"title": "Development",
+				"title": "Examples",
 				"pages": [
 					{
-						"slug": "engineering/development",
-						"title": "Development"
+						"slug": "studio/patterns",
+						"title": "Choose a mechanic"
 					},
 					{
-						"slug": "engineering/testing",
-						"title": "Testing and validation"
+						"slug": "studio/examples/lever-door",
+						"title": "A lever opens a door"
 					},
 					{
-						"slug": "engineering/version",
-						"title": "Version and external data contract"
+						"slug": "studio/examples/water-pipe",
+						"title": "Water fills a pipe"
+					},
+					{
+						"slug": "studio/examples/hammer-house",
+						"title": "A hammer builds a house"
+					},
+					{
+						"slug": "studio/examples/living-space",
+						"title": "A Space comes alive"
 					}
 				]
 			}

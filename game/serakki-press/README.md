@@ -240,7 +240,7 @@ remain for reference, and superseded material has a recovery archive outside Git
 Keep channel copy and delivery records under `.pr/` / `.steam/`. Keep raw footage
 in a persistent archive outside Git and generated exports/evidence under `.out/`.
 Studio Build writes the existing ignored `build/` output. See
-[development commands](../../wiki/engineering/development.md) for validation, Build and Preview.
+[development commands](../../wiki/_internal/engineering/development.md) for validation, Build and Preview.
 
 ```sh
 argc build-game --project game/serakki-press

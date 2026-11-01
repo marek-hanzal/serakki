@@ -1,30 +1,22 @@
-# Serakki knowledge
+# Make your next “what if?”
 
-Build a world, understand its rules, and find the exact operation you need. This library brings Studio workflows, engine semantics, and the project's engineering contracts into one place.
+Serakki is a game of Items, places, and surprising interactions. Studio lets you build those interactions yourself.
 
-## Choose your starting point
+## What do you want to do?
 
-- **Create with an agent:** start with the [Studio handbook](studio/overview.md), then read [saved authoring workflows](studio/authoring.md).
-- **Design interactions:** explore [gameplay recipes](studio/gameplay.md) and [world design patterns](studio/patterns.md).
-- **Understand the engine:** read the [gameplay contract](engine/game.md) and [portable configuration reference](engine/config.md).
-- **Develop Serakki:** follow the [development guide](engineering/development.md), [architecture](engineering/architecture.md), and [domain atlas](engineering/domain-atlas.md).
+| Your goal | Start here |
+| --- | --- |
+| Learn the controls | [Playing Serakki](engine/game.md) |
+| Make a first world | [Start in Studio](studio/overview.md) |
+| Choose what an action does | [Outcomes](studio/outcomes.md) |
+| Make something react to its surroundings | [Rules and Conditions](studio/rules.md) |
+| Build a specific mechanic | [Examples](studio/patterns.md) |
 
-## Search the whole library
+## Try a mechanic
 
-Search matches article titles, heading paths, and complete section content. Use the names you see in Studio, such as Production, Condition, Influence, Counter, or Space. Results link directly to the matching section.
+- **A lever opens a door.** [Connect a player action to a Reaction.](studio/examples/lever-door.md)
+- **Water fills a pipe.** [Pass a signal through neighboring Items.](studio/examples/water-pipe.md)
+- **A hammer builds a house.** [Make a Merge spend nearby materials.](studio/examples/hammer-house.md)
+- **A Space comes alive.** [Spawn wildlife and let a beacon change the atmosphere.](studio/examples/living-space.md)
 
-## Read with an agent
-
-Every article has a Markdown source link. [Search in Markdown](/wiki/search.md?q=production&limit=6) to fetch relevant sections directly, then follow the returned links for more context. The endpoint accepts `q` and an optional `limit` from 1 to 12 (default 6), and returns at most 16 KiB. The [wiki index](llms.txt) is a navigation index for the library. Desktop Studio also bundles the handbook for its MCP `knowledge` and `knowledge_search` tools, keeping its instructions available offline and tied to that application build.
-
-## Keep images beside the article
-
-Use an ordinary relative image reference. Store screenshots and diagrams beside their article or in a nearby `assets/` directory. The website build publishes those files together with the prose; no separate image upload is needed.
-
-![The same source feeds the wiki and the Studio handbook.](assets/knowledge-flow.svg)
-
-## One authored source
-
-The Markdown files in `wiki/` are canonical. The browser's HTML, search index, Markdown downloads, and bundled MCP handbook are projections of those files. Navigation has a primary category and one group level; article paths determine their URLs.
-
-`README.md` and `AGENTS.md` remain repository entry points. Local domain READMEs stay beside their owners as source-navigation maps, and link to the semantic contracts in this library.
+> **Start small.** Build one interaction, try it on the Board, then add the next rule.

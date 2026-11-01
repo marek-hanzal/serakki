@@ -1,6 +1,6 @@
 # Serakki testing and validation
 
-This is the canonical contract for test necessity, permanent scenarios, task validation, development validation authority and validation evidence. Read it before planning or performing validation, or adding or changing tests. [AGENTS.md](../../AGENTS.md) owns general work and review; [CODE_GRAMMAR.md](code-grammar.md) owns implementation grammar and [ARCHITECTURE.md](architecture.md) owns runtime boundaries. Actual commands remain in [Argcfile.sh](../../Argcfile.sh); [DEVELOPMENT.md](development.md) owns their operation and delivery flow.
+This is the canonical contract for test necessity, permanent scenarios, task validation, development validation authority and validation evidence. Read it before planning or performing validation, or adding or changing tests. [AGENTS.md](../../../AGENTS.md) owns general work and review; [CODE_GRAMMAR.md](code-grammar.md) owns implementation grammar and [ARCHITECTURE.md](architecture.md) owns runtime boundaries. Actual commands remain in [Argcfile.sh](../../../Argcfile.sh); [DEVELOPMENT.md](development.md) owns their operation and delivery flow.
 
 Tests are fast risk feedback, not a coverage project. The existing local suite remains in use. A small test kernel, E2E-only validation or a few selected scenarios do not replace that suite or its current closing gates. This contract does not authorize a broad audit, deletion, disabling or bypass of existing tests and gates.
 
@@ -29,7 +29,7 @@ The independent reviewer checks necessity, the named failure, the proof gap and 
 - Keep scenarios readable. Around 250 lines is a review signal; move non-trivial fixtures beside `Foo.test.ts` under `Foo.test/`, without a global fixture DSL.
 - Search the owning suites first. Do not duplicate an existing proof; delete an older scenario when a new one subsumes it.
 - Test private `*Fn` helpers through their owner's public behavior. Extract and test a standalone pure operation only when it owns an independent contract rather than to make an implementation detail importable.
-- Do not add source-text or custom-AST policy tests for names, calls, copy, token spelling or topology; these are checked through the existing grammar, dependency tools and review. The layout, accessibility and motion exclusions in [AGENTS.md](../../AGENTS.md) still apply to tests: accessibility-only behavior is not a new regression to cover.
+- Do not add source-text or custom-AST policy tests for names, calls, copy, token spelling or topology; these are checked through the existing grammar, dependency tools and review. The layout, accessibility and motion exclusions in [AGENTS.md](../../../AGENTS.md) still apply to tests: accessibility-only behavior is not a new regression to cover.
 
 ## Validate the task at the actual boundary
 
@@ -47,7 +47,7 @@ Before a mutation, verify the actual development resource identity, the planned 
 
 Workspace names are neither permission nor security isolation. Verify the actual targets and impact; shared state or full-account credentials do not establish an already fenced development environment. This authority excludes production, other workspaces, data outside the actual development validation scope and uncoordinated interference with another active run. It does not authorize broad provider/account mutation, shared DNS or state-backend changes, or a Stripe account reset.
 
-Use the current [Argcfile.sh](../../Argcfile.sh) operations and review the concrete source/infrastructure operation plan against those verified targets. After that review, the agent may confirm a necessary interactive plan prompt within the standing development mandate; no new human permission or separate review checkpoint is added for each step. This contract introduces no guard bypass or auto-approval mechanism. Development access grants no unrelated product/source/backlog work or operations outside the development validation scope above. Publishing a release or any non-development rollout requires separate authorization. Beta, additional test hosts and new workspaces remain outside this decision.
+Use the current [Argcfile.sh](../../../Argcfile.sh) operations and review the concrete source/infrastructure operation plan against those verified targets. After that review, the agent may confirm a necessary interactive plan prompt within the standing development mandate; no new human permission or separate review checkpoint is added for each step. This contract introduces no guard bypass or auto-approval mechanism. Development access grants no unrelated product/source/backlog work or operations outside the development validation scope above. Publishing a release or any non-development rollout requires separate authorization. Beta, additional test hosts and new workspaces remain outside this decision.
 
 Role assignments still apply. A read-only reviewer may establish the need for a development operation; the implementation or validation role performs the mutation. Standing development access does not turn a read-only review into an implementation or infrastructure task.
 
@@ -57,7 +57,7 @@ Record the target source SHA and relevant frozen inputs; include build/artifact 
 
 Report the expected and actual product state and distinguish source inference, deterministic/synthetic or mocked proof, native execution, generated output and hosted/live observation. State the scope and limits rather than promoting one evidence type into another. Report failures, hangs, skips and unavailable platforms honestly; separate an environment, fixture, collection or infrastructure failure from a demonstrated product regression. An empty log alone is not exit evidence.
 
-Keep generated diagnostics and temporary probes under repository `.out/`, with browser screenshots, traces and snapshots under `.out/playwright/`, as required by [AGENTS.md](../../AGENTS.md). Never commit those artifacts; remove probes when their work is done.
+Keep generated diagnostics and temporary probes under repository `.out/`, with browser screenshots, traces and snapshots under `.out/playwright/`, as required by [AGENTS.md](../../../AGENTS.md). Never commit those artifacts; remove probes when their work is done.
 
 ## Local, platform and release validation
 

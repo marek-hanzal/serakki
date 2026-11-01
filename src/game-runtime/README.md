@@ -2,7 +2,7 @@
 
 This map covers the live-game island. `game-runtime` is the canonical mutable state owner; the neighboring roots own time, persistence, session execution, package lifecycle, and downstream facts. This README does not make them one domain.
 
-Gameplay meaning remains in [`GAME.MD`](../../wiki/engine/game.md). Use [`DOMAIN_ATLAS.md`](../../wiki/engineering/domain-atlas.md) for the wider repository.
+Gameplay meaning remains in [`GAME.MD`](../../wiki/_internal/engine/game.md). Use [`DOMAIN_ATLAS.md`](../../wiki/_internal/engineering/domain-atlas.md) for the wider repository.
 
 ## `game-runtime`
 
@@ -52,7 +52,7 @@ Runtime and State also carry monotonic `entrySeen`: omission means false and pro
 
 `stack` is an ownership location pointing from one sleeping predecessor to its immediate successor. [`readRuntimeStackFn`](fn/readRuntimeStackFn.ts) reads this canonical chain; there is no saved reverse index. Aggregate validation rejects shared/dangling successors, combined ownership cycles and more than 64 forms. [`item-stack`](../item-stack/fx/createItemStackRuntimeFx.ts) owns push/pop and binds concrete Stack/Restore mutations through `ItemStackFx` at `GameRuntimeLayerFx`. Production abort underneath that cleanup does not dispatch authored reactions. Its bounded diagnostic ledger is session reporting state, not gameplay truth. Permanent identity retirement discards attached predecessors through [`discardRuntimeStackFx`](fx/discardRuntimeStackFx.ts); Restore detaches the predecessor before outgoing cleanup.
 
-Query hiding follows physical material ancestry only. The authored in-stack fact additionally follows Inventory ownership; neither suspends live Inventory simulation. See [GAME.MD](../../wiki/engine/game.md#reversible-item-stacks) for the distinct gameplay policies.
+Query hiding follows physical material ancestry only. The authored in-stack fact additionally follows Inventory ownership; neither suspends live Inventory simulation. See [GAME.MD](../../wiki/_internal/engine/game.md#reversible-item-stacks) for the distinct gameplay policies.
 
 ## Neighboring owners
 

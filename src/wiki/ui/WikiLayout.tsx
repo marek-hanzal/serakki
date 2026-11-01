@@ -50,7 +50,7 @@ export function WikiLayout() {
 						className="flex items-center gap-2 text-sm font-semibold"
 					>
 						<BookOpen className="size-4 text-accent" />
-						Knowledge
+						Wiki
 					</Link>
 				</div>
 				<a
@@ -125,11 +125,7 @@ export function WikiLayout() {
 						))}
 					</nav>
 					<p className="mt-10 border-t border-border-paper pt-4 text-[11px] leading-5 text-muted-paper">
-						Studio workflows.
-						<br />
-						Engine reference.
-						<br />
-						One shared library.
+						Play. Make. Experiment.
 					</p>
 				</aside>
 				<main className="min-w-0">
@@ -161,7 +157,6 @@ export function WikiLayout() {
 									className="mb-3 block rounded-xl border border-border-paper bg-white/30 p-5 hover:border-accent-paper/45"
 								>
 									<p className="mb-2 text-[11px] text-muted-paper">
-										{document.slug.split("/")[0]} /{" "}
 										{section.path.slice(0, -1).join(" / ") || document.title}
 									</p>
 									<p className="mb-2 text-lg font-semibold text-accent-paper">

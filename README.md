@@ -6,7 +6,7 @@
 
 Serakki is an offline desktop economy game about merging items and building production chains. Its Studio lets authors create portable projects and test them on the same engine players use. Build compiles private Studio projects into one pack.json and flat media files, shared by desktop and web Game.
 
-The [hosted Hub, Game and Studio applications](wiki/engineering/architecture.md) reuse that engine and Studio, storing private file payloads in S3 and account/access and request-admission metadata in PostgreSQL. [Development](wiki/engineering/development.md) owns local preview and deployment commands.
+The [hosted Hub, Game and Studio applications](wiki/_internal/engineering/architecture.md) reuse that engine and Studio, storing private file payloads in S3 and account/access and request-admission metadata in PostgreSQL. [Development](wiki/_internal/engineering/development.md) owns local preview and deployment commands.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ argc dev --project game/serakki --project game/serakki-mini
 ```
 
 The mise postinstall hook runs `argc install`, which installs JavaScript dependencies
-and the available host Terraform provider binaries. See [setup details](wiki/engineering/development.md).
+and the available host Terraform provider binaries. See [setup details](wiki/_internal/engineering/development.md).
 
 Run `argc --help` to discover commands and `argc check --project game/serakki --project game/serakki-mini` for the complete repository gate. [`Argcfile.sh`](Argcfile.sh) owns their definitions.
 
@@ -26,16 +26,18 @@ Run `argc --help` to discover commands and `argc check --project game/serakki --
 
 | Looking for | Read |
 | --- | --- |
-| Development, previews, packaging, and releases | [`DEVELOPMENT.md`](wiki/engineering/development.md) |
-| Test ownership, validation, and evidence | [`TESTING.md`](wiki/engineering/testing.md) |
+| Playing and creating worlds | [Public wiki source](wiki/index.md) |
+| Local engineering and MCP knowledge | [Technical index](wiki/_internal/README.md) |
+| Development, previews, packaging, and releases | [`DEVELOPMENT.md`](wiki/_internal/engineering/development.md) |
+| Test ownership, validation, and evidence | [`TESTING.md`](wiki/_internal/engineering/testing.md) |
 | Products and included content | [`PRODUCT.md`](PRODUCT.md) |
-| Gameplay rules | [`GAME.MD`](wiki/engine/game.md) |
-| Game projects, Studio authoring, validation, and CLI import/build | [`CONFIG.md`](wiki/engine/config.md) |
-| Runtime, Electron, persistence, security, and delivery | [`ARCHITECTURE.md`](wiki/engineering/architecture.md) |
-| Versions, saves, and playable game directories | [`VERSION.md`](wiki/engineering/version.md) |
+| Gameplay rules | [`GAME.MD`](wiki/_internal/engine/game.md) |
+| Game projects, Studio authoring, validation, and CLI import/build | [`CONFIG.md`](wiki/_internal/engine/config.md) |
+| Runtime, Electron, persistence, security, and delivery | [`ARCHITECTURE.md`](wiki/_internal/engineering/architecture.md) |
+| Versions, saves, and playable game directories | [`VERSION.md`](wiki/_internal/engineering/version.md) |
 | Application license and privacy information | [`EULA.md`](EULA.md), [`PRIVACY.md`](PRIVACY.md) |
-| An owning domain or its local map | [`DOMAIN_ATLAS.md`](wiki/engineering/domain-atlas.md) |
+| An owning domain or its local map | [`DOMAIN_ATLAS.md`](wiki/_internal/engineering/domain-atlas.md) |
 | Studio MCP tools and graph queries | [`src/authoring-mcp/README.md`](src/authoring-mcp/README.md), [`src/graph/README.md`](src/graph/README.md) |
-| Agent workflow and implementation rules | [`AGENTS.md`](AGENTS.md), [`CODE_GRAMMAR.md`](wiki/engineering/code-grammar.md) |
+| Agent workflow and implementation rules | [`AGENTS.md`](AGENTS.md), [`CODE_GRAMMAR.md`](wiki/_internal/engineering/code-grammar.md) |
 
 [`LICENSE`](LICENSE) explains repository terms; [`CREDITS.md`](CREDITS.md) credits the people, tools, and resources behind Serakki.

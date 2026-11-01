@@ -36,7 +36,7 @@ Store publication, Coming Soon, Valve review or the initial game release; full
 Serakki Steam delivery stays separate. Live delivery requires local publisher
 credentials, requests any Valve mobile confirmation and verifies the exact new
 BuildID on `default` before success. See the
-[release flow](../wiki/engineering/development.md#release) for SDK/login setup and evidence limits.
+[release flow](../wiki/_internal/engineering/development.md#release) for SDK/login setup and evidence limits.
 Do not repeat the product name/version as a Markdown headline.
 
 Create it from `TEMPLATE.md` only for an explicitly chosen version.
@@ -57,7 +57,7 @@ Write shipped end state, not commits, PRs, implementation history, refactors,
 or presentation-only cleanup. Fold changes into existing prose, delete stale
 claims, and remove empty sections and template comments.
 
-Before release, verify gameplay against [`GAME.MD`](../wiki/engine/game.md), authoring
-against [`CONFIG.md`](../wiki/engine/config.md), and compatibility against
-[`VERSION.md`](../wiki/engineering/version.md). After release, the file is historical; subsequent
+Before release, verify gameplay against [`GAME.MD`](../wiki/_internal/engine/game.md), authoring
+against [`CONFIG.md`](../wiki/_internal/engine/config.md), and compatibility against
+[`VERSION.md`](../wiki/_internal/engineering/version.md). After release, the file is historical; subsequent
 work belongs to a new explicitly selected version.

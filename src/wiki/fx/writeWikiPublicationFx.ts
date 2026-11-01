@@ -24,6 +24,7 @@ export const writeWikiPublicationFx = Effect.fn("writeWikiPublicationFx")((publi
 				if (!entry.isFile() || entry.name === "navigation.json") continue;
 				const source = join(entry.parentPath, entry.name);
 				const path = relative(sourceRoot, source).split(sep).join("/");
+				if (path.startsWith("_internal/")) continue;
 				const target = join(publicRoot, "wiki", path);
 				await mkdir(dirname(target), {
 					recursive: true,
@@ -46,7 +47,7 @@ export const writeWikiPublicationFx = Effect.fn("writeWikiPublicationFx")((publi
 				[
 					"# Serakki knowledge",
 					"",
-					"> Canonical Studio workflows, engine semantics, and engineering contracts. Read the relevant Markdown documents below. The desktop MCP handbook is bundled with its application build and remains the matching reference for that running Studio.",
+					"> Player guides, Studio instructions, and practical examples. Search for a topic, then read only the relevant Markdown sections.",
 					"",
 					`Search first: ${serakkiIdentity.origin}/wiki/search.md?q=production&limit=6 returns bounded Markdown excerpts. Replace q with short English terms. Each response links to the exact article section and full source; no browser JavaScript or whole-library download is required.`,
 					"",

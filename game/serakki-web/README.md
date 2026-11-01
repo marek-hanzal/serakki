@@ -63,7 +63,7 @@ that founded the American currency. Studio Notes hold the walkthrough and histor
 references. There is no separate Jáchymov source project.
 
 See [website ownership](../../src/site-home/README.md)
-and [development commands](../../wiki/engineering/development.md#landing-inputs-and-demos).
+and [development commands](../../wiki/_internal/engineering/development.md#landing-inputs-and-demos).
 Website output never becomes a new source project.
 
 ## Ghost Inn

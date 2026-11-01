@@ -4,10 +4,16 @@ import { wikiCatalog } from "../constant/wikiCatalog";
 import { readWikiSearchCandidatesFn } from "../fn/readWikiSearchCandidatesFn";
 import { readWikiMarkdownFn } from "../fn/readWikiMarkdownFn";
 
-const sources = import.meta.glob<string>("/wiki/**/*.md", {
-	query: "?raw",
-	import: "default",
-});
+const sources = import.meta.glob<string>(
+	[
+		"/wiki/**/*.md",
+		"!/wiki/_internal/**",
+	],
+	{
+		query: "?raw",
+		import: "default",
+	},
+);
 const byteLimit = 16 * 1024;
 
 /** Return selected source sections, not an LLM-generated answer or a whole-corpus dump. */

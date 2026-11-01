@@ -127,7 +127,7 @@ longer have a hosted account; do not assume a cloud-account notice reaches them.
   Assess actual exposure and choose an effective correction or mitigation; a newer
   dependency version alone is not proof that a shipped product needs a patch.
 - Bind the correction to exact source, dependency and package versions. Follow
-  [TESTING.md](wiki/engineering/testing.md) and [DEVELOPMENT.md](wiki/engineering/development.md) for focused evidence
+  [TESTING.md](wiki/_internal/engineering/testing.md) and [DEVELOPMENT.md](wiki/_internal/engineering/development.md) for focused evidence
   and native packaging verification. Record skipped platforms and unresolved
   risks; a source change alone is not a delivered fix.
 - Give affected users clear version and installation/mitigation instructions.

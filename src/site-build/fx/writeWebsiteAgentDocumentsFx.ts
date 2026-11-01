@@ -106,7 +106,7 @@ function readLlmsIndexFn(origin?: string) {
 		`> ${homeProductFacts.description}`,
 		`This file indexes the homepage's Markdown reference and native legal documents. ${homeProductFacts.experienceStatus} Desktop Studio MCP capabilities are separate from the browser previews.`,
 		"## Product",
-		`- [Serakki knowledge](${serakkiIdentity.origin}/wiki/llms.txt): Studio workflows, engine reference, and canonical technical documentation.`,
+		`- [Serakki knowledge](${serakkiIdentity.origin}/wiki/llms.txt): Player guides, Studio instructions, and practical examples.`,
 		`- [Serakki homepage reference](${serakkiIdentity.origin}/index.md): Account registration, the Mini welcome gift, the full game and Studio with their current offer, and optional community content and MCP.`,
 		"## Enter Serakki",
 		`- [Create an account](${accountOrigin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}): Claim Mini as a welcome gift. ${homeProductFacts.experienceStatus}`,

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/wiki/")({
 	head: () => ({
 		meta: [
 			{
-				title: "Knowledge — Serakki",
+				title: "Wiki — Serakki",
 			},
 		],
 		links: [

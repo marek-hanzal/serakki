@@ -3,7 +3,7 @@
 Working content for the two Steam pages. **Store content stays in draft; do not
 publish it, submit for review, enable Coming Soon, release the game or change
 pricing without explicit owner approval.** Mini build delivery to Steam **test**
-is separately authorized and integrated into [`argc release`](../wiki/engineering/development.md#release);
+is separately authorized and integrated into [`argc release`](../wiki/_internal/engineering/development.md#release);
 its explicit `--live` flag selects `default` through Publisher API instead.
 
 The goal is a complete, polished presentation, including useful optional assets.
