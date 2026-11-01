@@ -10,7 +10,7 @@ export namespace writeGameProjectJsonSchemaFx {
 	}
 }
 
-/** Generates the schema shared by project root and item authoring files. */
+/** Publishes the complete project snapshot schema for portable authoring. */
 export const writeGameProjectJsonSchemaFx = Effect.fn("writeGameProjectJsonSchemaFx")(function* ({
 	output,
 }: writeGameProjectJsonSchemaFx.Props) {
