@@ -58,7 +58,15 @@ const resolveDurationFn = (
 			.exhaustive();
 	}
 	const result = TimeSchema.safeParse(Math.max(0, Math.ceil(scaledDurationMs + adjustmentMs)));
-	return result.success ? result.data : undefined;
+	return match(result)
+		.with(
+			{
+				success: true,
+				data: P.select(),
+			},
+			(data) => data,
+		)
+		.otherwise(() => undefined);
 };
 
 /** One snapshot owns all requirements; an unrepresentable combination admits no new work. */

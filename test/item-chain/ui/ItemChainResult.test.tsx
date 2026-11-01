@@ -1,25 +1,62 @@
 import {
+	constantConditions,
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 // @vitest-environment jsdom
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphNode } from "~/graph/type/GraphNode";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
-vi.mock("~/graph/ui/GraphNodeReference", () => ({
-	GraphNodeReference: ({ id, node }: { readonly id: string; readonly node?: GraphNode }) => (
-		<span
-			data-node-id={id}
-			data-node-title={node?.title}
+vi.mock("~/graph/ui/GraphNodeReference", async (importOriginal) => {
+	const { GraphNodeReference } =
+		await importOriginal<typeof import("~/graph/ui/GraphNodeReference")>();
+	return {
+		GraphNodeReference: ({ id, node }: { readonly id: string; readonly node?: GraphNode }) => (
+			<span
+				data-node-id={id}
+				data-node-title={node?.title}
+			>
+				<GraphNodeReference
+					id={id}
+					node={node}
+				/>
+			</span>
+		),
+	};
+});
+vi.mock("~/studio-entry/ui/useStudioEntry", () => ({
+	useStudioEntry: () => "/my/studio/$projectId",
+}));
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () => <span />,
+}));
+vi.mock("~/ui/ui/ButtonLink", () => ({
+	ButtonLink: ({
+		to,
+		params,
+		search,
+		children,
+	}: {
+		readonly to: string;
+		readonly params?: Readonly<Record<string, string>>;
+		readonly search?: Readonly<Record<string, unknown>>;
+		readonly children: ReactNode;
+	}) => (
+		<a
+			data-to={to}
+			data-params={JSON.stringify(params)}
+			data-search={JSON.stringify(search)}
 		>
-			{id}
-		</span>
+			{children}
+		</a>
 	),
 }));
 vi.mock("~/item-authoring/ui/SelectorDetail", () => ({
@@ -39,7 +76,15 @@ vi.mock("~/graph/ui/GraphOriginLink", () => ({
 }));
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
+		projectId: "project",
 		config: {
+			spaces: [
+				{
+					uid: "A",
+					title: "Room A",
+				},
+			],
+			atmospheres: [],
 			itemById: new Map(
 				[
 					"A",
@@ -48,8 +93,16 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 				].map((uid) => [
 					uid,
 					{
+						...constantConditions,
 						uid,
-						counters: [],
+						lines: [],
+						counters: [
+							{
+								uid: "fuel",
+								name: "fuel",
+								title: "Fuel",
+							},
+						],
 						title: uid,
 						artwork: {
 							materialUid: "art",
@@ -326,4 +379,237 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			.find((node) => node.getAttribute("data-node-id") === influenceId)
 			?.getAttribute("data-node-title"),
 	).toBe("Warmth");
+});
+
+it("keeps Space Line, set and Order conditions in their exact namespace and shows world inputs", () => {
+	const owners = [
+		{
+			kind: "item",
+			id: "item:A",
+			logic: {
+				ownerItemUid: "A",
+			},
+			source: [
+				"items",
+				"A",
+			],
+			to: "./items/$itemUid/detail/$sectionId",
+			params: {
+				itemUid: "A",
+			},
+		},
+		{
+			kind: "space",
+			id: "space:A",
+			logic: {
+				ownerSpaceUid: "A",
+			},
+			source: [
+				"spaces",
+				0,
+			],
+			to: "./spaces/$spaceUid/form/$sectionId",
+			params: {
+				spaceUid: "A",
+			},
+		},
+	] as const;
+	const query = {
+		selector: {
+			type: "item",
+			itemUid: "B",
+		},
+		distance: "any",
+	} as const;
+	const outcome = OutcomeSchema.parse({
+		type: "order",
+		productionUid: "production:recipe",
+		target: {
+			type: "query",
+			query,
+		},
+		...constantOutcomeConditions,
+	});
+	const line = LineSchema.parse({
+		...constantLineConditions,
+		uid: "line",
+		title: "World recipe",
+		input: [
+			{
+				type: "materials",
+				query,
+				mode: "consume",
+				quantity: {
+					min: 1,
+					max: 1,
+				},
+			},
+			{
+				type: "counter",
+				target: {
+					type: "query",
+					query,
+				},
+				counterUid: "fuel",
+				cost: 3,
+			},
+		],
+		outcome: [
+			{
+				...constantOutcomeConditions,
+				weight: 1,
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							outcome,
+						],
+					},
+				],
+			},
+		],
+	});
+	const result: GraphResult = {
+		projectId: "project",
+		revision: 1,
+		status: "yes",
+		truncated: false,
+		reasons: [],
+		expansions: 2,
+		nodes: [
+			{
+				id: "item:B",
+				kind: "item",
+				title: "B",
+				missing: false,
+				source: [
+					"items",
+					"B",
+				],
+			},
+			...owners.flatMap((owner) => [
+				{
+					id: owner.id,
+					kind: owner.kind,
+					title: owner.id,
+					missing: false,
+					source: owner.source,
+				},
+				...constantConditions.conditions.map((condition, index) => ({
+					id: readGraphLogicIdFn({
+						kind: "condition",
+						...owner.logic,
+						uid: condition.uid,
+					}),
+					kind: "condition" as const,
+					title: condition.title,
+					...owner.logic,
+					localUid: condition.uid,
+					missing: false,
+					source: [
+						...owner.source,
+						"conditions",
+						index,
+					],
+				})),
+			]),
+		],
+		edges: owners.map(
+			(owner) =>
+				({
+					id: owner.kind,
+					from: owner.id,
+					to: "item:B",
+					kind: "order-outcome",
+					operationId: owner.kind,
+					source: [
+						...owner.source,
+						"lines",
+						0,
+						"outcome",
+						0,
+						"roll",
+						0,
+						"outcome",
+						0,
+					],
+					annotations: {
+						setIndex: 0,
+						setWeight: 1,
+						rollIndex: 0,
+						rollType: "guaranteed",
+						outcomeIndex: 0,
+						outcome,
+					},
+				}) satisfies GraphEdge,
+		),
+		paths: [],
+		operations: owners.map(
+			(owner) =>
+				({
+					id: owner.kind,
+					kind: "line",
+					owner: owner.id,
+					source: [
+						...owner.source,
+						"lines",
+						0,
+					],
+					data: {
+						...line,
+						uid: `${owner.kind}-line`,
+					},
+				}) satisfies GraphOperation,
+		),
+	};
+	const container = document.createElement("div");
+	container.innerHTML = renderToStaticMarkup(
+		<ItemChainResult
+			itemUid="A"
+			result={result}
+		/>,
+	);
+	for (const owner of owners) {
+		const operation = container.querySelector(`[data-operation-id="${owner.kind}"]`);
+		const set = operation?.querySelector('[data-ui="StudioChainOutputSet"]');
+		const scopes = [
+			operation?.querySelector("dl"),
+			set?.children[1],
+			set?.querySelector('[data-ui="StudioChainRelationship"]')?.lastElementChild,
+		];
+		const expectedIds = constantConditions.conditions.map(({ uid }) =>
+			readGraphLogicIdFn({
+				kind: "condition",
+				...owner.logic,
+				uid,
+			}),
+		);
+		for (const scope of scopes) {
+			const references = [
+				...(scope?.querySelectorAll("[data-node-id]") ?? []),
+			];
+			expect(references.map((reference) => reference.getAttribute("data-node-id"))).toEqual(
+				expectedIds,
+			);
+			for (const [index, reference] of references.entries()) {
+				const link = reference.querySelector("a");
+				expect(link?.textContent).toBe(constantConditions.conditions[index].title);
+				expect(link?.getAttribute("data-to")).toBe(owner.to);
+				expect(JSON.parse(link?.getAttribute("data-params") ?? "null")).toEqual({
+					projectId: "project",
+					...owner.params,
+					sectionId: "conditions",
+				});
+				expect(JSON.parse(link?.getAttribute("data-search") ?? "null")).toEqual({
+					conditionUid: constantConditions.conditions[index].uid,
+				});
+			}
+		}
+	}
+	const space = container.querySelector('[data-operation-id="space"]');
+	expect(space?.querySelectorAll('[data-ui="StudioProductionLineInput"]')).toHaveLength(1);
+	const counter = space?.querySelector('[data-ui="StudioProductionLineCounterInput"]');
+	expect(counter?.textContent).toContain("Fuel");
+	expect(counter?.textContent).toContain("B");
+	expect(counter?.textContent).toContain("−3");
 });
