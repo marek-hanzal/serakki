@@ -9,6 +9,7 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 	readonly ruleIndex?: number;
 	readonly counterUid?: IdSchema.Type;
 	readonly atmosphereUid?: IdSchema.Type;
+	readonly spaceUid?: IdSchema.Type;
 	readonly group?: string;
 	readonly reason:
 		| "missing-condition"
@@ -21,5 +22,6 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 		| "missing-subject"
 		| "missing-counter"
 		| "missing-atmosphere"
+		| "missing-space"
 		| "missing-group";
 }> {}

@@ -121,7 +121,7 @@ export const RuleSetFields = ({
 								rule,
 							],
 						}),
-					ownerItem !== undefined,
+					ownerItem === undefined ? "space" : "item",
 				)}
 				onDuplicateFn={(index) => {
 					const rule = rules[index];

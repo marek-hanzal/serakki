@@ -8,6 +8,16 @@ export const SpaceExecutionIssueSchema = z
 			"SpaceExecution",
 		]),
 		space: IdSchema,
+		spaceUid: IdSchema.optional(),
+		definitionPath: z
+			.array(
+				z.union([
+					z.string(),
+					z.number(),
+				]),
+			)
+			.optional(),
+		message: z.string().optional(),
 		reactionUid: IdSchema.optional(),
 		reason: z.enum([
 			"missing-state",
@@ -17,6 +27,9 @@ export const SpaceExecutionIssueSchema = z
 			"invalid-phase",
 			"invalid-lifetime",
 			"invalid-reaction",
+			"unsupported-rule",
+			"unsupported-input",
+			"unsupported-outcome",
 		]),
 	})
 	.strict()

@@ -127,6 +127,57 @@ it("keeps a merge receiver destination separate from a nested outcome destinatio
 	});
 });
 
+it("opens the exact RuleSet containing a Space deletion blocker", () => {
+	const ruleSet = {
+		uid: "workshop",
+		title: "Workshop requirement",
+		rules: [
+			{
+				type: "in-space" as const,
+				spaceUid: "initial",
+				not: false,
+			},
+		],
+	};
+	const current = {
+		...config,
+		itemById: new Map([
+			[
+				"water",
+				{
+					...item,
+					ruleSets: [
+						...item.ruleSets,
+						ruleSet,
+					],
+				},
+			],
+		]),
+	};
+	expect(
+		readSpaceDeleteBlockerLocationFn({
+			config: current,
+			path: [
+				"items",
+				"water",
+				"ruleSets",
+				item.ruleSets.length,
+				"rules",
+				0,
+				"spaceUid",
+			],
+		}),
+	).toMatchObject({
+		kind: "item",
+		sectionId: "rulesets",
+		sectionLabel: "RuleSets",
+		location: "Workshop requirement › Rule 1 › Space",
+		search: {
+			ruleSetUid: "workshop",
+		},
+	});
+});
+
 it("resolves a retained diagnostic against the current starting assignment and current owners", () => {
 	const path = [
 		"start",

@@ -13,7 +13,7 @@ import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
-import { match, P } from "ts-pattern";
+import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 
 /** A reusable authored board owns its dimensions and has no world-space identity. */
 export const SpaceSchema = SpaceLayoutSchema.safeExtend({
@@ -83,107 +83,8 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 					"Space execution requires an enabled origin cell; set an explicit origin when the geometric center is disabled.",
 				);
 		}
-		for (const [setIndex, set] of space.ruleSets.entries())
-			for (const [ruleIndex, rule] of set.rules.entries())
-				if (
-					match(rule)
-						.with(
-							{
-								type: "in-stack",
-							},
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-							},
-							() => true,
-						)
-						.otherwise(() => false)
-				)
-					rejectFn(
-						[
-							"ruleSets",
-							setIndex,
-							"rules",
-							ruleIndex,
-						],
-						"Space Conditions have no Self Item; in-stack and Self Counters are unavailable.",
-					);
-		for (const [lineIndex, line] of space.lines.entries()) {
-			for (const [inputIndex, input] of line.input.entries())
-				if (
-					match(input)
-						.with(
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-							},
-							() => true,
-						)
-						.otherwise(() => false)
-				)
-					rejectFn(
-						[
-							"lines",
-							lineIndex,
-							"input",
-							inputIndex,
-							"target",
-						],
-						"Space inputs require a query Counter target; Space has no Self Item.",
-					);
-			for (const [setIndex, set] of (line.outcome ?? []).entries())
-				for (const [rollIndex, roll] of set.roll.entries())
-					for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
-						const unsupported = match(outcome)
-							.with(
-								{
-									type: P.union("move", "remove", "replace", "stack", "restore"),
-								},
-								{
-									type: "item",
-									subject: "self",
-								},
-								{
-									type: "item",
-									destination: {
-										type: "inventory",
-									},
-								},
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-								},
-								{
-									type: "space",
-									space: {
-										type: "inventory",
-									},
-								},
-								() => true,
-							)
-							.otherwise(() => false);
-						if (unsupported)
-							rejectFn(
-								[
-									"lines",
-									lineIndex,
-									"outcome",
-									setIndex,
-									"roll",
-									rollIndex,
-									"outcome",
-									outcomeIndex,
-								],
-								"This Outcome requires an Item subject or Inventory owner; a Space supplies neither.",
-							);
-					}
-		}
+		for (const { path, message } of readSpaceExecutionContextIssuesFn(space))
+			rejectFn(path, message);
 	})
 	.meta({
 		...SpaceLayoutSchema.meta(),

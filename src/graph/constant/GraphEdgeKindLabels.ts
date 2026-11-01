@@ -18,6 +18,7 @@ export const GraphEdgeKindLabels = {
 	"merge-target": "Merge target",
 	"rule-reference": "Rule reference",
 	"rule-atmosphere": "Rule cycle Atmosphere",
+	"rule-space": "Rule Space definition",
 	"space-outcome": "Space output",
 	"space-reset-outcome": "Space rebuild definition",
 	"playlist-outcome": "Music change",

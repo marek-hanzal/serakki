@@ -1449,6 +1449,32 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				match(rule)
 					.with(
 						{
+							type: "in-space",
+						},
+						({ spaceUid, not }) => {
+							const source = [
+								...base,
+								"ruleSets",
+								index,
+								"rules",
+								ruleIndex,
+								"spaceUid",
+							];
+							edgeFn(
+								owner,
+								nodeFn("space", spaceUid, source),
+								"rule-space",
+								source,
+								undefined,
+								{
+									not,
+									ruleIndex,
+								},
+							);
+						},
+					)
+					.with(
+						{
 							type: "time-fact",
 						},
 						({ atmosphereUid, fact, not }) => {

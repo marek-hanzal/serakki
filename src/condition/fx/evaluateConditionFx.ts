@@ -99,6 +99,26 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	return yield* match(rule)
 		.with(
 			{
+				type: "in-space",
+			},
+			({ spaceUid }) =>
+				Effect.gen(function* () {
+					if (origin === undefined)
+						return yield* new ConditionEvaluationError({
+							definitionsUid: definitions.uid,
+							conditionUid,
+							ruleSetUid,
+							ruleIndex,
+							reason: "missing-origin",
+						});
+					// Context owns the admitted instance's active definition, even after a reset.
+					return (
+						(contextRuntime ?? runtime).spaceUidByInstance[origin.space] === spaceUid
+					);
+				}),
+		)
+		.with(
+			{
 				type: "counter",
 			},
 			(rule) =>
@@ -573,6 +593,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 							"illumination",
 							"light-color",
 							"pattern",
+							"in-space",
 						),
 					},
 					() => true,
@@ -590,6 +611,24 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				ruleIndex,
 			};
 			yield* match(rule)
+				.with(
+					{
+						type: "in-space",
+					},
+					({ spaceUid }) =>
+						Effect.gen(function* () {
+							const config = yield* GameConfigFx;
+							if (!config.spaces.some(({ uid }) => uid === spaceUid))
+								return yield* new ConditionEvaluationError({
+									definitionsUid: definitions.uid,
+									conditionUid,
+									ruleSetUid: ruleSet.uid,
+									ruleIndex,
+									spaceUid,
+									reason: "missing-space",
+								});
+						}),
+				)
 				.with(
 					{
 						type: "time-fact",

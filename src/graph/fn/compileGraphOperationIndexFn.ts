@@ -88,6 +88,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"space-item",
 				"space-atmosphere",
 				"rule-atmosphere",
+				"rule-space",
 				"condition-ruleset",
 				"influence-condition",
 				"item-counter",

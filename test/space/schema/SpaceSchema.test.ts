@@ -26,6 +26,11 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 						type: "in-stack",
 						not: false,
 					},
+					{
+						type: "in-space",
+						spaceUid: "space",
+						not: false,
+					},
 				],
 			},
 		],
@@ -82,6 +87,12 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 				"input",
 				0,
 				"target",
+			],
+			[
+				"ruleSets",
+				0,
+				"rules",
+				1,
 			],
 			[
 				"lines",

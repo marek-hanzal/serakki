@@ -10,6 +10,7 @@ import { selectImmediateLineFx } from "./selectImmediateLineFx";
 import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
+import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
 
 export namespace attemptImmediateLineFx {
 	export interface Candidate {
@@ -18,17 +19,20 @@ export namespace attemptImmediateLineFx {
 		readonly executionUid: string;
 	}
 	export type Props = {
-		readonly definitions: ConditionDefinitions;
 		readonly candidates: readonly Candidate[];
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly randomSeed: string;
 	} & (
 		| {
+				readonly definitions: ConditionDefinitions;
 				readonly subjectItemId: string;
 				readonly spaceExecution?: never;
 		  }
 		| {
+				readonly definitions: ConditionDefinitions & {
+					readonly lines: readonly LineSchema.Type[];
+				};
 				readonly subjectItemId?: never;
 				readonly spaceExecution: SpaceExecutionIdentity;
 		  }
@@ -61,6 +65,11 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 			runtime.spaceUidByInstance[spaceExecution.space] !== definitions.uid)
 	)
 		return unchangedFn("unavailable");
+	if (spaceExecution !== undefined)
+		yield* assertSpaceExecutionContextFx({
+			definition: definitions,
+			space: spaceExecution.space,
+		});
 	return yield* Effect.gen(function* () {
 		const selected = yield* selectImmediateLineFx({
 			definitions,

@@ -1346,6 +1346,9 @@
 		"RuleSchema": {
 			"oneOf": [
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.InSpaceSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.PatternSchema"
 				},
 				{
@@ -1407,6 +1410,43 @@
 				}
 			],
 			"description": "One anonymous boolean primitive with optional negation and hints for the observed fact before negation."
+		},
+		"rule.InSpaceSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "in-space"
+				},
+				"spaceUid": {
+					"description": "Selected named Space definition, never a runtime instance ID.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"spaceUid"
+			],
+			"additionalProperties": false,
+			"description": "Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Available in Item-owned logic; excluded from Space-owned logic whose executing definition is already known."
+		},
+		"NonEmptyStringSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A trimmed non-empty string."
 		},
 		"rule.PatternSchema": {
 			"type": "object",
@@ -1544,11 +1584,6 @@
 			"minLength": 1,
 			"maxLength": 80,
 			"description": "An exact case-sensitive group name, trimmed and 1–80 characters long. Groups exist through Item definition memberships, without a separate catalogue or runtime state."
-		},
-		"NonEmptyStringSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A trimmed non-empty string."
 		},
 		"rule.CounterSchema": {
 			"type": "object",

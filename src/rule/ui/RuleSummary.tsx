@@ -85,6 +85,20 @@ const ruleBodyFn = (
 	return match(rule)
 		.with(
 			{
+				type: "in-space",
+			},
+			({ spaceUid }) => [
+				{
+					text: "the physical room uses Space ",
+				},
+				valueFn(
+					config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
+						(spaceUid === "" ? "—" : `missing Space: ${spaceUid}`),
+				),
+			],
+		)
+		.with(
+			{
 				type: "counter",
 			},
 			(current) => {

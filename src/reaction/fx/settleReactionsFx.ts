@@ -12,6 +12,7 @@ import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
+import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -93,6 +94,10 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 						({ uid }) => uid === runtime.spaceUidByInstance[identity.space],
 					);
 					if (definition === undefined) return undefined;
+					yield* assertSpaceExecutionContextFx({
+						definition,
+						space: identity.space,
+					});
 					return {
 						identity,
 						definitions: definition,
@@ -248,6 +253,10 @@ const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 			({ uid }) => uid === runtime.spaceUidByInstance[space],
 		);
 		if (definition === undefined || !definition.reactions?.length) continue;
+		yield* assertSpaceExecutionContextFx({
+			definition,
+			space,
+		});
 		owners.push({
 			identity: {
 				type: "space",

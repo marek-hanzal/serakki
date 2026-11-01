@@ -10,6 +10,7 @@ const sectionLabelById: Partial<Record<SectionId, string>> = {
 	interval: "Interval",
 	lifetime: "Lifetime",
 	merges: "Merges",
+	rulesets: "RuleSets",
 };
 
 export namespace readSpaceDeleteBlockerLocationFn {
@@ -35,6 +36,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly sectionLabel: string;
 				readonly location: string;
 				readonly search: {
+					readonly ruleSetUid?: string;
 					readonly lineUid?: string;
 					readonly merge?: number;
 					readonly outcomeSet?: number;
@@ -116,6 +118,16 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						? itemPath[1]
 						: undefined;
 				const sectionId = readSectionForPathFn(itemPath);
+				const ruleSet =
+					itemPath[0] === "ruleSets" && typeof itemPath[1] === "number"
+						? item.ruleSets[itemPath[1]]
+						: undefined;
+				const ruleIndex =
+					ruleSet !== undefined &&
+					itemPath[2] === "rules" &&
+					typeof itemPath[3] === "number"
+						? itemPath[3]
+						: undefined;
 				const readIndexFn = (name: string) => {
 					const position = itemPath.indexOf(name);
 					const value = itemPath[position + 1];
@@ -133,6 +145,16 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						? outcomeValue
 						: undefined;
 				const location = [
+					...(ruleSet === undefined
+						? []
+						: [
+								ruleSet.title,
+							]),
+					...(ruleIndex === undefined
+						? []
+						: [
+								`Rule ${ruleIndex + 1}`,
+							]),
 					...(lineIndex === undefined
 						? []
 						: [
@@ -167,6 +189,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					sectionLabel: sectionLabelById[sectionId] ?? "Item",
 					location: location.join(" › "),
 					search: {
+						ruleSetUid: ruleSet?.uid,
 						lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
 						merge: mergeIndex,
 						outcomeSet,

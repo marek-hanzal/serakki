@@ -6,6 +6,7 @@ import type { SpaceExecutionIssueSchema } from "~/space/schema/SpaceExecutionIss
 import { SpaceExecutionStateSchema } from "~/space/schema/SpaceExecutionStateSchema";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
+import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 
 /** Commit and hydration reject missing receipts; neither may re-arm a saved one-shot. */
 export const checkSpaceExecutionStatesFn = ({
@@ -24,6 +25,16 @@ export const checkSpaceExecutionStatesFn = ({
 			({ uid }) => uid === runtime.spaceUidByInstance[space],
 		);
 		const state = runtime.spaceExecutionByInstance?.[space];
+		if (definition !== undefined)
+			for (const issue of readSpaceExecutionContextIssuesFn(definition))
+				issues.push({
+					type: "space:execution",
+					space,
+					spaceUid: definition.uid,
+					reason: issue.reason,
+					definitionPath: issue.path,
+					message: issue.message,
+				});
 		const addFn = (reason: SpaceExecutionIssueSchema.Type["reason"], reactionUid?: string) =>
 			issues.push({
 				type: "space:execution",

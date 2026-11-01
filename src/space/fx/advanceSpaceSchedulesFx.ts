@@ -9,6 +9,7 @@ import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginF
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
+import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
 
 /** Item timers precede this stable instance cohort; resets/new rooms first earn time next step. */
 export const advanceSpaceSchedulesFx = Effect.fn("advanceSpaceSchedulesFx")(function* ({
@@ -37,6 +38,10 @@ export const advanceSpaceSchedulesFx = Effect.fn("advanceSpaceSchedulesFx")(func
 			return yield* new SpaceNotFoundError({
 				space,
 			});
+		yield* assertSpaceExecutionContextFx({
+			definition,
+			space,
+		});
 		const advanced = advanceScheduleFn({
 			lifetime: definition.lifetime,
 			interval: definition.interval,
