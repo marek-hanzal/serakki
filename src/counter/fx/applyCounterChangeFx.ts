@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { clampCounterFn } from "~/counter/fn/clampCounterFn";
@@ -21,34 +22,42 @@ export const applyCounterChangeFx = Effect.fn("applyCounterChangeFx")(function* 
 		]),
 	);
 	const facts: EngineFact[] = [];
-	const items = yield* Effect.forEach(runtime.items, (item) =>
-		Effect.gen(function* () {
-			if (selected.get(item.id) !== item.item.uid) return item;
-			const previous = item.counters?.[outcome.counterUid];
-			if (!Object.hasOwn(item.counters ?? {}, outcome.counterUid) || previous === undefined)
-				return yield* new CounterEvaluationError({
-					itemId: item.id,
-					counterUid: outcome.counterUid,
-					reason: "missing-counter",
-				});
-			const value = clampCounterFn(
-				(Math.round(previous.value * 100) + Math.round(outcome.delta * 100)) / 100,
-				previous,
-			);
-			if (value === previous.value) return item;
-			const state = {
-				...previous,
-				value,
-			};
-			facts.push({
-				type: "counter:changed",
+	const items: RuntimeItemSchema.Type[] = [];
+	// A Counter change often targets one Item; do not allocate an Effect for every untouched Item.
+	for (const item of runtime.items) {
+		if (selected.get(item.id) !== item.item.uid) {
+			items.push(item);
+			continue;
+		}
+		const previous = item.counters?.[outcome.counterUid];
+		if (!Object.hasOwn(item.counters ?? {}, outcome.counterUid) || previous === undefined)
+			return yield* new CounterEvaluationError({
 				itemId: item.id,
-				itemUid: item.item.uid,
 				counterUid: outcome.counterUid,
-				previous,
-				state,
+				reason: "missing-counter",
 			});
-			return yield* reviseRuntimeItemFx({
+		const value = clampCounterFn(
+			(Math.round(previous.value * 100) + Math.round(outcome.delta * 100)) / 100,
+			previous,
+		);
+		if (value === previous.value) {
+			items.push(item);
+			continue;
+		}
+		const state = {
+			...previous,
+			value,
+		};
+		facts.push({
+			type: "counter:changed",
+			itemId: item.id,
+			itemUid: item.item.uid,
+			counterUid: outcome.counterUid,
+			previous,
+			state,
+		});
+		items.push(
+			yield* reviseRuntimeItemFx({
 				item: {
 					...item,
 					counters: {
@@ -56,9 +65,9 @@ export const applyCounterChangeFx = Effect.fn("applyCounterChangeFx")(function* 
 						[outcome.counterUid]: state,
 					},
 				},
-			});
-		}),
-	);
+			}),
+		);
+	}
 	return {
 		runtime:
 			facts.length === 0
