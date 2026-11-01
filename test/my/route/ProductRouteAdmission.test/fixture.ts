@@ -90,7 +90,6 @@ export const createRouterFn = async (initialEntry = "/my/profile") => {
 			AtomRegistry.layer,
 			Layer.succeed(BackendConnection, {
 				baseUrl: "https://api.example.test",
-				clientId: "fixture-client",
 				fetchFn: vi.fn<typeof fetch>(async () => {
 					throw new Error("Unexpected protected request.");
 				}),

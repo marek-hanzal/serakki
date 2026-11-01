@@ -288,7 +288,6 @@ it("rejects document retirement after signing instead of publishing per-file adm
 		createRemoteFileSystemFx(
 			{
 				baseUrl: "https://app.example.test/api",
-				clientId: "document",
 				fetchFn: signingFetchFn,
 				readyFx: Effect.suspend(() =>
 					retired ? Effect.fail(new Error("Retired document")) : Effect.void,

@@ -198,7 +198,6 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 	});
 	return {
 		baseUrl,
-		clientId,
 		fetchFn: requestFn,
 		readyFx,
 		...(localEvents

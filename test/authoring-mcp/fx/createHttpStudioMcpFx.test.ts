@@ -47,7 +47,6 @@ it("late set response cannot restore a cleared or subsequently opened project on
 			}).pipe(
 				Effect.provideService(BackendConnection, {
 					baseUrl: "https://data.serakki.test/api",
-					clientId: crypto.randomUUID(),
 					fetchFn,
 					readyFx: Effect.void,
 					subscribeSessionReplacedFn: () => () => {},

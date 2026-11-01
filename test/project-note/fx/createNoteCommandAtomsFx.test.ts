@@ -15,7 +15,6 @@ it("shares one scoped subscription and read across consumers and binds reconnect
 		createHttpStudioProjectHostFx.pipe(
 			Effect.provideService(BackendConnection, {
 				baseUrl: "http://localhost/api",
-				clientId: "notes-test",
 				fetchFn,
 				readyFx: Effect.void,
 				subscribeSessionReplacedFn: () => () => undefined,

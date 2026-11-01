@@ -38,7 +38,6 @@ it("preserves opaque incident bytes through native RPC and isolates its rejectio
 	const storage = Effect.runSync(
 		createHttpGameIncidentStorageFx({
 			baseUrl: "https://data.serakki.test/api",
-			clientId: "browser",
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn,

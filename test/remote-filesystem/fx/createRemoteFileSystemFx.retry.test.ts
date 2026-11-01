@@ -13,7 +13,6 @@ const createFilesFx = (signingFetchFn: typeof fetch, dataFetchFn: typeof fetch) 
 	Effect.gen(function* () {
 		const connection: BackendConnection = {
 			baseUrl: "https://app.example.test/api",
-			clientId: "renderer",
 			fetchFn: signingFetchFn,
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},

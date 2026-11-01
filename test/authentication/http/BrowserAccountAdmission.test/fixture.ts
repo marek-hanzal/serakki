@@ -112,7 +112,6 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 		createRemoteFileSystemFx(
 			{
 				baseUrl: `${appOrigin}/api`,
-				clientId: "document-A",
 				fetchFn: auth.fetchFn,
 				readyFx: Effect.suspend(() =>
 					auth.isRevokedFn() ? Effect.fail(new Error("Retired document")) : Effect.void,

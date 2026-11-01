@@ -71,7 +71,6 @@ export async function mountEntryFn(path = "/my/hub") {
 		Context.add(AtomRegistry.AtomRegistry, registry),
 		Context.add(BackendConnection, {
 			baseUrl: "https://api.example.test",
-			clientId: "fixture-client",
 			fetchFn: auth.fetchFn,
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},

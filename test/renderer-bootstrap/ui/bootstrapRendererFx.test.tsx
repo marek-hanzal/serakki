@@ -157,7 +157,6 @@ const runBootstrapFn = (
 			}),
 			Effect.provideService(BackendConnection, {
 				baseUrl: "/api",
-				clientId: "exact-client",
 				fetchFn: fetch,
 				readyFx: Effect.void,
 				subscribeSessionReplacedFn: () => () => undefined,

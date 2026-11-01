@@ -20,7 +20,6 @@ const createFixtureFx = Effect.gen(function* () {
 	const mediaFx = yield* createUserDataMediaAccessFx(
 		{
 			baseUrl: "https://api.example.test/api",
-			clientId: "document-A",
 			fetchFn,
 			readyFx: Effect.suspend(() =>
 				closed ? Effect.fail(new Error("Document closed")) : Effect.void,

@@ -29,7 +29,6 @@ it("round-trips opaque save bytes and exact game identities without conflating m
 	const storage = await Effect.runPromise(
 		createHttpGameSaveStorageFx({
 			baseUrl: "http://localhost/api",
-			clientId: "client",
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input, init) => Promise.resolve(app.fetch(new Request(input, init))),
@@ -91,7 +90,6 @@ it("retires departed read and list requests before the next save acquires backen
 		const storage = await Effect.runPromise(
 			createHttpGameSaveStorageFx({
 				baseUrl: "http://localhost/api",
-				clientId: "client",
 				readyFx: Effect.void,
 				subscribeSessionReplacedFn: () => () => {},
 				fetchFn: (input, init) => {

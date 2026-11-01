@@ -9,7 +9,6 @@ import { createHttpGameDirectoryStorageFx } from "~/game-catalog/fx/createHttpGa
 
 const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://app.example.test/api",
-	clientId: "renderer",
 	fetchFn,
 	readyFx: Effect.void,
 	subscribeSessionReplacedFn: () => () => {},

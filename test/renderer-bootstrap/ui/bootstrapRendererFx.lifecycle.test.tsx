@@ -112,7 +112,6 @@ it.each([
 				hostLayer,
 				Layer.succeed(BackendConnection, {
 					baseUrl: "/api",
-					clientId: "exact-client",
 					fetchFn: fetch,
 					readyFx: Effect.void,
 					subscribeSessionReplacedFn: (listenerFn) => {
@@ -224,7 +223,6 @@ it.each([
 				Layer.provideMerge(
 					Layer.succeed(BackendConnection, {
 						baseUrl: "/api",
-						clientId: "exact-client",
 						fetchFn: fetch,
 						readyFx: Effect.void,
 						subscribeSessionReplacedFn: () => () => undefined,

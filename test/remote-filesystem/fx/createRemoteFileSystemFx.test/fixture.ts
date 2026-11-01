@@ -42,7 +42,6 @@ export const createFixtureFn = async (dataFetchFn: typeof fetch) => {
 	});
 	const connection: BackendConnection = {
 		baseUrl: "https://app.example.test/api",
-		clientId: "renderer",
 		readyFx: Effect.void,
 		fetchFn: signingFetchFn,
 		subscribeSessionReplacedFn: () => () => {},

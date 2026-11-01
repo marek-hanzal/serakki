@@ -98,7 +98,6 @@ export const createGameGrantFixtureFx = Effect.fn("createGameGrantFixtureFx")(fu
 	let admitted = true;
 	const connection: BackendConnection = {
 		baseUrl: "https://app.example.test/api",
-		clientId: "renderer",
 		fetchFn: signingFetchFn,
 		readyFx: Effect.suspend(() =>
 			admitted ? Effect.void : Effect.fail(new Error("Retired document.")),

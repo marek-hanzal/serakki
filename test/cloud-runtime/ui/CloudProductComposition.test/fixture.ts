@@ -61,7 +61,6 @@ export const createCloudHostFixtureFn = () => {
 	const dataLayer = Layer.mergeAll(
 		Layer.succeed(BackendConnection, {
 			baseUrl: "https://api.example.test",
-			clientId: "fixture-client",
 			fetchFn: auth.fetchFn,
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},

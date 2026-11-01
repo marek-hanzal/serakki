@@ -37,7 +37,6 @@ const createPreferencesFx = (
 ) =>
 	createHttpSoundPreferencesFx({
 		baseUrl: "https://data.serakki.test/api",
-		clientId: "browser",
 		readyFx: Effect.void,
 		subscribeSessionReplacedFn: () => () => {},
 		fetchFn: async (input, init) => {

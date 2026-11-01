@@ -80,7 +80,6 @@ it("retires all departed preference reads before the next write acquires backend
 		let holdNextRequest = false;
 		const connection = {
 			baseUrl: "http://localhost/api",
-			clientId: "client",
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input: Parameters<typeof fetch>[0], init?: RequestInit) => {

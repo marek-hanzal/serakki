@@ -4,7 +4,6 @@ import type { BackendEventSchema } from "~/application-backend/schema/BackendEve
 /** One client connection to the selected data backend, independent of Electron. */
 export interface BackendConnection {
 	readonly baseUrl: string;
-	readonly clientId: string;
 	readonly fetchFn: typeof fetch;
 	readonly readyFx: Effect.Effect<void, unknown, never>;
 	readonly subscribeSessionReplacedFn: (listenerFn: () => void) => () => void;

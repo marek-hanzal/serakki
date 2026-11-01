@@ -12,7 +12,6 @@ import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/d
 
 const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://data.serakki.test/api",
-	clientId: "browser",
 	readyFx: Effect.void,
 	subscribeSessionReplacedFn: () => () => {},
 	fetchFn,

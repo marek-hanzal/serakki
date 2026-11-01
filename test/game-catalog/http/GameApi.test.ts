@@ -112,7 +112,6 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	});
 	const connectionFn = (clientId: string): BackendConnection => ({
 		baseUrl: "http://localhost/api",
-		clientId,
 		readyFx: Effect.void,
 		subscribeSessionReplacedFn: () => () => {},
 		fetchFn: (input, init) => {

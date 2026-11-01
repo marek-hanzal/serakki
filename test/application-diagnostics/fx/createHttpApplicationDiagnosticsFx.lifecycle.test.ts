@@ -41,7 +41,6 @@ it.effect(
 			});
 			const diagnostics = yield* createHttpApplicationDiagnosticsFx({
 				baseUrl: "https://data.serakki.test/api",
-				clientId: "browser",
 				readyFx: Effect.void,
 				subscribeSessionReplacedFn: () => () => {},
 				fetchFn,
@@ -121,7 +120,6 @@ it.effect(
 				});
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx({
 					baseUrl: "https://data.serakki.test/api",
-					clientId: "browser",
 					readyFx: Effect.void,
 					subscribeSessionReplacedFn: () => () => {},
 					fetchFn,

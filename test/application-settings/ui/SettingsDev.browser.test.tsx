@@ -23,7 +23,6 @@ vi.mock("~/backend-connection/fx/createBackendConnectionFx", () => ({
 	createBackendConnectionFx: () =>
 		Effect.succeed({
 			baseUrl: "https://data.serakki.test/api",
-			clientId: "browser",
 			fetchFn: requests,
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},

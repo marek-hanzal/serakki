@@ -128,7 +128,6 @@ it.each([
 			);
 			const connection: BackendConnection = {
 				baseUrl: "https://app.example.test/api",
-				clientId: "renderer",
 				readyFx: Effect.void,
 				subscribeSessionReplacedFn: () => () => {},
 				fetchFn: async (_input, init) => {

@@ -147,7 +147,6 @@ async function mountClaimFn(edition: "mini" | "serakki" = "mini") {
 	const context = Context.make(MyCatalog, catalog).pipe(
 		Context.add(BackendConnection, {
 			baseUrl: "https://api.example.test",
-			clientId: "fixture-client",
 			fetchFn,
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},

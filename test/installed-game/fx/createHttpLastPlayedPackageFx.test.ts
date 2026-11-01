@@ -24,7 +24,6 @@ it("settles an interrupted last-played write before a newer selection and retire
 	const preferences = await Effect.runPromise(
 		createHttpLastPlayedPackageFx({
 			baseUrl: "http://localhost/api",
-			clientId: "client",
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input, init) => {
@@ -75,7 +74,6 @@ it("preserves a last-played rejection alongside pending interruption and release
 	const preferences = await Effect.runPromise(
 		createHttpLastPlayedPackageFx({
 			baseUrl: "http://localhost/api",
-			clientId: "client",
 			readyFx: Effect.void,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: async () => {

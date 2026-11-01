@@ -45,7 +45,6 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 	});
 	const connection: BackendConnection = {
 		baseUrl: "/api",
-		clientId: "client-one",
 		readyFx: Effect.void,
 		fetchFn: vi.fn(async (input, init) =>
 			app.fetch(
