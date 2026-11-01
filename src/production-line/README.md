@@ -1,6 +1,6 @@
 # Lines, Production and execution
 
-This map connects peer owners. [GAME.MD](../../GAME.MD) owns gameplay; [CONFIG.md](../../CONFIG.md) owns authored data; [Runtime](../game-runtime/README.md) owns publication and Tick.
+This map connects peer owners. [GAME.MD](../../wiki/engine/game.md) owns gameplay; [CONFIG.md](../../wiki/engine/config.md) owns authored data; [Runtime](../game-runtime/README.md) owns publication and Tick.
 
 ## Owners
 

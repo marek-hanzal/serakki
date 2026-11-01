@@ -2,7 +2,7 @@
 
 <!-- @PLAYTEST Serakki prices in infra/stripe.json are temporarily zero with discount:null. Restore 2400 and select a promotion for paid access; Mini stays free. -->
 
-This document records agreed product scope. [Architecture](ARCHITECTURE.md)
+This document records agreed product scope. [Architecture](wiki/engineering/architecture.md)
 describes the current technical implementation.
 
 ## Serakki Mini

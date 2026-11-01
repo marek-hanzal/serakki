@@ -1,8 +1,8 @@
 # Player entry
 
 This domain owns the shared Serakki/Mini tutorial and selected Serapack's letter
-before installed Game acquisition. [GAME.MD](../../GAME.MD#game-entry-and-tutorial)
-owns player behavior; [CONFIG.md](../../CONFIG.md) owns authored letter content.
+before installed Game acquisition. [GAME.MD](../../wiki/engine/game.md#game-entry-and-tutorial)
+owns player behavior; [CONFIG.md](../../wiki/engine/config.md) owns authored letter content.
 
 ## Public owners
 

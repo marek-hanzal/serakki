@@ -22,7 +22,7 @@ const rendererBootstrapPattern = "^src/renderer-bootstrap(?:/|$)";
 /**
  * Dependency rules state the forbidden import directly: `from` must not import `to`.
  * Keep this file limited to stable graph-wide invariants. Product ownership belongs in
- * ARCHITECTURE.md unless it can be expressed as one small direction that remains useful
+ * wiki/engineering/architecture.md unless it can be expressed as one small direction that remains useful
  * when modules and consumers change.
  *
  * @type {import('dependency-cruiser').IConfiguration}

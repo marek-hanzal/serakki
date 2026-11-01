@@ -14,6 +14,7 @@ import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchem
 import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
+import { writeWikiPublicationFx } from "../../wiki/fx/writeWikiPublicationFx";
 import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdPartyNoticesFx";
 
 export namespace prepareWebsiteFx {
@@ -221,6 +222,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 	);
 	yield* writeThirdPartyNoticesFx(publicRoot);
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
+	yield* writeWikiPublicationFx(publicRoot);
 	const sourceResources = directory.resources.map((resource) => ({
 		...resource,
 		title: resource.metadata.title,

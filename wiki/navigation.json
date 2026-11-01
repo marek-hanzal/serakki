@@ -1,0 +1,108 @@
+[
+	{
+		"title": "Serakki",
+		"groups": [
+			{
+				"title": "Start here",
+				"pages": [
+					{
+						"slug": "index",
+						"title": "Overview"
+					}
+				]
+			}
+		]
+	},
+	{
+		"title": "Studio",
+		"groups": [
+			{
+				"title": "Agent handbook",
+				"pages": [
+					{
+						"slug": "studio/overview",
+						"title": "Start here"
+					},
+					{
+						"slug": "studio/authoring",
+						"title": "Saved project authoring"
+					},
+					{
+						"slug": "studio/board",
+						"title": "Live Board verification"
+					}
+				]
+			},
+			{
+				"title": "Designing worlds",
+				"pages": [
+					{
+						"slug": "studio/gameplay",
+						"title": "Core model"
+					},
+					{
+						"slug": "studio/patterns",
+						"title": "What you can build"
+					}
+				]
+			}
+		]
+	},
+	{
+		"title": "Engine",
+		"groups": [
+			{
+				"title": "Reference",
+				"pages": [
+					{
+						"slug": "engine/game",
+						"title": "Gameplay contract"
+					},
+					{
+						"slug": "engine/config",
+						"title": "Game authoring"
+					}
+				]
+			}
+		]
+	},
+	{
+		"title": "Engineering",
+		"groups": [
+			{
+				"title": "Design",
+				"pages": [
+					{
+						"slug": "engineering/architecture",
+						"title": "Architecture"
+					},
+					{
+						"slug": "engineering/domain-atlas",
+						"title": "Domain atlas"
+					},
+					{
+						"slug": "engineering/code-grammar",
+						"title": "Code grammar"
+					}
+				]
+			},
+			{
+				"title": "Development",
+				"pages": [
+					{
+						"slug": "engineering/development",
+						"title": "Development"
+					},
+					{
+						"slug": "engineering/testing",
+						"title": "Testing and validation"
+					},
+					{
+						"slug": "engineering/version",
+						"title": "Version and external data contract"
+					}
+				]
+			}
+		]
+	}
+]

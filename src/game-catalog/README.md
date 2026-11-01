@@ -1,6 +1,6 @@
 # Game directory catalog
 
-Game reads only compiled pack.json and its flat UID-named media; Studio projects are private authoring inputs. [CONFIG.md](../../CONFIG.md) owns that layout. This domain owns catalog projections, external registrations, admitted configuration, and resource URL sessions.
+Game reads only compiled pack.json and its flat UID-named media; Studio projects are private authoring inputs. [CONFIG.md](../../wiki/engine/config.md) owns that layout. This domain owns catalog projections, external registrations, admitted configuration, and resource URL sessions.
 
 | Owner | Responsibility |
 | --- | --- |

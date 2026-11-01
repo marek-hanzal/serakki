@@ -1,7 +1,7 @@
 # Serakki development
 
-[`Argcfile.sh`](Argcfile.sh) owns every repository command; use `argc --help`
-and `argc <command> --help` for current arguments. [`mise.toml`](mise.toml)
+[`Argcfile.sh`](../../Argcfile.sh) owns every repository command; use `argc --help`
+and `argc <command> --help` for current arguments. [`mise.toml`](../../mise.toml)
 pins the toolchain. npm applies `patchedDependencies` during installation, including
 `--ignore-scripts`, and aborts when a pinned patch cannot apply. `postinstall` only
 prepares Electron; repository tasks use argc.
@@ -65,7 +65,7 @@ For authored configuration and resource-reference validation without a Build, us
 selected native filesystem, subprocess and portable-I/O regressions on the current
 host. Run that subset on other supported operating systems when available and
 record unavailable platforms; a local Mac result does not establish Windows or
-Linux behavior. [`TESTING.md`](TESTING.md) owns test scope and evidence.
+Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
 ## Application builds and infrastructure
 
@@ -89,7 +89,7 @@ identify or repair a deployment-configured build.
 
 Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan <workspace>` performs the same compilation on an initialized workspace with registered mail and saves a private plan/graph for inspection; it makes no cloud writes. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` builds the complete desktop matrix before its own current interactive Terraform plan.
 
-[`infra/README.md`](infra/README.md) owns Terraform, SOPS, pinned providers and workspace configuration. To add `beta`, first provide its complete `infra/workspace.json` entry with explicit origins, DNS, Neon organization and other deployment settings; `argc deploy beta` then requests its own keys and initializes the workspace. An unknown workspace fails before secret or cloud access and lists available configured names. Setup never clones another workspace's configuration or credentials. The dev deployment is the hosted verification environment. Cloud Game reads current admitted packs from trusted S3 sources; Hub reads public static catalogue snapshots. PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
+[`infra/README.md`](../../infra/README.md) owns Terraform, SOPS, pinned providers and workspace configuration. To add `beta`, first provide its complete `infra/workspace.json` entry with explicit origins, DNS, Neon organization and other deployment settings; `argc deploy beta` then requests its own keys and initializes the workspace. An unknown workspace fails before secret or cloud access and lists available configured names. Setup never clones another workspace's configuration or credentials. The dev deployment is the hosted verification environment. Cloud Game reads current admitted packs from trusted S3 sources; Hub reads public static catalogue snapshots. PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
 
 Terraform publishes active Stripe offers after applying Stripe Products and generates
 each `catalog/games.json` from all current packs in its actual storage channel,
@@ -102,7 +102,7 @@ writes or purges. No separate post-deploy command is required.
 for out-of-band pack changes, without building or calling Neon. Personal licenses remain live
 through the authenticated API. Open `POST /api/catalog/refresh` also publishes
 the same JSONs without purge. It admits one global attempt per five minutes,
-returns429 with `Retry-After: 300` for excess attempts and uses current CDN freshness. See [catalogue publication](infra/README.md#public-catalogue-publication).
+returns429 with `Retry-After: 300` for excess attempts and uses current CDN freshness. See [catalogue publication](../../infra/README.md#public-catalogue-publication).
 
 For ongoing web work, run the current source with HMR:
 
@@ -166,7 +166,7 @@ Use `argc --help` for exact current arguments.
 
 ## Local development and CLI
 
-Start with the setup in [`README.md`](README.md). `argc dev --control --project game/serakki --project game/serakki-mini` enables the loopback Chromium control endpoint for Electron development. Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
+Start with the setup in [`README.md`](../../README.md). `argc dev --control --project game/serakki --project game/serakki-mini` enables the loopback Chromium control endpoint for Electron development. Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
 
 Native **Dev / Development** Settings are opt-in through `--dev`, including in
 ordinary packaged Full and Mini builds. A normal launch hides the entire tab and
@@ -211,7 +211,7 @@ of Start, Electron and bundled game preparation. `preview-cli` runs that exact
 prepared output and fails if it is missing. After an explicit build, drill into
 its commands with `argc preview-cli -- <command> --help`. The CLI defaults to
 the current directory; authoring and resource import are documented in
-[`CONFIG.md`](CONFIG.md). Repository utilities run from source and are excluded
+[`CONFIG.md`](../engine/config.md). Repository utilities run from source and are excluded
 from shipped applications.
 Mini retains the functional bundled CLI. Its Settings hide command installation
 and shell completion controls.
@@ -291,7 +291,7 @@ A second instance may focus an existing window only when provider mode and the
 resolved root match; otherwise close the running application first.
 
 Steam Auto-Cloud has independent per-app namespaces with no redirect. The target
-in [`.steam/auto-cloud.json`](.steam/auto-cloud.json) assigns recursive
+in [`.steam/auto-cloud.json`](../../.steam/auto-cloud.json) assigns recursive
 `game/saves/serakki-mini/*.serasave` to Mini **5475010** and
 `game/saves/serakki/*.serasave` to full Serakki **5475020**, below the shared local
 SteamID root. Only one Cloud namespace owns each package's files; local
@@ -341,7 +341,7 @@ No `steam_appid.txt` is generated or shipped:
 the host supplies `SteamAppId` for its SDK lifetime and restores it on closure.
 A contradictory inherited App ID is rejected without changing it.
 
-[`PlatformIdentity`](src/platform-identity/service/PlatformIdentity.ts) provides
+[`PlatformIdentity`](../../src/platform-identity/service/PlatformIdentity.ts) provides
 `readFx`; the trusted native bridge exposes `window.serakki.platform.readFn()`.
 `ready` carries the provider and exact decimal user ID/name; `absent` means no
 provider selected; `unavailable` records unsupported platform, initialization,
@@ -371,7 +371,7 @@ Steam-client library path.
 
 ## PR scenes and recording
 
-[`game/serakki-press`](game/serakki-press/README.md) is the standalone Studio source
+[`game/serakki-press`](../../game/serakki-press/README.md) is the standalone Studio source
 for staged PR footage and media. Open its directory in Studio, use the curated
 named Space definitions and directing Notes, and record the actual Game or Studio window with
 QuickRecorder. This captures the application-owned cursors as well as gameplay;
@@ -394,7 +394,7 @@ argc build-game --project game/serakki-press
 
 Keep raw recordings in a durable archive outside Git. Generated exports and
 diagnostics belong under `.out/`; neither replaces the authored Studio source.
-Editorial logo PNGs remain in [`.pr/brand`](.pr/brand/README.md); portable AVIF
+Editorial logo PNGs remain in [`.pr/brand`](../../.pr/brand/README.md); portable AVIF
 Images are derivatives. Trailer production is paused pending the revised workflow.
 
 Static channel composition lives with the Press project, outside the root command
@@ -416,7 +416,7 @@ argc press play garden
 `start` launches ordinary development Serakki with the Press project and control
 enabled. Playback requires its prepared Press Game Board open. The Press project
 owns scene discovery, timelines and playback; see its
-[playback contract](game/serakki-press/README.md#external-scene-playback).
+[playback contract](../../game/serakki-press/README.md#external-scene-playback).
 
 Screenshot subjects, Item gestures and framing guidance belong in named Press Space definitions
 and Notes. Old recorder/replay/gallery-save/retouch/trailer scripts and their
@@ -560,7 +560,7 @@ The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 Each native package includes both files in its `licenses/` resources and verifies their bytes alongside the staged
 game directories. The website pre-renders these same Markdown documents as native HTML.
-[`writeThirdPartyNoticesFx`](src/application-build/fx/writeThirdPartyNoticesFx.ts)
+[`writeThirdPartyNoticesFx`](../../src/application-build/fx/writeThirdPartyNoticesFx.ts)
 also generates `licenses/THIRD-PARTY-NOTICES.txt` during website preparation from
 installed production lockfile entries and direct dependencies. It includes exact
 LICENSE, LICENCE, COPYING, NOTICE and PATENTS texts from package and codec subdirectories,
@@ -597,7 +597,7 @@ release and deploy clear the directory before building the complete four-file se
 Internal unpacked applications and packager diagnostics stay in
 `.out/desktop/release/{macos,windows}/`.
 
-[`electron/builder/Dockerfile`](electron/builder/Dockerfile) pins the base and mise
+[`electron/builder/Dockerfile`](../../electron/builder/Dockerfile) pins the base and mise
 images by digest. Its Wine 10.0 base avoids the Wine 11.0 NSIS uninstaller crash
 under QEMU on Apple Silicon ([Wine bug 58084](https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/7B6VXZ5IUIGUOSORLUIYQT2FT6MAEWWJ/)).
 Its build stages install Node, npm and argc from `mise.toml` and narrow only the
@@ -636,7 +636,7 @@ Ordinary `build-desktop` creates unsigned installers without contacting Apple.
 `release` and deploy with binaries explicitly select signed and notarized macOS
 DMGs; Windows artifacts remain unsigned. `deploy --skip-binaries` skips
 desktop packaging entirely. Packaging does not launch or publish applications. The
-[`afterPack` hook](electron/builder/afterPack.mjs) invokes the canonical
+[`afterPack` hook](../../electron/builder/afterPack.mjs) invokes the canonical
 `verify_packaged_steam` operation before signing can change Koffi or Steam native
 bytes. Game and legal payload checks still run against the completed application.
 
@@ -667,9 +667,9 @@ starting the macOS packager. No signing or notarization secret is read from the
 application configuration or copied into the package.
 
 The release-specific packager options require Developer ID signing and
-hardened runtime. The explicit [main-process entitlements](electron/resources/entitlements.mac.plist)
+hardened runtime. The explicit [main-process entitlements](../../electron/resources/entitlements.mac.plist)
 grant V8 JIT execution and allow the installed Valve-signed `steamclient.dylib`
-to load despite its different Team ID. [Nested-process entitlements](electron/resources/entitlements.mac.inherit.plist)
+to load despite its different Team ID. [Nested-process entitlements](../../electron/resources/entitlements.mac.inherit.plist)
 grant only V8 JIT execution. The signed app's nested Electron code, Koffi native
 module and bundled macOS Steam libraries are verified with the expected Team ID
 and secure timestamps. The packaged shell CLI is protected by the application's
@@ -827,7 +827,7 @@ release commit, `release` uses those exact Mini trees for SteamPipe Preview, the
 upload and automatic activation on **test** by default. Explicit `--live` uses the
 same trees and a derived upload input with SetLive empty, then activates and
 verifies the new BuildID on **default** through Publisher API. The tracked
-[Mini AppBuild](.steam/serakki-mini/steampipe/app_build_5475010.vdf) fixes App ID
+[Mini AppBuild](../../.steam/serakki-mini/steampipe/app_build_5475010.vdf) fixes App ID
 **5475010**, the two platform depots and `SetLive test`. Its description is
 overridden with the release version and source SHA. This creates no second build
 or notarization run. A failed preview/upload or a missing fresh success receipt
@@ -851,13 +851,13 @@ Terraform compares their SHA-256 and acknowledged remote identity, replaces
 changed files at the same URLs without requiring a version bump, repairs remote
 drift and requests exact CDN purges. Any build/admission failure stops deployment.
 Keep the local files unchanged through apply. Use `--skip-binaries` for a hosted-only deployment that retains existing installers.
-See [`infra/README.md`](infra/README.md#desktop-installers) for publication details.
+See [`infra/README.md`](../../infra/README.md#desktop-installers) for publication details.
 
-[`changelog/README.md`](changelog/README.md) owns release notes;
-[`VERSION.md`](VERSION.md) owns compatibility and immutable tags.
+[`changelog/README.md`](../../changelog/README.md) owns release notes;
+[`VERSION.md`](version.md) owns compatibility and immutable tags.
 
 ## Landing inputs and demos
 
 `game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc build-web` invokes this preparation before the root build; `argc preview-web` serves the prepared output without repeating any content preparation.
 
-The root build prerenders landing, legal and public Auth entry/outcome documents and emits the product SPA shell. Login and registration use neutral static forms; their code forms hydrate only admitted email and return search values; OTP travels only in POST bodies. Board, production and memory-router Studio frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats and OTP mail decoration; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation stages the canonical `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png` directly as `/hero.png` and `/mini-hero.png`, alongside `assets/icon-512.png` as `/icon-512.png`. The immutable application mode selects its launcher fallback; cloud preparation never stages these native assets. [Brand artwork ownership](.pr/brand/README.md) distinguishes editorial masters from required portable project bodies and channel exports.
+The root build prerenders landing, legal and public Auth entry/outcome documents and emits the product SPA shell. Login and registration use neutral static forms; their code forms hydrate only admitted email and return search values; OTP travels only in POST bodies. Board, production and memory-router Studio frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats and OTP mail decoration; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation stages the canonical `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png` directly as `/hero.png` and `/mini-hero.png`, alongside `assets/icon-512.png` as `/icon-512.png`. The immutable application mode selects its launcher fallback; cloud preparation never stages these native assets. [Brand artwork ownership](../../.pr/brand/README.md) distinguishes editorial masters from required portable project bodies and channel exports.

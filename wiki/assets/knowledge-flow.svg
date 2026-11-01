@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="240" viewBox="0 0 920 240">
+<rect width="920" height="240" rx="24" fill="#eee5e8"/>
+<g stroke="#bd8ca8" stroke-width="3" fill="none"><path d="M300 120H440V62H575"/><path d="M440 120H575"/><path d="M440 120V178H575"/></g>
+<rect x="35" y="73" width="265" height="94" rx="18" fill="#28192e"/>
+<g fill="#fffaf2" font-family="system-ui,sans-serif" text-anchor="middle"><text x="167" y="113" font-size="22" font-weight="700">One Markdown source</text><text x="167" y="143" font-size="17">wiki/</text></g>
+<g fill="#fffaf2" stroke="#dcc8d4"><rect x="575" y="35" width="305" height="54" rx="14"/><rect x="575" y="93" width="305" height="54" rx="14"/><rect x="575" y="151" width="305" height="54" rx="14"/></g>
+<g fill="#28192e" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle"><text x="727" y="69">Wiki pages + search</text><text x="727" y="127">Markdown for agents</text><text x="727" y="185">Bundled Studio handbook</text></g>
+</svg>

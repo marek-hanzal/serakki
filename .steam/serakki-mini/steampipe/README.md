@@ -58,7 +58,7 @@ The shared packager exports complete application trees from the same packaging
 run as the website installers. `argc release` waits for the entire matrix and
 rejects a changed source checkout before it starts Mini's Steam delivery;
 this configuration does not rebuild or repackage anything.
-[Canonical delivery flow and SDK/login setup](../../../DEVELOPMENT.md#release).
+[Canonical delivery flow and SDK/login setup](../../../wiki/engineering/development.md#release).
 
 For macOS, upload the entire signed, notarized and independently stapled `.app`
 bundle. Launch the bundle, preserving its layout and signatures. For Windows, upload the complete unpacked tree. The web NSIS installer and DMG

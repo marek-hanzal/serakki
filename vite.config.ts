@@ -9,6 +9,8 @@ import { defineConfig } from "vite";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
 import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
+import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
+import wikiNavigation from "./wiki/navigation.json" with { type: "json" };
 
 const cloud = process.env.SERAKKI_HOST === "cloud";
 const buildOutput = cloud ? "./.out/web-build" : "./.output";
@@ -75,6 +77,7 @@ export default defineConfig(({ command }) => {
 			},
 		},
 		plugins: [
+			wikiPlugin,
 			markdownHtmlPlugin,
 			registrationArtworkPlugin,
 			tanstackStart({
@@ -103,6 +106,14 @@ export default defineConfig(({ command }) => {
 					failOnError: true,
 				},
 				pages: [
+					"/wiki",
+					...wikiNavigation.flatMap((category) =>
+						category.groups.flatMap((group) =>
+							group.pages
+								.filter(({ slug }) => slug !== "index")
+								.map(({ slug }) => `/wiki/${slug}`),
+						),
+					),
 					"/",
 					"/login",
 					"/register",
