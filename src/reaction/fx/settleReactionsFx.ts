@@ -1,3 +1,5 @@
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import { Effect, Option } from "effect";
 import { match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -285,6 +287,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 	attempted: ReadonlySet<string>,
 ) {
 	const owners = yield* readOwnersFx(runtime);
+	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
 	const activations: Activation[] = [];
 	const itemReplacements = new Map<
 		string,
@@ -341,6 +344,8 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 					subject: owner.subject,
 					origin: owner.origin,
 				}).pipe(
+					// Observation only: sequential Line attempts and later waves use their own world.
+					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtime),
 					}),

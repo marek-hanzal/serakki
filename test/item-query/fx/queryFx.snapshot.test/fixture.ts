@@ -10,6 +10,8 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 
 // Synthetic resolver snapshots are not engine-admission or runtime-validity evidence.
@@ -104,20 +106,25 @@ export const runQueryFn = (
 	runtime: RuntimeSchema.Type,
 	candidates: "physical" | "board" = "physical",
 	distance: DistanceSchema.Type = "any",
+	prepared?: ItemQueryCandidatesFx.Service,
 ) =>
 	Effect.runSync(
-		queryFx({
-			origin: boardFn(),
-			query: {
-				...query,
-				distance,
-			},
-			candidates,
-		}).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-		),
+		Effect.gen(function* () {
+			const population = prepared ?? (yield* createItemQueryCandidatesFx(runtime));
+			return yield* queryFx({
+				origin: boardFn(),
+				query: {
+					...query,
+					distance,
+				},
+				candidates,
+			}).pipe(
+				Effect.provideService(ItemQueryCandidatesFx, population),
+				Effect.provideService(RuntimeFx, {
+					read: Effect.succeed(runtime),
+				}),
+			);
+		}),
 	);
 
 // These malformed ancestry snapshots deliberately bypass engine admission.

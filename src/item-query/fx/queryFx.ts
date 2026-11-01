@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 
@@ -26,8 +27,14 @@ type Props = {
 /** Physical candidates include held material at its canonical physical origin. */
 export const queryFx = Effect.fn("queryFx")(function* ({ origin, query, candidates }: Props) {
 	const runtime = yield* readRuntimeFx();
+	const prepared = Option.getOrUndefined(yield* Effect.serviceOption(ItemQueryCandidatesFx));
+	// A nested caller may pin a different draft; old preparation must never become its population.
+	const population =
+		query.distance !== "spaces" && prepared?.runtime === runtime
+			? yield* prepared.readFx(origin.space)
+			: runtime.items;
 	// Filter first so empty queries never prepare ancestry lookups.
-	const selected = runtime.items.filter((item) => {
+	const selected = population.filter((item) => {
 		if (candidates === "board" && item.location.scope !== "board") return false;
 		return matchesItemSelectorFn({
 			item: item.item,
