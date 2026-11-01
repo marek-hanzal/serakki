@@ -16,11 +16,22 @@ import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
 import { SectionNavigation } from "~/item-authoring/ui/SectionNavigation";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
+import type { FormSelection } from "~/item-authoring/type/FormSelection";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { NotFound } from "~/item-authoring/ui/NotFound";
+
+interface FormSessionProps extends PropsWithChildren, FormSelection {
+	readonly defaultTitle?: string;
+	readonly enableCapability?: OptionalCapability;
+	readonly initialItem: ItemSchema.Type;
+	readonly isNew: boolean;
+	readonly create?: boolean;
+	readonly resourceUid?: string;
+	readonly sectionId: SectionId;
+}
 
 /** Owns navigation, controller state, section menus, and save presentation for one item form lifecycle. */
 export const FormSession = ({
@@ -46,29 +57,7 @@ export const FormSession = ({
 	productionUid,
 	resourceUid,
 	sectionId,
-}: PropsWithChildren<{
-	readonly defaultTitle?: string;
-	readonly enableCapability?: OptionalCapability;
-	readonly initialItem: ItemSchema.Type;
-	readonly isNew: boolean;
-	readonly create?: boolean;
-	readonly inputIndex?: number;
-	readonly ruleIndex?: number;
-	readonly whenIndex?: number;
-	readonly mergeIndex?: number;
-	readonly outcomeSetIndex?: number;
-	readonly outcomeRollIndex?: number;
-	readonly outcomeIndex?: number;
-	readonly lineUid?: string;
-	readonly ruleSetUid?: string;
-	readonly conditionUid?: string;
-	readonly counterUid?: string;
-	readonly reactionUid?: string;
-	readonly influenceUid?: string;
-	readonly productionUid?: string;
-	readonly resourceUid?: string;
-	readonly sectionId: SectionId;
-}>) => {
+}: FormSessionProps) => {
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();

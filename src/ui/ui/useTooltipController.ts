@@ -1,12 +1,6 @@
 import {
-	autoUpdate,
-	flip,
-	offset,
-	shift,
-	size,
 	safePolygon,
 	useDismiss,
-	useFloating,
 	useHover,
 	useInteractions,
 	useTransitionStyles,
@@ -14,6 +8,7 @@ import {
 	type UseInteractionsReturn,
 } from "@floating-ui/react";
 import { useState, type CSSProperties } from "react";
+import { useViewportFloating } from "~/ui/ui/useViewportFloating";
 
 export namespace useTooltipController {
 	export interface Props {
@@ -36,31 +31,11 @@ export const useTooltipController = ({
 	placement = "top",
 }: useTooltipController.Props): useTooltipController.Output => {
 	const [open, setOpenFn] = useState(false);
-	const { context, floatingStyles, refs } = useFloating({
+	const { context, floatingStyles, refs } = useViewportFloating({
 		open,
-		onOpenChange: setOpenFn,
+		onOpenChangeFn: setOpenFn,
 		placement,
-		strategy: "fixed",
-		// The portal belongs to the viewport, not the trigger's clipped animation containers.
-		middleware: [
-			offset(8),
-			flip({
-				boundary: [],
-				padding: 8,
-			}),
-			shift({
-				boundary: [],
-				padding: 8,
-			}),
-			size({
-				boundary: [],
-				padding: 8,
-				apply: ({ availableHeight, elements }) => {
-					elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
-				},
-			}),
-		],
-		whileElementsMounted: autoUpdate,
+		offset: 8,
 	});
 	// Floating UI retains the positioned portal through exit and reverses interrupted fades.
 	const { isMounted: mounted, styles: transitionStyles } = useTransitionStyles(context, {

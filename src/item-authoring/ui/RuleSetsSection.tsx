@@ -64,11 +64,7 @@ export const RuleSetsSection = () => {
 								index,
 							])}
 							onChangeFn={(replacement) =>
-								field.handleChange((current) =>
-									current.map((value, currentIndex) =>
-										currentIndex === index ? replacement : value,
-									),
-								)
+								form.setFieldValue(`ruleSets[${index}]`, replacement)
 							}
 						/>
 					)}

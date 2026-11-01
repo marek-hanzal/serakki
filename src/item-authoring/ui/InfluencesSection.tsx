@@ -63,11 +63,7 @@ export const InfluencesSection = () => {
 								index,
 							])}
 							onChangeFn={(replacement) =>
-								field.handleChange((current) =>
-									current.map((value, currentIndex) =>
-										currentIndex === index ? replacement : value,
-									),
-								)
+								form.setFieldValue(`influences[${index}]`, replacement)
 							}
 						/>
 					)}
