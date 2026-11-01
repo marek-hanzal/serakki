@@ -1,6 +1,7 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useState } from "react";
+import { isMatching } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
@@ -30,14 +31,14 @@ export const useProductionDemoController = ({
 		readonly signal: AbortSignal;
 	}>();
 	const session = current?.session;
-	const [failed, setFailed] = useState(false);
+	const [failed, setFailedFn] = useState(false);
 	const [cause, setCauseFn] = useState<Cause.Cause<unknown>>();
 	const binding = websitePlayground.production;
 	useEffect(() => {
 		if (binding === undefined) return;
 		const controller = new AbortController();
 		const failFn = () => {
-			if (!controller.signal.aborted) setFailed(true);
+			if (!controller.signal.aborted) setFailedFn(true);
 		};
 		void RendererRuntime.runPromiseExit(
 			Effect.scoped(
@@ -113,29 +114,30 @@ export const useProductionDemoController = ({
 	);
 	useEffect(() => {
 		if (
-			binding?.startLineUid === undefined ||
+			binding?.startProductionUid === undefined ||
 			session === undefined ||
 			ownerItemId === undefined
 		)
 			return;
+		const executionUid = readItemLineUseUidFn({
+			type: "production",
+			uid: binding.startProductionUid,
+		});
 		return session.game.subscribeEventsFn(({ events }) => {
 			// A started job confirms the engine consumed the kit; rejected clicks cannot change the animal pose.
 			if (
 				events.some(
-					(event) =>
-						event.type === "job:started" &&
-						event.ownerItemId === ownerItemId &&
-						event.executionUid ===
-							readItemLineUseUidFn({
-								type: "production",
-								uid: binding.startLineUid ?? "",
-							}),
+					isMatching({
+						type: "job:started",
+						ownerItemId,
+						executionUid,
+					}),
 				)
 			)
 				onStartFn?.();
 		});
 	}, [
-		binding?.startLineUid,
+		binding?.startProductionUid,
 		session,
 		ownerItemId,
 		onStartFn,

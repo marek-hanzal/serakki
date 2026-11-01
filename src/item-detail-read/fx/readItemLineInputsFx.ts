@@ -11,6 +11,7 @@ import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLine
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -18,7 +19,7 @@ export namespace readItemLineInputsFx {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
 		readonly ownerItemUid?: IdSchema.Type;
-		readonly line: ItemLineUse;
+		readonly line: Pick<ItemLineUse, "uid" | "lineUid" | "input">;
 		readonly runtime: RuntimeSchema.Type;
 	}
 
@@ -76,12 +77,14 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 		executionUid,
 		inputIndex,
 		job,
+		includeBuffered,
 		runtime,
 	}: {
 		readonly ownerItemId: IdSchema.Type | undefined;
 		readonly executionUid: IdSchema.Type;
 		readonly inputIndex: number;
 		readonly job: JobSchema.Type | undefined;
+		readonly includeBuffered: boolean;
 		readonly runtime: RuntimeSchema.Type;
 	}) {
 		let filled = 0;
@@ -99,6 +102,7 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 				)
 			) {
 				if (
+					!includeBuffered ||
 					location.ownerItemId !== ownerItemId ||
 					location.executionUid !== executionUid ||
 					location.inputIndex !== inputIndex
@@ -123,27 +127,44 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 				filled += 1;
 				committed = true;
 			} else continue;
-			const lifetimeActive =
-				item.schedule?.remainingDurationMs !== undefined &&
-				item.item.lifetime !== undefined &&
-				item.schedule.remainingDurationMs > 0;
-			const intervalActive =
-				item.schedule?.remainingIntervalMs !== undefined &&
-				item.item.interval !== undefined;
-			if (!lifetimeActive && !intervalActive) continue;
-			const kind = lifetimeActive ? "expiry" : "cycle";
-			const remaining = lifetimeActive
-				? item.schedule?.remainingDurationMs
-				: item.schedule?.remainingIntervalMs;
-			const duration = lifetimeActive
-				? item.item.lifetime?.durationMs
-				: item.item.interval?.intervalMs;
-			if (remaining === undefined || duration === undefined) continue;
-			clock = selectMaterialClockFn(clock, {
-				kind,
-				remainingMs: remaining,
-				durationMs: duration,
-			});
+			const candidate = match(item)
+				.returnType<InputClock | undefined>()
+				.with(
+					{
+						schedule: {
+							remainingDurationMs: P.number.gt(0),
+						},
+						item: {
+							lifetime: {
+								durationMs: P.number,
+							},
+						},
+					},
+					({ schedule, item }) => ({
+						kind: "expiry",
+						remainingMs: schedule.remainingDurationMs,
+						durationMs: item.lifetime.durationMs,
+					}),
+				)
+				.with(
+					{
+						schedule: {
+							remainingIntervalMs: P.number,
+						},
+						item: {
+							interval: {
+								intervalMs: P.number,
+							},
+						},
+					},
+					({ schedule, item }) => ({
+						kind: "cycle",
+						remainingMs: schedule.remainingIntervalMs,
+						durationMs: item.interval.intervalMs,
+					}),
+				)
+				.otherwise(() => undefined);
+			if (candidate !== undefined) clock = selectMaterialClockFn(clock, candidate);
 		}
 		return {
 			filled,
@@ -163,8 +184,25 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 }: readItemLineInputsFx.Props) {
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
 	const liveLine = owner?.item.lines.find((candidate) => candidate.uid === line.lineUid);
+	const currentLine =
+		owner === undefined
+			? undefined
+			: readItemLineUsesFn({
+					item: owner.item,
+				}).find(
+					(candidate) =>
+						candidate.type === "production" &&
+						candidate.uid === line.uid &&
+						candidate.lineUid === line.lineUid,
+				);
+	const job = runtime.jobs.find(
+		(candidate) =>
+			candidate.ownerItemId === ownerItemId &&
+			candidate.executionUid === line.uid &&
+			candidate.lineUid === line.lineUid,
+	);
 	const plan =
-		owner?.location.scope === "board" && liveLine !== undefined
+		owner?.location.scope === "board" && currentLine !== undefined
 			? yield* planLineInputAutofillFx({
 					ownerItemId: owner.id,
 					executionUid: line.uid,
@@ -172,14 +210,11 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 				})
 			: undefined;
 
-	const job = runtime.jobs.find(
-		(candidate) => candidate.ownerItemId === ownerItemId && candidate.executionUid === line.uid,
-	);
 	const configuredInputs = (liveLine ?? line).input;
 	const counterReadiness =
 		job === undefined &&
 		owner?.location.scope === "board" &&
-		liveLine !== undefined &&
+		currentLine !== undefined &&
 		configuredInputs.some(
 			isMatching({
 				type: "counter",
@@ -241,6 +276,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			executionUid: line.uid,
 			inputIndex,
 			job,
+			includeBuffered: currentLine !== undefined,
 			runtime,
 		});
 		const material = plan?.materialByInputIndex.get(inputIndex);
@@ -286,7 +322,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 						request.materialSelected,
 				) &&
 				owner?.location.scope === "board" &&
-				liveLine !== undefined &&
+				currentLine !== undefined &&
 				isItemProductionAdmissionOpenFn(owner) &&
 				!isLineInputClosedFn({
 					ownerItemId: owner.id,

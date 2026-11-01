@@ -3,6 +3,7 @@ import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMa
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { Effect, Equal, Exit, Result } from "effect";
 import { useCallback } from "react";
+import { match } from "ts-pattern";
 
 import type { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -230,7 +231,9 @@ const readDetachedJobsFx = Effect.fn("readDetachedJobsFx")(function* ({
 	for (const job of runtime.jobs) {
 		if (
 			job.ownerItemId !== owner.id ||
-			productionLines.some((line) => line.uid === job.executionUid)
+			productionLines.some(
+				(line) => line.uid === job.executionUid && line.lineUid === job.lineUid,
+			)
 		)
 			continue;
 		const line = owner.item.lines.find((definition) => definition.uid === job.lineUid);
@@ -262,10 +265,30 @@ export const useItemDetailSceneController = ({
 	target,
 }: useItemDetailSceneController.Props): useItemDetailSceneController.Output => {
 	const game = useGameEngine();
-	const { kind } = target;
-	const itemId = target.kind === "runtime" ? target.itemId : undefined;
-	const itemUid = target.kind === "definition" ? target.itemUid : undefined;
-	const finalSnapshot = target.kind === "runtime" ? target.removal : undefined;
+	const { kind, itemId, itemUid, finalSnapshot } = match(target)
+		.with(
+			{
+				kind: "runtime",
+			},
+			({ kind, itemId, removal }) => ({
+				kind,
+				itemId,
+				itemUid: undefined,
+				finalSnapshot: removal,
+			}),
+		)
+		.with(
+			{
+				kind: "definition",
+			},
+			({ kind, itemUid }) => ({
+				kind,
+				itemId: undefined,
+				itemUid,
+				finalSnapshot: undefined,
+			}),
+		)
+		.exhaustive();
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type): useItemDetailSceneController.Detail | undefined => {
 			const runtimeItem =

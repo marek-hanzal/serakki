@@ -1,4 +1,6 @@
 import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
+import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -519,6 +521,147 @@ it.each([
 		expect(f.game.getSnapshotFn().items.some((item) => item.id === f.oreId)).toBe(false);
 	},
 );
+
+it("keeps captured work and its paid inputs separate from a retargeted Production, including a hidden replacement", async () => {
+	const f = await setup({
+		detachedProduction: "retarget",
+	});
+	const before = f.game.getSnapshotFn();
+	const job = before.jobs[0];
+	if (job === undefined) throw new Error("Expected the hydrated original Job.");
+	const validity = f.game.readFn(
+		checkRuntimeFx({
+			runtime: before,
+		}),
+	);
+	if (validity._tag === "Failure") throw validity.cause;
+	expect(validity.value.issues).toEqual([]);
+	const queue = f.game.readFn(
+		readItemDetailQueueFx({
+			itemId: f.ownerId,
+			runtime: before,
+		}),
+	);
+	if (queue._tag === "Failure") throw queue.cause;
+	expect(queue.value).toMatchObject({
+		kind: "available",
+		active: [
+			{
+				jobId: job.id,
+				lineUid: "main",
+			},
+		],
+	});
+	await f.renderFn();
+	const retained = f.container.querySelector('[data-ui="ItemDetachedJob"]');
+	expect(retained?.textContent).toContain("Main");
+	expect(
+		retained?.querySelector('[data-ui="ItemCounterInput"][data-ui-paid="true"]')?.textContent,
+	).toContain("−2");
+	expect(
+		f.container.querySelector(
+			`[data-ui="ItemLinePresence"] [data-line-uid='${job.executionUid}']`,
+		),
+	).toBeNull();
+	const setReplacementHiddenFn = (hidden: boolean) =>
+		act(async () => {
+			await f.game.runFn(
+				modifyRuntimeFx((runtime) =>
+					Effect.succeed([
+						undefined,
+						{
+							...runtime,
+							items: runtime.items.map((item) =>
+								item.id === f.ownerId && item.item.production !== undefined
+									? {
+											...item,
+											item: {
+												...item.item,
+												production: {
+													...item.item.production,
+													lines: item.item.production.lines.map((line) =>
+														line.uid === "production:main"
+															? {
+																	...line,
+																	hide: hidden
+																		? "condition:always"
+																		: "condition:never",
+																}
+															: line,
+													),
+												},
+											},
+										}
+									: item,
+							),
+						},
+					] as const),
+				),
+			);
+		});
+	await setReplacementHiddenFn(false);
+	const runtime = f.game.getSnapshotFn();
+	const owner = runtime.items.find((item) => item.id === f.ownerId);
+	if (owner === undefined) throw new Error("Expected the original owner.");
+	const line = readItemLineUsesFn({
+		item: owner.item,
+	}).find((line) => line.uid === job.executionUid);
+	if (line === undefined) throw new Error("Expected the retargeted Production.");
+	expect(line.lineUid).toBe("alternate");
+	const inputs = f.game.readFn(
+		readItemLineInputsFx({
+			ownerItemId: owner.id,
+			line,
+			runtime,
+		}),
+	);
+	if (inputs._tag === "Failure") throw inputs.cause;
+	expect(inputs.value).toMatchObject([
+		{
+			type: "counter",
+			counterUid: "charge",
+			cost: 7,
+			available: 18,
+			ready: true,
+			paid: false,
+		},
+	]);
+	const replacement = f.container.querySelector(
+		`[data-ui="ItemLinePresence"] [data-line-uid='${job.executionUid}']`,
+	);
+	expect(replacement?.textContent).toContain("Alternate");
+	expect(
+		replacement?.querySelector('[data-ui="ItemCounterInput"]')?.getAttribute("data-ui-paid"),
+	).toBe("false");
+	expect(
+		replacement?.querySelector('[data-ui="ItemLineBackdrop"]')?.getAttribute("data-ui-idle"),
+	).toBe("true");
+	expect(replacement?.querySelector('[data-ui="ItemLineAbort"]')).toBeNull();
+	await act(async () => {
+		await f.game.runFn(
+			enqueueLineFx({
+				ownerItemId: owner.id,
+				executionUid: job.executionUid,
+			}),
+		);
+	});
+	expect(replacement?.querySelector('[data-ui="ItemLineClear"]')?.textContent).toContain("x1");
+	expect(replacement?.querySelector('[data-ui="ItemLineAbort"]')).toBeNull();
+	await setReplacementHiddenFn(true);
+	expect(
+		f.game
+			.getSnapshotFn()
+			.items.find((item) => item.id === f.ownerId)
+			?.item.production?.lines.find((line) => line.uid === "production:main")?.hide,
+	).toBe("condition:always");
+	const stop = f.buttonFn('[data-ui="ItemDetachedJob"] [data-ui="ItemLineAbort"]');
+	await act(async () => stop.click());
+	expect(f.game.getSnapshotFn().jobs).toEqual([]);
+	expect(f.game.getSnapshotFn().jobQueue).toHaveLength(1);
+	expect(
+		f.game.getSnapshotFn().items.find((item) => item.id === f.ownerId)?.counters?.charge?.value,
+	).toBe(18);
+});
 
 it("reference and explicit live opening never activate an Item's Default Production trigger", async () => {
 	const f = await setup({

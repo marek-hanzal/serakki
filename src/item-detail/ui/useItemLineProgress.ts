@@ -10,16 +10,24 @@ export namespace useItemLineProgress {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
+		readonly lineUid: IdSchema.Type;
 	}
 }
 
 /** Projects current work for one owner's line independently of its command receipts. */
-export const useItemLineProgress = ({ ownerItemId, executionUid }: useItemLineProgress.Props) => {
+export const useItemLineProgress = ({
+	ownerItemId,
+	executionUid,
+	lineUid,
+}: useItemLineProgress.Props) => {
 	const game = useGameEngine();
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type) => {
 			const job = runtime.jobs.find(
-				(job) => job.ownerItemId === ownerItemId && job.executionUid === executionUid,
+				(job) =>
+					job.ownerItemId === ownerItemId &&
+					job.executionUid === executionUid &&
+					job.lineUid === lineUid,
 			);
 			let progress: number | undefined;
 			if (job !== undefined)
@@ -36,6 +44,7 @@ export const useItemLineProgress = ({ ownerItemId, executionUid }: useItemLinePr
 		[
 			ownerItemId,
 			executionUid,
+			lineUid,
 		],
 	);
 	return useRuntimeSelector(game, selectorFn, Equal.equals);

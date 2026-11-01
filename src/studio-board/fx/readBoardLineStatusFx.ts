@@ -85,43 +85,45 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 					owner,
 					runtime,
 				});
-	const jobs = yield* Effect.forEach(queue?.jobs ?? [], (job) =>
-		Effect.gen(function* () {
-			const materials = runtime.items.filter(
-				isMatching({
-					location: {
-						scope: P.union("job", "reserved"),
-						jobId: job.id,
-					},
-				}),
-			);
-			const consumed = materials.filter((item) => item.location.scope === "job").length;
-			const blockers = yield* readJobRunBlockersFx({
-				job,
-				runtime,
-			});
-			return {
-				jobId: job.id,
-				executionUid: job.executionUid,
-				lineTitle:
-					readItemLineFn({
-						item: owner.item,
-						lineUid: job.lineUid,
-					})?.title ?? null,
-				durationMs: job.durationMs,
-				remainingMs: job.remainingMs,
-				status: yield* resolveActiveJobStatusFx({
+	const jobs = yield* Effect.forEach(
+		runtime.jobs.filter((job) => job.ownerItemId === owner.id),
+		(job) =>
+			Effect.gen(function* () {
+				const materials = runtime.items.filter(
+					isMatching({
+						location: {
+							scope: P.union("job", "reserved"),
+							jobId: job.id,
+						},
+					}),
+				);
+				const consumed = materials.filter((item) => item.location.scope === "job").length;
+				const blockers = yield* readJobRunBlockersFx({
 					job,
 					runtime,
-				}),
-				canContinue: blockers.length === 0,
-				blockers,
-				materials: {
-					consumed,
-					reserved: materials.length - consumed,
-				},
-			};
-		}),
+				});
+				return {
+					jobId: job.id,
+					executionUid: job.executionUid,
+					lineTitle:
+						readItemLineFn({
+							item: owner.item,
+							lineUid: job.lineUid,
+						})?.title ?? null,
+					durationMs: job.durationMs,
+					remainingMs: job.remainingMs,
+					status: yield* resolveActiveJobStatusFx({
+						job,
+						runtime,
+					}),
+					canContinue: blockers.length === 0,
+					blockers,
+					materials: {
+						consumed,
+						reserved: materials.length - consumed,
+					},
+				};
+			}),
 	);
 	const lines = yield* Effect.forEach(productionLines, (line) =>
 		Effect.gen(function* () {

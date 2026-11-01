@@ -25,7 +25,7 @@ export const WebsitePlaygroundSchema = z.strictObject({
 		.strictObject({
 			boardUid: IdSchema,
 			itemUid: IdSchema,
-			startLineUid: IdSchema,
+			startProductionUid: IdSchema,
 			item: itemPreviewSchema,
 		})
 		.optional(),

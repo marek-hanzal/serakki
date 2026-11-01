@@ -1,7 +1,7 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { readGameDiagnosticPresentationFn } from "~/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -82,7 +82,10 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionId | undefined => {
 	return match(diagnostic.code)
 		.returnType<SectionId | undefined>()
-		.with("line:duplicate-uid", "production:multiple-selections", () => {
+		.with("line:duplicate-uid", () => {
+			return "lines";
+		})
+		.with("production:multiple-selections", () => {
 			return "production";
 		})
 		.with("resource:missing", () => {
@@ -119,16 +122,22 @@ const readStudioGameDiagnosticTargetsFn = (
 				];
 	});
 	if (itemTargets.length > 0) return itemTargets;
-	const resource =
-		(diagnostic.code === "resource:duplicate" || diagnostic.code === "resource:unused") &&
-		project.resources.find((candidate) => candidate.uid === diagnostic.resourceUid);
-	if (resource)
+	const resource = match(diagnostic)
+		.with(
+			{
+				code: P.union("resource:duplicate", "resource:unused"),
+			},
+			({ resourceUid }) =>
+				project.resources.find((candidate) => candidate.uid === resourceUid),
+		)
+		.otherwise(() => undefined);
+	if (resource !== undefined)
 		return [
 			{
 				kind: "resource",
-				resourceUid: diagnostic.resourceUid,
+				resourceUid: resource.uid,
 				resourceType: resource.type,
-				label: diagnostic.resourceUid,
+				label: resource.uid,
 			} satisfies StudioDiagnosticTarget,
 		];
 	if (diagnostic.code === "source:json-invalid") return [];
@@ -197,9 +206,10 @@ const StudioDiagnosticLink = ({
 		.with(
 			{
 				kind: "resource",
+				resourceType: "artwork",
 			},
 			(target) => {
-				return target.resourceType === "artwork" ? (
+				return (
 					<ButtonLink
 						data-action={`open artwork ${target.resourceUid}`}
 						from={studioEntry}
@@ -212,7 +222,16 @@ const StudioDiagnosticLink = ({
 					>
 						Open artwork {target.label}
 					</ButtonLink>
-				) : (
+				);
+			},
+		)
+		.with(
+			{
+				kind: "resource",
+				resourceType: "image",
+			},
+			() => {
+				return (
 					<ButtonLink
 						data-action="open project images"
 						from={studioEntry}
@@ -227,6 +246,48 @@ const StudioDiagnosticLink = ({
 					</ButtonLink>
 				);
 			},
+		)
+		.with(
+			{
+				kind: "resource",
+				resourceType: "music",
+			},
+			(target) => (
+				<ButtonLink
+					data-action={`open music ${target.resourceUid}`}
+					from={studioEntry}
+					className="mt-3 w-fit shadow-none"
+					to="./music/$resourceUid/$sectionId"
+					params={{
+						projectId,
+						resourceUid: target.resourceUid,
+						sectionId: "view",
+					}}
+				>
+					Open music {target.label}
+				</ButtonLink>
+			),
+		)
+		.with(
+			{
+				kind: "resource",
+				resourceType: "sfx",
+			},
+			(target) => (
+				<ButtonLink
+					data-action={`open sfx ${target.resourceUid}`}
+					from={studioEntry}
+					className="mt-3 w-fit shadow-none"
+					to="./sfx/$resourceUid/$sectionId"
+					params={{
+						projectId,
+						resourceUid: target.resourceUid,
+						sectionId: "view",
+					}}
+				>
+					Open SFX {target.label}
+				</ButtonLink>
+			),
 		)
 		.with(
 			{

@@ -2,6 +2,7 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
+import { isMatching } from "ts-pattern";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
@@ -81,14 +82,16 @@ export const useStudioBoardGameplayControlsController = ({
 		return (
 			state.type === "ready" &&
 			state.resource.game === game &&
-			router
-				.matchRoutes(router.state.location)
-				.some(
-					(match) =>
-						match.routeId === resolvePath(studioEntry, "./board", "preserve") &&
-						"projectId" in match.params &&
-						match.params.projectId === project.projectId,
-				)
+			router.matchRoutes(router.state.location).some(
+				(match) =>
+					match.routeId === resolvePath(studioEntry, "./board", "preserve") &&
+					isMatching(
+						{
+							projectId: project.projectId,
+						},
+						match.params,
+					),
+			)
 		);
 	}, [
 		visit,

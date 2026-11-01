@@ -70,6 +70,7 @@ interface ItemLineProgressBackdropProps extends useItemLineProgress.Props {
 const ItemLineProgressBackdrop = ({
 	ownerItemId,
 	executionUid,
+	lineUid,
 	artworkId,
 	colorAvailable,
 	ruleDisabled,
@@ -78,6 +79,7 @@ const ItemLineProgressBackdrop = ({
 	const { progress } = useItemLineProgress({
 		ownerItemId,
 		executionUid,
+		lineUid,
 	});
 	return (
 		<ItemLineBackdrop
@@ -150,6 +152,7 @@ const ItemLine = ({
 						<ItemLineProgressBackdrop
 							ownerItemId={props.ownerItemId}
 							executionUid={line.uid}
+							lineUid={line.lineUid}
 							artworkId={line.artwork}
 							colorAvailable={colorAvailable}
 							ruleDisabled={ruleDisabled}
@@ -257,11 +260,13 @@ const ItemLine = ({
 const DetachedJob = ({
 	job,
 	ownerItemId,
+	ownerItemUid,
 	disabled,
 	status,
 }: {
 	readonly job: useItemDetailSceneController.DetachedJob;
 	readonly ownerItemId?: IdSchema.Type;
+	readonly ownerItemUid: IdSchema.Type;
 	readonly disabled: boolean;
 	readonly status?: readItemLineStatusesFn.Status;
 }) => {
@@ -285,7 +290,21 @@ const DetachedJob = ({
 				pending={false}
 				colorAvailable={!job.ruleDisabled}
 				ruleDisabled={job.ruleDisabled}
-				inputs={null}
+				inputs={
+					<ItemLineInputs
+						layout="strip"
+						alignment="start"
+						ownerItemId={ownerItemId}
+						ownerItemUid={ownerItemUid}
+						line={{
+							uid: job.executionUid,
+							lineUid: job.line.uid,
+							input: job.line.input,
+						}}
+						disabled
+						ruleDisabled={job.ruleDisabled}
+					/>
+				}
 				actions={
 					<ItemLineWorkControls
 						canActivate={false}
@@ -355,7 +374,10 @@ export const ItemLines = ({
 						ownerItemId={ownerItemId}
 						disabled={disabled}
 						makeDisabled={makeDisabled}
-						status={statuses.find((status) => status.executionUid === line.uid)}
+						status={statuses.find(
+							(status) =>
+								status.executionUid === line.uid && status.lineUid === line.lineUid,
+						)}
 					/>
 				))}
 				{detachedJobs.map((job) => (
@@ -368,6 +390,7 @@ export const ItemLines = ({
 								status.jobId === job.jobId,
 						)}
 						ownerItemId={ownerItemId}
+						ownerItemUid={ownerItemUid}
 						disabled={disabled}
 					/>
 				))}

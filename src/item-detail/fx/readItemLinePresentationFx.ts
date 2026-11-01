@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -42,10 +43,16 @@ export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx"
 		)
 			return false;
 		if (
-			readItemLineUseFn({
-				item: owner.item,
-				executionUid,
-			}) === undefined
+			!isMatching(
+				{
+					type: "production",
+					lineUid: job.lineUid,
+				},
+				readItemLineUseFn({
+					item: owner.item,
+					executionUid,
+				}),
+			)
 		)
 			return true;
 	}

@@ -22,8 +22,8 @@ export function DesktopHome() {
 
 // Retire the complete runtime and story state when this composition leaves its viewport.
 function DesktopHomeContent() {
-	const [bearHealed, setBearHealed] = useState(false);
-	const healBearFn = useCallback(() => setBearHealed(true), []);
+	const [bearHealed, setBearHealedFn] = useState(false);
+	const healBearFn = useCallback(() => setBearHealedFn(true), []);
 	return (
 		<div
 			className="home-desktop [container-type:inline-size] relative isolate"

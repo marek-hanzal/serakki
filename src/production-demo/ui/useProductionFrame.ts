@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isMatching } from "ts-pattern";
 import type { useProductionDemoController } from "./useProductionDemoController";
 /** Only this exact child document may report its successfully started canonical production job. */
 export const useProductionFrame = ({ onStartFn }: useProductionDemoController.Props) => {
@@ -11,9 +12,12 @@ export const useProductionFrame = ({ onStartFn }: useProductionDemoController.Pr
 			)
 				return;
 			if (
-				typeof event.data === "object" &&
-				event.data !== null &&
-				event.data.type === "serakki:production-started"
+				isMatching(
+					{
+						type: "serakki:production-started",
+					},
+					event.data,
+				)
 			)
 				onStartFn?.();
 		};

@@ -45,7 +45,7 @@ it("publishes resolved Artwork for discovery and production without leaking Mate
 						maxQueueSize: 1,
 						lines: [
 							{
-								uid: "line-start",
+								uid: "production:workshop",
 								lineUid: "line-start",
 								runtimeMs: 0,
 								default: false,
@@ -104,6 +104,7 @@ it("publishes resolved Artwork for discovery and production without leaking Mate
 	};
 	expect(projection.discoveries["discovery-01"]?.artwork).toEqual(expected);
 	expect(projection.production?.item.artwork).toEqual(expected);
+	expect(projection.production?.startProductionUid).toBe("production:workshop");
 	const missing = readWebsitePlaygroundFn({
 		...props,
 		pack: {

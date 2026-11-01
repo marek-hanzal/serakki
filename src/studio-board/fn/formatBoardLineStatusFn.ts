@@ -17,15 +17,12 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 		`Board: Space ${status.location.space} (${status.location.position.x}, ${status.location.position.y})`,
 		`Default manual line: ${selected === undefined ? "none" : `${selected.title} [${selected.executionUid}]`}`,
 	];
-	if (status.queue === null)
-		return [
-			...output,
-			"No manual production lines.",
-		].join("\n");
-	output.push(
-		`Queue: ${status.queue.used}/${status.queue.capacity} slots used (${status.jobs.length} active Jobs, ${status.requests.length} pending requests).`,
-		"Active jobs:",
-	);
+	if (status.queue === null) output.push("No manual production lines.");
+	else
+		output.push(
+			`Queue: ${status.queue.used}/${status.queue.capacity} slots used (${status.jobs.length} active Jobs, ${status.requests.length} pending requests).`,
+		);
+	output.push("Active jobs:");
 	if (status.jobs.length === 0) output.push("  none.");
 	for (const job of status.jobs)
 		output.push(
@@ -49,7 +46,7 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 	for (const line of status.lines) {
 		output.push(
 			`  - ${line.title} [${line.executionUid}]${selected?.executionUid === line.executionUid ? " (Default)" : ""}`,
-			`    Shown: ${line.shown}; enabled: ${line.enabled}; inputs ready for a new start: ${line.inputsReady}; queue slot available: ${status.queue.available}.`,
+			`    Shown: ${line.shown}; enabled: ${line.enabled}; inputs ready for a new start: ${line.inputsReady}; queue slot available: ${status.queue?.available === true}.`,
 			`    Enqueue allowed: ${line.enqueue.allowed}; blockers: ${JSON.stringify(line.enqueue.blockers)}.`,
 			`    New start allowed: ${line.start.allowed}; blockers: ${JSON.stringify(line.start.blockers)}.`,
 			`    Autofill source coverage for a new start: ${line.autofill.complete ? "complete" : "incomplete"}; ${line.autofill.selectedItemCount} Board source item(s) selected, ${line.autofill.missingQuantity} required material item(s) missing.`,

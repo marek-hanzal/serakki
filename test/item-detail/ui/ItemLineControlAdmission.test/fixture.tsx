@@ -83,7 +83,7 @@ export const setup = async ({
 	readonly trigger?: "open" | "default-production";
 	readonly lineUi?: "default" | "simple";
 	readonly hint?: string;
-	readonly detachedProduction?: "binding" | "capability";
+	readonly detachedProduction?: "binding" | "capability" | "retarget";
 } = {}) => {
 	let config = prepareGameConfigFn(
 		GameConfigSchema.parse({
@@ -183,6 +183,18 @@ export const setup = async ({
 					...itemFn("owner"),
 					ui,
 					trigger,
+					counters:
+						detachedProduction === "retarget"
+							? [
+									{
+										uid: "charge",
+										name: "charge",
+										title: "Charge",
+										initial: 20,
+										min: 0,
+									},
+								]
+							: undefined,
 					production: {
 						maxQueueSize: 5,
 						lines: [
@@ -233,6 +245,18 @@ export const setup = async ({
 										max: 2,
 									},
 								},
+								...(detachedProduction === "retarget"
+									? [
+											{
+												type: "counter",
+												target: {
+													type: "self",
+												},
+												counterUid: "charge",
+												cost: 2,
+											},
+										]
+									: []),
 							],
 							outcome:
 								detachedProduction === undefined
@@ -265,13 +289,25 @@ export const setup = async ({
 									? "condition:nearby-flag"
 									: constantLineConditions.disable,
 						},
-						...(ui !== "production"
+						...(ui !== "production" || detachedProduction === "retarget"
 							? [
 									{
 										...constantLineConditions,
 										uid: "alternate",
 										title: "Alternate",
-										input: [],
+										input:
+											detachedProduction === "retarget"
+												? [
+														{
+															type: "counter",
+															target: {
+																type: "self",
+															},
+															counterUid: "charge",
+															cost: 7,
+														},
+													]
+												: [],
 									},
 								]
 							: []),
@@ -508,9 +544,21 @@ export const setup = async ({
 								? undefined
 								: {
 										...production,
-										lines: production.lines.filter(
-											(entry) => entry.uid !== "production:main",
-										),
+										lines:
+											detachedProduction === "retarget"
+												? production.lines.map((entry) =>
+														entry.uid === "production:main"
+															? {
+																	...entry,
+																	lineUid: "alternate",
+																	hide: "condition:always",
+																	artwork: "art:ore",
+																}
+															: entry,
+													)
+												: production.lines.filter(
+														(entry) => entry.uid !== "production:main",
+													),
 									},
 					},
 				},
