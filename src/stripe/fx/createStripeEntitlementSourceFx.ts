@@ -484,11 +484,7 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 						const payment = yield* readPaymentFx(session, customer);
 						const ids = yield* readItemProductsFx(session);
 						// Only our prepared Sessions have a purchase-time legal copy. Historical/unrelated native orders stay observable without inventing acceptance.
-						if (
-							payment.fulfilled &&
-							session.metadata.serakki_contract === "prepared" &&
-							confirmPurchaseFx !== undefined
-						) {
+						if (payment.fulfilled && session.metadata.serakki_contract === "prepared") {
 							const order = yield* Effect.try({
 								try: () => {
 									const native = contractSessionSchema.parse(session);

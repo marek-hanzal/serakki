@@ -49,7 +49,7 @@ it.effect("records Stripe HTTP reads without private identifiers or request secr
 			environment: "dev",
 			fetchFn: fixture.fetchFn,
 		});
-		yield* catalog.readFx("cus_owner");
+		yield* catalog.readFx("cus_owner", () => Effect.void);
 		const lines = yield* TestConsole.logLines;
 		expect(lines.length).toBeGreaterThan(0);
 		expect(JSON.stringify(lines)).not.toMatch(

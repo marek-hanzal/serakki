@@ -50,7 +50,9 @@ it.effect(
 					environment: "dev",
 					fetchFn,
 				});
-				const result = yield* catalog.readFx("cus_owner").pipe(Effect.result);
+				const result = yield* catalog
+					.readFx("cus_owner", () => Effect.void)
+					.pipe(Effect.result);
 				expect(Result.isFailure(result)).toBe(true);
 				if (Result.isFailure(result))
 					expect(JSON.stringify(result.failure)).not.toContain("fixture-secret");
@@ -74,11 +76,15 @@ it.effect("interrupts a pending native fetch and bounds the complete read lifeti
 			environment: "dev",
 			fetchFn,
 		});
-		const interrupted = yield* catalog.readFx("cus_owner").pipe(Effect.forkChild);
+		const interrupted = yield* catalog
+			.readFx("cus_owner", () => Effect.void)
+			.pipe(Effect.forkChild);
 		yield* Effect.yieldNow;
 		yield* Fiber.interrupt(interrupted);
 		expect(signal?.aborted).toBe(true);
-		const timed = yield* catalog.readFx("cus_owner").pipe(Effect.result, Effect.forkChild);
+		const timed = yield* catalog
+			.readFx("cus_owner", () => Effect.void)
+			.pipe(Effect.result, Effect.forkChild);
 		yield* TestClock.adjust(15_000);
 		const result = yield* Fiber.join(timed);
 		expect(Result.isFailure(result) && result.failure.reason).toBe("unavailable");

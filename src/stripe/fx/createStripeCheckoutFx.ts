@@ -19,8 +19,8 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 	readonly environment: string;
 	readonly origin: string;
 	readonly offers: string | undefined;
-	readonly policy?: string;
-	readonly prepareContractFx?: (
+	readonly policy: string | undefined;
+	readonly prepareContractFx: (
 		draft: PurchaseContractDraftSchema.Type,
 	) => Effect.Effect<void, StripeError>;
 	readonly fetchFn?: typeof fetch;
@@ -66,27 +66,19 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 							throw configuration;
 						const amount = readPriceAmountFn(price, product.discount);
 						const publicKey = CheckoutSchema.shape.publicKey.parse(props.publicKey);
-						const policy =
-							props.policy === undefined && !props.prepareContractFx && amount === 0
-								? null
-								: z
-										.strictObject({
-											consent: z.string().min(1).max(1200),
-											termsUrl: z
-												.url()
-												.refine(
-													(url) => new URL(url).protocol === "https:",
-												),
-											licenseUrl: z
-												.url()
-												.refine(
-													(url) => new URL(url).protocol === "https:",
-												),
-										})
-										.parse(JSON.parse(props.policy ?? ""));
-						if (amount > 0 && (!policy || input.consent !== policy.consent))
-							throw configuration;
-						const consent = amount > 0 && policy ? policy.consent : null;
+						const policy = z
+							.strictObject({
+								consent: z.string().min(1).max(1200),
+								termsUrl: z
+									.url()
+									.refine((url) => new URL(url).protocol === "https:"),
+								licenseUrl: z
+									.url()
+									.refine((url) => new URL(url).protocol === "https:"),
+							})
+							.parse(JSON.parse(props.policy ?? ""));
+						if (amount > 0 && input.consent !== policy.consent) throw configuration;
+						const consent = amount > 0 ? policy.consent : null;
 						const consentHash =
 							consent === null
 								? null
@@ -234,20 +226,19 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				},
 				catch: () => source,
 			});
-			if (props.prepareContractFx && policy)
-				yield* props.prepareContractFx({
-					customer,
-					session: nativeSession.id,
-					license: product.license,
-					name: product.name,
-					description: product.description ?? "",
-					subtotal: price.amount,
-					discount: price.amount - amount,
-					promotion: product.discount?.name ?? null,
-					consent,
-					termsUrl: policy.termsUrl,
-					licenseUrl: policy.licenseUrl,
-				});
+			yield* props.prepareContractFx({
+				customer,
+				session: nativeSession.id,
+				license: product.license,
+				name: product.name,
+				description: product.description ?? "",
+				subtotal: price.amount,
+				discount: price.amount - amount,
+				promotion: product.discount?.name ?? null,
+				consent,
+				termsUrl: policy.termsUrl,
+				licenseUrl: policy.licenseUrl,
+			});
 			return nativeSession;
 		}),
 	};

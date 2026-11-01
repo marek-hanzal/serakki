@@ -29,6 +29,8 @@ it.effect("retries identical Checkout bytes and key, while isolating attempts an
 			publicKey,
 			environment: "dev",
 			origin: "https://app.example.test",
+			policy: JSON.stringify(policy),
+			prepareContractFx: () => Effect.void,
 			offers: JSON.stringify([
 				mini,
 			]),
@@ -84,6 +86,8 @@ it.effect("rejects unpriced offers before any Stripe request", () =>
 				publicKey,
 				environment: "dev",
 				origin: "https://app.example.test",
+				policy: JSON.stringify(policy),
+				prepareContractFx: () => Effect.void,
 				offers: JSON.stringify([
 					{
 						...product,
@@ -105,45 +109,61 @@ it.effect("rejects unpriced offers before any Stripe request", () =>
 	}),
 );
 
-it.effect("fails before Stripe when Mini targets a paid or ambiguous product", () =>
-	Effect.gen(function* () {
-		let calls = 0;
-		for (const offers of [
-			[
+it.effect(
+	"admits construction but fails before Stripe for missing policy, paid Mini or ambiguous offers",
+	() =>
+		Effect.gen(function* () {
+			let calls = 0;
+			for (const { offers, configuredPolicy } of [
 				{
-					...mini,
-					price: {
-						...mini.price,
-						amount: 2400,
+					offers: [
+						mini,
+					],
+					configuredPolicy: undefined,
+				},
+				{
+					offers: [
+						{
+							...mini,
+							price: {
+								...mini.price,
+								amount: 2400,
+							},
+						},
+					],
+					configuredPolicy: JSON.stringify(policy),
+				},
+				{
+					offers: [
+						mini,
+						mini,
+					],
+					configuredPolicy: JSON.stringify(policy),
+				},
+			]) {
+				const checkout = yield* createStripeCheckoutFx({
+					key: "private-fixture",
+					publicKey,
+					environment: "dev",
+					origin: "https://app.example.test",
+					policy: configuredPolicy,
+					prepareContractFx: () => Effect.void,
+					offers: JSON.stringify(offers),
+					fetchFn: async () => {
+						calls++;
+						return new Response();
 					},
-				},
-			],
-			[
-				mini,
-				mini,
-			],
-		]) {
-			const checkout = yield* createStripeCheckoutFx({
-				key: "private-fixture",
-				publicKey,
-				environment: "dev",
-				origin: "https://app.example.test",
-				offers: JSON.stringify(offers),
-				fetchFn: async () => {
-					calls++;
-					return new Response();
-				},
-			});
-			const result = yield* Effect.result(
-				checkout.createFx("cus_owner", {
-					license: "serakki-mini",
-					attempt: randomUUID(),
-				}),
-			);
-			expect(result._tag).toBe("Failure");
-		}
-		expect(calls).toBe(0);
-	}),
+				});
+				const result = yield* Effect.result(
+					checkout.createFx("cus_owner", {
+						license: "serakki-mini",
+						attempt: randomUUID(),
+					}),
+				);
+				expect(Result.isFailure(result) && result.failure.reason).toBe("configuration");
+			}
+			expect(calls).toBe(0);
+		}),
 );
 
 it.effect("rejects foreign Customers, unexpected amounts and a non-EUR integration currency", () =>
@@ -164,6 +184,8 @@ it.effect("rejects foreign Customers, unexpected amounts and a non-EUR integrati
 				publicKey,
 				environment: "dev",
 				origin: "https://app.example.test",
+				policy: JSON.stringify(policy),
+				prepareContractFx: () => Effect.void,
 				offers: JSON.stringify([
 					mini,
 				]),

@@ -43,7 +43,9 @@ it.effect("refuses mismatched customer payment evidence and foreign sessions", (
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			const result = yield* catalog.readFx("cus_owner").pipe(Effect.result);
+			const result = yield* catalog
+				.readFx("cus_owner", () => Effect.void)
+				.pipe(Effect.result);
 			expect(Result.isFailure(result) && result.failure.reason).toBe("source");
 		}
 	}),

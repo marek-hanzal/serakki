@@ -18,7 +18,7 @@ it.effect(
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			expect(yield* catalog.readFx("cus_owner")).toHaveLength(101);
+			expect(yield* catalog.readFx("cus_owner", () => Effect.void)).toHaveLength(101);
 			const batches = fixture.requests
 				.map((request) => new URL(request.url))
 				.filter((url) => url.pathname === "/v1/products");
@@ -57,7 +57,7 @@ it.effect(
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			const licenses = yield* catalog.readFx("cus_owner");
+			const licenses = yield* catalog.readFx("cus_owner", () => Effect.void);
 			expect(licenses.map((license) => license.id)).toEqual(
 				fixture.products.map((product) => product.id),
 			);
@@ -101,7 +101,9 @@ it.effect(
 					environment: "dev",
 					fetchFn,
 				});
-				const result = yield* catalog.readFx("cus_owner").pipe(Effect.result);
+				const result = yield* catalog
+					.readFx("cus_owner", () => Effect.void)
+					.pipe(Effect.result);
 				expect(Result.isFailure(result) && result.failure.reason).toBe("source");
 			}
 		}),
@@ -144,7 +146,9 @@ it.effect("fails closed when a Product batch is missing an ID or is truncated", 
 				environment: "dev",
 				fetchFn,
 			});
-			const result = yield* catalog.readFx("cus_owner").pipe(Effect.result);
+			const result = yield* catalog
+				.readFx("cus_owner", () => Effect.void)
+				.pipe(Effect.result);
 			expect(Result.isFailure(result) && result.failure.reason).toBe("source");
 		}
 	}),
@@ -165,7 +169,11 @@ it.effect(
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			expect((yield* catalog.readFx("cus_owner")).map((license) => license.id)).toEqual([
+			expect(
+				(yield* catalog.readFx("cus_owner", () => Effect.void)).map(
+					(license) => license.id,
+				),
+			).toEqual([
 				"prod_0",
 				"prod_1",
 			]);

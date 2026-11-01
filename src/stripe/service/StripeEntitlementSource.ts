@@ -7,7 +7,7 @@ import type { PurchaseContractOrderSchema } from "~/purchase-contract/schema/Pur
 export interface StripeEntitlementSource {
 	readonly readFx: (
 		customer: string,
-		confirmPurchaseFx?: (
+		confirmPurchaseFx: (
 			order: PurchaseContractOrderSchema.Type,
 		) => Effect.Effect<void, StripeError>,
 	) => Effect.Effect<readonly PurchasedProductSchema.Type[], StripeError>;

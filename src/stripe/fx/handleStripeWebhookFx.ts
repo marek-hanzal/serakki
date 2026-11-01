@@ -95,7 +95,7 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 	readonly secret?: string;
 	readonly database: Kysely<Database>;
 	readonly source: StripeEntitlementSource;
-	readonly contracts?: Pick<PurchaseContracts, "confirmFx">;
+	readonly contracts: Pick<PurchaseContracts, "confirmFx">;
 }) {
 	if (request.method !== "POST")
 		return new Response(null, {

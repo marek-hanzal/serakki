@@ -23,7 +23,7 @@ it.effect("retains disputed purchases without making dispute outcomes an access 
 			environment: "dev",
 			fetchFn: fixture.fetchFn,
 		});
-		expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([
+		expect((yield* source.readFx("cus_owner", () => Effect.void))[0]?.features).toEqual([
 			"prod_0",
 		]);
 		expect(

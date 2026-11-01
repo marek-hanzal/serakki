@@ -61,15 +61,15 @@ it.effect(
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([
+			expect((yield* source.readFx("cus_owner", () => Effect.void))[0]?.features).toEqual([
 				"prod_0",
 			]);
 			fixture.remainder.status = "failed";
-			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([
+			expect((yield* source.readFx("cus_owner", () => Effect.void))[0]?.features).toEqual([
 				"prod_0",
 			]);
 			fixture.remainder.status = "succeeded";
-			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([]);
+			expect((yield* source.readFx("cus_owner", () => Effect.void))[0]?.features).toEqual([]);
 		}),
 );
 
@@ -97,7 +97,7 @@ it.effect("rejects missing or foreign full-refund evidence instead of replacing 
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			const result = yield* source.readFx("cus_owner").pipe(Effect.result);
+			const result = yield* source.readFx("cus_owner", () => Effect.void).pipe(Effect.result);
 			expect(Result.isFailure(result) && result.failure.reason).toBe("source");
 		}
 	}),
@@ -120,7 +120,7 @@ it.effect("propagates unavailable refund evidence without publishing partial own
 					: fixture.fetchFn(request);
 			},
 		});
-		const result = yield* source.readFx("cus_owner").pipe(Effect.result);
+		const result = yield* source.readFx("cus_owner", () => Effect.void).pipe(Effect.result);
 		expect(Result.isFailure(result) && result.failure.reason).toBe("unavailable");
 		expect(
 			fixture.requests.some((request) => new URL(request.url).pathname === "/v1/products"),

@@ -28,7 +28,7 @@ it.effect("grants an archived Product's native Features independently of the loc
 			environment: "dev",
 			fetchFn: fixture.fetchFn,
 		});
-		const snapshot = yield* source.readFx("cus_owner");
+		const snapshot = yield* source.readFx("cus_owner", () => Effect.void);
 		expect(
 			snapshot.map(({ id, features }) => ({
 				id,
@@ -89,7 +89,11 @@ it.effect(
 					return fixture.fetchFn(request);
 				},
 			});
-			expect((yield* source.readFx("cus_owner")).map((outcome) => outcome.features)).toEqual([
+			expect(
+				(yield* source.readFx("cus_owner", () => Effect.void)).map(
+					(outcome) => outcome.features,
+				),
+			).toEqual([
 				[
 					"prod_0",
 				],
@@ -114,7 +118,7 @@ it.effect(
 						},
 					},
 				]);
-			expect(yield* source.readFx("cus_owner")).toEqual([
+			expect(yield* source.readFx("cus_owner", () => Effect.void)).toEqual([
 				{
 					id: "prod_0",
 					code: "prod_0",
@@ -131,13 +135,13 @@ it.effect(
 				fixture.sessions[index] = sessionFn(`cs_${index}`, {
 					payment_status: "unpaid",
 				});
-			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([
+			expect((yield* source.readFx("cus_owner", () => Effect.void))[0]?.features).toEqual([
 				"prod_0",
 			]);
 			fixture.sessions[3] = sessionFn("cs_3", {
 				payment_status: "unpaid",
 			});
-			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([]);
+			expect((yield* source.readFx("cus_owner", () => Effect.void))[0]?.features).toEqual([]);
 		}),
 );
 
@@ -168,7 +172,7 @@ it.effect(
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			const snapshot = yield* source.readFx("cus_owner");
+			const snapshot = yield* source.readFx("cus_owner", () => Effect.void);
 			expect(snapshot).toHaveLength(2);
 			expect(snapshot[0]?.features).toHaveLength(101);
 			expect(snapshot[1]?.features).toEqual([
@@ -218,7 +222,9 @@ it.effect(
 					},
 				});
 				expect(
-					Result.isFailure(yield* source.readFx("cus_owner").pipe(Effect.result)),
+					Result.isFailure(
+						yield* source.readFx("cus_owner", () => Effect.void).pipe(Effect.result),
+					),
 				).toBe(true);
 			}
 		}),

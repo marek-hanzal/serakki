@@ -43,11 +43,8 @@ export const syncStripeEntitlementsFx = Effect.fn("syncStripeEntitlementsFx")(fu
 						}),
 					);
 				const products = yield* source
-					.readFx(
-						admittedCustomer,
-						contracts === undefined
-							? undefined
-							: (order) => contracts.confirmFx(binding.user, order, transaction),
+					.readFx(admittedCustomer, (order) =>
+						contracts.confirmFx(binding.user, order, transaction),
 					)
 					.pipe(Effect.interruptible);
 				yield* Effect.tryPromise(() =>
@@ -100,6 +97,6 @@ export namespace syncStripeEntitlementsFx {
 		readonly database: Kysely<Database>;
 		readonly source: Pick<StripeEntitlementSource, "readFx">;
 		readonly customer: string;
-		readonly contracts?: Pick<PurchaseContracts, "confirmFx">;
+		readonly contracts: Pick<PurchaseContracts, "confirmFx">;
 	}
 }
