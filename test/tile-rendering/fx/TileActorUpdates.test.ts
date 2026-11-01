@@ -96,7 +96,6 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	observeReleaseFn(incoming);
 	const direct = {
 		...latest,
-		ui: "direct" as const,
 		running: false,
 		primaryAction: {
 			kind: "enqueue-default-line" as const,
