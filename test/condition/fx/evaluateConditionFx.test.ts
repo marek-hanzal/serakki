@@ -1,5 +1,7 @@
 import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
+import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
+import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import {
 	evaluateFx,
@@ -138,6 +140,11 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 			},
 			logicConfig,
 			Effect.sync(readFn),
+		).pipe(
+			Effect.provideService(
+				LightingSourcesFx,
+				Effect.runSync(createLightingSourcesFx(snapshot)),
+			),
 		),
 	);
 	expect(result).toEqual({

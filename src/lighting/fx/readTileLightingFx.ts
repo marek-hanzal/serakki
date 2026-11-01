@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
@@ -7,7 +7,8 @@ import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema"
 import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
-import type { PointLight } from "~/lighting/type/PointLight";
+import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
+import { prepareLightingSourcesFn } from "~/lighting/fn/prepareLightingSourcesFn";
 import { LightingLocationError } from "~/lighting/error/LightingLocationError";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -38,27 +39,12 @@ export const readTileLightingFx = Effect.fn("readTileLightingFx")(function* (
 				...position,
 			}),
 		);
-	const sources: PointLight[] = [];
-	for (const item of runtime.items) {
-		const source = item.item.lighting?.source;
-		if (
-			item.location.scope !== "board" ||
-			item.location.space !== space ||
-			source === undefined ||
-			source.intensity === 0
-		)
-			continue;
-		sources.push({
-			id: item.id,
-			ownerId: item.id,
-			x: item.location.position.x + 0.5,
-			y: item.location.position.y + 0.5,
-			color: Number.parseInt(source.color.slice(1), 16),
-			intensity: source.intensity,
-			radius: source.radius,
-			saturation: source.saturation,
-		});
-	}
+	const prepared = Option.getOrUndefined(yield* Effect.serviceOption(LightingSourcesFx));
+	// Context geometry may differ, but sources must belong to the exact pinned facts, never an older wave.
+	const sources =
+		prepared?.runtime === runtime
+			? yield* prepared.readFx(space)
+			: (prepareLightingSourcesFn(runtime, space).get(space) ?? []);
 	const atmosphere = sampleAtmosphereEnvironmentFn(
 		readSpaceAtmosphereFn({
 			config,

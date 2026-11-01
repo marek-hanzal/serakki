@@ -1,5 +1,7 @@
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
+import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
+import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { Effect, Option } from "effect";
 import { match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -288,6 +290,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 ) {
 	const owners = yield* readOwnersFx(runtime);
 	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
+	const lightingSources = yield* createLightingSourcesFx(runtime);
 	const activations: Activation[] = [];
 	const itemReplacements = new Map<
 		string,
@@ -346,6 +349,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 				}).pipe(
 					// Observation only: sequential Line attempts and later waves use their own world.
 					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
+					Effect.provideService(LightingSourcesFx, lightingSources),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtime),
 					}),

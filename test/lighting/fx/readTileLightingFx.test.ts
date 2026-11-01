@@ -6,6 +6,11 @@ import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { startFx } from "~/game-start/fx/startFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
+import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
+import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { transitionAtmosphereFx } from "~/atmosphere/fx/transitionAtmosphereFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -158,9 +163,15 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
-			const local = yield* readTileLightingFx(location);
 			const pinned = yield* readRuntimeFx();
-			const captured = yield* readTileLightingFx(location, {
+			const prepared = yield* createLightingSourcesFx(pinned);
+			const readPreparedFx = (cell: BoardLocationSchema.Type, context?: RuntimeSchema.Type) =>
+				readTileLightingFx(cell, context).pipe(
+					Effect.provideService(LightingSourcesFx, prepared),
+				);
+			const local = yield* readPreparedFx(location);
+			expect(local).toEqual(yield* readTileLightingFx(location));
+			const captured = yield* readPreparedFx(location, {
 				...pinned,
 				time: 0,
 				items: [],
@@ -172,7 +183,7 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 			expect(captured.time).toBe(pinned.time);
 			expect(captured.contributions).toEqual(local.contributions);
 			expect(captured.ambient.blue).toBe(0.2);
-			const contextCell = yield* readTileLightingFx(
+			const contextCell = yield* readPreparedFx(
 				{
 					...location,
 					position: {
@@ -202,7 +213,7 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 			expect(local.total.green).toBe(0);
 			expect(local.total.blue).toBe(0);
 			expect(local.total.red).toBeCloseTo((2.4 * (1 - 1 / 256) ** 2) / 2);
-			const other = yield* readTileLightingFx({
+			const other = yield* readPreparedFx({
 				...location,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "b",
@@ -219,7 +230,7 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 			// Grading changes displayed color, never the colored energy used by gameplay.
 			expect(other.color >> 16).toBe((other.color >> 8) & 255);
 			expect(other.color & 255).toBe((other.color >> 8) & 255);
-			const outside = yield* readTileLightingFx({
+			const outside = yield* readPreparedFx({
 				...location,
 				position: {
 					x: 5,
@@ -227,7 +238,7 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 				},
 			}).pipe(Effect.result);
 			expect(Result.isFailure(outside)).toBe(true);
-			const disabled = yield* readTileLightingFx({
+			const disabled = yield* readPreparedFx({
 				...location,
 				position: {
 					x: 3,
@@ -235,7 +246,7 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 				},
 			}).pipe(Effect.result);
 			expect(Result.isFailure(disabled)).toBe(true);
-			const acrossHole = yield* readTileLightingFx({
+			const acrossHole = yield* readPreparedFx({
 				...location,
 				position: {
 					x: 4,
@@ -244,6 +255,26 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 			});
 			expect(acrossHole.contributions).toHaveLength(1);
 			expect(acrossHole.total.red).toBeGreaterThan(0);
+			// A nested operation can inherit preparation while pinning newer facts.
+			const removed = {
+				...pinned,
+				items: pinned.items.filter(
+					(item) =>
+						item.location.scope !== "board" || item.location.space !== location.space,
+				),
+			};
+			const afterRemoval = yield* readPreparedFx(location).pipe(
+				Effect.provideService(RuntimeFx, {
+					read: Effect.succeed(removed),
+				}),
+			);
+			expect(afterRemoval.total).toEqual({
+				red: 0,
+				green: 0,
+				blue: 0,
+			});
+			expect(afterRemoval.contributions).toEqual([]);
+			expect(yield* readPreparedFx(location)).toEqual(local);
 		}).pipe(
 			useGameFx({
 				config,
