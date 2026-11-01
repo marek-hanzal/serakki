@@ -24,7 +24,7 @@ export const RuleSetHelp = {
 			<Markdown>{`
 ## One group of requirements
 
-RuleSets belong to this Item. Open **Logic → RuleSets** to create and edit them. They share the Item’s **Save** and **Discard** with every other section; there is no separate save for a RuleSet.
+RuleSets belong to the Item or Space definition you are editing. Open **Logic → RuleSets** for an Item, or the **RuleSets** section for a Space. They share that definition’s **Save** and **Discard** with every other section; there is no separate save for a RuleSet.
 
 A RuleSet answers one question: **does every Rule in this group pass?** Give the group a name you will recognize when choosing it in a Condition.
 
@@ -49,7 +49,7 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | Light color | Whether the combined incident light matches a chosen color within its tolerance. |
 | Time fact | Whether a period or phase holds in the chosen Atmosphere’s cycle. |
 | Time of day range | Whether the world clock is within the chosen game-time window. |
-| Counter value | Whether a Counter on this Item or any selected matching Item meets the numeric requirement. |
+| Counter value | Whether an Item's Counter meets the numeric requirement. |
 
 Choose the Item and search area for an Item check. The search-area menu explains where each option looks.
 
@@ -81,7 +81,7 @@ Use these checks together for something like **Daylight work**: the clock must b
 
 ## Counter values
 
-Create Counter definitions in this Item's **Logic → Counters** section, then choose **Counter value** when adding a Rule. **This Item** checks the exact instance running the action. **Selected Items** uses the chosen Item definition and search area; at least one matching instance must pass. No matching instance means the Rule fails.
+Counter definitions belong to Items; create them in an Item's **Logic → Counters** section. When adding a Rule, **Counter Value — Self** checks the exact Item running the action and is available only in Item-owned RuleSets. **Counter Value — Item** queries selected Items using the chosen Item definition and search area; at least one matching instance must pass. No matching instance means the Rule fails. Space-owned RuleSets use **Counter Value — Item**; they have no Self Item or Counter definitions and do not offer **In stack** or **In Space**.
 
 Choose the Counter and enter a minimum, a maximum, or both. **At least** and **At most** include the boundary value; **More than** and **Less than** exclude it. For example, **Energy · More than 5** accepts 5.01 and rejects 5. Equal included bounds require the exact value. Values support two decimal places.
 
@@ -108,7 +108,7 @@ NOT keeps that explanation. If a nearby fire makes a negated Rule fail, its **tr
 
 Use the arrows to move Rules and Duplicate to copy one. When the group fails, its first failing Rule supplies the hint. When it passes, the first Rule supplies it. An empty selected hint stays empty, so put the most useful check first.
 
-Keep at least one Rule before saving the Item. Several Conditions in this Item can use the same RuleSet; editing that group updates all of those uses. Other Items keep their own definitions. Removing a group still used by a Condition must be resolved before Save.
+Keep at least one Rule before saving the owning Item or Space. Several Conditions in that same definition can use the same RuleSet; editing that group updates all of those uses. Other Item and Space definitions keep their own logic. Removing a group still used by a local Condition must be resolved before Save.
 `}</Markdown>
 		),
 	},
