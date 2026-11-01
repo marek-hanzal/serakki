@@ -463,45 +463,12 @@ it("does not resurrect later quantity identities destroyed by a nested Space res
 					spaceUid: "empty",
 					targetSpaceUid: "remote",
 					...constantOutcomeConditions,
-					disable: "condition:source-in-stack",
 				},
 			]),
 		),
 	);
 	const config = GameConfigSchema.parse({
 		...base,
-		items: {
-			...base.items,
-			source: {
-				...base.items.source,
-				ruleSets: [
-					...base.items.source.ruleSets,
-					{
-						uid: "ruleset:source-in-stack",
-						title: "Exact spawned source is sleeping",
-						rules: [
-							{
-								type: "in-stack",
-								not: false,
-							},
-						],
-					},
-				],
-				conditions: [
-					...base.items.source.conditions,
-					{
-						uid: "condition:source-in-stack",
-						title: "Exact spawned source is sleeping",
-						ruleSets: [
-							{
-								ruleSetUid: "ruleset:source-in-stack",
-								not: false,
-							},
-						],
-					},
-				],
-			},
-		},
 
 		spaces: [
 			...base.spaces,

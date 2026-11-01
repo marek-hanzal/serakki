@@ -1,13 +1,7 @@
-import { constantConditions } from "~test/condition/support/constantConditions";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { useGameFx } from "~test/support/useGameFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -131,96 +125,6 @@ describe("checkRuntimeJobsFn", () => {
 				ownerItemId: owner.id,
 				executionUid: request.executionUid,
 			});
-	});
-
-	it("rejects every leaked transient transformation location, including a candidate with active work", () => {
-		const detachedConfig = {
-			...config,
-			items: {
-				...config.items,
-				forge: {
-					...constantConditions,
-					...config.items.forge!,
-				},
-			},
-		};
-		const detachedOwner = {
-			...owner,
-			item: detachedConfig.items.forge,
-
-			location: {
-				scope: "terminal",
-				origin: owner.location,
-			},
-		} satisfies RuntimeItemSchema.Type;
-		const runtime = {
-			cheats: {
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
-			items: [
-				detachedOwner,
-			],
-			jobs: [],
-			jobQueue: [],
-			defaultProductionByOwnerItemId: {},
-		} satisfies RuntimeSchema.Type;
-		const check = (candidate: RuntimeSchema.Type) =>
-			Effect.runSync(
-				checkRuntimeFx({
-					runtime: candidate,
-				}).pipe(
-					useGameFx({
-						config: detachedConfig,
-					}),
-				),
-			);
-		const issue = {
-			itemId: owner.id,
-			type: RuntimeCheckIssueEnumSchema.enum.TransientItemLocation,
-		};
-		for (const candidate of [
-			runtime,
-			{
-				...runtime,
-				jobs: [
-					job("job:active"),
-				],
-			},
-		]) {
-			expect(check(candidate).issues).toContainEqual(issue);
-			const rejected = Effect.runSync(
-				Effect.flip(
-					fromStateFx({
-						state: fromRuntimeFn({
-							runtime: candidate,
-						}),
-					}),
-				).pipe(
-					useGameFx({
-						config: detachedConfig,
-					}),
-				),
-			);
-			expect(rejected).toMatchObject({
-				_tag: "RuntimeInvalidError",
-				result: {
-					issues: expect.arrayContaining([
-						issue,
-					]),
-				},
-			});
-		}
 	});
 
 	it("reports invalid jobs and job-owned material locations", () => {

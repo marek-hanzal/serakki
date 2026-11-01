@@ -23,7 +23,7 @@ export const settleCountersFx = Effect.fn("settleCountersFx")(function* (
 	>();
 	for (const item of runtime.items) {
 		const counters = item.item.counters ?? [];
-		if (counters.length === 0 || item.location.scope === "stack") continue;
+		if (counters.length === 0) continue;
 		const states = new Map(Object.entries(item.counters ?? {}));
 		const facts: EngineFact[] = [];
 		const evaluated = new Map<string, evaluateInfluenceFx.Result>();

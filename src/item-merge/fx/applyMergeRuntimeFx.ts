@@ -107,8 +107,6 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 					: yield* resolveOutcomeTableFx({
 							definitions: owner.item,
 							ownerItemId: subject.id,
-							lineUid: selected.line.uid,
-							mergeActionId: `merge:${rule.uid}:${branch}:${owner.mergeSequence ?? 0}`,
 							origin: subject.location,
 							placementOrigin: target.location,
 							contextRuntime: runtime,

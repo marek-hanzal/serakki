@@ -1,4 +1,3 @@
-import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import type { Effect, Exit } from "effect";
 import type { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 import type { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
@@ -21,7 +20,6 @@ export namespace GameSession {
 		| RuntimeStoreFx
 		| RuntimeFx
 		| MergeRuntimeFx
-		| ItemStackFx
 		| CommittedTransitionsFx
 		| TickFx
 		| GameLoopFx

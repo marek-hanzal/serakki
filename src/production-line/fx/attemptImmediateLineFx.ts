@@ -87,7 +87,6 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 				: yield* resolveOutcomeTableFx({
 						definitions,
 						ownerItemId: subjectItemId,
-						lineUid: line.uid,
 						origin,
 						contextRuntime: runtime,
 						outcome: line.outcome,

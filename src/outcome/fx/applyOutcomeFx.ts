@@ -8,7 +8,6 @@ import { replaceOutcomeSelfFx } from "./replaceOutcomeSelfFx";
 import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
-import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
@@ -20,7 +19,6 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
-import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
@@ -49,8 +47,7 @@ export namespace applyOutcomeFx {
 		| JobOwnerBusyError
 		| DropDestinationUnavailableError
 		| SpaceNotFoundError
-		| ItemOutcomeMergeUnavailableError
-		| ItemStackDepthExceededError;
+		| ItemOutcomeMergeUnavailableError;
 	export type Result =
 		| {
 				readonly type: "success" | "noop";
@@ -241,29 +238,6 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 								},
 							],
 						});
-					}),
-			)
-			.with(
-				{
-					type: "stack",
-				},
-				{
-					type: "restore",
-				},
-				(operation) =>
-					Effect.gen(function* () {
-						const applied = yield* (yield* ItemStackFx).applyFx({
-							...operation,
-							runtime: draft,
-							overflow,
-						});
-						draft = applied.runtime;
-						if (applied.facts.length > 0)
-							effects.push({
-								type: operation.type,
-								facts: applied.facts,
-								activatedItemId: applied.activatedItemId,
-							});
 					}),
 			)
 			.with(
@@ -459,11 +433,6 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 					error,
 				} satisfies applyOutcomeFx.Result),
 			ItemOutcomeMergeUnavailableError: (error) =>
-				Effect.succeed({
-					type: "block",
-					error,
-				} satisfies applyOutcomeFx.Result),
-			ItemStackDepthExceededError: (error) =>
 				Effect.succeed({
 					type: "block",
 					error,

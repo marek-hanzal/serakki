@@ -1,5 +1,3 @@
-import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
-import { createItemStackRuntimeFx } from "~/item-stack/fx/createItemStackRuntimeFx";
 import { Effect, Layer } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -63,22 +61,12 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 		),
 	).pipe(Layer.provide(runtimeStoreLayer));
 
-	const itemStackLayer = Layer.effect(ItemStackFx, createItemStackRuntimeFx());
-	// Merge captures the same session's Stack capability; neither capability mirrors Runtime.
-	const mergeLayer = Layer.effect(
-		MergeRuntimeFx,
-		Effect.gen(function* () {
-			const itemStack = yield* ItemStackFx;
-			return {
-				applyFx: (props) =>
-					applyMergeRuntimeFx(props).pipe(Effect.provideService(ItemStackFx, itemStack)),
-			};
-		}),
-	).pipe(Layer.provide(itemStackLayer));
+	const mergeLayer = Layer.succeed(MergeRuntimeFx, {
+		applyFx: applyMergeRuntimeFx,
+	});
 
 	return Layer.mergeAll(
 		configLayer,
-		itemStackLayer,
 		mergeLayer,
 		runtimeStoreLayer,
 		runtimeReadLayer,

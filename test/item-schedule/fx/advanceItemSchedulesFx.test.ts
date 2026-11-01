@@ -101,48 +101,6 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 	);
 });
 
-it("freezes a sleeping schedule without replacing the canonical Runtime", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnFx("paused", "clock", 0);
-			yield* spawnFx("passive", "permit", 1);
-			const initial = yield* readRuntimeFx();
-			const runtime = {
-				...initial,
-				items: initial.items.map((item) =>
-					item.id === "paused"
-						? {
-								...item,
-								location: {
-									scope: "stack" as const,
-									ownerItemId: "passive",
-								},
-							}
-						: item,
-				),
-			};
-			const advanced = yield* advanceItemSchedulesFx({
-				stepStart: runtime,
-				runtime,
-			});
-			expect(advanced.runtime).toBe(runtime);
-			expect(advanced.facts).toEqual([]);
-		}).pipe(
-			useGameFx({
-				config: createClockConfig({
-					production: undefined,
-					lines: [],
-					interval: undefined,
-					lifetime: {
-						durationMs: 1000,
-						lines: [],
-					},
-				}),
-			}),
-		),
-	);
-});
-
 it.each([
 	{
 		sourceId: "a-source",

@@ -21,8 +21,6 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Atmosphere
 	| ResolvedOutcome.Playlist
 	| ResolvedOutcome.Time
-	| ResolvedOutcome.Stack
-	| ResolvedOutcome.Restore
 	| ResolvedOutcome.Remove
 	| ResolvedOutcome.Counter
 	| ResolvedOutcome.Order;
@@ -92,17 +90,6 @@ export namespace ResolvedOutcome {
 	}
 	export interface Remove {
 		readonly type: "remove";
-		readonly ownerItemId: IdSchema.Type;
-	}
-	export interface Stack {
-		readonly type: "stack";
-		readonly lineUid?: IdSchema.Type;
-		readonly mergeActionId?: string;
-		readonly ownerItemId: IdSchema.Type;
-		readonly itemUid: IdSchema.Type;
-	}
-	export interface Restore {
-		readonly type: "restore";
 		readonly ownerItemId: IdSchema.Type;
 	}
 	export interface Playlist {

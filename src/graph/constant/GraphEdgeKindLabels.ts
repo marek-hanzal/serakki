@@ -12,8 +12,6 @@ export const GraphEdgeKindLabels = {
 	"move-outcome": "Move outcome",
 	"replace-outcome": "Replace Self",
 	"self-drop-outcome": "Drop Self",
-	"stack-outcome": "Stack active form",
-	"restore-outcome": "Restore predecessor",
 	"remove-outcome": "Remove Item",
 	"merge-target": "Merge target",
 	"rule-reference": "Rule reference",

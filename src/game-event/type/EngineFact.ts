@@ -12,8 +12,6 @@ export namespace EngineFact {
 		| EngineFact.AppliedOutcome.Item
 		| EngineFact.AppliedOutcome.Replace
 		| EngineFact.AppliedOutcome.Move
-		| EngineFact.AppliedOutcome.Stack
-		| EngineFact.AppliedOutcome.Restore
 		| EngineFact.AppliedOutcome.Remove
 		| EngineFact.AppliedOutcome.Order
 		| EngineFact.AppliedOutcome.Counter
@@ -35,15 +33,6 @@ export namespace EngineFact {
 			readonly type: "remove";
 			readonly facts: readonly EngineFact[];
 		}
-		export interface Restore extends Omit<Stack, "type"> {
-			readonly type: "restore";
-		}
-		export interface Stack {
-			readonly type: "stack";
-			readonly facts: readonly EngineFact[];
-			readonly activatedItemId?: IdSchema.Type;
-		}
-
 		export interface Move {
 			readonly type: "move";
 			readonly facts: readonly EngineFact[];

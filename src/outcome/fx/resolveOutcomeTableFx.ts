@@ -30,8 +30,6 @@ export namespace resolveOutcomeTableFx {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
 		readonly ownerItemId?: IdSchema.Type;
 		readonly spaceExecution?: SpaceExecutionIdentity;
-		readonly lineUid?: IdSchema.Type;
-		readonly mergeActionId?: string;
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin?: BoardLocationSchema.Type;
 		readonly mergeTargetItemId?: IdSchema.Type;
@@ -53,8 +51,6 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 	subject,
 	outcome,
 	ownerItemId,
-	lineUid,
-	mergeActionId,
 	placementOrigin = origin,
 	mergeTargetItemId,
 }: resolveOutcomeTableFx.Props) {
@@ -121,13 +117,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 						)
 						.with(
 							{
-								type: "stack",
-							},
-							{
 								type: "replace",
-							},
-							{
-								type: "restore",
 							},
 							{
 								type: "remove",
@@ -169,9 +159,6 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 										)
 										.with(
 											{
-												type: "stack",
-											},
-											{
 												type: "replace",
 											},
 											(outcome) =>
@@ -179,16 +166,9 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 													type: outcome.type,
 													ownerItemId,
 													itemUid: outcome.itemUid,
-													lineUid,
-													mergeActionId,
-												}) satisfies
-													| ResolvedOutcome.Stack
-													| ResolvedOutcome.Replace,
+												}) satisfies ResolvedOutcome.Replace,
 										)
 										.with(
-											{
-												type: "restore",
-											},
 											{
 												type: "remove",
 											},
@@ -196,9 +176,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 												({
 													type: outcome.type,
 													ownerItemId,
-												}) satisfies
-													| ResolvedOutcome.Restore
-													| ResolvedOutcome.Remove,
+												}) satisfies ResolvedOutcome.Remove,
 										)
 										.exhaustive();
 								}),

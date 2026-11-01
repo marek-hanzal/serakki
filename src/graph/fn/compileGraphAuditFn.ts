@@ -32,7 +32,6 @@ export const compileGraphAuditFn = (
 					"self-drop-outcome",
 					"playlist-outcome",
 					"atmosphere-outcome",
-					"restore-outcome",
 					"remove-outcome",
 					"counter-outcome",
 					"order-outcome",

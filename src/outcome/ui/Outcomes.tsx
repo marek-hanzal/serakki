@@ -22,8 +22,6 @@ type NonItemOutcome =
 	| OutcomeProjection.Time
 	| OutcomeProjection.Replace
 	| OutcomeProjection.SelfDrop
-	| OutcomeProjection.Stack
-	| OutcomeProjection.Restore
 	| OutcomeProjection.Counter
 	| OutcomeProjection.Remove;
 
@@ -249,22 +247,6 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 						</>
 					);
 				},
-			)
-			.with(
-				{
-					type: "stack",
-				},
-				({ title }) => (
-					<>
-						{translate("Stack ·")} {title}
-					</>
-				),
-			)
-			.with(
-				{
-					type: "restore",
-				},
-				() => <>{translate("Restore predecessor")}</>,
 			)
 			.with(
 				{

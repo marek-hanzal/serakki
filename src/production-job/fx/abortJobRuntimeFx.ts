@@ -3,7 +3,7 @@ import { makeJobSettlementRandomFx } from "./makeJobSettlementRandomFx";
 import { discardRuntimeItemTreeFx } from "~/game-runtime/fx/discardRuntimeItemTreeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { Effect } from "effect";
-import { isMatching, P } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -50,7 +50,7 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 		!isMatching(
 			{
 				location: {
-					scope: P.union("board", "terminal", "stack"),
+					scope: "board",
 				},
 			},
 			runtimeOwner,

@@ -42,7 +42,6 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 			: yield* resolveOutcomeTableFx({
 					definitions: context.owner.item,
 					ownerItemId: context.owner.id,
-					lineUid: context.job.lineUid,
 					origin,
 					contextRuntime: context.ownershipRuntime,
 					outcome: context.lineOutcome,

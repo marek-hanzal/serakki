@@ -3,8 +3,6 @@ import type { z } from "zod";
 
 import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
-import { StackOutcomeSchema } from "~/outcome/schema/StackOutcomeSchema";
-import { RestoreOutcomeSchema } from "~/outcome/schema/RestoreOutcomeSchema";
 import { RemoveOutcomeSchema } from "~/outcome/schema/RemoveOutcomeSchema";
 import { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
@@ -49,8 +47,6 @@ export const readItemSchemaIssuesFn = (
 			)
 			.with("move", () => MoveOutcomeSchema)
 			.with("replace", () => ReplaceOutcomeSchema)
-			.with("stack", () => StackOutcomeSchema)
-			.with("restore", () => RestoreOutcomeSchema)
 			.with("remove", () => RemoveOutcomeSchema)
 			.with("counter", () => CounterOutcomeSchema)
 			.with("space", () => SpaceOutcomeSchema)

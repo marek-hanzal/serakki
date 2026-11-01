@@ -1,4 +1,3 @@
-import { StackLocationSchema } from "~/item-location/schema/StackLocationSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import { z } from "zod";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -219,7 +218,6 @@ const itemPlacedEventSchema = z
 		itemUid: IdSchema,
 		originItemId: IdSchema,
 		previousLocation: z.union([
-			StackLocationSchema,
 			InputLocationSchema,
 			ReservedLocationSchema,
 			BoardLocationSchema,

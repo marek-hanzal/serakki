@@ -116,9 +116,6 @@ const readItemSidesFn = (
 							type: "move",
 						},
 						{
-							type: "restore",
-						},
-						{
 							type: "remove",
 						},
 						(outcome) => {
@@ -142,9 +139,6 @@ const readItemSidesFn = (
 						{
 							type: "item",
 							subject: "item",
-						},
-						{
-							type: "stack",
 						},
 						{
 							type: "replace",

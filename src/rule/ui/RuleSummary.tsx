@@ -203,16 +203,6 @@ const ruleBodyFn = (
 		)
 		.with(
 			{
-				type: "in-stack",
-			},
-			() => [
-				{
-					text: "the Item belongs to a sleeping form (held materials and nested Inventories included)",
-				},
-			],
-		)
-		.with(
-			{
 				type: "pattern",
 			},
 			({ cells }) => [

@@ -5,7 +5,6 @@ import {
 	Gauge,
 	Grid3X3,
 	Hash,
-	Layers,
 	Map as MapIcon,
 	MoveHorizontal,
 	SearchCheck,
@@ -76,12 +75,6 @@ const ruleTypes = [
 		label: "Item count range",
 		description: "Require a minimum or maximum number of selected Items.",
 		icon: <MoveHorizontal className="size-5" />,
-	},
-	{
-		value: "in-stack",
-		label: "In stack",
-		description: "Check whether this Item is tucked away in a stack.",
-		icon: <Layers className="size-5" />,
 	},
 	{
 		value: "pattern",
@@ -178,10 +171,6 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			query,
 			min: 1,
 		}))
-		.with("in-stack", () => ({
-			...common,
-			type: "in-stack",
-		}))
 		.with("pattern", () => ({
 			...common,
 			type: "pattern",
@@ -244,9 +233,7 @@ export const readRuleAddOptionsFn = (
 ): readonly ActionMenuOption[] =>
 	ruleTypes
 		.filter(
-			({ value }) =>
-				owner === "item" ||
-				(value !== "in-stack" && value !== "counter-self" && value !== "in-space"),
+			({ value }) => owner === "item" || (value !== "counter-self" && value !== "in-space"),
 		)
 		.map(({ value, label, description, icon }) => ({
 			id: value,
@@ -369,18 +356,6 @@ const RulePredicateFields = ({
 						})
 					}
 				/>
-			),
-		)
-		.with(
-			{
-				type: "in-stack",
-			},
-			() => (
-				<p className="text-sm leading-6 text-muted">
-					Passes when the Item is tucked away in a stack, held by a sleeping Item, or
-					inside one of its Inventories. The visible top does not count just because it
-					has older forms underneath.
-				</p>
 			),
 		)
 		.with(

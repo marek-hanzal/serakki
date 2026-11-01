@@ -58,14 +58,7 @@ export const BoardLineStatusSchema = z
 				remainingMs: TimeSchema,
 				status: JobStatusEnumSchema,
 				canContinue: z.boolean(),
-				blockers: z.array(
-					z.union([
-						LineRuleBlockerSchema,
-						z.strictObject({
-							type: z.literal("sleeping-owner"),
-						}),
-					]),
-				),
+				blockers: z.array(LineRuleBlockerSchema),
 				materials: z.strictObject({
 					consumed: NonNegativeIntegerSchema,
 					reserved: NonNegativeIntegerSchema,

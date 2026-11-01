@@ -167,13 +167,10 @@ it("returns multiple claims in runtime order from current owners or exact fallba
 		...producer,
 		id: "departed-owner",
 		location: {
-			scope: "terminal",
-			origin: {
-				...sourceLocation(0),
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room-2",
-				}),
-			},
+			scope: "input",
+			ownerItemId: movedOwner.id,
+			executionUid: lineUid,
+			inputIndex: 0,
 		},
 	} satisfies RuntimeItemSchema.Type;
 	const moved = deliveryFn("z:moved", 1, 3);

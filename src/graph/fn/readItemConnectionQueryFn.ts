@@ -43,7 +43,6 @@ export const readItemConnectionQueryFn = (
 		.with("produces", "produced-by", () => [
 			"line-item-outcome",
 			"replace-outcome",
-			"stack-outcome",
 			"space-outcome",
 			"space-reset-outcome",
 			"space-reset-target",

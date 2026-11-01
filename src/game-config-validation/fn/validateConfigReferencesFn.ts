@@ -475,7 +475,7 @@ const validateOutcomeFn = ({
 	match(drop)
 		.with(
 			{
-				type: P.union("stack", "replace"),
+				type: "replace",
 			},
 			{
 				type: "item",

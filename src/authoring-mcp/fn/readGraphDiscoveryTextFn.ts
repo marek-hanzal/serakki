@@ -238,10 +238,6 @@ const edgeDetailsFn = (
 		)
 		.with("move-outcome", () => "moves existing instance; not production")
 		.with("remove-outcome", () => "removes exact owner; not production")
-		.with(
-			"restore-outcome",
-			() => "restores runtime predecessor; no authored result definition",
-		)
 		.otherwise(() => undefined);
 	if (note !== undefined) metadata.push(note);
 	if (operation !== undefined) {

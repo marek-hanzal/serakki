@@ -12,8 +12,6 @@ export const readItemChainQueryFn = (
 	kinds: [
 		"line-item-outcome",
 		"replace-outcome",
-		"stack-outcome",
-		"restore-outcome",
 		"remove-outcome",
 		"counter-outcome",
 		"order-outcome",

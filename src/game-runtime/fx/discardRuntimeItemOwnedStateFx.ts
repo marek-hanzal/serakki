@@ -41,10 +41,7 @@ export const discardRuntimeItemOwnedStateFx = Effect.fn("discardRuntimeItemOwned
 			);
 		}
 
-		const discardedItems = [
-			...owned.inputItems,
-			...owned.stackItems,
-		];
+		const discardedItems = owned.inputItems;
 		const discardedItemIds = new Set(discardedItems.map((item) => item.id));
 		const withoutOwnedItems =
 			discardedItemIds.size === 0

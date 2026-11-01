@@ -18,7 +18,6 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import type { StackOutcomeSchema } from "~/outcome/schema/StackOutcomeSchema";
 import type { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
@@ -631,19 +630,15 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 	);
 };
 
-const StackOutcomeFields = ({
+const ReplaceOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<StackOutcomeSchema.Type | ReplaceOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<ReplaceOutcomeSchema.Type>) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioItemReferenceControl
-			label={value.type === "replace" ? "Item" : "Active form"}
-			description={
-				value.type === "replace"
-					? "Remove Self and create a fresh Item in this exact cell. Work and Inventory rooms use ordinary removal cleanup; unused material still needs space. Later Self operations keep the retired original ID and do nothing."
-					: undefined
-			}
+			label="Item"
+			description="Remove Self and create a fresh Item in this exact cell. Work and Inventory rooms use ordinary removal cleanup; unused material still needs space. Later Self operations keep the retired original ID and do nothing."
 			error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
 			value={value.itemUid}
 			onChangeFn={(itemUid) =>
@@ -958,27 +953,13 @@ export const OutcomeFields = ({
 				)
 				.with(
 					{
-						type: "stack",
-					},
-					{
 						type: "replace",
 					},
 					(outcome) => (
-						<StackOutcomeFields
+						<ReplaceOutcomeFields
 							value={outcome}
 							onChangeFn={onChangeFn}
 						/>
-					),
-				)
-				.with(
-					{
-						type: "restore",
-					},
-					() => (
-						<Markdown>
-							Restore the preserved predecessor at this form's current location. If
-							there is no predecessor, remove this form.
-						</Markdown>
 					),
 				)
 				.with(

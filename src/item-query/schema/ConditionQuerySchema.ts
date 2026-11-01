@@ -15,7 +15,7 @@ export const ConditionQuerySchema = z
 	.meta({
 		id: "ConditionQuerySchema",
 		description:
-			"A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching query-visible identity once across all Spaces and independent Inventory Boards, including held material. Sleeping forms and their held production contents are excluded; independent live Inventory-room contents remain visible. Ordinary movement or storage does not hide an item.",
+			"A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching live identity once across all Spaces and independent Inventory Boards, including held material. Ordinary movement or storage does not hide an item.",
 	});
 export type ConditionQuerySchema = typeof ConditionQuerySchema;
 export namespace ConditionQuerySchema {

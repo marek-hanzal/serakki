@@ -69,96 +69,71 @@ it("destroys reservations and their nested rooms rather than rescuing them after
 		).toBe(false);
 	}
 });
-it.each([
-	"awake",
-	"sleeping",
-] as const)(
-	"returns reservations across Spaces to a surviving %s owner while Item outcomes keep their captured origin",
-	(ownerState) => {
-		const current = structuredClone(config);
-		delete current.items.portal.merge![0].receiver;
-		current.items.walker.lines[0].outcome = tableFn([
-			{
-				type: "move",
-				distance: "close",
-				...constantOutcomeConditions,
+it("returns reservations across Spaces to a surviving owner while Item outcomes keep their captured origin", () => {
+	const current = structuredClone(config);
+	delete current.items.portal.merge![0].receiver;
+	current.items.walker.lines[0].outcome = tableFn([
+		{
+			type: "move",
+			distance: "close",
+			...constantOutcomeConditions,
+		},
+		{
+			subject: "item" as const,
+			type: "item",
+			itemUid: "forbidden",
+			quantity: {
+				min: 1,
+				max: 1,
 			},
-			...(ownerState === "sleeping"
-				? [
-						{
-							type: "stack" as const,
-							itemUid: "walker",
-							...constantOutcomeConditions,
-						},
-					]
-				: []),
-			{
-				subject: "item" as const,
-				type: "item",
-				itemUid: "forbidden",
-				quantity: {
-					min: 1,
-					max: 1,
-				},
-				placement: "drop",
-				...constantOutcomeConditions,
-			},
-		]);
-		let identity = 0;
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const prepared = yield* prepareFx;
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				return {
-					prepared,
-					saved: yield* savedStateFx,
-				};
-			}).pipe(
-				useGameFx({
-					config: current,
-				}),
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.sync(() => `survive-${identity++}`),
-				),
-				Random.withSeed("surviving-rooms"),
-			),
-		);
-		const { prepared, saved } = result;
-		const owner = saved.items.find((item) => item.id === prepared.walkerId)!;
-		if (ownerState === "sleeping") {
-			expect(owner.location.scope).toBe("stack");
-			if (owner.location.scope !== "stack") throw new Error("Expected sleeping moved owner.");
-			const successorId = owner.location.ownerItemId;
-			expect(saved.items.find((item) => item.id === successorId)?.location).toMatchObject({
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room-7",
-				}),
+			placement: "drop",
+			...constantOutcomeConditions,
+		},
+	]);
+	let identity = 0;
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			const prepared = yield* prepareFx;
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
 			});
-		} else expect(owner.location.scope).toBe("board");
-		const returned = saved.items.find((item) => item.id === prepared.toolId)!;
-		expect(returned.location).toMatchObject({
-			scope: "board",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-7",
+			return {
+				prepared,
+				saved: yield* savedStateFx,
+			};
+		}).pipe(
+			useGameFx({
+				config: current,
 			}),
-		});
-		expect(returned.inventories).toEqual(
-			prepared.state.items.find((item) => item.id === prepared.toolId)!.inventories,
-		);
-		expect(saved.items.find((item) => item.id === prepared.innerId)?.inventories).toEqual(
-			prepared.state.items.find((item) => item.id === prepared.innerId)!.inventories,
-		);
-		expect(saved.jobs.some((job) => job.ownerItemId === prepared.keptId)).toBe(true);
-		expect(saved.items.find((item) => item.itemUid === "forbidden")?.location).toMatchObject({
-			scope: "board",
-			space: prepared.room,
-		});
-	},
-);
+			Effect.provideService(
+				RuntimeIdentityFx,
+				Effect.sync(() => `survive-${identity++}`),
+			),
+			Random.withSeed("surviving-rooms"),
+		),
+	);
+	const { prepared, saved } = result;
+	const owner = saved.items.find((item) => item.id === prepared.walkerId)!;
+	expect(owner.location.scope).toBe("board");
+	const returned = saved.items.find((item) => item.id === prepared.toolId)!;
+	expect(returned.location).toMatchObject({
+		scope: "board",
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
+	});
+	expect(returned.inventories).toEqual(
+		prepared.state.items.find((item) => item.id === prepared.toolId)!.inventories,
+	);
+	expect(saved.items.find((item) => item.id === prepared.innerId)?.inventories).toEqual(
+		prepared.state.items.find((item) => item.id === prepared.innerId)!.inventories,
+	);
+	expect(saved.jobs.some((job) => job.ownerItemId === prepared.keptId)).toBe(true);
+	expect(saved.items.find((item) => item.itemUid === "forbidden")?.location).toMatchObject({
+		scope: "board",
+		space: prepared.room,
+	});
+});
 it("does not save a detached reservation or its contents after destructive Move in a hydrated session", async () => {
 	let identity = 0;
 	const prepared = Effect.runSync(

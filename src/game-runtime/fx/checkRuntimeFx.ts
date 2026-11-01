@@ -27,9 +27,6 @@ import { checkRuntimeDeliveriesFn } from "~/production-delivery/fn/checkRuntimeD
 import { checkRuntimeInputLocationsFn } from "~/production-input/fn/checkRuntimeInputLocationsFn";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
-import { RuntimeStackMaxDepth } from "~/game-runtime/constant/RuntimeStackMaxDepth";
-import type { ItemStackIssueSchema } from "~/game-runtime/schema/ItemStackIssueSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 interface CheckRuntimeProps {
 	runtime: RuntimeSchema.Type;
@@ -61,14 +58,12 @@ const readOwnershipParentFn = (
 	// biome-ignore lint/plugin/no-switch: Profiled whole-runtime validation avoids ts-pattern work for every Item.
 	switch (location.scope) {
 		case "input":
-		case "stack":
 			return location.ownerItemId;
 		case "job":
 		case "reserved":
 			return jobOwners.get(location.jobId);
 		case "board":
 		case "delivery":
-		case "terminal":
 			return undefined;
 		default:
 			return location satisfies never;
@@ -109,52 +104,6 @@ const checkRuntimeOwnershipCyclesFn = (runtime: RuntimeSchema.Type) => {
 		}
 		// Each ancestry is visited once, including trees feeding an already reported cycle.
 		for (const visited of path) settled.add(visited);
-	}
-	return issues;
-};
-
-const checkRuntimeItemStacksFn = (runtime: RuntimeSchema.Type) => {
-	const issues: ItemStackIssueSchema.Type[] = [];
-	const itemIds = new Set(runtime.items.map(({ id }) => id));
-	const predecessors = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
-	for (const item of runtime.items) {
-		if (item.location.scope !== "stack") continue;
-		const { ownerItemId } = item.location;
-		if (!itemIds.has(ownerItemId))
-			issues.push({
-				type: RuntimeCheckIssueEnumSchema.enum.ItemStack,
-				itemId: item.id,
-				ownerItemId,
-				reason: "owner-missing",
-			});
-		if (predecessors.has(ownerItemId))
-			issues.push({
-				type: RuntimeCheckIssueEnumSchema.enum.ItemStack,
-				itemId: item.id,
-				ownerItemId,
-				reason: "multiple-predecessors",
-			});
-		else predecessors.set(ownerItemId, item);
-	}
-	// Pure stack cycles have no top and are reported by the shared ownership-cycle checker.
-	for (const top of runtime.items) {
-		if (top.location.scope === "stack" || !predecessors.has(top.id)) continue;
-		const seen = new Set<IdSchema.Type>([
-			top.id,
-		]);
-		let current = predecessors.get(top.id);
-		while (current !== undefined && !seen.has(current.id)) {
-			seen.add(current.id);
-			current = predecessors.get(current.id);
-		}
-		if (seen.size > RuntimeStackMaxDepth)
-			issues.push({
-				type: RuntimeCheckIssueEnumSchema.enum.ItemStack,
-				itemId: top.id,
-				reason: "depth-exceeded",
-				depth: seen.size,
-				maxDepth: RuntimeStackMaxDepth,
-			});
 	}
 	return issues;
 };
@@ -289,13 +238,6 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 			}),
 			...itemIdIssues,
 			...checkRuntimeOwnershipCyclesFn(runtime),
-			...checkRuntimeItemStacksFn(runtime),
-			...runtime.items
-				.filter((item) => item.location.scope === "terminal")
-				.map((item) => ({
-					type: RuntimeCheckIssueEnumSchema.enum.TransientItemLocation,
-					itemId: item.id,
-				})),
 			...checkRuntimeItemSchedulesFn(runtime),
 			...defaultLineIssues,
 			...inputLocationIssues,

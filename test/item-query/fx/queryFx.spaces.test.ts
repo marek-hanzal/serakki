@@ -52,10 +52,6 @@ it("counts each live identity across world, Inventory and held locations without
 			returnFrom: inventory,
 			remainingDurationMs: 100,
 		}),
-		itemFn("terminal", {
-			scope: "terminal",
-			origin: remote,
-		}),
 	];
 	const snapshot = {
 		...runtimeFn(
@@ -107,7 +103,7 @@ it("counts each live identity across world, Inventory and held locations without
 	selected.forEach((item, index) => expect(result[index]).toBe(item));
 });
 
-it("counts group members once while preserving sleeping ancestry and the direct Board population", () => {
+it("counts group members once across nested material ownership and the direct Board population", () => {
 	const member = {
 		...water,
 		groups: [
@@ -125,20 +121,13 @@ it("counts group members once while preserving sleeping ancestry and the direct 
 		...boardFn(),
 		space: readSpaceInstanceIdFn({
 			spaceUid: "room",
-			ownerItemId: "sleeping",
+			ownerItemId: "container",
 		}),
 	};
 	const snapshot = runtimeFn([
 		itemFn("top", boardFn(1), peer),
-		itemFn(
-			"sleeping",
-			{
-				scope: "stack",
-				ownerItemId: "top",
-			},
-			member,
-		),
-		itemFn("hidden-held", inputFn("sleeping"), member),
+		itemFn("container", inputFn("top"), member),
+		itemFn("nested-held", inputFn("container"), member),
 		itemFn("visible-held", inputFn("top"), member),
 		itemFn("room-member", inventory, member),
 		itemFn("board-member", boardFn(2), member),
@@ -176,6 +165,8 @@ it("counts group members once while preserving sleeping ancestry and the direct 
 	);
 	expect(selected.physical.map(({ id }) => id)).toEqual([
 		"top",
+		"container",
+		"nested-held",
 		"visible-held",
 		"room-member",
 		"board-member",

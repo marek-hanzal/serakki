@@ -76,16 +76,8 @@ describe("physical ancestry failure boundaries", () => {
 		}
 	});
 
-	it("retains Delivery and Terminal physical origins through a buffered child", () => {
+	it("retains Delivery physical origins through a buffered child", () => {
 		const origin = boardFn(2);
-		const terminal = itemFn(
-			"terminal",
-			{
-				scope: "terminal",
-				origin,
-			},
-			ownerDefinition,
-		);
 		const delivery = itemFn(
 			"delivery",
 			{
@@ -99,12 +91,10 @@ describe("physical ancestry failure boundaries", () => {
 			ownerDefinition,
 		);
 		const children = [
-			itemFn("terminal-child", inputFn(terminal.id)),
 			itemFn("delivery-child", inputFn(delivery.id)),
 		];
 		const runtime = runtimeFn([
 			...children,
-			terminal,
 			delivery,
 		]);
 		const reader = Effect.runSync(createItemPhysicalContextReaderFx(runtime));

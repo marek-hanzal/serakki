@@ -305,20 +305,6 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
-						type: "stack",
-					},
-					() =>
-						`Output: fresh active form ${labelFn(nodes, output.to)}; preserve exact owner asleep`,
-				)
-				.with(
-					{
-						type: "restore",
-					},
-					() =>
-						"Outcome: retire exact owner and restore its runtime predecessor; no authored result definition",
-				)
-				.with(
-					{
 						type: "remove",
 					},
 					() => "Outcome: remove the exact owner; no Item is produced",
@@ -383,7 +369,6 @@ export const readGraphFlowEvidenceFn = (
 		fromRole,
 		output: match(output.kind)
 			.with("replace-outcome", () => "replacement" as const)
-			.with("stack-outcome", () => "stack" as const)
 			.otherwise(() => "outcome" as const),
 		participants,
 		...(scheduling === undefined

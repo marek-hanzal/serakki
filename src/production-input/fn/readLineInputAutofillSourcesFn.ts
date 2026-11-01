@@ -26,23 +26,6 @@ export const readLineInputAutofillSourcesFn = ({
 		...runtime.jobs.map((job) => job.ownerItemId),
 		...runtime.jobQueue.map((request) => request.ownerItemId),
 	]);
-	const successorBySleepingItemId = new Map(
-		runtime.items.flatMap((item) =>
-			item.location.scope === "stack"
-				? [
-						[
-							item.id,
-							item.location.ownerItemId,
-						] as const,
-					]
-				: [],
-		),
-	);
-	// Set iteration includes each newly reached successor, without crossing an Inventory room.
-	for (const itemId of busyOwnerItemIds) {
-		const successorId = successorBySleepingItemId.get(itemId);
-		if (successorId !== undefined) busyOwnerItemIds.add(successorId);
-	}
 	const sources: BoardRuntimeItemSchema.Type[] = [];
 	for (const item of runtime.items) {
 		const candidate = Option.getOrUndefined(narrowBoardRuntimeItemFn(item));

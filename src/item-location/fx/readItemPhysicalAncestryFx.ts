@@ -37,13 +37,11 @@ export const readItemPhysicalAncestryFx = Effect.fnUntraced(function* ({
 				return {
 					origin: location,
 				} satisfies readItemPhysicalAncestryFx.Result;
-			case "terminal":
 			case "delivery":
 				return {
 					origin: location.origin,
 				} satisfies readItemPhysicalAncestryFx.Result;
 			case "input":
-			case "stack":
 				current = yield* lookup === undefined
 					? readRuntimeItemByIdFx({
 							itemId: location.ownerItemId,

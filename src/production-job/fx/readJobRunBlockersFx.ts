@@ -12,11 +12,7 @@ export namespace readJobRunBlockersFx {
 		readonly runtime: RuntimeSchema.Type;
 	}
 
-	export type Blocker =
-		| LineRuleBlockerSchema.Type
-		| {
-				readonly type: "sleeping-owner";
-		  };
+	export type Blocker = LineRuleBlockerSchema.Type;
 }
 
 /** Explains continuation only: new-start material supplies are not charged again. */
@@ -24,14 +20,6 @@ export const readJobRunBlockersFx = Effect.fn("readJobRunBlockersFx")(function* 
 	job,
 	runtime,
 }: readJobRunBlockersFx.Props) {
-	if (
-		runtime.items.some((item) => item.id === job.ownerItemId && item.location.scope === "stack")
-	)
-		return [
-			{
-				type: "sleeping-owner",
-			} satisfies readJobRunBlockersFx.Blocker,
-		];
 	const { line, owner } = yield* readBoardJobLineFx({
 		job,
 		runtime,

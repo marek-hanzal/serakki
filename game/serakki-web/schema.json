@@ -1434,9 +1434,6 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.RangeSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.InStackSchema"
-				},
-				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
 				},
 				{
@@ -1848,7 +1845,7 @@
 				"distance"
 			],
 			"additionalProperties": false,
-			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching query-visible identity once across all Spaces and independent Inventory Boards, including held material. Sleeping forms and their held production contents are excluded; independent live Inventory-room contents remain visible. Ordinary movement or storage does not hide an item."
+			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching live identity once across all Spaces and independent Inventory Boards, including held material. Ordinary movement or storage does not hide an item."
 		},
 		"rule.CountSchema": {
 			"type": "object",
@@ -1947,33 +1944,6 @@
 			"x-serakki-canonical-validation": [
 				"count-range-bound-ordering"
 			]
-		},
-		"rule.InStackSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "in-stack"
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hintTrue": {
-					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"hintFalse": {
-					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "Checks whether the exact supplied subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors."
 		},
 		"rule.IlluminationSchema": {
 			"type": "object",
@@ -2496,19 +2466,13 @@
 					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/StackOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/RestoreOutcomeSchema"
-				},
-				{
 					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
 			],
-			"description": "One authored item, counter, order, move, stack, restore, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
+			"description": "One authored item, counter, order, move, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -3247,59 +3211,6 @@
 			],
 			"additionalProperties": false,
 			"description": "Sets the single save-backed world clock shared by every Space and Inventory."
-		},
-		"StackOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "stack"
-				},
-				"itemUid": {
-					"description": "The Item definition of the fresh active form.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"itemUid",
-				"enable",
-				"disable"
-			],
-			"additionalProperties": false,
-			"description": "Preserve the exact owner and its state as a sleeping predecessor; create a fresh active form at its current location. The stack has at most 64 forms including the active top."
-		},
-		"RestoreOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "restore"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"enable",
-				"disable"
-			],
-			"additionalProperties": false,
-			"description": "Retire the exact owner and restore its immediate predecessor with preserved state at the active form's current location. With no predecessor, remove the owner and free its place."
 		},
 		"RemoveOutcomeSchema": {
 			"type": "object",

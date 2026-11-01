@@ -31,8 +31,13 @@ export namespace OutcomeProjection {
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
 	}
-	export interface Replace extends Omit<Stack, "type"> {
+	export interface Replace {
 		readonly type: "replace";
+		readonly itemUid: IdSchema.Type;
+		readonly title: string;
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 	export interface SelfDrop {
 		readonly type: "self-drop";
@@ -52,20 +57,6 @@ export namespace OutcomeProjection {
 		readonly counterOwnerItemUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly targetItemTitle?: string;
-		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
-	}
-	export interface Stack {
-		readonly type: "stack";
-		readonly itemUid: IdSchema.Type;
-		readonly title: string;
-		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
-	}
-	export interface Restore {
-		readonly type: "restore";
 		readonly activeRuleHints: readonly string[];
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
@@ -151,8 +142,6 @@ export namespace OutcomeProjection {
 					| Playlist
 					| Atmosphere
 					| Time
-					| Stack
-					| Restore
 					| Replace
 					| SelfDrop
 					| Remove
@@ -171,8 +160,6 @@ export namespace OutcomeProjection {
 					| Playlist
 					| Atmosphere
 					| Time
-					| Stack
-					| Restore
 					| Replace
 					| SelfDrop
 					| Remove

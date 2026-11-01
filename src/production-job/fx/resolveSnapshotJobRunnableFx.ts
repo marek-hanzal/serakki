@@ -42,7 +42,6 @@ export const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnabl
 	readonly job: JobSchema.Type;
 	readonly snapshot: readJobRunnableSnapshotFn.Result;
 }) {
-	if (snapshot.itemsById.get(job.ownerItemId)?.location.scope === "stack") return false;
 	const { line, owner } = yield* readSnapshotBoardItemLineFx({
 		job,
 		snapshot,

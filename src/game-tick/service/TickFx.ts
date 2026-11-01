@@ -1,4 +1,3 @@
-import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { Context, type Effect } from "effect";
 
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
@@ -10,7 +9,7 @@ import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 type RuntimeAdvanceFx = Effect.Effect<
 	number,
 	advanceRuntimeElapsedFx.Error,
-	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx | ItemStackFx
+	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
 >;
 
 interface TickFxService {

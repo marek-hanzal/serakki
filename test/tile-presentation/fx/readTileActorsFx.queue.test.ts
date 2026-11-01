@@ -3,37 +3,12 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import {
-	queueRuntimeFn,
-	readActorFn,
-	readActorsFx,
-	runtimeItemFn,
-} from "./readTileActorsFx.queue.test/fixture";
+import { queueRuntimeFn, readActorFn, readActorsFx } from "./readTileActorsFx.queue.test/fixture";
 
 describe("readTileActorsFx queue snapshot", () => {
-	it("keeps interleaved work attached to its exact owner across Spaces and departed owners", () => {
+	it("keeps interleaved work attached to its exact owner across Spaces", () => {
 		const runtime = RuntimeSchema.parse({
 			...queueRuntimeFn(),
-			items: [
-				...queueRuntimeFn().items,
-				{
-					...runtimeItemFn("departed"),
-
-					location: {
-						scope: "terminal",
-						origin: {
-							scope: "board",
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 4,
-								y: 0,
-							},
-						},
-					},
-				},
-			],
 			jobs: [
 				{
 					id: "job:b",
@@ -56,17 +31,6 @@ describe("readTileActorsFx queue snapshot", () => {
 					}),
 					durationMs: 1000,
 					remainingMs: 500,
-				},
-				{
-					id: "job:departed",
-					ownerItemId: "departed",
-					lineUid: "timed",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "timed",
-					}),
-					durationMs: 1000,
-					remainingMs: 100,
 				},
 			],
 			jobQueue: [

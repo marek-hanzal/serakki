@@ -200,44 +200,16 @@ export const readOutcomePresentationFn = ({
 		)
 		.with(
 			{
-				type: "stack",
-			},
-			({ itemUid }) => ({
-				label: `Stack → ${readItemLabelFn(itemUid, "No item selected")}`,
-				searchTerms: [
-					"stack",
-					itemUid,
-					readItemLabelFn(itemUid, ""),
-				],
-				summary: "Fresh form · Preserve this Item asleep",
-			}),
-		)
-		.with(
-			{
 				type: "replace",
 			},
 			({ itemUid }) => ({
 				label: `Replace → ${readItemLabelFn(itemUid, "No item selected")}`,
 				searchTerms: [
-					"stack",
+					"replace",
 					itemUid,
 					readItemLabelFn(itemUid, ""),
 				],
 				summary: "Fresh identity · Exact cell · Ordinary removal cleanup",
-			}),
-		)
-		.with(
-			{
-				type: "restore",
-			},
-			() => ({
-				label: "Restore predecessor",
-				searchTerms: [
-					"restore",
-					"stack",
-					"predecessor",
-				],
-				summary: "Retire this form · Remove if no predecessor",
 			}),
 		)
 		.with(

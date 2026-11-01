@@ -643,8 +643,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 										"atmosphere",
 										"order",
 										"move",
-										"stack",
-										"restore",
 										"remove",
 										"replace",
 									),
@@ -741,30 +739,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						)
 						.with(
 							{
-								type: "stack",
-							},
-							{
 								type: "replace",
 							},
 							({ itemUid }) => ({
 								kind: "item" as const,
 								key: itemUid,
 								field: "itemUid",
-								edgeKind:
-									outcome.type === "replace"
-										? ("replace-outcome" as const)
-										: ("stack-outcome" as const),
-							}),
-						)
-						.with(
-							{
-								type: "restore",
-							},
-							() => ({
-								kind: "item" as const,
-								key: owner.slice("item:".length),
-								field: "type",
-								edgeKind: "restore-outcome" as const,
+								edgeKind: "replace-outcome" as const,
 							}),
 						)
 						.with(
@@ -865,7 +846,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					const mutatesSelf =
 						isMatching(
 							{
-								type: P.union("move", "remove", "restore"),
+								type: P.union("move", "remove"),
 							},
 							outcome,
 						) ||

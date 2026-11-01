@@ -37,7 +37,7 @@ export namespace readItemReactionsFx {
 		readonly title: string;
 		readonly conditionTitle: string;
 		readonly observation?: evaluateConditionFx.Result;
-		readonly status?: ReactionStateSchema.Type["status"] | "sleeping";
+		readonly status?: ReactionStateSchema.Type["status"];
 		readonly candidates: readonly Candidate[];
 	}
 }
@@ -52,7 +52,7 @@ export const readItemReactionsFx = Effect.fn("readItemReactionsFx")(function* ({
 		item,
 	}).filter((line) => line.type === "reaction");
 	const context =
-		owner === undefined || owner.location.scope === "stack"
+		owner === undefined
 			? undefined
 			: yield* readItemPhysicalContextFx({
 					item: owner,
@@ -116,10 +116,7 @@ export const readItemReactionsFx = Effect.fn("readItemReactionsFx")(function* ({
 			title: reaction.title,
 			conditionTitle: condition.title,
 			observation,
-			status:
-				owner?.location.scope === "stack"
-					? "sleeping"
-					: owner?.reactions?.[reaction.uid]?.status,
+			status: owner?.reactions?.[reaction.uid]?.status,
 			candidates,
 		});
 	}

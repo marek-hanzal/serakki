@@ -341,7 +341,6 @@ export const ItemDetailReaction = ({
 													"Completed · resets when the Condition becomes false",
 											)
 											.with("faulted", () => "Stopped after a Reaction cycle")
-											.with("sleeping", () => "Sleeping")
 											.with(undefined, () => "Reference")
 											.exhaustive(),
 									)}

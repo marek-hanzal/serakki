@@ -63,7 +63,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 											type: "guaranteed",
 											outcome: [
 												{
-													type: "restore",
+													type: "remove",
 													enable: "has-water",
 													disable: "outcome-only",
 												},
@@ -91,7 +91,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 											type: "guaranteed",
 											outcome: [
 												{
-													type: "restore",
+													type: "remove",
 													enable: "has-water",
 													disable: "has-water",
 												},

@@ -48,7 +48,6 @@ interface JobCheckIndex {
 	>;
 	readonly entryIdsByOwner: ReadonlyMap<IdSchema.Type, readonly IdSchema.Type[]>;
 	readonly inputsByOwner: ReadonlyMap<IdSchema.Type, readonly Indexed<RuntimeItemSchema.Type>[]>;
-	readonly stackByOwner: ReadonlyMap<IdSchema.Type, readonly Indexed<RuntimeItemSchema.Type>[]>;
 	readonly materialsByJob: ReadonlyMap<IdSchema.Type, readonly Indexed<RuntimeItemSchema.Type>[]>;
 }
 
@@ -73,7 +72,6 @@ const indexRuntimeJobsFn = (runtime: RuntimeSchema.Type): JobCheckIndex => {
 	const requestsByOwner = new Map<IdSchema.Type, Indexed<JobQueueRequestSchema.Type>[]>();
 	const entryIdsByOwner = new Map<IdSchema.Type, IdSchema.Type[]>();
 	const inputsByOwner = new Map<IdSchema.Type, Indexed<RuntimeItemSchema.Type>[]>();
-	const stackByOwner = new Map<IdSchema.Type, Indexed<RuntimeItemSchema.Type>[]>();
 	const materialsByJob = new Map<IdSchema.Type, Indexed<RuntimeItemSchema.Type>[]>();
 	for (const [position, item] of runtime.items.entries()) {
 		const indexed = {
@@ -84,7 +82,6 @@ const indexRuntimeJobsFn = (runtime: RuntimeSchema.Type): JobCheckIndex => {
 		const location = item.location;
 		if (location.scope === LocationScopeEnumSchema.enum.Input)
 			appendBucketFn(inputsByOwner, location.ownerItemId, indexed);
-		if (location.scope === "stack") appendBucketFn(stackByOwner, location.ownerItemId, indexed);
 		if (
 			location.scope === LocationScopeEnumSchema.enum.Job ||
 			location.scope === LocationScopeEnumSchema.enum.Reserved
@@ -114,7 +111,6 @@ const indexRuntimeJobsFn = (runtime: RuntimeSchema.Type): JobCheckIndex => {
 		requestsByOwner,
 		entryIdsByOwner,
 		inputsByOwner,
-		stackByOwner,
 		materialsByJob,
 	};
 };
@@ -169,18 +165,6 @@ const isProductionBucketFn = (executionUid: IdSchema.Type): boolean => {
 	}
 };
 
-/** Busy forms may sleep below a Board top, but cannot enter another owner's material tree. */
-const readSleepingOwnerAdmissibleFn = (owner: RuntimeItemSchema.Type, index: JobCheckIndex) => {
-	if (owner.location.scope !== "stack") return false;
-	const seen = new Set<IdSchema.Type>();
-	let current: RuntimeItemSchema.Type | undefined = owner;
-	while (current?.location.scope === "stack" && !seen.has(current.id)) {
-		seen.add(current.id);
-		current = index.itemsById.get(current.location.ownerItemId)?.[0]?.value;
-	}
-	return current !== undefined && current.location.scope === "board";
-};
-
 const readJobEntryIssuesFn = (
 	index: JobCheckIndex,
 	entries: ReadonlyArray<
@@ -217,10 +201,7 @@ const readJobEntryIssuesFn = (
 			});
 			continue;
 		}
-		if (
-			Option.isNone(narrowBoardRuntimeItemFn(owner)) &&
-			!readSleepingOwnerAdmissibleFn(owner, index)
-		)
+		if (Option.isNone(narrowBoardRuntimeItemFn(owner)))
 			ownerGridIssues.push({
 				jobId: entry.id,
 				ownerItemId: owner.id,
@@ -272,15 +253,10 @@ const readConsumedMaterialStateIssuesFn = (
 			item.id,
 		]);
 		const inputItemIds = new Set<IdSchema.Type>();
-		const stackItemIds = new Set<IdSchema.Type>();
 		const jobIds = new Set<IdSchema.Type>();
 		const jobItemIds = new Set<IdSchema.Type>();
 		// Set iteration visits newly discovered owners once, including malformed cycles.
 		for (const ownerItemId of ownerItemIds) {
-			for (const { value: predecessor } of index.stackByOwner.get(ownerItemId) ?? []) {
-				stackItemIds.add(predecessor.id);
-				ownerItemIds.add(predecessor.id);
-			}
 			for (const { value: input } of index.inputsByOwner.get(ownerItemId) ?? []) {
 				inputItemIds.add(input.id);
 				ownerItemIds.add(input.id);
@@ -297,7 +273,6 @@ const readConsumedMaterialStateIssuesFn = (
 		const requests = readIndexedValuesFn(index.requestsByOwner, ownerItemIds);
 		if (
 			inputItemIds.size === 0 &&
-			stackItemIds.size === 0 &&
 			jobIds.size === 0 &&
 			jobItemIds.size === 0 &&
 			requests.length === 0
@@ -307,9 +282,6 @@ const readConsumedMaterialStateIssuesFn = (
 			itemId: item.id,
 			jobId: item.location.jobId,
 			ownedItemIds: [
-				...readIndexedValuesFn(index.itemsById, stackItemIds).map(
-					(ownedItem) => ownedItem.id,
-				),
 				...readIndexedValuesFn(index.itemsById, inputItemIds).map(
 					(ownedItem) => ownedItem.id,
 				),

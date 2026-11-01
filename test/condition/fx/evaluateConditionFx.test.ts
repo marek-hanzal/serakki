@@ -134,7 +134,7 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 				definitions: logicDefinitions,
 				conditionUid: "world",
 				origin,
-				subjectItemId: "sleeping",
+				subjectItemId: "visible",
 			},
 			logicConfig,
 			Effect.sync(readFn),
@@ -211,14 +211,6 @@ it("rejects missing context and references in later alternatives even when the f
 		},
 		{
 			props: {
-				definitions: logicDefinitions,
-				conditionUid: "preflight",
-				origin,
-			},
-			config: logicConfig,
-		},
-		{
-			props: {
 				conditionUid: "preflight",
 				definitions: {
 					...logicDefinitions,
@@ -246,15 +238,6 @@ it("rejects missing context and references in later alternatives even when the f
 			props: {
 				definitions: logicDefinitions,
 				conditionUid: "missing-condition",
-			},
-			config: logicConfig,
-		},
-		{
-			props: {
-				definitions: logicDefinitions,
-				conditionUid: "preflight",
-				origin,
-				subjectItemId: "missing-subject",
 			},
 			config: logicConfig,
 		},
@@ -298,12 +281,6 @@ it("rejects missing context and references in later alternatives even when the f
 		},
 		{
 			_tag: "ConditionEvaluationError",
-			reason: "missing-subject",
-			ruleSetUid: "world",
-			ruleIndex: 7,
-		},
-		{
-			_tag: "ConditionEvaluationError",
 			reason: "missing-ruleset",
 			ruleSetUid: "world",
 		},
@@ -314,10 +291,6 @@ it("rejects missing context and references in later alternatives even when the f
 		{
 			_tag: "ConditionEvaluationError",
 			reason: "missing-condition",
-		},
-		{
-			_tag: "ItemNotFoundError",
-			itemId: "missing-subject",
 		},
 		{
 			_tag: "ConditionEvaluationError",

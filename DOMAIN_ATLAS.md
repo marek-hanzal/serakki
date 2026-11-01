@@ -65,7 +65,6 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](src/item-resolution/fx/resolveItemFx.ts) |
 | `item-query` | Authored query contracts and pinned-Runtime execution | [`src/item-query/fx/queryFx.ts`](src/item-query/fx/queryFx.ts) |
 | `item-placement` | Single-item Board spawn and exact-identity return | [`src/item-placement/fx/planBoardPlacementFx.ts`](src/item-placement/fx/planBoardPlacementFx.ts) |
-| `item-stack` | Exact-instance reversible transformations and recursive Restore settlement | [`createItemStackRuntimeFx`](src/item-stack/fx/createItemStackRuntimeFx.ts) |
 | `item-merge` | Directional merge admission and atomic lifecycle | [`src/item-merge/fx/mergeItemsFx.ts`](src/item-merge/fx/mergeItemsFx.ts) |
 | `item-interaction` | Drop preview/commit, release, removal and click policy | [`src/item-interaction/fx/dropItemFx.ts`](src/item-interaction/fx/dropItemFx.ts) |
 
@@ -75,7 +74,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`ExistsSchema`](src/production-condition/schema/ExistsSchema.ts), [`CountSchema`](src/production-condition/schema/CountSchema.ts), [`RangeSchema`](src/production-condition/schema/RangeSchema.ts), [`InStackSchema`](src/production-condition/schema/InStackSchema.ts), [`formatConditionRangeFn`](src/production-condition/fn/formatConditionRangeFn.ts) |
+| `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`ExistsSchema`](src/production-condition/schema/ExistsSchema.ts), [`CountSchema`](src/production-condition/schema/CountSchema.ts), [`RangeSchema`](src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](src/production-condition/fn/formatConditionRangeFn.ts) |
 | `outcome` | Typed Item/Move/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fx/resolveInputRunFx.ts`](src/production-input/fx/resolveInputRunFx.ts) |
 | `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](src/production-line/README.md) |

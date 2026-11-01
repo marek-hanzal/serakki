@@ -148,7 +148,7 @@ export const readCapabilityRelatedTermsFn = (
 			match(outcome)
 				.with(
 					{
-						type: P.union("stack", "replace"),
+						type: "replace",
 					},
 					{
 						type: "item",

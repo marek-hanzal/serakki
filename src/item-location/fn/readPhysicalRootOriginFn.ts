@@ -10,12 +10,10 @@ export const readPhysicalRootOriginFn = (
 		case "board":
 			return location;
 		case "delivery":
-		case "terminal":
 			return location.origin;
 		case "input":
 		case "job":
 		case "reserved":
-		case "stack":
 			return undefined;
 		default:
 			return location satisfies never;

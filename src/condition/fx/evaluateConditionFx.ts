@@ -8,10 +8,8 @@ import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationE
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemInStackFn } from "~/item-location/fn/readItemInStackFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
@@ -194,26 +192,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						? runtime.time >= min && runtime.time <= max
 						: runtime.time >= min || runtime.time <= max,
 				),
-		)
-		.with(
-			{
-				type: "in-stack",
-			},
-			() =>
-				Effect.gen(function* () {
-					if (subjectItemId === undefined)
-						return yield* new ConditionEvaluationError({
-							definitionsUid: definitions.uid,
-							conditionUid,
-							ruleSetUid,
-							ruleIndex,
-							reason: "missing-subject",
-						});
-					return readItemInStackFn({
-						itemId: subjectItemId,
-						runtime,
-					});
-				}),
 		)
 		.with(
 			{
@@ -483,7 +461,6 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 		readonly not: boolean;
 	}[] = [];
 	let originValidated = false;
-	let subjectValidated = false;
 	for (const reference of condition.ruleSets) {
 		const ruleSet = definitions.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
 		if (ruleSet === undefined)
@@ -649,29 +626,6 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				)
 			)
 				yield* assertCounterContextFx(context, rule);
-			if (
-				isMatching(
-					{
-						type: "in-stack",
-					},
-					rule,
-				) &&
-				!subjectValidated
-			) {
-				if (subjectItemId === undefined)
-					return yield* new ConditionEvaluationError({
-						definitionsUid: definitions.uid,
-						conditionUid,
-						ruleSetUid: ruleSet.uid,
-						ruleIndex,
-						reason: "missing-subject",
-					});
-				yield* readRuntimeItemByIdFx({
-					itemId: subjectItemId,
-					runtime: contextRuntime ?? runtime,
-				});
-				subjectValidated = true;
-			}
 		}
 		alternatives.push({
 			ruleSet,
