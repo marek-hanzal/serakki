@@ -4,6 +4,7 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
@@ -46,6 +47,8 @@ interface Owner {
 	readonly states?: Readonly<Record<string, ReactionStateSchema.Type>>;
 	readonly sequence: number;
 	readonly subjectItemId?: string;
+	/** Observation-only Item from this wave's exact Runtime; activations retain only identity. */
+	readonly subject?: RuntimeItemSchema.Type;
 }
 const activationKeyFn = (activation: Activation) =>
 	JSON.stringify([
@@ -243,6 +246,7 @@ const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 			states: item.reactions,
 			sequence: item.reactionSequence ?? 0,
 			subjectItemId: item.id,
+			subject: item,
 		});
 	}
 	const config = yield* GameConfigFx;
@@ -334,6 +338,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 					conditionUid: reaction.conditionUid,
 					definitions: owner.definitions,
 					subjectItemId: owner.subjectItemId,
+					subject: owner.subject,
 					origin: owner.origin,
 				}).pipe(
 					Effect.provideService(RuntimeFx, {
