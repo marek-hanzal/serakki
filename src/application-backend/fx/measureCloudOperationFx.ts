@@ -61,7 +61,7 @@ export namespace measureCloudOperationFx {
 	export interface Metadata {
 		readonly requestId?: string;
 		readonly environment?: string;
-		readonly authProvider?: "managed" | "self-hosted";
+		readonly authProvider?: "self-hosted";
 		readonly method?: string;
 		readonly route?: string;
 	}

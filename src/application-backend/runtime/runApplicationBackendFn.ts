@@ -28,7 +28,6 @@ export const runApplicationBackendFn = async <A, E>(
 			clientId: request.headers.get("x-serakki-client") ?? "",
 			clientGeneration: undefined,
 			client: undefined,
-			user: session.user,
 			isClientActiveFn: () => true,
 		}),
 	);

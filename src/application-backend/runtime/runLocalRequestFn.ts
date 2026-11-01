@@ -38,7 +38,6 @@ export const runLocalRequestFn = async <A, E>(
 			clientId,
 			clientGeneration: client?.generation,
 			client,
-			user: undefined,
 			isClientActiveFn: () =>
 				local.clients.isActiveFn(clientId) &&
 				(!options.events || local.clients.readFn(clientId) === client),
