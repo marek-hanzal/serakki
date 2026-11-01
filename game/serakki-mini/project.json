@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793556091117,
+	"revision": 1793559138414,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -48877,6 +48877,24 @@
 				"ui": "simple-production",
 				"trigger": "open",
 				"progress": "default",
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#F9B980",
+						"intensity": 5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFB867",
+							"strength": 1
+						},
+						"radius": 8
+					}
+				},
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d743c116-8fc7-4911-80d1-53aad4fed188"
@@ -54332,6 +54350,24 @@
 				"ui": "simple-production",
 				"trigger": "open",
 				"progress": "default",
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#F9B980",
+						"intensity": 5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFB867",
+							"strength": 1
+						},
+						"radius": 8
+					}
+				},
 				"artwork": {
 					"scale": 1,
 					"materialUid": "c5a0bcbe-0fd0-4f2d-b81b-671875c680dc"
@@ -56617,6 +56653,24 @@
 				"ui": "simple-production",
 				"trigger": "open",
 				"progress": "default",
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#F9B980",
+						"intensity": 5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFB867",
+							"strength": 1
+						},
+						"radius": 8
+					}
+				},
 				"artwork": {
 					"scale": 1,
 					"materialUid": "7977ee15-9fff-4034-bac9-a411691da076"
@@ -74981,6 +75035,24 @@
 				"ui": "simple-production",
 				"trigger": "open",
 				"progress": "default",
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#F9B980",
+						"intensity": 5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFB867",
+							"strength": 1
+						},
+						"radius": 8
+					}
+				},
 				"artwork": {
 					"scale": 1,
 					"materialUid": "a774b0cd-b2be-4dc4-b399-3a674f3afc88"
@@ -88361,6 +88433,24 @@
 				"ui": "simple-production",
 				"trigger": "open",
 				"progress": "default",
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#F9B980",
+						"intensity": 5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFB867",
+							"strength": 1
+						},
+						"radius": 8
+					}
+				},
 				"artwork": {
 					"scale": 1,
 					"materialUid": "3eb213d8-140f-43c9-a94f-f3799cabfe8a"
@@ -117685,6 +117775,24 @@
 				"ui": "simple-production",
 				"trigger": "open",
 				"progress": "default",
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#F9B980",
+						"intensity": 5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFB867",
+							"strength": 1
+						},
+						"radius": 8
+					}
+				},
 				"artwork": {
 					"scale": 1,
 					"materialUid": "01ecb67c-9fdd-4699-a1b5-0a662462cc9a"
@@ -129559,6 +129667,24 @@
 				"ui": "production",
 				"trigger": "open",
 				"progress": "default",
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#F9B980",
+						"intensity": 5,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFB867",
+							"strength": 1
+						},
+						"radius": 8
+					}
+				},
 				"artwork": {
 					"materialUid": "81f510f2-6d32-459a-90cf-80def7830f26",
 					"scale": 1
