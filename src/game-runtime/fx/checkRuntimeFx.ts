@@ -88,6 +88,8 @@ const checkRuntimeOwnershipCyclesFn = (runtime: RuntimeSchema.Type) => {
 	}
 	const settled = new Set<IdSchema.Type>();
 	for (const itemId of parents.keys()) {
+		// Roots cannot form a cycle; neither roots nor settled ancestry need another scratch path.
+		if (parents.get(itemId) === undefined || settled.has(itemId)) continue;
 		const path: IdSchema.Type[] = [];
 		const positions = new Map<IdSchema.Type, number>();
 		let current: IdSchema.Type | undefined = itemId;
