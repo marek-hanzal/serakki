@@ -1,0 +1,526 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { Effect } from "effect";
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanupMcpHarnesses } from "./support/createMcpHarness";
+import {
+	setupFn,
+	counter,
+	ruleSet,
+	condition,
+	documentFn,
+	receiptFn,
+	textFn,
+} from "./itemSections.test/fixture";
+
+afterEach(async () => {
+	vi.restoreAllMocks();
+	await cleanupMcpHarnesses();
+});
+
+it("edits exact local Counter identities and order without losing peers, fields or autosaved values", async () => {
+	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const original = before.config.itemById.get("forge");
+	const read = await client.callTool({
+		name: "item_section_read",
+		arguments: {
+			itemUid: "forge",
+			section: "counters",
+			uid: "energy",
+		},
+	});
+	expect(documentFn(read)).toEqual({
+		itemUid: "forge",
+		revision: before.revision,
+		section: "counters",
+		uid: "energy",
+		value: counter,
+	});
+	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	const replacement = {
+		...counter,
+		title: "Changed Energy",
+		max: undefined,
+	};
+	const created = {
+		...counter,
+		uid: "new",
+		name: "new",
+	};
+	const response = await callFn([
+		{
+			operation: "replace",
+			section: "counters",
+			value: replacement,
+		},
+		{
+			operation: "create",
+			section: "counters",
+			value: created,
+		},
+		{
+			operation: "order",
+			section: "counters",
+			uids: [
+				"new",
+				"peer",
+				"energy",
+			],
+		},
+	]);
+	expect(response.isError).not.toBe(true);
+	const receipt = receiptFn(response);
+	expect(receipt).toEqual({
+		status: "success",
+		revision: expect.any(Number),
+		itemUids: [
+			"forge",
+		],
+		changes: [
+			{
+				operation: "replace",
+				section: "counters",
+				uids: [
+					"energy",
+				],
+			},
+			{
+				operation: "create",
+				section: "counters",
+				uids: [
+					"new",
+				],
+			},
+			{
+				operation: "order",
+				section: "counters",
+				uids: [
+					"new",
+					"peer",
+					"energy",
+				],
+			},
+		],
+	});
+	expect(writeSpy).toHaveBeenCalledOnce();
+	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
+	const after = await readFn();
+	expect(receipt.revision).toBe(after.revision);
+	expect(after.revision).toBeGreaterThan(before.revision);
+	expect(after.config.itemById.get("forge")).toEqual({
+		...original,
+		counters: [
+			created,
+			original?.counters?.[1],
+			replacement,
+		],
+	});
+	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
+	expect(after.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
+	await Effect.runPromise(repository.awaitIdleFx);
+	const root = await Effect.runPromise(repository.readProjectRootFx(before.projectId));
+	if (root === null) throw new Error("Missing source root.");
+	const saved = JSON.parse(await readFile(join(root, "project.json"), "utf8"));
+	expect(saved.config.items.forge.counters).toEqual(
+		JSON.parse(
+			JSON.stringify([
+				created,
+				original?.counters?.[1],
+				replacement,
+			]),
+		),
+	);
+	const reloaded = await Effect.runPromise(repository.refreshProjectFx(before.projectId));
+	expect(reloaded.config.itemById.get("forge")).toEqual(after.config.itemById.get("forge"));
+});
+
+it("admits forward local references and removes bindings plus definitions in one final-candidate commit", async () => {
+	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const original = before.config.itemById.get("forge");
+	const production = original?.production?.lines[0];
+	if (production === undefined) throw new Error("Missing Production.");
+	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	const response = await callFn([
+		{
+			operation: "bind-line",
+			lineUid: "line:forge:run",
+			enable: "ready",
+		},
+		{
+			operation: "replace",
+			section: "production.lines",
+			value: {
+				...production,
+				default: true,
+				influences: [
+					"speed",
+				],
+			},
+		},
+		{
+			operation: "create",
+			section: "influences",
+			value: {
+				uid: "speed",
+				title: "Speed",
+				conditionUid: "ready",
+				modifier: {
+					type: "duration-multiplier",
+					multiplier: 0.5,
+				},
+			},
+		},
+		{
+			operation: "create",
+			section: "reactions",
+			value: {
+				uid: "reaction",
+				title: "Reaction",
+				conditionUid: "ready",
+				lines: [
+					{
+						lineUid: "pulse",
+						weight: 2,
+					},
+				],
+			},
+		},
+		{
+			operation: "create",
+			section: "conditions",
+			value: condition,
+		},
+		{
+			operation: "create",
+			section: "ruleSets",
+			value: ruleSet,
+		},
+		{
+			operation: "configure",
+			section: "production",
+			maxQueueSize: 8,
+		},
+		{
+			operation: "configure",
+			section: "interval",
+			intervalMs: 2000,
+		},
+		{
+			operation: "replace",
+			section: "interval.lines",
+			value: {
+				lineUid: "pulse",
+				weight: 3,
+			},
+		},
+		{
+			operation: "configure",
+			section: "lifetime",
+			durationMs: 4000,
+		},
+		{
+			operation: "create",
+			section: "lifetime.lines",
+			value: {
+				lineUid: "pulse",
+				weight: 4,
+			},
+		},
+	]);
+	expect(response.isError).not.toBe(true);
+	const receipt = receiptFn(response);
+	const after = await readFn();
+	expect(after.revision).toBeGreaterThan(before.revision);
+	expect(after.revision).toBe(receipt.revision);
+	expect(after.config.itemById.get("forge")).toMatchObject({
+		production: {
+			maxQueueSize: 8,
+			lines: [
+				{
+					...production,
+					default: true,
+					influences: [
+						"speed",
+					],
+				},
+			],
+		},
+		interval: {
+			intervalMs: 2000,
+			lines: [
+				{
+					lineUid: "pulse",
+					weight: 3,
+				},
+			],
+		},
+		lifetime: {
+			durationMs: 4000,
+			lines: [
+				{
+					lineUid: "pulse",
+					weight: 4,
+				},
+			],
+		},
+	});
+	expect(after.config.itemById.get("forge")?.lines[0]).toEqual({
+		...original?.lines[0],
+		enable: "ready",
+	});
+	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
+	expect(writeSpy).toHaveBeenCalledOnce();
+	expect(notifyFn).toHaveBeenCalledOnce();
+	const definition = await client.callTool({
+		name: "item_section_read",
+		arguments: {
+			itemUid: "forge",
+			section: "production.lines",
+			uid: production.uid,
+		},
+	});
+	expect(documentFn(definition)).toEqual({
+		itemUid: "forge",
+		revision: receipt.revision,
+		section: "production.lines",
+		uid: production.uid,
+		value: {
+			...production,
+			default: true,
+			influences: [
+				"speed",
+			],
+		},
+	});
+	const removal = await callFn(
+		[
+			{
+				operation: "delete",
+				section: "ruleSets",
+				uid: "ready",
+			},
+			{
+				operation: "delete",
+				section: "conditions",
+				uid: "ready",
+			},
+			{
+				operation: "delete",
+				section: "influences",
+				uid: "speed",
+			},
+			{
+				operation: "delete",
+				section: "reactions",
+				uid: "reaction",
+			},
+			{
+				operation: "bind-line",
+				lineUid: "line:forge:run",
+				enable: "condition:always",
+			},
+			{
+				operation: "replace",
+				section: "production.lines",
+				value: production,
+			},
+			{
+				operation: "delete",
+				section: "interval.lines",
+				uid: "pulse",
+			},
+			{
+				operation: "clear",
+				section: "lifetime",
+			},
+		],
+		receipt.revision,
+	);
+	expect(removal.isError).not.toBe(true);
+	const removed = await readFn();
+	expect(removed.config.itemById.get("forge")).toEqual({
+		...original,
+		reactions: [],
+		production: {
+			...original?.production,
+			maxQueueSize: 8,
+		},
+		interval: {
+			intervalMs: 2000,
+			lines: [],
+		},
+	});
+	expect(writeSpy).toHaveBeenCalledTimes(2);
+	expect(notifyFn).toHaveBeenCalledTimes(2);
+	expect(
+		(
+			await callFn([
+				{
+					operation: "delete",
+					section: "counters",
+					uid: "energy",
+				},
+			])
+		).isError,
+	).toBe(true);
+	expect(await readFn()).toEqual(removed);
+	expect(writeSpy).toHaveBeenCalledTimes(2);
+});
+
+it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {
+	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
+	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	const invalidBatches = [
+		[
+			{
+				operation: "bind-line",
+				lineUid: "line:forge:run",
+				enable: "ready",
+			},
+		], // Exists only on water.
+		[
+			{
+				operation: "create",
+				section: "conditions",
+				value: condition,
+			},
+		], // RuleSet is also local.
+		[
+			{
+				operation: "delete",
+				section: "conditions",
+				uid: "condition:always",
+			},
+		],
+		[
+			{
+				operation: "create",
+				section: "interval.lines",
+				value: {
+					lineUid: "line:forge:run",
+					weight: 1,
+				},
+			},
+		],
+		[
+			{
+				operation: "replace",
+				section: "counters",
+				value: {
+					...counter,
+					initial: 99,
+				},
+			},
+		],
+		[
+			{
+				operation: "replace",
+				section: "counters",
+				value: {
+					...counter,
+					uid: "missing",
+				},
+			},
+		],
+		[
+			{
+				operation: "create",
+				section: "counters",
+				value: counter,
+			},
+		],
+		[
+			{
+				operation: "order",
+				section: "counters",
+				uids: [
+					"energy",
+					"energy",
+				],
+			},
+		],
+		[
+			{
+				operation: "order",
+				section: "counters",
+				uids: [
+					"energy",
+				],
+			},
+		],
+		[
+			{
+				operation: "create",
+				section: "influences",
+				value: {
+					uid: "bounds",
+					title: "Bounds",
+					conditionUid: "condition:always",
+					modifier: {
+						type: "counter-adjustment",
+						bound: "max",
+						adjust: 1,
+					},
+				},
+			},
+			{
+				operation: "replace",
+				section: "counters",
+				value: {
+					...counter,
+					influences: [
+						"bounds",
+					],
+				},
+			},
+			{
+				operation: "replace",
+				section: "production.lines",
+				value: {
+					...before.config.itemById.get("forge")?.production?.lines[0],
+					influences: [
+						"bounds",
+					],
+				},
+			},
+		],
+	];
+	for (const operations of invalidBatches) {
+		const response = await callFn([
+			{
+				operation: "configure",
+				section: "production",
+				maxQueueSize: 9,
+			},
+			...operations,
+		]);
+		expect(response.isError, textFn(response)).toBe(true);
+		expect(response.structuredContent).toBeUndefined();
+		expect(textFn(response)).toContain("forge");
+		expect(await readFn()).toEqual(before);
+	}
+	const invalidCounter = await callFn([
+		{
+			operation: "replace",
+			section: "counters",
+			value: {
+				...counter,
+				initial: 99,
+			},
+		},
+	]);
+	expect(textFn(invalidCounter)).toContain("counters energy");
+	expect(textFn(invalidCounter)).toContain("initial");
+	const missing = await client.callTool({
+		name: "item_section_read",
+		arguments: {
+			itemUid: "forge",
+			section: "conditions",
+			uid: "ready",
+		},
+	});
+	expect(missing.isError).toBe(true);
+	expect(textFn(missing)).toContain("forge, conditions ready");
+	expect(writeSpy).not.toHaveBeenCalled();
+	expect(notifyFn).not.toHaveBeenCalled();
+});

@@ -16,11 +16,60 @@ Page defaults to 1, limit to 10 (1–25). Copy both `revision` and `snapshotId` 
 
 ## Reusable logic catalogues
 
-Hint: item_read edit_item edit_items ruleSets conditions influences local owner UID
+Hint: item_section_read edit_item_sections ruleSets conditions influences local owner UID
 
-Read the owning Item as complete JSON before changing its `ruleSets`, `conditions` or `influences`. Inspect registered `RuleSchema`, `RuleSetSchema`, `ConditionSchema` and `InfluenceSchema` with `schema`. Revision-guarded Item edits replace the supplied arrays together with their bindings, so retain peer entries. These are Item-local catalogs; `edit_project` does not author them and there are no global logic collection/read tools.
+Start a small change with `item_section_read({ itemUid, section: "conditions", uid })`; omit `uid` to discover that section's definitions. It returns only `{ itemUid, revision, section, uid?, value }`. Inspect registered `RuleSchema`, `RuleSetSchema`, `ConditionSchema` and `InfluenceSchema` with `schema`, then use `edit_item_sections` to change one definition and any related bindings together. Peers stay without being read or resubmitted. These are Item-local catalogs; `edit_project` does not author them and there are no global logic catalogs. Full `item_read` and whole-array patches remain available for broad work.
 
-Anonymous Rules combine with AND inside a named RuleSet. A named Condition combines references to its owner's RuleSets with OR; each reference has independent NOT. An Influence references a Condition on that same Item. Every gate and Influence UID is local to its owner; identical UIDs on another Item are unrelated. Primitive/reference NOT preserves the hint selected before negation. Rule queries may reference other Items. Missing local references reject before publication. A RuleSet on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production duration modifiers remain a multiplier or signed millisecond adjustment; other modifier types are not implemented.
+Anonymous Rules combine with AND inside a named RuleSet. A named Condition combines references to its owner's RuleSets with OR; each reference has independent NOT. An Influence references a Condition on that same Item. Every gate and Influence UID is local to its owner; identical UIDs on another Item are unrelated. Primitive/reference NOT preserves the hint selected before negation. Rule queries may reference other Items. Missing local references reject before publication. A RuleSet on another Item blocks deletion of its queried Item, including Force; remove that authored Rule reference first. An Item's own logic is removed with it and does not block its deletion. Production consumes duration multipliers or signed millisecond adjustments; Counters consume bound multipliers/adjustments. Each consumer validates compatible change types.
+
+## Focused Item sections and atomic bindings
+
+Hint: item_section_read edit_item_sections Counter RuleSet Condition Influence Reaction Production Interval Lifetime Default bind-line atomic batch ordering clear preserve
+
+Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before writing. Both tools require exact `itemUid`; equal Counter/Logic UIDs on different Items are independent. Read sections are `counters`, `ruleSets`, `conditions`, `influences`, `reactions`, `production`, `production.lines`, `interval`, `interval.lines`, `lifetime`, `lifetime.lines`. A missing optional section returns `value: null`; a requested unknown UID fails. On collections, `uid` selects one definition, including a Production's own UID. Timer pool entries use their local `lineUid` as identity. Singleton capabilities do not accept `uid`. Standalone Lines retain `item_lines`/`item_line_json` and their existing write tools.
+
+`edit_item_sections({ input: JSON.stringify({ itemUid, revision, operations }) })` accepts 1–20 operations on one Item:
+
+| Operation | Payload and meaning |
+| --- | --- |
+| `create` / `replace` | `{ operation, section, value }` for one collection definition. `value` is the complete canonical definition with its UID, or `{ lineUid, weight }` for a timer pool. Create appends an unused caller-supplied stable identity; replace requires the existing identity and retains its position. |
+| `delete` | `{ operation: "delete", section, uid }` removes exactly one existing definition/reference; it does not cascade. |
+| `order` | `{ operation: "order", section, uids }` supplies every current identity exactly once. It preserves definitions and rejects incomplete, duplicate or unknown identities. |
+| `configure` | `{ operation: "configure", section: "production", maxQueueSize }`, or `section: "interval", intervalMs`, or `section: "lifetime", durationMs`. Changes only that scalar and preserves the pool; an absent capability is created with an empty pool. Configure it before adding its first reference in the same batch. |
+| `clear` | `{ operation: "clear", section: "production" | "interval" | "lifetime" }` removes the existing capability and its bindings, preserving standalone Lines. An absent target rejects. |
+| `bind-line` | `{ operation: "bind-line", lineUid, enable?, disable? }` changes the supplied local Conditions on an existing Line; at least one is required. Omitted bindings, inputs and Outcomes stay exactly as authored. |
+
+Omitted sections and peer definitions are preserved. A `replace.value` replaces the **entire selected definition**: omitted optional fields are removed, and canonical defaults apply (for example Production `default` becomes false when omitted). Nested arrays/objects in that definition are complete values. `null` is not a field patch here; use `delete`/`clear` for explicit removal. Deleting the final optional collection entry leaves `[]`. Use ordinary `edit_item` when intentionally replacing/clearing a whole top-level field.
+
+Read/change one Counter without echoing its peers:
+
+```js
+const current = jsonDocument(await item_section_read({ itemUid, section: 'counters', uid: counterUid }));
+const response = await edit_item_sections({ input: JSON.stringify({
+  itemUid, revision: current.revision,
+  operations: [{ operation: 'replace', section: 'counters', value: { ...current.value, title: 'Energy' } }]
+}) });
+if (response.isError) throw new Error('Counter edit failed');
+const revision = response.structuredContent.revision;
+```
+
+Create a Condition and its RuleSet and attach an existing Line in one commit. Caller-chosen new UIDs allow forward references; choose unused identities inside this Item. Production UIDs still follow canonical project uniqueness.
+
+```js
+await edit_item_sections({ input: JSON.stringify({ itemUid, revision, operations: [
+  { operation: 'bind-line', lineUid, enable: 'condition:ready' },
+  { operation: 'create', section: 'conditions', value: {
+    uid: 'condition:ready', title: 'Ready', ruleSets: [{ ruleSetUid: 'ruleset:ready', not: false }]
+  } },
+  { operation: 'create', section: 'ruleSets', value: {
+    uid: 'ruleset:ready', title: 'Ready', rules: [{ type: 'constant', value: true, not: false }]
+  } }
+] }) });
+```
+
+Operations build one final candidate; intermediate dangling references and temporary duplicate Defaults are not published or semantically validated. Transfer Default by replacing its old and new Production rows in the same batch; update one timer reference without resending its pool; remove a binding and its Condition/Influence in one batch. Final Item schemas, local references/deletion checks, Counter constraints and consumer capabilities remain authoritative. The repository rechecks revision under its existing lock and publishes once, followed by one Studio invalidation/Board reset and normal autosave. Invalid/stale input publishes nothing. Reads use accepted state, never an unsaved draft; a concurrent writer can overtake a receipt.
+
+Success is readable text plus `structuredContent: { status: "success", revision, itemUids, changes }`. Each `changes` row contains `operation`, `section`, and exact addressed `uids` in operation order (empty for singleton capability changes); deleted identities remain included. This describes accepted request targets, not a net-diff or full Item dump. Errors have no success receipt. See `urn:serakki:schema:mcp:item-section-mutation-receipt`. For a multi-Item change or simultaneous creation/removal of standalone Line definitions and their consumers, keep using the existing broad `edit_items` candidate workflow; focused Line tools are unchanged.
 
 ### Pattern cells
 
@@ -28,7 +77,7 @@ Hint: Pattern PatternRuleSchema cells dx dy neighbors offsets arrangement
 
 Use `PatternRuleSchema` for `{ type: 'pattern', cells: [{ dx: -1, dy: 0, expect: { type: 'item', itemUid: expectedItemUid } }], not: false }`. Author one to eight filled neighboring cells: `dx` and `dy` are integers from -1 to 1, (0,0) is forbidden, and offsets must be unique. X increases right and Y increases down. Each `expect` is one existing Item/Group selector, `'empty'` or `'occupied'`; omit unconstrained cells. Selectors describe the expected definition at that exact offset, never a collection to deliver or consume. All authored cells must match direct Board occupancy in the operation's pinned origin Space; an off-board or masked cell is empty; whole-Rule NOT reverses the final result. Optional `hintTrue`/`hintFalse` explain the result before NOT.
 
-Retain the owning Item's complete RuleSet/Condition arrays when saving. Missing expected Items or empty referenced Groups reject publication. An exact Item expectation in another Item's Pattern blocks ordinary and Force deletion of that Item; edit those cells first. A Group expectation blocks removal of its final member, while retaining another member permits deletion. Repeating the same Item at several offsets is valid and retains separate graph/SQL source occurrences. Occupancy literals reference no Item. Inspect `RuleSchema` for the common fields and `PatternRuleSchema` for canonical cell validation.
+Replace the one owning RuleSet through `edit_item_sections`, retaining its other Rules. Missing expected Items or empty referenced Groups reject publication. An exact Item expectation in another Item's Pattern blocks ordinary and Force deletion of that Item; edit those cells first. A Group expectation blocks removal of its final member, while retaining another member permits deletion. Repeating the same Item at several offsets is valid and retains separate graph/SQL source occurrences. Occupancy literals reference no Item. Inspect `RuleSchema` for the common fields and `PatternRuleSchema` for canonical cell validation.
 
 ## Item groups and selectors
 
@@ -126,7 +175,7 @@ Hint: create_item edit_item edit_items rename_item create_item_line replace_item
 
 `create_item` generates the Item UID. Supplied Line definitions require explicit immutable UIDs, preserved so Production and timer references within the same request stay exact. Omitted fields use Studio draft defaults; Artwork selects the first Material. Omitted Production means no player-production capability. Production queue capacity defaults to one, and only one Production row may be Default. Read `urn:serakki:schema:mcp:create-item-input` through `schema` before writing. Runtime `itemId` still identifies a live instance.
 
-`edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. Read `item_read({ format: "json" })` first and copy its revision. Use focused Line tools to preserve unrelated behavior. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
+`edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. For a small change, read only the relevant section/definition with `item_section_read` and use its revision. Read complete Item JSON when preparing broad replacements. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
 
 `edit_items` batches 1–20 distinct existing Items under one required `revision`. Read `items_json` for the Items you will change, then send a JSON string in `input` matching `urn:serakki:schema:mcp:edit-items-input`:
 
@@ -154,9 +203,9 @@ Item `production` is optional and owns `maxQueueSize` plus its `lines` binding a
 
 `interval: { intervalMs, lines: [{ lineUid, weight }, ...] }` and `lifetime: { durationMs, lines: [{ lineUid, weight }, ...] }` contain only duration and a unique ordered pool of local Line references. Each consumer owns its selection weights. Referenced Lines must be input-free; material delivery/reservation is a Production capability. An Interval pulse executes one eligible Line atomically or skips that pulse if it is unavailable or blocked. It creates no request, Job, material buffer or delivery. Lifetime is a one-shot positive-to-zero event, not automatic death: it attempts its pool once, then remains at zero without retrying or closing Production/Interval. A blocked timer attempt consumes the event without partially applying that Line. Add `{ type: "remove", enable, disable }` to a reaction when the exact owner should disappear. There are no termination modes, initial Lifetime enable flag, inline rules or conditional pause.
 
-For world changes, use Item `reactions: [{ uid, title, conditionUid, lines: [{ lineUid, weight }] }, ...]` instead of a polling Interval. Inspect `ReactionSchema`; the Condition and every candidate Line must resolve on that same Item. Give the pool at least one unique Line reference. Its own UID identifies the stimulus, and each candidate use combines that UID with its Line UID. The Condition opens an armed activation; each candidate still checks its enable/disable and inputs before weighted selection. Success or no-op completes it. Missing candidates or a blocked Outcome leave it waiting for a later fixed step, using the same activation seed. False cancels/rearms it; a completed Reaction stays settled while true. Fresh instances start armed, and loading restores saved state without dispatch. Reactions can consume eligible direct Board materials, check Reserve presence and pay Counter costs atomically, without Production buffers, delivery, queue, work duration or Jobs. Preserve existing entries when replacing the array.
+For world changes, use Item `reactions: [{ uid, title, conditionUid, lines: [{ lineUid, weight }] }, ...]` instead of a polling Interval. Inspect `ReactionSchema`; the Condition and every candidate Line must resolve on that same Item. Give the pool at least one unique Line reference. Its own UID identifies the stimulus, and each candidate use combines that UID with its Line UID. The Condition opens an armed activation; each candidate still checks its enable/disable and inputs before weighted selection. Success or no-op completes it. Missing candidates or a blocked Outcome leave it waiting for a later fixed step, using the same activation seed. False cancels/rearms it; a completed Reaction stays settled while true. Fresh instances start armed, and loading restores saved state without dispatch. Reactions can consume eligible direct Board materials, check Reserve presence and pay Counter costs atomically, without Production buffers, delivery, queue, work duration or Jobs. Use `item_section_read`/`edit_item_sections` to change one Reaction without resending peers; whole-array replacements must retain their peers.
 
-`edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed Item/Line pair appears once; creation generates a new definition UID. Completed Items validate before one revision-guarded commit. Definitions, their uses and Default remain separate: transfer Default by replacing the complete `production` value through a whole-Item patch.
+`edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed Item/Line pair appears once; creation generates a new definition UID. Completed Items validate before one revision-guarded commit. Definitions, their uses and Default remain separate: transfer Default by replacing the affected `production.lines` rows in one `edit_item_sections` batch.
 
 `item_line_order` requires the complete exact permutation of current Line UIDs and current revision. Unknown, duplicate or missing UIDs reject before writing. It changes order while preserving identities and configs.
 
@@ -203,13 +252,12 @@ function jsonDocument(response) {
 
 ### Change one Item description without replacing its behavior
 
-Schema: `urn:serakki:schema:mcp:edit-item-input`.
+Schema: `urn:serakki:schema:mcp:edit-item-input`. Copy the current revision and exact `itemUid` from `item_collection` or `item_read({ format: "text", itemUid })`; a complete JSON Item is unnecessary for this field-only patch.
 
 ```js
-const { revision, item } = jsonDocument(await item_read({ format: "json", itemUid }));
 await edit_item({ input: JSON.stringify({
-  itemUid: item.uid,
-  revision,
+  itemUid,
+  revision: currentRevision,
   patch: { description: '# Welcome\n\n> **You are the god here.** Try things together.' }
 }) });
 ```

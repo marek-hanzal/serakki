@@ -14,6 +14,6 @@ export interface StudioMcpConfigTools {
 	readonly repository: ProjectRepository.Service;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly runToolFn: (
-		effect: Effect.Effect<string, unknown, ProjectRepository>,
+		effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
 	) => Promise<CallToolResult>;
 }

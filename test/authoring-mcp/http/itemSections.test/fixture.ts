@@ -1,0 +1,126 @@
+import { Effect } from "effect";
+import { vi } from "vitest";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import { createMcpHarness, connectMcpClient, jsonToolInputFn } from "../support/createMcpHarness";
+import { ItemSectionMutationReceiptSchema } from "~/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
+import { CounterSchema } from "~/counter/schema/CounterSchema";
+import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
+
+export const counter = CounterSchema.parse({
+	uid: "energy",
+	name: "energy",
+	title: "Energy",
+	initial: 5,
+	min: 0,
+	max: 10,
+});
+export const ruleSet = RuleSetSchema.parse({
+	uid: "ready",
+	title: "Ready",
+	rules: [
+		{
+			type: "constant",
+			value: true,
+			not: false,
+		},
+	],
+});
+export const condition = ConditionSchema.parse({
+	uid: "ready",
+	title: "Ready",
+	ruleSets: [
+		{
+			ruleSetUid: "ready",
+			not: false,
+		},
+	],
+});
+
+export const textFn = (result: { content: unknown }) => {
+	if (!Array.isArray(result.content)) throw new Error("Missing content.");
+	return result.content
+		.map((block) => (typeof block.text === "string" ? block.text : ""))
+		.join("\n");
+};
+export const documentFn = (result: { content: unknown }): unknown => JSON.parse(textFn(result));
+export const receiptFn = (result: { structuredContent?: unknown }) =>
+	ItemSectionMutationReceiptSchema.parse(result.structuredContent);
+
+export const setupFn = async () => {
+	const notifyFn = vi.fn();
+	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
+	const config = createJobTestConfig();
+	config.items.forge.counters = [
+		counter,
+		{
+			...counter,
+			uid: "peer",
+			name: "peer",
+			title: "Peer",
+		},
+	];
+	config.items.water.counters = [
+		{
+			...counter,
+			title: "Other owner's Energy",
+		},
+	];
+	config.items.water.ruleSets.push(ruleSet);
+	config.items.water.conditions.push(condition);
+	config.items.forge.lines.push({
+		uid: "pulse",
+		title: "Pulse",
+		input: [],
+		enable: "condition:always",
+		disable: "condition:never",
+	});
+	config.items.forge.interval = {
+		intervalMs: 1000,
+		lines: [
+			{
+				lineUid: "pulse",
+				weight: 7,
+			},
+		],
+	};
+	const before = await Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config,
+			resources: jobTestResources,
+		}),
+	);
+	ownership.setProjectContextFn(before.projectId);
+	await Effect.runPromise(ownership.startLocalFx);
+	const client = await connectMcpClient(port);
+	const callFn = (
+		operations: readonly unknown[],
+		revision = before.revision,
+		itemUid = "forge",
+	) =>
+		client.callTool({
+			name: "edit_item_sections",
+			arguments: jsonToolInputFn({
+				itemUid,
+				revision,
+				operations,
+			}),
+		});
+	const readFn = async () => {
+		const project = await Effect.runPromise(repository.readProjectFx(before.projectId));
+		if (project === null) throw new Error("Missing project.");
+		return project;
+	};
+	return {
+		before,
+		client,
+		repository,
+		notifyFn,
+		callFn,
+		readFn,
+	};
+};

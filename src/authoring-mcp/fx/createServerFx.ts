@@ -74,6 +74,7 @@ import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslati
 import { registerNoteToolsFx } from "~/authoring-mcp/fx/registerNoteToolsFx";
 import { registerSpaceToolsFx } from "~/authoring-mcp/fx/registerSpaceToolsFx";
 import { registerAtmosphereToolsFx } from "~/authoring-mcp/fx/registerAtmosphereToolsFx";
+import { registerItemSectionToolsFx } from "~/authoring-mcp/fx/registerItemSectionToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
@@ -1276,7 +1277,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									annotations: StudioToolAnnotations.guardedCreate,
 									schema: CreateItemLineInputSchema,
 									description:
-										"Append a complete standalone Line from the current project revision. Omit uid; a fresh UID is generated. Production bindings and Defaults stay unchanged; change the complete Item production value through revision-guarded edit_item.",
+										"Append a complete standalone Line from the current project revision. Omit uid; a fresh UID is generated. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes.",
 									decodeFx: (input: string) =>
 										parseToolInputJsonFx(input, CreateItemLineInputSchema).pipe(
 											Effect.map((decoded) => ({
@@ -1290,7 +1291,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									annotations: StudioToolAnnotations.guardedReplace,
 									schema: ReplaceItemLineInputSchema,
 									description:
-										"Replace one complete standalone Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. Production bindings and Defaults stay unchanged; change the complete Item production value through revision-guarded edit_item.",
+										"Replace one complete standalone Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes.",
 									decodeFx: (input: string) =>
 										parseToolInputJsonFx(
 											input,
@@ -1360,7 +1361,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"edit_item_lines",
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
-									description: `Apply 1–20 complete standalone Line edits with one revision, commit and Board reset. Omit config uid. Production bindings and Defaults stay unchanged; change the complete Item production value through revision-guarded edit_item. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemLinesInputSchema))}.`,
+									description: `Apply 1–20 complete standalone Line edits with one revision, commit and Board reset. Omit config uid. Production bindings and Defaults stay unchanged; use edit_item_sections for focused consumer changes. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemLinesInputSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 								},
@@ -1402,7 +1403,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.guardedReplace,
 									description:
-										"Reorder existing Lines using every line UID exactly once and the current project revision from item_read (format json)/items_json. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
+										"Reorder existing Lines using every line UID exactly once and the current project revision from item_lines or another saved-config read. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemLineOrderInputSchema),
 								},
@@ -1791,12 +1792,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 									server,
 								}),
 							);
+							yield* restoreFx(
+								registerItemSectionToolsFx({
+									server,
+									readProjectFx,
+									repository,
+									runToolFn,
+									notifyProjectChangedFn,
+								}),
+							);
 							server.registerTool(
 								"item_read",
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and revision: text overview or complete JSON configuration. Use item_line_json for one Line.",
+										"Read one Item and revision: text overview or complete JSON configuration for broad operations. For a small edit, start with item_section_read for one section/definition or item_line_json for one Line.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},

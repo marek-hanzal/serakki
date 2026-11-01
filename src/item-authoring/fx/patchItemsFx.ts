@@ -36,7 +36,7 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 			new ProjectRepositoryError({
 				operation: "replace-config",
 				reason: "revision-conflict",
-				message: `Revision ${revision} is stale; the open project is at revision ${project.revision}. Read items_json again before editing.`,
+				message: `Revision ${revision} is stale; the open project is at revision ${project.revision}. Read the affected Items or focused sections again before editing.`,
 			}),
 		);
 	const items = new Map(project.config.itemById);
@@ -68,6 +68,7 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 		const prepared = prepareItemForSaveFn({
 			candidate: items.get(itemUid),
 			config,
+			referenceBaseline: project.config,
 		});
 		if (!prepared.success)
 			return yield* failFx(
