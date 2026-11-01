@@ -1,5 +1,6 @@
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
+import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -85,7 +86,8 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					| evaluateConditionFx.Error
 					| CounterEvaluationError
 					| OutcomeContextError
-					| OrderReferenceError,
+					| OrderReferenceError
+					| DropTargetReferenceError,
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)

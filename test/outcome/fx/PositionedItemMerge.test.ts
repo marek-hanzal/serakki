@@ -204,7 +204,7 @@ it("never merges a newly placed identity with itself even when its selector matc
 	]);
 });
 
-it("settles quantity in order against the same target's evolving definition", () => {
+it("merges only the first placed identity and leaves its sibling despite a matching next rule", () => {
 	const config = configFn([
 		replaceRule,
 		secondReplacementBinding,
@@ -226,9 +226,15 @@ it("settles quantity in order against the same target's evolving definition", ()
 		{
 			id: "target",
 			item: {
-				uid: "output",
+				uid: "result",
 			},
 			location: locationFn(1),
+		},
+		{
+			item: {
+				uid: "source",
+			},
+			location: locationFn(2),
 		},
 	]);
 	expect(
@@ -237,7 +243,6 @@ it("settles quantity in order against the same target's evolving definition", ()
 			.map((event) => event.targetItemUid),
 	).toEqual([
 		"target",
-		"result",
 	]);
 });
 

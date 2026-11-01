@@ -7,6 +7,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { compareItemQueryCandidatesFn } from "~/item-query/fn/compareItemQueryCandidatesFn";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
@@ -78,24 +79,16 @@ export const resolveOrderOutcomeFx = Effect.fn("resolveOrderOutcomeFx")(function
 			itemUid,
 			productionUid: outcome.productionUid,
 		});
-	// Match Autofill's nearest-first Manhattan order and stable y/x/identity ties.
-	const distanceFn = (item: RuntimeItemSchema.Type) =>
-		item.location.scope === "board"
-			? Math.abs(item.location.position.x - origin.position.x) +
-				Math.abs(item.location.position.y - origin.position.y)
-			: Infinity;
-	const boardPositionFn = (item: RuntimeItemSchema.Type) =>
-		item.location.scope === "board" ? item.location.position : origin.position;
 	return {
 		type: "order",
 		productionUid: outcome.productionUid,
 		candidates: candidates
-			.toSorted(
-				(a, b) =>
-					distanceFn(a) - distanceFn(b) ||
-					boardPositionFn(a).y - boardPositionFn(b).y ||
-					boardPositionFn(a).x - boardPositionFn(b).x ||
-					a.id.localeCompare(b.id),
+			.toSorted((left, right) =>
+				compareItemQueryCandidatesFn({
+					left,
+					right,
+					origin,
+				}),
 			)
 			.map((item) => ({
 				itemId: item.id,

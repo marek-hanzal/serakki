@@ -65,8 +65,16 @@ export const readDeleteBlockersFn = ({
 					path: reference.path,
 					spacePath,
 					counterTarget: reference.path.slice(-4),
+					dropTarget: reference.path.slice(-3),
 				})
 					.with(
+						{
+							dropTarget: [
+								"target",
+								"selector",
+								"itemUid",
+							],
+						},
 						{
 							spacePath: {
 								0: "spaces",

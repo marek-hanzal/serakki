@@ -10,6 +10,7 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
+import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
@@ -322,7 +323,15 @@ export const readOutcomePresentationFn = ({
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${position}`,
+					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${position}${
+						value.target === undefined
+							? ""
+							: ` · Target: ${readDropTargetLabelFn({
+									target: value.target,
+									items: items ?? new Map(),
+									spaces,
+								})}`
+					}`,
 				};
 			},
 		)

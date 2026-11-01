@@ -41,6 +41,8 @@ export const readItemSchemaIssuesFn = (
 				ItemOutcomeSchema.options.find(
 					(option) =>
 						option.shape.subject.value === Reflect.get(value, "subject") &&
+						option.shape.target.isOptional() ===
+							(Reflect.get(value, "target") === undefined) &&
 						option.shape.position.isOptional() ===
 							(Reflect.get(value, "position") === undefined),
 				),

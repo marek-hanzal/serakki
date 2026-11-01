@@ -26,6 +26,11 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Counter
 	| ResolvedOutcome.Order;
 export namespace ResolvedOutcome {
+	export interface DropTarget {
+		readonly itemId: IdSchema.Type;
+		readonly itemUid: IdSchema.Type;
+		readonly location: BoardLocationSchema.Type;
+	}
 	export interface Order {
 		readonly type: "order";
 		readonly productionUid: OrderOutcomeSchema.Type["productionUid"];
@@ -122,6 +127,8 @@ export namespace ResolvedOutcome {
 		readonly placement: PlacementSchema.Type;
 		readonly destination?: DropDestination;
 		readonly position?: PositionSchema.Type;
+		/** null retains a missing pinned target until ordered application blocks the attempt. */
+		readonly target?: DropTarget | null;
 	}
 	export interface Space {
 		readonly type: "space";

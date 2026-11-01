@@ -5,6 +5,7 @@ import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 import { DropDestinationSchema } from "./DropDestinationSchema";
+import { DropTargetSchema } from "./DropTargetSchema";
 const BaseSchema = z.object({
 	type: z.literal("item"),
 	placement: PlacementSchema.default("drop"),
@@ -20,6 +21,7 @@ export const ItemOutcomeSchema = z
 	.union([
 		SpawnSchema.extend({
 			position: z.never().optional(),
+			target: z.never().optional(),
 		}).strict(),
 		SpawnSchema.extend({
 			placement: z.literal("drop").default("drop"),
@@ -30,12 +32,20 @@ export const ItemOutcomeSchema = z
 				})
 				.strict(),
 			position: PositionSchema.describe(
-				"Explicit global drop origin; spawned Items attempt the normal directional Merge at this address after complete placement.",
+				"Explicit global drop origin; only the first newly placed Item attempts ordinary Merge at this address after complete quantity placement.",
 			),
+			target: z.never().optional(),
+		}).strict(),
+		SpawnSchema.extend({
+			placement: z.literal("drop").default("drop"),
+			destination: z.never().optional(),
+			position: z.never().optional(),
+			target: DropTargetSchema,
 		}).strict(),
 		BaseSchema.extend({
 			subject: z.literal("self"),
 			position: z.never().optional(),
+			target: z.never().optional(),
 			destination: z
 				.union([
 					DropDestinationSchema.options[0],

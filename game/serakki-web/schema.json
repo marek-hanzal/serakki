@@ -2667,6 +2667,9 @@
 						},
 						"position": {
 							"not": {}
+						},
+						"target": {
+							"not": {}
 						}
 					},
 					"required": [
@@ -2727,8 +2730,11 @@
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
 						},
 						"position": {
-							"description": "Explicit global drop origin; spawned Items attempt the normal directional Merge at this address after complete placement.",
+							"description": "Explicit global drop origin; only the first newly placed Item attempts ordinary Merge at this address after complete quantity placement.",
 							"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
+						},
+						"target": {
+							"not": {}
 						}
 					},
 					"required": [
@@ -2740,6 +2746,57 @@
 						"itemUid",
 						"quantity",
 						"position"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"placement": {
+							"default": "drop",
+							"type": "string",
+							"const": "drop"
+						},
+						"destination": {
+							"not": {}
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"subject": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"position": {
+							"not": {}
+						},
+						"target": {
+							"$ref": "urn:serakki:schema:project#/$defs/DropTargetSchema"
+						}
+					},
+					"required": [
+						"type",
+						"enable",
+						"disable",
+						"subject",
+						"itemUid",
+						"quantity",
+						"target"
 					],
 					"additionalProperties": false
 				},
@@ -2814,6 +2871,9 @@
 							"const": "self"
 						},
 						"position": {
+							"not": {}
+						},
+						"target": {
 							"not": {}
 						}
 					},
@@ -2909,6 +2969,49 @@
 			"x-serakki-canonical-validation": [
 				"quantity-bound-ordering"
 			]
+		},
+		"DropTargetSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "query"
+						},
+						"query": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+						}
+					},
+					"required": [
+						"type",
+						"query"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "space"
+						},
+						"spaceUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"selector": {
+							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+						}
+					},
+					"required": [
+						"type",
+						"spaceUid",
+						"selector"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "Capture one real Board Item: nearest from the action origin with Query, or stable y/x/ID in an explicit initialized global Space without distance. Missing or changed targets block the owning attempt."
 		},
 		"MoveOutcomeSchema": {
 			"type": "object",

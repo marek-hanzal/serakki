@@ -1,3 +1,4 @@
+import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { match, P } from "ts-pattern";
 
@@ -268,6 +269,15 @@ const projectOutcomeFn = (
 				quantity: outcome.quantity,
 				placement: outcome.placement,
 				position: outcome.position,
+				target: outcome.target,
+				targetLabel:
+					outcome.target === undefined
+						? undefined
+						: readDropTargetLabelFn({
+								target: outcome.target,
+								items,
+								spaces,
+							}),
 				destination: outcome.destination,
 				destinationLabel:
 					outcome.destination === undefined

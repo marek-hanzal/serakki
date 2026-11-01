@@ -1,3 +1,4 @@
+import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
@@ -52,6 +53,7 @@ interface MergeRuntimeResult {
 export type MergeRuntimeError =
 	| MergeUnavailableError
 	| AtmosphereTransitionError
+	| DropTargetReferenceError
 	| OrderReferenceError
 	| OrderUnavailableError
 	| OutcomeContextError

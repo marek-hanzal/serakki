@@ -321,6 +321,35 @@ const validateOutcomeFn = ({
 	if (
 		isMatching(
 			{
+				type: "item",
+				subject: "item",
+				target: P.nonNullable,
+			},
+			drop,
+		)
+	) {
+		const target = drop.target;
+		diagnostics.push(
+			...validateSelectorReferenceFn({
+				config,
+				selector: target.type === "query" ? target.query.selector : target.selector,
+				path: [
+					...path,
+					"target",
+					...(target.type === "query"
+						? [
+								"query",
+							]
+						: []),
+					"selector",
+				],
+				source,
+			}),
+		);
+	}
+	if (
+		isMatching(
+			{
 				type: "counter",
 			},
 			drop,

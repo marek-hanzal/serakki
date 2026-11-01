@@ -77,6 +77,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"outcome-condition",
 				"playlist-outcome",
 				"order-outcome",
+				"drop-target",
 				"atmosphere-outcome",
 				"space-reset-target",
 				"item-space",

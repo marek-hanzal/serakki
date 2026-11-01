@@ -1,5 +1,5 @@
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperationParticipant } from "~/graph/type/GraphOperationParticipant";
@@ -64,6 +64,19 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				},
 			},
 			({ input }) => input.target.query.distance,
+		)
+		.with(
+			{
+				kind: "drop-target",
+				outcome: {
+					type: "item",
+					subject: "item",
+					target: {
+						type: "query",
+					},
+				},
+			},
+			({ outcome }) => outcome.target.query.distance,
 		)
 		.with(
 			{
@@ -165,6 +178,21 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						counterMaxInclusive: annotations.counterRule.maxInclusive,
 					}),
 			...match(annotations.outcome)
+				.with(
+					{
+						type: "item",
+						subject: "item",
+						target: P.nonNullable,
+					},
+					({ target }) => ({
+						dropTarget: target.type,
+						...(target.type === "space"
+							? {
+									targetSpaceUid: target.spaceUid,
+								}
+							: {}),
+					}),
+				)
 				.with(
 					{
 						type: "order",

@@ -38,6 +38,7 @@ export const GraphEdgeKindSchema = z.enum([
 	"rule-counter",
 	"counter-outcome",
 	"order-outcome",
+	"drop-target",
 ]);
 export type GraphEdgeKindSchema = typeof GraphEdgeKindSchema;
 export namespace GraphEdgeKindSchema {

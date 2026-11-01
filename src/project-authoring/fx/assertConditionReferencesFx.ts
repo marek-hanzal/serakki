@@ -22,6 +22,16 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 		match(issue)
 			.with(
 				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					path: [
+						...P.array(),
+						"target",
+						"selector",
+						"itemUid",
+					],
+				},
+				{
 					code: P.union(
 						DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 						DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,

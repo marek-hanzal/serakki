@@ -37,4 +37,5 @@ export const GraphEdgeKindLabels = {
 	"rule-counter": "Counter requirement",
 	"counter-outcome": "Counter change",
 	"order-outcome": "Order",
+	"drop-target": "Drop target",
 } as const satisfies Record<GraphEdge["kind"], string>;

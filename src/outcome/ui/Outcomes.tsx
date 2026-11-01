@@ -86,6 +86,9 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 					{item.position.x}, {item.position.y})
 				</p>
 			)}
+			{item.targetLabel === undefined ? null : (
+				<p className="text-xs text-muted">Target: {item.targetLabel}</p>
+			)}
 			{item.activeRuleHints.map((hint, index) => (
 				<p
 					className="flex items-start gap-1.5 text-xs text-muted"

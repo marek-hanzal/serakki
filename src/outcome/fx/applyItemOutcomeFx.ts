@@ -13,6 +13,9 @@ import { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffor
 import { assertDropPlacementCapacityFx } from "~/item-placement/fx/assertDropPlacementCapacityFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { applyPositionedItemMergesFx } from "./applyPositionedItemMergesFx";
+import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
+import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
+import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 
 export namespace applyItemOutcomeFx {
 	export interface Props {
@@ -40,15 +43,54 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
+	if (drop.target === null)
+		return yield* new DropDestinationUnavailableError({
+			reason: "missing-target",
+		});
+	const target = drop.target;
+	const selected =
+		target === undefined
+			? undefined
+			: runtime.items.find(
+					(item): item is BoardRuntimeItemSchema.Type =>
+						item.id === target.itemId &&
+						item.item.uid === target.itemUid &&
+						item.location.scope === "board" &&
+						isSameGridLocationFn({
+							left: item.location,
+							right: target.location,
+						}),
+				);
+	if (
+		target !== undefined &&
+		(selected === undefined ||
+			!Object.hasOwn(runtime.spaceUidByInstance, target.location.space))
+	)
+		return yield* new DropDestinationUnavailableError({
+			reason: "changed-target",
+			targetItemId: target.itemId,
+		});
 	const destination = yield* resolveDropPlacementFx({
 		destination: drop.destination,
-		origin,
+		origin: target?.location ?? origin,
 		position: drop.position,
 		placement: drop.placement,
 		runtime,
 	});
 	const placementOrigin = destination.origin;
 	const destinationRuntime = destination.runtime;
+	const mergeTarget =
+		selected ??
+		(drop.position === undefined
+			? undefined
+			: destinationRuntime.items.find(
+					(item): item is BoardRuntimeItemSchema.Type =>
+						item.location.scope === "board" &&
+						isSameGridLocationFn({
+							left: item.location,
+							right: placementOrigin,
+						}),
+				));
 	const placement: ItemPlacementState = {
 		draft: destinationRuntime,
 		results: [],
@@ -120,14 +162,14 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 		spawn: placement.results.flatMap(({ spawn }) => spawn),
 	} satisfies PlacementPlan;
 	const merged =
-		drop.position === undefined
+		mergeTarget === undefined
 			? {
 					runtime: placement.draft,
 					facts: [],
 				}
 			: yield* applyPositionedItemMergesFx({
 					placement: plan,
-					origin: placementOrigin,
+					target: mergeTarget,
 					runtime: placement.draft,
 					visitedMerges,
 				});

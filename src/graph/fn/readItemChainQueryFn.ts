@@ -17,6 +17,7 @@ export const readItemChainQueryFn = (
 		"remove-outcome",
 		"counter-outcome",
 		"order-outcome",
+		"drop-target",
 		"item-space",
 		"space-outcome",
 		"space-reset-outcome",

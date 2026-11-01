@@ -226,12 +226,24 @@ const edgeDetailsFn = (
 	const metadata = Object.entries(edge.metadata).map(
 		([key, value]) => `${key}=${typeof value === "string" ? titleFn(value) : value}`,
 	);
-	if (edge.kind === "order-outcome")
-		metadata.push("Order: one ordinary queue intent; nearest accepting candidate");
-	if (edge.kind === "move-outcome") metadata.push("moves existing instance; not production");
-	if (edge.kind === "remove-outcome") metadata.push("removes exact owner; not production");
-	if (edge.kind === "restore-outcome")
-		metadata.push("restores runtime predecessor; no authored result definition");
+	const note = match(edge.kind)
+		.with(
+			"drop-target",
+			() =>
+				"Drop target: reference only; complete quantity placement precedes at most the first new Item Merge",
+		)
+		.with(
+			"order-outcome",
+			() => "Order: one ordinary queue intent; nearest accepting candidate",
+		)
+		.with("move-outcome", () => "moves existing instance; not production")
+		.with("remove-outcome", () => "removes exact owner; not production")
+		.with(
+			"restore-outcome",
+			() => "restores runtime predecessor; no authored result definition",
+		)
+		.otherwise(() => undefined);
+	if (note !== undefined) metadata.push(note);
 	if (operation !== undefined) {
 		if (operation.owner !== edge.from && operation.owner !== edge.to)
 			metadata.push(`owner=${labelFn(operation.owner)}`);

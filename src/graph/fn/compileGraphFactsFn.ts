@@ -1,3 +1,4 @@
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
@@ -517,6 +518,47 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			);
 		}
 	};
+	/** Target references are distinct from the spawned definition and keep their own selector provenance. */
+	const dropTargetFn = (
+		owner: string,
+		operationId: string,
+		target: DropTargetSchema.Type,
+		outcomePath: Source,
+		annotations: GraphEdge["annotations"],
+	) => {
+		const selector = target.type === "query" ? target.query.selector : target.selector;
+		const targetPath = [
+			...outcomePath,
+			"target",
+			...(target.type === "query"
+				? [
+						"query",
+					]
+				: []),
+			"selector",
+		];
+		const targetSource = selectorSourceFn(selector, targetPath);
+		for (const node of selectorNodesFn(selector, targetSource))
+			edgeFn(owner, node, "drop-target", targetSource, operationId, {
+				...annotations,
+				selector,
+			});
+		if (target.type === "space") {
+			const spaceSource = [
+				...outcomePath,
+				"target",
+				"spaceUid",
+			];
+			edgeFn(
+				owner,
+				nodeFn("space", target.spaceUid, spaceSource),
+				"item-space",
+				spaceSource,
+				operationId,
+				annotations,
+			);
+		}
+	};
 	const outcomeFn = (
 		owner: string,
 		operationId: string,
@@ -619,7 +661,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								{
 									type: "item",
 								},
-								({ destination }) => destination === undefined,
+								({ destination, target }) =>
+									destination === undefined && target?.type !== "space",
 							)
 							.with(
 								{
@@ -916,6 +959,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								operationId,
 								annotations,
 							);
+					}
+					if (
+						isMatching(
+							{
+								type: "item",
+								subject: "item",
+								target: P.nonNullable,
+							},
+							outcome,
+						)
+					) {
+						dropTargetFn(owner, operationId, outcome.target, outcomePath, annotations);
 					}
 					if (
 						isMatching(

@@ -48,6 +48,7 @@ export const compileGraphAuditFn = (
 			match(edge.kind)
 				.with(
 					"rule-reference",
+					"drop-target",
 					"rule-atmosphere",
 					"rule-space",
 					"rule-counter",

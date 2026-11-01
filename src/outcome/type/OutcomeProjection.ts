@@ -1,3 +1,4 @@
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
@@ -90,6 +91,8 @@ export namespace OutcomeProjection {
 		readonly spaceUid?: string;
 		readonly spaceTitle?: string;
 		readonly position?: Readonly<PositionSchema.Type>;
+		readonly target?: DropTargetSchema.Type;
+		readonly targetLabel?: string;
 		readonly title: string;
 		readonly quantity: Readonly<QuantitySchema.Type>;
 		readonly activeRuleHints: readonly string[];
