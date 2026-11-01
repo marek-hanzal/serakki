@@ -1,0 +1,71 @@
+# Outcome order and rollback
+
+**Outcomes apply in order. A blocking result undoes the entire attempt, including earlier rolls and nested interactions.** The trigger decides whether to wait, skip, or reject.
+
+**Rollback** means those attempted changes are not committed. It does not automatically refund earlier accepted work or reverse elapsed time.
+
+## Choose results before applying them
+
+1. Check each set’s **Enable / Disable**. Choose one eligible set by **Set weight**.
+2. Resolve its rolls in authored order. **Guaranteed** includes eligible results; **Chance** makes one shared check for its group. Separate Chance groups are independent.
+3. Check each result’s gates, resolve its quantities and targets, then apply all resolved rolls in order.
+
+Rolls resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. Guaranteed does not guarantee that placement will fit.
+
+## Fixed facts, ordered changes
+
+| Stays fixed for this attempt | Reads the changes made so far |
+| --- | --- |
+| Outcome Conditions, Order recipient requirements and duration Influence Conditions, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
+| Captured Condition origins and ordinary Drop anchors | Move’s current Self cell and Board |
+
+The [first-use remote Drop](movement.md#first-use-of-a-remote-space) is the target-selection exception: it uses the real room after initialization, including earlier results there. Existing-room and local targets stay fixed.
+
+For example, **Time → Midnight** does not make a later Night-gated Outcome become eligible in the same table. Use a Reaction to observe the resulting state.
+
+Counter changes still accumulate in order and clip after each change. At Health **2**, with Minimum **0**, **Subtract 5 → Add 2** leaves **2**; **Add 2 → Subtract 5** leaves **0**.
+
+Nested Merges keep the outer attempt’s query population and facts. Their exact Self and physical context can still be the actual newly placed Item; a new Item does not suddenly join earlier query results.
+
+## A skipped result is different from a block
+
+| Situation | Result |
+| --- | --- |
+| Chance misses, a result is disabled, or no set is eligible | Accepted with no result from that selection. |
+| Move has no legal cell | Accepted without movement. |
+| Self was retired by an earlier Remove or Replace | Later Self results do nothing; they do not affect the replacement. |
+| Previous Space navigation has no history | Accepted without travel. |
+| Transport to Previous Space has no history | Blocks the attempt. |
+| Required placement cannot fit, selected Merge rejects, or nobody accepts an Order | Blocks the attempt. |
+
+> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Line’s Enable or the Reaction’s Condition instead of only gating its results.
+
+Missing authored references are configuration errors, not an invitation to try another random alternative.
+
+## What happens after a block?
+
+| Caller | What remains and what happens next |
+| --- | --- |
+| **Manual Merge** | Undo the whole interaction and its immediate payments. The player can retry. |
+| **Reaction** | Undo the attempt and keep waiting while its Condition is true. False rearms it. |
+| **Interval** | Undo the attempt, consume this pulse, and try a new attempt at the next pulse. |
+| **Lifetime** | Undo the attempt and consume the single event. No automatic retry or removal. |
+| **Production completion** | Undo the output attempt, keep the ready Job, and retry its output later. |
+
+Space timers and Reactions also roll back their immediate material and Counter payments. Consumed timer events and elapsed simulation time are not an input refund.
+
+## Production already paid at start
+
+A refused start keeps its queued request and pays nothing. Once the job starts, costs and materials belong to that accepted work. A blocked completion does **not** undo the start or charge again. It keeps completed work with no automatic output timeout.
+
+This also applies to **zero-duration Production**: it can start, pay, and remain as a ready Job at **0** when output is blocked. Cancelling started work does not refund consumed materials or Counter payments; returning reservations can itself fail if they cannot fit.
+
+## Repeated randomness and cycles
+
+Unchanged Production retries retain their random choices, as does a waiting Reaction activation. Changing eligibility can change the next resolved attempt. Interval’s next pulse is a fresh attempt. Repeated blocked retries are not free rerolls.
+
+Move and targeted Drop Merges share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped and spawned Items keep their placement without another Merge; other results continue.
+
+A runaway Reaction cascade has a different policy: its entire Reaction phase rolls back and its entry activations stay faulted until observed false. Earlier simulation phases are outside that rollback.
+
+[Manual Merges](merges.md) · [Movement](movement.md) · [Item lifecycle](item-lifecycle.md) · [Orders](orders.md)

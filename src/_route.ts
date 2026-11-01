@@ -24,6 +24,7 @@ import { Route as RegisterRouteImport } from "./@routes/register"
 import { Route as SessionReplacedRouteImport } from "./@routes/session-replaced"
 import { Route as StudioDemoRouteImport } from "./@routes/studio-demo"
 import { Route as TimelineRouteImport } from "./@routes/timeline"
+import { Route as WikiRouteImport } from "./@routes/wiki"
 import { Route as DotwellKnownSplatRouteImport } from "./@routes/[.]well-known/$"
 import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiEventsRouteImport } from "./@routes/api/events"
@@ -56,6 +57,9 @@ import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unav
 import { Route as RegisterUnknownRouteImport } from "./@routes/register/unknown"
 import { Route as StudioDemoIndexRouteImport } from "./@routes/studio-demo/index"
 import { Route as StudioDemoStudioRouteImport } from "./@routes/studio-demo/studio"
+import { Route as WikiIndexRouteImport } from "./@routes/wiki/index"
+import { Route as WikiSplatRouteImport } from "./@routes/wiki/$"
+import { Route as WikiSearchDotmdRouteImport } from "./@routes/wiki/search[.]md"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiCatalogRefreshRouteImport } from "./@routes/api/catalog/refresh"
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
@@ -424,6 +428,11 @@ const TimelineRoute = TimelineRouteImport.update({
   path: "/timeline",
   getParentRoute: () => rootRouteImport,
 } as any)
+const WikiRoute = WikiRouteImport.update({
+  id: "/wiki",
+  path: "/wiki",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
   id: "/.well-known/$",
   path: "/.well-known/$",
@@ -582,6 +591,21 @@ const StudioDemoStudioRoute = StudioDemoStudioRouteImport.update({
   id: "/studio",
   path: "/studio",
   getParentRoute: () => StudioDemoRoute,
+} as any)
+const WikiIndexRoute = WikiIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => WikiRoute,
+} as any)
+const WikiSplatRoute = WikiSplatRouteImport.update({
+  id: "/$",
+  path: "/$",
+  getParentRoute: () => WikiRoute,
+} as any)
+const WikiSearchDotmdRoute = WikiSearchDotmdRouteImport.update({
+  id: "/search.md",
+  path: "/search.md",
+  getParentRoute: () => WikiRoute,
 } as any)
 const ApiArtworksAtlasRoute = ApiArtworksAtlasRouteImport.update({
   id: "/api/artworks/atlas",
@@ -2313,6 +2337,7 @@ export interface FileRoutesByFullPath {
   "/session-replaced": typeof SessionReplacedRoute
   "/studio-demo": typeof StudioDemoRouteWithChildren
   "/timeline": typeof TimelineRoute
+  "/wiki": typeof WikiRouteWithChildren
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -2339,11 +2364,14 @@ export interface FileRoutesByFullPath {
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/register/unknown": typeof RegisterUnknownRoute
   "/studio-demo/studio": typeof StudioDemoStudioRouteWithChildren
+  "/wiki/$": typeof WikiSplatRoute
+  "/wiki/search.md": typeof WikiSearchDotmdRoute
   "/desktop/": typeof DesktopIndexRoute
   "/login/": typeof LoginIndexRoute
   "/my/": typeof MyIndexRoute
   "/register/": typeof RegisterIndexRoute
   "/studio-demo/": typeof StudioDemoIndexRoute
+  "/wiki/": typeof WikiIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
@@ -2672,10 +2700,13 @@ export interface FileRoutesByTo {
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/register/unknown": typeof RegisterUnknownRoute
   "/studio-demo/studio": typeof StudioDemoStudioRouteWithChildren
+  "/wiki/$": typeof WikiSplatRoute
+  "/wiki/search.md": typeof WikiSearchDotmdRoute
   "/login": typeof LoginIndexRoute
   "/my": typeof MyIndexRoute
   "/register": typeof RegisterIndexRoute
   "/studio-demo": typeof StudioDemoIndexRoute
+  "/wiki": typeof WikiIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
@@ -2929,6 +2960,7 @@ export interface FileRoutesById {
   "/session-replaced": typeof SessionReplacedRoute
   "/studio-demo": typeof StudioDemoRouteWithChildren
   "/timeline": typeof TimelineRoute
+  "/wiki": typeof WikiRouteWithChildren
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -2956,11 +2988,14 @@ export interface FileRoutesById {
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/register/unknown": typeof RegisterUnknownRoute
   "/studio-demo/studio": typeof StudioDemoStudioRouteWithChildren
+  "/wiki/$": typeof WikiSplatRoute
+  "/wiki/search.md": typeof WikiSearchDotmdRoute
   "/desktop/": typeof DesktopIndexRoute
   "/login/": typeof LoginIndexRoute
   "/my/": typeof MyIndexRoute
   "/register/": typeof RegisterIndexRoute
   "/studio-demo/": typeof StudioDemoIndexRoute
+  "/wiki/": typeof WikiIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
@@ -3272,6 +3307,7 @@ export interface FileRouteTypes {
     | "/session-replaced"
     | "/studio-demo"
     | "/timeline"
+    | "/wiki"
     | "/.well-known/$"
     | "/api/$"
     | "/api/events"
@@ -3298,11 +3334,14 @@ export interface FileRouteTypes {
     | "/register/unavailable"
     | "/register/unknown"
     | "/studio-demo/studio"
+    | "/wiki/$"
+    | "/wiki/search.md"
     | "/desktop/"
     | "/login/"
     | "/my/"
     | "/register/"
     | "/studio-demo/"
+    | "/wiki/"
     | "/api/artworks/atlas"
     | "/api/catalog/refresh"
     | "/api/mcp/status"
@@ -3631,10 +3670,13 @@ export interface FileRouteTypes {
     | "/register/unavailable"
     | "/register/unknown"
     | "/studio-demo/studio"
+    | "/wiki/$"
+    | "/wiki/search.md"
     | "/login"
     | "/my"
     | "/register"
     | "/studio-demo"
+    | "/wiki"
     | "/api/artworks/atlas"
     | "/api/catalog/refresh"
     | "/api/mcp/status"
@@ -3887,6 +3929,7 @@ export interface FileRouteTypes {
     | "/session-replaced"
     | "/studio-demo"
     | "/timeline"
+    | "/wiki"
     | "/.well-known/$"
     | "/api/$"
     | "/api/events"
@@ -3914,11 +3957,14 @@ export interface FileRouteTypes {
     | "/register/unavailable"
     | "/register/unknown"
     | "/studio-demo/studio"
+    | "/wiki/$"
+    | "/wiki/search.md"
     | "/desktop/"
     | "/login/"
     | "/my/"
     | "/register/"
     | "/studio-demo/"
+    | "/wiki/"
     | "/api/artworks/atlas"
     | "/api/catalog/refresh"
     | "/api/mcp/status"
@@ -4229,6 +4275,7 @@ export interface RootRouteChildren {
   SessionReplacedRoute: typeof SessionReplacedRoute
   StudioDemoRoute: typeof StudioDemoRouteWithChildren
   TimelineRoute: typeof TimelineRoute
+  WikiRoute: typeof WikiRouteWithChildren
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiEventsRoute: typeof ApiEventsRoute
@@ -4353,6 +4400,13 @@ declare module "@tanstack/react-router" {
       path: "/timeline"
       fullPath: "/timeline"
       preLoaderRoute: typeof TimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/wiki": {
+      id: "/wiki"
+      path: "/wiki"
+      fullPath: "/wiki"
+      preLoaderRoute: typeof WikiRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/.well-known/$": {
@@ -4578,6 +4632,27 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio-demo/studio"
       preLoaderRoute: typeof StudioDemoStudioRouteImport
       parentRoute: typeof StudioDemoRoute
+    }
+    "/wiki/": {
+      id: "/wiki/"
+      path: "/"
+      fullPath: "/wiki/"
+      preLoaderRoute: typeof WikiIndexRouteImport
+      parentRoute: typeof WikiRoute
+    }
+    "/wiki/$": {
+      id: "/wiki/$"
+      path: "/$"
+      fullPath: "/wiki/$"
+      preLoaderRoute: typeof WikiSplatRouteImport
+      parentRoute: typeof WikiRoute
+    }
+    "/wiki/search.md": {
+      id: "/wiki/search.md"
+      path: "/search.md"
+      fullPath: "/wiki/search.md"
+      preLoaderRoute: typeof WikiSearchDotmdRouteImport
+      parentRoute: typeof WikiRoute
     }
     "/api/artworks/atlas": {
       id: "/api/artworks/atlas"
@@ -8603,6 +8678,20 @@ const StudioDemoRouteWithChildren = StudioDemoRoute._addFileChildren(
   StudioDemoRouteChildren,
 )
 
+interface WikiRouteChildren {
+  WikiSplatRoute: typeof WikiSplatRoute
+  WikiSearchDotmdRoute: typeof WikiSearchDotmdRoute
+  WikiIndexRoute: typeof WikiIndexRoute
+}
+
+const WikiRouteChildren: WikiRouteChildren = {
+  WikiSplatRoute: WikiSplatRoute,
+  WikiSearchDotmdRoute: WikiSearchDotmdRoute,
+  WikiIndexRoute: WikiIndexRoute,
+}
+
+const WikiRouteWithChildren = WikiRoute._addFileChildren(WikiRouteChildren)
+
 interface ApiMcpRouteChildren {
   ApiMcpStatusRoute: typeof ApiMcpStatusRoute
 }
@@ -8646,6 +8735,7 @@ const rootRouteChildren: RootRouteChildren = {
   SessionReplacedRoute: SessionReplacedRoute,
   StudioDemoRoute: StudioDemoRouteWithChildren,
   TimelineRoute: TimelineRoute,
+  WikiRoute: WikiRouteWithChildren,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiEventsRoute: ApiEventsRoute,

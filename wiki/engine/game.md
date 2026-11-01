@@ -1,0 +1,25 @@
+# Playing Serakki
+
+**Move Items, try combinations, and watch what changes.** Each world supplies its own recipes and rules.
+
+## On the Board
+
+| Action | What to try |
+| --- | --- |
+| Click an Item | Open its detail, or run its configured main action. |
+| Drag one Item onto another | Try a Merge. Direction matters: a key onto a lock can behave differently from a lock onto a key. |
+| Open Production | Choose a recipe and bring its ingredients into reach. |
+| Use a portal or container | Enter another Space or that container’s Inventory. |
+
+Items can also act on their own: grow fruit, wander, change form, or react to light and nearby objects.
+
+## When an action will not run
+
+1. Read its hint: a requirement may be missing.
+2. Check ingredients and their distance from the acting Item.
+3. Leave room for the results.
+4. Leave space for tools or unused ingredients that the action must return.
+
+> **Experiment with direction and placement.** Moving the same objects into a different arrangement can change what they do.
+
+Want to make those rules? [Open Studio.](../studio/overview.md)

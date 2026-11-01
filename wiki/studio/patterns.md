@@ -1,0 +1,33 @@
+# Build a mechanic
+
+Choose a result you want, then follow its short setup.
+
+| Make this happen | What you will use |
+| --- | --- |
+| [A lever opens a door](examples/lever-door.md) | Production, a Condition, a Reaction, and Replace. |
+| [Water fills a pipe](examples/water-pipe.md) | Groups, directional Patterns, Reactions, and Replace. |
+| [A hammer builds a house](examples/hammer-house.md) | A directional Merge, material Inputs, and a Target Item branch. |
+| [A Space comes alive](examples/living-space.md) | Space Interval spawns wildlife; a Space Reaction changes the lighting. |
+| [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Line is enabled. |
+
+## More ideas from the same pieces
+
+- **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) enables an Interval Line.
+- **A lock opens under blue light:** a [Light color](rules.md#light-and-color) Condition triggers Replace.
+- **A gate opens at night:** [Time fact](rules.md#time) supplies the Reaction’s Condition.
+- **A torch burns out:** [Lifetime](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.
+- **A creature changes appearance at night:** [conditional Materials](materials.md#change-appearance-with-a-condition) switch its picture without losing health or work.
+- **A tool wears out:** [Counter costs](counters.md#change-a-value-or-charge-for-an-action) charge one durability point per use.
+- **A tired worker slows down:** [Fatigue and Influences](influences.md#make-fatigue-slow-work) change future work duration.
+- **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.
+- **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
+- **A floating island has a changing sky:** the [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.
+- **Tickets assign work automatically:** a [Space Interval and Order](orders.md#dispatch-tickets-to-a-machine) consume one ticket only when a machine accepts its request.
+- **A creature wanders and interacts:** [Move](movement.md#make-a-creature-wander) enters empty cells or matching Merges, with no Swap.
+- **An exhausted device resets completely:** [Replace](item-lifecycle.md) creates a fresh copy with its initial Counters and timers.
+
+## Before combining mechanics
+
+Read [Outcome ordering and retries](outcome-flow.md). Earlier results do not change later Condition answers, and a blocking result can undo previous results. A zero-duration job can still wait for output space.
+
+> **Build the smallest version first.** One switch, one door, one test. Add sound, animation, alternate routes, and failure cases after the behavior is clear.

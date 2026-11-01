@@ -1,0 +1,171 @@
+[
+	{
+		"title": "Serakki",
+		"groups": [
+			{
+				"title": "Start here",
+				"pages": [
+					{
+						"slug": "index",
+						"title": "Overview"
+					},
+					{
+						"slug": "engine/game",
+						"title": "Playing Serakki"
+					},
+					{
+						"slug": "engine/config",
+						"title": "Shape your world"
+					}
+				]
+			}
+		]
+	},
+	{
+		"title": "Studio",
+		"groups": [
+			{
+				"title": "Make a world",
+				"pages": [
+					{
+						"slug": "studio/overview",
+						"title": "Start in Studio"
+					},
+					{
+						"slug": "studio/project",
+						"title": "Set up a world"
+					},
+					{
+						"slug": "studio/authoring",
+						"title": "Items and Spaces"
+					},
+					{
+						"slug": "studio/inventories",
+						"title": "Inventories and travel"
+					},
+					{
+						"slug": "studio/board",
+						"title": "Try your world"
+					}
+				]
+			},
+			{
+				"title": "Build behavior",
+				"pages": [
+					{
+						"slug": "studio/gameplay",
+						"title": "Actions and timing"
+					},
+					{
+						"slug": "studio/inputs",
+						"title": "Inputs and crafting"
+					},
+					{
+						"slug": "studio/counters",
+						"title": "Counters"
+					},
+					{
+						"slug": "studio/influences",
+						"title": "Influences"
+					},
+					{
+						"slug": "studio/outcomes",
+						"title": "Outcomes"
+					},
+					{
+						"slug": "studio/orders",
+						"title": "Order another Item to work"
+					},
+					{
+						"slug": "studio/rules",
+						"title": "Rules and Conditions"
+					}
+				]
+			},
+			{
+				"title": "Interaction rules",
+				"pages": [
+					{
+						"slug": "studio/merges",
+						"title": "Manual drops and Merges"
+					},
+					{
+						"slug": "studio/movement",
+						"title": "Automatic Move and placement"
+					},
+					{
+						"slug": "studio/outcome-flow",
+						"title": "Outcome order and rollback"
+					},
+					{
+						"slug": "studio/item-lifecycle",
+						"title": "Replace and Remove"
+					}
+				]
+			},
+			{
+				"title": "Look and sound",
+				"pages": [
+					{
+						"slug": "studio/media",
+						"title": "Artwork, images, and cursors"
+					},
+					{
+						"slug": "studio/materials",
+						"title": "Materials and surfaces"
+					},
+					{
+						"slug": "studio/atmospheres",
+						"title": "Atmospheres and light"
+					},
+					{
+						"slug": "studio/backgrounds",
+						"title": "Backgrounds and parallax"
+					},
+					{
+						"slug": "studio/sound",
+						"title": "Music and sound effects"
+					}
+				]
+			},
+			{
+				"title": "Finish and share",
+				"pages": [
+					{
+						"slug": "studio/inspect-and-build",
+						"title": "Inspect, test, and share"
+					}
+				]
+			},
+			{
+				"title": "Examples",
+				"pages": [
+					{
+						"slug": "studio/patterns",
+						"title": "Choose a mechanic"
+					},
+					{
+						"slug": "studio/examples/lever-door",
+						"title": "A lever opens a door"
+					},
+					{
+						"slug": "studio/examples/water-pipe",
+						"title": "Water fills a pipe"
+					},
+					{
+						"slug": "studio/examples/hammer-house",
+						"title": "A hammer builds a house"
+					},
+					{
+						"slug": "studio/examples/living-space",
+						"title": "A Space comes alive"
+					},
+					{
+						"slug": "studio/examples/workshop-only",
+						"title": "A workbench needs a workshop"
+					}
+				]
+			}
+		]
+	}
+]

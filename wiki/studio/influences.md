@@ -1,0 +1,34 @@
+# Influences: conditional changes
+
+**An Influence changes a setting while a Condition passes.** Define it once on an Item, then assign it where it should apply.
+
+| Assign it to | Supported changes | Use it for |
+| --- | --- | --- |
+| **Production binding → Influences** | **Multiply duration**, **Add time** | Tired workers, faster work in sunlight, a slow damaged machine. |
+| **Counter → Influences** | **Multiply minimum / maximum**, **Adjust minimum / maximum** | An injury lowers maximum Health; a nearby power source raises capacity. |
+
+Creating an Influence alone changes nothing. Assign it to the Production binding or Counter that should use it.
+
+## Make fatigue slow work
+
+1. Give the worker a [Fatigue Counter](counters.md): Name `fatigue`, Initial **0**, Minimum **0**, Maximum **10**.
+2. Create **Work** and **Rest** Lines. Work adds **2** Fatigue; Rest subtracts **3**. Bind both under **Behavior → Production** with a nonzero duration. Set **Item → Item interface → Production** so both actions are shown.
+3. In **Logic → RuleSets**, add **Tired** with **Counter Value — Self → Fatigue**, **Minimum value → 6**, **Lower comparison → At least**. Create a Condition using that RuleSet.
+4. In **Logic → Influences**, add **Tired work**. Select Condition **Tired**, then **Change → + → Multiply duration**, value **2**.
+5. In the **Work** Production binding, add **Influences → Tired work**. Leave Rest without it. Save.
+
+**Try it:** complete Work three times, then start it again. At Fatigue 6, the next job takes twice as long. Rest lowers fatigue; once below 6, future Work returns to its ordinary duration.
+
+> **Duration is captured when a job starts.** Becoming tired or resting during that job does not retime it. Its result can affect the next job.
+
+## Change a Counter’s capacity
+
+For an injured creature, make a Condition such as **Poison nearby**. Create an Influence with **Multiply maximum → 0.5**, then assign it to a Health Counter whose base Maximum is **10**. While active, its maximum becomes **5** and excess Health clips to 5.
+
+Removing the poison restores the limit to 10, but does not heal the lost points. Use a Counter Outcome to heal. Only influence a bound the Counter actually defines, and keep every combination of limits valid.
+
+## Combine changes
+
+Active multipliers combine first; fixed adjustments follow. A 10-second job with **×2** and **Add time → 3 seconds** takes 23 seconds. Duration cannot fall below zero.
+
+Counter limits update during simulation. When a Counter Condition controls its own limits, the changed value may affect the next update. Test both entering and leaving that Condition; avoid alternating limits that keep switching each other on and off.

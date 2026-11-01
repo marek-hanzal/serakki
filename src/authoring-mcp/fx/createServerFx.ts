@@ -24,11 +24,11 @@ import { z } from "zod";
 import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
-import knowledgeOverview from "../knowledge.md?raw";
-import knowledgeAuthoring from "../knowledge-authoring.md?raw";
-import knowledgeGameplay from "../knowledge-gameplay.md?raw";
-import knowledgePatterns from "../knowledge-patterns.md?raw";
-import knowledgeBoard from "../knowledge-board.md?raw";
+import knowledgeOverview from "../../../wiki/_internal/studio/overview.md?raw";
+import knowledgeAuthoring from "../../../wiki/_internal/studio/authoring.md?raw";
+import knowledgeGameplay from "../../../wiki/_internal/studio/gameplay.md?raw";
+import knowledgePatterns from "../../../wiki/_internal/studio/patterns.md?raw";
+import knowledgeBoard from "../../../wiki/_internal/studio/board.md?raw";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 

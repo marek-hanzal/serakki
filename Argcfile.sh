@@ -491,7 +491,7 @@ release() {
 	if [[ "${argc_live:-0}" == 1 ]]; then
 		steam_branch=default
 		if ! jq -e 'type == "object" and (.key | type == "string" and test("^[A-Za-z0-9]+$")) and (.steamId | type == "string" and test("^[0-9]{17}$"))' .steam/publisher.local >/dev/null 2>&1; then
-			echo 'Steam --live requires key and steamId in ignored .steam/publisher.local; see DEVELOPMENT.md.' >&2
+			echo 'Steam --live requires key and steamId in ignored .steam/publisher.local; see wiki/_internal/engineering/development.md.' >&2
 			return 1
 		fi
 		mini_steam_public_build >/dev/null || return $?

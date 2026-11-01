@@ -283,6 +283,7 @@ resource "bunnynet_pullzone_edgerule" "start_server" {
     ["*/_server", "*/_server?*", "*/_server/*", "*/health", "*/health?*"],
     ["*/api", "*/api?*", "*/api/*"],
     ["*/.well-known", "*/.well-known?*", "*/.well-known/*"],
+    ["*/wiki/search.md", "*/wiki/search.md?*"],
     ] : {
     type       = "Url"
     match_type = "MatchAny"

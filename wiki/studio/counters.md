@@ -1,0 +1,63 @@
+# Counters: health, durability, and fatigue
+
+**A Counter stores a number on each copy of an Item.** Two wolves can have different health; two axes can wear out independently. You choose what the number means and what changes it.
+
+| Model | Starting value and limits | Changes |
+| --- | --- | --- |
+| **Health** | 10, between 0 and 10 | Damage subtracts; healing adds. |
+| **Durability** | 3, between 0 and 3 | Each use pays 1; repair restores points. |
+| **Fatigue** | 0, between 0 and 10 | Work adds 2; resting subtracts 3. |
+| **Charge** | 5, between 0 and 5 | A spell pays charge; a charger replenishes it. |
+
+## Create a Counter
+
+Open an Item’s **Logic → Counters**, use **+**, and set:
+
+- **Name:** a stable name such as `health` or `durability`.
+- **Player name:** the label players see, such as **Health**.
+- **Initial value:** the value of a new copy.
+- **Minimum / Maximum:** its limits. Set at least one; use Minimum **0** when negatives make no sense.
+
+Save, then inspect an instance on the Board to see its value and limits.
+
+## Change a value or charge for an action
+
+| Need | Configure |
+| --- | --- |
+| Deal 3 damage | A Line’s **Counter** Outcome: **Whose Counter? → Self**, Health, **Change → Subtract**, **Amount → 3**. |
+| Heal 4 health | The same Outcome with **Add → 4**. |
+| Regenerate | An input-free Line adding 1 Health, assigned to an Item **Interval** of five seconds. |
+| Spend durability | **Line → Inputs → + → Counter cost**, **Self**, Durability, **Cost → 1**. |
+
+An Outcome clips at the limits: subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount. Production pays when work starts; queueing does not reserve points, and cancelling started work does not refund them.
+
+**Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Add → 3** restores it.
+
+For the [hammer Merge](examples/hammer-house.md), create a separate **Wear hammer** Line with **Counter cost → Self → Durability → 1** and no Outcomes. Assign it to **Dragged Item**, keeping **Build house** in **Target Item**. This pays from Hammer; putting that cost on Build house would instead address Foundation.
+
+## Make zero mean something
+
+> **Zero does not automatically kill or break an Item.** Author the consequence.
+
+For health-based death:
+
+1. Add a **Counter Value — Self** Rule for Health. Clear **Minimum value**, set **Maximum value → 0**, and keep **Upper comparison → At most**.
+2. Put it in a [Condition](rules.md#build-a-requirement).
+3. Make a Line with **Remove**, or **Replace → Corpse**.
+4. Add a **Reaction** using that Condition and Line.
+
+## Target other Items deliberately
+
+With **Selected Items**, choose the exact Item and Search area:
+
+| Use | Matching behavior |
+| --- | --- |
+| Counter Rule | Passes if any matching instance meets the value check. |
+| Counter cost | One matching instance must pay the whole cost. Balances do not combine. |
+| Counter Outcome | Changes every matching instance. |
+
+In a Merge’s Target Item branch, Self means the receiving Item. Counter selectors use a specific Item, not a Group.
+
+**Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use Counter Add to heal or repair the existing Item without losing that state.
+
+Next: [make fatigue slow work with an Influence](influences.md#make-fatigue-slow-work).

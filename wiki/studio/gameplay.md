@@ -1,0 +1,63 @@
+# Actions and timing
+
+A **Line** says what an action needs and what it does. The place you assign it decides **when it runs**.
+
+## Choose a trigger
+
+| Use | When it runs | A good fit |
+| --- | --- | --- |
+| **Production** | The player starts a job. The binding supplies its duration. | Cook food or craft a tool. |
+| **Interval** | Repeated attempts, separated by the chosen duration. | Grow fruit or make a creature wander. |
+| **Lifetime** | One attempt when its countdown reaches zero. | Turn a burning torch into ash. |
+| **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
+| **Merge** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](merges.md) |
+
+On **Items**, Interval and Lifetime use Lines without Inputs. Use Production, Reactions, or Merges when an Item action needs materials.
+
+## Let the Space act
+
+A Space has its own **Lines, RuleSets, Conditions, Reactions, Interval, and Lifetime**. Open them directly in the Space editor. Use these for wildlife, room-wide puzzles, or events without a helper Item.
+
+| Trigger | Space behavior |
+| --- | --- |
+| **Interval** | Try once each pulse. A blocked pulse is skipped. |
+| **Lifetime** | Try once at zero. The room remains active, even if the action fails. |
+| **Reaction** | Wait for its Condition and an available Line; finish once per activation. |
+
+Space Lines can consume Board materials or pay Counters on selected Items. They cannot change Self: a Space has no acting Item. Each initialized room runs independently, including offscreen; leaving and returning preserves its timers.
+
+[Make a Space spawn animals and react to a beacon.](examples/living-space.md)
+
+## Configure a Line
+
+Open the Item’s **Logic → Lines**, use **+**, and set:
+
+- **Name:** what the action does.
+- **Inputs:** what it consumes, reserves, or pays.
+- **Enable / Disable:** when it is allowed.
+- **Outcomes:** the changes it makes.
+
+A Line can be reused by several triggers. Production owns its work duration; a Reaction runs its chosen Line immediately.
+
+> **A Reaction runs once per activation.** A Condition staying true does not make it repeat. It must become false before the Reaction can rearm. Use Interval for repeated attempts.
+
+The same Line can wait, retry, or lose its attempt depending on its trigger. A ready Production retains earned work; a blocked Lifetime spends its one event. [Compare rollback and retry policies.](outcome-flow.md#what-happens-after-a-block)
+
+## Present the action to the player
+
+In the Item’s **Item** section, choose **Item interface**:
+
+| Interface | What the player opens |
+| --- | --- |
+| **Detail** | Information about the Item. |
+| **Reaction** | Reactions, their status, and requirements. |
+| **Simple Production** | The visible **Default** Production action. |
+| **Production** | The full visible set of Production choices. |
+
+**Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production binding; use the full Production interface when players need several choices.
+
+Each binding has its own **Duration**, **Queue capacity** belongs to Production as a whole, and its **Interface → Simple** hides ingredients while keeping their requirements. **Show / Hide** controls visibility; the Line’s **Enable / Disable** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
+
+[Restrict a workbench to the workshop.](examples/workshop-only.md)
+
+[Choose an Outcome](outcomes.md) · [Build a complete example](patterns.md)

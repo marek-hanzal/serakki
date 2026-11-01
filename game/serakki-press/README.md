@@ -43,7 +43,7 @@ outcomes retain their ordinary gameplay behavior.
 | `feather` | PR 17 — Garden — ask for a feather | `press-magpie-feather` | `press-magpie-feather` |
 | `duel` | PR 18 — Castle — a very civil duel | `press-bouquet-duel` | `press-bouquet-duel` |
 
-Each scene has a timeline under [`production/scenes/`](production/scenes/) and
+Each scene has a timeline under [`production/scenes/`](production/scenes) and
 a Studio Note explaining its action → result, staging and ordinary random risks.
 The production-desk Note
 links the whole workflow. The 26 original Mini Spaces remain available because
@@ -179,7 +179,7 @@ argc press play garden
 
 List available playable scenes with `argc press list`; this works without a
 running application. A scene's name is its filename without `.json` under
-[`production/scenes/`](production/scenes/), using lower-case words separated by
+[`production/scenes/`](production/scenes), using lower-case words separated by
 hyphens. Add a timeline there and it becomes available automatically. Studio
 Spaces become playable after their timeline is authored; `list` shows timelines.
 
@@ -240,7 +240,7 @@ remain for reference, and superseded material has a recovery archive outside Git
 Keep channel copy and delivery records under `.pr/` / `.steam/`. Keep raw footage
 in a persistent archive outside Git and generated exports/evidence under `.out/`.
 Studio Build writes the existing ignored `build/` output. See
-[development commands](../../DEVELOPMENT.md) for validation, Build and Preview.
+[development commands](../../wiki/_internal/engineering/development.md) for validation, Build and Preview.
 
 ```sh
 argc build-game --project game/serakki-press

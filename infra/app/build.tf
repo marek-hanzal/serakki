@@ -44,13 +44,14 @@ locals {
   build = jsondecode(data.script_output.build.stdout)
   # Placement belongs to infrastructure. Compiler inventories retain their
   # original paths; no intermediate site/CDN copy is needed.
-  documents = toset([for key in keys(local.build.files.application) : key if anytrue([for extension in [".html", ".md", ".txt", ".xml"] : endswith(key, extension)])])
+  # Wiki media stays beside its documents on the same origin.
+  site_files = toset([for key in keys(local.build.files.application) : key if startswith(key, "wiki/") || anytrue([for extension in [".html", ".md", ".txt", ".xml"] : endswith(key, extension)])])
   publication = {
     environment = local.build.environment
     projects    = local.build.projects
     files = {
-      site      = { for key, file in local.build.files.application : key => file if contains(local.documents, key) }
-      cdn       = { for key, file in local.build.files.application : key => file if !contains(local.documents, key) }
+      site      = { for key, file in local.build.files.application : key => file if contains(local.site_files, key) }
+      cdn       = { for key, file in local.build.files.application : key => file if !contains(local.site_files, key) }
       public    = merge(local.build.files.public, local.build.files.website)
       premium   = local.build.files.premium
       community = local.build.files.community

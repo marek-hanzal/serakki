@@ -6,8 +6,8 @@ Hanušová. These people, tools, and projects have helped make it possible.
 ## Art, music, and sound
 
 - **Game artwork:** created with [OpenAI GPT Images](https://openai.com/). The approved application icon and its resized variants are documented in [`assets/README.md`](assets/README.md).
-- **Music:** created with [Suno](https://suno.com/). The tracks used by the official game live in [`game/serakki/music/`](game/serakki/music/).
-- **Sound effects:** selected effects come from [Mixkit](https://mixkit.co/free-sound-effects/) and [Kenney](https://kenney.nl/assets). Their terms remain separate from Serakki's license: [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/) and [Kenney's asset licensing information](https://kenney.nl/support). Effect files and display titles are in [`game/serakki/sfx/`](game/serakki/sfx/).
+- **Music:** created with [Suno](https://suno.com/). The tracks used by the official game live in [`game/serakki/music/`](game/serakki/music).
+- **Sound effects:** selected effects come from [Mixkit](https://mixkit.co/free-sound-effects/) and [Kenney](https://kenney.nl/assets). Their terms remain separate from Serakki's license: [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/) and [Kenney's asset licensing information](https://kenney.nl/support). Effect files and display titles are in [`game/serakki/sfx/`](game/serakki/sfx).
 
 ## Software and development
 
@@ -21,7 +21,7 @@ The build-generated [third-party software licenses and notices](https://serakki.
 are available from the website's Credits page and in desktop `licenses/` resources.
 The report includes the installed production dependency trees, including worker,
 server and desktop components; some listed components are used only during build
-or in another Serakki distribution. Static notices live in [`public/licenses/`](public/licenses/).
+or in another Serakki distribution. Static notices live in [`public/licenses/`](public/licenses).
 
 Credits are thanks and source references, not a transfer of rights or a
 replacement for any third-party license. Serakki's own terms are in [`LICENSE`](LICENSE).

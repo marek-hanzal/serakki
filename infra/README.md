@@ -6,14 +6,14 @@ Run commands from the repository root through [`Argcfile.sh`](../Argcfile.sh).
 [`mise.toml`](../mise.toml) pins the tools; `argc <command> --help` owns arguments.
 The provider distribution supports macOS arm64/amd64 and Linux amd64 for local
 infrastructure tooling and setup. Linux arm64 and Windows binaries are not distributed.
-This provider-tool host matrix is independent of the [desktop installer targets](../DEVELOPMENT.md#checks-and-packaging).
+This provider-tool host matrix is independent of the [desktop installer targets](../wiki/_internal/engineering/development.md#checks-and-packaging).
 
 Terraform owns Bunny hosting/storage/DNS, static publication through S3 Sync,
 Neon PostgreSQL/Auth/Functions, Resend mail and Stripe products. The CLI only
 bootstraps the state bucket, prepares artifacts, admits credentials/workspaces
 and coordinates deployment. Application
 SQL and migration history belong to Kysely; the script provider gates Function
-deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns the root Start application, Auth and Pack behavior; [`DEVELOPMENT.md`](../DEVELOPMENT.md) owns preview.
+deployment on successful execution. [`ARCHITECTURE.md`](../wiki/_internal/engineering/architecture.md) owns the root Start application, Auth and Pack behavior; [`DEVELOPMENT.md`](../wiki/_internal/engineering/development.md) owns preview.
 
 ## Configuration owners
 
@@ -342,7 +342,7 @@ Terraform removes it when the operator applies the new configuration.
 ## Guided setup and deployment
 
 Install the pinned tools and project dependencies with `mise install`. Its
-postinstall hook runs `argc install`; see [setup details](../DEVELOPMENT.md).
+postinstall hook runs `argc install`; see [setup details](../wiki/_internal/engineering/development.md).
 The account, domain and DNS zone in `workspace.json` must already identify the intended
 Bunny/Neon installation. The wizard prepares local tooling and the state backend;
 it does not register a domain or change registrar nameservers.
@@ -897,4 +897,4 @@ scope. `argc infra-plan <workspace>` prepares the reviewable infrastructure and
 publication plan. The dev deployment owns verification of actual provider, TLS,
 CDN, self-hosted Auth and application behavior. Repository tooling has no permanent
 test suites; validate changes through the actual commands under the
-[testing contract](../TESTING.md).
+[testing contract](../wiki/_internal/engineering/testing.md).

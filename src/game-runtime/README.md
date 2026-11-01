@@ -2,7 +2,7 @@
 
 This map covers the live-game island. `game-runtime` is the canonical mutable state owner; the neighboring roots own time, persistence, session execution, package lifecycle, and downstream facts. This README does not make them one domain.
 
-Gameplay meaning remains in [`GAME.MD`](../../GAME.MD). Use [`DOMAIN_ATLAS.md`](../../DOMAIN_ATLAS.md) for the wider repository.
+Gameplay meaning remains in [`GAME.MD`](../../wiki/_internal/engine/game.md). Use [`DOMAIN_ATLAS.md`](../../wiki/_internal/engineering/domain-atlas.md) for the wider repository.
 
 ## `game-runtime`
 
