@@ -77,7 +77,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | --- | --- | --- |
 | `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`ExistsSchema`](../../../src/production-condition/schema/ExistsSchema.ts), [`CountSchema`](../../../src/production-condition/schema/CountSchema.ts), [`RangeSchema`](../../../src/production-condition/schema/RangeSchema.ts), [`InStackSchema`](../../../src/production-condition/schema/InStackSchema.ts), [`formatConditionRangeFn`](../../../src/production-condition/fn/formatConditionRangeFn.ts) |
 | `outcome` | Typed Item/Move/Space/Space-reset/Time/Playlist outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
-| `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fx/resolveInputRunFx.ts`](../../../src/production-input/fx/resolveInputRunFx.ts) |
+| `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fn/resolveInputRunFn.ts`](../../../src/production-input/fn/resolveInputRunFn.ts) |
 | `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](../../../src/production-line/README.md) |
 | `production-job` | Queue, reservation, start, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](../../../src/production-job/fx/enqueueLineFx.ts) |
 | `production-delivery` | Outbound allocation, travel, reconciliation and settlement | [`src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts`](../../../src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts) |
@@ -210,7 +210,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](../../../electron/contract/SerakkiElectronApi.ts) |
 | `electron/main` | Native window, local backend composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](../../../electron/main/electronMainFx.ts) |
 | `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](../../../electron/preload/index.ts) |
-| `electron/security` | Trusted URL, frame and renderer admission | [`electron/security`](../../../electron/security) |
+| `electron/main/security` | Trusted URL, frame and renderer admission | [`electron/main/security`](../../../electron/main/security) |
 | `shared` | Immutable cross-process metadata and hard limits | [`shared`](../../../shared) |
 | `game/serakki` | Bundled portable game project | [`game/serakki`](../../../game/serakki) |
 | `test` | Focused regression proofs mirroring production owners | [`test`](../../../test) |
