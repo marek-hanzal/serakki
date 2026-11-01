@@ -46,7 +46,8 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | Pattern | Whether configured neighbors around the starting cell match a fixed 3×3 arrangement. |
 | Illumination | Whether enough light reaches the starting cell, or whether it stays below a chosen limit. |
 | Light color | Whether the combined incident light matches a chosen color within its tolerance. |
-| Time of day | Whether the world clock is within the chosen game-time window. |
+| Time fact | Whether a period or phase holds in the chosen Atmosphere’s cycle. |
+| Time of day range | Whether the world clock is within the chosen game-time window. |
 | Counter value | Whether a Counter on this Item or any selected matching Item meets the numeric requirement. |
 
 Choose the Item and search area for an Item check. The search-area menu explains where each option looks.
@@ -59,7 +60,9 @@ ${patternHelp}
 
 For example, a minimum of **0.1** can require some light to work by. A maximum of **0** requires darkness. These are relative light levels, not percentages: **0** is no light, and a strong light can go above **1**. A glowing picture or bloom does not count as a light source on its own.
 
-**Time of day** follows the game's clock, not time spent waiting in real life. Enter **6** or **06:00** for six in the morning. Both ends are included: **06:00–18:00** accepts that daytime window, while **22:00–06:00** crosses midnight and accepts the night. Equal times match only that exact time; use **Fixed result → Always** if you want all day.
+**Time fact** requires an **Atmosphere** and one of **Day**, **Night**, **Dawn**, **Dusk**, **Noon** or **Midnight**. It reads the shared game clock using that selected Atmosphere’s **Timing**. Day begins at Dawn (morning); Night begins at Dusk (evening). Special phases last for their authored duration, including windows crossing midnight. Starts are included and ends excluded; between windows none of the phase checks passes. Period and phase can hold together. Fixed and Off supply no cycle, so the check returns false before NOT. The selected calendar follows the action wherever it runs: checking Forest still checks Forest after entering a cave. Space assignments, runtime Atmosphere changes and travelling visual fronts do not affect it. Use the separate time range for explicit hours.
+
+**Time of day range** follows the game's clock, not time spent waiting in real life. Enter **6** or **06:00** for six in the morning. Both ends are included: **06:00–18:00** accepts that daytime window, while **22:00–06:00** crosses midnight and accepts the night. Equal times match only that exact time; use **Fixed result → Always** if you want all day.
 
 **Light color** checks the sum of ambient light and every overlapping local source at the starting cell. Choose a color or enter its six-digit HEX, then set **Tolerance** with the slider or number. For blue **#0000FF**, tolerance **20 color points** accepts nearby **#141EDC** (distance about **13.5 points**) and rejects red (distance about **1414.2 points**). A lamp's name or its picture cannot satisfy this check.
 

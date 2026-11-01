@@ -1269,6 +1269,35 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				index,
 			]);
 			for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
+				match(rule)
+					.with(
+						{
+							type: "time-fact",
+						},
+						({ atmosphereUid, fact, not }) => {
+							const source = [
+								...base,
+								"ruleSets",
+								index,
+								"rules",
+								ruleIndex,
+								"atmosphereUid",
+							];
+							edgeFn(
+								owner,
+								nodeFn("atmosphere", atmosphereUid, source),
+								"rule-atmosphere",
+								source,
+								undefined,
+								{
+									not,
+									ruleIndex,
+									timeFact: fact,
+								},
+							);
+						},
+					)
+					.otherwise(() => undefined);
 				if (
 					isMatching(
 						{

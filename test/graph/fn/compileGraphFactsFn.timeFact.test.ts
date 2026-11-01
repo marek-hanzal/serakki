@@ -1,0 +1,78 @@
+import { expect, it } from "vitest";
+import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
+import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
+import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { configFn, itemFn } from "./compileGraphFactsFn.test/fixtures";
+
+// Repeated calendar references must preserve exact Rule and owner identity without inventing executable operations.
+it("retains each Item Rule-to-Atmosphere occurrence with fact, NOT and exact source", () => {
+	const ruleSet = {
+		uid: "calendar",
+		title: "Calendar",
+		rules: [
+			{
+				type: "time-fact",
+				atmosphereUid: "atmosphere:default",
+				fact: "dawn",
+				not: true,
+			},
+			{
+				type: "time-fact",
+				atmosphereUid: "atmosphere:default",
+				fact: "day",
+				not: false,
+			},
+		],
+	};
+	const config = configFn({
+		A: itemFn("A", {
+			ruleSets: [
+				ruleSet,
+			],
+		}),
+	});
+	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
+	const references = facts.edges.filter(({ kind }) => kind === "rule-atmosphere");
+	expect(references).toHaveLength(2);
+	for (const [owner, prefix] of [
+		[
+			{
+				ownerItemUid: "A",
+			},
+			[
+				"items",
+				"A",
+			],
+		],
+	] as const) {
+		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
+			expect(references).toContainEqual(
+				expect.objectContaining({
+					from: readGraphLogicIdFn({
+						kind: "ruleset",
+						uid: "calendar",
+						...owner,
+					}),
+					to: "atmosphere:atmosphere:default",
+					kind: "rule-atmosphere",
+					source: [
+						...prefix,
+						"ruleSets",
+						0,
+						"rules",
+						ruleIndex,
+						"atmosphereUid",
+					],
+					annotations: {
+						ruleIndex,
+						timeFact: rule.fact,
+						not: rule.not,
+					},
+				}),
+			);
+		}
+	}
+	expect(new Set(references.map(({ id }) => id)).size).toBe(2);
+	expect(compileGraphOperationIndexFn(facts).operations).toHaveLength(0);
+});

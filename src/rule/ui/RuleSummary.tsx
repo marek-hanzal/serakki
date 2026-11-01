@@ -336,6 +336,24 @@ const ruleBodyFn = (
 		)
 		.with(
 			{
+				type: "time-fact",
+			},
+			({ atmosphereUid, fact }) => [
+				{
+					text: "game time is ",
+				},
+				valueFn(fact),
+				{
+					text: " in the cycle of ",
+				},
+				valueFn(
+					config.atmospheres.find(({ uid }) => uid === atmosphereUid)?.title ??
+						(atmosphereUid === "" ? "—" : `missing Atmosphere: ${atmosphereUid}`),
+				),
+			],
+		)
+		.with(
+			{
 				type: "time",
 			},
 			({ min, max }) =>

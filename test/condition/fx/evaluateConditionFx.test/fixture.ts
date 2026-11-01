@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -62,6 +63,11 @@ const config = GameConfigSchema.parse({
 		createTestMaterial("artwork:owner", "owner"),
 	],
 	atmospheres: [
+		{
+			uid: "clock",
+			title: "Clock",
+			lighting: DefaultAtmosphereLighting,
+		},
 		{
 			uid: "dark",
 			title: "Dark",
@@ -226,6 +232,16 @@ export const logicDefinitions = {
 				},
 				{
 					type: "in-stack",
+				},
+				{
+					type: "time-fact",
+					atmosphereUid: "clock",
+					fact: "night",
+				},
+				{
+					type: "time-fact",
+					atmosphereUid: "clock",
+					fact: "midnight",
 				},
 			],
 		},

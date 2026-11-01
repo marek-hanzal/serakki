@@ -16,6 +16,7 @@ import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
+import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 
 const atmosphereFilters = [
 	{
@@ -47,6 +48,18 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 		project.config.spaces,
 	]);
 	const search = useDebouncedSearchQuery(query).trim();
+	const ruleCounts = useMemo(
+		() =>
+			new Map(
+				project.config.atmospheres.map(({ uid }) => [
+					uid,
+					readAtmosphereRuleReferencesFn(project.config, uid).length,
+				]),
+			),
+		[
+			project.config,
+		],
+	);
 	const searchFn = useMemo(
 		() =>
 			createFuzzySearchFn({
@@ -65,12 +78,17 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 		],
 	);
 	const atmospheres = useMemo(
-		() => searchFn(search).filter(({ uid }) => filter === "all" || !spaceCounts.has(uid)),
+		() =>
+			searchFn(search).filter(
+				({ uid }) =>
+					filter === "all" || (!spaceCounts.has(uid) && ruleCounts.get(uid) === 0),
+			),
 		[
 			searchFn,
 			search,
 			filter,
 			spaceCounts,
+			ruleCounts,
 		],
 	);
 	const emptyState = match({
@@ -94,7 +112,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			() => ({
 				icon: SearchX,
 				title: "No unused atmospheres",
-				description: "Every atmosphere is assigned to a Space.",
+				description: "Every Atmosphere is used by a Space or a time-fact Rule.",
 			}),
 		)
 		.otherwise(() => ({
@@ -191,6 +209,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 											<span>·</span>
 											<span>
 												{spaceCounts.get(atmosphere.uid) ?? 0} Spaces
+												{` · ${ruleCounts.get(atmosphere.uid) ?? 0} Rules`}
 											</span>
 										</span>
 									</span>

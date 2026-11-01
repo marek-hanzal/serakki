@@ -503,6 +503,31 @@ const validateItemLogicReferencesFn = ({
 			match(rule)
 				.with(
 					{
+						type: "time-fact",
+					},
+					({ atmosphereUid }) => {
+						if (config.atmospheres.some(({ uid }) => uid === atmosphereUid)) return;
+						diagnostics.push({
+							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [
+								"items",
+								itemUid,
+								"ruleSets",
+								setIndex,
+								"rules",
+								ruleIndex,
+								"atmosphereUid",
+							],
+							source,
+							message: `RuleSet ${ruleSet.title} references missing Atmosphere ${atmosphereUid}.`,
+							reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+							referenceId: atmosphereUid,
+						});
+					},
+				)
+				.with(
+					{
 						type: "pattern",
 					},
 					(rule) => {

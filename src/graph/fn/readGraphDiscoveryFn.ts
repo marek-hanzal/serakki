@@ -113,6 +113,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					operationId: edge.operationId,
 				}),
 		metadata: {
+			...(annotations.timeFact === undefined
+				? {}
+				: {
+						timeFact: annotations.timeFact,
+					}),
 			...(annotations.patternCell === undefined
 				? {}
 				: {

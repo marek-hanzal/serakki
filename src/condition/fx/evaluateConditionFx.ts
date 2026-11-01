@@ -1,3 +1,5 @@
+import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
+import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
@@ -53,6 +55,24 @@ interface RuleContext extends evaluateConditionFx.Props {
 	readonly ruleSetUid: IdSchema.Type;
 	readonly ruleIndex: number;
 }
+
+const readTimeFactLightingFx = Effect.fnUntraced(function* (
+	context: Pick<RuleContext, "definitions" | "conditionUid" | "ruleSetUid" | "ruleIndex">,
+	atmosphereUid: IdSchema.Type,
+) {
+	const config = yield* GameConfigFx;
+	const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
+	if (atmosphere === undefined)
+		return yield* new ConditionEvaluationError({
+			ownerItemUid: context.definitions.uid,
+			conditionUid: context.conditionUid,
+			ruleSetUid: context.ruleSetUid,
+			ruleIndex: context.ruleIndex,
+			atmosphereUid,
+			reason: "missing-atmosphere",
+		});
+	return atmosphere.lighting;
+});
 
 const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 	rule,
@@ -112,6 +132,37 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				type: "constant",
 			},
 			({ value }) => Effect.succeed(value),
+		)
+		.with(
+			{
+				type: "time-fact",
+			},
+			({ atmosphereUid, fact }) =>
+				Effect.gen(function* () {
+					const lighting = yield* readTimeFactLightingFx(
+						{
+							definitions,
+							conditionUid,
+							ruleSetUid,
+							ruleIndex,
+						},
+						atmosphereUid,
+					);
+					return match(lighting)
+						.with(
+							{
+								type: "cycle",
+							},
+							({ timing }) => {
+								// Shared cycle projection is intentionally best effort at floating-point boundaries.
+								const { period, phase } = readGameTimeFn(
+									readAtmosphereCyclePositionFn(timing, runtime.time),
+								);
+								return fact === period || fact === phase;
+							},
+						)
+						.otherwise(() => false);
+				}),
 		)
 		.with(
 			{
@@ -538,6 +589,14 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				ruleSetUid: ruleSet.uid,
 				ruleIndex,
 			};
+			yield* match(rule)
+				.with(
+					{
+						type: "time-fact",
+					},
+					({ atmosphereUid }) => readTimeFactLightingFx(context, atmosphereUid),
+				)
+				.otherwise(() => Effect.void);
 			if (spatial && !originValidated) {
 				yield* assertRuleOriginFx(context);
 				originValidated = true;

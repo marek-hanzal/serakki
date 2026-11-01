@@ -34,6 +34,8 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Merge owner → each concrete selected merge target; group metadata retains the authored selector. Distinct from produced-item edges and never a second operation.",
 	"rule-reference":
 		"RuleSet → each referenced Item definition, including group members with authored group metadata. Pattern cells preserve separate occurrences, dx/dy offsets and boardLocal=true; their rich source paths address each exact cell selector. Expected neighbors and query mentions are references, never material supply, production or a claim that a live Pattern matches. Counter queries remain exact-Item only. Lines, Production uses, Outcome sets and leaves use named Condition references.",
+	"rule-atmosphere":
+		"RuleSet → the exact Atmosphere selected by a time-fact Rule. Each occurrence retains the fact, NOT and exact atmosphereUid source path. This is an authored calendar reference independent of Space assignment, not an operation or evaluated phase.",
 	"condition-ruleset":
 		"Condition → referenced RuleSet; each occurrence retains its own negation and source path.",
 	"influence-condition":

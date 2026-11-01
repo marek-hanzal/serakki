@@ -13,7 +13,7 @@ export const AtmosphereSchema = z
 	.strict()
 	.meta({
 		id: "AtmosphereSchema",
-		description: "A standalone named environment referenced by Board Spaces.",
+		description: "A standalone named environment referenced by Board Spaces and explicit time-fact Rules.",
 	});
 
 export type AtmosphereSchema = typeof AtmosphereSchema;

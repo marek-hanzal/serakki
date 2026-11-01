@@ -3,6 +3,7 @@ import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLi
 import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
 import { AtmospherePreviews } from "~/atmosphere-authoring/ui/AtmospherePreviews";
 import { createClientOnlyFn } from "@tanstack/react-start";
+import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { CloudSun, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -115,6 +116,11 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 			project.config.spaces?.filter(
 				({ atmosphereUid }) => atmosphereUid === controller.atmosphereUid,
 			) ?? [];
+		const ruleBlockers = readAtmosphereRuleReferencesFn(
+			project.config,
+			controller.atmosphereUid,
+		);
+		const isUsed = blockers.length > 0 || ruleBlockers.length > 0;
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		const resetTimingFn = () => {
 			if (disabled || controller.lighting.type !== "cycle") return;
@@ -211,19 +217,19 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									dataUi="AtmosphereDeleteState"
 									size="large"
 									variant="flat"
-									icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
+									icon={isUsed ? ShieldAlert : ShieldCheck}
 									title={
-										blockers.length > 0
+										isUsed
 											? "This atmosphere cannot be deleted yet"
 											: "This atmosphere can be deleted"
 									}
 									description={
-										blockers.length > 0
-											? "Assign a different Atmosphere to these Spaces first."
+										isUsed
+											? "Change these Space assignments and time-fact Rule references first."
 											: "This Atmosphere will be permanently removed from your project."
 									}
 									action={
-										blockers.length > 0 ? undefined : (
+										isUsed ? undefined : (
 											<DangerButton
 												data-action={`delete atmosphere ${controller.atmosphereUid}`}
 												disabled={disabled}
@@ -250,6 +256,26 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									>
 										<CloudSun className="size-5 text-accent" />
 										{space.title}
+									</ButtonLink>
+								))}
+								{ruleBlockers.map((reference) => (
+									<ButtonLink
+										key={`item:${reference.ownerUid}:${reference.ruleSetUid}:${reference.ruleIndex}`}
+										data-action={`edit item ruleset ${reference.ownerUid} ${reference.ruleSetUid}`}
+										from={studioEntry}
+										to="./items/$itemUid/form/$sectionId"
+										params={{
+											projectId: project.projectId,
+											itemUid: reference.ownerUid,
+											sectionId: "rulesets",
+										}}
+										search={{
+											ruleSetUid: reference.ruleSetUid,
+										}}
+										className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
+									>
+										{reference.ownerTitle} · {reference.ruleSetTitle} · Rule{" "}
+										{reference.ruleIndex + 1}
 									</ButtonLink>
 								))}
 							</section>

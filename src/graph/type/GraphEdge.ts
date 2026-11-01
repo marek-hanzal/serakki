@@ -26,6 +26,12 @@ export interface GraphEdge {
 		readonly outcomeConditionField?: (typeof OutcomeConditionFields)[number];
 		readonly influenceIndex?: number;
 		readonly not?: boolean;
+		readonly timeFact?: Extract<
+			RuleSchema.Type,
+			{
+				type: "time-fact";
+			}
+		>["fact"];
 		readonly input?: InputSchema.Type;
 		readonly condition?: Extract<
 			RuleSchema.Type,
