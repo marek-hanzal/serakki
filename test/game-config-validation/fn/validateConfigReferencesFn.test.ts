@@ -526,7 +526,7 @@ describe("completed config reference validation", () => {
 			);
 	});
 
-	it("preserves set and leaf Condition reference paths across termination Lines and Merge outputs", async () => {
+	it("preserves set and leaf Condition reference paths across standalone and Merge-bound Lines", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
