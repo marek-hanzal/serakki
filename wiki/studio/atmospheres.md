@@ -37,6 +37,12 @@ In **Color front**, enable **Travel across the Board** for a moving transition. 
 
 The cycle follows the shared game clock. [Time fact Rules](rules.md#time) use the explicitly selected Atmosphere’s timing; a travelling visual front does not move that calendar.
 
+## Add a background
+
+The upcoming **Background** controls add a color and optional repeating Material behind the Board, visible around its edges and through disabled-cell holes. Each cycle phase can have its own sky, with smooth blends and camera parallax.
+
+[Plan clouds, stars, and their transitions.](backgrounds.md)
+
 ## Make a lamp
 
 Edit an Item’s **Visuals → Lighting**. Enable **Emit light**, choose a **Starting preset** such as Torch, then adjust **Color**, **Power**, and **Radius (cells)**. Save and place it in a dim Space.
