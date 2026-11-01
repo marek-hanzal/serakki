@@ -75,7 +75,7 @@ export const editStudioVisualFx = Effect.fn("editStudioVisualFx")(function* ({
 						: yield* Effect.flatMap(
 								Effect.serviceOption(StudioResourceFiles),
 								(files) =>
-									Option.getOrUndefined(files)?.replaceResourceFx?.({
+									Option.getOrUndefined(files)?.replaceResourceFx({
 										projectId,
 										resourceUid,
 										expectedRevision,

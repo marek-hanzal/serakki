@@ -21,6 +21,7 @@ export const createTestStudioResourceFilesFx = Effect.fn("createTestStudioResour
 			readonly studio: Pick<TestRendererApi.Api["studio"], "importResourcesFn">;
 			readonly file: TestRendererApi.Api["file"];
 		},
+		replaceResourceFx: StudioResourceFiles.Service["replaceResourceFx"],
 	) =>
 		Effect.succeed<StudioResourceFiles.Service>({
 			types: [
@@ -29,6 +30,7 @@ export const createTestStudioResourceFilesFx = Effect.fn("createTestStudioResour
 				"music",
 				"sfx",
 			],
+			replaceResourceFx,
 			importResourcesFx: (props) =>
 				invokeProjectTransportFx({
 					callFn: () => {

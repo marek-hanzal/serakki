@@ -19,7 +19,7 @@ export namespace StudioResourceFiles {
 export namespace StudioResourceFiles {
 	export interface Service {
 		readonly types: readonly ResourceTypeSchema.Type[];
-		readonly replaceResourceFx?: (props: {
+		readonly replaceResourceFx: (props: {
 			readonly expectedRevision: number;
 			readonly projectId: string;
 			readonly resourceUid: string;

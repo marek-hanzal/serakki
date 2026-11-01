@@ -41,6 +41,7 @@ import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
 import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
 import { createTestStudioResourceFilesFx } from "~test/support/fx/createTestStudioResourceFilesFx";
+import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTestStudioResourceReplacementFx";
 import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
 
@@ -200,9 +201,7 @@ export const createTestRendererRuntime = ({
 		createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
 	),
 	studioMcp = Effect.runSync(createTestStudioMcpFx(() => readTestRendererApiFn().studioMcp)),
-	studioResourceFiles = Effect.runSync(
-		createTestStudioResourceFilesFx(() => readTestRendererApiFn()),
-	),
+	studioResourceFiles,
 	studioBuildRepository = UnavailableStudioBuildRepository,
 	studioProjectRepository = UnavailableStudioProjectRepository,
 	projectResourceUrls = Effect.runSync(
@@ -238,6 +237,21 @@ export const createTestRendererRuntime = ({
 		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
 	),
 }: TestRendererRuntimeProps) => {
+	const resourceFiles =
+		studioResourceFiles === undefined
+			? Effect.runSync(
+					Effect.gen(function* () {
+						const replacements = yield* createTestStudioResourceReplacementFx(
+							(file) => readTestRendererApiFn().file.readPathFn(file),
+							studioProjectRepository.replaceResourceFx,
+						);
+						return yield* createTestStudioResourceFilesFx(
+							() => readTestRendererApiFn(),
+							replacements.replaceResourceFx,
+						);
+					}),
+				)
+			: studioResourceFiles;
 	const atomRegistry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -340,26 +354,9 @@ export const createTestRendererRuntime = ({
 				? Layer.empty
 				: Layer.succeed(StudioProjectDirectories, studioProjectDirectories),
 			studioMcp === null ? Layer.empty : Layer.succeed(StudioMcp, studioMcp),
-			studioResourceFiles === null
+			resourceFiles === null
 				? Layer.empty
-				: Layer.succeed(StudioResourceFiles, {
-						...studioResourceFiles,
-						replaceResourceFx:
-							studioResourceFiles.replaceResourceFx ??
-							(({ projectId, expectedRevision, resourceUid, title, type, file }) =>
-								studioProjectRepository.replaceResourceFx({
-									projectId,
-									expectedRevision,
-									resourceUid,
-									resource: {
-										uid: resourceUid,
-										title,
-										type,
-										path: readTestRendererApiFn().file.readPathFn(file),
-										size: file.size,
-									},
-								})),
-					}),
+				: Layer.succeed(StudioResourceFiles, resourceFiles),
 			Layer.succeed(ProjectRepository, studioProjectRepository),
 			Layer.succeed(ProjectResourceUrls, projectResourceUrls),
 			studioCoreLayer,

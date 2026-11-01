@@ -103,7 +103,6 @@ const StudioCapabilitiesLayer = Layer.mergeAll(
 	Layer.effect(
 		StudioResourceFiles,
 		Effect.gen(function* () {
-			const files = yield* createTestStudioResourceFilesFx(() => readTestRendererApiFn());
 			const repository = yield* createTestProjectRepositoryFx(
 				() => readTestRendererApiFn().studio,
 			);
@@ -111,10 +110,10 @@ const StudioCapabilitiesLayer = Layer.mergeAll(
 				(file) => readTestRendererApiFn().file.readPathFn(file),
 				repository.replaceResourceFx,
 			);
-			return {
-				...files,
-				replaceResourceFx: replacements.replaceResourceFx,
-			};
+			return yield* createTestStudioResourceFilesFx(
+				() => readTestRendererApiFn(),
+				replacements.replaceResourceFx,
+			);
 		}),
 	),
 );

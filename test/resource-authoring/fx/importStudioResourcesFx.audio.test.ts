@@ -55,6 +55,8 @@ const fixtureFn = () => {
 					"music",
 					"sfx",
 				],
+				replaceResourceFx: () =>
+					Effect.die("Unexpected visual replacement in an audio import fixture."),
 				importResourcesFx,
 			},
 		}),

@@ -135,7 +135,7 @@ export const StudioVisualEdit = ({
 						</Markdown>
 					}
 				>
-					{replacementCapability?.replaceResourceFx === undefined ? (
+					{replacementCapability === undefined ? (
 						controller.currentUrl !== undefined && (
 							<MediaImage
 								src={controller.currentUrl}
