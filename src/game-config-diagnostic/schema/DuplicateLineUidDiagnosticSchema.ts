@@ -16,7 +16,8 @@ export const DuplicateLineUidDiagnosticSchema = z
 		severity: DiagnosticSeverityEnumSchema.extract([
 			"Error",
 		]),
-		ownerItemUid: IdSchema,
+		ownerItemUid: IdSchema.optional(),
+		ownerSpaceUid: IdSchema.optional(),
 		lineUid: IdSchema,
 		paths: z.tuple([
 			DiagnosticPathSchema,
@@ -24,10 +25,36 @@ export const DuplicateLineUidDiagnosticSchema = z
 		]),
 	})
 	.strict()
+	.refine(
+		(value) => (value.ownerItemUid !== undefined) !== (value.ownerSpaceUid !== undefined),
+		"A duplicate Line diagnostic identifies exactly one authored Item or Space owner.",
+	)
 	.meta({
 		id: "DuplicateLineUidDiagnosticSchema",
+		oneOf: [
+			{
+				required: [
+					"ownerItemUid",
+				],
+				not: {
+					required: [
+						"ownerSpaceUid",
+					],
+				},
+			},
+			{
+				required: [
+					"ownerSpaceUid",
+				],
+				not: {
+					required: [
+						"ownerItemUid",
+					],
+				},
+			},
+		],
 		description:
-			"Two product lines use the same project-wide UID; paths identify both owners and occurrences.",
+			"Two local Line definitions use the same project-wide UID; paths identify both owners and occurrences.",
 	});
 
 export type DuplicateLineUidDiagnosticSchema = typeof DuplicateLineUidDiagnosticSchema;

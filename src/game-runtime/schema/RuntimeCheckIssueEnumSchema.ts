@@ -4,6 +4,7 @@ import { z } from "zod";
 export const RuntimeCheckIssueEnumSchema = z
 	.enum({
 		Inventory: "space:inventory",
+		SpaceExecution: "space:execution",
 		AtmosphereState: "atmosphere:state",
 		DuplicateJobId: "job:id:duplicate",
 		JobOwnerMissing: "job:owner-missing",

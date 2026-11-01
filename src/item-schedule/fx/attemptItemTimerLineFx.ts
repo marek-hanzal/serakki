@@ -24,7 +24,8 @@ export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(functi
 	readonly randomSeed: string;
 }) {
 	const applied = yield* attemptImmediateLineFx({
-		item,
+		definitions: item.item,
+		subjectItemId: item.id,
 		origin,
 		runtime,
 		candidates: [

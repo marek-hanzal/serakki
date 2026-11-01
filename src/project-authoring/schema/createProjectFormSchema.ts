@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
@@ -11,7 +12,19 @@ export const createProjectFormSchema = (
 	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 	baseline?: ProjectFormSchema.Type,
 ) =>
-	ProjectFormSchema.superRefine((value, context) => {
+	z.custom<ProjectFormSchema.Type>().transform((draftValue, context) => {
+		const parsed = ProjectFormSchema.safeParse(draftValue);
+		if (!parsed.success) {
+			for (const issue of parsed.error.issues)
+				context.addIssue({
+					...issue,
+					path: [
+						...issue.path,
+					],
+				});
+			return z.NEVER;
+		}
+		const value = parsed.data;
 		const draft =
 			baseline === undefined ? undefined : applyProjectFormDraftFn(project, value, baseline);
 		for (const uid of draft?.missingSpaceUids ?? [])
@@ -55,4 +68,5 @@ export const createProjectFormSchema = (
 				path,
 			});
 		}
+		return value;
 	});

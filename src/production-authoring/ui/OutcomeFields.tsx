@@ -1,8 +1,7 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
-import { useStore } from "@tanstack/react-form";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { CounterTargetControl } from "~/counter/ui/CounterTargetControl";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -100,6 +99,7 @@ const coerceSelfDropDestinationFn = (destination: ItemOutcomeSchema.Type["destin
 
 const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
 	const project = useStudioProject();
+	const { selfItem } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
 	const common = {
 		type: value.type,
@@ -183,12 +183,16 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 						label: "Item",
 						description: "Create the selected Item definition in this quantity.",
 					},
-					{
-						value: "self",
-						label: "Self",
-						description:
-							"Relocate exactly this existing identity, preserving its state.",
-					},
+					...(selfItem === undefined
+						? []
+						: [
+								{
+									value: "self" as const,
+									label: "Self",
+									description:
+										"Relocate exactly this existing identity, preserving its state.",
+								},
+							]),
 				]}
 				onChangeFn={(subject) =>
 					onChangeFn(
@@ -271,10 +275,14 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 						value: "space",
 						label: "Global Space",
 					},
-					{
-						value: "inventory",
-						label: "Inventory",
-					},
+					...(selfItem === undefined
+						? []
+						: [
+								{
+									value: "inventory" as const,
+									label: "Inventory",
+								},
+							]),
 					{
 						value: "previous",
 						label: "Previous Space",
@@ -410,8 +418,7 @@ const CounterOutcomeFields = ({
 	onChangeFn,
 	value,
 }: OutcomeFieldProps<CounterOutcomeSchema.Type>) => {
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
+	const { selfItem: ownerItem } = useLineAuthoring();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<>

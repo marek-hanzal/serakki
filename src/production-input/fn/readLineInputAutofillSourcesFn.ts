@@ -15,7 +15,7 @@ export const readLineInputAutofillSourcesFn = ({
 	query,
 }: {
 	readonly owner: {
-		readonly id: string;
+		readonly id?: string;
 		readonly location: BoardLocationSchema.Type;
 	};
 	readonly runtime: RuntimeSchema.Type;

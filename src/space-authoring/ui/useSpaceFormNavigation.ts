@@ -4,12 +4,15 @@ import { useCallback } from "react";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
+import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
+import type { FormSelection } from "~/item-authoring/type/FormSelection";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
 export namespace useSpaceFormNavigation {
 	export interface Props {
 		readonly space?: SpaceSchema.Type;
-		readonly section: "general" | "board" | "atmosphere";
+		readonly section: SpaceSection;
+		readonly selection?: FormSelection;
 	}
 
 	export interface Output {

@@ -115,6 +115,9 @@ const config = prepareGameConfigFn({
 	spaces: [
 		...inputRuntimeTestConfig.spaces,
 		{
+			ruleSets: [],
+			conditions: [],
+			lines: [],
 			uid: "room",
 			title: "Room",
 			width: 5,

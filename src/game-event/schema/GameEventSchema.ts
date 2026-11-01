@@ -182,10 +182,19 @@ const itemSpawnedEventSchema = z
 		]),
 		itemId: IdSchema,
 		itemUid: IdSchema,
-		originItemId: IdSchema,
+		originItemId: IdSchema.optional(),
+		originSpace: IdSchema.optional(),
+		originGeneration: IdSchema.optional(),
 		location: BoardLocationSchema,
 	})
-	.strict();
+	.strict()
+	.refine(
+		(event) =>
+			event.originItemId === undefined
+				? event.originSpace !== undefined && event.originGeneration !== undefined
+				: event.originSpace === undefined && event.originGeneration === undefined,
+		"A spawn identifies either its exact Item source or Space execution.",
+	);
 
 const itemSwappedEventSchema = z
 	.object({

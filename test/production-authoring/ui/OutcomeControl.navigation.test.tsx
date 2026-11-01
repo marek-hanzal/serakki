@@ -6,29 +6,6 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 
-vi.mock("~/item-authoring/ui/useFormSession", () => ({
-	useFormSession: () => ({
-		form: {
-			store: {},
-		},
-		outcomeSetIndex: 1,
-		outcomeRollIndex: 2,
-		outcomeIndex: 1,
-		ruleIndex: 1,
-		whenIndex: 1,
-	}),
-}));
-// This leaf proof owns the selected set's update; FormSession owns live draft subscriptions.
-vi.mock("@tanstack/react-form", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@tanstack/react-form")>()),
-	useStore: (
-		_store: unknown,
-		selectFn: (state: { readonly values: typeof constantConditions }) => unknown,
-	) =>
-		selectFn({
-			values: constantConditions,
-		}),
-}));
 vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
 }));
@@ -99,8 +76,10 @@ vi.mock("~/condition/ui/ConditionControl", () => ({
 		),
 }));
 
+import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
 
+// This leaf owns the selected set update; FormSession tests own live draft subscriptions.
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("edits a set's Condition without changing the selected set's outcomes", async () => {
@@ -137,12 +116,32 @@ it("edits a set's Condition without changing the selected set's outcomes", async
 	try {
 		await act(async () =>
 			root.render(
-				<RollSetControl
-					index={0}
-					showWeight={false}
-					value={value}
-					onChangeFn={onChangeFn}
-				/>,
+				<LineAuthoringContext
+					value={{
+						definitions: {
+							uid: "author",
+							ruleSets: constantConditions.ruleSets,
+							conditions: constantConditions.conditions,
+						},
+						values: value,
+						validationIssues: [],
+						submissionAttempts: 0,
+						selection: {
+							outcomeSetIndex: 1,
+							outcomeRollIndex: 2,
+							outcomeIndex: 1,
+							ruleIndex: 1,
+							whenIndex: 1,
+						},
+					}}
+				>
+					<RollSetControl
+						index={0}
+						showWeight={false}
+						value={value}
+						onChangeFn={onChangeFn}
+					/>
+				</LineAuthoringContext>,
 			),
 		);
 		const disable = container.querySelector<HTMLButtonElement>(

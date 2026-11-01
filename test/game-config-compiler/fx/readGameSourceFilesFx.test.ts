@@ -26,6 +26,9 @@ describe("readGameSourceFilesFx", () => {
 				},
 				spaces: [
 					{
+						ruleSets: [],
+						conditions: [],
+						lines: [],
 						atmosphereUid: "atmosphere:default",
 						mask: [],
 						uid: "initial",

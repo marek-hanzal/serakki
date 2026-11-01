@@ -8,10 +8,10 @@ export const readCounterInputPresentationFn = ({
 	input,
 	ownerItem,
 	items,
-	selfItemUid = ownerItem.uid,
+	selfItemUid = ownerItem?.uid,
 }: {
 	readonly input: CounterInputSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly selfItemUid?: string | null;
 	readonly items: GameConfig["itemById"];
 }) => {
@@ -21,7 +21,7 @@ export const readCounterInputPresentationFn = ({
 				type: "self",
 			},
 			() => ({
-				item: selfItemUid === ownerItem.uid ? ownerItem : items.get(selfItemUid ?? ""),
+				item: selfItemUid === ownerItem?.uid ? ownerItem : items.get(selfItemUid ?? ""),
 				payerLabel: "Self",
 				terms: [
 					selfItemUid ?? "",
@@ -35,7 +35,7 @@ export const readCounterInputPresentationFn = ({
 			},
 			({ query }) => {
 				const item =
-					query.selector.itemUid === ownerItem.uid
+					query.selector.itemUid === ownerItem?.uid
 						? ownerItem
 						: items.get(query.selector.itemUid);
 				return {

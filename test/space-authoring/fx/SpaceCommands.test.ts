@@ -1,6 +1,12 @@
 import { Effect } from "effect";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { expect, it, vi } from "vitest";
+import { copySpaceFn } from "~/space-authoring/fn/copySpaceFn";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
+import {
+	constantConditions,
+	constantLineConditions,
+} from "~test/condition/support/constantConditions";
 import { copySpaceFx } from "~/space-authoring/fx/copySpaceFx";
 import { deleteSpaceFx } from "~/space-authoring/fx/deleteSpaceFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -70,4 +76,78 @@ it("rejects referenced deletion before persistence", async () => {
 		),
 	).rejects.toBeInstanceOf(ProjectOperationError);
 	expect(write).not.toHaveBeenCalled();
+});
+
+it("copies independent Space Lines with fresh global UIDs while retaining every consumer binding", () => {
+	const original = SpaceSchema.parse({
+		uid: "original",
+		title: "Original",
+		atmosphereUid: "off",
+		width: 3,
+		height: 3,
+		board: [],
+		ruleSets: constantConditions.ruleSets,
+		conditions: constantConditions.conditions,
+		lines: [
+			{
+				uid: "line:original",
+				title: "Line",
+				...constantLineConditions,
+				input: [],
+			},
+		],
+		reactions: [
+			{
+				uid: "reaction",
+				title: "Reaction",
+				conditionUid: "condition:always",
+				lines: [
+					{
+						lineUid: "line:original",
+						weight: 2,
+					},
+				],
+			},
+		],
+		interval: {
+			intervalMs: 100,
+			lines: [
+				{
+					lineUid: "line:original",
+					weight: 3,
+				},
+			],
+		},
+		lifetime: {
+			durationMs: 100,
+			lines: [
+				{
+					lineUid: "line:original",
+					weight: 4,
+				},
+			],
+		},
+	});
+	const copied = copySpaceFn(original, "copy");
+	const lineUid = copied.lines[0].uid;
+	expect(lineUid).not.toBe(original.lines[0].uid);
+	expect(copied.reactions?.[0].lines).toEqual([
+		{
+			lineUid,
+			weight: 2,
+		},
+	]);
+	expect(copied.interval?.lines).toEqual([
+		{
+			lineUid,
+			weight: 3,
+		},
+	]);
+	expect(copied.lifetime?.lines).toEqual([
+		{
+			lineUid,
+			weight: 4,
+		},
+	]);
+	expect(original.lines[0].uid).toBe("line:original");
 });

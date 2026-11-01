@@ -43,7 +43,8 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				const item = runtime.items.find(({ id }) => id === "clock");
 				if (item === undefined) throw new Error("Missing clock owner.");
 				const result = yield* attemptImmediateLineFx({
-					item,
+					definitions: item.item,
+					subjectItemId: item.id,
 					runtime,
 					origin: location,
 					randomSeed: "time-outcome",

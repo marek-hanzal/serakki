@@ -1,14 +1,41 @@
-/** Local logic UIDs identify definitions only together with their owning Item. */
+import { match, P } from "ts-pattern";
+
+/** Local logic UIDs require their exact authored owner and its entity namespace. */
 export const readGraphLogicIdFn = ({
 	kind,
-	ownerItemUid,
 	uid,
+	...owner
 }: {
 	readonly kind: "ruleset" | "condition" | "influence" | "counter";
-	readonly ownerItemUid: string;
 	readonly uid: string;
-}): string =>
-	`${kind}:${JSON.stringify([
-		ownerItemUid,
-		uid,
-	])}`;
+} & (
+	| {
+			readonly ownerItemUid: string;
+	  }
+	| {
+			readonly ownerSpaceUid: string;
+	  }
+)): string =>
+	`${kind}:${JSON.stringify(
+		match(owner)
+			.with(
+				{
+					ownerSpaceUid: P.string,
+				},
+				({ ownerSpaceUid }) => [
+					"space",
+					ownerSpaceUid,
+					uid,
+				],
+			)
+			.with(
+				{
+					ownerItemUid: P.string,
+				},
+				({ ownerItemUid }) => [
+					ownerItemUid,
+					uid,
+				],
+			)
+			.exhaustive(),
+	)}`;

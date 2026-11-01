@@ -20,6 +20,9 @@ export const boardSpaceProject = {
 		...studioTestPayload.config,
 		spaces: [
 			{
+				ruleSets: [],
+				conditions: [],
+				lines: [],
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "first",
@@ -35,6 +38,9 @@ export const boardSpaceProject = {
 				],
 			},
 			{
+				ruleSets: [],
+				conditions: [],
+				lines: [],
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "second",

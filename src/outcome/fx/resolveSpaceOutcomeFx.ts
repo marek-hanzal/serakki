@@ -3,6 +3,7 @@ import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { Effect } from "effect";
+import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import { match } from "ts-pattern";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -20,7 +21,7 @@ export const resolveSpaceOutcomeFx = Effect.fn("resolveSpaceOutcomeFx")(function
 	subject,
 }: {
 	readonly definitions: evaluateConditionFx.Props["definitions"];
-	readonly ownerItemId: IdSchema.Type;
+	readonly ownerItemId?: IdSchema.Type;
 	readonly outcome: SpaceOutcomeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
@@ -41,39 +42,47 @@ export const resolveSpaceOutcomeFx = Effect.fn("resolveSpaceOutcomeFx")(function
 		})).active
 	)
 		return undefined;
-	return match(outcome.space)
+	return yield* match(outcome.space)
 		.with("previous", () => {
 			const space = runtime.previousSpace;
-			return space === undefined
-				? undefined
-				: ({
-						type: "space",
-						space,
-					} satisfies ResolvedOutcome.Space);
+			return Effect.succeed(
+				space === undefined
+					? undefined
+					: ({
+							type: "space",
+							space,
+						} satisfies ResolvedOutcome.Space),
+			);
 		})
 		.with(
 			{
 				type: "inventory",
 			},
 			({ spaceUid }) =>
-				({
-					type: "inventory",
-					ownerItemId,
-					spaceUid,
-				}) satisfies ResolvedOutcome.Inventory,
+				ownerItemId === undefined
+					? Effect.fail(
+							new OutcomeContextError({
+								reason: "missing-self",
+							}),
+						)
+					: Effect.succeed({
+							type: "inventory",
+							ownerItemId,
+							spaceUid,
+						} satisfies ResolvedOutcome.Inventory),
 		)
 		.with(
 			{
 				type: "space",
 			},
 			({ spaceUid }) =>
-				({
+				Effect.succeed({
 					type: "space",
 					space: readSpaceInstanceIdFn({
 						spaceUid,
 					}),
 					spaceUid,
-				}) satisfies ResolvedOutcome.Space,
+				} satisfies ResolvedOutcome.Space),
 		)
 		.exhaustive();
 });

@@ -3,6 +3,8 @@ import {
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { expect, it } from "vitest";
 import { readSpaceDeleteBlockersFn } from "~/space-authoring/fn/readSpaceDeleteBlockersFn";
@@ -198,4 +200,83 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 		]),
 	);
 	expect(blockers).toHaveLength(3);
+});
+
+it("retains the exact referring Space when deleting an earlier catalogue entry shifts hypothetical indices", () => {
+	const target = SpaceSchema.parse({
+		uid: "A",
+		title: "Target",
+		atmosphereUid: "atmosphere:default",
+		width: 1,
+		height: 1,
+		board: [],
+	});
+	const referrer = SpaceSchema.parse({
+		...target,
+		uid: "B",
+		title: "Referrer",
+		ruleSets: constantConditions.ruleSets,
+		conditions: constantConditions.conditions,
+		lines: [
+			createLine({
+				uid: "line:B",
+				outcome: OutcomeTableSchema.parse([
+					{
+						weight: 1,
+						...constantOutcomeConditions,
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "space",
+										space: {
+											type: "space",
+											spaceUid: "A",
+										},
+										...constantOutcomeConditions,
+									},
+								],
+							},
+						],
+					},
+				]),
+			}),
+		],
+	});
+	const config = prepareGameConfigFn({
+		...studioTestConfig,
+		spaces: [
+			target,
+			referrer,
+		],
+	});
+	const blockers = readSpaceDeleteBlockersFn(config, target.uid);
+	expect(blockers).toHaveLength(1);
+	expect(blockers[0].path).toEqual([
+		"spaces",
+		1,
+		"lines",
+		0,
+		"outcome",
+		0,
+		"roll",
+		0,
+		"outcome",
+		0,
+		"space",
+		"spaceUid",
+	]);
+	expect(
+		readSpaceDeleteBlockerLocationFn({
+			config,
+			path: blockers[0].path,
+		}),
+	).toMatchObject({
+		kind: "space",
+		space: {
+			uid: "B",
+		},
+		lineUid: "line:B",
+	});
 });

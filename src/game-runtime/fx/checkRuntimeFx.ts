@@ -1,3 +1,4 @@
+import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionStatesFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
 import { checkReactionStatesFn } from "~/reaction/fn/checkReactionStatesFn";
@@ -226,6 +227,10 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 		issues: [
 			...checkCounterStatesFn(runtime),
 			...checkReactionStatesFn(runtime),
+			...checkSpaceExecutionStatesFn({
+				runtime,
+				config,
+			}),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(
 					([space, state]) =>

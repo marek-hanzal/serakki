@@ -1,3 +1,4 @@
+import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -65,6 +66,7 @@ type MoveOutcomeError =
 	| LineNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
+	| InputContextError
 	| InputRunPlanInvalidError
 	| JobNotFoundError
 	| JobNotReadyError

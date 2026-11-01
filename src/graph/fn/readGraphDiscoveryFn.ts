@@ -297,12 +297,19 @@ export const readGraphDiscoveryFn = (
 	for (const operation of operations) {
 		nodeIds.add(operation.owner);
 		if (operation.kind === "line") {
+			const logicOwner = operation.owner.startsWith("space:")
+				? {
+						ownerSpaceUid: operation.owner.slice("space:".length),
+					}
+				: {
+						ownerItemUid: operation.owner.slice("item:".length),
+					};
 			for (const uid of operation.selfItemUids ?? []) nodeIds.add(`item:${uid}`);
 			if (operation.reactionConditionUid !== undefined)
 				nodeIds.add(
 					readGraphLogicIdFn({
 						kind: "condition",
-						ownerItemUid: operation.owner.slice("item:".length),
+						...logicOwner,
 						uid: operation.reactionConditionUid,
 					}),
 				);
@@ -310,7 +317,7 @@ export const readGraphDiscoveryFn = (
 				nodeIds.add(
 					readGraphLogicIdFn({
 						kind: "condition",
-						ownerItemUid: operation.owner.slice("item:".length),
+						...logicOwner,
 						uid: operation.showConditionUid,
 					}),
 				);
@@ -318,21 +325,21 @@ export const readGraphDiscoveryFn = (
 				nodeIds.add(
 					readGraphLogicIdFn({
 						kind: "condition",
-						ownerItemUid: operation.owner.slice("item:".length),
+						...logicOwner,
 						uid: operation.hideConditionUid,
 					}),
 				);
 			nodeIds.add(
 				readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: operation.owner.slice("item:".length),
+					...logicOwner,
 					uid: operation.enableConditionUid,
 				}),
 			);
 			nodeIds.add(
 				readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: operation.owner.slice("item:".length),
+					...logicOwner,
 					uid: operation.disableConditionUid,
 				}),
 			);

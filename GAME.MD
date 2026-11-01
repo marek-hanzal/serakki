@@ -176,10 +176,10 @@ Each fixed step settles these phases in order:
 
 1. Advance the canonical world clock by one ordinary quantum, then advance existing deliveries and settle arrivals.
 2. Freeze active Job identities and their runnable decisions against that snapshot. Credit all runnable work, then complete ready Jobs in stable Job-ID order. Earlier completions may remove later Jobs, but cannot retroactively change the work they earned.
-3. Advance the scheduled identities present at step start, in stable Item-ID order. For one owner, Interval precedes Lifetime. A replacement schedule starts earning time in the next step; an earlier reaction may cancel a later reaction by removing, replacing or stacking its owner.
+3. Advance the scheduled identities present at step start: stable Item-ID order, then stable Space-instance-ID order. For one owner, Interval precedes Lifetime. A replacement schedule starts earning time in the next step; an earlier reaction may cancel a later reaction by removing, replacing or stacking its owner.
 4. Make one ordered pass through the live Production queue. A start or useful material delivery claims that owner for the step. New timed work and transport earn time from the next step. A newly admitted zero-duration Job settles its Outcomes immediately; a blocked result remains a ready Job. Even instant completion admits no second request for the same owner in that pass.
 5. Advance Atmosphere transitions by one ordinary quantum, independently of clock assignments.
-6. Observe Item Reactions and close their bounded immediate cascades.
+6. Observe Item and Space Reactions and close their shared bounded immediate cascades.
 7. Settle all Counter limits from that shared post-reaction snapshot, then apply the prepared clamps together.
 8. Settle navigation history.
 
@@ -257,11 +257,23 @@ Every activation captured at phase entry may attempt once, regardless of the ent
 
 Each pulse evaluates its referenced Lines against current availability and draws one eligible candidate by the `weight` on its Interval reference. Outcomes form one atomic attempt. An empty pool, unavailable Line or blocked Outcome consumes the pulse without partial changes, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. Selection and Outcome draws use distinct random streams, so selection cannot predetermine a Chance roll. A later pulse is a new attempt.
 
-Immediate Interval and Lifetime reactions support input-free Lines. Binding a definition with Material or Counter inputs to either timer consumer is rejected at authoring/config admission; Production and Item Reactions support those inputs under their own admission rules. Timers own no Job, request, delivery claim or material buffer.
+Item Interval and Lifetime reactions support input-free Lines. Binding a definition with Material or Counter inputs to either Item timer consumer is rejected at authoring/config admission. Space timers and Reactions may select direct Board materials and pay query-target Counter costs immediately; Production and Item Reactions retain their existing admission rules. Timers own no Job, request, delivery claim or material buffer.
 
 `interval.intervalMs` and `lifetime.durationMs` are each at least 100 ms. Missing Lifetime means no one-shot trigger; missing Interval means no pulses. Both clocks advance while the exact form is not sleeping. Each referenced Line controls execution availability; an unavailable Line does not pause the timer. A fired Lifetime does not close Interval or Production admission.
 
 An empty Interval selection skips admission but still ages its phase normally. There is no separate player on/off state. Sub-step phase remainder prevents rounding drift. Every ordinary held location scope earns schedule time; a sleeping `stack` form earns neither Lifetime nor Interval time. Its held materials continue to age normally. A periodic pulse outside Board advances phase without executing its Line; returning to Board does not create catch-up work. Speed up accelerates the whole simulation, including Interval pulses, jobs, deliveries and finite lifetimes. Admission retains its normal simulation-time cadence.
+
+### Space Line consumers
+
+A Space definition may own local Lines, RuleSets, Conditions, Reactions, Interval and Lifetime. These are definition-local authored values; each initialized instance executes independently, including offscreen global and Item-owned Inventory rooms. Space has no Self Item, Counter state, Production queue or Jobs. Material inputs use canonical direct-Board selection and disjoint claims; Counter inputs pay one exact query-selected Item. Each committed immediate attempt sees earlier attempts' full Runtime results, preventing double consumption or overspending. Item timers precede Space timers, which precede the Item Production queue.
+
+One optional `origin: { x, y }` belongs to the Space definition. Omission selects exactly `floor(width/2), floor(height/2)` of its active definition. Active consumers require that cell to be enabled and in bounds; an author must supply another exact origin for a masked center. The reference cell occupies nothing. Queries, Patterns and lighting retain their existing sampling contracts, and ordinary placement retains its separate search/capacity policy. Reset selects the new active definition's geometry and origin; the viewed room is irrelevant.
+
+Runtime/State `spaceExecutionByInstance` records each active consumer instance's opaque execution generation, schedule phase/pulse sequence, Reaction receipts and activation sequence. Initialization/reset creates a generation; re-entry and hydration preserve it without dispatch. Reset, active-definition replacement and Inventory destruction retire the old generation atomically. Only the step-start schedule cohort earns time. A Lifetime reaching zero consumes one attempt, never implicitly destroys or resets the room. Interval skips blocked/unavailable pulses; Reactions keep their waiting activation and seeded choice until success/no-op or an observed false.
+
+Mixed Reaction waves observe one frozen world, in Item-ID order then Space-instance-ID order, retaining authored Reaction order. Newly opened Item/Space activations share the existing cascade allowance and complete-phase rollback/quarantine policy. A fresh generation may be observed in a later Reaction wave but earns no retroactive timer time. An already admitted Outcome leaf and its nested atomic interactions finish synchronously; before another leaf/roll, the old Space execution must still be current. A reset therefore stops the old consumer's remaining table tail and cannot acknowledge its activation on the successor. No Space work survives in a deferred queue, renderer callback or second publication.
+
+Space Outcomes may create Items (local, explicit global or Previous destinations), change query-target Counters, assign Time/Playlist, navigate global/Previous Spaces and explicitly reset a Space. Move, Remove, Replace, Stack, Restore, Drop Self, Self Counters and every Item-owned Inventory destination require an Item subject and are rejected for Space definitions, including unbound Lines. Space RuleSets likewise reject in-stack and Self Counter facts. Supported query operations retain their exact runtime target identities; no Inventory owner is substituted for Self.
 
 ### Line triggers and authoring
 

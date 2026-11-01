@@ -1,7 +1,8 @@
 import { Effect, Random } from "effect";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
+import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
@@ -16,13 +17,22 @@ export namespace attemptImmediateLineFx {
 		readonly weight: number;
 		readonly executionUid: string;
 	}
-	export interface Props {
-		readonly item: RuntimeItemSchema.Type;
+	export type Props = {
+		readonly definitions: ConditionDefinitions;
 		readonly candidates: readonly Candidate[];
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly randomSeed: string;
-	}
+	} & (
+		| {
+				readonly subjectItemId: string;
+				readonly spaceExecution?: never;
+		  }
+		| {
+				readonly subjectItemId?: never;
+				readonly spaceExecution: SpaceExecutionIdentity;
+		  }
+	);
 	export interface Result extends RuntimeFactResult {
 		readonly type: "success" | "noop" | "unavailable" | "block";
 	}
@@ -30,7 +40,9 @@ export namespace attemptImmediateLineFx {
 
 /** One pinned attempt commits payments and all nested Outcomes together, or exposes no changes. */
 export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(function* ({
-	item,
+	definitions,
+	subjectItemId,
+	spaceExecution,
 	candidates,
 	origin,
 	runtime,
@@ -41,10 +53,18 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 		runtime,
 		facts: [],
 	});
+	if (
+		spaceExecution !== undefined &&
+		(origin.space !== spaceExecution.space ||
+			runtime.spaceExecutionByInstance?.[spaceExecution.space]?.generation !==
+				spaceExecution.generation ||
+			runtime.spaceUidByInstance[spaceExecution.space] !== definitions.uid)
+	)
+		return unchangedFn("unavailable");
 	return yield* Effect.gen(function* () {
 		const selected = yield* selectImmediateLineFx({
-			definitions: item.item,
-			item,
+			definitions,
+			subjectItemId,
 			candidates,
 			origin,
 			runtime,
@@ -56,18 +76,19 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 			line.outcome === undefined
 				? undefined
 				: yield* resolveOutcomeTableFx({
-						definitions: item.item,
-						ownerItemId: item.id,
+						definitions,
+						ownerItemId: subjectItemId,
 						lineUid: line.uid,
 						origin,
 						contextRuntime: runtime,
 						outcome: line.outcome,
+						spaceExecution,
 					});
 		const paid = yield* applyImmediateLineInputsFx({
 			lines: [
 				{
 					input,
-					ownerItemId: item.id,
+					ownerItemId: subjectItemId,
 					executionUid,
 				},
 			],
@@ -93,7 +114,8 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 					: [
 							{
 								type: "outcome:applied" as const,
-								originItemId: item.id,
+								originItemId: subjectItemId,
+								originSpace: spaceExecution,
 								effects: applied.effects,
 							},
 						]),

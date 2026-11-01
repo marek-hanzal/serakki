@@ -2,44 +2,30 @@ import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
-import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
+import { StudioTextAreaControl } from "~/studio-control/ui/StudioTextAreaControl";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
-import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 
-const defaultLine: ProductionDraft.Line = {
-	uid: "",
-	title: "",
-	description: "",
-	enable: "",
-	disable: "",
-	input: [],
-};
-
-const conditionFields = {
-	enable: {
-		label: "Enable",
-		description: "This Condition must pass for this Line to run.",
-	},
-	disable: {
-		label: "Disable",
-		description: "This Condition prevents this Line from running when it passes.",
-	},
-} as const;
-
-const defaultLineFieldsProps: {
+/** The owning Item or Space draft controls the same atemporal Line fields. */
+export const LineFields = ({
+	value,
+	label,
+	name = "line",
+	onChangeFn,
+}: {
+	readonly value: ProductionDraft.Line;
 	readonly label?: string | null;
-} = {};
-
-/** Authors a reusable local definition independently of its Production or timer bindings. */
-export const LineFields = StudioForm.withFieldGroup({
-	defaultValues: defaultLine,
-	props: defaultLineFieldsProps,
-	render: ({ group, label }) => (
+	readonly name?: string;
+	readonly onChangeFn: (line: ProductionDraft.Line) => void;
+}) => {
+	const issues = useFormValidationIssues(value);
+	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="LineFields"
@@ -52,60 +38,52 @@ export const LineFields = StudioForm.withFieldGroup({
 					/>
 				)}
 				<div className="grid grid-cols-2 items-stretch gap-4">
-					<div className="grid content-start gap-3">
-						<group.AppField name="title">
-							{(field) => (
-								<StudioTextControl
-									label="Name"
-									clearLabel="Clear"
-									name={field.name}
-									value={field.state.value}
-									error={readStudioFieldErrorFn(field.state.meta.errors)}
-									onBlurFn={field.handleBlur}
-									onChangeFn={field.handleChange}
-								/>
-							)}
-						</group.AppField>
-					</div>
-					<group.AppField name="description">
-						{(field) => (
-							<field.TextAreaField
-								label="Description"
-								optional
-								fill
-							/>
-						)}
-					</group.AppField>
+					<StudioTextControl
+						label="Name"
+						name={`${name}.title`}
+						clearLabel="Clear"
+						value={value.title}
+						error={readStudioFormValidationErrorFn(issues, "title")}
+						onChangeFn={(title) =>
+							onChangeFn({
+								...value,
+								title,
+							})
+						}
+					/>
+					<StudioTextAreaControl
+						label="Description"
+						name={`${name}.description`}
+						value={value.description ?? ""}
+						required={false}
+						onChangeFn={(description) =>
+							onChangeFn({
+								...value,
+								description,
+							})
+						}
+					/>
 				</div>
 			</StudioFormCard>
 			<StudioFormCard>
 				<StudioFormSectionDivider
 					title="Conditions"
-					description={
-						<Markdown>
-							{
-								"**Enable** must pass and **Disable** must fail. These requirements belong to the Line and apply wherever this Item uses it."
-							}
-						</Markdown>
-					}
+					description="Enable must pass and Disable must fail wherever this owner uses the Line."
 				/>
 				<div className="grid grid-cols-2 items-start gap-4">
-					{LineConditionFields.map((name) => (
-						<group.AppField
-							key={name}
-							name={name}
-						>
-							{(field) => (
-								<ConditionControl
-									label={conditionFields[name].label}
-									description={conditionFields[name].description}
-									value={field.state.value}
-									error={readStudioFieldErrorFn(field.state.meta.errors)}
-									onBlurFn={field.handleBlur}
-									onChangeFn={field.handleChange}
-								/>
-							)}
-						</group.AppField>
+					{LineConditionFields.map((field) => (
+						<ConditionControl
+							key={field}
+							label={field === "enable" ? "Enable" : "Disable"}
+							value={value[field]}
+							error={readStudioFormValidationErrorFn(issues, field)}
+							onChangeFn={(uid) =>
+								onChangeFn({
+									...value,
+									[field]: uid,
+								})
+							}
+						/>
 					))}
 				</div>
 			</StudioFormCard>
@@ -113,44 +91,38 @@ export const LineFields = StudioForm.withFieldGroup({
 				className="min-w-0 gap-[var(--ak-viewport-gap)]"
 				dataUi="StudioFormCard"
 			>
-				<div>
-					<StudioFormSectionDivider title="Inputs and outcomes" />
-				</div>
-				<div className="min-w-0">
-					<group.Subscribe selector={(state) => state.values.input}>
-						{(input) => (
-							<InputsControl
-								value={input}
-								onChangeFn={(next) => group.setFieldValue("input", next)}
-							/>
-						)}
-					</group.Subscribe>
-				</div>
-				<div className="min-w-0">
-					<group.Subscribe selector={(state) => state.values.outcome}>
-						{(outcome) => (
-							<section className="grid min-w-0 content-start gap-3">
-								<StudioFormSectionDivider
-									description={
-										<Markdown>
-											Choose what happens when this Line runs. Use one outcome
-											set for the usual result, or add several sets for
-											alternatives. Weights choose an available set; its rolls
-											then decide which results happen.
-										</Markdown>
-									}
-									title="Outcomes"
-									variant="secondary"
-								/>
-								<OutcomeControl
-									value={outcome}
-									onChangeFn={(next) => group.setFieldValue("outcome", next)}
-								/>
-							</section>
-						)}
-					</group.Subscribe>
-				</div>
+				<StudioFormSectionDivider title="Inputs and outcomes" />
+				<InputsControl
+					value={value.input}
+					onChangeFn={(input) =>
+						onChangeFn({
+							...value,
+							input,
+						})
+					}
+				/>
+				<section className="grid min-w-0 content-start gap-3">
+					<StudioFormSectionDivider
+						title="Outcomes"
+						variant="secondary"
+						description={
+							<Markdown>
+								Choose weighted result sets and their ordered rolls. Inputs and all
+								selected Outcomes settle in the same attempt.
+							</Markdown>
+						}
+					/>
+					<OutcomeControl
+						value={value.outcome}
+						onChangeFn={(outcome) =>
+							onChangeFn({
+								...value,
+								outcome,
+							})
+						}
+					/>
+				</section>
 			</StudioRootCard>
 		</div>
-	),
-});
+	);
+};

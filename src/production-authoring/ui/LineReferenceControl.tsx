@@ -1,5 +1,4 @@
-import { useStore } from "@tanstack/react-form";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { useMemo } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
@@ -15,7 +14,7 @@ interface LineReferenceControlProps {
 	readonly onChangeFn: (lineUid: string) => void;
 }
 
-/** Selects from this Item's current draft, including definitions that have not been saved yet. */
+/** Selects from this owner's current draft, including definitions that have not been saved yet. */
 export const LineReferenceControl = ({
 	value,
 	lines,
@@ -24,9 +23,10 @@ export const LineReferenceControl = ({
 	onChangeFn,
 }: LineReferenceControlProps) => {
 	const project = useStudioProject();
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
-	const { conditions, ruleSets } = ownerItem;
+	const {
+		selfItem: ownerItem,
+		definitions: { conditions, ruleSets },
+	} = useLineAuthoring();
 	const options = useMemo(
 		() =>
 			lines.map((line, index) => ({
@@ -65,7 +65,7 @@ export const LineReferenceControl = ({
 			renderPreviewFn={() => null}
 			renderOptionContentFn={(option) => {
 				const line = lines.find(({ uid }) => uid === option.id);
-				return line === undefined ? (
+				return line === undefined || ownerItem === undefined ? (
 					option.label
 				) : (
 					<ProductionLineOption

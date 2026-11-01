@@ -1,5 +1,4 @@
-import { useStore } from "@tanstack/react-form";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { match, P } from "ts-pattern";
@@ -40,6 +39,7 @@ import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 const readOutcomeAddOptionsFn = (
 	catalog: Pick<GameConfig, "spaces"> & Pick<ItemSchema.Type, "conditions" | "ruleSets">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
+	allowSelf: boolean,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
 	const conditions = {
@@ -69,9 +69,20 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "counter",
-					target: {
-						type: "self",
-					},
+					target: allowSelf
+						? {
+								type: "self",
+							}
+						: {
+								type: "query",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "",
+									},
+									distance: "any",
+								},
+							},
 					counterUid: "",
 					operation: "add",
 					amount: Number.NaN,
@@ -229,7 +240,18 @@ const readOutcomeAddOptionsFn = (
 					...conditions,
 				}),
 		},
-	];
+	].filter(
+		({ id }) =>
+			allowSelf ||
+			![
+				"replace",
+				"stack",
+				"restore",
+				"remove",
+				"move",
+				"space-inventory",
+			].includes(id),
+	);
 };
 
 export const OutcomeList = ({
@@ -243,10 +265,10 @@ export const OutcomeList = ({
 }) => {
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const {
+		selfItem: ownerItem,
+		definitions: { conditions, ruleSets },
+	} = useLineAuthoring();
 	const items = project.config.itemById;
 
 	const validationIssues = useFormValidationIssues(value);
@@ -276,6 +298,7 @@ export const OutcomeList = ({
 				type: "append",
 				value: outcome,
 			}),
+		ownerItem !== undefined,
 	);
 	return (
 		<section className="grid gap-3">

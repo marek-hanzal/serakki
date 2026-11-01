@@ -90,5 +90,33 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 			});
 		}
 	}
+	for (const [spaceIndex, space] of config.spaces.entries())
+		for (const [lineIndex, line] of space.lines.entries()) {
+			const path = [
+				"spaces",
+				spaceIndex,
+				"lines",
+				lineIndex,
+				"uid",
+			] satisfies DiagnosticPathSchema.Type;
+			const previous = firstLineByUid.get(line.uid);
+			if (previous === undefined) {
+				firstLineByUid.set(line.uid, path);
+				continue;
+			}
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.LineDuplicateUid,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path,
+				source: provenance.spaces,
+				ownerSpaceUid: space.uid,
+				lineUid: line.uid,
+				message: `Line UID ${line.uid} is duplicated across the project.`,
+				paths: [
+					previous,
+					path,
+				],
+			});
+		}
 	return diagnostics;
 };

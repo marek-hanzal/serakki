@@ -1,6 +1,6 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { z } from "zod";
@@ -18,7 +18,7 @@ import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -31,7 +31,7 @@ import { matchesPatternFn } from "~/rule/fn/matchesPatternFn";
 export namespace evaluateConditionFx {
 	export interface Props {
 		readonly conditionUid: IdSchema.Type;
-		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets">;
+		readonly definitions: ConditionDefinitions;
 		readonly origin?: BoardLocationSchema.Type;
 		readonly subjectItemId?: IdSchema.Type;
 		/** Pre-effect context may contain a newborn origin/subject absent from the pinned facts. */
@@ -64,7 +64,7 @@ const readTimeFactLightingFx = Effect.fnUntraced(function* (
 	const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
 	if (atmosphere === undefined)
 		return yield* new ConditionEvaluationError({
-			ownerItemUid: context.definitions.uid,
+			definitionsUid: context.definitions.uid,
 			conditionUid: context.conditionUid,
 			ruleSetUid: context.ruleSetUid,
 			ruleIndex: context.ruleIndex,
@@ -90,7 +90,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 }) {
 	const invalidOriginFn = () =>
 		new ConditionEvaluationError({
-			ownerItemUid: definitions.uid,
+			definitionsUid: definitions.uid,
 			conditionUid,
 			ruleSetUid,
 			ruleIndex,
@@ -113,7 +113,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					Effect.catchTag("CounterEvaluationError", (error) =>
 						Effect.fail(
 							new ConditionEvaluationError({
-								ownerItemUid: definitions.uid,
+								definitionsUid: definitions.uid,
 								conditionUid,
 								ruleSetUid,
 								ruleIndex,
@@ -183,7 +183,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				Effect.gen(function* () {
 					if (subjectItemId === undefined)
 						return yield* new ConditionEvaluationError({
-							ownerItemUid: definitions.uid,
+							definitionsUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
@@ -203,7 +203,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				origin === undefined
 					? Effect.fail(
 							new ConditionEvaluationError({
-								ownerItemUid: definitions.uid,
+								definitionsUid: definitions.uid,
 								conditionUid,
 								ruleSetUid,
 								ruleIndex,
@@ -226,7 +226,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				Effect.gen(function* () {
 					if (origin === undefined)
 						return yield* new ConditionEvaluationError({
-							ownerItemUid: definitions.uid,
+							definitionsUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
@@ -279,7 +279,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				Effect.gen(function* () {
 					if (origin === undefined)
 						return yield* new ConditionEvaluationError({
-							ownerItemUid: definitions.uid,
+							definitionsUid: definitions.uid,
 							conditionUid,
 							ruleSetUid,
 							ruleIndex,
@@ -350,7 +350,7 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 	}
 	if (first === undefined)
 		return yield* new ConditionEvaluationError({
-			ownerItemUid: context.definitions.uid,
+			definitionsUid: context.definitions.uid,
 			conditionUid: context.conditionUid,
 			ruleSetUid: ruleSet.uid,
 			reason: "empty-ruleset",
@@ -362,7 +362,7 @@ const evaluateRuleSetFx = Effect.fnUntraced(function* ({
 const assertRuleOriginFx = Effect.fnUntraced(function* (context: RuleContext) {
 	const failFn = (reason: "missing-origin" | "invalid-origin") =>
 		new ConditionEvaluationError({
-			ownerItemUid: context.definitions.uid,
+			definitionsUid: context.definitions.uid,
 			conditionUid: context.conditionUid,
 			ruleSetUid: context.ruleSetUid,
 			ruleIndex: context.ruleIndex,
@@ -426,7 +426,7 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 		(rule.target.type !== "self" || Object.hasOwn(subject?.counters ?? {}, rule.counterUid));
 	if (definition === undefined || !present)
 		return yield* new ConditionEvaluationError({
-			ownerItemUid: context.definitions.uid,
+			definitionsUid: context.definitions.uid,
 			conditionUid: context.conditionUid,
 			ruleSetUid: context.ruleSetUid,
 			ruleIndex: context.ruleIndex,
@@ -446,14 +446,14 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 }: evaluateConditionFx.Props) {
 	if (subject !== undefined && subject.id !== subjectItemId)
 		return yield* new ConditionEvaluationError({
-			ownerItemUid: definitions.uid,
+			definitionsUid: definitions.uid,
 			conditionUid,
 			reason: "invalid-subject",
 		});
 	const condition = definitions.conditions.find(({ uid }) => uid === conditionUid);
 	if (condition === undefined)
 		return yield* new ConditionEvaluationError({
-			ownerItemUid: definitions.uid,
+			definitionsUid: definitions.uid,
 			conditionUid,
 			reason: "missing-condition",
 		});
@@ -468,14 +468,14 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 		const ruleSet = definitions.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
 		if (ruleSet === undefined)
 			return yield* new ConditionEvaluationError({
-				ownerItemUid: definitions.uid,
+				definitionsUid: definitions.uid,
 				conditionUid,
 				ruleSetUid: reference.ruleSetUid,
 				reason: "missing-ruleset",
 			});
 		if (ruleSet.rules.length === 0)
 			return yield* new ConditionEvaluationError({
-				ownerItemUid: definitions.uid,
+				definitionsUid: definitions.uid,
 				conditionUid,
 				ruleSetUid: ruleSet.uid,
 				reason: "empty-ruleset",
@@ -544,7 +544,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 								)
 									return;
 								return yield* new ConditionEvaluationError({
-									ownerItemUid: definitions.uid,
+									definitionsUid: definitions.uid,
 									conditionUid,
 									ruleSetUid: ruleSet.uid,
 									ruleIndex,
@@ -621,7 +621,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			) {
 				if (subjectItemId === undefined)
 					return yield* new ConditionEvaluationError({
-						ownerItemUid: definitions.uid,
+						definitionsUid: definitions.uid,
 						conditionUid,
 						ruleSetUid: ruleSet.uid,
 						ruleIndex,
@@ -664,7 +664,7 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 	}
 	if (first === undefined)
 		return yield* new ConditionEvaluationError({
-			ownerItemUid: definitions.uid,
+			definitionsUid: definitions.uid,
 			conditionUid,
 			reason: "empty-condition",
 		});

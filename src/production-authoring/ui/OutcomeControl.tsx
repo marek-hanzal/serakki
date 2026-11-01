@@ -1,10 +1,9 @@
-import { useStore } from "@tanstack/react-form";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
@@ -44,10 +43,11 @@ interface OutcomeControlProps {
 export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const project = useStudioProject();
 
-	const { form, outcomeSetIndex, outcomeRollIndex, outcomeIndex } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const {
+		selfItem: ownerItem,
+		definitions: { conditions, ruleSets },
+		selection: { outcomeSetIndex, outcomeRollIndex, outcomeIndex },
+	} = useLineAuthoring();
 	const logic = {
 		conditions,
 		ruleSets,

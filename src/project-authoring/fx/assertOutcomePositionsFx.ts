@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readItemOutcomePositionIssuesFn } from "~/game-config-validation/fn/readItemOutcomePositionIssuesFn";
+import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
-/** Admit edited Items and newly broken bounds, without blocking unrelated unfinished Items. */
+/** Admit edited owners and newly broken bounds, without blocking unrelated unfinished definitions. */
 export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(function* (
 	config: GameConfig,
 	previous: GameConfig,
@@ -14,23 +14,38 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 		!equalProjectValueFn(config.meta.board, previous.meta.board) ||
 		!equalProjectValueFn(config.start.initialSpaceUids, previous.start.initialSpaceUids) ||
 		!equalProjectValueFn(config.spaces, previous.spaces);
-	for (const [itemUid, item] of config.itemById) {
-		const previousItem = previous.itemById.get(itemUid);
+	const owners = [
+		...[
+			...config.itemById,
+		].map(([uid, item]) => ({
+			label: `Item ${uid}`,
+			value: item,
+			previous: previous.itemById.get(uid),
+		})),
+		...config.spaces.map((space) => ({
+			label: `Space ${space.uid}`,
+			value: space,
+			previous: previous.spaces.find(({ uid }) => uid === space.uid),
+		})),
+	];
+	for (const owner of owners) {
+		const item = owner.value;
+		const previousItem = owner.previous;
 		const changed = !equalProjectValueFn(previousItem, item);
 		if (!changed && !boardsChanged) continue;
 		const previousPaths = new Set(
 			!changed && previousItem !== undefined
-				? readItemOutcomePositionIssuesFn(previousItem, previous).map(({ path }) =>
+				? readLineOutcomePositionIssuesFn(previousItem.lines, previous).map(({ path }) =>
 						JSON.stringify(path),
 					)
 				: [],
 		);
-		for (const issue of readItemOutcomePositionIssuesFn(item, config)) {
+		for (const issue of readLineOutcomePositionIssuesFn(item.lines, config)) {
 			if (previousPaths.has(JSON.stringify(issue.path))) continue;
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
 					operation,
-					message: `Item ${itemUid}, ${issue.path.join(".")}: ${issue.message} Project was not saved.`,
+					message: `${owner.label}, ${issue.path.join(".")}: ${issue.message} Project was not saved.`,
 				}),
 			);
 		}

@@ -12,7 +12,9 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import type { GraphLineUse } from "~/graph/type/GraphLineUse";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
@@ -22,6 +24,15 @@ import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 type Source = readonly (string | number)[];
+type DefinitionOwner =
+	| {
+			readonly kind: "item";
+			readonly definition: ItemSchema.Type;
+	  }
+	| {
+			readonly kind: "space";
+			readonly definition: SpaceSchema.Type;
+	  };
 
 const orderFn = (
 	a: {
@@ -33,6 +44,53 @@ const orderFn = (
 ) => {
 	if (a.id === b.id) return 0;
 	return a.id < b.id ? -1 : 1;
+};
+
+const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Space[] => {
+	const uses: GraphLineUse.Space[] = [];
+	for (const type of [
+		"interval",
+		"lifetime",
+	] as const)
+		for (const reference of space[type]?.lines ?? [])
+			uses.push({
+				ownerKind: "space",
+				...match(type)
+					.with("interval", () => ({
+						type: "interval" as const,
+						trigger: "clock-interval" as const,
+					}))
+					.with("lifetime", () => ({
+						type: "lifetime" as const,
+						trigger: "space-lifetime" as const,
+					}))
+					.exhaustive(),
+				uid: readItemLineUseUidFn({
+					type,
+					uid: reference.lineUid,
+				}),
+				lineUid: reference.lineUid,
+				sourceUid: reference.lineUid,
+				weight: reference.weight,
+			});
+	for (const reaction of space.reactions ?? [])
+		for (const reference of reaction.lines)
+			uses.push({
+				ownerKind: "space",
+				type: "reaction",
+				trigger: "condition",
+				uid: readItemLineUseUidFn({
+					type: "reaction",
+					uid: reaction.uid,
+					lineUid: reference.lineUid,
+				}),
+				lineUid: reference.lineUid,
+				sourceUid: reaction.uid,
+				weight: reference.weight,
+				conditionUid: reaction.conditionUid,
+				reactionTitle: reaction.title,
+			});
+	return uses;
 };
 
 /** Compiles occurrences, never availability: even impossible guards and zero-chance rolls are facts. */
@@ -135,6 +193,16 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					...base,
 					title: space?.title ?? key,
 					missing: space === undefined,
+					...(space?.lifetime === undefined
+						? {}
+						: {
+								lifetimeSeconds: space.lifetime.durationMs / 1000,
+							}),
+					...(space?.interval === undefined
+						? {}
+						: {
+								intervalSeconds: space.interval.intervalMs / 1000,
+							}),
 				};
 			})
 			.with("atmosphere", () => {
@@ -233,13 +301,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	];
 	const logicNodeFn = (
 		kind: "ruleset" | "condition" | "influence" | "counter",
-		ownerItemUid: string,
+		ownerUid: string,
 		uid: string,
 		source: Source,
+		ownerKind: "item" | "space" = "item",
 	): string => {
+		const identity =
+			ownerKind === "space"
+				? {
+						ownerSpaceUid: ownerUid,
+					}
+				: {
+						ownerItemUid: ownerUid,
+					};
 		const id = readGraphLogicIdFn({
 			kind,
-			ownerItemUid,
+			...identity,
 			uid,
 		});
 		if (nodes.has(id)) return id;
@@ -249,10 +326,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			influence: "influences",
 			counter: "counters",
 		}[kind];
-		const item = config.itemById.get(ownerItemUid);
+		const item = ownerKind === "item" ? config.itemById.get(ownerUid) : undefined;
+		const definition = ownerKind === "space" ? spaces.get(ownerUid) : item;
 		const entries = match(kind)
-			.with("ruleset", () => item?.ruleSets)
-			.with("condition", () => item?.conditions)
+			.with("ruleset", () => definition?.ruleSets)
+			.with("condition", () => definition?.conditions)
 			.with("influence", () => item?.influences)
 			.with("counter", () => item?.counters)
 			.exhaustive();
@@ -261,7 +339,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		nodes.set(id, {
 			id,
 			kind,
-			ownerItemUid,
+			...identity,
 			localUid: uid,
 			title: entry?.title ?? uid,
 			missing: entry === undefined,
@@ -269,8 +347,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				entry === undefined
 					? source
 					: [
-							"items",
-							ownerItemUid,
+							...(ownerKind === "space"
+								? [
+										"spaces",
+										(config.spaces ?? []).findIndex(
+											(space) => space.uid === ownerUid,
+										),
+									]
+								: [
+										"items",
+										ownerUid,
+									]),
 							field,
 							index,
 						],
@@ -398,9 +485,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				owner,
 				logicNodeFn(
 					"condition",
-					owner.slice("item:".length),
+					owner.slice(owner.startsWith("space:") ? "space:".length : "item:".length),
 					gates[outcomeConditionField],
 					source,
+					owner.startsWith("space:") ? "space" : "item",
 				),
 				kind,
 				source,
@@ -820,39 +908,83 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	/** Emits one authored use; collection order and candidate-pool selection are separate concerns. */
 	const compileLineUseFactsFn = ({
-		item,
+		authored,
 		line,
 		execution,
 		source,
 		owner,
 		base,
 	}: {
-		item: ItemSchema.Type;
+		authored: DefinitionOwner;
 		line: LineSchema.Type;
-		execution: ItemLineUse | undefined;
+		execution: GraphLineUse | undefined;
 		source: Source;
 		owner: string;
 		base: Source;
 	}) => {
+		const definition = authored.definition;
+		const ownerKind = authored.kind;
+		const authoredItem = match(authored)
+			.with(
+				{
+					kind: "item",
+				},
+				({ definition }) => definition,
+			)
+			.otherwise(() => undefined);
 		const id = JSON.stringify(
-			match(execution)
+			match({
+				ownerKind,
+				execution,
+			})
 				.with(
 					{
-						type: P.union("reaction", "merge"),
+						ownerKind: "space",
+						execution: P.nonNullable,
 					},
-					({ uid }) => [
+					({ execution }) => [
 						"line-execution",
-						item.uid,
-						uid,
+						"space",
+						definition.uid,
+						execution.uid,
 					],
 				)
-				.with(undefined, () => [
-					"line",
-					line.uid,
-				])
-				.otherwise(({ uid }) => [
+				.with(
+					{
+						ownerKind: "space",
+						execution: undefined,
+					},
+					() => [
+						"line",
+						"space",
+						definition.uid,
+						line.uid,
+					],
+				)
+				.with(
+					{
+						execution: {
+							type: P.union("reaction", "merge"),
+						},
+					},
+					({ execution }) => [
+						"line-execution",
+						definition.uid,
+						execution.uid,
+					],
+				)
+				.with(
+					{
+						execution: undefined,
+					},
+					() => [
+						"line",
+						line.uid,
+					],
+				)
+				.otherwise(({ execution }) => [
 					"line-execution",
-					uid ?? line.uid,
+					execution?.uid ?? line.uid,
 				]),
 		);
 		const executionSource = match(execution)
@@ -863,14 +995,16 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					type: "merge",
 				},
 				({ sourceUid, mergeBranch, lineUid }) => {
-					const index = (item.merge ?? []).findIndex(({ uid }) => uid === sourceUid);
+					const index = (authoredItem?.merge ?? []).findIndex(
+						({ uid }) => uid === sourceUid,
+					);
 					const branch = mergeBranch === "dragged" ? "dragged" : "receiver";
 					return [
 						...base,
 						"merge",
 						index,
 						branch,
-						(item.merge?.[index]?.[branch] ?? []).findIndex(
+						(authoredItem?.merge?.[index]?.[branch] ?? []).findIndex(
 							(ref) => ref.lineUid === lineUid,
 						),
 					];
@@ -884,7 +1018,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					...base,
 					"production",
 					"lines",
-					(item.production?.lines ?? []).findIndex(
+					(authoredItem?.production?.lines ?? []).findIndex(
 						({ uid }) => uid === execution.sourceUid,
 					),
 				],
@@ -894,13 +1028,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					type: "reaction",
 				},
 				({ sourceUid, lineUid }) => {
-					const index = (item.reactions ?? []).findIndex(({ uid }) => uid === sourceUid);
+					const index = (definition.reactions ?? []).findIndex(
+						({ uid }) => uid === sourceUid,
+					);
 					return [
 						...base,
 						"reactions",
 						index,
 						"lines",
-						item.reactions?.[index]?.lines.findIndex(
+						definition.reactions?.[index]?.lines.findIndex(
 							(reference) => reference.lineUid === lineUid,
 						) ?? -1,
 					];
@@ -910,7 +1046,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...base,
 				execution.type,
 				"lines",
-				(item[execution.type]?.lines ?? []).findIndex(
+				(definition[execution.type]?.lines ?? []).findIndex(
 					({ lineUid }) => lineUid === line.uid,
 				),
 			]);
@@ -920,7 +1056,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				{
 					type: "merge",
 				},
-				({ sourceUid }) => item.merge?.find(({ uid }) => uid === sourceUid),
+				({ sourceUid }) => authoredItem?.merge?.find(({ uid }) => uid === sourceUid),
 			)
 			.otherwise(() => undefined);
 		const unknownIncomingSelf = isMatching(
@@ -931,16 +1067,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			},
 			execution,
 		);
-		const selfSubjects = unknownIncomingSelf
-			? []
-			: readItemLineSubjectsFn({
-					item,
-					lineUid: line.uid,
-					items: [
-						...config.itemById.values(),
-					],
-					executionUid: execution?.uid,
-				}).map(({ uid }) => `item:${uid}`);
+		const selfSubjects =
+			unknownIncomingSelf || authoredItem === undefined
+				? []
+				: readItemLineSubjectsFn({
+						item: authoredItem,
+						lineUid: line.uid,
+						items: [
+							...config.itemById.values(),
+						],
+						executionUid: execution?.uid,
+					}).map(({ uid }) => `item:${uid}`);
 		operationFn({
 			id,
 			owner,
@@ -965,7 +1102,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			const targetPath = selectorSourceFn(merge.target, [
 				...base,
 				"merge",
-				item.merge?.findIndex(({ uid }) => uid === merge.uid) ?? -1,
+				authoredItem?.merge?.findIndex(({ uid }) => uid === merge.uid) ?? -1,
 				"target",
 			]);
 			for (const target of selectorNodesFn(merge.target, targetPath))
@@ -991,7 +1128,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			edgeFn(
 				owner,
-				logicNodeFn("condition", item.uid, execution.conditionUid, triggerSource),
+				logicNodeFn(
+					"condition",
+					definition.uid,
+					execution.conditionUid,
+					triggerSource,
+					ownerKind,
+				),
 				"reaction-condition",
 				triggerSource,
 				id,
@@ -1070,7 +1213,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			edgeFn(
 				owner,
-				logicNodeFn("condition", item.uid, line[conditionField], conditionSource),
+				logicNodeFn(
+					"condition",
+					definition.uid,
+					line[conditionField],
+					conditionSource,
+					ownerKind,
+				),
 				"line-condition",
 				conditionSource,
 				id,
@@ -1095,7 +1244,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				];
 				edgeFn(
 					owner,
-					logicNodeFn("condition", item.uid, execution[conditionField], conditionSource),
+					logicNodeFn(
+						"condition",
+						definition.uid,
+						execution[conditionField],
+						conditionSource,
+					),
 					"line-condition",
 					conditionSource,
 					id,
@@ -1113,7 +1267,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			edgeFn(
 				owner,
-				logicNodeFn("influence", item.uid, influenceUid, influenceSource),
+				logicNodeFn("influence", definition.uid, influenceUid, influenceSource),
 				"line-influence",
 				influenceSource,
 				id,
@@ -1151,7 +1305,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					]
 				: uses)
 				compileLineUseFactsFn({
-					item,
+					authored: {
+						kind: "item",
+						definition: item,
+					},
 					line,
 					execution,
 					source,
@@ -1201,7 +1358,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				});
 		}
 	};
-	const compileItemScheduleFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
+	const compileScheduleFactsFn = (
+		item: Pick<ItemSchema.Type, "interval" | "lifetime">,
+		owner: string,
+		base: Source,
+	) => {
 		if (item.lifetime !== undefined) {
 			const source = [
 				...base,
@@ -1235,15 +1396,25 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			});
 		}
 	};
-	const compileItemLogicFactsFn = (item: ItemSchema.Type, base: Source) => {
-		for (const [index, counter] of (item.counters ?? []).entries()) {
+	const compileOwnerLogicFactsFn = (authored: DefinitionOwner, base: Source) => {
+		const definition = authored.definition;
+		const ownerKind = authored.kind;
+		const authoredItem = match(authored)
+			.with(
+				{
+					kind: "item",
+				},
+				({ definition }) => definition,
+			)
+			.otherwise(() => undefined);
+		for (const [index, counter] of (authoredItem?.counters ?? []).entries()) {
 			const source = [
 				...base,
 				"counters",
 				index,
 			];
-			const counterNode = logicNodeFn("counter", item.uid, counter.uid, source);
-			edgeFn(`item:${item.uid}`, counterNode, "item-counter", source);
+			const counterNode = logicNodeFn("counter", definition.uid, counter.uid, source);
+			edgeFn(`item:${definition.uid}`, counterNode, "item-counter", source);
 			for (const [influenceIndex, influenceUid] of (counter.influences ?? []).entries()) {
 				const referenceSource = [
 					...source,
@@ -1252,7 +1423,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				];
 				edgeFn(
 					counterNode,
-					logicNodeFn("influence", item.uid, influenceUid, referenceSource),
+					logicNodeFn("influence", definition.uid, influenceUid, referenceSource),
 					"counter-influence",
 					referenceSource,
 					undefined,
@@ -1262,12 +1433,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				);
 			}
 		}
-		for (const [index, ruleSet] of item.ruleSets.entries()) {
-			const owner = logicNodeFn("ruleset", item.uid, ruleSet.uid, [
-				...base,
-				"ruleSets",
-				index,
-			]);
+		for (const [index, ruleSet] of definition.ruleSets.entries()) {
+			const owner = logicNodeFn(
+				"ruleset",
+				definition.uid,
+				ruleSet.uid,
+				[
+					...base,
+					"ruleSets",
+					index,
+				],
+				ownerKind,
+			);
 			for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
 				match(rule)
 					.with(
@@ -1319,13 +1496,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								type: "self",
 							},
 							() =>
-								readItemRuleSetSubjectsFn({
-									item,
-									items: [
-										...config.itemById.values(),
-									],
-									ruleSetUid: ruleSet.uid,
-								}).map(({ uid }) => uid),
+								authoredItem === undefined
+									? []
+									: readItemRuleSetSubjectsFn({
+											item: authoredItem,
+											items: [
+												...config.itemById.values(),
+											],
+											ruleSetUid: ruleSet.uid,
+										}).map(({ uid }) => uid),
 						)
 						.with(
 							{
@@ -1451,12 +1630,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					});
 			}
 		}
-		for (const [index, condition] of item.conditions.entries()) {
-			const owner = logicNodeFn("condition", item.uid, condition.uid, [
-				...base,
-				"conditions",
-				index,
-			]);
+		for (const [index, condition] of definition.conditions.entries()) {
+			const owner = logicNodeFn(
+				"condition",
+				definition.uid,
+				condition.uid,
+				[
+					...base,
+					"conditions",
+					index,
+				],
+				ownerKind,
+			);
 			for (const [referenceIndex, reference] of condition.ruleSets.entries()) {
 				const source = [
 					...base,
@@ -1468,7 +1653,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				];
 				edgeFn(
 					owner,
-					logicNodeFn("ruleset", item.uid, reference.ruleSetUid, source),
+					logicNodeFn("ruleset", definition.uid, reference.ruleSetUid, source, ownerKind),
 					"condition-ruleset",
 					source,
 					undefined,
@@ -1478,8 +1663,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				);
 			}
 		}
-		for (const [index, influence] of item.influences.entries()) {
-			const owner = logicNodeFn("influence", item.uid, influence.uid, [
+		for (const [index, influence] of (authoredItem?.influences ?? []).entries()) {
+			const owner = logicNodeFn("influence", definition.uid, influence.uid, [
 				...base,
 				"influences",
 				index,
@@ -1492,7 +1677,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			edgeFn(
 				owner,
-				logicNodeFn("condition", item.uid, influence.conditionUid, source),
+				logicNodeFn("condition", definition.uid, influence.conditionUid, source),
 				"influence-condition",
 				source,
 			);
@@ -1529,12 +1714,55 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"items",
 			key,
 		];
-		compileItemLogicFactsFn(item, base);
+		compileOwnerLogicFactsFn(
+			{
+				kind: "item",
+				definition: item,
+			},
+			base,
+		);
 		compileItemLineFactsFn(item, owner, base);
 		compileItemMergeFactsFn(item, owner, base);
-		compileItemScheduleFactsFn(item, owner, base);
+		compileScheduleFactsFn(item, owner, base);
 	}
 	for (const [index, space] of (config.spaces ?? []).entries()) {
+		const owner = `space:${space.uid}`;
+		const base: Source = [
+			"spaces",
+			index,
+		];
+		compileOwnerLogicFactsFn(
+			{
+				kind: "space",
+				definition: space,
+			},
+			base,
+		);
+		compileScheduleFactsFn(space, owner, base);
+		const executions = readSpaceLineUsesFn(space);
+		for (const [lineIndex, line] of space.lines.entries()) {
+			const uses = executions.filter((use) => use.lineUid === line.uid);
+			for (const execution of uses.length === 0
+				? [
+						undefined,
+					]
+				: uses)
+				compileLineUseFactsFn({
+					authored: {
+						kind: "space",
+						definition: space,
+					},
+					line,
+					execution,
+					source: [
+						...base,
+						"lines",
+						lineIndex,
+					],
+					owner,
+					base,
+				});
+		}
 		const atmosphereSource = [
 			"spaces",
 			index,

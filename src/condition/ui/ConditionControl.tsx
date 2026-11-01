@@ -1,6 +1,5 @@
 import { useCallback, useMemo, type ReactNode } from "react";
-import { useStore } from "@tanstack/react-form";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
@@ -16,7 +15,7 @@ interface ConditionControlProps {
 	readonly onChangeFn: (conditionUid: IdSchema.Type) => void;
 }
 
-/** Selects from the current Item draft; its compiled tooltip describes requirements without editing them. */
+/** Selects from the current owner draft; its compiled tooltip describes requirements without editing them. */
 export const ConditionControl = ({
 	label,
 	description,
@@ -25,10 +24,10 @@ export const ConditionControl = ({
 	onBlurFn,
 	onChangeFn,
 }: ConditionControlProps) => {
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
-	const conditions = ownerItem.conditions;
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
+	const {
+		selfItem: ownerItem,
+		definitions: { conditions, ruleSets },
+	} = useLineAuthoring();
 	const options = useMemo(
 		() =>
 			conditions.map((condition) => ({

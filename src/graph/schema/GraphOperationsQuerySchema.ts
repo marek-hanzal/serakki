@@ -137,7 +137,12 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 					"receiver",
 				])
 				.optional(),
-			trigger: LineTriggerEnumSchema.optional(),
+			trigger: z
+				.union([
+					LineTriggerEnumSchema,
+					z.literal("space-lifetime"),
+				])
+				.optional(),
 			terminationCause: LineUseCauseSchema.optional(),
 			default: z.boolean().optional(),
 			showConditionUid: IdSchema.optional(),

@@ -1,0 +1,52 @@
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
+import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
+import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
+
+/** One Space Save validates its own references and identities while unfinished peers remain editable. */
+export const readSpaceAuthoringIssuesFn = (
+	space: SpaceSchema.Type,
+	config: GameConfig,
+): StudioFormValidationIssue[] => {
+	const existingIndex = config.spaces.findIndex(({ uid }) => uid === space.uid);
+	const index = existingIndex === -1 ? config.spaces.length : existingIndex;
+	const candidate = {
+		...config,
+		spaces:
+			existingIndex === -1
+				? [
+						...config.spaces,
+						space,
+					]
+				: config.spaces.map((entry) => (entry.uid === space.uid ? space : entry)),
+	};
+	const provenance = {
+		itemSourceById: new Map<string, string>(),
+	};
+	const issues: StudioFormValidationIssue[] = [];
+	for (const diagnostic of [
+		...validateConfigReferencesFn({
+			config: candidate,
+			provenance,
+		}),
+		...validateItemLineUidsFn({
+			config: candidate,
+			provenance,
+		}),
+	]) {
+		if (diagnostic.severity !== "error") continue;
+		const path =
+			diagnostic.code === "line:duplicate-uid"
+				? diagnostic.paths.find((path) => path[0] === "spaces" && path[1] === index)
+				: diagnostic.path;
+		if (path?.[0] !== "spaces" || path[1] !== index) continue;
+		issues.push({
+			path: path.slice(2),
+			message: diagnostic.message,
+		});
+	}
+	issues.push(...readLineOutcomePositionIssuesFn(space.lines, candidate));
+	return issues;
+};

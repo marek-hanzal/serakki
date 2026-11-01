@@ -82,7 +82,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 		}
 		const selected = yield* selectImmediateLineFx({
 			definitions: owner.item,
-			item: subject,
+			subjectItemId: subject.id,
 			candidates,
 			origin: subject.location,
 			runtime,

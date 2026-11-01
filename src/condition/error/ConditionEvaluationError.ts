@@ -3,7 +3,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** A definition-local Condition requires complete definitions and its caller-supplied context. */
 export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluationError")<{
-	readonly ownerItemUid: IdSchema.Type;
+	readonly definitionsUid: IdSchema.Type;
 	readonly conditionUid: IdSchema.Type;
 	readonly ruleSetUid?: IdSchema.Type;
 	readonly ruleIndex?: number;

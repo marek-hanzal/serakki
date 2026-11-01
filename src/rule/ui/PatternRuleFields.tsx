@@ -1,12 +1,11 @@
-import { useStore } from "@tanstack/react-form";
-import { Box, Plus, SquareDashed } from "lucide-react";
+import { Box, Plus, SquareDashed, MapPin } from "lucide-react";
 import { useState } from "react";
 import { match, P } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioSelectorThumbnail } from "~/authoring-form/ui/StudioSelectorThumbnail";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { BoardGridSlotClassName } from "~/board-authoring/constant/BoardGridSlotClassName";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
@@ -29,17 +28,18 @@ export const PatternRuleFields = ({
 	onChangeFn,
 }: {
 	readonly value: PatternRuleSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid">;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: PatternRuleSchema.Type) => void;
 }) => {
 	const project = useStudioProject();
-	const { form } = useFormSession();
-	const draftMaterialUid = useStore(form.store, ({ values }) =>
-		values.uid === ownerItem.uid ? values.artwork.materialUid : undefined,
-	);
+	const { selfItem } = useLineAuthoring();
+	const draftMaterialUid =
+		selfItem?.uid === ownerItem?.uid ? selfItem?.artwork.materialUid : undefined;
 	const originMaterialUid =
-		draftMaterialUid ?? project.config.itemById.get(ownerItem.uid)?.artwork.materialUid ?? "";
+		draftMaterialUid ??
+		project.config.itemById.get(ownerItem?.uid ?? "")?.artwork.materialUid ??
+		"";
 	const [selectedPosition, setSelectedPositionFn] = useState({
 		dx: 0,
 		dy: -1,
@@ -124,13 +124,21 @@ export const PatternRuleFields = ({
 									key={key}
 									className={BoardGridSlotClassName}
 									{...attributes}
-									title="Origin — This Item"
+									title={
+										ownerItem === undefined
+											? "Space origin"
+											: "Origin — This Item"
+									}
 								>
-									<StudioItemThumbnail
-										className="absolute inset-[11%] size-[78%] border-0 bg-transparent"
-										materialUid={originMaterialUid}
-										size="sm"
-									/>
+									{ownerItem === undefined ? (
+										<MapPin className="size-6 text-accent" />
+									) : (
+										<StudioItemThumbnail
+											className="absolute inset-[11%] size-[78%] border-0 bg-transparent"
+											materialUid={originMaterialUid}
+											size="sm"
+										/>
+									)}
 									<span className="absolute inset-x-0 bottom-0 bg-canvas/85 px-1 py-0.5 text-center text-xs font-semibold text-foreground">
 										Origin
 									</span>

@@ -1,3 +1,4 @@
+import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { SpaceHelp } from "~/space-authoring/ui/SpaceHelp";
 
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -12,7 +13,7 @@ import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 
 type SpaceSectionBarProps = useSpaceSectionBarController.Props & {
 	readonly actions?: ReactNode;
-	readonly section: "general" | "board" | "atmosphere" | "delete";
+	readonly section: SpaceSection | "delete";
 };
 
 export const SpaceSectionBar = (props: SpaceSectionBarProps) => {

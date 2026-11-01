@@ -27,6 +27,8 @@ vi.mock("~/condition/ui/ConditionControl", () => ({
 	ConditionControl: () => null,
 }));
 
+import { constantConditions } from "~test/condition/support/constantConditions";
+import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -55,12 +57,26 @@ it("retains partial origin edits until both coordinates validate and removes the
 	const renderFn = async () =>
 		act(async () =>
 			root.render(
-				<OutcomeFields
-					value={current}
-					onChangeFn={(value) => {
-						current = value;
+				<LineAuthoringContext
+					value={{
+						definitions: {
+							uid: "author",
+							ruleSets: constantConditions.ruleSets,
+							conditions: constantConditions.conditions,
+						},
+						values: current,
+						validationIssues: [],
+						submissionAttempts: 0,
+						selection: {},
 					}}
-				/>,
+				>
+					<OutcomeFields
+						value={current}
+						onChangeFn={(value) => {
+							current = value;
+						}}
+					/>
+				</LineAuthoringContext>,
 			),
 		);
 	const readInputFn = (label: string) => {

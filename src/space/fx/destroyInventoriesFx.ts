@@ -79,6 +79,15 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 			: undefined;
 	const draft: RuntimeSchema.Type = {
 		...runtime,
+		...(runtime.spaceExecutionByInstance === undefined
+			? {}
+			: {
+					spaceExecutionByInstance: Object.fromEntries(
+						Object.entries(runtime.spaceExecutionByInstance).filter(
+							([key]) => !spaces.has(key),
+						),
+					),
+				}),
 		...(runtime.atmosphereBySpace === undefined
 			? {}
 			: {

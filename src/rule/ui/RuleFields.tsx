@@ -226,14 +226,17 @@ export const readRuleLabelFn = (rule: RuleSchema.Type): string => {
 /** The creation menu owns type choice; an existing Rule keeps its primitive type. */
 export const readRuleAddOptionsFn = (
 	onSelectFn: (rule: RuleSchema.Type) => void,
+	allowSelf = true,
 ): readonly ActionMenuOption[] =>
-	ruleTypes.map(({ value, label, description, icon }) => ({
-		id: value,
-		label,
-		description,
-		icon,
-		onSelectFn: () => onSelectFn(createRuleFn(value)),
-	}));
+	ruleTypes
+		.filter(({ value }) => allowSelf || (value !== "in-stack" && value !== "counter-self"))
+		.map(({ value, label, description, icon }) => ({
+			id: value,
+			label,
+			description,
+			icon,
+			onSelectFn: () => onSelectFn(createRuleFn(value)),
+		}));
 
 const RulePredicateFields = ({
 	value,
@@ -242,7 +245,7 @@ const RulePredicateFields = ({
 	validationIssues,
 }: {
 	readonly value: RuleSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) =>
@@ -569,7 +572,7 @@ export const RuleFields = ({
 	validationIssues = [],
 }: {
 	readonly value: RuleSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {

@@ -21,7 +21,7 @@ export type GraphDiscoveryOperation = {
 			readonly reactionConditionUid?: string;
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
-			readonly trigger?: LineTriggerEnumSchema.Type;
+			readonly trigger?: LineTriggerEnumSchema.Type | "space-lifetime";
 			readonly terminationCause?: LineUseCauseSchema.Type;
 			readonly weight?: number;
 			readonly showConditionUid?: string;

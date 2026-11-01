@@ -52,9 +52,11 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 				code: "production:multiple-selections",
 			},
 			(diagnostic) => {
-				return [
-					diagnostic.ownerItemUid,
-				];
+				return diagnostic.ownerItemUid === undefined
+					? []
+					: [
+							diagnostic.ownerItemUid,
+						];
 			},
 		)
 		.with(

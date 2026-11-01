@@ -14,7 +14,7 @@ export const applyCounterInputPlanFx = Effect.fn("applyCounterInputPlanFx")(func
 	runtime,
 }: {
 	readonly plan: InputRun.CounterPlan;
-	readonly ownerItemId: string;
+	readonly ownerItemId?: string;
 	readonly executionUid: string;
 	readonly inputIndex: number;
 	readonly runtime: RuntimeSchema.Type;

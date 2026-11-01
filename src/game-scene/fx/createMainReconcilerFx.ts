@@ -808,7 +808,10 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					event.type === GameEventEnumSchema.enum.ItemPlaced
 				) {
 					const item = nextById.get(event.itemId);
-					const origin = actorStore.actors.get(event.originItemId);
+					const origin =
+						event.originItemId === undefined
+							? undefined
+							: actorStore.actors.get(event.originItemId);
 					if (
 						item === undefined ||
 						item.itemUid !== event.itemUid ||
@@ -825,6 +828,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					}
 					// A departing owner still anchors its outputs; its own slot keeps the replacement crossfade.
 					if (
+						event.originItemId !== undefined &&
 						!nextById.has(event.originItemId) &&
 						isSameTileActorLocationFn(origin.item.location, item.location)
 					)

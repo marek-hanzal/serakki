@@ -63,7 +63,7 @@ export const readItemReactionsFx = Effect.fn("readItemReactionsFx")(function* ({
 		const condition = item.conditions.find(({ uid }) => uid === reaction.conditionUid);
 		if (condition === undefined)
 			return yield* new ConditionEvaluationError({
-				ownerItemUid: item.uid,
+				definitionsUid: item.uid,
 				conditionUid: reaction.conditionUid,
 				reason: "missing-condition",
 			});

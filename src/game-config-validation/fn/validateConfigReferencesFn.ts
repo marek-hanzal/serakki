@@ -1,7 +1,8 @@
 import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
-import { readItemSpaceReferencesFn } from "~/game-config-validation/fn/readItemSpaceReferencesFn";
+import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { isMatching, match, P } from "ts-pattern";
 
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
@@ -214,7 +215,7 @@ const validateOutcomeConditionsFn = ({
 	path,
 	source,
 }: {
-	item: ItemSchema.Type;
+	item: Pick<ItemSchema.Type, "conditions">;
 	gates: OutcomeConditionsSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -241,17 +242,14 @@ const validateOutcomeConditionsFn = ({
 /** Counter references keep the selected definition namespace explicit, including queries. */
 const validateCounterReferenceFn = ({
 	config,
-	item,
-	selfItems = [
-		item,
-	],
+	selfItems = [],
 	target,
 	counterUid,
 	path,
 	source,
 }: {
 	readonly config: GameConfig;
-	readonly item: ItemSchema.Type;
+	readonly item?: Pick<ItemSchema.Type, "conditions">;
 	readonly selfItems?: readonly ItemSchema.Type[];
 	readonly target: CounterTargetSchema.Type;
 	readonly counterUid: string;
@@ -312,7 +310,7 @@ const validateOutcomeFn = ({
 	source,
 }: {
 	config: GameConfig;
-	item: ItemSchema.Type;
+	item: Pick<ItemSchema.Type, "conditions">;
 	drop: OutcomeSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
 	path: DiagnosticPathSchema.Type;
@@ -408,7 +406,7 @@ const validateOutcomeReferencesFn = ({
 	source,
 }: {
 	config: GameConfig;
-	item: ItemSchema.Type;
+	item: Pick<ItemSchema.Type, "conditions">;
 	outcome: OutcomeTableSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
 	path: DiagnosticPathSchema.Type;
@@ -852,6 +850,258 @@ const validateItemLineUsesFn = ({
 	return diagnostics;
 };
 
+/** Space supplies local definitions and query targets, never an Item-shaped subject. */
+const validateSpaceReferencesFn = ({
+	config,
+	space,
+	path,
+	source,
+}: {
+	readonly config: GameConfig;
+	readonly space: SpaceSchema.Type;
+	readonly path: DiagnosticPathSchema.Type;
+	readonly source?: string;
+}): GameDiagnosticsSchema.Type => {
+	const diagnostics: GameDiagnosticsSchema.Type = [];
+	const missingFn = (
+		reference: DiagnosticRecordEntityEnumSchema.Type,
+		referenceId: string,
+		relativePath: DiagnosticPathSchema.Type,
+	) =>
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				...path,
+				...relativePath,
+			],
+			source,
+			reference,
+			referenceId,
+			message: `Space ${space.title} references missing ${reference} ${referenceId}.`,
+		});
+	const conditionFn = (uid: string, relativePath: DiagnosticPathSchema.Type) => {
+		if (!space.conditions.some((entry) => entry.uid === uid))
+			missingFn(DiagnosticRecordEntityEnumSchema.enum.Condition, uid, relativePath);
+	};
+	for (const [setIndex, set] of space.ruleSets.entries())
+		for (const [ruleIndex, rule] of set.rules.entries()) {
+			const rulePath = [
+				...path,
+				"ruleSets",
+				setIndex,
+				"rules",
+				ruleIndex,
+			];
+			match(rule)
+				.with(
+					{
+						type: "time-fact",
+					},
+					({ atmosphereUid }) => {
+						if (!config.atmospheres.some(({ uid }) => uid === atmosphereUid))
+							missingFn(
+								DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+								atmosphereUid,
+								[
+									"ruleSets",
+									setIndex,
+									"rules",
+									ruleIndex,
+									"atmosphereUid",
+								],
+							);
+					},
+				)
+				.with(
+					{
+						type: "counter",
+					},
+					(rule) =>
+						diagnostics.push(
+							...validateCounterReferenceFn({
+								config,
+								target: rule.target,
+								counterUid: rule.counterUid,
+								path: rulePath,
+								source,
+							}),
+						),
+				)
+				.with(
+					{
+						type: P.union("exists", "count", "range"),
+					},
+					({ query }) =>
+						diagnostics.push(
+							...validateSelectorReferenceFn({
+								config,
+								selector: query.selector,
+								path: [
+									...rulePath,
+									"query",
+									"selector",
+								],
+								source,
+							}),
+						),
+				)
+				.with(
+					{
+						type: "pattern",
+					},
+					({ cells }) => {
+						for (const [cellIndex, cell] of cells.entries())
+							match(cell.expect)
+								.with("empty", "occupied", () => undefined)
+								.otherwise((selector) =>
+									diagnostics.push(
+										...validateSelectorReferenceFn({
+											config,
+											selector,
+											path: [
+												...rulePath,
+												"cells",
+												cellIndex,
+												"expect",
+											],
+											source,
+										}),
+									),
+								);
+					},
+				)
+				.otherwise(() => undefined);
+		}
+	for (const [conditionIndex, condition] of space.conditions.entries())
+		for (const [index, reference] of condition.ruleSets.entries())
+			if (!space.ruleSets.some(({ uid }) => uid === reference.ruleSetUid))
+				missingFn(DiagnosticRecordEntityEnumSchema.enum.RuleSet, reference.ruleSetUid, [
+					"conditions",
+					conditionIndex,
+					"ruleSets",
+					index,
+					"ruleSetUid",
+				]);
+	const references = [
+		...(space.reactions ?? []).flatMap((reaction, index) => {
+			conditionFn(reaction.conditionUid, [
+				"reactions",
+				index,
+				"conditionUid",
+			]);
+			return reaction.lines.map((reference, lineIndex) => ({
+				...reference,
+				path: [
+					"reactions",
+					index,
+					"lines",
+					lineIndex,
+					"lineUid",
+				],
+			}));
+		}),
+		...(
+			[
+				"interval",
+				"lifetime",
+			] as const
+		).flatMap((type) =>
+			(space[type]?.lines ?? []).map((reference, index) => ({
+				...reference,
+				path: [
+					type,
+					"lines",
+					index,
+					"lineUid",
+				],
+			})),
+		),
+	];
+	for (const reference of references)
+		if (!space.lines.some(({ uid }) => uid === reference.lineUid))
+			missingFn(
+				DiagnosticRecordEntityEnumSchema.enum.Line,
+				reference.lineUid,
+				reference.path,
+			);
+	for (const [lineIndex, line] of space.lines.entries()) {
+		const linePath = [
+			...path,
+			"lines",
+			lineIndex,
+		];
+		for (const field of LineConditionFields)
+			conditionFn(line[field], [
+				"lines",
+				lineIndex,
+				field,
+			]);
+		for (const [inputIndex, input] of line.input.entries()) {
+			const inputPath = [
+				...linePath,
+				"input",
+				inputIndex,
+			];
+			diagnostics.push(
+				...match(input)
+					.with(
+						{
+							type: "materials",
+						},
+						({ query }) =>
+							validateSelectorReferenceFn({
+								config,
+								selector: query.selector,
+								path: [
+									...inputPath,
+									"query",
+									"selector",
+								],
+								source,
+							}),
+					)
+					.with(
+						{
+							type: "counter",
+						},
+						(input) =>
+							validateCounterReferenceFn({
+								config,
+								target: input.target,
+								counterUid: input.counterUid,
+								path: inputPath,
+								source,
+							}),
+					)
+					.exhaustive(),
+			);
+		}
+		if (line.outcome === undefined) continue;
+		diagnostics.push(
+			...validateOutcomeReferencesFn({
+				config,
+				item: space,
+				selfItems: [],
+				outcome: line.outcome,
+				path: [
+					...linePath,
+					"outcome",
+				],
+				source,
+			}),
+		);
+	}
+	for (const reference of readAuthoredSpaceReferencesFn(space))
+		if (!config.spaces.some(({ uid }) => uid === reference.spaceUid))
+			missingFn(
+				DiagnosticRecordEntityEnumSchema.enum.Space,
+				reference.spaceUid,
+				reference.path,
+			);
+	return diagnostics;
+};
+
 export namespace validateConfigReferencesFn {
 	export interface Props {
 		config: GameConfig;
@@ -895,6 +1145,17 @@ export const validateConfigReferencesFn = ({
 		});
 
 	for (const [spaceIndex, space] of (config.spaces ?? []).entries()) {
+		diagnostics.push(
+			...validateSpaceReferencesFn({
+				config,
+				space,
+				path: [
+					"spaces",
+					spaceIndex,
+				],
+				source: provenance.spaces,
+			}),
+		);
 		if (!config.atmospheres.some(({ uid }) => uid === space.atmosphereUid))
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
@@ -980,7 +1241,7 @@ export const validateConfigReferencesFn = ({
 				source,
 			}),
 		);
-		for (const reference of readItemSpaceReferencesFn(item)) {
+		for (const reference of readAuthoredSpaceReferencesFn(item)) {
 			if (config.spaces?.some(({ uid }) => uid === reference.spaceUid)) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,

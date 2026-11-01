@@ -1,3 +1,4 @@
+import { SpaceExecutionStateSchema } from "~/space/schema/SpaceExecutionStateSchema";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { SpaceUidByInstanceSchema } from "~/game-runtime/schema/SpaceUidByInstanceSchema";
 import { z } from "zod";
@@ -38,6 +39,7 @@ export const RuntimeSchema = z
 			"The active named background playlist; absence selects the global Music playlist.",
 		),
 		spaceUidByInstance: SpaceUidByInstanceSchema,
+		spaceExecutionByInstance: z.record(IdSchema, SpaceExecutionStateSchema).optional(),
 		items: z
 			.array(RuntimeItemSchema)
 			.describe("Every hydrated live item currently owned by the runtime."),

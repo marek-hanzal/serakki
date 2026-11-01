@@ -30,6 +30,12 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 	let type: "success" | "noop" = "noop";
 	for (const outcome of roll.outcome) {
 		if (!Object.hasOwn(draft.spaceUidByInstance, roll.origin.space)) break;
+		if (
+			roll.spaceExecution !== undefined &&
+			draft.spaceExecutionByInstance?.[roll.spaceExecution.space]?.generation !==
+				roll.spaceExecution.generation
+		)
+			break;
 		const applied = yield* applyOutcomeFx({
 			outcome,
 			origin: roll.placementOrigin ?? roll.origin,

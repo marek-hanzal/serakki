@@ -29,7 +29,9 @@ Pattern Rules contribute one `rule-reference` occurrence per selected definition
 
 ## Facts and identities
 
-Time-fact Rules create one `rule-atmosphere` edge from the exact Item-owned RuleSet to the selected Atmosphere. Each occurrence retains its exact `rules[ruleIndex].atmosphereUid` source, `timeFact`, NOT and Rule index; repeated references remain separate. This is a definition-level calendar reference, independent of Space assignments, with no operation, fact node, Item producer or runtime evaluation. Complete RuleSet JSON retains both `atmosphereUid` and `fact`.
+Space definitions own local Lines, RuleSets, Conditions and Reaction headers too. Their operations use the exact `space:<UID>` owner; Line uses qualify that owner in operation identity. Space logic IDs encode `["space", ownerSpaceUid, localUid]` and expose `ownerSpaceUid`, keeping them distinct from an Item with the same UID. Shared compilation preserves every material/query-Counter input, gate, alternative, output and consumer source path. Space use metadata has no Self Item, Default, UI or work duration; `space-lifetime` means one countdown opportunity, never room destruction. Studio links open the exact Space behavior section. Graph contains no execution generation, timer phase, occupancy or activation state.
+
+Time-fact Rules create one `rule-atmosphere` edge from the exact Item- or Space-owned RuleSet to the selected Atmosphere. Each occurrence retains its exact `rules[ruleIndex].atmosphereUid` source, `timeFact`, NOT and Rule index; repeated references remain separate. This is a definition-level calendar reference, independent of Space assignments, with no operation, fact node, Item producer or runtime evaluation. Complete RuleSet JSON retains both `atmosphereUid` and `fact`.
 
 Time Outcomes retain their exact `time` value, set/roll/leaf position and Condition references on the complete Line operation. `outcomeType: "time"` discovers every authored occurrence, including zero-chance or disabled branches. A scalar assignment creates no clock node, entity edge, Item producer or acquisition-flow output; it counts as configured behavior.
 

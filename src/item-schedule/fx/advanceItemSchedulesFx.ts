@@ -2,12 +2,10 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
+import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
 export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(function* ({
@@ -32,7 +30,11 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 		const state = item.schedule;
 		// Replacement earns no time from the replaced identity's boundary.
 		if (state === undefined || state !== snapshot.schedule) continue;
-		const advanced = advanceScheduleFn(item, state);
+		const advanced = advanceScheduleFn({
+			lifetime: item.item.lifetime,
+			interval: item.item.interval,
+			state,
+		});
 		if (advanced === undefined) continue;
 		const { schedule, pulse, lifetimeDue } = advanced;
 		// Clock-only writes share fresh scratch until a reader pins it; never mutate that snapshot later.
@@ -115,35 +117,6 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 		facts,
 	};
 });
-
-const advanceScheduleFn = (item: RuntimeItemSchema.Type, state: ScheduleStateSchema.Type) => {
-	const { lifetime, interval } = item.item;
-	const remainingDurationMs =
-		state.remainingDurationMs === undefined || lifetime === undefined
-			? state.remainingDurationMs
-			: Math.max(0, state.remainingDurationMs - SimulationStepMs);
-	const phase =
-		state.remainingIntervalMs === undefined || interval === undefined
-			? state.remainingIntervalMs
-			: state.remainingIntervalMs - SimulationStepMs;
-	if (remainingDurationMs === state.remainingDurationMs && phase === state.remainingIntervalMs)
-		return undefined;
-	const pulse = interval !== undefined && phase !== undefined && phase <= 0;
-	return {
-		pulse,
-		lifetimeDue:
-			lifetime !== undefined &&
-			state.remainingDurationMs !== undefined &&
-			state.remainingDurationMs > 0 &&
-			remainingDurationMs === 0,
-		schedule: {
-			...state,
-			remainingDurationMs,
-			remainingIntervalMs: pulse ? phase + interval.intervalMs : phase,
-			pulseSequence: pulse ? (state.pulseSequence ?? 0) + 1 : state.pulseSequence,
-		},
-	};
-};
 
 const readItemIndexesFn = (items: RuntimeSchema.Type["items"]) =>
 	new Map(

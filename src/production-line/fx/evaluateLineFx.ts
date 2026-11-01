@@ -11,7 +11,7 @@ export namespace evaluateLineFx {
 	export interface Props {
 		readonly definitions: evaluateConditionGateFx.Props["definitions"];
 		readonly line: LineSchema.Type;
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId?: IdSchema.Type;
 		readonly executionUid: IdSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;

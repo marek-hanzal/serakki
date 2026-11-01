@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import { readItemSpaceReferencesFn } from "~/game-config-validation/fn/readItemSpaceReferencesFn";
+import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { useSpaceCommands } from "~/space-authoring/ui/useSpaceCommands";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
@@ -37,11 +37,16 @@ export const useSpacesController = (): useSpacesController.Output => {
 	const usedSpaceUids = useMemo(() => {
 		const used = new Set(project.config.start.initialSpaceUids);
 		for (const item of project.config.itemById.values())
-			for (const reference of readItemSpaceReferencesFn(item)) used.add(reference.spaceUid);
+			for (const reference of readAuthoredSpaceReferencesFn(item))
+				used.add(reference.spaceUid);
+		for (const space of project.config.spaces)
+			for (const reference of readAuthoredSpaceReferencesFn(space))
+				used.add(reference.spaceUid);
 		return used;
 	}, [
 		project.config.start.initialSpaceUids,
 		project.config.itemById,
+		project.config.spaces,
 	]);
 	const search = useDebouncedSearchQuery(query);
 	const searchFn = useMemo(

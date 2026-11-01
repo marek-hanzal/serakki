@@ -1,7 +1,6 @@
-import { useStore } from "@tanstack/react-form";
 import { CounterTargetControl } from "~/counter/ui/CounterTargetControl";
 import type { CounterInputSchema } from "~/production-input/schema/CounterInputSchema";
-import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
@@ -18,8 +17,7 @@ export const CounterInputControl = ({
 	readonly issues?: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (input: CounterInputSchema.Type) => void;
 }) => {
-	const { form } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
+	const { selfItem: ownerItem } = useLineAuthoring();
 	return (
 		<article
 			className="grid gap-4"

@@ -14,7 +14,7 @@ export const CounterRuleFields = ({
 	onChangeFn,
 }: {
 	readonly value: CounterRuleSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: CounterRuleSchema.Type) => void;
 }) => (

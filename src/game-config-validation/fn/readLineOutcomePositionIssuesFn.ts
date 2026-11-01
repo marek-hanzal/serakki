@@ -1,9 +1,8 @@
 import { isMatching, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 
-export namespace readItemOutcomePositionIssuesFn {
+export namespace readLineOutcomePositionIssuesFn {
 	export interface Issue {
 		readonly path: Array<string | number>;
 		readonly message: string;
@@ -11,16 +10,13 @@ export namespace readItemOutcomePositionIssuesFn {
 }
 
 /** Authoring checks initial target dimensions; runtime placement may use a later Space. */
-export const readItemOutcomePositionIssuesFn = (
-	item: ItemSchema.Type,
+export const readLineOutcomePositionIssuesFn = (
+	lines: readonly LineSchema.Type[],
 	config: GameConfig,
-): readItemOutcomePositionIssuesFn.Issue[] => {
-	const issues: readItemOutcomePositionIssuesFn.Issue[] = [];
-	for (const entry of readItemOutcomeEntriesFn({
-		itemUid: item.uid,
-		item,
-	}))
-		for (const [setIndex, set] of entry.outcome.entries())
+): readLineOutcomePositionIssuesFn.Issue[] => {
+	const issues: readLineOutcomePositionIssuesFn.Issue[] = [];
+	for (const [lineIndex, line] of lines.entries())
+		for (const [setIndex, set] of (line.outcome ?? []).entries())
 			for (const [rollIndex, roll] of set.roll.entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					if (
@@ -39,7 +35,9 @@ export const readItemOutcomePositionIssuesFn = (
 					const size = config.spaces.find(({ uid }) => uid === destinationUid);
 					if (size === undefined) continue;
 					const path = [
-						...entry.path.slice(2),
+						"lines",
+						lineIndex,
+						"outcome",
 						setIndex,
 						"roll",
 						rollIndex,

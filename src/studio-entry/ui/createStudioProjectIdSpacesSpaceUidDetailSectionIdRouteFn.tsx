@@ -1,3 +1,4 @@
+import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
@@ -25,12 +26,8 @@ export const createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn = (
 		},
 		beforeLoad: ({ params }) => {
 			if (
-				[
-					"general",
-					"board",
-					"atmosphere",
-					"delete",
-				].includes(params.sectionId)
+				params.sectionId === "delete" ||
+				SpaceSectionOptions.some(({ value }) => value === params.sectionId)
 			)
 				return;
 			throw redirect({

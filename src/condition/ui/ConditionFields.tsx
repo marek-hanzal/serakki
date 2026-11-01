@@ -25,7 +25,7 @@ export const ConditionFields = ({
 	onChangeFn,
 }: {
 	readonly value: ConditionSchema.Type;
-	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
 	readonly ruleSets: readonly RuleSetSchema.Type[];
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: ConditionSchema.Type) => void;
@@ -184,7 +184,7 @@ export const ConditionFields = ({
 								options={options}
 								displaySelectedLabel
 								required
-								emptyLabel="No RuleSets found in this Item."
+								emptyLabel="No RuleSets found in this owner."
 								placeholder="Choose a RuleSet…"
 								renderPreviewFn={() => null}
 								onChangeFn={(ruleSetUid) =>
