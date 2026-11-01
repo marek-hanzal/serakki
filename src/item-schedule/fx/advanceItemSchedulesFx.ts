@@ -17,13 +17,19 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 }) {
 	let draft = runtime;
 	let items = runtime.items;
+	// Positions are hints for this fixed cohort; removed IDs never return. Value-only
+	// Outcomes keep them valid, while every read verifies its ID before using the slot.
 	let itemIndexes = readItemIndexesFn(items);
 	const facts: EngineFact[] = [];
 	const owners = stepStart.items
 		.filter((item) => item.schedule !== undefined)
 		.sort((first, second) => first.id.localeCompare(second.id));
 	for (const snapshot of owners) {
-		const itemIndex = itemIndexes.get(snapshot.id);
+		let itemIndex = itemIndexes.get(snapshot.id);
+		if (itemIndex !== undefined && items[itemIndex]?.id !== snapshot.id) {
+			itemIndexes = readItemIndexesFn(items);
+			itemIndex = itemIndexes.get(snapshot.id);
+		}
 		if (itemIndex === undefined) continue;
 		const item = items[itemIndex];
 		if (item === undefined) continue;
@@ -72,7 +78,11 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 				: []),
 		];
 		for (const type of due) {
-			const currentIndex = itemIndexes.get(item.id);
+			let currentIndex = itemIndexes.get(item.id);
+			if (currentIndex !== undefined && items[currentIndex]?.id !== item.id) {
+				itemIndexes = readItemIndexesFn(items);
+				currentIndex = itemIndexes.get(item.id);
+			}
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
 			if (current.item[type]?.lines.length === 0) continue;
@@ -98,11 +108,7 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 				runtime: draft,
 				randomSeed,
 			});
-			if (attempted.runtime.items !== items) {
-				items = attempted.runtime.items;
-				// Outcomes can replace, remove or append identities; positions belong to that exact array.
-				itemIndexes = readItemIndexesFn(items);
-			}
+			items = attempted.runtime.items;
 			draft = attempted.runtime;
 			facts.push(...attempted.facts);
 		}

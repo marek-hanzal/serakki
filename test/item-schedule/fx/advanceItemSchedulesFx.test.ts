@@ -146,10 +146,11 @@ it.each([
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
-			// Deliberately not ID order: source time is observed at the owner's ordered pulse.
-			yield* spawnFx("m-clock", "clock", 0);
-			yield* spawnFx("zz-tail", "result", 2);
+			// Removal shifts the other owners; in the later-source case, a new result
+			// also restores the original array length without joining this step's cohort.
 			yield* spawnFx(sourceId, "permit", 1);
+			yield* spawnFx("zz-tail", "result", 2);
+			yield* spawnFx("m-clock", "clock", 0);
 			const runtime = yield* readRuntimeFx();
 			const original = structuredClone(runtime);
 			const advanced = yield* advanceItemSchedulesFx({
@@ -162,6 +163,9 @@ it.each([
 				advanced.runtime.items.filter((item) => item.item.uid === "result"),
 			).toHaveLength(1 + emitted);
 			expect(advanced.runtime.items.some((item) => item.id === sourceId)).toBe(false);
+			for (const item of advanced.runtime.items)
+				if (item.item.uid === "result" && item.id !== "zz-tail")
+					expect(item.schedule?.remainingDurationMs).toBe(1000);
 			expect(
 				advanced.runtime.items.find((item) => item.id === "zz-tail")?.schedule
 					?.remainingDurationMs,
@@ -181,7 +185,7 @@ it.each([
 	);
 });
 
-it("never mutates a Runtime snapshot already passed to an earlier pulse reader", () => {
+it("keeps pinned pulse snapshots intact while a timer attempt changes cohort positions", () => {
 	const reads: {
 		actual: RuntimeSchema.Type;
 		expected: RuntimeSchema.Type;
@@ -197,6 +201,16 @@ it("never mutates a Runtime snapshot already passed to an earlier pulse reader",
 	try {
 		Effect.runSync(
 			Effect.gen(function* () {
+				// Resetting the remote Space removes an earlier slot while both local
+				// owners survive with Interval and Lifetime due in the same step.
+				yield* spawnFx(
+					"remote-item",
+					"permit",
+					0,
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
+				);
 				yield* spawnFx("first", "clock", 0);
 				yield* spawnFx("second", "clock", 1);
 				const runtime = yield* readRuntimeFx();
@@ -204,12 +218,21 @@ it("never mutates a Runtime snapshot already passed to an earlier pulse reader",
 					stepStart: runtime,
 					runtime,
 				});
-				expect(reads).toHaveLength(2);
-				expect(reads[1].expected.items[0].schedule?.remainingDurationMs).toBe(900);
-				expect(reads[1].expected.items[1].schedule?.remainingDurationMs).toBe(900);
+				expect(spy.mock.calls.map(([props]) => `${props.item.id}:${props.type}`)).toEqual([
+					"first:interval",
+					"first:lifetime",
+					"second:interval",
+					"second:lifetime",
+				]);
+				expect(reads[1].expected.items.map((item) => item.id)).toEqual([
+					"first",
+					"second",
+				]);
+				expect(reads[1].expected.items[0].schedule?.remainingDurationMs).toBe(0);
+				expect(reads[1].expected.items[1].schedule?.remainingDurationMs).toBe(100);
 				for (const read of reads) expect(read.actual).toEqual(read.expected);
 				for (const item of advanced.runtime.items)
-					expect(item.schedule?.remainingDurationMs).toBe(900);
+					expect(item.schedule?.remainingDurationMs).toBe(0);
 				expect(advanced.runtime.jobQueue).toEqual([]);
 			}).pipe(
 				useGameFx({
@@ -218,6 +241,25 @@ it("never mutates a Runtime snapshot already passed to an earlier pulse reader",
 						lines: [
 							createLine({
 								uid: "pulse",
+								outcome: [
+									{
+										...constantOutcomeConditions,
+										weight: 1,
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "space-reset",
+														targetSpaceUid: "remote",
+														spaceUid: "remote",
+														...constantOutcomeConditions,
+													},
+												],
+											},
+										],
+									},
+								],
 							}),
 						],
 						interval: {
@@ -230,8 +272,13 @@ it("never mutates a Runtime snapshot already passed to an earlier pulse reader",
 							],
 						},
 						lifetime: {
-							durationMs: 1000,
-							lines: [],
+							durationMs: 100,
+							lines: [
+								{
+									lineUid: "pulse",
+									weight: 1,
+								},
+							],
 						},
 					}),
 				}),
