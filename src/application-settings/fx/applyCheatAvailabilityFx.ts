@@ -1,9 +1,8 @@
-import { Deferred, Effect } from "effect";
+import { Effect } from "effect";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
-import { cheatAvailabilityReady } from "~/application-settings/deferred/cheatAvailabilityReady";
 import * as Atom from "effect/reactivity/Atom";
 
-/** Publishes changed cheat availability and completes initial readiness once. */
+/** Publishes cheat availability only when its accepted value changes. */
 export const applyCheatAvailabilityFx = Effect.fn("applyCheatAvailabilityFx")(
 	(available: boolean) =>
 		Effect.gen(function* () {
@@ -11,6 +10,5 @@ export const applyCheatAvailabilityFx = Effect.fn("applyCheatAvailabilityFx")(
 			if (current !== available) {
 				yield* Atom.set(CheatAvailabilityAtom, available);
 			}
-			yield* Deferred.succeed(cheatAvailabilityReady, undefined);
 		}),
 );
