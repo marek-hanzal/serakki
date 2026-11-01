@@ -148,7 +148,7 @@ Changed Items also require existing, correctly typed resources under that same w
 
 Changed global Music tracks, each changed named playlist track list, and SFX event assignments use that same guarded resource admission in filesystem and memory repositories. Every track UID must identify Music, and every assigned event UID must identify SFX; missing or wrong-type references reject before files, revision or change notification publish. A named playlist edit does not require repairing an unchanged global pool or peer playlist; title-only edits do not change resource references. Unchanged unfinished audio references do not block unrelated edits. Empty sections and removal remain valid clears.
 
-Item `uid` is the sole immutable definition identity, generated at creation and preserved through import/export and game rebuilds. Config maps are keyed by UID; canonical references use `itemUid`. The Studio does not expose identity editing. Validation rejects duplicate source providers and disagreement between a definition UID, config key, or file path. Runtime `itemId` identifies a live instance, distinct from its definition UID.
+Item `uid` is the sole immutable definition identity, generated at creation and preserved through import/export and game rebuilds. Config maps are keyed by UID; canonical references use `itemUid`. The Studio does not expose identity editing. Validation rejects disagreement between a definition UID and its config key. Runtime `itemId` identifies a live instance, distinct from its definition UID.
 
 MCP `rename_item` selects an exact `itemUid` and changes only `title`. Resource identities are immutable and independent; resource authoring changes titles or replaces content without changing references. Mutations retain revision-guarded memory acceptance. Autosave persists the latest complete snapshot through the target ordering described under [Canonical project](#canonical-project); media operations have no aggregate rollback.
 
@@ -346,7 +346,7 @@ MCP reads and edits local definitions through the owning Item; global logic coll
 
 ## Validation
 
-Validation extends beyond Zod shape parsing. It owns source/path identity, duplicate providers and records, reference integrity, semantic relationships/cycles, capability compatibility, resource existence/usage, completed config, and other runtime preconditions. Diagnostics preserve source and entity provenance.
+Validation extends beyond Zod shape parsing. It owns config-key identity, reference integrity, semantic relationships/cycles, capability compatibility, resource existence/usage, completed config, and other runtime preconditions. Diagnostics preserve source and entity provenance.
 
 The compiler must reject an invalid project without producing a usable artifact.
 
