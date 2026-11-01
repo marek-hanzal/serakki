@@ -4,6 +4,7 @@ export const OutcomeEnumSchema = z
 	.enum({
 		Item: "item",
 		Counter: "counter",
+		Order: "order",
 		Move: "move",
 		Space: "space",
 		SpaceReset: "space-reset",

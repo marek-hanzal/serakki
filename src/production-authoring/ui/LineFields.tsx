@@ -11,6 +11,9 @@ import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { useMemo } from "react";
+import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 
 /** The owning Item or Space draft controls the same atemporal Line fields. */
 export const LineFields = ({
@@ -25,6 +28,17 @@ export const LineFields = ({
 	readonly onChangeFn: (line: ProductionDraft.Line) => void;
 }) => {
 	const issues = useFormValidationIssues(value);
+	const authoring = useLineAuthoring();
+	const lineAuthoring = useMemo(
+		() => ({
+			...authoring,
+			lineUid: value.uid,
+		}),
+		[
+			authoring,
+			value.uid,
+		],
+	);
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -112,15 +126,17 @@ export const LineFields = ({
 							</Markdown>
 						}
 					/>
-					<OutcomeControl
-						value={value.outcome}
-						onChangeFn={(outcome) =>
-							onChangeFn({
-								...value,
-								outcome,
-							})
-						}
-					/>
+					<LineAuthoringContext value={lineAuthoring}>
+						<OutcomeControl
+							value={value.outcome}
+							onChangeFn={(outcome) =>
+								onChangeFn({
+									...value,
+									outcome,
+								})
+							}
+						/>
+					</LineAuthoringContext>
 				</section>
 			</StudioRootCard>
 		</div>

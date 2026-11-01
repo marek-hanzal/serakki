@@ -11,6 +11,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match } from "ts-pattern";
 import { useMemo, useRef, type RefObject } from "react";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
+import { ItemDetailArtworkProvider } from "~/item-detail/ui/ItemDetailArtworkProvider";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly disabled: boolean;
@@ -138,33 +139,35 @@ export const ItemDetailScene = ({ disabled, target, generation }: ItemDetailScen
 	});
 
 	return (
-		<div
-			className="flex min-h-0 flex-1 flex-col"
-			data-ui="ItemDetailScene"
-		>
-			<Scrollable
-				fade="bottom"
-				className="grid min-h-0 flex-1 [container-type:size] data-[ui-interface=default]:[background:var(--ak-default-detail-background)] data-[ui-interface=default]:[overflow-anchor:none]"
-				{...readDataUiFn({
-					dataUi: "ItemDetailPanel",
-					state: {
-						interface: "default",
-						itemUi: presentation.detail?.ui,
-						stale: presentation.stale,
-						pending: presentation.pending,
-					},
-				})}
+		<ItemDetailArtworkProvider>
+			<div
+				className="flex min-h-0 flex-1 flex-col"
+				data-ui="ItemDetailScene"
 			>
-				<ItemDetailContent
-					key={presentation.key}
-					presentedTargetRef={presentedTargetRef}
-					generation={generation}
-					target={presentation.target}
-					detail={presentation.detail}
-					stale={presentation.stale}
-					disabled={disabled || presentation.pending}
-				/>
-			</Scrollable>
-		</div>
+				<Scrollable
+					fade="bottom"
+					className="grid min-h-0 flex-1 [container-type:size] data-[ui-interface=default]:[background:var(--ak-default-detail-background)] data-[ui-interface=default]:[overflow-anchor:none]"
+					{...readDataUiFn({
+						dataUi: "ItemDetailPanel",
+						state: {
+							interface: "default",
+							itemUi: presentation.detail?.ui,
+							stale: presentation.stale,
+							pending: presentation.pending,
+						},
+					})}
+				>
+					<ItemDetailContent
+						key={presentation.key}
+						presentedTargetRef={presentedTargetRef}
+						generation={generation}
+						target={presentation.target}
+						detail={presentation.detail}
+						stale={presentation.stale}
+						disabled={disabled || presentation.pending}
+					/>
+				</Scrollable>
+			</div>
+		</ItemDetailArtworkProvider>
 	);
 };

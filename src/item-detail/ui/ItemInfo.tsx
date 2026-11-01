@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { GameMarkdown } from "~/game-presentation/ui/GameMarkdown";
 import { Scrollable } from "~/ui/ui/Scrollable";
 
@@ -114,9 +114,9 @@ export const ItemInfo = ({
 					className="group relative isolate aspect-square w-full max-w-md justify-self-center group-data-[ui-interface=default]/item-info:w-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:max-w-none group-data-[ui-interface=default]/item-info:transition-none group-data-[ui-measured=true]/item-detail-layout:group-data-[ui-interface=default]/item-info:transition-[width] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out"
 					data-ui="ItemInfoArtwork"
 				>
-					<ItemArtwork
+					<ItemDetailArtwork
 						className="size-full translate-y-3"
-						sourceUrl={detail.sourceUrl}
+						itemUid={detail.itemUid}
 					/>
 					{!stale && detail.interval !== undefined ? (
 						<ItemClockProgress

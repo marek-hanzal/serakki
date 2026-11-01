@@ -7,6 +7,7 @@ export interface GraphNode {
 		| "start"
 		| "playlist"
 		| "atmosphere"
+		| "material"
 		| "ruleset"
 		| "condition"
 		| "influence"

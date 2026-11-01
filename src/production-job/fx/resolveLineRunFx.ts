@@ -1,3 +1,5 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -15,6 +17,10 @@ export namespace resolveLineRunFx {
 		readonly executionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		/** Outer Outcome facts stay pinned while queue and input admission read the current draft. */
+		readonly conditionRuntime?: RuntimeSchema.Type;
+		readonly conditionOrigin?: BoardLocationSchema.Type;
+		readonly conditionSubject?: RuntimeItemSchema.Type;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
 }
@@ -25,6 +31,9 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 	ownerItemId,
 	runtime,
 	snapshot,
+	conditionRuntime,
+	conditionOrigin,
+	conditionSubject,
 }: resolveLineRunFx.Props) {
 	const { owner, line } = yield* snapshot === undefined
 		? readBoardItemLineFx({
@@ -49,6 +58,9 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 			}),
 		);
 	const compiled = yield* evaluateLineFx({
+		conditionOrigin,
+		subject: conditionSubject,
+		conditionRuntime,
 		definitions: owner.item,
 		line: definition,
 		ownerItemId,
@@ -60,16 +72,20 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 		definitions: owner.item,
 		allow: line.show,
 		veto: line.hide,
-		runtime,
-		origin: owner.location,
+		contextRuntime: runtime,
+		runtime: conditionRuntime ?? runtime,
+		origin: conditionOrigin ?? owner.location,
+		subject: conditionSubject,
 		subjectItemId: owner.id,
 	})).active;
 	const runtimeMs = yield* resolveInfluencedDurationFx({
 		definitions: owner.item,
 		durationMs: line.runtimeMs,
 		influenceUids: line.influences ?? [],
-		runtime,
-		origin: owner.location,
+		contextRuntime: runtime,
+		runtime: conditionRuntime ?? runtime,
+		origin: conditionOrigin ?? owner.location,
+		subject: conditionSubject,
 		subjectItemId: owner.id,
 	});
 	const plan =

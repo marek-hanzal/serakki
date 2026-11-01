@@ -1,3 +1,5 @@
+import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
+import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -80,10 +82,27 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					entry,
 				): Effect.Effect<
 					ResolvedOutcome | undefined,
-					evaluateConditionFx.Error | CounterEvaluationError | OutcomeContextError,
+					| evaluateConditionFx.Error
+					| CounterEvaluationError
+					| OutcomeContextError
+					| OrderReferenceError,
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)
+						.with(
+							{
+								type: "order",
+							},
+							(outcome) =>
+								resolveOrderOutcomeFx({
+									outcome,
+									definitions,
+									origin,
+									contextRuntime,
+									subject,
+									subjectItemId: ownerItemId,
+								}),
+						)
 						.with(
 							{
 								type: "counter",

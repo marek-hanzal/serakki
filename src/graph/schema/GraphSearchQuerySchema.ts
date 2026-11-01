@@ -24,13 +24,14 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 					"start",
 					"playlist",
 					"atmosphere",
+					"material",
 					"ruleset",
 					"condition",
 					"influence",
 					"counter",
 				]),
 			)
-			.max(10)
+			.max(11)
 			.optional(),
 	})
 	.strict()

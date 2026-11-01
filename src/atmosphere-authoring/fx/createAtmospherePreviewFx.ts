@@ -4,6 +4,8 @@ import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLig
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import type { PointLight } from "~/lighting/type/PointLight";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
+import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -28,6 +30,7 @@ export namespace createAtmospherePreviewFx {
 		readonly time: number;
 		readonly items: readonly (TileActorVisual | undefined)[];
 		readonly lights?: readonly PointLight[];
+		readonly backgroundMaterials?: readonly ArtworkMaterial[];
 	}
 	export interface Runtime {
 		readonly updateFx: (frame: Frame) => Effect.Effect<void, unknown>;
@@ -36,6 +39,11 @@ export namespace createAtmospherePreviewFx {
 			target: HTMLCanvasElement,
 		) => Effect.Effect<void, unknown>;
 		readonly closeFx: Effect.Effect<void>;
+		readonly setCameraFx: (camera: {
+			readonly x: number;
+			readonly y: number;
+			readonly zoom: number;
+		}) => Effect.Effect<void>;
 	}
 }
 
@@ -65,10 +73,13 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 	host,
 	reportFailureFn,
 	layout: composition = "board",
+	transparent = false,
 }: {
 	readonly host: HTMLElement;
 	readonly reportFailureFn: (cause: unknown) => void;
 	readonly layout?: "board" | "item";
+	/** Thumbnail copies keep only material pixels, without ground or contact shadows. */
+	readonly transparent?: boolean;
 }) {
 	const scope = yield* Scope.make();
 	let closed = false;
@@ -128,6 +139,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		});
 		const mask = new Graphics();
 		const occlusionLayer = new RenderLayer();
+		lightingContainer.visible = !transparent;
+		occlusionLayer.visible = !transparent;
 		const foregroundLayer = yield* Effect.acquireRelease(
 			Effect.sync(() => new RenderLayer()),
 			(layer) => Effect.sync(() => layer.destroy()),
@@ -151,7 +164,15 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			geometry: {
 				width: layout.columns,
 				height: layout.rows,
-				mask: [],
+				mask:
+					composition === "board"
+						? [
+								{
+									x: 3,
+									y: 2,
+								},
+							]
+						: [],
 			},
 		});
 		const store = yield* Effect.acquireRelease(
@@ -186,17 +207,31 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			(owner) => owner.closeFx,
 		);
 		const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
+		const background = yield* Effect.acquireRelease(
+			createAtmosphereBackgroundFx({
+				application,
+				textures,
+				enabled: !transparent,
+				readSamplesFn: lighting.readBackgroundFn,
+			}),
+			(owner) => owner.closeFx,
+		);
 		let itemSpan = minimumItemSpan;
+		let camera = {
+			x: 0,
+			y: 0,
+			zoom: 1,
+		};
 		const fitFx = Effect.gen(function* () {
 			const { width, height } = application.app.screen;
 			const scale =
 				composition === "item"
 					? Math.min(width, height) / (layout.cellSize * itemSpan)
-					: Math.min(width / layout.width, height / layout.height);
+					: Math.min(width / layout.width, height / layout.height) * 0.72 * camera.zoom;
 			application.stage.scale.set(scale);
 			application.stage.position.set(
-				(width - layout.width * scale) / 2,
-				(height - layout.height * scale) / 2,
+				(width - layout.width * scale) / 2 + camera.x,
+				(height - layout.height * scale) / 2 + camera.y,
 			);
 			yield* application.frames.invalidateFx;
 		});
@@ -277,6 +312,21 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				const incoming = yield* Scope.make();
 				let adopted = false;
 				yield* Effect.gen(function* () {
+					yield* background.prepareFx(
+						[
+							frame.lighting,
+						],
+						(uid) => {
+							const material = frame.backgroundMaterials?.find(
+								({ definition }) => definition.uid === uid,
+							);
+							return material === undefined
+								? Effect.fail(
+										new Error(`Background Material ${uid} is unavailable.`),
+									)
+								: Effect.succeed(material);
+						},
+					);
 					const actors = yield* Effect.forEach(frame.items, (item, index) =>
 						item === undefined
 							? Effect.succeed(undefined)
@@ -303,8 +353,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							// The surrounding ground retains the shared lighting/shadow path;
 							// only camera framing closes in on the one Item and its halo.
 							itemSpan = readItemPreviewSpanFn(frame.items);
-							yield* fitFx;
 						}
+						yield* fitFx;
 						yield* lighting.setTimeFx(frame.time);
 						yield* application.frames.invalidateFx;
 					}).pipe(Effect.uninterruptible);
@@ -323,6 +373,12 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			});
 		const captures = yield* Semaphore.make(1);
 		return {
+			setCameraFx: (next) =>
+				Effect.suspend(() => {
+					if (closed) return Effect.void;
+					camera = next;
+					return fitFx;
+				}),
 			updateFx: (frame) => runScopedFx(updateFx(frame)),
 			renderToCanvasFx: (frame, target) =>
 				runScopedFx(

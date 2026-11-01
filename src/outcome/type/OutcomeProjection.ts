@@ -7,10 +7,22 @@ import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
+import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 
 /** Shared projection vocabulary for authored outcome alternatives and rolls. */
 export namespace OutcomeProjection {
+	export interface Order
+		extends Pick<OrderOutcomeSchema.Type, "type" | "target" | "productionUid"> {
+		readonly productionOwnerItemUid?: IdSchema.Type;
+		readonly lineUid?: IdSchema.Type;
+		readonly title?: string;
+		readonly targetItemTitle?: string;
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
+	}
+
 	export interface Time {
 		readonly type: "time";
 		readonly time: GameTimeSchema.Type;
@@ -142,6 +154,7 @@ export namespace OutcomeProjection {
 					| SelfDrop
 					| Remove
 					| Counter
+					| Order
 				)[];
 		  }
 		| {
@@ -161,6 +174,7 @@ export namespace OutcomeProjection {
 					| SelfDrop
 					| Remove
 					| Counter
+					| Order
 				)[];
 		  };
 

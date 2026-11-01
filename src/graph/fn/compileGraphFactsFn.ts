@@ -1,3 +1,4 @@
+import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
@@ -203,6 +204,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						: {
 								intervalSeconds: space.interval.intervalMs / 1000,
 							}),
+				};
+			})
+			.with("material", () => {
+				const index = config.materials.findIndex((entry) => entry.uid === key);
+				const material = config.materials[index];
+				return {
+					...base,
+					title: material?.title ?? key,
+					missing: material === undefined,
+					source:
+						material === undefined
+							? source
+							: [
+									"materials",
+									index,
+								],
 				};
 			})
 			.with("atmosphere", () => {
@@ -582,6 +599,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								{
 									type: P.union(
 										"atmosphere",
+										"order",
 										"move",
 										"stack",
 										"restore",
@@ -622,6 +640,20 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								key: owner.slice("item:".length),
 								field: "subject",
 								edgeKind: "self-drop-outcome" as const,
+							}),
+						)
+						.with(
+							{
+								type: "order",
+							},
+							({ target }) => ({
+								kind: "item" as const,
+								key:
+									target.type === "self"
+										? owner.slice("item:".length)
+										: target.query.selector.itemUid,
+								field: "productionUid",
+								edgeKind: "order-outcome" as const,
 							}),
 						)
 						.with(
@@ -788,7 +820,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						) ||
 						isMatching(
 							{
-								type: "counter",
+								type: P.union("counter", "order"),
 								target: {
 									type: "self",
 								},
@@ -1742,6 +1774,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"atmospheres",
 			index,
 		]);
+	for (const usage of readMaterialUsagesFn(config)) {
+		if (usage.kind !== "atmosphere") continue;
+		edgeFn(
+			nodeFn("atmosphere", usage.ownerUid, usage.path),
+			nodeFn("material", usage.materialUid, usage.path),
+			"background-material",
+			usage.path,
+		);
+	}
 	for (const uid of Object.keys(config.music?.playlists ?? {}).sort())
 		nodeFn("playlist", `named:${uid}`, [
 			"music",

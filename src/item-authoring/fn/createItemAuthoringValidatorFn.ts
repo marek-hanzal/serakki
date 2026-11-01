@@ -4,7 +4,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultProductionConflictsFn } from "~/game-config-validation/fn/readItemDefaultProductionConflictsFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
-import { isMatching, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 export namespace createItemAuthoringValidatorFn {
 	export interface Issue {
@@ -114,6 +114,15 @@ export const createItemAuthoringValidatorFn = (
 						...P.array(),
 					],
 					issue.path,
+				) &&
+				!isMatching(
+					[
+						"spaces",
+						P.number,
+						"lines",
+						...P.array(),
+					],
+					issue.path,
 				)
 			)
 				continue;
@@ -130,17 +139,23 @@ export const createItemAuthoringValidatorFn = (
 					]),
 				)
 			) {
-				// Removing the last group membership or a Counter can invalidate another Item's query.
+				// A removed definition can invalidate another Item or Space's exact target namespace.
 				issues.push({
 					path: [
-						isMatching(
-							{
-								reference: "group",
-							},
-							issue,
-						)
-							? "groups"
-							: "counters",
+						match(issue)
+							.with(
+								{
+									reference: "group",
+								},
+								() => "groups",
+							)
+							.with(
+								{
+									reference: "production",
+								},
+								() => "production",
+							)
+							.otherwise(() => "counters"),
 					],
 					message: `${issue.path.join(".")}: ${issue.message}`,
 				});

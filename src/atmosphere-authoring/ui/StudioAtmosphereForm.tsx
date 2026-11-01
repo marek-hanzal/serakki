@@ -1,3 +1,4 @@
+import { AtmosphereBackgroundFields } from "~/atmosphere-authoring/ui/AtmosphereBackgroundFields";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { match } from "ts-pattern";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
@@ -25,6 +26,11 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 
 const sectionOptions = [
+	{
+		label: "Background",
+		value: "background",
+		shortcut: "b",
+	},
 	{
 		label: "General",
 		value: "general",
@@ -90,7 +96,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioAtmosphereFormController(props);
 		const [selectedSection, setSectionFn] = useState<
-			AtmosphereLightingFields.Section | "delete"
+			AtmosphereLightingFields.Section | "delete" | "background"
 		>("general");
 		const sections = sectionOptions.filter(({ value }) =>
 			match(value)
@@ -212,6 +218,12 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 								/>
 								<AtmospherePreviews lighting={controller.lighting} />
 							</StudioFormCard>
+						))
+						.with("background", () => (
+							<AtmosphereBackgroundFields
+								value={controller.lighting}
+								onChangeFn={controller.setLightingFn}
+							/>
 						))
 						.with("delete", () => (
 							<section

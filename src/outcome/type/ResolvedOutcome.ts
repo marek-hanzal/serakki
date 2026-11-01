@@ -1,9 +1,12 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 
 /** Selected results after chance, availability and quantities resolve; Inventory destinations bind on application. */
 export type ResolvedOutcome =
@@ -20,8 +23,20 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Stack
 	| ResolvedOutcome.Restore
 	| ResolvedOutcome.Remove
-	| ResolvedOutcome.Counter;
+	| ResolvedOutcome.Counter
+	| ResolvedOutcome.Order;
 export namespace ResolvedOutcome {
+	export interface Order {
+		readonly type: "order";
+		readonly productionUid: OrderOutcomeSchema.Type["productionUid"];
+		/** Query population and namespaces are pinned; application rechecks live admission. */
+		readonly candidates: readonly {
+			readonly itemId: IdSchema.Type;
+			readonly itemUid: IdSchema.Type;
+			readonly subject: RuntimeItemSchema.Type;
+			readonly origin: BoardLocationSchema.Type;
+		}[];
+	}
 	export interface Atmosphere {
 		readonly type: "atmosphere";
 		readonly space: IdSchema.Type;

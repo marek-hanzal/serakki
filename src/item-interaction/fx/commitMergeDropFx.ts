@@ -157,6 +157,7 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 				),
 		}),
 		Effect.catchTags({
+			OrderUnavailableError: rejectBlockedFx,
 			MergeUnavailableError: rejectBlockedFx,
 			InputRunPlanInvalidError: rejectBlockedFx,
 			DropDestinationUnavailableError: rejectBlockedFx,

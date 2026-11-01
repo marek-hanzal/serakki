@@ -1,3 +1,5 @@
+import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
+import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
 import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
@@ -52,6 +54,8 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 type MoveOutcomeError =
 	| AtmosphereTransitionError
 	| MergeUnavailableError
+	| OrderReferenceError
+	| OrderUnavailableError
 	| OutcomeContextError
 	| DropDestinationUnavailableError
 	| CounterEvaluationError

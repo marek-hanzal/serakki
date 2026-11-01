@@ -1,3 +1,5 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Effect } from "effect";
 import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
@@ -20,6 +22,10 @@ export namespace enqueueLineRuntimeFx {
 		readonly executionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		/** Outer Outcome facts stay pinned while queue and input admission read the current draft. */
+		readonly conditionRuntime?: RuntimeSchema.Type;
+		readonly conditionOrigin?: BoardLocationSchema.Type;
+		readonly conditionSubject?: RuntimeItemSchema.Type;
 	}
 
 	export interface Result {
@@ -39,6 +45,9 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 	executionUid,
 	ownerItemId,
 	runtime,
+	conditionRuntime,
+	conditionOrigin,
+	conditionSubject,
 }: enqueueLineRuntimeFx.Props) {
 	const owner = yield* readBoardRuntimeItemByIdFx({
 		itemId: ownerItemId,
@@ -69,6 +78,9 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 			}),
 		);
 	const resolution = yield* resolveLineStartFx({
+		conditionRuntime,
+		conditionOrigin,
+		conditionSubject,
 		ownerItemId,
 		executionUid,
 		runtime,

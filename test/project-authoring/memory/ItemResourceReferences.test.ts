@@ -609,3 +609,68 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 	expect(cleared.config.sfx?.events).toEqual({});
 	expect(repository.readResourcesFn()).toEqual(resources);
 });
+
+// A Material can be used solely by an Atmosphere; deletion must not leave a portable dangling reference.
+it("guards a background-only Material assignment without publishing rejected edits", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const backgroundMaterial = createTestMaterial("background-only", "item-water");
+	const background = {
+		visible: true,
+		materialUid: backgroundMaterial.uid,
+		scale: 2,
+		illumination: {
+			color: "#FFFFFF",
+			intensity: 0.5,
+		},
+		maxBrightness: 1,
+		saturation: 1,
+	};
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config: {
+				...studioTestPayload.config,
+				materials: [
+					...studioTestPayload.config.materials,
+					backgroundMaterial,
+				],
+				atmospheres: [
+					{
+						uid: "background-room",
+						title: "Background room",
+						lighting: {
+							type: "off",
+							shadowCapacity: 1,
+							maxBrightness: 0,
+							background,
+						},
+					},
+					...studioTestPayload.config.atmospheres,
+				],
+			},
+			resources: studioTestPayload.resources,
+		}),
+	);
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				config: {
+					...serializeGameConfigFn(project.config),
+					materials: project.config.materials.filter(
+						({ uid }) => uid !== backgroundMaterial.uid,
+					),
+				},
+			}),
+		),
+	).rejects.toThrow("atmospheres.0.lighting.background.materialUid");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+});

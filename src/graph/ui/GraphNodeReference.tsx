@@ -1,3 +1,4 @@
+import { MaterialDetailReference } from "~/material-authoring/ui/MaterialDetailReference";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -26,6 +27,8 @@ export const GraphNodeReference = ({
 		spaceUid === undefined
 			? undefined
 			: project.config.spaces?.find((entry) => entry.uid === spaceUid);
+	if (id.startsWith("material:"))
+		return <MaterialDetailReference materialUid={id.slice("material:".length)} />;
 	const className =
 		"min-h-0 min-w-0 justify-start gap-2 border-0 bg-transparent p-0 text-left text-sm shadow-none hover:bg-transparent hover:text-accent";
 	if (node?.ownerSpaceUid !== undefined && node.localUid !== undefined) {

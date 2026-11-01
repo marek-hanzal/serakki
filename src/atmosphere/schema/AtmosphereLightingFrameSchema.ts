@@ -1,10 +1,14 @@
 import { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
 import { z } from "zod";
 import { AtmosphereAmbientSchema } from "~/atmosphere/schema/AtmosphereAmbientSchema";
+import { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 
-/** Independent ground and Item illumination supplied by one Atmosphere phase. */
+/** One environment phase: independent ground, Item and decorative background appearance. */
 export const AtmosphereLightingFrameSchema = z
 	.object({
+		background: AtmosphereBackgroundSchema.optional().describe(
+			"Independent surroundings behind the Board. Omission intentionally selects black.",
+		),
 		maxBrightness: z
 			.number()
 			.min(0)

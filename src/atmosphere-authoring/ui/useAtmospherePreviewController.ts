@@ -7,6 +7,8 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
 import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisualFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
+import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 
 export namespace useAtmospherePreviewController {
 	export interface Props {
@@ -15,6 +17,11 @@ export namespace useAtmospherePreviewController {
 		readonly items: readonly ItemSchema.Type[];
 		readonly config: GameConfig;
 		readonly resources: ReadonlyMap<string, MediaUrl>;
+		readonly camera?: {
+			readonly x: number;
+			readonly y: number;
+			readonly zoom: number;
+		};
 	}
 	export interface Output {
 		readonly hostRef: React.RefObject<HTMLDivElement | null>;
@@ -29,6 +36,7 @@ export const useAtmospherePreviewController = ({
 	items,
 	config,
 	resources,
+	camera,
 }: useAtmospherePreviewController.Props): useAtmospherePreviewController.Output => {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [runtime, setRuntimeFn] = useState<createAtmospherePreviewFx.Runtime>();
@@ -97,6 +105,25 @@ export const useAtmospherePreviewController = ({
 					lighting,
 					time,
 					items: visuals,
+					backgroundMaterials: yield* Effect.forEach(
+						[
+							...new Set(
+								readAtmosphereBackgroundsFn(lighting).flatMap(({ background }) =>
+									background?.materialUid === undefined
+										? []
+										: [
+												background.materialUid,
+											],
+								),
+							),
+						],
+						(materialUid) =>
+							resolveArtworkMaterialFx({
+								materialUid,
+								config,
+								getResourceUrlFn,
+							}),
+					),
 				});
 			}),
 			{
@@ -117,6 +144,13 @@ export const useAtmospherePreviewController = ({
 		items,
 		config,
 		resources,
+	]);
+	useEffect(() => {
+		if (runtime !== undefined && camera !== undefined)
+			RendererRuntime.runSync(runtime.setCameraFx(camera));
+	}, [
+		runtime,
+		camera,
 	]);
 	return {
 		hostRef,

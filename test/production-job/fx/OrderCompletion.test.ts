@@ -1,0 +1,94 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
+import { useGameFx } from "~test/support/useGameFx";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+
+// A normal refused Order at earned completion must retain work, never fail-stop the Game.
+it("keeps a zero-duration Production ready when nobody accepts Order, then retries once through the ordinary queue phase", () => {
+	const config = configFn();
+	const source = config.items.water;
+	source.reactions = undefined;
+	source.lines[0]!.input = [];
+	source.production = {
+		maxQueueSize: 1,
+		lines: [
+			{
+				uid: "source:order",
+				lineUid: "order-line",
+				runtimeMs: 0,
+				default: true,
+				ui: "default",
+				show: "condition:always",
+				hide: "condition:never",
+			},
+		],
+	};
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "source",
+				itemUid: "water",
+				location: locationFn(0),
+			});
+			yield* enqueueDefaultLineFx({
+				ownerItemId: "source",
+			});
+			yield* runTickRuntimeByFx({
+				elapsedMs: 100,
+			});
+			const blocked = yield* readRuntimeFx();
+			yield* runTickRuntimeByFx({
+				elapsedMs: 100,
+			});
+			const retry = yield* readRuntimeFx();
+			yield* spawnItemFx({
+				id: "target",
+				itemUid: "forge",
+				location: locationFn(1),
+			});
+			yield* runTickRuntimeByFx({
+				elapsedMs: 100,
+			});
+			const accepted = yield* readRuntimeFx();
+			yield* runTickRuntimeByFx({
+				elapsedMs: 100,
+			});
+			return {
+				blocked,
+				retry,
+				accepted,
+				next: yield* readRuntimeFx(),
+			};
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+	expect(result.blocked.jobs).toEqual([
+		expect.objectContaining({
+			ownerItemId: "source",
+			remainingMs: 0,
+		}),
+	]);
+	expect(result.retry.jobs).toEqual(result.blocked.jobs);
+	expect(result.retry.jobQueue).toEqual([]);
+	expect(result.accepted.jobs).toEqual([
+		expect.objectContaining({
+			ownerItemId: "target",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "recipe:slow",
+			}),
+			durationMs: 500,
+			remainingMs: 500,
+		}),
+	]);
+	expect(result.next.jobs).toHaveLength(1);
+	expect(result.next.items.find(({ id }) => id === "target")?.counters?.coins?.value).toBe(2);
+});

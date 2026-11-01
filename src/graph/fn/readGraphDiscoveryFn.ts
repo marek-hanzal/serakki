@@ -67,6 +67,18 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
+				kind: "order-outcome",
+				outcome: {
+					type: "order",
+					target: {
+						type: "query",
+					},
+				},
+			},
+			({ outcome }) => outcome.target.query.distance,
+		)
+		.with(
+			{
 				kind: "counter-outcome",
 				outcome: {
 					type: "counter",
@@ -153,6 +165,15 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						counterMaxInclusive: annotations.counterRule.maxInclusive,
 					}),
 			...match(annotations.outcome)
+				.with(
+					{
+						type: "order",
+					},
+					(outcome) => ({
+						productionUid: outcome.productionUid,
+						orderTarget: outcome.target.type,
+					}),
+				)
 				.with(
 					{
 						type: "counter",

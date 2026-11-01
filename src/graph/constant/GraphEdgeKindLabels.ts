@@ -28,6 +28,7 @@ export const GraphEdgeKindLabels = {
 	"item-space": "Item destination Space",
 	"space-item": "Starting Item in Space",
 	"space-atmosphere": "Space atmosphere",
+	"background-material": "Background Material",
 	"start-space": "Starting space",
 	"condition-ruleset": "Condition alternative",
 	"influence-condition": "Influence condition",
@@ -35,4 +36,5 @@ export const GraphEdgeKindLabels = {
 	"counter-influence": "Counter influence",
 	"rule-counter": "Counter requirement",
 	"counter-outcome": "Counter change",
+	"order-outcome": "Order",
 } as const satisfies Record<GraphEdge["kind"], string>;

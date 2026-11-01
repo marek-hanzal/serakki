@@ -1,0 +1,51 @@
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
+
+export namespace readMaterialUsagesFn {
+	export interface Usage {
+		readonly kind: "item" | "atmosphere";
+		readonly materialUid: string;
+		readonly ownerUid: string;
+		readonly title: string;
+		readonly path: (string | number)[];
+	}
+}
+
+/** Authored assignments, including hidden phases, retain Material identity independently of Item use. */
+export const readMaterialUsagesFn = (
+	config: Pick<GameConfig, "itemById" | "atmospheres">,
+): readonly readMaterialUsagesFn.Usage[] => [
+	...Array.from(config.itemById.values(), (item) => ({
+		kind: "item" as const,
+		materialUid: item.artwork.materialUid,
+		ownerUid: item.uid,
+		title: item.title,
+		path: [
+			"items",
+			item.uid,
+			"artwork",
+			"materialUid",
+		],
+	})),
+	...config.atmospheres.flatMap((atmosphere, index) =>
+		readAtmosphereBackgroundsFn(atmosphere.lighting).flatMap(({ background, path }) =>
+			background?.materialUid === undefined
+				? []
+				: [
+						{
+							kind: "atmosphere" as const,
+							materialUid: background.materialUid,
+							ownerUid: atmosphere.uid,
+							title: `${atmosphere.title} · ${path[0]} background`,
+							path: [
+								"atmospheres",
+								index,
+								"lighting",
+								...path,
+								"materialUid",
+							],
+						},
+					],
+		),
+	),
+];

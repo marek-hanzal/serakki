@@ -30,6 +30,7 @@ import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeCondi
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 
 import { SectionEnd } from "~/ui/ui/SectionEnd";
+import { OrderOutcomeFields } from "~/production-authoring/ui/OrderOutcomeFields";
 
 interface OutcomeFieldProps<Value extends OutcomeSchema.Type> {
 	readonly onChangeFn: (outcome: OutcomeSchema.Type) => void;
@@ -653,6 +654,17 @@ export const OutcomeFields = ({
 			{match(value)
 				.with(
 					{
+						type: "order",
+					},
+					(outcome) => (
+						<OrderOutcomeFields
+							value={outcome}
+							onChangeFn={onChangeFn}
+						/>
+					),
+				)
+				.with(
+					{
 						type: "atmosphere",
 					},
 					(outcome) => (
@@ -799,8 +811,9 @@ export const OutcomeFields = ({
 				description={
 					<Markdown>
 						**Enable** must pass and **Disable** must fail after this outcome's roll
-						succeeds. Disable wins. A blocked outcome is skipped; other outcomes can
-						still happen. Nothing is rerolled or chosen in its place.
+						succeeds. Disable wins. A failed Condition skips this result without a
+						replacement roll. An admitted result that cannot settle blocks the complete
+						attempt, including inputs and earlier results.
 					</Markdown>
 				}
 				onChangeFn={(conditions) =>

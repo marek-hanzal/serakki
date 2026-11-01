@@ -27,39 +27,38 @@ type Props = {
 /** Conditions exclude sleeping production contents; independent Inventory Boards remain visible. */
 export const queryFx = Effect.fn("queryFx")(function* ({ origin, query, candidates }: Props) {
 	const runtime = yield* readRuntimeFx();
-	const hasStack = runtime.items.some((item) => item.location.scope === "stack");
-	const itemsById =
-		hasStack && candidates === "physical"
-			? new Map(
-					runtime.items.map((item) => [
-						item.id,
-						item,
-					]),
-				)
-			: undefined;
-	const jobOwnerById =
-		hasStack && candidates === "physical"
-			? new Map(
-					runtime.jobs.map((job) => [
-						job.id,
-						job.ownerItemId,
-					]),
-				)
-			: undefined;
+	// Filter first so empty queries never prepare sleep visibility or ancestry lookups.
+	const selected = runtime.items.filter((item) => {
+		if (candidates === "board" && item.location.scope !== "board") return false;
+		return matchesItemSelectorFn({
+			item: item.item,
+			selector: query.selector,
+		});
+	});
+	if (selected.length === 0) return selected;
+	const hasStack =
+		candidates === "physical" && runtime.items.some((item) => item.location.scope === "stack");
+	const itemsById = hasStack
+		? new Map(
+				runtime.items.map((item) => [
+					item.id,
+					item,
+				]),
+			)
+		: undefined;
+	const jobOwnerById = hasStack
+		? new Map(
+				runtime.jobs.map((job) => [
+					job.id,
+					job.ownerItemId,
+				]),
+			)
+		: undefined;
 	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
 	const items: RuntimeItemSchema.Type[] = [];
-	for (const item of runtime.items) {
-		if (candidates === "board" && item.location.scope !== "board") continue;
-		if (
-			!matchesItemSelectorFn({
-				item: item.item,
-				selector: query.selector,
-			})
-		)
-			continue;
+	for (const item of selected) {
 		if (
 			hasStack &&
-			candidates === "physical" &&
 			!isRuntimeItemQueryVisibleFn({
 				itemId: item.id,
 				runtime,

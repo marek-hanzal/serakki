@@ -1,3 +1,4 @@
+import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -180,6 +181,10 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
 						`Revision: ${project.revision}`,
 						`Lighting: ${atmosphere.lighting.type}`,
+						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
+							({ background, path }) =>
+								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${background?.materialUid ?? "none"}; tile width ${background?.scale ?? 2} cells`,
+						),
 						`Spaces using this atmosphere: ${spaces.length}`,
 						...spaces.map((entry) => `- ${entry.title} [${entry.uid}]`),
 						`Time-fact Rules using this atmosphere: ${rules.length}`,

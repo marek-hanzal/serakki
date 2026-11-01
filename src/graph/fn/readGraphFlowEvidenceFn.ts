@@ -269,6 +269,14 @@ export const readGraphFlowEvidenceFn = (
 			match(outcome)
 				.with(
 					{
+						type: "order",
+					},
+					(outcome) =>
+						`Order Production ${outcome.productionUid}: one queue intent; target=${outcome.target.type}; nearest accepting candidate`,
+				)
+
+				.with(
+					{
 						type: "item",
 						subject: "self",
 					},

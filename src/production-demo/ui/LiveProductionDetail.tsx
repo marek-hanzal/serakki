@@ -8,6 +8,7 @@ import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResour
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 import { useMemo } from "react";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
+import { ItemDetailArtworkProvider } from "~/item-detail/ui/ItemDetailArtworkProvider";
 
 /** Mounts the exact production section used by Item Detail, with the same engine commands. */
 const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
@@ -69,7 +70,9 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 		content = (
 			<GameEngineProvider game={session.game}>
 				<ItemDetailIntentContext.Provider value={intent}>
-					<ProductionLines ownerItemId={ownerItemId} />
+					<ItemDetailArtworkProvider>
+						<ProductionLines ownerItemId={ownerItemId} />
+					</ItemDetailArtworkProvider>
 				</ItemDetailIntentContext.Provider>
 			</GameEngineProvider>
 		);

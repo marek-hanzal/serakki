@@ -1,3 +1,5 @@
+import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
+import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
 import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
@@ -40,6 +42,8 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| OrderReferenceError
+		| OrderUnavailableError
 		| OutcomeContextError
 		| AtmosphereTransitionError
 		| DropDestinationUnavailableError

@@ -35,6 +35,7 @@ const teardownOrder = [
 	"drop-presentation",
 	"grab",
 	"ghosts",
+	"background",
 	"lighting",
 	"animator",
 	"actors",

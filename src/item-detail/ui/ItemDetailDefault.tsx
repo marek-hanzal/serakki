@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useItemDetailLayoutController } from "~/item-detail/ui/useItemDetailLayoutController";
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 
 interface ItemDetailDefaultProps {
 	readonly detail: useItemDetailSceneController.Detail;
@@ -45,8 +45,8 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 					y: header.y,
 				}}
 			>
-				<ItemArtwork
-					sourceUrl={detail.sourceUrl}
+				<ItemDetailArtwork
+					itemUid={detail.itemUid}
 					className="size-10"
 				/>
 				<span className="min-w-0 truncate text-xl font-semibold text-foreground">

@@ -608,6 +608,9 @@
 							"type": "string",
 							"const": "off"
 						},
+						"background": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+						},
 						"maxBrightness": {
 							"type": "number",
 							"minimum": 0,
@@ -677,6 +680,10 @@
 						"dawn": {
 							"type": "object",
 							"properties": {
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -714,6 +721,10 @@
 						"noon": {
 							"type": "object",
 							"properties": {
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -751,6 +762,10 @@
 						"midnight": {
 							"type": "object",
 							"properties": {
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -788,6 +803,10 @@
 						"dusk": {
 							"type": "object",
 							"properties": {
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -869,9 +888,82 @@
 				}
 			]
 		},
+		"AtmosphereBackgroundSchema": {
+			"type": "object",
+			"properties": {
+				"visible": {
+					"type": "boolean",
+					"description": "Explicit background visibility. Hidden appearances blend to black, including their Material emission and Glow."
+				},
+				"color": {
+					"description": "Opaque color behind Material alpha. Omission means black.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"materialUid": {
+					"description": "Optional Material from the project catalog, including its actual surface maps, emission and Glow.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"scale": {
+					"type": "number",
+					"minimum": 0.5,
+					"maximum": 16,
+					"description": "Repeating Material tile width in Board cells at camera zoom 1 (512 pixels per cell). The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom."
+				},
+				"illumination": {
+					"description": "Background-only incident light. Independent of Off/Fixed/Board/Item illumination; excludes local Item lamps and shadows.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+				},
+				"maxBrightness": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1,
+					"description": "Background Material brightness limit, before its optical bloom. Does not darken the authored background color."
+				},
+				"saturation": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Background Material reflected-color saturation; emission retains Material ownership."
+				}
+			},
+			"required": [
+				"visible",
+				"scale",
+				"illumination",
+				"maxBrightness",
+				"saturation"
+			],
+			"additionalProperties": false
+		},
+		"AtmosphereColorSchema": {
+			"type": "string",
+			"pattern": "^#[\\da-fA-F]{6}$"
+		},
+		"AtmosphereAmbientSchema": {
+			"type": "object",
+			"properties": {
+				"color": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"intensity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"color",
+				"intensity"
+			],
+			"additionalProperties": false
+		},
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
 			"properties": {
+				"background": {
+					"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+				},
 				"maxBrightness": {
 					"type": "number",
 					"minimum": 0,
@@ -931,28 +1023,6 @@
 				"strength"
 			],
 			"additionalProperties": false
-		},
-		"AtmosphereAmbientSchema": {
-			"type": "object",
-			"properties": {
-				"color": {
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"intensity": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1
-				}
-			},
-			"required": [
-				"color",
-				"intensity"
-			],
-			"additionalProperties": false
-		},
-		"AtmosphereColorSchema": {
-			"type": "string",
-			"pattern": "^#[\\da-fA-F]{6}$"
 		},
 		"AtmosphereCycleTimingSchema": {
 			"type": "object",
@@ -2402,6 +2472,9 @@
 					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
 				},
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
 				},
 				{
@@ -2435,7 +2508,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
 			],
-			"description": "One authored item, counter, move, stack, restore, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
+			"description": "One authored item, counter, order, move, stack, restore, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -2481,6 +2554,82 @@
 			],
 			"additionalProperties": false,
 			"description": "Add or subtract a Counter amount on exact self or every physical query target; an empty query is a no-op. Each operation saturates against the currently applied bounds, in authored order. It does not require sufficient stock or remove an Item at zero."
+		},
+		"OrderOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "order"
+				},
+				"target": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "self"
+								}
+							},
+							"required": [
+								"type"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "query"
+								},
+								"query": {
+									"type": "object",
+									"properties": {
+										"selector": {
+											"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
+										},
+										"distance": {
+											"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+										}
+									},
+									"required": [
+										"selector",
+										"distance"
+									],
+									"additionalProperties": false
+								}
+							},
+							"required": [
+								"type",
+								"query"
+							],
+							"additionalProperties": false
+						}
+					]
+				},
+				"productionUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"enable": {
+					"description": "The Condition that must pass for this outcome or roll set to be available.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"disable": {
+					"description": "The Condition whose positive result vetoes this outcome or roll set.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"target",
+				"productionUid",
+				"enable",
+				"disable"
+			],
+			"additionalProperties": false,
+			"description": "Order one exact Production use through normal player queue admission. Self is the actual execution subject; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [

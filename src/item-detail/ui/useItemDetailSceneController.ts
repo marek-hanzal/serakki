@@ -1,6 +1,3 @@
-import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
-import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { Effect, Equal, Exit, Result } from "effect";
 import { useCallback } from "react";
 import { match } from "ts-pattern";
@@ -73,7 +70,6 @@ export namespace useItemDetailSceneController {
 		readonly defaultLineBlockingHint?: readLineBlockingHintFn.Result;
 		readonly defaultLinePlayReady: boolean;
 		readonly title: string;
-		readonly sourceUrl: MediaUrl;
 		readonly lifetime?: {
 			readonly remainingMs: number;
 			readonly totalMs: number;
@@ -299,15 +295,6 @@ export const useItemDetailSceneController = ({
 			const item =
 				itemUid === undefined ? runtimeItem?.item : game.config.itemById.get(itemUid);
 			if (item === undefined) return undefined;
-			const material = readArtworkMaterialFn({
-				materials: game.config.materials,
-				uid: item.artwork.materialUid,
-			});
-			if (material === undefined)
-				throw new ArtworkMaterialNotFoundError({
-					materialUid: item.artwork.materialUid,
-				});
-
 			const productionLines = readItemLineUsesFn({
 				item,
 			})
@@ -438,7 +425,6 @@ export const useItemDetailSceneController = ({
 				canMake,
 				ui: item.ui,
 				title: item.title,
-				sourceUrl: game.getResourceUrlFn(material.artworkUid),
 				description: item.description,
 				lifetime:
 					lifetimeDurationMs === undefined

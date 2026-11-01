@@ -8,10 +8,12 @@ import type { ReactNode } from "react";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
+import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 
 type OutcomesVariant = "compact" | "studio-tree";
 
 type NonItemOutcome =
+	| OutcomeProjection.Order
 	| OutcomeProjection.Move
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
@@ -115,12 +117,66 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	readonly variant: OutcomesVariant;
 }) => {
 	const { translate } = useGameTranslation();
-	const { translateCounterFn, translateItemFn } = useGamePackTranslation();
+	const { translateCounterFn, translateItemFn, translateLineFn } = useGamePackTranslation();
 
 	const renderSpaceFn = (spaceUid: string, label: ReactNode) =>
 		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
 	const renderNonItemFn = (item: NonItemOutcome): ReactNode =>
 		match(item)
+			.with(
+				{
+					type: "order",
+				},
+				(order) => (
+					<span className="grid gap-1">
+						<span>{translate("Order")}</span>
+						<span className="text-xs text-muted">
+							{match(order.target)
+								.with(
+									{
+										type: "self",
+									},
+									() => translate("Self"),
+								)
+								.with(
+									{
+										type: "query",
+									},
+									({ query }) => (
+										<>
+											{translateItemFn(
+												query.selector.itemUid,
+												"title",
+												order.targetItemTitle ?? query.selector.itemUid,
+											)}
+											{" · "}
+											{translate(
+												BoardDistancePresentation[query.distance].label,
+											)}
+										</>
+									),
+								)
+								.exhaustive()}
+							{" · "}
+							{match(order)
+								.with(
+									{
+										lineUid: P.string,
+										title: P.string,
+									},
+									({ lineUid, title }) =>
+										translateLineFn(lineUid, "title", title),
+								)
+								.otherwise(({ title, productionUid }) => title ?? productionUid)}
+						</span>
+						{variant === "studio-tree" ? (
+							<span className="text-xs text-muted">
+								Production UID: {order.productionUid}
+							</span>
+						) : null}
+					</span>
+				),
+			)
 			.with(
 				{
 					type: "time",
