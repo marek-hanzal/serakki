@@ -1,5 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
+import { isMatching } from "ts-pattern";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import {
@@ -60,9 +61,9 @@ describe("Inventory transport", () => {
 		if (drop?.type !== "item") throw new Error("Expected a Drop");
 		const destination = drop.destination;
 		if (
-			destination === undefined ||
-			typeof destination !== "object" ||
-			destination.type !== "inventory"
+			!isMatching({
+				type: "inventory",
+			})(destination)
 		)
 			throw new Error("Expected an Inventory merge destination");
 		destination.spaceUid = "hidden-room";

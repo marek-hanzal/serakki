@@ -113,33 +113,6 @@ export const queueConfig = GameConfigSchema.parse({
 	},
 });
 
-export const createContendedQueueConfigFn = () => {
-	const producer = queueConfig.items.forge;
-	return GameConfigSchema.parse({
-		...queueConfig,
-		items: {
-			...queueConfig.items,
-			payer: {
-				...constantConditions,
-				...queueConfig.items.water,
-				uid: "payer",
-			},
-			forge: {
-				...constantConditions,
-				...producer,
-				lines: producer.lines.map((line) =>
-					line.uid !== "line:later"
-						? line
-						: {
-								...line,
-								input: [],
-							},
-				),
-			},
-		},
-	});
-};
-
 export const requestFn = (
 	id: string,
 	lineUid: string,

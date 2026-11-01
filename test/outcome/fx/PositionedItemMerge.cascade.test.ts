@@ -22,13 +22,7 @@ const cascadeConfigFn = (moves = false) =>
 				uid: "merge:8886305aeb84afdc45140888",
 				on: "dragged" as const,
 				first: "dragged",
-				target:
-					replaceRule.rule.on === "dragged"
-						? replaceRule.rule.target
-						: {
-								type: "item",
-								itemUid: "target",
-							},
+				target: replaceRule.rule.target,
 				dragged: [
 					{
 						lineUid: "merge-line:8886305aeb84afdc45140888:dragged",

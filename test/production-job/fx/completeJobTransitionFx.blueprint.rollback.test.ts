@@ -43,10 +43,6 @@ describe("blueprint completion rollback", () => {
 						x: 1,
 						y: 1,
 					},
-					{
-						x: 2,
-						y: 1,
-					},
 				].entries()) {
 					yield* spawnItemFx({
 						id: `runtime:byproduct-blocker:${index}`,
@@ -121,10 +117,6 @@ describe("blueprint completion rollback", () => {
 					},
 					{
 						x: 1,
-						y: 1,
-					},
-					{
-						x: 2,
 						y: 1,
 					},
 				].entries()) {

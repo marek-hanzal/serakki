@@ -31,7 +31,7 @@ const base = (uid: string) => ({
 		materialUid: `artwork:${uid}`,
 	},
 });
-const line = (uid: string, _runtimeMs: number, space: SpaceDestinationSchema.Type) => ({
+const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
 	...constantLineConditions,
 	uid,
 	title: uid,
@@ -121,7 +121,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 				...constantConditions,
 				...base("outward"),
 				lines: [
-					line("outward-line", 100, {
+					line("outward-line", {
 						type: "space",
 						spaceUid: "remote",
 					}),
@@ -145,7 +145,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 				...constantConditions,
 				...base("inward"),
 				lines: [
-					line("inward-line", 200, destination),
+					line("inward-line", destination),
 				],
 				production: {
 					maxQueueSize: 1,

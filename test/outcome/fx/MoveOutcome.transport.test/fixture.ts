@@ -5,6 +5,7 @@ import {
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { expect } from "vitest";
 import { configFn, tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -110,14 +111,17 @@ export const createConfigFn = (
 													type: "item",
 													subject: "self",
 													placement: "drop",
-													destination:
-														typeof space === "object" &&
-														space.type === "inventory"
-															? {
-																	...space,
-																	owner: "merge-target" as const,
-																}
-															: space,
+													destination: match(space)
+														.with(
+															{
+																type: "inventory",
+															},
+															(inventory) => ({
+																...inventory,
+																owner: "merge-target" as const,
+															}),
+														)
+														.otherwise(() => space),
 													enable: "condition:always",
 													disable: "condition:never",
 												},

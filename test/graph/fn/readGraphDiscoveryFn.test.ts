@@ -210,7 +210,7 @@ describe("compact graph discovery", () => {
 		expect(readGraphDiscoveryFn(resultFn(large), "snapshot", large)).toEqual(compact);
 	});
 
-	it("includes reference titles for receiver transport and missing replacement without selecting edges", () => {
+	it("keeps receiver Merge headers separate from explicit Line summaries without selected edges", () => {
 		const facts = compileGraphFactsFn(
 			prepareGameConfigFn(
 				configFn({

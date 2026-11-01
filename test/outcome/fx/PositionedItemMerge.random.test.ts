@@ -24,13 +24,7 @@ it("replays nested Move merge randomness against two fresh participants across r
 					uid: "merge:aa4b34fdd0c037cbbbed43c1",
 					on: "dragged" as const,
 					first: "target",
-					target:
-						replaceRule.rule.on === "dragged"
-							? replaceRule.rule.target
-							: {
-									type: "item",
-									itemUid: "target",
-								},
+					target: replaceRule.rule.target,
 					dragged: [
 						{
 							lineUid: "merge-line:aa4b34fdd0c037cbbbed43c1:dragged",

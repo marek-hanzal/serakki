@@ -17,10 +17,9 @@ export namespace autofillLineInputsFx {
 }
 
 /**
- * Atomically admits whole source stacks into canonical line-input deliveries.
+ * Atomically admits disjoint physical Item identities into line-input deliveries.
  *
- * One physical source may claim several compatible slots on the same line; its ordered allocations
- * travel together under one runtime identity. Actual input remains unchanged until delivery
+ * Each source identity targets one exact input slot. Actual input remains unchanged until delivery
  * settlement, so readiness and start commands observe only material that has physically arrived.
  */
 export const autofillLineInputsFx = Effect.fn("autofillLineInputsFx")(function* ({

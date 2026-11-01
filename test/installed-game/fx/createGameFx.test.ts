@@ -242,6 +242,16 @@ describe("createGameFx", () => {
 			);
 			await Effect.runPromise(apply);
 			expect(storages.readSaved()).toEqual(bytes);
+			const missingItemBytes = encodeJsonFn({
+				...saved,
+				state: {
+					...saved.state,
+					items: saved.state.items.map((item) => ({
+						...item,
+						itemUid: "missing",
+					})),
+				},
+			});
 			for (const rejected of [
 				null,
 				encodeJsonFn({
@@ -251,19 +261,21 @@ describe("createGameFx", () => {
 					...saved,
 					version: "2.0",
 				}),
-				encodeJsonFn({
-					...saved,
-					state: {
-						...saved.state,
-						items: saved.state.items.map((item) => ({
-							...item,
-							itemId: "missing",
-						})),
-					},
-				}),
+				missingItemBytes,
 			]) {
 				storages.setSaved(rejected);
-				await expect(Effect.runPromise(game.prepareRestoreFx("manual"))).rejects.toThrow();
+				if (rejected === missingItemBytes) {
+					expect(
+						await Effect.runPromise(Effect.flip(game.prepareRestoreFx("manual"))),
+					).toMatchObject({
+						_tag: "ItemNotFoundError",
+						itemUid: "missing",
+					});
+				} else {
+					await expect(
+						Effect.runPromise(game.prepareRestoreFx("manual")),
+					).rejects.toThrow();
+				}
 				expect(storages.readSaved()).toEqual(rejected);
 				expect(game.getFatalErrorFn()).toBeNull();
 			}

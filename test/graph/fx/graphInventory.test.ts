@@ -73,14 +73,10 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 													type: "item",
 													subject: "self",
 													placement: "drop",
-													destination:
-														typeof space === "object" &&
-														space.type === "inventory"
-															? {
-																	...space,
-																	owner: "merge-target" as const,
-																}
-															: space,
+													destination: {
+														...space,
+														owner: "merge-target" as const,
+													},
 													enable: "condition:always",
 													disable: "condition:never",
 												},

@@ -10,6 +10,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -328,19 +329,34 @@ export const settleFx = (outcome: OutcomeTableSchema.Type) =>
 					outcome: resolved,
 					runtime,
 				});
-				return [
-					placement,
-					placement.type === "block" ? runtime : placement.runtime,
-					placement.type === "block" || placement.effects.length === 0
-						? []
-						: [
-								{
-									type: "outcome:applied",
-									originItemId: "owner-live",
-									effects: placement.effects,
-								} satisfies EngineFact,
-							],
-				] as const;
+				return match(placement)
+					.with(
+						{
+							type: "block",
+						},
+						() =>
+							[
+								placement,
+								runtime,
+								[],
+							] as const,
+					)
+					.otherwise(
+						(applied) =>
+							[
+								placement,
+								applied.runtime,
+								applied.effects.length === 0
+									? []
+									: [
+											{
+												type: "outcome:applied",
+												originItemId: "owner-live",
+												effects: applied.effects,
+											} satisfies EngineFact,
+										],
+							] as const,
+					);
 			}),
 		);
 	});

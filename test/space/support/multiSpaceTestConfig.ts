@@ -46,13 +46,10 @@ const guaranteedOutput = (itemId: string) => [
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
 	materials: [
-		"origin",
 		"log",
 		"blocker",
 		"mergeSource",
 		"mergeTarget",
-		"payer",
-		"workshop",
 		"worker",
 		"temporary",
 	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
@@ -87,13 +84,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 		],
 	},
 	items: {
-		origin: {
-			...constantConditions,
-			...baseItem({
-				id: "origin",
-			}),
-			lines: [],
-		},
 		log: {
 			...constantConditions,
 			...baseItem({
@@ -166,58 +156,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				id: "mergeTarget",
 			}),
 			lines: [],
-		},
-		payer: {
-			...constantConditions,
-			...baseItem({
-				id: "payer",
-			}),
-			lines: [],
-		},
-		workshop: {
-			...constantConditions,
-			...baseItem({
-				id: "workshop",
-			}),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:workshop:material",
-					title: "Material",
-					description: "Stores one log.",
-					input: [
-						{
-							type: "materials",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "log",
-								},
-							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							mode: "consume",
-						},
-					],
-				},
-			],
-			production: {
-				maxQueueSize: 1,
-				lines: [
-					{
-						uid: "line:workshop:material",
-						lineUid: "line:workshop:material",
-						runtimeMs: 200,
-						default: false,
-						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
-					},
-				],
-			},
 		},
 		worker: {
 			...constantConditions,

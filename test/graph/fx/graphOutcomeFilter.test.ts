@@ -7,7 +7,7 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 import { adversarialConfigFn, lineFn } from "../fn/compileGraphFactsFn.test/fixtures";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
-it("filters authored Outcome objects across alternatives without treating Merge replacement as an Item outcome", async () => {
+it("filters authored Outcome objects across alternatives without treating Merge headers as Item outcomes", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
 		...projectFn([]),
@@ -74,8 +74,6 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	expect(item.operations).not.toContainEqual(
 		expect.objectContaining({
 			kind: "merge",
-			action: "consume",
-			effect: "replace",
 		}),
 	);
 	expect((await listFn("move")).operations.map((operation) => operation.title)).toEqual([
@@ -85,6 +83,16 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 		"A-move",
 	]);
 	const snapshot = await Effect.runPromise(graph.publishFx(project));
+	const unfiltered = await Effect.runPromise(
+		snapshot.discoveryFx({
+			kind: "operations",
+		}),
+	);
+	expect(unfiltered.operations).toContainEqual(
+		expect.objectContaining({
+			kind: "merge",
+		}),
+	);
 	const playlistNodes = await Effect.runPromise(
 		snapshot.discoveryFx({
 			kind: "search",

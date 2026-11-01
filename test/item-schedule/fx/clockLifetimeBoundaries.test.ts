@@ -292,18 +292,8 @@ describe("Clock lifetime boundaries", () => {
 								hide: "condition:never",
 							},
 							{
-								uid: {
-									...owner.lines[0],
-									input: owner.lines[0].input.map((input) => ({
-										...input,
-									})),
-								}.uid,
-								lineUid: {
-									...owner.lines[0],
-									input: owner.lines[0].input.map((input) => ({
-										...input,
-									})),
-								}.uid,
+								uid: owner.lines[0].uid,
+								lineUid: owner.lines[0].uid,
 								runtimeMs: 0,
 								default: false,
 								ui: "default",

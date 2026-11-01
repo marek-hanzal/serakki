@@ -243,6 +243,38 @@ it("rejects a fill click once its line has started, preserving committed materia
 });
 
 it("rejects an Autofill click targeting a non-material slot", () => {
+	const counterConfig = GameConfigSchema.parse({
+		...config,
+		items: {
+			...config.items,
+			workshop: {
+				...config.items.workshop,
+				counters: [
+					{
+						uid: "energy",
+						name: "energy",
+						title: "Energy",
+						initial: 1,
+						min: 0,
+					},
+				],
+				lines: config.items.workshop.lines.map((line) => ({
+					...line,
+					input: [
+						...line.input,
+						{
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "energy",
+							cost: 1,
+						},
+					],
+				})),
+			},
+		},
+	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -261,7 +293,7 @@ it("rejects an Autofill click targeting a non-material slot", () => {
 			expect(yield* readRuntimeFx()).toEqual(before);
 		}).pipe(
 			useGameFx({
-				config,
+				config: counterConfig,
 			}),
 		),
 	);
