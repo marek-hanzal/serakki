@@ -608,6 +608,16 @@
 							"type": "string",
 							"const": "off"
 						},
+						"backgroundPeriod": {
+							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+							"type": "number",
+							"minimum": 0,
+							"maximum": 240
+						},
+						"boardOcclusionColor": {
+							"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+						},
 						"background": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
 						},
@@ -638,6 +648,12 @@
 							"type": "string",
 							"const": "fixed"
 						},
+						"backgroundPeriod": {
+							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+							"type": "number",
+							"minimum": 0,
+							"maximum": 240
+						},
 						"shadowCapacity": {
 							"type": "number",
 							"minimum": 0.05,
@@ -662,6 +678,12 @@
 							"type": "string",
 							"const": "cycle"
 						},
+						"backgroundPeriod": {
+							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+							"type": "number",
+							"minimum": 0,
+							"maximum": 240
+						},
 						"shadowCapacity": {
 							"type": "number",
 							"minimum": 0.05,
@@ -680,6 +702,10 @@
 						"dawn": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
 								"background": {
 									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
@@ -721,6 +747,10 @@
 						"noon": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
 								"background": {
 									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
@@ -762,6 +792,10 @@
 						"midnight": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
 								"background": {
 									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
@@ -803,6 +837,10 @@
 						"dusk": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
 								"background": {
 									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
 									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
@@ -909,6 +947,12 @@
 					"maximum": 16,
 					"description": "Repeating Material tile width in Board cells at camera zoom 1 (512 pixels per cell). The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom."
 				},
+				"bloom": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 4,
+					"description": "Multiplier of the Material's existing Emissive and Glow optical halos: 0 disables halos, 1 preserves them, 4 quadruples them. Direct emission, halo radius and incident light remain unchanged. Without Material emission this creates no new source."
+				},
 				"illumination": {
 					"description": "Background-only incident light. Independent of Off/Fixed/Board/Item illumination; excludes local Item lamps and shadows.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
@@ -929,6 +973,7 @@
 			"required": [
 				"visible",
 				"scale",
+				"bloom",
 				"illumination",
 				"maxBrightness",
 				"saturation"
@@ -960,6 +1005,10 @@
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
 			"properties": {
+				"boardOcclusionColor": {
+					"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
 				"background": {
 					"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"

@@ -19,8 +19,23 @@ export namespace createAtmosphereBackgroundFx {
 			definitions: readonly AtmosphereLightingSchema.Type[],
 			resolveMaterialFx: (uid: string) => Effect.Effect<ArtworkMaterial, unknown>,
 		) => Effect.Effect<void, unknown>;
+		readonly captureFx: (
+			samples: readonly AtmosphereBackgroundSample[],
+		) => Effect.Effect<readonly AtmosphereBackgroundSample[]>;
 		readonly closeFx: Effect.Effect<void>;
 	}
+}
+
+interface Appearance {
+	readonly sprite: TilingSprite;
+	readonly ghost: TilingSprite;
+	readonly texture: RenderTexture;
+	captures?: readonly [
+		RenderTexture,
+		RenderTexture,
+	];
+	readonly scope: Scope.Closeable;
+	readonly key: string;
 }
 
 /** Bakes a complete opaque appearance with the shared Material pipeline, wrapping its optical halos too. */
@@ -43,11 +58,42 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		clear: true,
 	});
 	if (!background.visible || material === undefined) return;
+	// Only halo energy changes. The existing lease still owns map/radius convolution identity.
+	const definition = material.definition;
+	const opticalMaterial = {
+		...definition,
+		emissive:
+			definition.emissive === undefined
+				? undefined
+				: {
+						...definition.emissive,
+						bloom: {
+							...definition.emissive.bloom,
+							intensity: definition.emissive.bloom.intensity * background.bloom,
+						},
+					},
+		glow:
+			definition.glow === undefined
+				? undefined
+				: {
+						...definition.glow,
+						bloom: {
+							...definition.glow.bloom,
+							intensity: definition.glow.bloom.intensity * background.bloom,
+						},
+					},
+	};
 	const lease = yield* Effect.acquireRelease(
 		Effect.sync(() =>
-			textures.acquireMaterialFn(material, {
-				shadow: false,
-			}),
+			textures.acquireMaterialFn(
+				{
+					...material,
+					definition: opticalMaterial,
+				},
+				{
+					shadow: false,
+				},
+			),
 		),
 		(lease) => Effect.sync(lease.releaseFn),
 	);
@@ -94,6 +140,7 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		(owner) => owner.closeFx,
 	);
 	const colorValue = Number.parseInt(background.illumination.color.slice(1), 16);
+
 	// A finite lattice with compact falloff is periodic at both tile borders; one point light would introduce a seam.
 	const lights = yield* sources.updateFx(
 		Array.from(
@@ -129,9 +176,9 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		},
 		maxBrightness: background.maxBrightness,
 		saturation: background.saturation,
-		material: material.definition,
+		material: opticalMaterial,
 		emissive,
-		bloom,
+		bloom: background.bloom === 0 ? undefined : bloom,
 		surface: {
 			normal,
 			surface,
@@ -160,13 +207,12 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		},
 	});
 	yield* optical.updateFx({
-		glow: material.definition.glow,
+		glow: opticalMaterial.glow,
 		texture: glow,
-		bloom: glowBloom,
+		bloom: background.bloom === 0 ? undefined : glowBloom,
 		size: target.width,
 		maxBrightness: background.maxBrightness,
 	});
-	const definition = material.definition;
 	const padding = Math.ceil(
 		Math.max(
 			definition.emissive?.bloom.radius ?? 0,
@@ -213,14 +259,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 	let closed = false;
 	let generation = 0;
 	let latest = new Set<AtmosphereBackgroundSchema.Type>();
-	const palette = new Map<
-		AtmosphereBackgroundSchema.Type,
-		{
-			readonly sprite: TilingSprite;
-			readonly scope: Scope.Closeable;
-			readonly key: string;
-		}
-	>();
+	const palette = new Map<AtmosphereBackgroundSchema.Type, Appearance>();
 	const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
 	const root = new Container({
 		label: "AtmosphereBackground",
@@ -261,6 +300,97 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 				discard: true,
 			}),
 		);
+
+		const captureScene = yield* Effect.acquireRelease(
+			Effect.sync(() => new Container()),
+			(scene) =>
+				Effect.sync(() =>
+					scene.destroy({
+						children: true,
+					}),
+				),
+		);
+		const captureSprites = [
+			new TilingSprite({
+				texture: Texture.EMPTY,
+				blendMode: "add",
+			}),
+			new TilingSprite({
+				texture: Texture.EMPTY,
+				blendMode: "add",
+			}),
+		];
+		captureScene.addChild(...captureSprites);
+		const captureFx = (samples: readonly AtmosphereBackgroundSample[]) =>
+			Effect.gen(function* () {
+				if (closed || !enabled) return [];
+				const result: AtmosphereBackgroundSample[] = [];
+				for (const [background, entry] of palette) {
+					const poses = samples.filter(
+						(sample) => sample.background === background && sample.weight > 0,
+					);
+					const weight = poses.reduce((sum, sample) => sum + sample.weight, 0);
+					if (weight === 0) continue;
+					if (entry.captures === undefined) {
+						const acquireFx = Effect.acquireRelease(
+							Effect.sync(() =>
+								RenderTexture.create({
+									width: entry.texture.width,
+									height: entry.texture.height,
+								}),
+							),
+							(target) => Effect.sync(() => target.destroy(true)),
+						);
+						entry.captures = yield* Effect.all([
+							acquireFx,
+							acquireFx,
+						]).pipe(Scope.provide(entry.scope));
+						yield* Scope.addFinalizer(
+							entry.scope,
+							Effect.sync(() => {
+								entry.sprite.texture = entry.ghost.texture = Texture.EMPTY;
+							}),
+						);
+					}
+					// Several assignments can capture the same displayed poses before the next Motion frame.
+					const sourceIndex = poses.find(({ capture }) => capture !== undefined)?.capture;
+					const index = sourceIndex === 0 ? 1 : 0;
+					const target = entry.captures[index];
+					for (const [i, sprite] of captureSprites.entries()) {
+						const pose = poses[i];
+						sprite.texture =
+							pose?.capture === undefined
+								? entry.texture
+								: (entry.captures?.[pose.capture] ?? entry.texture);
+						sprite.width = sprite.height = target.width;
+						sprite.tileScale.set(target.width / sprite.texture.width);
+						sprite.tilePosition.set((pose?.offset ?? 0) * target.width, 0);
+						sprite.alpha = (pose?.weight ?? 0) / weight;
+					}
+					try {
+						application.app.renderer.render({
+							container: captureScene,
+							target,
+							clear: true,
+							clearColor: [
+								0,
+								0,
+								0,
+								0,
+							],
+						});
+					} finally {
+						for (const sprite of captureSprites) sprite.texture = Texture.EMPTY;
+					}
+					result.push({
+						background,
+						weight,
+						offset: 0,
+						capture: index,
+					});
+				}
+				return result;
+			}).pipe(Effect.uninterruptible);
 		const inverse = new Matrix();
 		const prepareFn = () => {
 			if (closed) return;
@@ -277,24 +407,67 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 			});
 			black.width = width;
 			black.height = height;
-			const weights = new Map<AtmosphereBackgroundSchema.Type, number>();
-			for (const { background, weight } of readSamplesFn())
-				if (background !== undefined)
-					weights.set(background, (weights.get(background) ?? 0) + weight);
+			const weights = new Map<
+				AtmosphereBackgroundSchema.Type,
+				Map<
+					string,
+					{
+						offset: number;
+						capture?: 0 | 1;
+						weight: number;
+					}
+				>
+			>();
+			for (const { background, weight, offset = 0, capture } of readSamplesFn()) {
+				if (background === undefined || weight <= 0) continue;
+				const poses =
+					weights.get(background) ??
+					new Map<
+						string,
+						{
+							offset: number;
+							capture?: 0 | 1;
+							weight: number;
+						}
+					>();
+				const key = `${capture ?? "base"}:${offset}`;
+				poses.set(key, {
+					offset,
+					capture,
+					weight: (poses.get(key)?.weight ?? 0) + weight,
+				});
+				weights.set(background, poses);
+			}
 			for (const [background, entry] of palette) {
 				if (!latest.has(background) && !weights.has(background)) {
 					runSyncFn(Scope.close(entry.scope, Exit.void));
 					palette.delete(background);
 					continue;
 				}
-				const sprite = entry.sprite;
-				sprite.alpha = weights.get(background) ?? 0;
-				sprite.visible = sprite.alpha > 0;
-				sprite.width = width;
-				sprite.height = height;
-				const tileWidth = 512 * background.scale * pose.zoom;
-				sprite.tileScale.set(tileWidth / sprite.texture.width);
-				sprite.tilePosition.set(pose.x, pose.y);
+				const poses = [
+					...(weights.get(background)?.values() ?? []),
+				];
+				// One captured source and one prepared target, independent of the number of assignments.
+				for (const [index, sprite] of [
+					entry.sprite,
+					entry.ghost,
+				].entries()) {
+					const { offset, weight, capture } = poses[index] ?? {
+						offset: 0,
+						weight: 0,
+					};
+					sprite.texture =
+						capture === undefined
+							? entry.texture
+							: (entry.captures?.[capture] ?? entry.texture);
+					sprite.alpha = weight;
+					sprite.visible = weight > 0;
+					sprite.width = width;
+					sprite.height = height;
+					const tileWidth = 512 * background.scale * pose.zoom;
+					sprite.tileScale.set(tileWidth / sprite.texture.width);
+					sprite.tilePosition.set(pose.x + offset * tileWidth, pose.y);
+				}
 			}
 		};
 		yield* Effect.acquireRelease(
@@ -308,14 +481,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 			Effect.gen(function* () {
 				if (closed) return;
 				const ownGeneration = ++generation;
-				const incoming = new Map<
-					AtmosphereBackgroundSchema.Type,
-					{
-						readonly sprite: TilingSprite;
-						readonly scope: Scope.Closeable;
-						readonly key: string;
-					}
-				>();
+				const incoming = new Map<AtmosphereBackgroundSchema.Type, Appearance>();
 				const pendingScopes: Scope.Closeable[] = [];
 				let adopted = false;
 				yield* Effect.gen(function* () {
@@ -355,7 +521,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 						if (palette.get(background)?.key === key) continue;
 						const appearanceScope = yield* Scope.make();
 						pendingScopes.push(appearanceScope);
-						const sprite = yield* Effect.gen(function* () {
+						const prepared = yield* Effect.gen(function* () {
 							const size =
 								background.materialUid === undefined || !background.visible
 									? 1
@@ -378,7 +544,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 									material,
 								),
 							);
-							return yield* Effect.acquireRelease(
+							const sprite = yield* Effect.acquireRelease(
 								Effect.sync(
 									() =>
 										new TilingSprite({
@@ -390,9 +556,28 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 								),
 								(sprite) => Effect.sync(() => sprite.destroy()),
 							);
+							return {
+								sprite,
+								texture,
+							};
 						}).pipe(Scope.provide(appearanceScope));
+						const { sprite } = prepared;
+						const ghost = yield* Effect.acquireRelease(
+							Effect.sync(
+								() =>
+									new TilingSprite({
+										texture: sprite.texture,
+										eventMode: "none",
+										blendMode: "add",
+										label: "BackgroundHandoff",
+									}),
+							),
+							(ghost) => Effect.sync(() => ghost.destroy()),
+						).pipe(Scope.provide(appearanceScope));
 						incoming.set(background, {
+							...prepared,
 							sprite,
+							ghost,
 							scope: appearanceScope,
 							key,
 						});
@@ -405,7 +590,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 							if (previous !== undefined)
 								runSyncFn(Scope.close(previous.scope, Exit.void));
 							palette.set(background, entry);
-							root.addChild(entry.sprite);
+							root.addChild(entry.sprite, entry.ghost);
 						}
 						adopted = true;
 					}).pipe(
@@ -429,6 +614,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 				);
 			});
 		return {
+			captureFx,
 			prepareFx: (definitions, resolveMaterialFx) =>
 				Effect.gen(function* () {
 					const fiber = yield* Effect.forkIn(

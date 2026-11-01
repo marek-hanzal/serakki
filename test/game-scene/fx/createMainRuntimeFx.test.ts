@@ -14,6 +14,8 @@ import {
 	state,
 	transition,
 	resetSceneMocksFn,
+	preparationControl,
+	snapshotControl,
 } from "~test/game-scene/fx/createMainRuntimeFx.test/fixture";
 
 beforeEach(resetSceneMocksFn);
@@ -36,6 +38,7 @@ const teardownOrder = [
 	"grab",
 	"ghosts",
 	"background",
+	"board-ao",
 	"lighting",
 	"animator",
 	"actors",
@@ -46,6 +49,64 @@ const teardownOrder = [
 ];
 
 describe("main scene ownership", () => {
+	it("admits one replay clock epoch and preserves every receipt while Background preparation is cold", async () => {
+		snapshotControl.current = {
+			...transition,
+			runtime: {
+				...transition.runtime,
+				time: 1439.9625,
+			},
+		};
+		const epoch = {
+			...transition,
+			sequence: 1,
+			previousRuntime: snapshotControl.current.runtime,
+			simulationElapsedMs: 100,
+			runtime: {
+				...transition.runtime,
+				time: 0,
+			},
+		};
+		preparationControl.beforeLightingFn = () => {
+			snapshotControl.current = epoch;
+		};
+		const ready = Effect.runSync(Deferred.make<void>());
+		preparationControl.backgroundFx = Deferred.await(ready);
+		const pending = Effect.runFork(createFx());
+		await vi.waitFor(() =>
+			expect(preparationControl.initialLightingFn).toHaveBeenCalledWith(0),
+		);
+		const next = {
+			...epoch,
+			sequence: 2,
+			previousRuntime: epoch.runtime,
+			runtime: {
+				...epoch.runtime,
+				time: 0.0375,
+			},
+		};
+		const latest = {
+			...next,
+			sequence: 3,
+			previousRuntime: next.runtime,
+			simulationElapsedMs: 6400,
+			runtime: {
+				...next.runtime,
+				time: 2.4375,
+			},
+		};
+		snapshotControl.current = next;
+		state.transitionFn(next);
+		snapshotControl.current = latest;
+		state.transitionFn(latest);
+		Effect.runSync(Deferred.succeed(ready, undefined));
+		const runtime = await Effect.runPromise(Fiber.join(pending));
+		expect(preparationControl.setLightingTimeFn).toHaveBeenCalledWith(2.4375, 6500);
+		expect(preparationControl.setLightingTimeFn).toHaveBeenCalledTimes(1);
+		expect(preparationControl.initialPresenterFn).toHaveBeenCalledWith(latest);
+		await Effect.runPromise(runtime.closeFx);
+	});
+
 	it("waits for every cold Board face then flushes its exact owned frame without browser frames", async () => {
 		const first = createDragActor(createItem("first-cold-face", 0));
 		const second = createDragActor(createItem("second-cold-face", 1));
@@ -252,6 +313,7 @@ describe("main scene ownership", () => {
 		await Effect.runPromiseExit(createFx());
 		expect(state.closed).toEqual([
 			"submission",
+			"transitions",
 			...teardownOrder.slice(6),
 		]);
 		state.failAt = "";

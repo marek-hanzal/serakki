@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import type { Light } from "~/lighting/type/Light";
 
@@ -50,23 +51,47 @@ export const blendAtmosphereLightingFn = (
 				samples: readonly blendAtmosphereLightingFn.Sample[],
 		  ]
 ): AtmosphereLighting => {
-	const weight = args.length === 1 ? 0 : Math.max(0, Math.min(1, args[2]));
-	const samples =
-		args.length === 1
-			? args[0]
-			: [
+	const samples = match(args)
+		.with(
+			[
+				P.array(),
+			],
+			([samples]) => samples,
+		)
+		.with(
+			[
+				P.any,
+				P.any,
+				P.number,
+			],
+			([from, to, progress]) => {
+				const weight = Math.max(0, Math.min(1, progress));
+				return [
 					{
-						lighting: args[0],
+						lighting: from,
 						weight: 1 - weight,
 					},
 					{
-						lighting: args[1],
+						lighting: to,
 						weight,
 					},
 				];
+			},
+		)
+		.exhaustive();
 	const scalarFn = (field: "bloom" | "maxBrightness" | "saturation" | "shadowCapacity") =>
 		samples.reduce((sum, sample) => sum + sample.lighting[field] * sample.weight, 0);
 	const directions = new Map<number, number>();
+	const occlusionChannelFn = (shift: number) =>
+		Math.round(
+			samples.reduce(
+				(sum, { lighting, weight }) =>
+					sum + (((lighting.boardOcclusionColor >> shift) & 255) / 255) ** 2.2 * weight,
+				0,
+			) **
+				(1 / 2.2) *
+				255,
+		);
 	for (const { lighting, weight } of samples)
 		for (const body of lighting.bodies)
 			directions.set(
@@ -74,6 +99,8 @@ export const blendAtmosphereLightingFn = (
 				(directions.get(body.angle % 360) ?? 0) + body.strength * weight,
 			);
 	return {
+		boardOcclusionColor:
+			(occlusionChannelFn(16) << 16) | (occlusionChannelFn(8) << 8) | occlusionChannelFn(0),
 		board: blendLightFn(samples, "board"),
 		items: blendLightFn(samples, "items"),
 		bloom: scalarFn("bloom"),

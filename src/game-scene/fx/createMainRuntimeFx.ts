@@ -42,6 +42,7 @@ import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/Di
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
+import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
@@ -97,6 +98,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		game.reportCriticalFailureFn("game-presentation", cause);
 	const scope = yield* Scope.make();
 	let latestTransition = game.getTransitionSnapshotFn();
+	let observedTransition = latestTransition;
+	let acceptedSimulationMs = 0;
 	let closed = false;
 	const pendingCaptures = new Set<() => void>();
 	const rollbackEffects: Effect.Effect<void>[] = [];
@@ -198,14 +201,38 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				),
 			),
 		);
+		let presentTransitionFn: ((transition: CommittedTransitionSchema.Type) => void) | undefined;
+		yield* Effect.acquireRelease(
+			Effect.sync(() =>
+				game.subscribeTransitionsFn((transition) => {
+					if (closed) return;
+					try {
+						if (transition.sequence > observedTransition.sequence) {
+							acceptedSimulationMs += transition.simulationElapsedMs ?? 0;
+							observedTransition = transition;
+						}
+						presentTransitionFn?.(transition);
+					} catch (cause) {
+						reportCriticalFailureFn(cause);
+					}
+				}),
+			),
+			(removeFn) => Effect.sync(removeFn),
+		).pipe(Scope.provide(scope));
+		// Admission starts one decorative epoch at the linearized replay; later preparation retains every receipt.
+		latestTransition = observedTransition;
+		acceptedSimulationMs = 0;
+		let backgroundOwner: createAtmosphereBackgroundFx.Owner | undefined;
 		const lightingOwner = yield* acquireOwnerFx(
 			createBoardLightingFx({
+				captureBackgroundFx: (samples) =>
+					backgroundOwner?.captureFx(samples) ?? Effect.succeed([]),
 				readGraphicsSettingsFn: graphics?.readFn,
 				surfaceLighting: {
 					sources: artworkLights,
 					readSettingsFn: readArtworkLightingFn ?? (() => defaultSurfaceSettings),
 				},
-				time: game.getTransitionSnapshotFn().runtime.time,
+				time: latestTransition.runtime.time,
 				readEnvironmentFn: () =>
 					readSpaceAtmosphereFn({
 						config: game.config,
@@ -216,6 +243,15 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				surface,
 			}).pipe(Effect.provideContext(animationContext)),
 		);
+		yield* acquireOwnerFx(
+			createBoardOcclusionFx({
+				application,
+				readLayoutFn: surface.readLayoutFn,
+				readGeometryFn: surface.readGeometryFn,
+				readColorFn: () => lightingOwner.readFn().boardOcclusionColor,
+				readEnabledFn: () => graphics?.readFn().shadows ?? true,
+			}),
+		);
 		const background = yield* acquireOwnerFx(
 			createAtmosphereBackgroundFx({
 				application,
@@ -223,6 +259,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				readSamplesFn: lightingOwner.readBackgroundFn,
 			}),
 		);
+		backgroundOwner = background;
 		// Immutable config bounds the palette. Complete material readiness precedes reveal, capture and every retarget.
 		yield* background.prepareFx(
 			game.config.atmospheres.map(({ lighting }) => lighting),
@@ -288,7 +325,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				surface,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
-		const initialRuntime = game.getTransitionSnapshotFn().runtime;
+		const initialRuntime = latestTransition.runtime;
 		const initialGeometry = yield* readBoardGeometryFx({
 			runtime: initialRuntime,
 			space: initialRuntime.currentSpace,
@@ -343,7 +380,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			latestTransition = transition;
 			// Surface hit testing and actor reconciliation must observe one committed snapshot.
 			runSyncFn(surface.setTransitionFx(transition));
-			runSyncFn(lightingOwner.setTimeFx(transition.runtime.time));
+			runSyncFn(lightingOwner.setTimeFx(transition.runtime.time, acceptedSimulationMs));
+			acceptedSimulationMs = 0;
 			const boundsChanged =
 				previousGeometry.width !== nextGeometry.width ||
 				previousGeometry.height !== nextGeometry.height;
@@ -373,11 +411,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					.exhaustive(),
 			);
 		};
+		applyTransitionFn(observedTransition, "hydrate");
 		const transitionPresenter = yield* acquireOwnerFx(
 			createBoardTransitionPresenterFx({
 				applyTransitionFn,
 				initialTransition: latestTransition,
-				readLatestTransitionFn: game.getTransitionSnapshotFn,
+				// Preserve the ordered tail: a read-ahead snapshot cannot supply skipped clock budgets.
+				readLatestTransitionFn: () => observedTransition,
 				renderBoardFn: async () => {
 					// Cold artwork settles without a browser frame; native capture suppresses rAF.
 					await Promise.all(
@@ -416,7 +456,9 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			runSyncFn(reconciler.hydrateFx(latestTransition));
 		};
 
-		applyTransitionFn(latestTransition, "hydrate");
+		presentTransitionFn = transitionPresenter.presentFn;
+		if (observedTransition.sequence > latestTransition.sequence)
+			presentTransitionFn(observedTransition);
 		const captureFrameFn = () => {
 			if (!closed) runSyncFn(application.frames.flushFx);
 		};
@@ -449,15 +491,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			attributes: true,
 		});
 		registerRollbackFn(Effect.sync(() => appearanceObserver.disconnect()));
-		const unsubscribeTransitionsFn = game.subscribeTransitionsFn((transition) => {
-			if (closed) return;
-			try {
-				transitionPresenter.presentFn(transition);
-			} catch (cause) {
-				reportCriticalFailureFn(cause);
-			}
-		});
-		registerRollbackFn(Effect.sync(() => unsubscribeTransitionsFn()));
 
 		if (reveal) {
 			let cancelFrameFn: () => void = () => undefined;

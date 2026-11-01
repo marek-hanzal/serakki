@@ -119,6 +119,7 @@ describe("replayRuntimeStepsFx", () => {
 			),
 		);
 		expect(result.runtime.items).toEqual([]);
+		expect(result.transition.simulationElapsedMs).toBe(200);
 		expect(result.transition.events).toContainEqual(
 			expect.objectContaining({
 				type: "job:completed",

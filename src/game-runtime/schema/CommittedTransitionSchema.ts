@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -16,6 +17,14 @@ export const CommittedTransitionSchema = z
 		previousRuntime: RuntimeSchema.nullable(),
 		runtime: RuntimeSchema,
 		events: z.array(GameEventSchema),
+		simulationElapsedMs: z
+			.number()
+			.nonnegative()
+			.multipleOf(SimulationStepMs)
+			.optional()
+			.describe(
+				"Accepted fixed-step simulation budget of this exact publication. Omission means zero (initial snapshot or ordinary command). Transient; never saved as Runtime/State.",
+			),
 	})
 	.strict()
 	.meta({

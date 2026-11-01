@@ -3,6 +3,7 @@ import type { Light } from "~/lighting/type/Light";
 
 /** Resolved presentation values; receiver-specific ambient shares one clock and brightness limit. */
 export interface AtmosphereLighting {
+	readonly boardOcclusionColor: number;
 	readonly bloom: number;
 	readonly board: Light;
 	readonly items: Light;

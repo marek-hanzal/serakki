@@ -9,6 +9,7 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 	const reference = {
 		...DefaultAtmosphereLighting,
 		day: {
+			boardOcclusionColor: "#AA7733",
 			maxBrightness: 0.9,
 			bloom: 0,
 			saturation: 1,
@@ -26,6 +27,7 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 			},
 		},
 		night: {
+			boardOcclusionColor: "#241B30",
 			maxBrightness: 0.9,
 			bloom: 0,
 			saturation: 0.5,
@@ -70,6 +72,7 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 	};
 	const lighting = AtmosphereLightingSchema.parse(authored);
 	const day = readAtmosphereLightingFn(reference, 720);
+	expect(day.boardOcclusionColor).toBe(0xaa7733);
 	expect(day.board).toEqual({
 		color: 0xffffff,
 		intensity: 0.8,
@@ -287,6 +290,7 @@ it("preserves physical front direction on a wide Board and coalesces unchanged d
 	const sample = readAtmosphereLightingFn(DefaultAtmosphereLighting, 600);
 	const from = {
 		...sample,
+		boardOcclusionColor: 0,
 		bodies: [
 			{
 				angle: 0,
@@ -296,6 +300,7 @@ it("preserves physical front direction on a wide Board and coalesces unchanged d
 	};
 	const to = {
 		...sample,
+		boardOcclusionColor: 0xffffff,
 		maxBrightness: 0.5,
 		bodies: [
 			{
@@ -308,4 +313,25 @@ it("preserves physical front direction on a wide Board and coalesces unchanged d
 	expect(blendAtmosphereLightingFn(from, to, 0).maxBrightness).toBe(0.9);
 	expect(blendAtmosphereLightingFn(from, to, 0.5).maxBrightness).toBe(0.7);
 	expect(blendAtmosphereLightingFn(from, to, 1).maxBrightness).toBe(0.5);
+	expect(blendAtmosphereLightingFn(from, to, 0.5).boardOcclusionColor).toBe(0xbababa);
+	for (const lighting of [
+		{
+			type: "off",
+			shadowCapacity: 1,
+			maxBrightness: 1,
+			boardOcclusionColor: "#241B30",
+		},
+		{
+			type: "fixed",
+			shadowCapacity: 1,
+			frame: {
+				...DefaultAtmosphereLighting.day,
+				boardOcclusionColor: "#241B30",
+			},
+		},
+	] as const)
+		expect(
+			readAtmosphereLightingFn(AtmosphereLightingSchema.parse(lighting), 600)
+				.boardOcclusionColor,
+		).toBe(0x241b30);
 });

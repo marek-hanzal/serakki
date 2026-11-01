@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
@@ -181,9 +182,47 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
 						`Revision: ${project.revision}`,
 						`Lighting: ${atmosphere.lighting.type}`,
+						...match(atmosphere.lighting)
+							.with(
+								{
+									type: "off",
+								},
+								(lighting) => [
+									`Board AO: ${lighting.boardOcclusionColor ?? "#FFFFFF"} (white disables)`,
+								],
+							)
+							.with(
+								{
+									type: "fixed",
+								},
+								(lighting) => [
+									`Board AO: ${lighting.frame.boardOcclusionColor ?? "#FFFFFF"} (white disables)`,
+								],
+							)
+							.with(
+								{
+									type: "cycle",
+								},
+								(lighting) =>
+									(
+										[
+											"dawn",
+											"day",
+											"noon",
+											"dusk",
+											"night",
+											"midnight",
+										] as const
+									).map(
+										(phase) =>
+											`Board AO ${phase}: ${lighting[phase].boardOcclusionColor ?? "#FFFFFF"}`,
+									),
+							)
+							.exhaustive(),
+						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,
 						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
 							({ background, path }) =>
-								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${background?.materialUid ?? "none"}; tile width ${background?.scale ?? 2} cells`,
+								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${background?.materialUid ?? "none"}; tile width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
 						),
 						`Spaces using this atmosphere: ${spaces.length}`,
 						...spaces.map((entry) => `- ${entry.title} [${entry.uid}]`),

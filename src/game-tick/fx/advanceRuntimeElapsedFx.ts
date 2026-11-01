@@ -95,6 +95,7 @@ export const advanceRuntimeElapsedFx: (
 			}),
 		{
 			navigationHistory: "settled",
+			simulationElapsedMs: elapsedMs,
 		},
 	);
 	return modification.result;

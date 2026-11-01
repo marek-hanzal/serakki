@@ -24,6 +24,13 @@ export const AtmosphereBackgroundSchema = z
 			.describe(
 				"Repeating Material tile width in Board cells at camera zoom 1 (512 pixels per cell). The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom.",
 			),
+		bloom: z
+			.number()
+			.min(0)
+			.max(4)
+			.describe(
+				"Multiplier of the Material's existing Emissive and Glow optical halos: 0 disables halos, 1 preserves them, 4 quadruples them. Direct emission, halo radius and incident light remain unchanged. Without Material emission this creates no new source.",
+			),
 		illumination: AtmosphereAmbientSchema.describe(
 			"Background-only incident light. Independent of Off/Fixed/Board/Item illumination; excludes local Item lamps and shadows.",
 		),

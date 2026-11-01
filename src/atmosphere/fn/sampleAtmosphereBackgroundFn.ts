@@ -22,6 +22,11 @@ const sampleDefinitionFn = (
 			(value) => [
 				{
 					background: value.background,
+					...(value.backgroundPeriod
+						? {
+								period: value.backgroundPeriod,
+							}
+						: {}),
 					weight: 1,
 				},
 			],
@@ -33,6 +38,11 @@ const sampleDefinitionFn = (
 			(value) => [
 				{
 					background: value.frame.background,
+					...(value.backgroundPeriod
+						? {
+								period: value.backgroundPeriod,
+							}
+						: {}),
 					weight: 1,
 				},
 			],
@@ -44,6 +54,11 @@ const sampleDefinitionFn = (
 			(value) =>
 				readAtmospherePhaseBlendFn(value, time).frames.map(({ phase, weight }) => ({
 					background: value[phase].background,
+					...(value.backgroundPeriod
+						? {
+								period: value.backgroundPeriod,
+							}
+						: {}),
 					weight,
 				})),
 		)

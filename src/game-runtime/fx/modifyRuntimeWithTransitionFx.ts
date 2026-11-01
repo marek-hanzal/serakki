@@ -41,8 +41,10 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 	updateFx: modifyRuntimeWithTransitionFx.Update<Result, Error, Requirements>,
 	{
 		navigationHistory = "transaction",
+		simulationElapsedMs,
 	}: {
 		readonly navigationHistory?: "transaction" | "settled";
+		readonly simulationElapsedMs?: number;
 	} = {},
 ) {
 	const store = yield* RuntimeStoreFx;
@@ -86,6 +88,11 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 							previousRuntime: transition.runtime,
 							runtime: nextRuntime,
 							events,
+							...(simulationElapsedMs === undefined
+								? {}
+								: {
+										simulationElapsedMs,
+									}),
 						}
 					: transition;
 

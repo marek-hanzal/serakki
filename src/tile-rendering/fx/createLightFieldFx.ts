@@ -1,3 +1,4 @@
+import { createAtmosphereShadowHandoffFx } from "~/tile-rendering/fx/createAtmosphereShadowHandoffFx";
 import { Effect, Exit, Scope } from "effect";
 import {
 	Buffer,
@@ -64,6 +65,7 @@ export namespace createLightFieldFx {
 		readonly casters: readonly Caster[];
 		readonly lighting: {
 			/** Side-by-side RGBA planes: ambient RGB/ceiling, then saturation/shadow capacity/bloom in RGB. */
+			readonly shadowProgress?: number;
 			readonly ground: Float32Array;
 			readonly bodyKey: readonly number[];
 			readonly policyKey: readonly unknown[];
@@ -75,6 +77,7 @@ export namespace createLightFieldFx {
 		readonly container: Container;
 		/** Borrowed only while this owner lives; the atmosphere bloom reads the same upload. */
 		readonly atmosphereSource: BufferImageSource;
+		readonly captureFx: Effect.Effect<void>;
 		readonly updateFx: (frame: Frame) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -435,6 +438,10 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				),
 		);
 		const mask = targets[0]!;
+		const handoff = yield* Effect.acquireRelease(
+			createAtmosphereShadowHandoffFx(application),
+			(owner) => owner.closeFx,
+		);
 		const light = targets[1]!;
 		const unoccluded = targets[2]!;
 		const atmosphereTexture = yield* Effect.acquireRelease(
@@ -1052,12 +1059,20 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					} else unoccluded.resize(1, 1, 1);
 				}
 				peakUsed = Math.max(peakUsed, yield* renderMasksFx(frame, undefined));
+				displayShader.resources.uGlobalMask = (yield* handoff.renderFx(mask, {
+					width: frame.width,
+					height: frame.height,
+					resolution: frame.resolution,
+					camera: frame.camera,
+					progress: frame.lighting.shadowProgress,
+				})).source;
 			}).pipe(
 				Effect.ensuring(Effect.suspend(() => closeShadowCopiesFx(masks.splice(peakUsed)))),
 			);
 		});
 		return {
 			container,
+			captureFx: handoff.captureFx,
 			atmosphereSource: atmosphereTexture,
 			updateFx,
 			closeFx,

@@ -7,6 +7,7 @@ import { readBackgroundCameraFn } from "~/game-scene/fn/readBackgroundCameraFn";
 it("keeps whole appearances and black endpoints weighted through a captured front and a later retarget", () => {
 	const stars: AtmosphereBackgroundSchema.Type = {
 		visible: true,
+		bloom: 1,
 		materialUid: "stars",
 		scale: 2,
 		illumination: {

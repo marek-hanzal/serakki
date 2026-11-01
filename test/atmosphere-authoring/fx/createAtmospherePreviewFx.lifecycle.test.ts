@@ -25,6 +25,12 @@ const state = vi.hoisted<{
 	frame: 0,
 }));
 
+vi.mock("~/game-scene/fx/createBoardOcclusionFx", () => ({
+	createBoardOcclusionFx: () =>
+		Effect.succeed({
+			closeFx: Effect.void,
+		}),
+}));
 vi.mock("~/game-scene/fx/createAtmosphereBackgroundFx", () => ({
 	createAtmosphereBackgroundFx: () =>
 		Effect.succeed({
@@ -53,6 +59,7 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 					},
 					frames: {
 						reportCriticalFailureFn: () => {},
+						addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 						invalidateFx: Effect.sync(() => {
 							state.events.push("invalidate");
 						}),
@@ -123,20 +130,58 @@ vi.mock("~/tile-rendering/fx/readScenePaletteFx", async () => {
 			}),
 	};
 });
-vi.mock("~/game-scene/fx/createBoardLightingFx", async () => {
-	const { Effect } = await import("effect");
+vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
+	createLightFieldFx: () =>
+		Effect.succeed({
+			captureFx: Effect.die("Static capture must not freeze a live shadow handoff"),
+			updateFx: () => Effect.void,
+			closeFx: Effect.void,
+		}),
+}));
+vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
+	createAtmosphereBloomFx: () =>
+		Effect.succeed({
+			updateFx: () => Effect.void,
+			closeFx: Effect.void,
+		}),
+}));
+// Use the real clock contract and asynchronous driver; only native GPU owners are substituted.
+vi.mock("~/game-scene/fx/createBoardLightingFx", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("~/game-scene/fx/createBoardLightingFx")>();
+	const { readAtmosphereLightingFn } = await import("~/atmosphere/fn/readAtmosphereLightingFn");
 	return {
-		createBoardLightingFx: () =>
-			Effect.succeed({
-				setTimeFx: (time: number) =>
-					Effect.sync(() => {
-						state.frame = time;
-						state.events.push("lighting");
-					}),
-				closeFx: Effect.sync(() => {
-					state.events.push("lighting-close");
-				}),
-			}),
+		createBoardLightingFx: (props: Parameters<typeof actual.createBoardLightingFx>[0]) =>
+			actual.createBoardLightingFx(props).pipe(
+				Effect.map((owner) => ({
+					...owner,
+					setTimeFx: (time: number) =>
+						owner
+							.setTimeFx(time)
+							.pipe(
+								Effect.tap(() =>
+									Effect.sync(() => state.events.push("live-tween")),
+								),
+							),
+					setStaticTimeFx: (time: number) =>
+						owner.setStaticTimeFx(time).pipe(
+							Effect.tap(() =>
+								Effect.sync(() => {
+									expect(owner.readFn()).toEqual(
+										readAtmosphereLightingFn(
+											props.readEnvironmentFn().lighting,
+											time,
+										),
+									);
+									state.frame = time;
+									state.events.push("lighting");
+								}),
+							),
+						),
+					closeFx: owner.closeFx.pipe(
+						Effect.tap(() => Effect.sync(() => state.events.push("lighting-close"))),
+					),
+				})),
+			),
 	};
 });
 
@@ -262,6 +307,7 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 		expect(state.released).toBe(1);
 		expect(state.events).toEqual([
 			"invalidate",
+			"invalidate",
 			"frames-close",
 			"lighting-close",
 			"textures-close",
@@ -275,7 +321,7 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 	}
 });
 
-it("copies each ready thumbnail's own frame before the next shared-renderer request can replace it", async () => {
+it("copies each settled thumbnail before another request replaces it, without starting the real clock handoff", async () => {
 	state.events = [];
 	state.acquired = 0;
 	state.released = 0;
@@ -346,6 +392,7 @@ it("copies each ready thumbnail's own frame before the next shared-renderer requ
 			"0:720",
 			"1:721",
 		]);
+		expect(state.events).not.toContain("live-tween");
 		for (const target of targets) {
 			expect(target.width).toBe(1200);
 			expect(target.height).toBe(800);

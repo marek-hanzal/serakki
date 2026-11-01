@@ -76,6 +76,7 @@ export const AtmosphereBackgroundFields = ({
 	const background: AtmosphereBackgroundSchema.Type = authored ?? {
 		visible: false,
 		scale: 2,
+		bloom: 1,
 		illumination: {
 			color: "#FFFFFF",
 			intensity: 0.65,
@@ -137,6 +138,20 @@ export const AtmosphereBackgroundFields = ({
 				data-ui="AtmosphereBackgroundFields"
 			>
 				<div className="grid min-w-0 gap-5">
+					<StudioNumberControl
+						label="Period"
+						description="Game hours per repeat, shared by all phases and lighting modes. 0 stops drift; 24 moves one tile right per day, 12 twice as fast, 48 half as fast. Pause and Speed up follow simulation time; camera parallax remains active."
+						value={value.backgroundPeriod ?? 0}
+						min={0}
+						max={240}
+						step={1}
+						onChangeFn={(backgroundPeriod) =>
+							onChangeFn({
+								...value,
+								backgroundPeriod,
+							})
+						}
+					/>
 					{value.type === "cycle" ? (
 						<StudioValueField
 							label="Background phase"
@@ -198,7 +213,7 @@ export const AtmosphereBackgroundFields = ({
 						description="Automatically repeats the actual Material with its surface maps, emission and Glow. Clear to keep only the color."
 					/>
 					<StudioNumberControl
-						label="Tile width (cells)"
+						label="Scale"
 						description="0.5–16 Board cells at zoom 1; one cell is 512 pixels. Aspect ratio stays intact and repeat is automatic. Pan and zoom below show the quarter-depth parallax."
 						value={background.scale}
 						min={0.5}
@@ -211,6 +226,19 @@ export const AtmosphereBackgroundFields = ({
 						}
 					/>
 					<div className="grid grid-cols-2 gap-4">
+						<StudioNumberControl
+							label="Bloom"
+							description="Multiplies this phase's existing Material halos: 0 off, 1 unchanged, up to 4. Direct Emissive and Glow remain visible; Material owns their maps, tint and halo radius."
+							value={background.bloom}
+							min={0}
+							max={4}
+							step={0.05}
+							onChangeFn={(bloom) =>
+								editFn({
+									bloom,
+								})
+							}
+						/>
 						<StudioValueField
 							label="Material light color"
 							description="Background-only fill and a soft periodic material light field; no Item lamps or shadows."

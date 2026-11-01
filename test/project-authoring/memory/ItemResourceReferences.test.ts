@@ -629,6 +629,7 @@ it("guards a background-only Material assignment without publishing rejected edi
 	const backgroundMaterial = createTestMaterial("background-only", "item-water");
 	const background = {
 		visible: true,
+		bloom: 1,
 		materialUid: backgroundMaterial.uid,
 		scale: 2,
 		illumination: {

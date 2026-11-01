@@ -20,6 +20,7 @@ import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTe
 vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 	createLightFieldFx: () =>
 		Effect.succeed({
+			captureFx: Effect.void,
 			updateFx: () => Effect.void,
 			closeFx: Effect.void,
 		}),

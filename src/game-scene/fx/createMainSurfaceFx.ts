@@ -226,6 +226,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				bloomContainer,
 				occlusionLayer,
 				readLayoutFn: () => layout,
+				readGeometryFn: () => geometry,
 				foregroundLayer,
 				glowLayer,
 				transientActorLayer,

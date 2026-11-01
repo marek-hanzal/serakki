@@ -7,12 +7,14 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { ActorPose } from "~/game-scene/type/ActorPose";
 import type { Container, RenderLayer } from "pixi.js";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
+import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 
 export interface MainSurface extends MainInteractionSurface {
 	readonly lightingContainer: Container;
 	readonly bloomContainer: Container;
 	readonly occlusionLayer: RenderLayer;
 	readonly readLayoutFn: () => SurfaceLayout;
+	readonly readGeometryFn: () => SpaceGeometry;
 	readonly foregroundLayer: RenderLayer;
 	readonly glowLayer: RenderLayer;
 	readonly readBoardPoseFx: (

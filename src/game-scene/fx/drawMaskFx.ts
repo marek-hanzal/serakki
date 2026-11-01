@@ -1,62 +1,28 @@
 import { Effect } from "effect";
 import type { Graphics } from "pixi.js";
-
-import { readSurfaceRadiusFn } from "~/game-scene/fn/readSurfaceRadiusFn";
+import { readSurfaceMaskShapesFn } from "~/game-scene/fn/readSurfaceMaskShapesFn";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
-import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 
-interface DrawMaskProps {
-	readonly graphics: Graphics;
-	readonly surface: SurfaceLayout | null;
-	readonly geometry: SpaceGeometry;
-}
-
-/** The receiving surface is the union of enabled cells; holes contribute no mask alpha. */
+/** The receiving surface is the same enabled-cell silhouette used by Board AO. */
 export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 	graphics,
 	surface,
 	geometry,
-}: DrawMaskProps) {
+}: {
+	readonly graphics: Graphics;
+	readonly surface: SurfaceLayout | null;
+	readonly geometry: SpaceGeometry;
+}) {
 	graphics.clear();
-	if (surface === null) return;
-	if (geometry.mask.length === 0) {
-		graphics
-			.roundRect(
-				surface.x,
-				surface.y,
-				surface.width,
-				surface.height,
-				readSurfaceRadiusFn(surface),
-			)
-			.fill(0xffffff);
-		return;
-	}
-	// Fold the shared row-major enabled cells into the same contiguous row spans.
-	const cells = readSpaceCellsFn({
+	const shapes = readSurfaceMaskShapesFn({
+		surface,
 		geometry,
 	});
-	let start: number | undefined;
-	let row = 0;
-	let end = 0;
-	for (let index = 0; index <= cells.length; index += 1) {
-		const cell = cells[index];
-		if (start !== undefined && (cell === undefined || cell.y !== row || cell.x !== end + 1)) {
-			graphics.rect(
-				surface.x + start * surface.cellSize,
-				surface.y + row * surface.cellSize,
-				(end - start + 1) * surface.cellSize,
-				surface.cellSize,
-			);
-			start = undefined;
-		}
-		if (cell !== undefined) {
-			if (start === undefined) {
-				start = cell.x;
-				row = cell.y;
-			}
-			end = cell.x;
-		}
+	if (shapes.length === 0) return;
+	for (const { x, y, width, height, radius } of shapes) {
+		if (radius > 0) graphics.roundRect(x, y, width, height, radius);
+		else graphics.rect(x, y, width, height);
 	}
 	graphics.fill(0xffffff);
 });

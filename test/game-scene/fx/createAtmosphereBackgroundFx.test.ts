@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Deferred, Effect, Exit, Fiber } from "effect";
-import { Application, Rectangle, Texture } from "pixi.js";
+import { Application, Rectangle, Texture, TilingSprite, Container, RenderTexture } from "pixi.js";
 import { expect, it, vi } from "vitest";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
@@ -11,7 +11,12 @@ import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTe
 
 it("refreshes changed Material bytes, bounds edited palettes and retires a cold lease before late completion", async () => {
 	const app = new Application();
-	const renderFn = vi.fn();
+	const renderFn = vi.fn((options: { container: Container; target: RenderTexture }) => {
+		for (const child of options.container.children) {
+			if (child instanceof TilingSprite && child.alpha > 0)
+				expect(child.texture).not.toBe(options.target);
+		}
+	});
 	// Exercise the real ownership and texture objects; native GPU pixels have a separate renderer proof.
 	Object.defineProperty(app, "renderer", {
 		value: {
@@ -69,6 +74,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	);
 	const background: AtmosphereBackgroundSchema.Type = {
 		visible: true,
+		bloom: 1,
 		materialUid: "background",
 		scale: 2,
 		color: "#112233",
@@ -98,6 +104,52 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	beforeRenderFn();
 	const root = app.stage.children[0]!;
 	const firstSprite = root.children[1]!;
+	if (!(firstSprite instanceof TilingSprite)) throw new Error("Missing background pose");
+	const captures = new Set<Texture>();
+	// Repeated visible UV blends flatten into the same two periodic targets, never more display poses.
+	samples = [
+		{
+			background,
+			weight: 0.4,
+			offset: 0.1,
+		},
+		{
+			background,
+			weight: 0.6,
+			offset: 0.7,
+		},
+	];
+	for (let index = 0; index < 32; index++) {
+		const captured = Effect.runSync(owner.captureFx(samples));
+		expect(captured).toHaveLength(1);
+		if (index === 1) {
+			// Motion has not published another frame: both calls still read the displayed cap0+target.
+			Effect.runSync(owner.captureFx(samples));
+			Effect.runSync(owner.captureFx(samples));
+		}
+		samples = [
+			{
+				...captured[0]!,
+				weight: 0.5,
+			},
+			{
+				background,
+				weight: 0.5,
+				offset: index / 32,
+			},
+		];
+		beforeRenderFn();
+		captures.add(firstSprite.texture);
+		expect(root.children).toHaveLength(3);
+	}
+	expect(captures.size).toBe(2);
+	const capturedCalls = renderFn.mock.calls.length;
+	app.stage.position.set(40, 70);
+	app.stage.scale.set(0.5);
+	app.screen.width = 1000;
+	beforeRenderFn();
+	expect(renderFn).toHaveBeenCalledTimes(capturedCalls);
+	expect(firstSprite.width).toBe(1000);
 	const firstRenderCount = renderFn.mock.calls.length;
 	await Effect.runPromise(owner.prepareFx(lightingFn(background), resolveMaterialFx));
 	expect(renderFn).toHaveBeenCalledTimes(firstRenderCount);
@@ -108,6 +160,11 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	await Effect.runPromise(owner.prepareFx(lightingFn(background), resolveMaterialFx));
 	expect(renderFn.mock.calls.length).toBeGreaterThan(firstRenderCount);
 	expect(firstSprite.destroyed).toBe(true);
+	expect(
+		[
+			...captures,
+		].every((texture) => texture.destroyed),
+	).toBe(true);
 	for (let index = 0; index < 8; index++) {
 		const edited = {
 			...background,
@@ -121,7 +178,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 			},
 		];
 		beforeRenderFn();
-		expect(root.children).toHaveLength(2);
+		expect(root.children).toHaveLength(3);
 	}
 	const releasesBeforeCold = releaseFn.mock.calls.length;
 	block = true;

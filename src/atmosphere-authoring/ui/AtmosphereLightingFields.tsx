@@ -30,6 +30,27 @@ const ambientSections = [
 	},
 ] as const;
 
+const BoardOcclusionField = ({
+	color,
+	onChangeFn,
+}: {
+	readonly color?: string;
+	readonly onChangeFn: (color: string) => void;
+}) => (
+	<StudioValueField
+		label="Board AO"
+		description="The same soft multiply contact shadow as Item AO, beneath the Board's real outline and mask holes. White turns it off. Independent of ambient light, Item lamps and Bloom; uses this phase's shared transition."
+	>
+		<input
+			type="color"
+			title="Choose Board AO color"
+			value={color ?? "#FFFFFF"}
+			className={`${StudioInputClassName} cursor-pointer p-1`}
+			onChange={(event) => onChangeFn(event.currentTarget.value.toUpperCase())}
+		/>
+	</StudioValueField>
+);
+
 const LightingFrameFields = ({
 	value,
 	onChangeFn,
@@ -138,6 +159,15 @@ const LightingFrameFields = ({
 				</StudioFormSection>
 			);
 		})}
+		<BoardOcclusionField
+			color={value.boardOcclusionColor}
+			onChangeFn={(boardOcclusionColor) =>
+				onChangeFn({
+					...value,
+					boardOcclusionColor,
+				})
+			}
+		/>
 		{directional ? (
 			<StudioFormSection
 				title="Sun / Moon shadows"
@@ -262,6 +292,7 @@ export const AtmosphereLightingFields = ({
 					...preset.day,
 					maxBrightness: off.maxBrightness,
 					background: off.background,
+					boardOcclusionColor: off.boardOcclusionColor,
 				}),
 			)
 			.exhaustive();
@@ -269,17 +300,21 @@ export const AtmosphereLightingFields = ({
 			match(type)
 				.with("off", () => ({
 					type: "off" as const,
+					backgroundPeriod: value.backgroundPeriod,
 					maxBrightness: frame.maxBrightness,
 					background: frame.background,
+					boardOcclusionColor: frame.boardOcclusionColor,
 					shadowCapacity: value.shadowCapacity,
 				}))
 				.with("fixed", () => ({
 					type: "fixed" as const,
+					backgroundPeriod: value.backgroundPeriod,
 					shadowCapacity: value.shadowCapacity,
 					frame,
 				}))
 				.with("cycle", () => ({
 					...preset,
+					backgroundPeriod: value.backgroundPeriod,
 					shadowCapacity: value.shadowCapacity,
 					day: frame,
 				}))
@@ -314,22 +349,41 @@ export const AtmosphereLightingFields = ({
 						]}
 					/>
 				</StudioValueField>
-				{value.type === "off" ? (
-					<StudioNumberControl
-						label="Brightness limit"
-						description="The upper brightness of surfaces lit by Item lights while ambient light is off. 0 makes lit surfaces black; 1 allows full brightness. This does not change individual light strength or reach."
-						value={value.maxBrightness}
-						min={0}
-						max={1}
-						step={0.01}
-						onChangeFn={(maxBrightness) =>
-							onChangeFn({
-								...value,
-								maxBrightness,
-							})
-						}
-					/>
-				) : null}
+				{match(value)
+					.with(
+						{
+							type: "off",
+						},
+						(off) => (
+							<>
+								<StudioNumberControl
+									label="Brightness limit"
+									description="The upper brightness of surfaces lit by Item lights while ambient light is off. 0 makes lit surfaces black; 1 allows full brightness. This does not change individual light strength or reach."
+									value={off.maxBrightness}
+									min={0}
+									max={1}
+									step={0.01}
+									onChangeFn={(maxBrightness) =>
+										onChangeFn({
+											...off,
+											maxBrightness,
+										})
+									}
+								/>
+
+								<BoardOcclusionField
+									color={off.boardOcclusionColor}
+									onChangeFn={(boardOcclusionColor) =>
+										onChangeFn({
+											...off,
+											boardOcclusionColor,
+										})
+									}
+								/>
+							</>
+						),
+					)
+					.otherwise(() => null)}
 				<StudioNumberControl
 					label="Shadow capacity"
 					description="How much competing light is needed to fill local shadows. Raise this to keep shadows visible under more ambient or overlapping lamps. Lower it to let nearby lamps fill shadows sooner. Sun and Moon shadows affect only ambient light. It never changes brightness or artwork tint."
@@ -346,103 +400,121 @@ export const AtmosphereLightingFields = ({
 				/>
 			</>
 		);
-	if (value.type === "off")
-		return (
-			<Status
-				dataUi="AtmosphereLightingOff"
-				size="large"
-				variant="flat"
-				icon={CloudOff}
-				title="Ambient light is off"
-				description="Item lights can still illuminate the scene. Choose Fixed or Day / night cycle in General to add ambient light."
-			/>
-		);
-	return (
-		<div
-			className="grid gap-6"
-			data-ui="AtmosphereLightingFields"
-		>
-			{section === "sweep" && value.type === "cycle" ? (
-				<StudioFormCard>
-					<AtmosphereSweepFields
-						value={value.sweep}
-						onChangeFn={(sweep) =>
-							onChangeFn({
-								...value,
-								sweep,
-							})
-						}
-					/>
-				</StudioFormCard>
-			) : null}
-			{match({
-				section,
-				value,
-			})
-				.with(
-					{
-						section: "timing",
-						value: {
-							type: "cycle",
+	return match(value)
+		.with(
+			{
+				type: "off",
+			},
+			() => (
+				<Status
+					dataUi="AtmosphereLightingOff"
+					size="large"
+					variant="flat"
+					icon={CloudOff}
+					title="Ambient light is off"
+					description="Item lights can still illuminate the scene. Choose Fixed or Day / night cycle in General to add ambient light."
+				/>
+			),
+		)
+		.otherwise((value) => (
+			<div
+				className="grid gap-6"
+				data-ui="AtmosphereLightingFields"
+			>
+				{match({
+					section,
+					value,
+				})
+					.with(
+						{
+							section: "sweep",
+							value: {
+								type: "cycle",
+							},
 						},
-					},
-					({ value: cycle }) => (
-						<AtmosphereCycleTimingFields
-							value={cycle.timing}
-							onChangeFn={(timing) =>
-								onChangeFn({
-									...cycle,
-									timing,
-								})
-							}
-						/>
-					),
-				)
-				.with(
-					{
-						section: P.union("day", "night", "dawn", "noon", "dusk", "midnight"),
-						value: {
-							type: "cycle",
+						({ value: cycle }) => (
+							<StudioFormCard>
+								<AtmosphereSweepFields
+									value={cycle.sweep}
+									onChangeFn={(sweep) =>
+										onChangeFn({
+											...cycle,
+											sweep,
+										})
+									}
+								/>
+							</StudioFormCard>
+						),
+					)
+					.otherwise(() => null)}
+				{match({
+					section,
+					value,
+				})
+					.with(
+						{
+							section: "timing",
+							value: {
+								type: "cycle",
+							},
 						},
-					},
-					({ section: phase, value: cycle }) => (
-						<StudioFormCard>
-							<LightingFrameFields
-								moving={phase === "day" || phase === "night"}
-								directional={phase === "day" || phase === "night"}
-								value={cycle[phase]}
-								onChangeFn={(frame) =>
+						({ value: cycle }) => (
+							<AtmosphereCycleTimingFields
+								value={cycle.timing}
+								onChangeFn={(timing) =>
 									onChangeFn({
 										...cycle,
-										[phase]: frame,
+										timing,
 									})
 								}
 							/>
-						</StudioFormCard>
-					),
-				)
-				.with(
-					{
-						section: "fixed",
-						value: {
-							type: "fixed",
+						),
+					)
+					.with(
+						{
+							section: P.union("day", "night", "dawn", "noon", "dusk", "midnight"),
+							value: {
+								type: "cycle",
+							},
 						},
-					},
-					({ value: fixed }) => (
-						<StudioFormCard>
-							<LightingFrameFields
-								value={fixed.frame}
-								onChangeFn={(frame) =>
-									onChangeFn({
-										...fixed,
-										frame,
-									})
-								}
-							/>
-						</StudioFormCard>
-					),
-				)
-				.otherwise(() => null)}
-		</div>
-	);
+						({ section: phase, value: cycle }) => (
+							<StudioFormCard>
+								<LightingFrameFields
+									moving={phase === "day" || phase === "night"}
+									directional={phase === "day" || phase === "night"}
+									value={cycle[phase]}
+									onChangeFn={(frame) =>
+										onChangeFn({
+											...cycle,
+											[phase]: frame,
+										})
+									}
+								/>
+							</StudioFormCard>
+						),
+					)
+					.with(
+						{
+							section: "fixed",
+							value: {
+								type: "fixed",
+							},
+						},
+						({ value: fixed }) => (
+							<StudioFormCard>
+								<LightingFrameFields
+									value={fixed.frame}
+									onChangeFn={(frame) =>
+										onChangeFn({
+											...fixed,
+											frame,
+										})
+									}
+								/>
+							</StudioFormCard>
+						),
+					)
+					.otherwise(() => null)}
+			</div>
+		));
 };

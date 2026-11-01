@@ -5599,7 +5599,8 @@
 								"intensity": 0.62
 							},
 							"maxBrightness": 0.75,
-							"saturation": 0.85
+							"saturation": 0.85,
+							"bloom": 1
 						}
 					},
 					"night": {
@@ -5628,7 +5629,8 @@
 								"intensity": 0.05
 							},
 							"maxBrightness": 0.75,
-							"saturation": 0.85
+							"saturation": 0.85,
+							"bloom": 1
 						}
 					},
 					"dawn": {
@@ -5653,7 +5655,8 @@
 								"intensity": 0.65
 							},
 							"maxBrightness": 0.75,
-							"saturation": 0.85
+							"saturation": 0.85,
+							"bloom": 1
 						}
 					},
 					"noon": {
@@ -5678,7 +5681,8 @@
 								"intensity": 0.78
 							},
 							"maxBrightness": 0.85,
-							"saturation": 0.85
+							"saturation": 0.85,
+							"bloom": 1
 						}
 					},
 					"midnight": {
@@ -5703,7 +5707,8 @@
 								"intensity": 0.02
 							},
 							"maxBrightness": 0.85,
-							"saturation": 0.85
+							"saturation": 0.85,
+							"bloom": 1
 						}
 					},
 					"dusk": {
@@ -5728,7 +5733,8 @@
 								"intensity": 0.4
 							},
 							"maxBrightness": 0.7,
-							"saturation": 0.85
+							"saturation": 0.85,
+							"bloom": 1
 						}
 					},
 					"sweep": {

@@ -13,12 +13,23 @@ const capacity = z
 		"Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint.",
 	);
 
+const backgroundPeriod = z
+	.number()
+	.min(0)
+	.max(240)
+	.optional()
+	.describe(
+		"Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+	);
+
 /** Environment appearance follows one shared clock/front; Background keeps independent illumination. */
 export const AtmosphereLightingSchema = z
 	.discriminatedUnion("type", [
 		z
 			.object({
 				type: z.literal(AtmosphereLightingModeEnumSchema.enum.off),
+				backgroundPeriod,
+				boardOcclusionColor: AtmosphereLightingFrameSchema.shape.boardOcclusionColor,
 				background: AtmosphereBackgroundSchema.optional(),
 				maxBrightness: AtmosphereLightingFrameSchema.shape.maxBrightness,
 				shadowCapacity: capacity,
@@ -27,6 +38,7 @@ export const AtmosphereLightingSchema = z
 		z
 			.object({
 				type: z.literal(AtmosphereLightingModeEnumSchema.enum.fixed),
+				backgroundPeriod,
 				shadowCapacity: capacity,
 				frame: AtmosphereLightingFrameSchema,
 			})
@@ -34,6 +46,7 @@ export const AtmosphereLightingSchema = z
 		z
 			.object({
 				type: z.literal(AtmosphereLightingModeEnumSchema.enum.cycle),
+				backgroundPeriod,
 				shadowCapacity: capacity,
 				timing: AtmosphereCycleTimingSchema,
 				day: AtmosphereLightingFrameSchema,

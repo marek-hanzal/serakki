@@ -2,10 +2,14 @@ import { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
 import { z } from "zod";
 import { AtmosphereAmbientSchema } from "~/atmosphere/schema/AtmosphereAmbientSchema";
 import { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
+import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema";
 
 /** One environment phase: independent ground, Item and decorative background appearance. */
 export const AtmosphereLightingFrameSchema = z
 	.object({
+		boardOcclusionColor: AtmosphereColorSchema.optional().describe(
+			"Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+		),
 		background: AtmosphereBackgroundSchema.optional().describe(
 			"Independent surroundings behind the Board. Omission intentionally selects black.",
 		),

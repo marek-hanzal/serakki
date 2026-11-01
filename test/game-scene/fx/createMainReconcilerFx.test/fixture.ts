@@ -496,6 +496,11 @@ export const createReconcilerHarness = ({
 	const surface = {
 		lightingContainer: new Container(),
 		bloomContainer: new Container(),
+		readGeometryFn: () => ({
+			width: 3,
+			height: 3,
+			mask: [],
+		}),
 		readLayoutFn: () => ({
 			kind: "board",
 			cellSize: 512,

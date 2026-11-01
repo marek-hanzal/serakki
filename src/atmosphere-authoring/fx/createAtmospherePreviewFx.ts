@@ -5,6 +5,8 @@ import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironm
 import type { PointLight } from "~/lighting/type/PointLight";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
+import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
+import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
@@ -158,22 +160,23 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			layer.mask = mask;
 		// The small ground sample is not a Glow silhouette; framing includes the shifted layer.
 		application.stage.addChild(root, glowLayer, foregroundLayer);
+		const geometry: SpaceGeometry = {
+			width: layout.columns,
+			height: layout.rows,
+			mask:
+				composition === "board"
+					? [
+							{
+								x: 3,
+								y: 2,
+							},
+						]
+					: [],
+		};
 		yield* drawMaskFx({
 			graphics: mask,
 			surface: layout,
-			geometry: {
-				width: layout.columns,
-				height: layout.rows,
-				mask:
-					composition === "board"
-						? [
-								{
-									x: 3,
-									y: 2,
-								},
-							]
-						: [],
-			},
+			geometry,
 		});
 		const store = yield* Effect.acquireRelease(
 			createMainActorStoreFx(),
@@ -181,8 +184,11 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		);
 		let environment: AtmosphereEnvironment = {};
 		let lights: readonly PointLight[] = [];
+		let backgroundOwner: createAtmosphereBackgroundFx.Owner | undefined;
 		const lighting = yield* Effect.acquireRelease(
 			createBoardLightingFx({
+				captureBackgroundFx: (samples) =>
+					backgroundOwner?.captureFx(samples) ?? Effect.succeed([]),
 				time: 0,
 				readEnvironmentFn: () => environment,
 				readAdditionalSourcesFn: () => lights,
@@ -207,6 +213,16 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			(owner) => owner.closeFx,
 		);
 		const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
+		yield* Effect.acquireRelease(
+			createBoardOcclusionFx({
+				application,
+				readLayoutFn: () => layout,
+				readGeometryFn: () => geometry,
+				readColorFn: () => lighting.readFn().boardOcclusionColor,
+				enabled: !transparent && composition === "board",
+			}),
+			(owner) => owner.closeFx,
+		);
 		const background = yield* Effect.acquireRelease(
 			createAtmosphereBackgroundFx({
 				application,
@@ -216,6 +232,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			}),
 			(owner) => owner.closeFx,
 		);
+		backgroundOwner = background;
 		let itemSpan = minimumItemSpan;
 		let camera = {
 			x: 0,
@@ -293,22 +310,23 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					palette,
 					size: layout.cellSize,
 				});
-				yield* Effect.callback<void>((resume) => {
+				yield* Effect.callback<void>((resumeFn) => {
 					runSyncFn(
 						whenVisualReadyFx({
 							visual: actor.currentVisual,
-							onReadyFn: () => resume(Effect.void),
-							onCancelFn: () => resume(Effect.interrupt),
+							onReadyFn: () => resumeFn(Effect.void),
+							onCancelFn: () => resumeFn(Effect.interrupt),
 						}),
 					);
 				});
 				return actor;
 			});
 
-		const updateFx = (frame: createAtmospherePreviewFx.Frame) =>
+		const updateFx = (frame: createAtmospherePreviewFx.Frame, settled = false) =>
 			Effect.gen(function* () {
 				if (closed) return;
 				const ownGeneration = ++generation;
+				const changedLighting = environment.lighting !== frame.lighting;
 				const incoming = yield* Scope.make();
 				let adopted = false;
 				yield* Effect.gen(function* () {
@@ -355,7 +373,9 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							itemSpan = readItemPreviewSpanFn(frame.items);
 						}
 						yield* fitFx;
-						yield* lighting.setTimeFx(frame.time);
+						yield* settled || changedLighting
+							? lighting.setStaticTimeFx(frame.time)
+							: lighting.setTimeFx(frame.time);
 						yield* application.frames.invalidateFx;
 					}).pipe(Effect.uninterruptible);
 				}).pipe(
@@ -385,7 +405,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					captures.withPermits(1)(
 						Effect.gen(function* () {
 							const expectedGeneration = generation + 1;
-							yield* updateFx(frame);
+							yield* updateFx(frame, true);
 							yield* Effect.try({
 								try: () => {
 									if (closed || generation !== expectedGeneration)

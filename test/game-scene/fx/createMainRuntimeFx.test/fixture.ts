@@ -56,6 +56,14 @@ export const closeControl: {
 	failures: new Map(),
 };
 
+export const preparationControl = {
+	backgroundFx: Effect.void,
+	beforeLightingFn: (): void => undefined,
+	initialLightingFn: vi.fn<(time: number) => void>(),
+	setLightingTimeFn: vi.fn<(time: number, elapsedMs?: number) => void>(),
+	initialPresenterFn: vi.fn<(transition: CommittedTransitionSchema.Type) => void>(),
+};
+
 const closeFx = (name: string) =>
 	Effect.gen(function* () {
 		if (name === "reconciler") yield* closeControl.barrierFx;
@@ -144,29 +152,37 @@ vi.mock("~/tile-rendering/fx/createAnimationDriverFx", () => ({
 			return yield* ownerFx("driver");
 		}),
 }));
+vi.mock("~/game-scene/fx/createBoardOcclusionFx", () => ({
+	createBoardOcclusionFx: () => ownerFx("board-ao"),
+}));
 vi.mock("~/game-scene/fx/createAtmosphereBackgroundFx", () => ({
 	createAtmosphereBackgroundFx: () =>
 		Effect.map(ownerFx("background"), (owner) => ({
 			...owner,
-			prepareFx: () => Effect.void,
+			prepareFx: () => preparationControl.backgroundFx,
 		})),
 }));
 vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
-	createBoardLightingFx: () =>
-		Effect.map(ownerFx("lighting"), (owner) => ({
-			...owner,
-			readBackgroundFn: () => [],
-			readFn: () => ({
-				ambient: {
-					color: 0xffffff,
-					intensity: 0.5,
-				},
-				maxBrightness: 0.9,
-				shadowCapacity: 1,
-			}),
-			refreshFx: Effect.void,
-			setTimeFx: () => Effect.void,
-		})),
+	createBoardLightingFx: ({ time }: { readonly time: number }) =>
+		Effect.tap(ownerFx("lighting"), () =>
+			Effect.sync(() => preparationControl.initialLightingFn(time)),
+		).pipe(
+			Effect.map((owner) => ({
+				...owner,
+				readBackgroundFn: () => [],
+				readFn: () => ({
+					ambient: {
+						color: 0xffffff,
+						intensity: 0.5,
+					},
+					maxBrightness: 0.9,
+					shadowCapacity: 1,
+				}),
+				refreshFx: Effect.void,
+				setTimeFx: (time: number, elapsedMs?: number) =>
+					Effect.sync(() => preparationControl.setLightingTimeFn(time, elapsedMs)),
+			})),
+		),
 }));
 vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
 	createActorAnimatorFx: () => ownerFx("animator"),
@@ -177,6 +193,7 @@ vi.mock("~/game-scene/fx/createDropFeedbackFx", () => ({
 vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 	createMainSurfaceFx: () =>
 		Effect.map(ownerFx("surface"), (owner) => {
+			preparationControl.beforeLightingFn();
 			const surface = {
 				...owner,
 				setTransitionFx: () => Effect.void,
@@ -249,11 +266,14 @@ vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
 vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 	createBoardTransitionPresenterFx: ({
 		renderBoardFn,
+		initialTransition,
 	}: {
 		readonly renderBoardFn: () => Promise<void>;
+		readonly initialTransition: CommittedTransitionSchema.Type;
 	}) =>
 		Effect.map(ownerFx("transition-presenter"), (owner) => {
 			state.renderBoardFn = renderBoardFn;
+			preparationControl.initialPresenterFn(initialTransition);
 			return {
 				...owner,
 				presentFn: state.present,
@@ -287,6 +307,9 @@ export const transition: CommittedTransitionSchema.Type = {
 			})]: "home",
 		},
 	},
+};
+export const snapshotControl = {
+	current: transition,
 };
 const unavailable = () => {
 	throw new Error("The scene must not execute gameplay.");
@@ -345,8 +368,8 @@ const game = {
 	disposeWithoutSaveFx: Effect.void,
 	flushSaveFx: Effect.void,
 	committedTransitionAtom: Atom.make(transition),
-	getSnapshotFn: () => transition.runtime,
-	getTransitionSnapshotFn: () => transition,
+	getSnapshotFn: () => snapshotControl.current.runtime,
+	getTransitionSnapshotFn: () => snapshotControl.current,
 	getFatalErrorFn: () => captureControl.fatalError,
 	failStopFn: unavailable,
 	subscribeFatalErrorFn: () => () => undefined,
@@ -358,6 +381,7 @@ const game = {
 	subscribeEventsFn: () => () => undefined,
 	subscribeTransitionsFn: (listenerFn) => {
 		state.transitionFn = listenerFn;
+		listenerFn(snapshotControl.current);
 		return () => state.closed.push("transitions");
 	},
 	presentation: Effect.runSync(createGamePresentationFx()),
@@ -384,6 +408,9 @@ export const resetSceneMocksFn = () => {
 	vi.spyOn(document, "hidden", "get").mockReturnValue(false);
 	vi.clearAllMocks();
 	state.closed = [];
+	snapshotControl.current = transition;
+	preparationControl.backgroundFx = Effect.void;
+	preparationControl.beforeLightingFn = () => undefined;
 	state.actors.clear();
 	state.presentationSettled = true;
 	state.boardSettled = true;
