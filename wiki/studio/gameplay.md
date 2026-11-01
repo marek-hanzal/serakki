@@ -10,7 +10,7 @@ A **Line** says what an action needs and what it does. The place you assign it d
 | **Interval** | Repeated attempts, separated by the chosen duration. | Grow fruit or make a creature wander. |
 | **Lifetime** | One attempt when its countdown reaches zero. | Turn a burning torch into ash. |
 | **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
-| **Merge** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. |
+| **Merge** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](merges.md) |
 
 On **Items**, Interval and Lifetime use Lines without Inputs. Use Production, Reactions, or Merges when an Item action needs materials.
 
@@ -40,6 +40,8 @@ Open the Item’s **Logic → Lines**, use **+**, and set:
 A Line can be reused by several triggers. Production owns its work duration; a Reaction runs its chosen Line immediately.
 
 > **A Reaction runs once per activation.** A Condition staying true does not make it repeat. It must become false before the Reaction can rearm. Use Interval for repeated attempts.
+
+The same Line can wait, retry, or lose its attempt depending on its trigger. A ready Production retains earned work; a blocked Lifetime spends its one event. [Compare rollback and retry policies.](outcome-flow.md#what-happens-after-a-block)
 
 ## Present the action to the player
 

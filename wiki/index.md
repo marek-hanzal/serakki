@@ -10,6 +10,9 @@ Serakki is a game of Items, places, and surprising interactions. Studio lets you
 | Make a first world | [Start in Studio](studio/overview.md) |
 | Choose what an action does | [Outcomes](studio/outcomes.md) |
 | Make something react to its surroundings | [Rules and Conditions](studio/rules.md) |
+| Predict a failed action or repeated attempt | [Outcome order and rollback](studio/outcome-flow.md) |
+| Understand a drag, Swap, or Merge | [Manual interaction rules](studio/merges.md) |
+| Make another Item start work | [Orders](studio/orders.md) |
 | Add health, wear, or fatigue | [Counters](studio/counters.md) |
 | Give a place its light and mood | [Atmospheres](studio/atmospheres.md) |
 | Make surfaces shine or glow | [Materials](studio/materials.md) |

@@ -30,6 +30,8 @@ Define the receiving interaction on **Chest**:
 
 The dragged Item’s own matching Merge takes priority over a receiver binding. Test with an Item that has no competing interaction first.
 
+[Check branch order, captured locations, and rollback.](merges.md)
+
 ## Keep identity and contents in mind
 
 - Moving the chest preserves its room. Identity-preserving **Replace** preserves it too.
@@ -38,5 +40,7 @@ The dragged Item’s own matching Merge takes priority over a receiver binding. 
 - Every initialized room keeps simulating, even while another room is viewed.
 
 For portals, use a **Space** Outcome on an ordinary Line. For automatic movement of goods, choose a Drop’s **Global Space**, **Inventory**, or **Previous Space** destination.
+
+Previous Space is one remembered room, not a stack of visits. Without history, Previous navigation does nothing; Previous transport blocks its whole attempt. A global or Inventory transport uses the exact chosen destination and does not fall back to another room.
 
 [Control which rooms start immediately.](project.md#choose-the-beginning)

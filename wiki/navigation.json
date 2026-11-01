@@ -73,8 +73,33 @@
 						"title": "Outcomes"
 					},
 					{
+						"slug": "studio/orders",
+						"title": "Order another Item to work"
+					},
+					{
 						"slug": "studio/rules",
 						"title": "Rules and Conditions"
+					}
+				]
+			},
+			{
+				"title": "Interaction rules",
+				"pages": [
+					{
+						"slug": "studio/merges",
+						"title": "Manual drops and Merges"
+					},
+					{
+						"slug": "studio/movement",
+						"title": "Automatic Move and placement"
+					},
+					{
+						"slug": "studio/outcome-flow",
+						"title": "Outcome order and rollback"
+					},
+					{
+						"slug": "studio/item-lifecycle",
+						"title": "Replace, Stack, Restore, and Remove"
 					}
 				]
 			},

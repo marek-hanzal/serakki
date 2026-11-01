@@ -22,5 +22,12 @@ Choose a result you want, then follow its short setup.
 - **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.
 - **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
 - **A floating island has a changing sky:** the [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.
+- **Tickets assign work automatically:** a [Space Interval and Order](orders.md#dispatch-tickets-to-a-machine) consume one ticket only when a machine accepts its request.
+- **A creature wanders and interacts:** [Move](movement.md#make-a-creature-wander) enters empty cells or matching Merges, with no Swap.
+- **A form returns with unfinished work:** [Stack and Restore](item-lifecycle.md#sleep-and-resume-work) preserve the sleeping form’s state.
+
+## Before combining mechanics
+
+Read [Outcome ordering and retries](outcome-flow.md). Earlier results do not change later Condition answers, and a blocking result can undo previous results. A zero-duration job can still wait for output space.
 
 > **Build the smallest version first.** One switch, one door, one test. Add sound, animation, alternate routes, and failure cases after the behavior is clear.

@@ -39,6 +39,10 @@ Place the Stove, fish and pan beside each other. Starting the job delivers the i
 
 **Close** includes diagonals. Material searches use available Board Items; a busy producer is not an ordinary spare ingredient. A Rule finding an Item is not proof that the same Item can be consumed now.
 
+Dropping an Item onto the producer does not feed these Inputs. That gesture follows [manual Merge or Swap rules](merges.md#what-a-player-drop-chooses); Production delivers its own selected ingredients.
+
 > **Cancellation is not a refund.** Started Production can spend consumed materials and Counter costs. Reserved tools are returned through the normal release process.
+
+[A blocked return can also prevent cancellation.](outcome-flow.md#production-already-paid-at-start)
 
 [Counter costs](counters.md#change-a-value-or-charge-for-an-action) · [Build with a Merge](examples/hammer-house.md)
