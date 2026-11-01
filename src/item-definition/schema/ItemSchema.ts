@@ -167,12 +167,21 @@ export const ItemSchema = z
 			),
 		lifetime: LifetimeSchema.optional(),
 		interval: IntervalSchema.optional(),
-		reactions: z.array(ReactionSchema)
-			.refine((entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
-				"Reaction UIDs must be unique within this Item.")
+		reactions: z
+			.array(ReactionSchema)
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Reaction UIDs must be unique within this Item.",
+			)
 			.optional()
-			.describe("This Item's one-shot rising-edge Condition-to-Line reactions.")
-			.meta({ "x-serakki-canonical-validation": ["unique-item-reaction-uids"] }),
+			.describe(
+				"This Item's Condition-gated weighted Line reactions, waiting until success or no-op.",
+			)
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-item-reaction-uids",
+				],
+			}),
 		production: z
 			.object({
 				maxQueueSize: PositiveIntegerSchema.default(1).describe(

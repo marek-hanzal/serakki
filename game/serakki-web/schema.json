@@ -1598,7 +1598,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
 				},
 				"reactions": {
-					"description": "This Item's one-shot rising-edge Condition-to-Line reactions.",
+					"description": "This Item's Condition-gated weighted Line reactions, waiting until success or no-op.",
 					"x-serakki-canonical-validation": [
 						"unique-item-reaction-uids"
 					],
