@@ -81,16 +81,16 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 	root.addChild(sprite);
 	sprite.width = target.width;
 	sprite.height = target.height;
+	const sources = yield* Effect.acquireRelease(
+		createArtworkLightSourcesFx(),
+		(owner) => owner.closeFx,
+	);
 	const lighting = yield* Effect.acquireRelease(
 		createArtworkLightingFx(sprite),
 		(owner) => owner.closeFx,
 	);
 	const optical = yield* Effect.acquireRelease(
 		createArtworkGlowFx(sprite),
-		(owner) => owner.closeFx,
-	);
-	const sources = yield* Effect.acquireRelease(
-		createArtworkLightSourcesFx(),
 		(owner) => owner.closeFx,
 	);
 	const colorValue = Number.parseInt(background.illumination.color.slice(1), 16);

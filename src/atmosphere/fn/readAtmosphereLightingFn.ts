@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import type { AtmosphereSamplePosition } from "~/atmosphere/type/AtmosphereSamplePosition";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
@@ -59,37 +60,67 @@ export const readAtmosphereLightingFn = (
 		y: 0.5,
 		aspectRatio: 1,
 	},
-): AtmosphereLighting => {
-	if (lighting === undefined || lighting.type === "off")
-		return {
-			bloom: 0,
-			bodies: [],
-			board: {
-				color: 0xffffff,
-				intensity: 0,
+): AtmosphereLighting =>
+	match(lighting)
+		.with(
+			undefined,
+			{
+				type: "off",
 			},
-			items: {
-				color: 0xffffff,
-				intensity: 0,
+			(lighting) => ({
+				bloom: 0,
+				bodies: [],
+				board: {
+					color: 0xffffff,
+					intensity: 0,
+				},
+				items: {
+					color: 0xffffff,
+					intensity: 0,
+				},
+				maxBrightness: lighting?.maxBrightness ?? 0.9,
+				saturation: 1,
+				shadowCapacity: lighting?.shadowCapacity ?? 1,
+			}),
+		)
+		.with(
+			{
+				type: "fixed",
 			},
-			maxBrightness: lighting?.maxBrightness ?? 0.9,
-			saturation: 1,
-			shadowCapacity: lighting?.shadowCapacity ?? 1,
-		};
-	if (lighting.type === "fixed") return readFrameFn(lighting.frame, lighting);
-	const { time, daylight, frames } = readAtmospherePhaseBlendFn(lighting, gameTime, position);
-	const sample = blendAtmosphereLightingFn(
-		frames.map(({ phase, weight }) => ({
-			lighting: readFrameFn(lighting[phase], lighting),
-			weight,
-		})),
-	);
+			(lighting) => readFrameFn(lighting.frame, lighting),
+		)
+		.with(
+			{
+				type: "cycle",
+			},
+			(lighting) => {
+				const { time, daylight, frames } = readAtmospherePhaseBlendFn(
+					lighting,
+					gameTime,
+					position,
+				);
+				const sample = blendAtmosphereLightingFn(
+					frames.map(({ phase, weight }) => ({
+						lighting: readFrameFn(lighting[phase], lighting),
+						weight,
+					})),
+				);
 
-	return {
-		...sample,
-		bodies: [
-			...readMovingBodyFn(lighting.day.body, (time - 360 + 1440) % 1440, daylight),
-			...readMovingBodyFn(lighting.night.body, (time - 1080 + 1440) % 1440, 1 - daylight),
-		],
-	};
-};
+				return {
+					...sample,
+					bodies: [
+						...readMovingBodyFn(
+							lighting.day.body,
+							(time - 360 + 1440) % 1440,
+							daylight,
+						),
+						...readMovingBodyFn(
+							lighting.night.body,
+							(time - 1080 + 1440) % 1440,
+							1 - daylight,
+						),
+					],
+				};
+			},
+		)
+		.exhaustive();
