@@ -1434,9 +1434,6 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.RangeSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.InStackSchema"
-				},
-				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
 				},
 				{
@@ -1848,7 +1845,7 @@
 				"distance"
 			],
 			"additionalProperties": false,
-			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching query-visible identity once across all Spaces and independent Inventory Boards, including held material. Sleeping forms and their held production contents are excluded; independent live Inventory-room contents remain visible. Ordinary movement or storage does not hide an item."
+			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching live identity once across all Spaces and independent Inventory Boards, including held material. Ordinary movement or storage does not hide an item."
 		},
 		"rule.CountSchema": {
 			"type": "object",
@@ -1947,33 +1944,6 @@
 			"x-serakki-canonical-validation": [
 				"count-range-bound-ordering"
 			]
-		},
-		"rule.InStackSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "in-stack"
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hintTrue": {
-					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				},
-				"hintFalse": {
-					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "Checks whether the exact supplied subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors."
 		},
 		"rule.IlluminationSchema": {
 			"type": "object",
@@ -2496,19 +2466,13 @@
 					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/StackOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/RestoreOutcomeSchema"
-				},
-				{
 					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
 			],
-			"description": "One authored item, counter, order, move, stack, restore, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
+			"description": "One authored item, counter, order, move, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -2629,7 +2593,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Order one exact Production use through normal player queue admission. Self is the actual execution subject; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
+			"description": "Order one exact Production use through normal player queue admission. Self is the captured exact execution subject and does nothing after that identity is retired; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -2666,6 +2630,9 @@
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
 						},
 						"position": {
+							"not": {}
+						},
+						"target": {
 							"not": {}
 						}
 					},
@@ -2727,8 +2694,11 @@
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
 						},
 						"position": {
-							"description": "Explicit global drop origin; spawned Items attempt the normal directional Merge at this address after complete placement.",
+							"description": "Explicit global drop origin; only the first newly placed Item attempts ordinary Merge at this address after complete quantity placement.",
 							"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
+						},
+						"target": {
+							"not": {}
 						}
 					},
 					"required": [
@@ -2740,6 +2710,57 @@
 						"itemUid",
 						"quantity",
 						"position"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"placement": {
+							"default": "drop",
+							"type": "string",
+							"const": "drop"
+						},
+						"destination": {
+							"not": {}
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"subject": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"position": {
+							"not": {}
+						},
+						"target": {
+							"$ref": "urn:serakki:schema:project#/$defs/DropTargetSchema"
+						}
+					},
+					"required": [
+						"type",
+						"enable",
+						"disable",
+						"subject",
+						"itemUid",
+						"quantity",
+						"target"
 					],
 					"additionalProperties": false
 				},
@@ -2814,6 +2835,9 @@
 							"const": "self"
 						},
 						"position": {
+							"not": {}
+						},
+						"target": {
 							"not": {}
 						}
 					},
@@ -2909,6 +2933,49 @@
 			"x-serakki-canonical-validation": [
 				"quantity-bound-ordering"
 			]
+		},
+		"DropTargetSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "query"
+						},
+						"query": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+						}
+					},
+					"required": [
+						"type",
+						"query"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "space"
+						},
+						"spaceUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"selector": {
+							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+						}
+					},
+					"required": [
+						"type",
+						"spaceUid",
+						"selector"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "Capture one real Board Item: nearest from the action origin with Query, or stable y/x/ID in an explicit global Space without distance. First use initializes a missing Space transactionally before selecting a real Item. Missing or changed targets block the owning attempt."
 		},
 		"MoveOutcomeSchema": {
 			"type": "object",
@@ -3145,59 +3212,6 @@
 			"additionalProperties": false,
 			"description": "Sets the single save-backed world clock shared by every Space and Inventory."
 		},
-		"StackOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "stack"
-				},
-				"itemUid": {
-					"description": "The Item definition of the fresh active form.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"itemUid",
-				"enable",
-				"disable"
-			],
-			"additionalProperties": false,
-			"description": "Preserve the exact owner and its state as a sleeping predecessor; create a fresh active form at its current location. The stack has at most 64 forms including the active top."
-		},
-		"RestoreOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "restore"
-				},
-				"enable": {
-					"description": "The Condition that must pass for this outcome or roll set to be available.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The Condition whose positive result vetoes this outcome or roll set.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"enable",
-				"disable"
-			],
-			"additionalProperties": false,
-			"description": "Retire the exact owner and restore its immediate predecessor with preserved state at the active form's current location. With no predecessor, remove the owner and free its place."
-		},
 		"RemoveOutcomeSchema": {
 			"type": "object",
 			"properties": {
@@ -3248,7 +3262,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Replace exact Self in place, retaining identity and Inventory bindings; initializes the new definition's schedule and transfers Counter values by technical name. Owned Production state blocks replacement."
+			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
 		},
 		"roll.ChanceSchema": {
 			"type": "object",
@@ -3802,8 +3816,30 @@
 					"description": "The artwork canvas scale within its full tile, from 0.25 through 1."
 				},
 				"materialUid": {
-					"description": "The Item's Material UID.",
+					"description": "The Item's fallback Material UID; also used without a live subject.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"alternatives": {
+					"description": "Ordered visual alternatives. First active Condition wins; otherwise use the fallback. Shares scale and changes no gameplay state.",
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"conditionUid": {
+								"description": "A Condition owned by this Item, evaluated for the exact live instance.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"materialUid": {
+								"description": "The complete Material used when this is the first active alternative.",
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							}
+						},
+						"required": [
+							"conditionUid",
+							"materialUid"
+						],
+						"additionalProperties": false
+					}
 				}
 			},
 			"required": [
@@ -3931,7 +3967,7 @@
 				"name": {
 					"type": "string",
 					"pattern": "^[a-z][a-z0-9_-]{0,63}$",
-					"description": "Unique name within this Item. References use the UID; replacement transfers values between matching names."
+					"description": "Unique technical name within this Item. References use the immutable Counter UID."
 				},
 				"title": {
 					"description": "English player-facing name, translated through the pack text pipeline.",

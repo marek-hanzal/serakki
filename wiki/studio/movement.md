@@ -34,6 +34,8 @@ A dragged binding still wins over a receiver binding at the same cell, even when
 
 Holding an Item keeps its canonical position at the original cell. Queries and incoming interactions still see it there. Its own automatic Moves are skipped, while jobs, timers, and other Outcomes continue. Skipped Moves do not replay when released.
 
+Remove or Replace ends that exact drag. A replacement is a fresh copy and does not inherit the hold.
+
 ## Drop placement is different
 
 - **Drop - Local** searches nearest empty cells from its placement anchor.
@@ -41,8 +43,29 @@ Holding an Item keeps its canonical position at the original cell. Queries and i
 - **Place → Item** creates new copies. **Place → Self** transports the existing copy, preserving its state and work.
 - **Destination** can select another Space or Inventory. Transport does not navigate the player.
 
-Ordinary Drop does not Merge merely because its anchor is occupied. For a positioned interaction, use **Place → Item**, choose **Drop - Local → Global Space**, and set **Drop origin X/Y**. After the complete quantity fits, spawned Items can Merge with the occupant at that exact address. They never Swap or search nearby occupants for a Merge.
+## Target one interaction
 
-> **Make room before spawning.** A positioned Drop still needs placement capacity first, even when its subsequent Merge would consume the new Item. A rejected nested Merge rolls back the entire spawn attempt.
+For **Drop - Local → Place → Item**, choose **Target**:
+
+| Target | Choose |
+| --- | --- |
+| **None** | Ordinary placement at the selected Destination, with no Merge. |
+| **Position** | A **Global Space** and **Drop origin X/Y**. Interact with that cell’s current occupant. An empty cell just receives ordinary placement. |
+| **Query** | An Item or Group and **Search area** in the action’s Space. Select the nearest matching Board Item from the action’s actual origin. |
+| **Space** | A global **Space** and an Item or Group. Select its first matching Board Item by row, then column. |
+
+Query candidates are ordered by horizontal plus vertical distance, with row/column order breaking ties. Search area keeps its usual diagonal-inclusive ranges. Its search origin is independent of the Drop’s placement anchor. Held ingredients are not targets.
+
+**The whole quantity is placed first. Only its first newly placed Item attempts one Merge with the target.** Remaining copies do not retry. No matching Merge means ordinary spawn succeeds; no Swap or nearby-target search is implied.
+
+Query and Space capture one exact Item. If it is missing, moved, replaced, or no longer in its Space when used, the complete attempt blocks; another match never substitutes. A waiting Reaction searches again on its next attempt. Position instead uses the addressed cell’s current occupant.
+
+### First use of a remote Space
+
+**Target → Space** can initialize an unvisited global room from its starting layout before selecting a real target. Initialization, placement, and Merge commit together. If an earlier result already initialized that room, its current contents are reused.
+
+Existing-room targets are captured before results apply. A first-use remote Drop selects once when it runs, so a later first-use Drop can see earlier results. Any later block also undoes the new room.
+
+> **Make room before spawning.** The complete quantity needs placement capacity even when Merge could free a cell. A rejected selected Merge rolls back every copy, payment, and earlier Outcome.
 
 Move uses Self’s live cell when applied; later Drop still uses its separately captured anchor. See [Outcome order and rollback](outcome-flow.md).

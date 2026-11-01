@@ -8,7 +8,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { resolveDropPlacementFx } from "./resolveDropPlacementFx";
 
-/** A retired or sleeping Self is never replaced with its successor or resurrected. */
+/** A retired Self is never replaced with its successor or resurrected. */
 export const applySelfDropOutcomeFx = Effect.fn("applySelfDropOutcomeFx")(function* ({
 	outcome,
 	origin,

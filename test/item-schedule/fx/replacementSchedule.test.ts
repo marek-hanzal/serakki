@@ -43,8 +43,8 @@ it("does not retroactively age a fresh Lifetime or implicitly remove its survivi
 	);
 	for (const [index, transition] of result.entries()) {
 		expect(transition.runtime.items).toHaveLength(1);
+		expect(transition.runtime.items[0]?.id).not.toBe("target");
 		expect(transition.runtime.items[0]).toMatchObject({
-			id: "target",
 			item: {
 				uid: "new",
 			},
@@ -80,7 +80,7 @@ it.each([
 				const first = yield* readCheckedFx;
 				expect(first.runtime.items).toHaveLength(1);
 				const target = first.runtime.items[0]!;
-				expect(target.id).toBe("target");
+				expect(target.id).not.toBe("target");
 				expect(target.schedule?.remainingDurationMs).toBe(100);
 				expect(target.schedule).not.toBe(
 					before.runtime.items.find((item) => item.id === "target")?.schedule,

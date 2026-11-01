@@ -1,3 +1,4 @@
+import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { match, P } from "ts-pattern";
 
@@ -30,8 +31,6 @@ const projectOutcomeFn = (
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Replace
 	| OutcomeProjection.SelfDrop
-	| OutcomeProjection.Stack
-	| OutcomeProjection.Restore
 	| OutcomeProjection.Remove
 	| OutcomeProjection.Counter
 	| OutcomeProjection.Order
@@ -46,8 +45,6 @@ const projectOutcomeFn = (
 			| OutcomeProjection.SpaceReset
 			| OutcomeProjection.Replace
 			| OutcomeProjection.SelfDrop
-			| OutcomeProjection.Stack
-			| OutcomeProjection.Restore
 			| OutcomeProjection.Remove
 			| OutcomeProjection.Counter
 			| OutcomeProjection.Order
@@ -132,26 +129,12 @@ const projectOutcomeFn = (
 		)
 		.with(
 			{
-				type: "stack",
-			},
-			{
 				type: "replace",
 			},
 			(outcome) => ({
 				type: outcome.type,
 				itemUid: outcome.itemUid,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
-				enable: outcome.enable,
-				disable: outcome.disable,
-				activeRuleHints: [],
-			}),
-		)
-		.with(
-			{
-				type: "restore",
-			},
-			(outcome) => ({
-				type: "restore",
 				enable: outcome.enable,
 				disable: outcome.disable,
 				activeRuleHints: [],
@@ -268,6 +251,15 @@ const projectOutcomeFn = (
 				quantity: outcome.quantity,
 				placement: outcome.placement,
 				position: outcome.position,
+				target: outcome.target,
+				targetLabel:
+					outcome.target === undefined
+						? undefined
+						: readDropTargetLabelFn({
+								target: outcome.target,
+								items,
+								spaces,
+							}),
 				destination: outcome.destination,
 				destinationLabel:
 					outcome.destination === undefined

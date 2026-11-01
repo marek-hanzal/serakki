@@ -27,6 +27,8 @@ import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
 import { readItemReactionsFx } from "~/item-detail-read/fx/readItemReactionsFx";
+import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisualFx";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 
 export namespace useItemDetailSceneController {
 	export interface DetachedJob {
@@ -40,6 +42,7 @@ export namespace useItemDetailSceneController {
 		readonly target: ItemDetailControl.Target;
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
+		readonly artworkMaterial: ArtworkMaterial;
 		readonly reactions: readonly readItemReactionsFx.Reaction[];
 		readonly counters?: readonly {
 			readonly uid: string;
@@ -295,6 +298,7 @@ export const useItemDetailSceneController = ({
 			const item =
 				itemUid === undefined ? runtimeItem?.item : game.config.itemById.get(itemUid);
 			if (item === undefined) return undefined;
+			const liveItem = finalSnapshot === undefined ? runtimeItem : undefined;
 			const productionLines = readItemLineUsesFn({
 				item,
 			})
@@ -305,7 +309,7 @@ export const useItemDetailSceneController = ({
 					readDetailLineStateFx({
 						line,
 						runtime,
-						owner: finalSnapshot === undefined ? runtimeItem : undefined,
+						owner: liveItem,
 					}),
 				).pipe(
 					Effect.provideService(RuntimeFx, {
@@ -351,7 +355,7 @@ export const useItemDetailSceneController = ({
 			const activeJob = runtime.jobs.find((job) => job.ownerItemId === runtimeItem?.id);
 			const detachedJobs = game.readFn(
 				readDetachedJobsFx({
-					owner: finalSnapshot === undefined ? runtimeItem : undefined,
+					owner: liveItem,
 					runtime,
 					productionLines,
 				}),
@@ -362,12 +366,26 @@ export const useItemDetailSceneController = ({
 					? Effect.succeed([])
 					: readItemReactionsFx({
 							item,
-							owner: finalSnapshot === undefined ? runtimeItem : undefined,
+							owner: liveItem,
 							runtime,
 						}),
 			);
 			if (Exit.isFailure(reactions)) throw reactions.cause;
 			return {
+				artworkMaterial: game.readOrThrowFn(
+					readTileActorVisualFx({
+						game,
+						item,
+						...(liveItem === undefined
+							? {}
+							: {
+									subject: {
+										runtime,
+										item: liveItem,
+									},
+								}),
+					}),
+				).material,
 				reactions: reactions.value,
 				itemUid: item.uid,
 				counters: (item.counters ?? []).flatMap((counter) => {

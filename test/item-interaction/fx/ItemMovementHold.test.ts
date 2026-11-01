@@ -116,7 +116,7 @@ describe("player movement hold", () => {
 		);
 	});
 
-	it("allows another Move to replace the held target without losing its hold or canonical origin", () => {
+	it("retires a held target through Replace and gives its successor no gesture hold", () => {
 		const config = configFn();
 		config.meta.board = {
 			width: 2,
@@ -138,14 +138,17 @@ describe("player movement hold", () => {
 				const hold = yield* acquireFx(target.id, 1);
 				yield* moveFx("incoming");
 				const transition = yield* (yield* CommittedTransitionsFx).read;
-				const replaced = transition.runtime.items.find((item) => item.id === target.id);
+				const replaced = transition.runtime.items.find(
+					(item) => item.item.uid === "result",
+				);
+				expect(transition.runtime.items.some((item) => item.id === target.id)).toBe(false);
 				expect(replaced).toMatchObject({
 					item: {
 						uid: "result",
 					},
 					location: target.location,
-					movementHoldId: hold.holdId,
 				});
+				expect(replaced?.movementHoldId).toBeUndefined();
 				expect(transition.runtime.items.some((item) => item.id === "incoming")).toBe(false);
 				expect(transition.events).toContainEqual(
 					expect.objectContaining({
@@ -157,7 +160,8 @@ describe("player movement hold", () => {
 				yield* moveFx(target.id);
 				expect((yield* (yield* RuntimeFx).read).items[0]).toBe(replaced);
 				yield* releaseItemMovementFx(hold);
-				yield* moveFx(target.id);
+				if (replaced === undefined) throw new Error("Expected a fresh successor.");
+				yield* moveFx(replaced.id);
 				expect((yield* (yield* RuntimeFx).read).items[0]?.location).toEqual(locationFn(0));
 			}).pipe(
 				useGameFx({

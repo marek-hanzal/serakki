@@ -84,7 +84,18 @@ export const auditProjectFn = () => ({
 				}),
 				material: itemFn("material"),
 				product: itemFn("product"),
-				reference: itemFn("reference"),
+				reference: itemFn("reference", {
+					artwork: {
+						scale: 0.8,
+						materialUid: "art",
+						alternatives: [
+							{
+								conditionUid: "condition:always",
+								materialUid: "art",
+							},
+						],
+					},
+				}),
 				forgotten: itemFn("forgotten"),
 				forgottenOther: itemFn("forgottenOther"),
 				templateOnly: itemFn("templateOnly"),

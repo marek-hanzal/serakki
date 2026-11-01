@@ -1,3 +1,5 @@
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import { Effect, Option } from "effect";
 import { match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -69,7 +71,7 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 					const item = runtime.items.find(
 						(item) => item.id === identity.itemId && item.item.uid === identity.itemUid,
 					);
-					if (item === undefined || item.location.scope === "stack") return undefined;
+					if (item === undefined) return undefined;
 					return {
 						identity,
 						definitions: item.item,
@@ -174,7 +176,7 @@ const readActivationStateFn = (runtime: RuntimeSchema.Type, activation: Activati
 				const item = runtime.items.find(
 					(item) => item.id === itemId && item.item.uid === itemUid,
 				);
-				return item === undefined || item.location.scope === "stack"
+				return item === undefined
 					? undefined
 					: {
 							states: item.reactions,
@@ -230,7 +232,7 @@ const markActivationFn = (
 const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 	const owners: Owner[] = [];
 	for (const item of runtime.items
-		.filter((item) => item.location.scope !== "stack" && (item.item.reactions?.length ?? 0) > 0)
+		.filter((item) => (item.item.reactions?.length ?? 0) > 0)
 		.sort((a, b) => a.id.localeCompare(b.id))) {
 		owners.push({
 			identity: {
@@ -285,6 +287,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 	attempted: ReadonlySet<string>,
 ) {
 	const owners = yield* readOwnersFx(runtime);
+	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
 	const activations: Activation[] = [];
 	const itemReplacements = new Map<
 		string,
@@ -341,6 +344,8 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 					subject: owner.subject,
 					origin: owner.origin,
 				}).pipe(
+					// Observation only: sequential Line attempts and later waves use their own world.
+					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtime),
 					}),

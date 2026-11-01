@@ -2,6 +2,7 @@ import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
+import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import { auditProjectFn, factualAuditProjectFn } from "./graphAudit.test/fixtures";
 
 it("distinguishes disconnected items, rule references, authored sources, usage and behavior", async () => {
@@ -27,6 +28,49 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 	expect(await audited("reference-only")).toEqual([
 		"item:reference",
 	]);
+	const appearances = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(
+				Effect.flatMap((snapshot) =>
+					snapshot.queryFx(readItemConnectionQueryFn("reference", "references")),
+				),
+			),
+	);
+	expect(
+		appearances.edges.map(({ kind, source, operationId }) => ({
+			kind,
+			source,
+			operationId,
+		})),
+	).toEqual(
+		expect.arrayContaining([
+			{
+				kind: "item-material",
+				source: [
+					"items",
+					"reference",
+					"artwork",
+					"alternatives",
+					0,
+					"materialUid",
+				],
+				operationId: undefined,
+			},
+			{
+				kind: "artwork-condition",
+				source: [
+					"items",
+					"reference",
+					"artwork",
+					"alternatives",
+					0,
+					"conditionUid",
+				],
+				operationId: undefined,
+			},
+		]),
+	);
 	expect(await audited("no-producer")).toEqual([
 		"item:factory",
 		"item:forgotten",

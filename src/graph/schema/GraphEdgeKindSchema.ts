@@ -2,6 +2,8 @@ import { z } from "zod";
 
 /** Each kind keeps one authored role; consumers may select several without merging occurrences. */
 export const GraphEdgeKindSchema = z.enum([
+	"item-material",
+	"artwork-condition",
 	"line-material",
 	"counter-input",
 	"line-item-outcome",
@@ -11,10 +13,8 @@ export const GraphEdgeKindSchema = z.enum([
 	"outcome-set-condition",
 	"outcome-condition",
 	"move-outcome",
-	"stack-outcome",
 	"replace-outcome",
 	"self-drop-outcome",
-	"restore-outcome",
 	"remove-outcome",
 	"merge-target",
 	"rule-reference",
@@ -38,6 +38,7 @@ export const GraphEdgeKindSchema = z.enum([
 	"rule-counter",
 	"counter-outcome",
 	"order-outcome",
+	"drop-target",
 ]);
 export type GraphEdgeKindSchema = typeof GraphEdgeKindSchema;
 export namespace GraphEdgeKindSchema {

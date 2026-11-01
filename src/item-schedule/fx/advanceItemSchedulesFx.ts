@@ -20,13 +20,13 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 	let itemIndexes = readItemIndexesFn(items);
 	const facts: EngineFact[] = [];
 	const owners = stepStart.items
-		.filter((item) => item.schedule !== undefined && item.location.scope !== "stack")
+		.filter((item) => item.schedule !== undefined)
 		.sort((first, second) => first.id.localeCompare(second.id));
 	for (const snapshot of owners) {
 		const itemIndex = itemIndexes.get(snapshot.id);
 		if (itemIndex === undefined) continue;
 		const item = items[itemIndex];
-		if (item === undefined || item.location.scope === "stack") continue;
+		if (item === undefined) continue;
 		const state = item.schedule;
 		// Replacement earns no time from the replaced identity's boundary.
 		if (state === undefined || state !== snapshot.schedule) continue;
@@ -74,12 +74,7 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 		for (const type of due) {
 			const currentIndex = itemIndexes.get(item.id);
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
-			if (
-				current === undefined ||
-				current.location.scope === "stack" ||
-				current.schedule !== schedule
-			)
-				break;
+			if (current === undefined || current.schedule !== schedule) break;
 			if (current.item[type]?.lines.length === 0) continue;
 			draft = withClockUpdatesFn(draft, items);
 			const { origin } = yield* readItemPhysicalContextFx({

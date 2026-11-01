@@ -115,14 +115,6 @@ export const snapshot = {
 	...runtimeFn([
 		itemFn("visible", origin, litWater),
 		itemFn("top", boardFn(1), ownerDefinition),
-		itemFn(
-			"sleeping",
-			{
-				scope: "stack",
-				ownerItemId: "top",
-			},
-			litWater,
-		),
 	]),
 	time: 0,
 	currentSpace: away,
@@ -229,9 +221,6 @@ export const logicDefinitions = {
 					type: "time",
 					min: 1320,
 					max: 360,
-				},
-				{
-					type: "in-stack",
 				},
 				{
 					type: "time-fact",

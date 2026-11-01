@@ -22,7 +22,6 @@ For a Space, create **RuleSets** and **Conditions** directly in its editor. They
 | **Exact item count / Item count range** | A precise number, at least, or at most. |
 | **Pattern** | A fixed arrangement in the eight cells around the origin. |
 | **Counter Value — Self / Item** | Enough charge, health, or another value. |
-| **In stack** | An Item stored beneath an active form. |
 | **In Space** | An Item’s action runs in a selected Space, including an Inventory using that design. |
 | **Fixed result** | Always or Never. |
 
@@ -38,7 +37,7 @@ For a Space, create **RuleSets** and **Conditions** directly in its editor. They
 | **Any** | This entire Space, including the starting cell. |
 | **Spaces** | Searchable Spaces and Inventories. Offered for ordinary Item-query Rules. |
 
-Rule searches can include held materials. [Material inputs](inputs.md) instead need available Board Items. Counter targets do not offer Spaces. Pattern directions stay fixed when artwork rotates. Space logic has no Self Counter or In stack check; it already knows its own Space.
+Rule searches can include held materials. [Material inputs](inputs.md) instead need available Board Items. Counter targets do not offer Spaces. Pattern directions stay fixed when artwork rotates. Space logic has no Self Counter; it already knows its own Space.
 
 **In Space** checks the action’s physical room against a selected Space design, independently of the player’s view. Use it to [make a workbench work only in a workshop](examples/workshop-only.md). It does not check the room’s Atmosphere.
 

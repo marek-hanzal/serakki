@@ -132,8 +132,6 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 	const facts: EngineFact[] = [];
 	for (const request of queueSnapshot) {
 		if (handledOwnerItemIds.has(request.ownerItemId)) continue;
-		const owner = draft.items.find((item) => item.id === request.ownerItemId);
-		if (owner?.location.scope === "stack") continue;
 
 		const dispatched = yield* dispatchQueueRequestFx(request.id, draft);
 		if (
@@ -171,9 +169,6 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
 	stepStart: RuntimeSchema.Type,
 ) {
-	const sleepingAtStepStart = new Set(
-		stepStart.items.filter((item) => item.location.scope === "stack").map((item) => item.id),
-	);
 	const deliveryStart = yield* advanceDeliveriesRuntimeFx(
 		setRuntimeGameTimeFn({
 			runtime: stepStart,
@@ -189,12 +184,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	let jobsAdvanced = false;
 	// Every frozen runnable decision earns this step before completion changes the draft.
 	const advancedJobs = deliveryStart.runtime.jobs.map((job) => {
-		if (
-			job.remainingMs === 0 ||
-			sleepingAtStepStart.has(job.ownerItemId) ||
-			runnableByJobId.get(job.id) !== true
-		)
-			return job;
+		if (job.remainingMs === 0 || runnableByJobId.get(job.id) !== true) return job;
 		jobsAdvanced = true;
 		return {
 			...job,
@@ -215,9 +205,6 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	for (const job of jobs) {
 		const liveJob = jobsById.get(job.id);
 		if (liveJob === undefined || liveJob.remainingMs !== 0) continue;
-		const liveOwner = draft.items.find((item) => item.id === liveJob.ownerItemId);
-		if (sleepingAtStepStart.has(liveJob.ownerItemId) || liveOwner?.location.scope === "stack")
-			continue;
 		const completion = yield* completeReadyJobFx(liveJob, draft);
 		// A completion may remove or replace other jobs; subsequent IDs see its exact result.
 		if (completion.runtime.jobs !== draft.jobs) jobsById = indexJobsFn(completion.runtime.jobs);

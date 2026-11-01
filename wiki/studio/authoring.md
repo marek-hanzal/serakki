@@ -12,6 +12,8 @@ An **Item** is a reusable design. Each copy you place on a Board has its own sta
 
 Create separate Item designs for forms such as **Lever off / Lever on** or **Dry pipe / Wet pipe**. A [Replace Outcome](outcomes.md#change-items) can switch between them.
 
+Replace creates a fresh copy and resets its state. For a picture change that should keep health, work, and Inventory contents, use [conditional Materials](materials.md#change-appearance-with-a-condition) on one Item instead.
+
 ## Put it in a Space
 
 1. Open **Spaces** and create or edit a Space.

@@ -6,6 +6,8 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ItemDetailArtworkContext } from "~/item-detail/context/ItemDetailArtworkContext";
 import type { createItemDetailArtworkFx } from "~/item-detail/fx/createItemDetailArtworkFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
+import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 
@@ -33,27 +35,32 @@ const ArtworkStatus = ({
 /** Material pixels are shared by definition; each React reader owns only its publication. */
 export const ItemDetailArtwork = ({
 	itemUid,
+	material,
 	className,
 }: {
 	readonly itemUid: string;
+	readonly material?: ArtworkMaterial;
 	readonly className: string;
 }) => {
 	const owner = useContext(ItemDetailArtworkContext);
+	const materialKey = material === undefined ? undefined : readArtworkMaterialKeyFn(material);
 	const [result, setResultFn] = useState<{
 		readonly owner: createItemDetailArtworkFx.Owner;
 		readonly itemUid: string;
+		readonly materialKey?: string;
 		readonly exit: Exit.Exit<MediaUrl, unknown>;
 	}>();
 	useEffect(() => {
 		if (owner === null || owner === undefined) return;
 		const controller = new AbortController();
-		void RendererRuntime.runPromiseExit(owner.readFx(itemUid), {
+		void RendererRuntime.runPromiseExit(owner.readFx(itemUid, material), {
 			signal: controller.signal,
 		}).then((exit) => {
 			if (!controller.signal.aborted)
 				setResultFn({
 					owner,
 					itemUid,
+					materialKey,
 					exit,
 				});
 		});
@@ -61,10 +68,15 @@ export const ItemDetailArtwork = ({
 	}, [
 		owner,
 		itemUid,
+		// Runtime values can change every commit; only complete pixel identity starts another read.
+		materialKey,
 	]);
 	if (owner === undefined) throw new Error("Item Detail artwork provider is missing.");
 	const current =
-		result !== undefined && result.owner === owner && result.itemUid === itemUid
+		result !== undefined &&
+		result.owner === owner &&
+		result.itemUid === itemUid &&
+		result.materialKey === materialKey
 			? result.exit
 			: undefined;
 	return match(current)

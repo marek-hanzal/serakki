@@ -42,6 +42,9 @@ export const readItemRuleSetSubjectsFn = ({
 				);
 		}
 		if (
+			(item.artwork.alternatives ?? []).some(
+				({ conditionUid }) => conditionUid === condition.uid,
+			) ||
 			(item.reactions ?? []).some(({ conditionUid }) => conditionUid === condition.uid) ||
 			item.influences.some(({ conditionUid }) => conditionUid === condition.uid) ||
 			(item.production?.lines ?? []).some(

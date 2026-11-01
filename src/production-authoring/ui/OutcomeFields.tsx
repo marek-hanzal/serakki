@@ -1,3 +1,7 @@
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
+import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
+import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
 import { Markdown } from "~/ui/ui/Markdown";
@@ -14,7 +18,6 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import type { StackOutcomeSchema } from "~/outcome/schema/StackOutcomeSchema";
 import type { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
@@ -100,6 +103,97 @@ const coerceSelfDropDestinationFn = (destination: ItemOutcomeSchema.Type["destin
 		)
 		.otherwise((destination) => destination);
 
+const DropTargetFields = ({
+	target,
+	issues,
+	onChangeFn,
+}: {
+	readonly target: DropTargetSchema.Type;
+	readonly issues: readonly StudioFormValidationIssue[];
+	readonly onChangeFn: (target: DropTargetSchema.Type) => void;
+}) => {
+	const project = useStudioProject();
+	const selector = target.type === "query" ? target.query.selector : target.selector;
+	const selectorPath =
+		target.type === "query"
+			? [
+					"target",
+					"query",
+					"selector",
+				]
+			: [
+					"target",
+					"selector",
+				];
+	return (
+		<>
+			{target.type === "space" ? (
+				<SpaceSelector
+					spaces={project.config.spaces}
+					value={target.spaceUid}
+					error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
+					onChangeFn={(spaceUid) =>
+						onChangeFn({
+							...target,
+							spaceUid,
+						})
+					}
+				/>
+			) : null}
+			<SelectorControl
+				label="Target"
+				value={selector}
+				error={readStudioFormValidationErrorFn(
+					issues,
+					...selectorPath,
+					selector.type === "item" ? "itemUid" : "group",
+				)}
+				onChangeFn={(selector) =>
+					onChangeFn(
+						target.type === "query"
+							? {
+									...target,
+									query: {
+										...target.query,
+										selector,
+									},
+								}
+							: {
+									...target,
+									selector,
+								},
+					)
+				}
+			/>
+			{target.type === "query" ? (
+				<QueryDistanceControl
+					value={target.query}
+					error={readStudioFormValidationErrorFn(issues, "target", "query", "distance")}
+					onChangeFn={({ distance }) =>
+						onChangeFn({
+							...target,
+							query: {
+								...target.query,
+								distance,
+							},
+						})
+					}
+				/>
+			) : null}
+			<Markdown>
+				{target.type === "query"
+					? "Capture the nearest matching Board Item from the action's actual origin, with stable ties. The placement anchor does not change this search."
+					: "Capture one matching Board Item in this global Space, ordered by Y, X and identity. First use initializes a missing Space in the same transaction before selection. There is no relative distance or invented origin."}
+			</Markdown>
+			<Markdown>
+				{
+					"The complete quantity must fit before only its first new Item attempts ordinary Merge with this exact target. No rule leaves an ordinary spawn. Missing, moved or changed targets and rejected Merges roll back the complete attempt. Siblings do not retry. See Lines help for details."
+				}
+			</Markdown>
+		</>
+	);
+};
+
 const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
 	const project = useStudioProject();
 	const { selfItem } = useLineAuthoring();
@@ -134,13 +228,37 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 					{
 						subject: "item",
 					},
-					({ itemUid, quantity }) => ({
-						...common,
-						subject: "item",
-						itemUid,
-						quantity,
-						destination: next,
-					}),
+					({ itemUid, quantity, position }) => {
+						const spawn = {
+							...common,
+							subject: "item" as const,
+							itemUid,
+							quantity,
+							destination: next,
+						};
+						return match({
+							next,
+							position,
+							placement: value.placement,
+						})
+							.returnType<ItemOutcomeSchema.Type>()
+							.with(
+								{
+									next: {
+										type: "space",
+									},
+									position: P.nonNullable,
+									placement: "drop",
+								},
+								({ next, position }) => ({
+									...spawn,
+									placement: "drop",
+									destination: next,
+									position,
+								}),
+							)
+							.otherwise(() => spawn);
+					},
 				)
 				.exhaustive(),
 		);
@@ -266,109 +384,224 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 					),
 				)
 				.exhaustive()}
-			<StudioChoiceControl
-				label="Destination"
-				value={kind}
-				options={[
+			{match(value)
+				.with(
 					{
-						value: "origin",
-						label: "Placement anchor",
+						subject: "item",
+						placement: "drop",
 					},
-					{
-						value: "space",
-						label: "Global Space",
+					(outcome) => {
+						const {
+							target: _target,
+							position: _position,
+							destination: _destination,
+							...spawn
+						} = outcome;
+						return (
+							<StudioChoiceControl
+								label="Target"
+								value={
+									outcome.target?.type ??
+									(outcome.position === undefined ? "none" : "position")
+								}
+								error={readStudioFormValidationErrorFn(issues, "target")}
+								options={[
+									{
+										value: "none",
+										label: "None",
+										description:
+											"Ordinary placement at the selected destination.",
+									},
+									{
+										value: "position",
+										label: "Position",
+										description: "Address coordinates in a global Space.",
+									},
+									{
+										value: "query",
+										label: "Query",
+										description:
+											"Address one matching Board Item from the action origin.",
+									},
+									{
+										value: "space",
+										label: "Space",
+										description:
+											"Address one matching Board Item in an explicit global Space.",
+									},
+								]}
+								onChangeFn={(type) =>
+									onChangeFn(
+										match(type)
+											.returnType<ItemOutcomeSchema.Type>()
+											.with("none", () => ({
+												...spawn,
+												destination: outcome.destination,
+											}))
+											.with("position", () => ({
+												...spawn,
+												destination: {
+													type: "space",
+													spaceUid: "",
+												},
+												position: {
+													x: 0,
+													y: 0,
+												},
+											}))
+											.with("query", () => ({
+												...spawn,
+												target: {
+													type: "query",
+													query: {
+														selector: {
+															type: "item",
+															itemUid: "",
+														},
+														distance: "any",
+													},
+												},
+											}))
+											.with("space", () => ({
+												...spawn,
+												target: {
+													type: "space",
+													spaceUid: "",
+													selector: {
+														type: "item",
+														itemUid: "",
+													},
+												},
+											}))
+											.exhaustive(),
+									)
+								}
+							/>
+						);
 					},
-					...(selfItem === undefined
-						? []
-						: [
-								{
-									value: "inventory" as const,
-									label: "Inventory",
-								},
-							]),
-					{
-						value: "previous",
-						label: "Previous Space",
-					},
-				]}
-				onChangeFn={(selected) =>
-					changeDestinationFn(
-						match(selected)
-							.returnType<ItemOutcomeSchema.Type["destination"]>()
-							.with("origin", () => undefined)
-							.with("previous", () => "previous")
-							.with("space", () => ({
-								type: "space",
-								spaceUid: "",
-							}))
-							.with("inventory", () => ({
+				)
+				.otherwise(() => null)}
+			{value.target === undefined ? (
+				<>
+					<StudioChoiceControl
+						label="Destination"
+						value={kind}
+						options={[
+							{
+								value: "origin",
+								label: "Placement anchor",
+							},
+							{
+								value: "space",
+								label: "Global Space",
+							},
+							...(selfItem === undefined
+								? []
+								: [
+										{
+											value: "inventory" as const,
+											label: "Inventory",
+										},
+									]),
+							{
+								value: "previous",
+								label: "Previous Space",
+							},
+						]}
+						onChangeFn={(selected) =>
+							changeDestinationFn(
+								match(selected)
+									.returnType<ItemOutcomeSchema.Type["destination"]>()
+									.with("origin", () => undefined)
+									.with("previous", () => "previous")
+									.with("space", () => ({
+										type: "space",
+										spaceUid: "",
+									}))
+									.with("inventory", () => ({
+										type: "inventory",
+										owner: "self",
+										spaceUid: "",
+									}))
+									.exhaustive(),
+							)
+						}
+					/>
+					{match(destination)
+						.with(
+							{
+								type: P.union("space", "inventory"),
+							},
+							(destination) => (
+								<SpaceSelector
+									spaces={project.config.spaces}
+									value={destination.spaceUid}
+									error={readStudioFormValidationErrorFn(
+										issues,
+										"destination",
+										"spaceUid",
+									)}
+									onChangeFn={(spaceUid) =>
+										changeDestinationFn({
+											...destination,
+											spaceUid,
+										})
+									}
+								/>
+							),
+						)
+						.otherwise(() => null)}
+					{match(destination)
+						.with(
+							{
 								type: "inventory",
-								owner: "self",
-								spaceUid: "",
-							}))
-							.exhaustive(),
-					)
-				}
-			/>
-			{match(destination)
-				.with(
-					{
-						type: P.union("space", "inventory"),
-					},
-					(destination) => (
-						<SpaceSelector
-							spaces={project.config.spaces}
-							value={destination.spaceUid}
-							error={readStudioFormValidationErrorFn(
-								issues,
-								"destination",
-								"spaceUid",
-							)}
-							onChangeFn={(spaceUid) =>
-								changeDestinationFn({
-									...destination,
-									spaceUid,
-								})
-							}
-						/>
-					),
-				)
-				.otherwise(() => null)}
-			{match(destination)
-				.with(
-					{
-						type: "inventory",
-					},
-					(destination) => (
-						<StudioChoiceControl
-							label="Inventory owner"
-							value={destination.owner}
-							options={[
-								...(value.subject === "self"
-									? []
-									: [
-											{
-												value: "self" as const,
-												label: "Self",
-											},
-										]),
-								{
-									value: "merge-target",
-									label: "Merge Target Item",
-									description:
-										"Requires a Merge Line use. The captured receiver owns this exact room.",
-								},
-							]}
-							onChangeFn={(owner) =>
-								changeDestinationFn({
-									...destination,
-									owner,
-								})
-							}
-						/>
-					),
-				)
-				.otherwise(() => null)}
+							},
+							(destination) => (
+								<StudioChoiceControl
+									label="Inventory owner"
+									value={destination.owner}
+									options={[
+										...(value.subject === "self"
+											? []
+											: [
+													{
+														value: "self" as const,
+														label: "Self",
+													},
+												]),
+										{
+											value: "merge-target",
+											label: "Merge Target Item",
+											description:
+												"Requires a Merge Line use. The captured receiver owns this exact room.",
+										},
+									]}
+									onChangeFn={(owner) =>
+										changeDestinationFn({
+											...destination,
+											owner,
+										})
+									}
+								/>
+							),
+						)
+						.otherwise(() => null)}
+				</>
+			) : (
+				<DropTargetFields
+					target={value.target}
+					issues={issues}
+					onChangeFn={(target) => {
+						if (value.subject !== "item") return;
+						const { destination: _destination, position: _position, ...spawn } = value;
+						onChangeFn({
+							...spawn,
+							placement: "drop",
+							target,
+						});
+					}}
+				/>
+			)}
 			{positioned === undefined ? null : (
 				<div
 					className="grid grid-cols-2 gap-4"
@@ -397,14 +630,15 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 	);
 };
 
-const StackOutcomeFields = ({
+const ReplaceOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<StackOutcomeSchema.Type | ReplaceOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<ReplaceOutcomeSchema.Type>) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioItemReferenceControl
-			label={value.type === "replace" ? "Replacement Item" : "Active form"}
+			label="Item"
+			description="Remove Self and create a fresh Item in this exact cell. Work and Inventory rooms use ordinary removal cleanup; unused material still needs space. Later Self operations keep the retired original ID and do nothing."
 			error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
 			value={value.itemUid}
 			onChangeFn={(itemUid) =>
@@ -719,27 +953,13 @@ export const OutcomeFields = ({
 				)
 				.with(
 					{
-						type: "stack",
-					},
-					{
 						type: "replace",
 					},
 					(outcome) => (
-						<StackOutcomeFields
+						<ReplaceOutcomeFields
 							value={outcome}
 							onChangeFn={onChangeFn}
 						/>
-					),
-				)
-				.with(
-					{
-						type: "restore",
-					},
-					() => (
-						<Markdown>
-							Restore the preserved predecessor at this form's current location. If
-							there is no predecessor, remove this form.
-						</Markdown>
 					),
 				)
 				.with(

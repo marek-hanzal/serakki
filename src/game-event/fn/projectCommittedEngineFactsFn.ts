@@ -25,15 +25,7 @@ const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 						if (
 							isMatching(
 								{
-									type: P.union(
-										"move",
-										"stack",
-										"restore",
-										"remove",
-										"replace",
-										"counter",
-										"order",
-									),
+									type: P.union("move", "remove", "replace", "counter", "order"),
 								},
 								effect,
 							)
@@ -110,15 +102,7 @@ export const projectCommittedEngineFactsFn = ({
 						if (
 							isMatching(
 								{
-									type: P.union(
-										"move",
-										"stack",
-										"restore",
-										"remove",
-										"replace",
-										"counter",
-										"order",
-									),
+									type: P.union("move", "remove", "replace", "counter", "order"),
 								},
 								effect,
 							)

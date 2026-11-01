@@ -3,8 +3,6 @@ import type { z } from "zod";
 
 import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
-import { StackOutcomeSchema } from "~/outcome/schema/StackOutcomeSchema";
-import { RestoreOutcomeSchema } from "~/outcome/schema/RestoreOutcomeSchema";
 import { RemoveOutcomeSchema } from "~/outcome/schema/RemoveOutcomeSchema";
 import { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
@@ -41,14 +39,14 @@ export const readItemSchemaIssuesFn = (
 				ItemOutcomeSchema.options.find(
 					(option) =>
 						option.shape.subject.value === Reflect.get(value, "subject") &&
+						option.shape.target.isOptional() ===
+							(Reflect.get(value, "target") === undefined) &&
 						option.shape.position.isOptional() ===
 							(Reflect.get(value, "position") === undefined),
 				),
 			)
 			.with("move", () => MoveOutcomeSchema)
 			.with("replace", () => ReplaceOutcomeSchema)
-			.with("stack", () => StackOutcomeSchema)
-			.with("restore", () => RestoreOutcomeSchema)
 			.with("remove", () => RemoveOutcomeSchema)
 			.with("counter", () => CounterOutcomeSchema)
 			.with("space", () => SpaceOutcomeSchema)

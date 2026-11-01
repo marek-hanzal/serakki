@@ -288,7 +288,7 @@ export const readGraphFlowEvidenceFn = (
 						type: "replace",
 					},
 					() =>
-						"Outcome: Replace Self in place; preserves identity and Inventory bindings",
+						"Outcome: Retire Self and spawn a fresh identity in its exact cell; ordinary removal cleanup",
 				)
 				.with(
 					{
@@ -302,20 +302,6 @@ export const readGraphFlowEvidenceFn = (
 					},
 					({ operation, amount }) =>
 						`Outcome: ${operation} ${amount} ${operation === "add" ? "to" : "from"} ${labelFn(nodes, output.to)}; changes existing instances, no Item is produced`,
-				)
-				.with(
-					{
-						type: "stack",
-					},
-					() =>
-						`Output: fresh active form ${labelFn(nodes, output.to)}; preserve exact owner asleep`,
-				)
-				.with(
-					{
-						type: "restore",
-					},
-					() =>
-						"Outcome: retire exact owner and restore its runtime predecessor; no authored result definition",
 				)
 				.with(
 					{
@@ -383,7 +369,6 @@ export const readGraphFlowEvidenceFn = (
 		fromRole,
 		output: match(output.kind)
 			.with("replace-outcome", () => "replacement" as const)
-			.with("stack-outcome", () => "stack" as const)
 			.otherwise(() => "outcome" as const),
 		participants,
 		...(scheduling === undefined

@@ -117,6 +117,7 @@ export const ItemInfo = ({
 					<ItemDetailArtwork
 						className="size-full translate-y-3"
 						itemUid={detail.itemUid}
+						material={detail.artworkMaterial}
 					/>
 					{!stale && detail.interval !== undefined ? (
 						<ItemClockProgress

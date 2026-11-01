@@ -87,9 +87,6 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 				{
 					type: "move",
 				},
-				{
-					type: "restore",
-				},
 				() => {
 					spaces.push(label);
 				},
@@ -98,9 +95,6 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 				{
 					type: "item",
 					subject: "item",
-				},
-				{
-					type: "stack",
 				},
 				{
 					type: "replace",

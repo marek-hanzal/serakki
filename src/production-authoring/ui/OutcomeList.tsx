@@ -1,7 +1,7 @@
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
@@ -13,7 +13,6 @@ import {
 	Footprints,
 	Gauge,
 	Layers,
-	Undo2,
 	History,
 	MapPin,
 	ListMusic,
@@ -131,36 +130,12 @@ const readOutcomeAddOptionsFn = (
 			id: "replace",
 			label: "Replace",
 			description:
-				"Replace Self in place, preserving its exact identity and Inventory rooms.",
+				"Remove Self and create a fresh Item in its exact cell. Work and owned rooms use ordinary removal cleanup.",
 			icon: <Layers className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
 					type: "replace",
 					itemUid: "",
-					...conditions,
-				}),
-		},
-		{
-			id: "stack",
-			label: "Stack",
-			description: "Preserve this exact Item asleep beneath a fresh active form.",
-			icon: <Layers className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					type: "stack",
-					itemUid: "",
-					...conditions,
-				}),
-		},
-		{
-			id: "restore",
-			label: "Restore",
-			description:
-				"Retire this form and restore its predecessor. Without one, remove this Item.",
-			icon: <Undo2 className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					type: "restore",
 					...conditions,
 				}),
 		},
@@ -283,8 +258,6 @@ const readOutcomeAddOptionsFn = (
 			allowSelf ||
 			![
 				"replace",
-				"stack",
-				"restore",
 				"remove",
 				"move",
 				"space-inventory",
@@ -388,7 +361,7 @@ export const OutcomeList = ({
 								: match(value[index])
 										.with(
 											{
-												type: P.union("stack", "replace"),
+												type: "replace",
 											},
 											{
 												type: "item",

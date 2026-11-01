@@ -42,16 +42,12 @@ export const readSpaceExecutionContextIssuesFn = (
 				)
 				.with(
 					{
-						type: "in-stack",
-					},
-					{
 						type: "counter",
 						target: {
 							type: "self",
 						},
 					},
-					() =>
-						"Space Conditions have no Self Item; in-stack and Self Counters are unavailable.",
+					() => "Space Conditions have no Self Item; Self Counters are unavailable.",
 				)
 				.otherwise(() => undefined);
 			if (issue !== undefined)
@@ -98,7 +94,7 @@ export const readSpaceExecutionContextIssuesFn = (
 					const unsupported = match(outcome)
 						.with(
 							{
-								type: P.union("move", "remove", "replace", "stack", "restore"),
+								type: P.union("move", "remove", "replace"),
 							},
 							{
 								type: "item",

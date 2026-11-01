@@ -19,7 +19,7 @@ On **Water source**, open **Explore → Group**. Under **Groups**, type **water-
 1. Edit **Dry pipe → Logic → RuleSets**. Add **Water at inlet**, then add a **Pattern** Rule.
 2. Select the **Left** cell. Set **Requirement → Item**, then **Select → Group → water-fed**. Leave every other cell ignored.
 3. In **Logic → Conditions**, add **Water at inlet** and a **Rule groups** entry pointing to that RuleSet.
-4. In **Logic → Lines**, add **Fill**, with no Inputs. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Set **Replacement Item → Wet pipe**.
+4. In **Logic → Lines**, add **Fill**, with no Inputs. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Set **Item → Wet pipe**.
 5. In **Behavior → Reactions**, add **Fill when supplied**. Choose Condition **Water at inlet**, then add Line **Fill**, Weight **1**. Save.
 
 ## Try it
@@ -34,6 +34,6 @@ The connected pipes become wet. Try the layout again with a gap: filling stops t
 
 On **Wet pipe**, repeat the Pattern and Reaction setup with **Must not be met**, and use **Replace → Dry pipe**. Moving the source away then dries the row.
 
-> **Pitfall:** This passes wet/dry state, not water volume or pressure. Without the second Reaction, pipes stay wet. Connected Reactions can settle in one step.
+> **Pitfall:** This passes wet/dry state, not water volume or pressure. Each replacement is a fresh pipe. Without the second Reaction, pipes stay wet. Connected Reactions can settle in one step.
 
 Next: [Rules and Conditions](../rules.md) · [Lines and actions](../gameplay.md)

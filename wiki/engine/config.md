@@ -16,7 +16,7 @@ A world combines **Items**, **Spaces**, and the rules that connect them.
 | [**Counters**](../studio/counters.md) | Give each Item health, durability, charge, or fatigue. |
 | [**Influences**](../studio/influences.md) | Change work duration or Counter limits when requirements pass. |
 | [**Artwork / Images / Cursors**](../studio/media.md) | Import reusable pictures and customize the pointer. |
-| [**Materials**](../studio/materials.md) | Give surfaces depth, reflections, emission, and glow. |
+| [**Materials**](../studio/materials.md) | Give surfaces depth, reflections, emission, and glow; switch an Item’s appearance with Conditions. |
 | [**Atmospheres**](../studio/atmospheres.md) | Set environment light, shadows, and the day/night cycle. |
 | [**Audio — Tracks / Playlists / SFX**](../studio/sound.md) | Build playlists and assign event sounds. |
 | [**Inventories and travel**](../studio/inventories.md) | Enter shared places or carry personal rooms inside Items. |

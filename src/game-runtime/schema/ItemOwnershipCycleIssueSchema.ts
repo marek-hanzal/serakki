@@ -3,7 +3,7 @@ import { z } from "zod";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Item ancestry loops without reaching a Board, Delivery or Terminal root. */
+/** Item ancestry loops without reaching a Board or Delivery root. */
 export const ItemOwnershipCycleIssueSchema = z
 	.object({
 		type: RuntimeCheckIssueEnumSchema.extract([

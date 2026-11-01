@@ -208,22 +208,6 @@ export const useItemDetailController = ({
 					(item) => item.id === itemId,
 				);
 				const next = transition.runtime.items.find((item) => item.id === itemId);
-				if (next?.location.scope === "stack") {
-					const successorItemId = readItemDetailSuccessorFn(transition, next);
-					if (successorItemId === undefined)
-						closeFn({
-							restoreFocus: false,
-						});
-					else
-						RendererRuntime.runSync(
-							controller.openTargetFx({
-								...current.target,
-								itemId: successorItemId,
-								preserveScroll: true,
-							}),
-						);
-					return;
-				}
 				if (previous?.item.uid !== next?.item.uid) {
 					// A same-identity transformation supersedes rendered controls before React observes it.
 					RendererRuntime.runSync(

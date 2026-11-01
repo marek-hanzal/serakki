@@ -54,8 +54,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 			}))
 			.with(
 				"replace-outcome",
-				"stack-outcome",
-				"restore-outcome",
 				"remove-outcome",
 				"counter-outcome",
 				"line-item-outcome",
@@ -77,6 +75,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"outcome-condition",
 				"playlist-outcome",
 				"order-outcome",
+				"drop-target",
 				"atmosphere-outcome",
 				"space-reset-target",
 				"item-space",
@@ -90,6 +89,8 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"space-item",
 				"space-atmosphere",
 				"background-material",
+				"item-material",
+				"artwork-condition",
 				"rule-atmosphere",
 				"rule-space",
 				"condition-ruleset",
@@ -141,7 +142,6 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 		const output = match(edge.kind)
 			.with(
 				"replace-outcome",
-				"stack-outcome",
 				"line-item-outcome",
 				"space-outcome",
 				"space-reset-outcome",

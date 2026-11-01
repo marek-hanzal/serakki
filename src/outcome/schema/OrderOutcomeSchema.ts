@@ -29,7 +29,7 @@ export const OrderOutcomeSchema = z
 	.meta({
 		id: "OrderOutcomeSchema",
 		description:
-			"Order one exact Production use through normal player queue admission. Self is the actual execution subject; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt.",
+			"Order one exact Production use through normal player queue admission. Self is the captured exact execution subject and does nothing after that identity is retired; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt.",
 	});
 export type OrderOutcomeSchema = typeof OrderOutcomeSchema;
 export namespace OrderOutcomeSchema {

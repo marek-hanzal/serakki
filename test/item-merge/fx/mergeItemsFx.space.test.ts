@@ -659,7 +659,7 @@ describe("receiver-owned Space merge", () => {
 			),
 		);
 		expect(result.attempt._tag === "Success").toBe(true);
-		expect(result.after.items.find((item) => item.id === "runtime:target")).toMatchObject({
+		expect(result.after.items.find((item) => item.item.uid === "result")).toMatchObject({
 			item: {
 				uid: "result",
 			},

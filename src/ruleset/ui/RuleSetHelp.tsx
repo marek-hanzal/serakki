@@ -12,7 +12,7 @@ const patternHelp = `
 
 Use **Ignore cell** to remove a neighbor's requirement. An unconfigured cell is ignored; it does not require an empty cell. Every configured neighbor must match, and at least one must be configured before Save.
 
-Directions follow the Board: above stays above, with no rotation or mirroring. The check sees only direct Board occupants. Held materials, production inputs, queued work, reservations, deliveries and sleeping forms do not occupy a Pattern cell. Outside the Board or on a disabled cell, **Nothing** passes; **Anything** and an Item or Group requirement fail.
+Directions follow the Board: above stays above, with no rotation or mirroring. The check sees only direct Board occupants. Held materials, production inputs, queued work, reservations and deliveries do not occupy a Pattern cell. Outside the Board or on a disabled cell, **Nothing** passes; **Anything** and an Item or Group requirement fail.
 
 Use **Must not be met** to reverse the complete Pattern. It does not reverse each neighbor separately. The true and false hints describe the whole pattern before that NOT.
 `;
@@ -43,7 +43,6 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | Item exists | Whether the chosen Item can be found in the selected search area. |
 | Exact item count | Whether there are exactly this many matching Items. **0** means none may be present. |
 | Item count range | Whether the count falls between the chosen limits, including both ends. Leave one end empty for “at least” or “at most”. |
-| In stack | Whether the Item being checked is sleeping in a stack, or belongs to an Inventory carried by a sleeping Item. The visible top does not count just because it has older forms underneath. |
 | Pattern | Whether configured neighbors around the starting cell match a fixed 3×3 arrangement. |
 | Illumination | Whether enough light reaches the starting cell, or whether it stays below a chosen limit. |
 | Light color | Whether the combined incident light matches a chosen color within its tolerance. |
@@ -81,7 +80,7 @@ Use these checks together for something like **Daylight work**: the clock must b
 
 ## Counter values
 
-Counter definitions belong to Items; create them in an Item's **Logic → Counters** section. When adding a Rule, **Counter Value — Self** checks the exact Item running the action and is available only in Item-owned RuleSets. **Counter Value — Item** queries selected Items using the chosen Item definition and search area; at least one matching instance must pass. No matching instance means the Rule fails. Space-owned RuleSets use **Counter Value — Item**; they have no Self Item or Counter definitions and do not offer **In stack** or **In Space**.
+Counter definitions belong to Items; create them in an Item's **Logic → Counters** section. When adding a Rule, **Counter Value — Self** checks the exact Item running the action and is available only in Item-owned RuleSets. **Counter Value — Item** queries selected Items using the chosen Item definition and search area; at least one matching instance must pass. No matching instance means the Rule fails. Space-owned RuleSets use **Counter Value — Item**; they have no Self Item or Counter definitions and do not offer **In Space**.
 
 Choose the Counter and enter a minimum, a maximum, or both. **At least** and **At most** include the boundary value; **More than** and **Less than** exclude it. For example, **Energy · More than 5** accepts 5.01 and rejects 5. Equal included bounds require the exact value. Values support two decimal places.
 

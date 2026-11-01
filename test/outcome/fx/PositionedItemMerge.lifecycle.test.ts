@@ -10,7 +10,6 @@ import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
@@ -22,7 +21,7 @@ import {
 	tableFn,
 } from "./PositionedItemMerge.test/fixture";
 
-it("keeps a merge-blocked completion ready while independent work finishes, then retries after target idle", () => {
+it("hard-replaces a working target through ordinary cleanup while independent work finishes in the same step", () => {
 	const base = configFn();
 	const send = LineSchema.parse({
 		...constantLineConditions,
@@ -169,54 +168,25 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 				elapsedMs: 100,
 			});
 			const store = yield* CommittedTransitionsFx;
-			const blocked = yield* store.read;
-			const job = blocked.runtime.jobs.find(
-				(candidate) => candidate.ownerItemId === "target",
-			);
-			if (job === undefined) throw new Error("Target work must still be active.");
-			yield* cancelItemJobFx({
-				ownerItemId: "target",
-				jobId: job.id,
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			return {
-				blocked,
-				completed: yield* store.read,
-			};
+			return yield* store.read;
 		}).pipe(
 			useGameFx({
 				config,
 			}),
 		),
 	);
-	expect(
-		result.blocked.runtime.jobs.find((job) => job.ownerItemId === "sender")?.remainingMs,
-	).toBe(0);
-	expect(result.blocked.runtime.jobs.some((job) => job.ownerItemId === "independent")).toBe(
-		false,
+	expect(result.runtime.jobs).toEqual([]);
+	expect(result.runtime.items.some(({ id }) => id === "target")).toBe(false);
+	expect(result.runtime.items.find(({ item }) => item.uid === "result")).toBeDefined();
+	expect(result.runtime.items.find(({ item }) => item.uid === "output")).toBeDefined();
+	expect(result.events).toContainEqual(
+		expect.objectContaining({
+			type: "job:aborted",
+			ownerItemId: "target",
+			reason: "owner-removed",
+		}),
 	);
-	expect(result.blocked.runtime.items.find((item) => item.item.uid === "output")).toBeDefined();
-	expect(result.blocked.runtime.items.find((item) => item.id === "target")?.item.uid).toBe(
-		"target",
-	);
-	expect(
-		result.blocked.runtime.items.filter(
-			(item) =>
-				item.location.scope === "board" &&
-				item.location.space ===
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-		),
-	).toHaveLength(1);
-	expect(result.blocked.events.some((event) => event.type === "item:merged")).toBe(false);
-	expect(result.completed.runtime.jobs).toEqual([]);
-	expect(result.completed.runtime.items.find((item) => item.id === "target")?.item.uid).toBe(
-		"result",
-	);
-	expect(result.completed.events).toContainEqual(
+	expect(result.events).toContainEqual(
 		expect.objectContaining({
 			type: "item:merged",
 			via: "placement",

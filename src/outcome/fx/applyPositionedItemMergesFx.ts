@@ -2,8 +2,6 @@ import { Effect, Random } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
-import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { MergeRandomSeedFx } from "~/item-merge/context/MergeRandomSeedFx";
 import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import { readMergeVisitKeyFn } from "~/item-merge/fn/readMergeVisitKeyFn";
@@ -21,79 +19,88 @@ const rejectMergeFx = (cause: ItemOutcomeMergeUnavailableError["cause"]) =>
 		}),
 	);
 
-/** Ordinary placement has already admitted the entire quantity. Only the authored
- * address is inspected; each next identity observes earlier merge settlement. */
+/** Complete ordinary quantity placement precedes one Merge of its first identity against the addressed target. */
 export const applyPositionedItemMergesFx = Effect.fn("applyPositionedItemMergesFx")(function* ({
 	placement,
-	origin,
+	target,
 	runtime,
 	visitedMerges = new Set<string>(),
 }: {
 	readonly placement: PlacementPlan;
-	readonly origin: BoardLocationSchema.Type;
+	readonly target: BoardRuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly visitedMerges?: ReadonlySet<string>;
 }) {
-	let draft = runtime;
-	const facts: EngineFact[] = [];
+	const spawned = placement.spawn[0];
+	const source = runtime.items.find(
+		(item): item is BoardRuntimeItemSchema.Type =>
+			item.id === spawned?.id && item.location.scope === "board",
+	);
+	if (
+		source === undefined ||
+		source.id === target.id ||
+		source.location.space !== target.location.space
+	)
+		return {
+			runtime,
+			facts: [],
+		};
 	const admitFx = yield* OutcomeCascadeFx;
-	for (const spawned of placement.spawn) {
-		const source = draft.items.find(
-			(item): item is BoardRuntimeItemSchema.Type =>
-				item.id === spawned.id && item.location.scope === "board",
-		);
-		const target = draft.items.find(
-			(item): item is BoardRuntimeItemSchema.Type =>
-				item.location.scope === "board" &&
-				isSameGridLocationFn({
-					left: item.location,
-					right: origin,
-				}),
-		);
-		if (source === undefined || target === undefined) continue;
-		if (source.id === target.id || source.location.space !== target.location.space) continue;
-		const resolved = yield* resolveMergeRuleFx({
-			source,
-			target,
-		}).pipe(Effect.catchTag("MergeRuleNotFoundError", () => Effect.succeed(undefined)));
-		if (resolved === undefined) continue;
-		const visit = readMergeVisitKeyFn({
-			source,
-			target,
-			rule: resolved.rule,
-			ruleIndex: resolved.index,
-		});
-		if (visitedMerges.has(visit)) continue;
-		if (admitFx === undefined || !(yield* admitFx)) break;
-		const merged = yield* makeMergeRandomFx({
-			program: (yield* MergeRuntimeFx).applyFx({
-				runtime: draft,
-				source,
-				target,
-				rule: resolved.rule,
-				ruleIndex: resolved.index,
-				visitedMerges: new Set([
-					...visitedMerges,
-					visit,
-				]),
-			}),
+	const resolved = yield* resolveMergeRuleFx({
+		source,
+		target,
+	}).pipe(Effect.catchTag("MergeRuleNotFoundError", () => Effect.succeed(undefined)));
+	if (resolved === undefined)
+		return {
+			runtime,
+			facts: [],
+		};
+	const visit = readMergeVisitKeyFn({
+		source,
+		target,
+		rule: resolved.rule,
+		ruleIndex: resolved.index,
+	});
+	if (visitedMerges.has(visit))
+		return {
+			runtime,
+			facts: [],
+		};
+	if (admitFx === undefined || !(yield* admitFx))
+		return {
+			runtime,
+			facts: [],
+		};
+	const merged = yield* makeMergeRandomFx({
+		program: (yield* MergeRuntimeFx).applyFx({
+			runtime,
 			source,
 			target,
 			rule: resolved.rule,
 			ruleIndex: resolved.index,
-		}).pipe(
-			Effect.provideService(MergeRandomSeedFx, Random.next),
-			Effect.catchTags({
-				ItemStatefulError: rejectMergeFx,
-				MergeUnavailableError: rejectMergeFx,
-				InputRunPlanInvalidError: rejectMergeFx,
-				DropDestinationUnavailableError: rejectMergeFx,
-				JobOwnerBusyError: rejectMergeFx,
-				SpaceNotFoundError: rejectMergeFx,
-			}),
-		);
-		draft = merged.runtime;
-		facts.push(
+			visitedMerges: new Set([
+				...visitedMerges,
+				visit,
+			]),
+		}),
+		source,
+		target,
+		rule: resolved.rule,
+		ruleIndex: resolved.index,
+	}).pipe(
+		Effect.provideService(MergeRandomSeedFx, Random.next),
+		Effect.catchTags({
+			ItemStatefulError: rejectMergeFx,
+			MergeUnavailableError: rejectMergeFx,
+			InputRunPlanInvalidError: rejectMergeFx,
+			DropDestinationUnavailableError: rejectMergeFx,
+			JobOwnerBusyError: rejectMergeFx,
+			SpaceNotFoundError: rejectMergeFx,
+		}),
+	);
+	return {
+		runtime: merged.runtime,
+		facts: [
 			{
 				type: "item:merged",
 				space: source.location.space,
@@ -105,12 +112,8 @@ export const applyPositionedItemMergesFx = Effect.fn("applyPositionedItemMergesF
 				mergeUid: resolved.rule.uid,
 				on: resolved.rule.on,
 				via: "placement",
-			},
+			} satisfies EngineFact,
 			...merged.facts,
-		);
-	}
-	return {
-		runtime: draft,
-		facts,
+		],
 	};
 }, withOutcomeCascadeFx);

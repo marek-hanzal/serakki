@@ -1,3 +1,4 @@
+import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
@@ -8,8 +9,6 @@ import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestin
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
-import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
-import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Random } from "effect";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
@@ -54,6 +53,7 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 type MoveOutcomeError =
 	| AtmosphereTransitionError
 	| MergeUnavailableError
+	| DropTargetReferenceError
 	| OrderReferenceError
 	| OrderUnavailableError
 	| OutcomeContextError
@@ -78,8 +78,7 @@ type MoveOutcomeError =
 	| JobNotReadyError
 	| JobQueueFullError
 	| SpaceNotFoundError
-	| ItemOutcomeMergeUnavailableError
-	| ItemStackDepthExceededError;
+	| ItemOutcomeMergeUnavailableError;
 
 /** Picks one legal Board cell uniformly, then uses canonical movement or directional merge settlement. */
 export const applyMoveOutcomeFx: (props: {
@@ -89,7 +88,7 @@ export const applyMoveOutcomeFx: (props: {
 }) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
-	GameConfigFx | RuntimeFx | MergeRuntimeFx | ItemStackFx
+	GameConfigFx | RuntimeFx | MergeRuntimeFx
 > = Effect.fn("applyMoveOutcomeFx")(function* ({
 	outcome,
 	runtime,

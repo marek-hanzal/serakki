@@ -11,6 +11,19 @@
 
 Scaling the picture does not change the Item’s one-cell footprint.
 
+## Change appearance with a Condition
+
+An Item can switch Materials while keeping its Counters, work, Inventory, and identity. Use this for a charged crystal, an injured creature, or a machine that looks active at night.
+
+1. Create **Dim crystal** and **Charged crystal** Materials.
+2. Give the crystal a [Charge Counter](counters.md) with Initial **0**, Minimum **0**, Maximum **5**. Make a **Charged** Condition using **Counter Value — Self → Charge**, **Minimum value → 1**, **Lower comparison → At least**.
+3. In **Visuals → Artwork → Fallback**, select **Dim crystal**.
+4. Under **Alternatives**, use **+**, choose **Condition → Charged** and **Material → Charged crystal**. Save.
+
+Add charge on the test Board: the picture changes. Remove the charge: the fallback returns. **The first matching alternative wins**; use **Move up / Move down** to set priority. Every appearance shares **Base tile scale**.
+
+The complete Material changes, including its maps, Emissive, and Glow. Item Lighting and gameplay stay as authored; changing appearance does not grant permission or stop Production. Catalogue and other previews without a live instance show the fallback.
+
 ## Choose the surface
 
 Each optional channel starts disabled. Open its tab and choose **Enable** when you need it.

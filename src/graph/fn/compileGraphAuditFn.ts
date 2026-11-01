@@ -32,7 +32,6 @@ export const compileGraphAuditFn = (
 					"self-drop-outcome",
 					"playlist-outcome",
 					"atmosphere-outcome",
-					"restore-outcome",
 					"remove-outcome",
 					"counter-outcome",
 					"order-outcome",
@@ -48,6 +47,9 @@ export const compileGraphAuditFn = (
 			match(edge.kind)
 				.with(
 					"rule-reference",
+					"item-material",
+					"artwork-condition",
+					"drop-target",
 					"rule-atmosphere",
 					"rule-space",
 					"rule-counter",

@@ -55,6 +55,16 @@ const Node = ({ id, result }: { readonly id: string; readonly result: GraphResul
 	/>
 );
 
+const readLogicOwnerFn = (owner: string) =>
+	match(owner)
+		.with(P.string.startsWith("space:"), (owner) => ({
+			ownerSpaceUid: owner.slice("space:".length),
+		}))
+		.with(P.string.startsWith("item:"), (owner) => ({
+			ownerItemUid: owner.slice("item:".length),
+		}))
+		.otherwise(() => undefined);
+
 const createSourceSearchFn = (sources: readonly SourceGroup[], result: GraphResult) => {
 	const titles = new Map(
 		result.nodes.map((node) => [
@@ -132,7 +142,15 @@ const OperationSummary = ({
 }) => {
 	const project = useStudioProject();
 	const owner = result.nodes.find((node) => node.id === operation.owner);
-	const ownerItem = project.config.itemById.get(operation.owner.slice("item:".length));
+	const logicOwner = readLogicOwnerFn(operation.owner);
+	const ownerItem = match(logicOwner)
+		.with(
+			{
+				ownerItemUid: P.select(),
+			},
+			(uid) => project.config.itemById.get(uid),
+		)
+		.otherwise(() => undefined);
 	return match(operation)
 		.with(
 			{
@@ -155,15 +173,19 @@ const OperationSummary = ({
 									uid: production[field],
 								})),
 						)
-						.otherwise(() => []),
-					...(execution?.type === "reaction"
-						? [
+						.with(
+							{
+								type: "reaction",
+								conditionUid: P.select(),
+							},
+							(uid) => [
 								{
 									field: "trigger",
-									uid: execution.conditionUid,
+									uid,
 								},
-							]
-						: []),
+							],
+						)
+						.otherwise(() => []),
 				];
 				return (
 					<>
@@ -221,11 +243,15 @@ const OperationSummary = ({
 									</dt>
 									<dd>
 										<Node
-											id={readGraphLogicIdFn({
-												kind: "condition",
-												ownerItemUid: operation.owner.slice("item:".length),
-												uid,
-											})}
+											id={
+												logicOwner === undefined
+													? uid
+													: readGraphLogicIdFn({
+															kind: "condition",
+															...logicOwner,
+															uid,
+														})
+											}
 											result={result}
 										/>
 									</dd>
@@ -238,17 +264,21 @@ const OperationSummary = ({
 								{execution?.influences?.map((uid) => (
 									<Node
 										key={uid}
-										id={readGraphLogicIdFn({
-											kind: "influence",
-											ownerItemUid: operation.owner.slice("item:".length),
-											uid,
-										})}
+										id={
+											logicOwner === undefined
+												? uid
+												: readGraphLogicIdFn({
+														kind: "influence",
+														...logicOwner,
+														uid,
+													})
+										}
 										result={result}
 									/>
 								))}
 							</div>
 						)}
-						{data.input.length === 0 || ownerItem === undefined ? null : (
+						{data.input.length === 0 ? null : (
 							<ProductionLineInputs
 								input={data.input}
 								ownerItem={ownerItem}
@@ -268,7 +298,15 @@ const OperationSummary = ({
 					<h4 className="font-semibold text-foreground">
 						Merge · {data.on === "received" ? "When receiving" : "When dragged"}
 					</h4>
-					{data.on === "dragged" ? <SelectorDetail selector={data.target} /> : null}
+					{match(data)
+						.with(
+							{
+								on: "dragged",
+								target: P.select(),
+							},
+							(target) => <SelectorDetail selector={target} />,
+						)
+						.otherwise(() => null)}
 					<p className="text-xs text-muted">
 						{data.first === "dragged" ? "Dragged" : "Target"} first · Dragged:{" "}
 						{data.dragged?.length ?? 0} Lines · Target: {data.receiver?.length ?? 0}{" "}
@@ -313,6 +351,20 @@ const Relationship = ({
 }) => {
 	const outcome = edge.annotations.outcome;
 	const project = useStudioProject();
+	const logicOwner = match(operation)
+		.with(
+			{
+				owner: P.select(),
+			},
+			readLogicOwnerFn,
+		)
+		.otherwise(() =>
+			match(edge.source[1])
+				.with(P.string, (ownerItemUid) => ({
+					ownerItemUid,
+				}))
+				.otherwise(() => undefined),
+		);
 	const orderDetail = match(outcome)
 		.with(
 			{
@@ -376,9 +428,14 @@ const Relationship = ({
 				{orderDetail === undefined ? null : <span>{orderDetail}</span>}
 				{edge.annotations.rollIndex === undefined ? null : (
 					<span>
-						{edge.annotations.rollType === "chance"
-							? `${(edge.annotations.chance ?? 0) * 100}% chance`
-							: "Guaranteed"}
+						{match(edge.annotations)
+							.with(
+								{
+									rollType: "chance",
+								},
+								({ chance }) => `${(chance ?? 0) * 100}% chance`,
+							)
+							.otherwise(() => "Guaranteed")}
 					</span>
 				)}
 				{itemOutcome === undefined ? null : (
@@ -413,16 +470,16 @@ const Relationship = ({
 						<span key={field}>
 							{field[0]?.toUpperCase()}
 							{field.slice(1)}:{" "}
-							{typeof edge.source[1] === "string" ? (
+							{logicOwner === undefined ? null : (
 								<Node
 									id={readGraphLogicIdFn({
 										kind: "condition",
-										ownerItemUid: edge.source[1],
+										...logicOwner,
 										uid: outcome[field],
 									})}
 									result={result}
 								/>
-							) : null}
+							)}
 						</span>
 					))}
 				</div>
@@ -448,6 +505,7 @@ const OperationResults = ({
 			({ data }) => data.outcome,
 		)
 		.otherwise(() => undefined);
+	const logicOwner = operation === undefined ? undefined : readLogicOwnerFn(operation.owner);
 	return (
 		<div className="grid min-w-0 gap-2">
 			{Array.from(
@@ -473,7 +531,7 @@ const OperationResults = ({
 									<span>Weight {setEdges[0].annotations.setWeight}</span>
 								</div>
 							)}
-							{set === undefined || operation === undefined ? null : (
+							{set === undefined || logicOwner === undefined ? null : (
 								<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
 									{OutcomeConditionFields.map((field) => (
 										<span key={field}>
@@ -482,9 +540,7 @@ const OperationResults = ({
 											<Node
 												id={readGraphLogicIdFn({
 													kind: "condition",
-													ownerItemUid: operation.owner.slice(
-														"item:".length,
-													),
+													...logicOwner,
 													uid: set[field],
 												})}
 												result={result}

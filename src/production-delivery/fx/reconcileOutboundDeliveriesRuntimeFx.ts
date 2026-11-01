@@ -14,7 +14,6 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { DeliveryRuntimeItemSchema } from "~/game-runtime/schema/DeliveryRuntimeItemSchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import type { LineInputDeliveryTargetSchema } from "~/production-delivery/schema/LineInputDeliveryTargetSchema";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
 export namespace reconcileOutboundDeliveriesRuntimeFx {
 	export interface Props {
@@ -121,9 +120,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		const returnRequested =
 			returnExecutionUidsByOwnerItemId?.get(target.ownerItemId)?.has(target.executionUid) ===
 			true;
-		const ownerAcceptsInput =
-			owner?.location.scope === LocationScopeEnumSchema.enum.Board ||
-			owner?.location.scope === "stack";
+		const ownerAcceptsInput = owner?.location.scope === LocationScopeEnumSchema.enum.Board;
 
 		if (!returnRequested && ownerAcceptsInput && line?.type === "production") {
 			const input = line.input[target.inputIndex];
@@ -175,11 +172,6 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		let returnFrom = retainedOrigin ?? current.location.origin;
 		if (owner?.location.scope === LocationScopeEnumSchema.enum.Board)
 			returnFrom = owner.location;
-		else if (owner?.location.scope === "stack" && retainedOrigin === undefined)
-			returnFrom = (yield* readItemPhysicalContextFx({
-				item: owner,
-				runtime: nextRuntime,
-			})).origin;
 		const revised = yield* reviseRuntimeItemFx({
 			item: {
 				...current,

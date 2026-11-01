@@ -33,6 +33,8 @@ Busy Items can accept when their **Queue capacity** has room; active work counts
 
 Removed, stored, or changed-definition candidates are skipped. Newly spawned Items are not added midway through that attempt; a later attempt searches again.
 
+If an earlier Remove or Replace retired Self, **Order → Self** does nothing. A query still requires one of its captured candidates to accept; it does not switch to the replacement.
+
 Recipient Line requirements and duration Influence Conditions read the attempt’s starting facts. Queue capacity and Counter affordability read earlier Outcomes’ changes. Acceptance does not capture a job duration; actual start evaluates it again.
 
 ## Acceptance is not completion

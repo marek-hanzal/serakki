@@ -1,3 +1,4 @@
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
@@ -30,8 +31,13 @@ export namespace OutcomeProjection {
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
 	}
-	export interface Replace extends Omit<Stack, "type"> {
+	export interface Replace {
 		readonly type: "replace";
+		readonly itemUid: IdSchema.Type;
+		readonly title: string;
+		readonly activeRuleHints: readonly string[];
+		readonly enable?: IdSchema.Type;
+		readonly disable?: IdSchema.Type;
 	}
 	export interface SelfDrop {
 		readonly type: "self-drop";
@@ -51,20 +57,6 @@ export namespace OutcomeProjection {
 		readonly counterOwnerItemUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly targetItemTitle?: string;
-		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
-	}
-	export interface Stack {
-		readonly type: "stack";
-		readonly itemUid: IdSchema.Type;
-		readonly title: string;
-		readonly activeRuleHints: readonly string[];
-		readonly enable?: IdSchema.Type;
-		readonly disable?: IdSchema.Type;
-	}
-	export interface Restore {
-		readonly type: "restore";
 		readonly activeRuleHints: readonly string[];
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
@@ -90,6 +82,8 @@ export namespace OutcomeProjection {
 		readonly spaceUid?: string;
 		readonly spaceTitle?: string;
 		readonly position?: Readonly<PositionSchema.Type>;
+		readonly target?: DropTargetSchema.Type;
+		readonly targetLabel?: string;
 		readonly title: string;
 		readonly quantity: Readonly<QuantitySchema.Type>;
 		readonly activeRuleHints: readonly string[];
@@ -148,8 +142,6 @@ export namespace OutcomeProjection {
 					| Playlist
 					| Atmosphere
 					| Time
-					| Stack
-					| Restore
 					| Replace
 					| SelfDrop
 					| Remove
@@ -168,8 +160,6 @@ export namespace OutcomeProjection {
 					| Playlist
 					| Atmosphere
 					| Time
-					| Stack
-					| Restore
 					| Replace
 					| SelfDrop
 					| Remove

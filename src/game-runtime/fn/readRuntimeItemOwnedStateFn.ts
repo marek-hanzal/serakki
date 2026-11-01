@@ -13,7 +13,6 @@ interface ReadRuntimeItemOwnedStateProps {
 interface ReadRuntimeItemOwnedStateResult {
 	ownerItemIds: ReadonlySet<IdSchema.Type>;
 	inputItems: readonly RuntimeItemSchema.Type[];
-	stackItems: readonly RuntimeItemSchema.Type[];
 	jobs: readonly JobSchema.Type[];
 	jobItems: readonly RuntimeItemSchema.Type[];
 	queue: readonly JobQueueRequestSchema.Type[];
@@ -24,21 +23,16 @@ export const readRuntimeItemOwnedStateFn = ({
 	ownerItemId,
 	runtime,
 }: ReadRuntimeItemOwnedStateProps) => {
-	const { ownerItemIds, inputItemIds, stackItemIds, jobIds, jobItemIds } =
-		readRuntimeOwnershipClosureFn({
-			rootItemIds: new Set([
-				ownerItemId,
-			]),
-			items: runtime.items,
-			jobs: runtime.jobs,
-		});
+	const { ownerItemIds, inputItemIds, jobIds, jobItemIds } = readRuntimeOwnershipClosureFn({
+		rootItemIds: new Set([
+			ownerItemId,
+		]),
+		items: runtime.items,
+		jobs: runtime.jobs,
+	});
 
 	return {
 		ownerItemIds,
-		stackItems:
-			stackItemIds.size === 0
-				? []
-				: runtime.items.filter((item) => stackItemIds.has(item.id)),
 		inputItems:
 			inputItemIds.size === 0
 				? []

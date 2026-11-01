@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { queryFx } from "~/item-query/fx/queryFx";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	boardFn,
 	inputFn,
@@ -58,10 +61,17 @@ describe("physical query snapshot ownership", () => {
 			},
 			ownerDefinition,
 		);
+		// Interleaved direct/held entries retain array order, including duplicate IDs.
+		const direct = itemFn(children[0].id, boardFn(1));
+		const expected = [
+			...children.slice(0, 4),
+			direct,
+			...children.slice(4),
+		];
 		const runtime = runtimeFn(
 			[
 				...noiseItems,
-				...children,
+				...expected,
 				shared,
 				itemFn("root", boardFn(1), ownerDefinition),
 			],
@@ -71,16 +81,17 @@ describe("physical query snapshot ownership", () => {
 			],
 		);
 		const selected = runQueryFn(runtime, "physical", "close");
-		expect(selected).toHaveLength(children.length);
-		children.forEach((child, index) => expect(selected[index]).toBe(child));
+		expect(selected).toHaveLength(expected.length);
+		expected.forEach((child, index) => expect(selected[index]).toBe(child));
 		expect(itemReads).toBeLessThanOrEqual(noiseItems.length * 3);
 		expect(jobReads).toBeLessThanOrEqual(noiseJobs.length * 3);
 	});
 
-	it("refreshes physical ancestry on the next exact snapshot despite unchanged revisions", () => {
+	it("refreshes Space candidates and ancestry on the next exact snapshot despite unchanged revisions", () => {
 		const child = itemFn("child", inputFn("container"));
 		const container = itemFn("container", inputFn("root"), ownerDefinition);
 		const nearRoot = itemFn("root", boardFn(1), ownerDefinition);
+		const direct = itemFn("direct", boardFn(1));
 		const farRoot = {
 			...nearRoot,
 			location: boardFn(3),
@@ -89,11 +100,21 @@ describe("physical query snapshot ownership", () => {
 			child,
 			container,
 			nearRoot,
+			direct,
 		]);
 		const far = runtimeFn([
 			child,
 			container,
 			farRoot,
+			{
+				...direct,
+				location: {
+					...boardFn(1),
+					space: readSpaceInstanceIdFn({
+						spaceUid: "other",
+					}),
+				},
+			},
 		]);
 		const redirected = runtimeFn([
 			child,
@@ -104,9 +125,15 @@ describe("physical query snapshot ownership", () => {
 			farRoot,
 			itemFn("replacement", boardFn(1), ownerDefinition),
 		]);
-		expect(runQueryFn(near, "physical", "close")[0]).toBe(child);
-		expect(runQueryFn(far, "physical", "close")).toEqual([]);
-		expect(runQueryFn(redirected, "physical", "close")[0]).toBe(child);
+		const prepared = Effect.runSync(createItemQueryCandidatesFx(near));
+		expect(runQueryFn(near, "physical", "close", prepared)).toEqual([
+			child,
+			direct,
+		]);
+		expect(runQueryFn(far, "physical", "close", prepared)).toEqual([]);
+		expect(runQueryFn(redirected, "physical", "close", prepared)).toEqual([
+			child,
+		]);
 	});
 
 	it("filters nonmatching definitions and non-Board candidates before malformed ancestry", () => {
@@ -142,6 +169,7 @@ describe("physical query snapshot ownership", () => {
 		"cycle",
 	] as const)("still rejects late selected %s ancestry after a valid hit", (kind) => {
 		const { runtime, error } = malformedCaseFn(kind);
+		const prepared = Effect.runSync(createItemQueryCandidatesFx(runtime));
 		const effects: readonly Effect.Effect<unknown, never, RuntimeFx>[] = [
 			queryFx({
 				origin: boardFn(),
@@ -160,6 +188,7 @@ describe("physical query snapshot ownership", () => {
 		for (const effect of effects) {
 			const exit = Effect.runSync(
 				Effect.exit(effect).pipe(
+					Effect.provideService(ItemQueryCandidatesFx, prepared),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtime),
 					}),

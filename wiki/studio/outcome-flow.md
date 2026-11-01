@@ -10,7 +10,7 @@
 2. Resolve its rolls in authored order. **Guaranteed** includes eligible results; **Chance** makes one shared check for its group. Separate Chance groups are independent.
 3. Check each result’s gates, resolve its quantities and targets, then apply all resolved rolls in order.
 
-All rolls resolve before the first change. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. Guaranteed does not guarantee that placement will fit.
+Rolls resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. Guaranteed does not guarantee that placement will fit.
 
 ## Fixed facts, ordered changes
 
@@ -18,6 +18,8 @@ All rolls resolve before the first change. An unavailable set, failed Chance, or
 | --- | --- |
 | Outcome Conditions, Order recipient requirements and duration Influence Conditions, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
 | Captured Condition origins and ordinary Drop anchors | Move’s current Self cell and Board |
+
+The [first-use remote Drop](movement.md#first-use-of-a-remote-space) is the target-selection exception: it uses the real room after initialization, including earlier results there. Existing-room and local targets stay fixed.
 
 For example, **Time → Midnight** does not make a later Night-gated Outcome become eligible in the same table. Use a Reaction to observe the resulting state.
 
@@ -31,6 +33,7 @@ Nested Merges keep the outer attempt’s query population and facts. Their exact
 | --- | --- |
 | Chance misses, a result is disabled, or no set is eligible | Accepted with no result from that selection. |
 | Move has no legal cell | Accepted without movement. |
+| Self was retired by an earlier Remove or Replace | Later Self results do nothing; they do not affect the replacement. |
 | Previous Space navigation has no history | Accepted without travel. |
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected Merge rejects, or nobody accepts an Order | Blocks the attempt. |
@@ -61,7 +64,7 @@ This also applies to **zero-duration Production**: it can start, pay, and remain
 
 Unchanged Production retries retain their random choices, as does a waiting Reaction activation. Changing eligibility can change the next resolved attempt. Interval’s next pulse is a fresh attempt. Repeated blocked retries are not free rerolls.
 
-Move and positioned Drop Merges share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped and positioned Items keep their placement without another Merge; other results continue.
+Move and targeted Drop Merges share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped and spawned Items keep their placement without another Merge; other results continue.
 
 A runaway Reaction cascade has a different policy: its entire Reaction phase rolls back and its entry activations stay faulted until observed false. Earlier simulation phases are outside that rollback.
 

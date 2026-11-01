@@ -19,13 +19,9 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 		...space,
 		ruleSets: [
 			{
-				uid: "sleep",
+				uid: "item-context",
 				title: "Unused",
 				rules: [
-					{
-						type: "in-stack",
-						not: false,
-					},
 					{
 						type: "in-space",
 						spaceUid: "space",
@@ -87,12 +83,6 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 				"input",
 				0,
 				"target",
-			],
-			[
-				"ruleSets",
-				0,
-				"rules",
-				1,
 			],
 			[
 				"lines",

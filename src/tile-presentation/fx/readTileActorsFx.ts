@@ -123,6 +123,10 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 			const visual = yield* readTileActorVisualFx({
 				game,
 				item: item.item,
+				subject: {
+					runtime,
+					item,
+				},
 			});
 			const running = activeJobStatus === JobStatusEnumSchema.enum.Running;
 			const queueBadgeCount = yield* readQueueBadgeCountFx({

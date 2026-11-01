@@ -146,14 +146,21 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			config: {
 				...studioTestPayload.config,
 				materials: [
+					createTestMaterial("fallback:water", "item-water"),
 					material,
 				],
 				items: {
 					water: {
 						...studioTestPayload.config.items.water,
 						artwork: {
-							materialUid: material.uid,
+							materialUid: "fallback:water",
 							scale: 0.8,
+							alternatives: [
+								{
+									conditionUid: "condition:always",
+									materialUid: material.uid,
+								},
+							],
 						},
 					},
 				},
@@ -199,6 +206,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 					config: {
 						...config,
 						materials: [
+							createTestMaterial("fallback:water", "item-water"),
 							invalid,
 						],
 					},
@@ -213,7 +221,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 				expectedRevision: project.revision,
 				config: {
 					...config,
-					materials: [],
+					materials: config.materials.filter(({ uid }) => uid !== material.uid),
 				},
 			}),
 		),
@@ -235,6 +243,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			config: {
 				...config,
 				materials: [
+					createTestMaterial("fallback:water", "item-water"),
 					createTestMaterial(material.uid, material.artworkUid),
 				],
 			},

@@ -7,7 +7,6 @@ import { GameTimePeriodEnumSchema } from "~/game-time/schema/GameTimePeriodEnumS
 import { GameTimePhaseEnumSchema } from "~/game-time/schema/GameTimePhaseEnumSchema";
 import { CountSchema } from "~/production-condition/schema/CountSchema";
 import { ExistsSchema } from "~/production-condition/schema/ExistsSchema";
-import { InStackSchema } from "~/production-condition/schema/InStackSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
@@ -59,12 +58,6 @@ export const RuleSchema = z
 		RangeSchema.safeExtend(fields).meta({
 			...RangeSchema.meta(),
 			id: "rule.RangeSchema",
-		}),
-		InStackSchema.safeExtend(fields).meta({
-			...InStackSchema.meta(),
-			id: "rule.InStackSchema",
-			description:
-				"Checks whether the exact supplied subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors.",
 		}),
 		z
 			.object({

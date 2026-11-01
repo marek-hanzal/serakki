@@ -1,3 +1,4 @@
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readItemRuleSetSubjectsFn } from "~/item-definition/fn/readItemRuleSetSubjectsFn";
@@ -517,6 +518,47 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			);
 		}
 	};
+	/** Target references are distinct from the spawned definition and keep their own selector provenance. */
+	const dropTargetFn = (
+		owner: string,
+		operationId: string,
+		target: DropTargetSchema.Type,
+		outcomePath: Source,
+		annotations: GraphEdge["annotations"],
+	) => {
+		const selector = target.type === "query" ? target.query.selector : target.selector;
+		const targetPath = [
+			...outcomePath,
+			"target",
+			...(target.type === "query"
+				? [
+						"query",
+					]
+				: []),
+			"selector",
+		];
+		const targetSource = selectorSourceFn(selector, targetPath);
+		for (const node of selectorNodesFn(selector, targetSource))
+			edgeFn(owner, node, "drop-target", targetSource, operationId, {
+				...annotations,
+				selector,
+			});
+		if (target.type === "space") {
+			const spaceSource = [
+				...outcomePath,
+				"target",
+				"spaceUid",
+			];
+			edgeFn(
+				owner,
+				nodeFn("space", target.spaceUid, spaceSource),
+				"item-space",
+				spaceSource,
+				operationId,
+				annotations,
+			);
+		}
+	};
 	const outcomeFn = (
 		owner: string,
 		operationId: string,
@@ -601,8 +643,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 										"atmosphere",
 										"order",
 										"move",
-										"stack",
-										"restore",
 										"remove",
 										"replace",
 									),
@@ -619,7 +659,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								{
 									type: "item",
 								},
-								({ destination }) => destination === undefined,
+								({ destination, target }) =>
+									destination === undefined && target?.type !== "space",
 							)
 							.with(
 								{
@@ -648,10 +689,25 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							},
 							({ target }) => ({
 								kind: "item" as const,
-								key:
-									target.type === "self"
-										? owner.slice("item:".length)
-										: target.query.selector.itemUid,
+								key: match(target)
+									.with(
+										{
+											type: "self",
+										},
+										() => owner.slice("item:".length),
+									)
+									.with(
+										{
+											type: "query",
+											query: {
+												selector: {
+													itemUid: P.select(),
+												},
+											},
+										},
+										(itemUid) => itemUid,
+									)
+									.exhaustive(),
 								field: "productionUid",
 								edgeKind: "order-outcome" as const,
 							}),
@@ -683,30 +739,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						)
 						.with(
 							{
-								type: "stack",
-							},
-							{
 								type: "replace",
 							},
 							({ itemUid }) => ({
 								kind: "item" as const,
 								key: itemUid,
 								field: "itemUid",
-								edgeKind:
-									outcome.type === "replace"
-										? ("replace-outcome" as const)
-										: ("stack-outcome" as const),
-							}),
-						)
-						.with(
-							{
-								type: "restore",
-							},
-							() => ({
-								kind: "item" as const,
-								key: owner.slice("item:".length),
-								field: "type",
-								edgeKind: "restore-outcome" as const,
+								edgeKind: "replace-outcome" as const,
 							}),
 						)
 						.with(
@@ -807,7 +846,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					const mutatesSelf =
 						isMatching(
 							{
-								type: P.union("move", "remove", "restore"),
+								type: P.union("move", "remove"),
 							},
 							outcome,
 						) ||
@@ -916,6 +955,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								operationId,
 								annotations,
 							);
+					}
+					if (
+						isMatching(
+							{
+								type: "item",
+								subject: "item",
+								target: P.nonNullable,
+							},
+							outcome,
+						)
+					) {
+						dropTargetFn(owner, operationId, outcome.target, outcomePath, annotations);
 					}
 					if (
 						isMatching(
@@ -1809,6 +1860,34 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		compileItemLineFactsFn(item, owner, base);
 		compileItemMergeFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);
+		for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
+			const source = [
+				...base,
+				"artwork",
+				"alternatives",
+				index,
+				"conditionUid",
+			];
+			const materialSource = [
+				...base,
+				"artwork",
+				"alternatives",
+				index,
+				"materialUid",
+			];
+			edgeFn(
+				owner,
+				nodeFn("material", alternative.materialUid, materialSource),
+				"item-material",
+				materialSource,
+			);
+			edgeFn(
+				owner,
+				logicNodeFn("condition", item.uid, alternative.conditionUid, source),
+				"artwork-condition",
+				source,
+			);
+		}
 	}
 	for (const [index, space] of (config.spaces ?? []).entries()) {
 		const owner = `space:${space.uid}`;

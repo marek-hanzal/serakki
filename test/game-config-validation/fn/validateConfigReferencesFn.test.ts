@@ -57,7 +57,19 @@ describe("completed config reference validation", () => {
 			compileGameSourcesFx([
 				createRootSource({
 					items: {
-						water: createSimpleItem("water"),
+						water: {
+							...createSimpleItem("water"),
+							artwork: {
+								materialUid: "artwork:water",
+								scale: 1,
+								alternatives: [
+									{
+										conditionUid: "missing-condition",
+										materialUid: "missing-material",
+									},
+								],
+							},
+						},
 					},
 					materials: [],
 				}),
@@ -76,6 +88,34 @@ describe("completed config reference validation", () => {
 					"materialUid",
 				],
 			}),
+		);
+		expect(result.diagnostics).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Material,
+					referenceId: "missing-material",
+					path: [
+						"items",
+						"water",
+						"artwork",
+						"alternatives",
+						0,
+						"materialUid",
+					],
+				}),
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+					referenceId: "missing-condition",
+					path: [
+						"items",
+						"water",
+						"artwork",
+						"alternatives",
+						0,
+						"conditionUid",
+					],
+				}),
+			]),
 		);
 	});
 
@@ -135,12 +175,12 @@ describe("completed config reference validation", () => {
 				...constantOutcomeConditions,
 			},
 			{
-				type: "stack",
-				itemUid: "item:missing-stack-form",
+				type: "replace",
+				itemUid: "item:missing-replacement",
 				...constantOutcomeConditions,
 			},
 			{
-				type: "restore",
+				type: "remove",
 				...constantOutcomeConditions,
 			},
 		);
@@ -210,7 +250,7 @@ describe("completed config reference validation", () => {
 								type: "guaranteed",
 								outcome: [
 									{
-										type: "stack",
+										type: "replace",
 										itemUid: "item:missing-merge-form",
 										enable: "condition:always",
 										disable: "condition:never",
@@ -265,7 +305,7 @@ describe("completed config reference validation", () => {
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					referenceId: "item:missing-stack-form",
+					referenceId: "item:missing-replacement",
 					path: [
 						"items",
 						producer.uid,
@@ -594,7 +634,7 @@ describe("completed config reference validation", () => {
 								type: "guaranteed",
 								outcome: [
 									{
-										type: "restore",
+										type: "remove",
 										...constantOutcomeConditions,
 										disable: "condition:missing-merge-leaf",
 									},

@@ -1,22 +1,23 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
-import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
-import { discardRuntimeStackFx } from "~/game-runtime/fx/discardRuntimeStackFx";
-import { createCounterStatesFn } from "~/counter/fn/createCounterStatesFn";
+import { createRuntimeItemIdFx } from "~/game-runtime/fx/createRuntimeItemIdFx";
+import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 
-/** Replacement retains exact identity and rooms; authored defaults own the new form's lifecycle. */
+/** Retires exact Board Self and initializes an independent identity at its released cell. */
 export const replaceOutcomeSelfFx = Effect.fn("replaceOutcomeSelfFx")(function* ({
 	ownerItemId,
 	itemUid,
 	runtime,
+	ownershipRuntime = runtime,
 }: {
 	readonly ownerItemId: string;
 	readonly itemUid: string;
 	readonly runtime: RuntimeSchema.Type;
+	readonly ownershipRuntime?: RuntimeSchema.Type;
 }) {
 	const owner = runtime.items.find(({ id }) => id === ownerItemId);
 	if (owner === undefined)
@@ -24,66 +25,39 @@ export const replaceOutcomeSelfFx = Effect.fn("replaceOutcomeSelfFx")(function* 
 			runtime,
 			facts: [],
 		};
-	yield* assertOwnerIdleFx({
-		ownerItemId,
-		runtime,
-	});
-	const stateful =
-		owner.location.scope !== "board" ||
-		Object.hasOwn(runtime.defaultProductionByOwnerItemId, owner.id) ||
-		runtime.items.some(({ location }) =>
-			match(location)
-				.with(
-					{
-						scope: "input",
-						ownerItemId,
-					},
-					{
-						scope: "delivery",
-						phase: "outbound",
-						target: {
-							ownerItemId,
-						},
-					},
-					() => true,
-				)
-				.otherwise(() => false),
-		);
-	if (stateful)
+	if (owner.location.scope !== "board")
 		return yield* new ItemStatefulError({
 			itemId: owner.id,
 		});
-	const item = yield* resolveItemFx({
-		itemUid,
-	});
 	const replacement = yield* createRuntimeItemFx({
-		id: owner.id,
-		item,
+		id: yield* createRuntimeItemIdFx(),
+		item: yield* resolveItemFx({
+			itemUid,
+		}),
 		location: owner.location,
 	});
-	const discarded = yield* discardRuntimeStackFx({
-		ownerItemId,
+	const removed = yield* forceRemoveRuntimeItemFx({
+		item: owner,
+		origin: owner.location,
 		runtime,
+		ownershipRuntime,
+		replacement,
 	});
 	return {
-		facts: discarded.events,
-		runtime: {
-			...discarded.runtime,
-			items: discarded.runtime.items.map((candidate) =>
-				candidate.id === owner.id
-					? {
-							...replacement,
-							counters: createCounterStatesFn(item.counters ?? [], {
-								definitions: owner.item.counters ?? [],
-								states: owner.counters,
-							}),
-							mergeSequence: owner.mergeSequence,
-							reactionSequence: owner.reactionSequence,
-							inventories: owner.inventories,
-							movementHoldId: owner.movementHoldId,
-						}
-					: candidate,
-			),
-		},
+		runtime: removed.runtime,
+		facts: [
+			...removed.facts,
+			{
+				type: "lifecycle:settled",
+				cause: "removed",
+				itemId: owner.id,
+				itemUid: owner.item.uid,
+				location: owner.location,
+				visible: true,
+				replacementItemIds: [
+					replacement.id,
+				],
+			} satisfies EngineFact,
+		],
 	};
 });

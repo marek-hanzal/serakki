@@ -8,7 +8,6 @@ export const TypeSchema = z
 		Exists: "exists",
 		Count: "count",
 		Range: "range",
-		InStack: "in-stack",
 	})
 	.meta({
 		id: "when.TypeSchema",

@@ -10,6 +10,7 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
+import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
@@ -199,44 +200,16 @@ export const readOutcomePresentationFn = ({
 		)
 		.with(
 			{
-				type: "stack",
-			},
-			({ itemUid }) => ({
-				label: `Stack → ${readItemLabelFn(itemUid, "No item selected")}`,
-				searchTerms: [
-					"stack",
-					itemUid,
-					readItemLabelFn(itemUid, ""),
-				],
-				summary: "Fresh form · Preserve this Item asleep",
-			}),
-		)
-		.with(
-			{
 				type: "replace",
 			},
 			({ itemUid }) => ({
 				label: `Replace → ${readItemLabelFn(itemUid, "No item selected")}`,
 				searchTerms: [
-					"stack",
+					"replace",
 					itemUid,
 					readItemLabelFn(itemUid, ""),
 				],
-				summary: "Retain exact Self identity and Inventory rooms",
-			}),
-		)
-		.with(
-			{
-				type: "restore",
-			},
-			() => ({
-				label: "Restore predecessor",
-				searchTerms: [
-					"restore",
-					"stack",
-					"predecessor",
-				],
-				summary: "Retire this form · Remove if no predecessor",
+				summary: "Fresh identity · Exact cell · Ordinary removal cleanup",
 			}),
 		)
 		.with(
@@ -322,7 +295,15 @@ export const readOutcomePresentationFn = ({
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${position}`,
+					summary: `${quantity} · ${placement}${value.destination === undefined ? "" : ` · ${readDropDestinationLabelFn(value.destination, spaces)}`}${position}${
+						value.target === undefined
+							? ""
+							: ` · Target: ${readDropTargetLabelFn({
+									target: value.target,
+									items: items ?? new Map(),
+									spaces,
+								})}`
+					}`,
 				};
 			},
 		)

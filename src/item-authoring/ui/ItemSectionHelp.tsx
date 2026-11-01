@@ -1,3 +1,4 @@
+import { DropHelp } from "~/production-authoring/ui/DropHelp";
 import { RuleSetHelp } from "~/ruleset/ui/RuleSetHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
 import { InfluenceHelp } from "~/influence/ui/InfluenceHelp";
@@ -33,7 +34,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"An Item can belong to several named groups. Search existing groups or explicitly create one, then remove memberships individually. Names are trimmed, case-sensitive and shared within this project.\n\nChoose a group to inspect its other members and open their Item forms. Add or remove members here to stage membership changes alongside this Item draft. Save commits all changed memberships together; Discard removes the pending edits.\n\nA group selector matches any member definition. It does not combine runtime Items, choose output definitions or alter distance, sleeping or consumption rules. Counter targets still choose a specific Item."
+					"An Item can belong to several named groups. Search existing groups or explicitly create one, then remove memberships individually. Names are trimmed, case-sensitive and shared within this project.\n\nChoose a group to inspect its other members and open their Item forms. Add or remove members here to stage membership changes alongside this Item draft. Save commits all changed memberships together; Discard removes the pending edits.\n\nA group selector matches any member definition. It does not combine runtime Items, choose output definitions or alter distance or consumption rules. Counter targets still choose a specific Item."
 				}
 			</Markdown>
 		),
@@ -61,6 +62,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 						"Lines are reusable definitions owned by this Item. Each one defines a name, ingredients, Enable and Disable Conditions, and optional outcomes. A definition does not start by itself.\n\nFor example, **Cook fish** can consume Raw fish and create Cooked fish. **Enable** must pass and **Disable** must fail wherever this Line is used. Give it an always-true Enable and always-false Disable when it has no extra requirements.\n\nUse the definition from **Production** to offer a player-started job, or select it in **Interval** or **Lifetime**. Production bindings own duration, artwork, Default, visibility, interface and Influences. Timers own their countdown and reference the definition directly.\n\nSet **Weight** on each assignment in Interval or Lifetime. It controls that list's relative chance and does not belong to the shared Line definition or a player's direct Production choice.\n\nInputs can consume materials, reserve them for the action, or charge a Counter cost. Counter costs are checked when queued and paid once when work starts; cancelling work does not refund them. A query chooses one Item that can pay the full cost above its current minimum. Timer reactions use Lines without inputs; use Production for recipes and paid actions. Outcomes can create Items or perform other actions. **Remove** removes the exact Item running the outcome, wherever it is at that moment. It has no target selector. Lifetime reaching zero does not remove an Item by itself. Each outcome set and individual result has its own Enable and Disable Conditions: sets qualify before weighted selection, while individual results qualify after their roll succeeds. A failed result Condition skips that result without a replacement roll. If an admitted Outcome cannot settle, the whole attempt rolls back.\n\nDuplicate creates a new definition with a fresh identity. Removing a definition still referenced by this Item must be resolved before Save. Disabling a capability never deletes its definitions."
 					}
 				</Markdown>
+				<DropHelp />
 				<OrderHelp />
 			</>
 		),

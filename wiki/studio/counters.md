@@ -58,6 +58,6 @@ With **Selected Items**, choose the exact Item and Search area:
 
 In a Merge’s Target Item branch, Self means the receiving Item. Counter selectors use a specific Item, not a Group.
 
-**Replace keeps values with matching Name**, even if the replacement’s Initial value is full. **Restore** resumes the sleeping form’s saved values. Use Counter Add for ordinary healing and repairs.
+**Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use Counter Add to heal or repair the existing Item without losing that state.
 
 Next: [make fatigue slow work with an Influence](influences.md#make-fatigue-slow-work).

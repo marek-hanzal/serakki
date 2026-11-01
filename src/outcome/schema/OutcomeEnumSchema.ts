@@ -11,8 +11,6 @@ export const OutcomeEnumSchema = z
 		Playlist: "playlist",
 		Atmosphere: "atmosphere",
 		Time: "time",
-		Stack: "stack",
-		Restore: "restore",
 		Remove: "remove",
 		Replace: "replace",
 	})

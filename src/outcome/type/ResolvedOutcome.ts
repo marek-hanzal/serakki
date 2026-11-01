@@ -1,3 +1,4 @@
+import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -20,14 +21,19 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Atmosphere
 	| ResolvedOutcome.Playlist
 	| ResolvedOutcome.Time
-	| ResolvedOutcome.Stack
-	| ResolvedOutcome.Restore
 	| ResolvedOutcome.Remove
 	| ResolvedOutcome.Counter
 	| ResolvedOutcome.Order;
 export namespace ResolvedOutcome {
+	export interface DropTarget {
+		readonly itemId: IdSchema.Type;
+		readonly itemUid: IdSchema.Type;
+		readonly location: BoardLocationSchema.Type;
+	}
 	export interface Order {
 		readonly type: "order";
+		/** Only authored Self may no-op after retirement; Query candidates remain exact targets. */
+		readonly selfItemId?: IdSchema.Type;
 		readonly productionUid: OrderOutcomeSchema.Type["productionUid"];
 		/** Query population and namespaces are pinned; application rechecks live admission. */
 		readonly candidates: readonly {
@@ -58,6 +64,7 @@ export namespace ResolvedOutcome {
 		  }
 		| {
 				readonly type: "inventory";
+				readonly owner: "self" | "merge-target";
 				readonly spaceUid: IdSchema.Type;
 				readonly ownerItemId: IdSchema.Type;
 		  }
@@ -83,17 +90,6 @@ export namespace ResolvedOutcome {
 	}
 	export interface Remove {
 		readonly type: "remove";
-		readonly ownerItemId: IdSchema.Type;
-	}
-	export interface Stack {
-		readonly type: "stack";
-		readonly lineUid?: IdSchema.Type;
-		readonly mergeActionId?: string;
-		readonly ownerItemId: IdSchema.Type;
-		readonly itemUid: IdSchema.Type;
-	}
-	export interface Restore {
-		readonly type: "restore";
 		readonly ownerItemId: IdSchema.Type;
 	}
 	export interface Playlist {
@@ -122,6 +118,16 @@ export namespace ResolvedOutcome {
 		readonly placement: PlacementSchema.Type;
 		readonly destination?: DropDestination;
 		readonly position?: PositionSchema.Type;
+		/** Existing targets stay pinned; an absent remote Space binds once after ordinary first-use initialization. */
+		readonly target?:
+			| DropTarget
+			| Extract<
+					DropTargetSchema.Type,
+					{
+						type: "space";
+					}
+			  >
+			| null;
 	}
 	export interface Space {
 		readonly type: "space";

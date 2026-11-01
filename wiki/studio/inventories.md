@@ -34,7 +34,7 @@ The dragged Item’s own matching Merge takes priority over a receiver binding. 
 
 ## Keep identity and contents in mind
 
-- Moving the chest preserves its room. Identity-preserving **Replace** preserves it too.
+- Moving the chest preserves its room. **Replace destroys the old room** and creates a fresh chest; opening that new chest initializes its own room.
 - **Destroying the chest destroys its Inventory and nested contents.** An Inventory is not independent global storage.
 - **Reset Space** rebuilds the selected room from its starting layout, discarding its current contents and work.
 - Every initialized room keeps simulating, even while another room is viewed.

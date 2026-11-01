@@ -24,8 +24,11 @@ export const readItemConnectionQueryFn = (
 			"merge-target",
 		])
 		.with("references", "referenced-by", () => [
+			"item-material",
+			"artwork-condition",
 			"rule-reference",
 			"order-outcome",
+			"drop-target",
 			"rule-counter",
 			"item-counter",
 			"counter-influence",
@@ -42,7 +45,6 @@ export const readItemConnectionQueryFn = (
 		.with("produces", "produced-by", () => [
 			"line-item-outcome",
 			"replace-outcome",
-			"stack-outcome",
 			"space-outcome",
 			"space-reset-outcome",
 			"space-reset-target",

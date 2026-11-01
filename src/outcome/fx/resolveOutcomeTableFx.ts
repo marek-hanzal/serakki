@@ -1,5 +1,6 @@
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
+import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -29,8 +30,6 @@ export namespace resolveOutcomeTableFx {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
 		readonly ownerItemId?: IdSchema.Type;
 		readonly spaceExecution?: SpaceExecutionIdentity;
-		readonly lineUid?: IdSchema.Type;
-		readonly mergeActionId?: string;
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin?: BoardLocationSchema.Type;
 		readonly mergeTargetItemId?: IdSchema.Type;
@@ -52,8 +51,6 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 	subject,
 	outcome,
 	ownerItemId,
-	lineUid,
-	mergeActionId,
 	placementOrigin = origin,
 	mergeTargetItemId,
 }: resolveOutcomeTableFx.Props) {
@@ -85,7 +82,8 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					| evaluateConditionFx.Error
 					| CounterEvaluationError
 					| OutcomeContextError
-					| OrderReferenceError,
+					| OrderReferenceError
+					| DropTargetReferenceError,
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)
@@ -119,13 +117,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 						)
 						.with(
 							{
-								type: "stack",
-							},
-							{
 								type: "replace",
-							},
-							{
-								type: "restore",
 							},
 							{
 								type: "remove",
@@ -167,9 +159,6 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 										)
 										.with(
 											{
-												type: "stack",
-											},
-											{
 												type: "replace",
 											},
 											(outcome) =>
@@ -177,16 +166,9 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 													type: outcome.type,
 													ownerItemId,
 													itemUid: outcome.itemUid,
-													lineUid,
-													mergeActionId,
-												}) satisfies
-													| ResolvedOutcome.Stack
-													| ResolvedOutcome.Replace,
+												}) satisfies ResolvedOutcome.Replace,
 										)
 										.with(
-											{
-												type: "restore",
-											},
 											{
 												type: "remove",
 											},
@@ -194,9 +176,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 												({
 													type: outcome.type,
 													ownerItemId,
-												}) satisfies
-													| ResolvedOutcome.Restore
-													| ResolvedOutcome.Remove,
+												}) satisfies ResolvedOutcome.Remove,
 										)
 										.exhaustive();
 								}),

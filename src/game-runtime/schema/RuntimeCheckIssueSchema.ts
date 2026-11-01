@@ -12,7 +12,6 @@ import { JobLineMissingIssueSchema } from "~/production-job/schema/JobLineMissin
 import { JobOwnerMissingIssueSchema } from "~/production-job/schema/JobOwnerMissingIssueSchema";
 import { JobOwnerMultipleActiveIssueSchema } from "~/production-job/schema/JobOwnerMultipleActiveIssueSchema";
 import { JobOwnerNotOnGridIssueSchema } from "~/production-job/schema/JobOwnerNotOnGridIssueSchema";
-import { TransientItemLocationIssueSchema } from "./TransientItemLocationIssueSchema";
 import { JobQueueExceededIssueSchema } from "~/production-job/schema/JobQueueExceededIssueSchema";
 import { JobConsumedMaterialStateIssueSchema } from "~/production-job/schema/JobConsumedMaterialStateIssueSchema";
 import { JobMaterialInputIssueSchema } from "~/production-job/schema/JobMaterialInputIssueSchema";
@@ -26,7 +25,6 @@ import { InputSelectorMismatchIssueSchema } from "~/production-input/schema/Inpu
 import { InputSlotInvalidIssueSchema } from "~/production-input/schema/InputSlotInvalidIssueSchema";
 import { DuplicateItemIdIssueSchema } from "./DuplicateItemIdIssueSchema";
 import { ItemOwnershipCycleIssueSchema } from "./ItemOwnershipCycleIssueSchema";
-import { ItemStackIssueSchema } from "./ItemStackIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
 import { LocationUnavailableIssueSchema } from "./LocationUnavailableIssueSchema";
 import { DefaultLineIssueSchema } from "~/production-job/schema/DefaultLineIssueSchema";
@@ -47,7 +45,6 @@ export const RuntimeCheckIssueSchema = z
 		JobOwnerMissingIssueSchema,
 		JobOwnerMultipleActiveIssueSchema,
 		JobOwnerNotOnGridIssueSchema,
-		TransientItemLocationIssueSchema,
 		JobLineMissingIssueSchema,
 		JobQueueExceededIssueSchema,
 		JobTimeInvalidIssueSchema,
@@ -57,7 +54,6 @@ export const RuntimeCheckIssueSchema = z
 		JobConsumedMaterialStateIssueSchema,
 		DuplicateItemIdIssueSchema,
 		ItemOwnershipCycleIssueSchema,
-		ItemStackIssueSchema,
 		ItemScheduleIssueSchema,
 		InputOwnerMissingIssueSchema,
 		InputLineMissingIssueSchema,

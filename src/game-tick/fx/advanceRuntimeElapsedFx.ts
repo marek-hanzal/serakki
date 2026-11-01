@@ -1,3 +1,4 @@
+import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
@@ -11,8 +12,6 @@ import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
-import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
-import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 
@@ -42,6 +41,7 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| DropTargetReferenceError
 		| OrderReferenceError
 		| OrderUnavailableError
 		| OutcomeContextError
@@ -68,7 +68,6 @@ export namespace advanceRuntimeElapsedFx {
 		| InputContextError
 		| InputRunPlanInvalidError
 		| JobNotFoundError
-		| ItemStackDepthExceededError
 		| JobNotReadyError
 		| SpaceNotFoundError;
 }
@@ -79,7 +78,7 @@ export const advanceRuntimeElapsedFx: (
 ) => Effect.Effect<
 	ReactionWork,
 	advanceRuntimeElapsedFx.Error,
-	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx | ItemStackFx
+	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
 	const modification = yield* modifyRuntimeWithTransitionFx(
 		(runtime) =>

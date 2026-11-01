@@ -216,13 +216,13 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		influences:
 			"One Item-local Influence, keyed by (owner_item_uid,uid). condition_uid resolves to conditions using BOTH owner_item_uid and uid. Production and Counter Influence references use the same owner. json.modifier retains the compatible duration or Counter-bound change. No effective runtime value or limit is computed.",
 		counters:
-			"One Item-local Counter definition, keyed by (owner_item_uid,uid). name is the technical replacement-transfer key; title is the English translatable player label. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
+			"One Item-local Counter definition, keyed by (owner_item_uid,uid). name is an editable technical label, never a value-transfer key; title is the English translatable player label. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
 		counter_influences:
 			"One ordered Counter-to-Influence reference, keyed by (owner_item_uid,counter_uid,influence_index). Join counters on owner_item_uid + counter_uid=uid and influences on the SAME owner_item_uid + influence_uid=uid. source_json keeps the exact occurrence. No conditions are evaluated.",
 		counter_rules:
 			"One Counter primitive occurrence, keyed by (owner_id,rule_set_uid,rule_index). The RuleSet resolves on owner_id; the selected Counter resolves on BOTH counter_owner_item_uid and counter_uid. Self leaves counter_owner_item_uid NULL: the caller subject owns that namespace. Resolve concrete occurrences through graph_edges rule-counter with its exact source_json and Counter-node owner; query selects instances of the exact target Item. minimum/maximum are comparison bounds, with explicit inclusivity and primitive NOT. These predicates are not material consumption or Counter mutations.",
 		materials:
-			"One reusable artwork Material definition, selected by Item json.artwork.materialUid. Image references remain exact resource UIDs in json.",
+			"One reusable artwork Material definition, selected by Item json.artwork.materialUid fallback or ordered json.artwork.alternatives Condition/Material pairs. Graph item-material and artwork-condition edges retain alternative occurrences without evaluation. Image references remain exact resource UIDs in json.",
 		atmospheres:
 			"One reusable Atmosphere definition. spaces.atmosphere_uid and outcomes.atmosphere_uid -> uid. Outcome references target the captured runtime origin instance, never every Space using that definition. No active runtime environment is evaluated.",
 		graph_nodes:

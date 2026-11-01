@@ -184,7 +184,7 @@ describe("Inventory transport", () => {
 		).toBeUndefined();
 	});
 
-	it("preserves the room and contents when a replacement retains the owner identity", () => {
+	it("destroys the retired owner rooms and initializes independent successor rooms", () => {
 		const state = inventoryStateFn([
 			{
 				id: "first",
@@ -201,9 +201,14 @@ describe("Inventory transport", () => {
 			Effect.gen(function* () {
 				const before = yield* enterInventoryFx("first");
 				yield* mergeInventoryItemsFx("upgrade", "first");
+				const retired = yield* readRuntimeFx();
+				const successor = retired.items.find(({ item }) => item.uid === "warehouse");
+				if (successor === undefined) throw new Error("Expected fresh upgraded owner.");
 				return {
 					before,
-					after: yield* enterInventoryFx("first"),
+					retired,
+					successor,
+					after: yield* enterInventoryFx(successor.id),
 				};
 			}).pipe(
 				useGameFx({
@@ -212,26 +217,19 @@ describe("Inventory transport", () => {
 				}),
 			),
 		);
-		expect(result.after.items.find((item) => item.id === "first")?.inventories?.room).toBe(
-			result.before.currentSpace,
-		);
-		expect(result.after.currentSpace).toBe(result.before.currentSpace);
-		expect(
-			result.after.items
-				.filter(
-					(item) =>
-						item.location.scope === "board" &&
-						item.location.space === result.before.currentSpace,
-				)
-				.map((item) => item.id),
-		).toEqual(
+		expect(result.retired.items.some(({ id }) => id === "first")).toBe(false);
+		expect(result.retired.spaceUidByInstance[result.before.currentSpace]).toBeUndefined();
+		expect(result.successor.inventories).toBeUndefined();
+		expect(result.after.currentSpace).not.toBe(result.before.currentSpace);
+		const oldIds = new Set(
 			result.before.items
 				.filter(
 					(item) =>
 						item.location.scope === "board" &&
 						item.location.space === result.before.currentSpace,
 				)
-				.map((item) => item.id),
+				.map(({ id }) => id),
 		);
+		expect(result.after.items.some(({ id }) => oldIds.has(id))).toBe(false);
 	});
 });

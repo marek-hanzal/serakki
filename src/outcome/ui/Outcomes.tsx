@@ -22,8 +22,6 @@ type NonItemOutcome =
 	| OutcomeProjection.Time
 	| OutcomeProjection.Replace
 	| OutcomeProjection.SelfDrop
-	| OutcomeProjection.Stack
-	| OutcomeProjection.Restore
 	| OutcomeProjection.Counter
 	| OutcomeProjection.Remove;
 
@@ -85,6 +83,9 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 					{translate("Drop origin: (")}
 					{item.position.x}, {item.position.y})
 				</p>
+			)}
+			{item.targetLabel === undefined ? null : (
+				<p className="text-xs text-muted">Target: {item.targetLabel}</p>
 			)}
 			{item.activeRuleHints.map((hint, index) => (
 				<p
@@ -246,22 +247,6 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 						</>
 					);
 				},
-			)
-			.with(
-				{
-					type: "stack",
-				},
-				({ title }) => (
-					<>
-						{translate("Stack ·")} {title}
-					</>
-				),
-			)
-			.with(
-				{
-					type: "restore",
-				},
-				() => <>{translate("Restore predecessor")}</>,
 			)
 			.with(
 				{

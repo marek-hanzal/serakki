@@ -6,9 +6,7 @@
 
 | Outcome in Studio | What it does | Use it for |
 | --- | --- | --- |
-| **Replace** | Change Self into the Replacement Item in place, keeping its identity and Inventory. Fresh timers and Reaction state come from the replacement. | Foundation → House; Dry pipe → Wet pipe. |
-| **Stack** | Keep the current Item asleep beneath a new active form. | A temporary transformation. |
-| **Restore** | Remove the active form and restore its predecessor. Without one, remove the Item. | Return from that temporary form. |
+| **Replace** | Remove Self and create the selected **Item** in its cell. The new copy starts fresh; old work and owned Inventories are cleaned up. | Foundation → House; Dry pipe → Wet pipe. |
 | **Remove** | Remove the exact Item running this Outcome. | A consumed key or burned-out torch. |
 | **Drop - Local** | Create selected Items near the placement anchor. | Fruit beside a tree. |
 | **Drop - Random** | Create selected Items near random cells on this Board. | Scatter seeds. |
@@ -18,7 +16,7 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 
 > **Who is Self?** Usually the Item running the Line. In a Merge’s **Target Item** branch, it is the receiving Item—even when the Line was defined on the dragged tool.
 
-[Compare Replace, Stack, Restore, and Remove](item-lifecycle.md) · [Movement and positioned drops](movement.md)
+[Compare Replace and Remove](item-lifecycle.md) · [Movement and targeted drops](movement.md)
 
 ## Change values and the world
 
@@ -57,6 +55,6 @@ Space Lines can **drop new Items**, change **Counters on selected Items**, **Ord
 - Add several sets with **Set weight** when only one alternative should be chosen.
 - Each set and result can have its own **Enable / Disable** Conditions; Disable wins.
 
-> **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace also rejects other live work, buffers, deliveries, or a player-changed Default selection, including None; its own completing Job is already detached.
+> **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace uses Self’s released cell, but returning unused ingredients and reserved tools still needs space.
 
 [Read how gates, ordered changes, rollback, and retries work.](outcome-flow.md)

@@ -32,7 +32,7 @@ export const RuntimeItemSchema = z
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
 		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
 		reactionSequence: NonNegativeIntegerSchema.optional().describe(
-			"Identity-owned Reaction random cursor, retained across in-place replacement independently of local observations.",
+			"Identity-owned Reaction random cursor, retained only while this exact identity survives independently of local observations.",
 		),
 		inventories: z
 			.record(IdSchema, IdSchema)

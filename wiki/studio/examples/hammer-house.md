@@ -14,7 +14,7 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
    | Wood | 2 | 2 | Close |
    | Stone | 1 | 1 | Close |
 
-3. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Choose **House** as **Replacement Item**.
+3. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Choose **Item → House**.
 4. Open **Behavior → Merges**, click **Enable**, and use these settings:
 
    | Field | Choose |
@@ -26,7 +26,7 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
 
 5. Click **Configure branch**. Add Line **Build house**, Weight **1**. Leave the **Dragged Item** branch unconfigured. Save.
 
-**Self now means the Foundation:** its cell is the material search origin, and it becomes the House. Hammer stays put. No Production binding is needed.
+**Self now means the Foundation:** its cell is the material search origin, and a fresh House replaces it there. Hammer stays put. No Production binding is needed.
 
 ## Try it
 

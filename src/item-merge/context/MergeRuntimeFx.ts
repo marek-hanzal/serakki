@@ -1,3 +1,4 @@
+import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
@@ -9,7 +10,6 @@ import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineU
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
-import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Context, type Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -52,6 +52,7 @@ interface MergeRuntimeResult {
 export type MergeRuntimeError =
 	| MergeUnavailableError
 	| AtmosphereTransitionError
+	| DropTargetReferenceError
 	| OrderReferenceError
 	| OrderUnavailableError
 	| OutcomeContextError
@@ -76,8 +77,7 @@ export type MergeRuntimeError =
 	| JobNotReadyError
 	| JobQueueFullError
 	| SpaceNotFoundError
-	| ItemOutcomeMergeUnavailableError
-	| ItemStackDepthExceededError;
+	| ItemOutcomeMergeUnavailableError;
 
 interface MergeRuntimeFxService {
 	readonly applyFx: (

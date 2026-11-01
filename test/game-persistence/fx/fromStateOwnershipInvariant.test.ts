@@ -67,20 +67,6 @@ it.each([
 		],
 	},
 	{
-		jobs: [],
-		items: [
-			{
-				id: "runtime:a",
-				itemUid: "forge",
-				location: {
-					scope: "stack" as const,
-					ownerItemId: "runtime:b",
-				},
-			},
-			bufferedFn("runtime:b", "runtime:a"),
-		],
-	},
-	{
 		jobs: [
 			{
 				id: "job:cyclic",
@@ -95,14 +81,7 @@ it.each([
 			},
 		],
 		items: [
-			{
-				id: "runtime:a",
-				itemUid: "forge",
-				location: {
-					scope: "stack" as const,
-					ownerItemId: "runtime:b",
-				},
-			},
+			bufferedFn("runtime:a", "runtime:b"),
 			{
 				id: "runtime:b",
 				itemUid: "forge",
@@ -154,7 +133,7 @@ it.each([
 	}
 });
 
-it("retains rooted stack and nested material ownership after hydration", () => {
+it("retains rooted nested material ownership after hydration", () => {
 	const origin = {
 		scope: "board",
 		space: readSpaceInstanceIdFn({
@@ -171,14 +150,7 @@ it("retains rooted stack and nested material ownership after hydration", () => {
 			itemUid: "forge",
 			location: origin,
 		},
-		{
-			id: "runtime:b",
-			itemUid: "forge",
-			location: {
-				scope: "stack",
-				ownerItemId: "runtime:a",
-			},
-		},
+		bufferedFn("runtime:b", "runtime:a"),
 		bufferedFn("runtime:c", "runtime:b"),
 		bufferedFn("runtime:d", "runtime:c"),
 	]);

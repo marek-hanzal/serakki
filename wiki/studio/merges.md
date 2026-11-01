@@ -31,7 +31,7 @@ Both branches must have a complete input plan. They cannot share the same materi
 
 **The whole Merge commits together:** both input plans, payments, branch Outcomes, nested interactions, and any queued [Orders](orders.md). If a later result cannot fit, earlier changes are undone too.
 
-> **Keep the other branch’s participant available.** If an earlier effect removes, stores, stacks, or changes the Item definition of the participant whose configured branch still needs to run, the complete Merge rejects. Board relocation or Replace into the same definition preserves eligibility.
+> **Keep the other branch’s participant available.** If an earlier effect removes, stores, or replaces the Item whose configured branch still needs to run, the complete Merge rejects. Replace always creates a different copy, even for the same definition. Ordinary Board relocation preserves eligibility.
 
 ## Which location is used?
 
@@ -43,6 +43,6 @@ Moving an Item earlier in the Outcomes does not move that already captured ancho
 
 A source-owned **When dragged** Merge needs an idle dragged Item, with no active or queued work. Receiver-owned transport can carry a busy Item while preserving its work.
 
-An unchanged rejected attempt keeps the same random choices. A committed Merge advances its selection for the next interaction. Save/load and identity-preserving Replace keep that history.
+An unchanged rejected attempt keeps the same random choices. A committed Merge advances its surviving owner’s selection for the next interaction. Save/load preserves that history; Replace starts a fresh copy with new history.
 
 Automatic [Move](movement.md) uses these Merge priorities too, but never performs the ordinary player Swap.

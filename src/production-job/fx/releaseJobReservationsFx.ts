@@ -1,4 +1,3 @@
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { placeRuntimeItemBestEffortFx } from "~/item-placement/fx/placeRuntimeItemBestEffortFx";
 import { Effect } from "effect";
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
@@ -70,14 +69,7 @@ export const releaseJobReservationsFx = Effect.fn("releaseJobReservationsFx")(fu
 					};
 				}
 				const owner = state.runtime.items.find((item) => item.id === originItemId);
-				const returnOrigin =
-					owner !== undefined &&
-					(owner.location.scope === "board" || owner.location.scope === "stack")
-						? (yield* readItemPhysicalContextFx({
-								item: owner,
-								runtime: state.runtime,
-							})).origin
-						: origin;
+				const returnOrigin = owner?.location.scope === "board" ? owner.location : origin;
 				const placement = yield* overflow === "discard"
 					? placeRuntimeItemBestEffortFx({
 							itemId: reservation.id,

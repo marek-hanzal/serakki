@@ -1,6 +1,8 @@
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 
 export const GraphEdgeKindLabels = {
+	"item-material": "Appearance Material",
+	"artwork-condition": "Appearance condition",
 	"line-material": "Line material",
 	"counter-input": "Counter cost",
 	"line-item-outcome": "Line output",
@@ -12,8 +14,6 @@ export const GraphEdgeKindLabels = {
 	"move-outcome": "Move outcome",
 	"replace-outcome": "Replace Self",
 	"self-drop-outcome": "Drop Self",
-	"stack-outcome": "Stack active form",
-	"restore-outcome": "Restore predecessor",
 	"remove-outcome": "Remove Item",
 	"merge-target": "Merge target",
 	"rule-reference": "Rule reference",
@@ -37,4 +37,5 @@ export const GraphEdgeKindLabels = {
 	"rule-counter": "Counter requirement",
 	"counter-outcome": "Counter change",
 	"order-outcome": "Order",
+	"drop-target": "Drop target",
 } as const satisfies Record<GraphEdge["kind"], string>;
