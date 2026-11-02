@@ -30,6 +30,7 @@ export interface GameWorkerClient {
 		signal?: AbortSignal,
 	) => Promise<GameWorkerProtocolSchema.Value<Operation["op"]>>;
 	readonly getViewFn: () => GameWorkerClient.View;
+	readonly getBoardObservationRevisionFn: () => number | null;
 	readonly getStatusFn: () => GameWorkerProtocolSchema.Session;
 	readonly getFatalErrorFn: () => GameWorkerErrorSchema.Type | null;
 	readonly subscribeViewFn: (listenerFn: () => void) => () => void;

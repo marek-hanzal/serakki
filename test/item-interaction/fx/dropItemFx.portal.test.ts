@@ -35,18 +35,18 @@ const portalConfig = GameConfigSchema.parse({
 		water: {
 			...constantConditions,
 			...configInput.items.water,
-			merge: [
+			interactions: [
 				{
-					uid: "merge:0f21604a7703c7654e8dd9fd",
-					on: "dragged" as const,
+					uid: "interaction:0f21604a7703c7654e8dd9fd",
+					on: "apply" as const,
 					first: "dragged",
-					target: {
+					selector: {
 						type: "item",
 						itemUid: "portal",
 					},
 					dragged: [
 						{
-							lineUid: "merge-line:0f21604a7703c7654e8dd9fd:dragged",
+							lineUid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
 							weight: 1,
 						},
 					],
@@ -54,8 +54,8 @@ const portalConfig = GameConfigSchema.parse({
 			],
 			lines: [
 				{
-					uid: "merge-line:0f21604a7703c7654e8dd9fd:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -87,18 +87,18 @@ const portalConfig = GameConfigSchema.parse({
 			uid: "portal",
 			title: "Portal",
 			description: "Portal",
-			merge: [
+			interactions: [
 				{
-					uid: "merge:0e75e83eaf3629c34ae65138",
-					on: "dragged" as const,
+					uid: "interaction:0e75e83eaf3629c34ae65138",
+					on: "apply" as const,
 					first: "dragged",
-					target: {
+					selector: {
 						type: "item",
 						itemUid: "stone",
 					},
 					dragged: [
 						{
-							lineUid: "merge-line:0e75e83eaf3629c34ae65138:dragged",
+							lineUid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
 							weight: 1,
 						},
 					],
@@ -136,8 +136,8 @@ const portalConfig = GameConfigSchema.parse({
 					},
 				],
 				{
-					uid: "merge-line:0e75e83eaf3629c34ae65138:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -217,7 +217,7 @@ const dropOntoFx = Effect.fn("dropOntoFx")(function* ({
 it.each([
 	{
 		itemId: "water",
-		kind: DropItemResultKind.Merge,
+		kind: DropItemResultKind.Interaction,
 	},
 	{
 		itemId: "stone",

@@ -184,24 +184,24 @@ describe("completed config reference validation", () => {
 				...constantOutcomeConditions,
 			},
 		);
-		producer.merge = [
+		producer.interactions = [
 			{
-				uid: "merge:3185109c54ec656e48b6e923",
-				on: "dragged" as const,
+				uid: "interaction:3185109c54ec656e48b6e923",
+				on: "apply" as const,
 				first: "dragged",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: producer.uid,
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:3185109c54ec656e48b6e923:dragged",
+						lineUid: "interaction-line:3185109c54ec656e48b6e923:dragged",
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "merge-line:3185109c54ec656e48b6e923:target",
+						lineUid: "interaction-line:3185109c54ec656e48b6e923:target",
 						weight: 1,
 					},
 				],
@@ -209,8 +209,8 @@ describe("completed config reference validation", () => {
 		];
 		producer.lines.push(
 			{
-				uid: "merge-line:3185109c54ec656e48b6e923:dragged",
-				title: "dragged Merge",
+				uid: "interaction-line:3185109c54ec656e48b6e923:dragged",
+				title: "dragged Apply/Receive",
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
@@ -235,8 +235,8 @@ describe("completed config reference validation", () => {
 				],
 			},
 			{
-				uid: "merge-line:3185109c54ec656e48b6e923:target",
-				title: "target Merge",
+				uid: "interaction-line:3185109c54ec656e48b6e923:target",
+				title: "target Apply/Receive",
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
@@ -251,7 +251,7 @@ describe("completed config reference validation", () => {
 								outcome: [
 									{
 										type: "replace",
-										itemUid: "item:missing-merge-form",
+										itemUid: "item:missing-interaction-form",
 										enable: "condition:always",
 										disable: "condition:never",
 									},
@@ -322,7 +322,7 @@ describe("completed config reference validation", () => {
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					referenceId: "item:missing-merge-form",
+					referenceId: "item:missing-interaction-form",
 					path: [
 						"items",
 						producer.uid,
@@ -566,7 +566,7 @@ describe("completed config reference validation", () => {
 			);
 	});
 
-	it("preserves set and leaf Condition reference paths across standalone and Merge-bound Lines", async () => {
+	it("preserves set and leaf Condition reference paths across standalone and Apply/Receive-bound Lines", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
@@ -600,26 +600,26 @@ describe("completed config reference validation", () => {
 				},
 			],
 		});
-		producer.merge = [
+		producer.interactions = [
 			{
-				uid: "merge:2907f5d19b5e0ef06bea24dd",
-				on: "dragged" as const,
+				uid: "interaction:2907f5d19b5e0ef06bea24dd",
+				on: "apply" as const,
 				first: "target",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: producer.uid,
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:2907f5d19b5e0ef06bea24dd:dragged",
+						lineUid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
 						weight: 1,
 					},
 				],
 			},
 		];
 		producer.lines.push({
-			uid: "merge-line:2907f5d19b5e0ef06bea24dd:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:2907f5d19b5e0ef06bea24dd:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -627,7 +627,7 @@ describe("completed config reference validation", () => {
 				[
 					{
 						...constantOutcomeConditions,
-						enable: "condition:missing-merge-set",
+						enable: "condition:missing-interaction-set",
 						weight: 1,
 						roll: [
 							{
@@ -636,7 +636,7 @@ describe("completed config reference validation", () => {
 									{
 										type: "remove",
 										...constantOutcomeConditions,
-										disable: "condition:missing-merge-leaf",
+										disable: "condition:missing-interaction-leaf",
 									},
 								],
 							},
@@ -683,7 +683,7 @@ describe("completed config reference validation", () => {
 		);
 		for (const [referenceId, path] of [
 			[
-				"condition:missing-merge-set",
+				"condition:missing-interaction-set",
 				[
 					"items",
 					producer.uid,
@@ -695,7 +695,7 @@ describe("completed config reference validation", () => {
 				],
 			],
 			[
-				"condition:missing-merge-leaf",
+				"condition:missing-interaction-leaf",
 				[
 					"items",
 					producer.uid,

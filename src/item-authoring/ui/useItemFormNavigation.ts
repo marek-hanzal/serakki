@@ -81,9 +81,9 @@ export const useItemFormNavigation = ({
 							: {
 									resourceUid,
 								}),
-						...(nextSectionId === "merges" && typeof path[1] === "number"
+						...(nextSectionId === "interactions" && typeof path[1] === "number"
 							? {
-									merge: path[1],
+									interaction: path[1],
 								}
 							: {}),
 					},

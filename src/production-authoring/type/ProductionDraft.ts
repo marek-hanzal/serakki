@@ -2,7 +2,7 @@ import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
@@ -23,5 +23,5 @@ export namespace ProductionDraft {
 		readonly outcome?: OutcomeTable;
 	};
 
-	export type Merge = MergeSchema.Type;
+	export type Interaction = InteractionSchema.Type;
 }

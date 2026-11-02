@@ -635,7 +635,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 	for (const operation of facts.operations.filter(
 		(operation) =>
 			operation.kind === "line" &&
-			(operation.data.uid === "A-expiry" || operation.execution?.type === "merge"),
+			(operation.data.uid === "A-expiry" || operation.execution?.type === "interaction"),
 	)) {
 		const leaves =
 			operation.kind === "line"
@@ -678,8 +678,8 @@ it("retains unresolved authoring references and self output without importing ru
 								}),
 							],
 							{
-								uid: "merge-line:d062b6d6b5e0b2b30f3ea793:dragged",
-								title: "dragged Merge",
+								uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
+								title: "dragged Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -712,18 +712,19 @@ it("retains unresolved authoring references and self output without importing ru
 						interval: {
 							intervalMs: 100,
 						},
-						merge: [
+						interactions: [
 							{
-								uid: "merge:d062b6d6b5e0b2b30f3ea793",
-								on: "dragged" as const,
+								uid: "interaction:d062b6d6b5e0b2b30f3ea793",
+								on: "apply" as const,
 								first: "target",
-								target: {
+								selector: {
 									type: "item",
 									itemUid: "A",
 								},
 								dragged: [
 									{
-										lineUid: "merge-line:d062b6d6b5e0b2b30f3ea793:dragged",
+										lineUid:
+											"interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
 										weight: 1,
 									},
 								],
@@ -775,7 +776,7 @@ it("retains unresolved authoring references and self output without importing ru
 			expect.objectContaining({
 				from: "item:A",
 				to: "item:A",
-				kind: "merge-target",
+				kind: "interaction-selector",
 			}),
 			expect.objectContaining({
 				from: "item:A",

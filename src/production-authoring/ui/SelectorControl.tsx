@@ -22,7 +22,7 @@ interface SelectorControlProps {
 	readonly value: SelectorSchema.Type;
 }
 
-/** Selects one exact definition or one named Group from the current project and Item draft. */
+/** Selects an exact definition, a named Group, or explicit Any within the consumer’s population. */
 export const SelectorControl = ({
 	clearLabel,
 	description,
@@ -82,23 +82,49 @@ export const SelectorControl = ({
 						value: "group",
 						label: "Group",
 					},
+					{
+						value: "any",
+						label: "Any",
+					},
 				]}
 				onChangeFn={(type) => {
 					if (type === value.type) return;
 					onChangeFn(
-						type === "item"
-							? {
-									type: "item",
-									itemUid: "",
-								}
-							: {
-									type: "group",
-									group: "",
-								},
+						match(type)
+							.with(
+								"item",
+								() =>
+									({
+										type: "item",
+										itemUid: "",
+									}) as const,
+							)
+							.with(
+								"group",
+								() =>
+									({
+										type: "group",
+										group: "",
+									}) as const,
+							)
+							.with(
+								"any",
+								() =>
+									({
+										type: "any",
+									}) as const,
+							)
+							.exhaustive(),
 					);
 				}}
 			/>
 			{match(value)
+				.with(
+					{
+						type: "any",
+					},
+					() => null,
+				)
 				.with(
 					{
 						type: "item",

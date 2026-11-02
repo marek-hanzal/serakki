@@ -92,7 +92,7 @@ export const OrderOutcomeFields = ({
 				label="Target"
 				value={value.target.type}
 				error={readStudioFormValidationErrorFn(issues, "target")}
-				description="Self is the exact runtime subject, including the Dragged or Target Item of a Merge branch. Selected Item searches from the action's physical origin."
+				description="Self is the exact runtime subject, including the Dragged or Target Item of an Apply/Receive branch. Selected Item searches from the action's physical origin."
 				options={[
 					...(selfItem === undefined
 						? []

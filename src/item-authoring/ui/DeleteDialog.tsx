@@ -31,9 +31,9 @@ const ForceDeleteImpactList = ({
 	const entries: string[] = [];
 	for (const { title, count } of impact.removedSpaceEntries)
 		entries.push(`Remove ${count} entries · Space ${title}`);
-	for (const { ownerItemUid, ruleNumber } of impact.removedMergeRules)
+	for (const { ownerItemUid, ruleNumber } of impact.removedInteractionRules)
 		entries.push(
-			`Remove merge rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
+			`Remove interaction rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
 	for (const { ownerItemUid, title } of impact.removedLines)
 		entries.push(

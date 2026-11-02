@@ -8,7 +8,7 @@ import { FactList } from "~/ui/ui/FactList";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ProductionSummaryDetail } from "~/item-authoring/ui/ProductionSummaryDetail";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
-import { MergesDetail } from "~/item-authoring/ui/MergesDetail";
+import { InteractionsDetail } from "~/item-authoring/ui/InteractionsDetail";
 import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHeader";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { ConnectionsSummaryDetail } from "~/item-authoring/ui/ConnectionsSummaryDetail";
@@ -130,21 +130,21 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 			</section>
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-				data-ui="StudioItemMergesDetail"
+				data-ui="StudioItemInteractionsDetail"
 			>
 				<ItemDetailSectionHeader
 					itemUid={item.uid}
-					sectionId="merges"
-					title="Merges"
+					sectionId="interactions"
+					title="Apply / Receive"
 					description={
 						<Markdown>
 							{
-								"When dragged, this Item uses its first matching target binding. When receiving, its binding is used only if the incoming Item has no matching Merge.\n\nChoose which participant runs first and optionally give each one a weighted pool of this Item's Lines. Both configured branches must succeed together. Lines apply their inputs and ordinary Outcomes; an absent branch performs no work.\n"
+								"Apply belongs to the dragged Item and selects its target; Receive belongs to the target and selects the incoming Item. Both use Item, Group or Any. First matching Apply wins before first matching Receive, in authored order. Apply Any shadows every Receive; selected rejection never tries another rule or Swap.\n\nChoose which participant runs first and optionally give each one a weighted pool of this Item's Lines. Both configured branches must succeed together. Lines apply their inputs and ordinary Outcomes; an absent branch performs no work.\n"
 							}
 						</Markdown>
 					}
 				/>
-				<MergesDetail item={item} />
+				<InteractionsDetail item={item} />
 			</section>
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"

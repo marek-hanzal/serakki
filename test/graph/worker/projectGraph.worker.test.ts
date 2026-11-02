@@ -102,7 +102,7 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 				from: "item:B",
 				direction: "in",
 				kinds: [
-					"merge-target",
+					"interaction-selector",
 				],
 			}),
 			GraphQuerySchema.parse({

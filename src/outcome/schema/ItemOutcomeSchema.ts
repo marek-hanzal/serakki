@@ -32,7 +32,7 @@ export const ItemOutcomeSchema = z
 				})
 				.strict(),
 			position: PositionSchema.describe(
-				"Explicit global drop origin; only the first newly placed Item attempts ordinary Merge at this address after complete quantity placement.",
+				"Explicit global drop origin; only the first newly placed Item attempts ordinary Apply/Receive at this address after complete quantity placement.",
 			),
 			target: z.never().optional(),
 		}).strict(),
@@ -51,7 +51,7 @@ export const ItemOutcomeSchema = z
 					DropDestinationSchema.options[0],
 					DropDestinationSchema.options[1],
 					DropDestinationSchema.options[2].extend({
-						owner: z.literal("merge-target"),
+						owner: z.literal("interaction-target"),
 					}),
 				])
 				.optional(),

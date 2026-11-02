@@ -3,7 +3,7 @@ export interface FormSelection {
 	readonly inputIndex?: number;
 	readonly ruleIndex?: number;
 	readonly whenIndex?: number;
-	readonly mergeIndex?: number;
+	readonly interactionIndex?: number;
 	readonly outcomeSetIndex?: number;
 	readonly outcomeRollIndex?: number;
 	readonly outcomeIndex?: number;

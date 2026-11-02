@@ -5,7 +5,7 @@ import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTra
 import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
-import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
+import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
@@ -21,7 +21,7 @@ import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import type { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
 import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
@@ -49,7 +49,7 @@ export namespace advanceRuntimeElapsedFx {
 		| DropDestinationUnavailableError
 		| ReactionEvaluationError
 		| CounterEvaluationError
-		| ItemOutcomeMergeUnavailableError
+		| ItemOutcomeInteractionUnavailableError
 		| ConditionEvaluationError
 		| InfluenceNotFoundError
 		| SpaceNotFoundError
@@ -78,7 +78,7 @@ export const advanceRuntimeElapsedFx: (
 ) => Effect.Effect<
 	ReactionWork,
 	advanceRuntimeElapsedFx.Error,
-	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
+	RuntimeStoreFx | GameConfigFx | InteractionRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
 	const modification = yield* modifyRuntimeWithTransitionFx(
 		(runtime) =>

@@ -162,7 +162,7 @@ it("hides a settled old revision immediately, aborts obsolete queries, and rejec
 	};
 	await act(async () => root.render(<Harness query={first} />));
 	expect(container.firstElementChild?.getAttribute("data-status")).toBe("loading");
-	const latest = readItemConnectionQueryFn("B", "accepts-merge");
+	const latest = readItemConnectionQueryFn("B", "receives-from");
 	await act(async () => root.render(<Harness query={latest} />));
 	expect(pending[1].signal.aborted).toBe(true);
 	await act(async () => pending[1].resolveFn(resultFn(2)));

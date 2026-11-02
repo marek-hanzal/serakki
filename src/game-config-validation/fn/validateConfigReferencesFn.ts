@@ -42,6 +42,12 @@ const validateSelectorReferenceFn = ({
 	const reference = match(selector)
 		.with(
 			{
+				type: "any",
+			},
+			() => undefined,
+		)
+		.with(
+			{
 				type: "item",
 			},
 			({ itemUid }) => ({
@@ -65,7 +71,7 @@ const validateSelectorReferenceFn = ({
 			}),
 		)
 		.exhaustive();
-	if (reference.exists) return [];
+	if (reference === undefined || reference.exists) return [];
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
@@ -145,8 +151,11 @@ const validateLineReferencesFn = ({
 	const uses = readItemLineUsesFn({
 		item,
 	}).filter((use) => use.lineUid === line.uid);
-	const requiresOrdinaryContext = uses.length === 0 || uses.some(({ type }) => type !== "merge");
-	const targetSelfUse = uses.some((use) => use.type === "merge" && use.mergeBranch === "target");
+	const requiresOrdinaryContext =
+		uses.length === 0 || uses.some(({ type }) => type !== "interaction");
+	const targetSelfUse = uses.some(
+		(use) => use.type === "interaction" && use.interactionBranch === "target",
+	);
 	if (requiresOrdinaryContext || targetSelfUse) {
 		for (const [setIndex, set] of (line.outcome ?? []).entries())
 			for (const [rollIndex, roll] of set.roll.entries())
@@ -157,7 +166,7 @@ const validateLineReferencesFn = ({
 								type: "item",
 								destination: {
 									type: "inventory",
-									owner: "merge-target",
+									owner: "interaction-target",
 								},
 							},
 							outcome,
@@ -182,8 +191,8 @@ const validateLineReferencesFn = ({
 							"owner",
 						],
 						message: requiresOrdinaryContext
-							? "Inventory owner merge-target requires an exclusively Merge-bound Line; an ordinary consumer supplies no receiver."
-							: "Drop Self into its own Inventory is invalid: Target-branch Self is already the merge-target owner.",
+							? "Inventory owner interaction-target requires an exclusively Apply/Receive-bound Line; an ordinary consumer supplies no interaction target."
+							: "Drop Self into its own Inventory is invalid: Target-branch Self is already the interaction-target owner.",
 					});
 				}
 	}
@@ -828,20 +837,20 @@ const validateItemLineUsesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const definitionUids = new Set(item.lines.map(({ uid }) => uid));
 	const references = [
-		...(item.merge ?? []).flatMap((merge, mergeIndex) =>
+		...(item.interactions ?? []).flatMap((interaction, interactionIndex) =>
 			(
 				[
 					"dragged",
 					"receiver",
 				] as const
 			).flatMap((branch) =>
-				(merge[branch] ?? []).map(({ lineUid }, index) => ({
+				(interaction[branch] ?? []).map(({ lineUid }, index) => ({
 					lineUid,
 					path: [
 						"items",
 						itemUid,
-						"merge",
-						mergeIndex,
+						"interactions",
+						interactionIndex,
 						branch,
 						index,
 						"lineUid",
@@ -1418,22 +1427,21 @@ export const validateConfigReferencesFn = ({
 				referenceId: reference.spaceUid,
 			});
 		}
-		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
-			if (merge.on === "dragged")
-				diagnostics.push(
-					...validateSelectorReferenceFn({
-						config,
-						selector: merge.target,
-						path: [
-							"items",
-							itemUid,
-							"merge",
-							mergeIndex,
-							"target",
-						],
-						source,
-					}),
-				);
+		for (const [interactionIndex, interaction] of (item.interactions ?? []).entries()) {
+			diagnostics.push(
+				...validateSelectorReferenceFn({
+					config,
+					selector: interaction.selector,
+					path: [
+						"items",
+						itemUid,
+						"interactions",
+						interactionIndex,
+						"selector",
+					],
+					source,
+				}),
+			);
 		}
 
 		const lines = readItemLineEntriesFn({

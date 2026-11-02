@@ -15,7 +15,7 @@ export const GraphEdgeKindLabels = {
 	"replace-outcome": "Replace Self",
 	"self-drop-outcome": "Drop Self",
 	"remove-outcome": "Remove Item",
-	"merge-target": "Merge target",
+	"interaction-selector": "Interaction selector",
 	"rule-reference": "Rule reference",
 	"rule-atmosphere": "Rule cycle Atmosphere",
 	"rule-space": "Rule Space definition",

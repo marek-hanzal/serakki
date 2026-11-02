@@ -102,7 +102,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	let observedBoardOwner: number | null = null;
 	let desiredView: GameWorkerProtocolSchema.ViewSelection = {
 		viewRevision: 0,
-		board: false,
+		boardObservationRevision: null,
 		detail: null,
 	};
 	let sentViewRevision = 0;
@@ -793,6 +793,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		limits,
 		requestFn,
 		getViewFn,
+		getBoardObservationRevisionFn: () => desiredView.boardObservationRevision,
 		getStatusFn,
 		getFatalErrorFn: () => fatal,
 		subscribeViewFn: (listenerFn) => {
@@ -818,14 +819,14 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			observedBoardOwner = owner;
 			updateViewFn({
 				...desiredView,
-				board: true,
+				boardObservationRevision: viewRevision + 1,
 			});
 			return () => {
 				if (observedBoardOwner !== owner) return;
 				observedBoardOwner = null;
 				updateViewFn({
 					...desiredView,
-					board: false,
+					boardObservationRevision: null,
 				});
 				void setPauseReasonFn("board", true).catch(() => undefined);
 			};

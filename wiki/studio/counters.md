@@ -33,7 +33,7 @@ An Outcome clips at the limits: subtracting 3 from Health 2 leaves 0. A **Counte
 
 **Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Add → 3** restores it.
 
-For the [hammer Merge](examples/hammer-house.md), create a separate **Wear hammer** Line with **Counter cost → Self → Durability → 1** and no Outcomes. Assign it to **Dragged Item**, keeping **Build house** in **Target Item**. This pays from Hammer; putting that cost on Build house would instead address Foundation.
+For the [hammer Apply / Receive](examples/hammer-house.md), create a separate **Wear hammer** Line with **Counter cost → Self → Durability → 1** and no Outcomes. Assign it to **Dragged Item**, keeping **Build house** in **Target Item**. This pays from Hammer; putting that cost on Build house would instead address Foundation.
 
 ## Make zero mean something
 
@@ -56,7 +56,7 @@ With **Selected Items**, choose the exact Item and Search area:
 | Counter cost | One matching instance must pay the whole cost. Balances do not combine. |
 | Counter Outcome | Changes every matching instance. |
 
-In a Merge’s Target Item branch, Self means the receiving Item. Counter selectors use a specific Item, not a Group.
+In an Apply / Receive’s Target Item branch, Self means the receiving Item. Counter selectors use a specific Item, not a Group.
 
 **Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use Counter Add to heal or repair the existing Item without losing that state.
 

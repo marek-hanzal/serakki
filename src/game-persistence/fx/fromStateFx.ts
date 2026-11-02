@@ -20,7 +20,7 @@ const fromStateItemFx = Effect.fn("fromStateItemFx")(function* (state: StateItem
 		id: state.id,
 		item,
 		location: state.location,
-		mergeSequence: state.mergeSequence,
+		interactionSequence: state.interactionSequence,
 		inventories: state.inventories,
 		schedule: state.schedule,
 		counters: state.counters,

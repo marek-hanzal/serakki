@@ -1,6 +1,9 @@
 {
 	"en": {},
 	"cs": {
+		"Space “{destination}” was rebuilt.": "Prostor „{destination}“ byl přestavěn.",
+		"Space “{space}” was destroyed. You are home in “{destination}”.": "Prostor „{space}“ zanikl. Jsi doma v prostoru „{destination}“.",
+		"Space “{space}” was destroyed. You are now in “{destination}”.": "Prostor „{space}“ zanikl. Teď jsi v prostoru „{destination}“.",
 		"Selected": "Vybráno",
 		"Reactions": "Reakce",
 		"No Reactions configured.": "Tento Item nemá nastavené reakce.",
@@ -49,6 +52,7 @@
 		"All saves for this game will be permanently lost.": "Všechny uložené pozice této hry budou nenávratně smazány.",
 		"An unexpected error stopped this session. Reload the game to try again, or return to your collection.": "Tuto hru zastavila neočekávaná chyba. Zkus ji znovu načíst, nebo se vrať ke své sbírce.",
 		"Any": "Kdekoli",
+		"Any Item": "Libovolný předmět",
 		"Application data": "Data aplikace",
 		"Applying window mode…": "Měním režim okna…",
 		"Available in full Serakki": "Dostupné v plné verzi Serakki",
@@ -370,6 +374,9 @@
 		"Canceling work does not return this payment.": "Zrušením práce se tato platba nevrací."
 	},
 	"zh-Hans": {
+		"Space “{destination}” was rebuilt.": "空间“{destination}”已重建。",
+		"Space “{space}” was destroyed. You are home in “{destination}”.": "空间“{space}”已消失。你已回到家园“{destination}”。",
+		"Space “{space}” was destroyed. You are now in “{destination}”.": "空间“{space}”已消失。你现在位于“{destination}”。",
 		"Selected": "已选择",
 		"Reactions": "反应",
 		"No Reactions configured.": "此物品未配置反应。",
@@ -418,6 +425,7 @@
 		"All saves for this game will be permanently lost.": "此游戏的所有存档都将永久丢失。",
 		"An unexpected error stopped this session. Reload the game to try again, or return to your collection.": "意外错误中断了本次游戏。请重新加载游戏再试一次，或返回你的游戏收藏。",
 		"Any": "任意位置",
+		"Any Item": "任意物品",
 		"Application data": "应用数据",
 		"Applying window mode…": "正在应用窗口模式…",
 		"Available in full Serakki": "完整版 Serakki 中可用",

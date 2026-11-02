@@ -10,7 +10,7 @@ export namespace applyOutcomeRollFx {
 		readonly runtime: RuntimeSchema.Type;
 		/** Live pre-settlement ownership, independent of the pinned condition snapshot. */
 		readonly ownershipRuntime: RuntimeSchema.Type;
-		readonly visitedMerges?: ReadonlySet<string>;
+		readonly visitedInteractions?: ReadonlySet<string>;
 	}
 }
 
@@ -19,7 +19,7 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 	roll,
 	runtime,
 	ownershipRuntime,
-	visitedMerges,
+	visitedInteractions,
 }: applyOutcomeRollFx.Props) {
 	let draft = runtime;
 	const effects: EngineFact.AppliedOutcome[] = [];
@@ -37,7 +37,7 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 			origin: roll.placementOrigin ?? roll.origin,
 			runtime: draft,
 			ownershipRuntime,
-			visitedMerges,
+			visitedInteractions,
 		});
 		if (applied.type === "block") return applied;
 		if (applied.type === "success") type = "success";

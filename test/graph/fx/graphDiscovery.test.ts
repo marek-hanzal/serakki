@@ -43,9 +43,9 @@ it("discovers indexed operations without a root, including owners with no relati
 		),
 	);
 	expect(operations.operations.map((operation) => operation.kind).sort()).toEqual([
+		"interaction",
 		"interval",
 		"line",
-		"merge",
 	]);
 	const targets = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -53,7 +53,7 @@ it("discovers indexed operations without a root, including owners with no relati
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					operationKinds: [
-						"merge",
+						"interaction",
 					],
 					participant: "item:B",
 					role: "target",
@@ -99,7 +99,7 @@ it("continues operation listings without duplicates and binds cursors to filters
 	const query = {
 		kind: "operations",
 		operationKinds: [
-			"merge",
+			"interaction",
 		],
 		limit: 1,
 	};
@@ -218,7 +218,9 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		second.id,
 		first.id,
 	]);
-	expect(hydrated.operations[0].data).toEqual(requireConfigItem(project.config, "A").merge![1]);
+	expect(hydrated.operations[0].data).toEqual(
+		requireConfigItem(project.config, "A").interactions![1],
+	);
 	expect(hydrated.issues).toEqual([
 		{
 			operationId: "missing",
@@ -227,7 +229,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 	]);
 	const original = structuredClone(hydrated.operations[0]);
 	const selected = hydrated.operations[0];
-	if (selected.kind !== "merge") throw new Error("Expected a hydrated merge.");
+	if (selected.kind !== "interaction") throw new Error("Expected a hydrated interaction.");
 	selected.data.first = "target";
 	const reread = await Effect.runPromise(
 		graph
@@ -263,7 +265,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		).reason,
 	).toBe("stale-revision");
 	const changed = structuredClone(project);
-	requireConfigItem(changed.config, "A").merge!.reverse();
+	requireConfigItem(changed.config, "A").interactions!.reverse();
 	expect(
 		(
 			await Effect.runPromise(
@@ -294,24 +296,24 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 		...structuredClone(project),
 		revision: 2,
 	};
-	requireConfigItem(next.config, "A").merge![0] = {
-		uid: "merge:97ea18da8ce40e440a15acab",
-		on: "dragged" as const,
+	requireConfigItem(next.config, "A").interactions![0] = {
+		uid: "interaction:97ea18da8ce40e440a15acab",
+		on: "apply" as const,
 		first: "target",
-		target: {
+		selector: {
 			type: "item",
 			itemUid: "C",
 		},
 		dragged: [
 			{
-				lineUid: "merge-line:97ea18da8ce40e440a15acab:dragged",
+				lineUid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
 				weight: 1,
 			},
 		],
 	};
 	requireConfigItem(next.config, "A").lines.push({
-		uid: "merge-line:97ea18da8ce40e440a15acab:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],

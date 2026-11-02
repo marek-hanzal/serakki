@@ -98,13 +98,11 @@ describe("browser directory stream save", () => {
 		const expectedHash = createHash("sha256").update(f.state.bytes).digest("hex");
 		f.state.onWriteFn = (file) => expect(f.state.leased).toBe(file === "media/body.avif");
 		f.state.onCloseFn = (file) => expect(f.state.leased).toBe(file === "media/body.avif");
-		const result = await Effect.runPromise(f.runFx);
-		expect(result.files).toBe(2);
+		await Effect.runPromise(f.runFx);
 		expect(f.files.get("media/body.avif")).toEqual(f.state.bytes);
 		expect(f.manifestFn).toHaveBeenCalledExactlyOnceWith([
 			{
 				path: "media/body.avif",
-				size: 2,
 				hash: expectedHash,
 			},
 		]);

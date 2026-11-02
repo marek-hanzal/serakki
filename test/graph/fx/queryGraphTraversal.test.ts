@@ -264,22 +264,25 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		"second",
 		"isolated",
 	];
-	requireConfigItem(project.config, "portal").merge = [
+	requireConfigItem(project.config, "portal").interactions = [
 		{
-			uid: "merge:fe9ecfb61b77412944702800",
-			on: "received" as const,
+			uid: "interaction:fe9ecfb61b77412944702800",
+			on: "receive" as const,
+			selector: {
+				type: "any",
+			},
 			first: "dragged",
 			dragged: [
 				{
-					lineUid: "merge-line:fe9ecfb61b77412944702800:dragged",
+					lineUid: "interaction-line:fe9ecfb61b77412944702800:dragged",
 					weight: 1,
 				},
 			],
 		},
 	];
 	requireConfigItem(project.config, "portal").lines.push({
-		uid: "merge-line:fe9ecfb61b77412944702800:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:fe9ecfb61b77412944702800:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],
@@ -325,18 +328,56 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 	expect(connected.paths[0].nodes).toEqual([
 		"space:first",
 		"item:portal",
-		"space:second",
 		"item:B",
 	]);
-	expect(connected.operations[0]).toMatchObject({
+	const movedSubject = connected.edges.find(
+		({ kind, from, to }) =>
+			kind === "self-drop-outcome" && from === "item:portal" && to === "item:B",
+	);
+	expect(movedSubject?.source).toEqual([
+		"items",
+		"portal",
+		"lines",
+		0,
+		"outcome",
+		0,
+		"roll",
+		0,
+		"outcome",
+		0,
+		"subject",
+	]);
+	expect(connected.operations.find(({ id }) => id === movedSubject?.operationId)).toMatchObject({
 		kind: "line",
 		owner: "item:portal",
 		execution: {
-			type: "merge",
-			mergeOn: "received",
-			mergeBranch: "dragged",
+			type: "interaction",
+			interactionOn: "receive",
+			interactionBranch: "dragged",
 		},
 	});
+	const spatial = await Effect.runPromise(
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "path",
+					from: "space:first",
+					to: "item:B",
+					kinds: [
+						"space-item",
+						"item-space",
+					],
+					maxDepth: 6,
+				}),
+			),
+		),
+	);
+	expect(spatial.paths[0].nodes).toEqual([
+		"space:first",
+		"item:portal",
+		"space:second",
+		"item:B",
+	]);
 	expect(
 		(
 			await Effect.runPromise(
@@ -346,6 +387,10 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 							kind: "path",
 							from: "space:first",
 							to: "item:C",
+							kinds: [
+								"space-item",
+								"item-space",
+							],
 							maxDepth: 12,
 						}),
 					),

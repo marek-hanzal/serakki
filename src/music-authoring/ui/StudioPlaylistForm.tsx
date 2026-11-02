@@ -59,8 +59,10 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 				outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
 				outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
 				outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,
-				merge:
-					suffix[0] === "merge" && typeof suffix[1] === "number" ? suffix[1] : undefined,
+				interaction:
+					suffix[0] === "interactions" && typeof suffix[1] === "number"
+						? suffix[1]
+						: undefined,
 			}}
 			className="ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left"
 		>

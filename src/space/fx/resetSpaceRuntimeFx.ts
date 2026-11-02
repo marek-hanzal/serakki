@@ -1,4 +1,5 @@
 import { createSpaceExecutionStateFx } from "~/space/fx/createSpaceExecutionStateFx";
+import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { destroyInventoriesFx } from "~/space/fx/destroyInventoriesFx";
 import { Effect } from "effect";
@@ -27,6 +28,7 @@ export namespace resetSpaceRuntimeFx {
 	export interface Result {
 		readonly runtime: RuntimeSchema.Type;
 		readonly removed: readonly RuntimeItemSchema.Type[];
+		readonly evacuation?: GameEventSchema.CurrentSpaceChanged;
 	}
 }
 
@@ -195,6 +197,7 @@ export const resetSpaceRuntimeFx = Effect.fn("resetSpaceRuntimeFx")(function* ({
 	});
 	return {
 		runtime: destroyed.runtime,
+		evacuation: destroyed.evacuation,
 		removed: [
 			...removed,
 			...destroyed.removed,

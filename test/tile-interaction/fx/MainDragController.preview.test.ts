@@ -69,7 +69,7 @@ describe("main drag published previews", () => {
 			state: "active",
 			targetRevision: 1,
 			preview: {
-				kind: "merge",
+				kind: "interaction",
 			},
 			assistance: {
 				enabled: false,

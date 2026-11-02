@@ -10,6 +10,7 @@ import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
 import { PixiGameProvider } from "~/game-scene/ui/PixiGameProvider";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useGameCursor } from "~/game-scene/ui/useGameCursor";
+import { SpaceTransitionNotice } from "~/game-shell/ui/SpaceTransitionNotice";
 
 type GameShellRoutePresentation = "embedded" | "embedded-transition" | "fullscreen";
 
@@ -107,6 +108,7 @@ const GameShellLayers = ({
 							{children}
 						</GameTileScene>
 						<ItemDetailModal />
+						<SpaceTransitionNotice />
 					</PixiGameProvider>
 				</ItemDetailProvider>
 			)}

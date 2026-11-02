@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 
-import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -21,7 +21,7 @@ const useTestGame = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
 	);
 
 describe("multi-space spatial isolation", () => {
-	it("rejects occupied cross-space drops and direct merges atomically", () => {
+	it("rejects occupied cross-space drops and direct interactions atomically", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const movable = yield* spawnItemFx({
@@ -45,8 +45,8 @@ describe("multi-space spatial isolation", () => {
 					),
 				});
 				const source = yield* spawnItemFx({
-					id: "runtime:merge-source",
-					itemUid: "mergeSource",
+					id: "runtime:interaction-source",
+					itemUid: "interactionSource",
 					location: boardLocation(
 						readSpaceInstanceIdFn({
 							spaceUid: "home",
@@ -55,8 +55,8 @@ describe("multi-space spatial isolation", () => {
 					),
 				});
 				const target = yield* spawnItemFx({
-					id: "runtime:merge-target",
-					itemUid: "mergeTarget",
+					id: "runtime:interaction-target",
+					itemUid: "interactionTarget",
 					location: boardLocation(
 						readSpaceInstanceIdFn({
 							spaceUid: "remote",
@@ -79,8 +79,8 @@ describe("multi-space spatial isolation", () => {
 						},
 					},
 				});
-				const merged = yield* Effect.result(
-					mergeItemsFx({
+				const interacted = yield* Effect.result(
+					applyReceiveItemsFx({
 						sourceItemId: source.id,
 						sourceRevision: source.revision,
 						targetItemId: target.id,
@@ -92,7 +92,7 @@ describe("multi-space spatial isolation", () => {
 				return {
 					after,
 					before,
-					merged,
+					interacted,
 					swapped,
 				};
 			}).pipe(useTestGame),
@@ -102,9 +102,9 @@ describe("multi-space spatial isolation", () => {
 			kind: DropItemResultKind.Reject,
 			reason: DropItemRejectedReason.InvalidTarget,
 		});
-		expect(Result.isFailure(result.merged)).toBe(true);
-		if (Result.isFailure(result.merged)) {
-			expect(result.merged.failure).toMatchObject({
+		expect(Result.isFailure(result.interacted)).toBe(true);
+		if (Result.isFailure(result.interacted)) {
+			expect(result.interacted.failure).toMatchObject({
 				_tag: "CrossSpaceBoardOperationError",
 			});
 		}

@@ -9,6 +9,7 @@ import type { DemoGame } from "~/demo-game/type/DemoGame";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {
@@ -114,6 +115,7 @@ it("responds once to the exact watched Production's cosmetic starts and never re
 				claims: [],
 				board: {
 					boardEpoch: 1,
+					navigationNotice: null,
 					space: "home",
 					spaceUid: "home",
 					actors: [
@@ -137,7 +139,7 @@ it("responds once to the exact watched Production's cosmetic starts and never re
 					},
 				},
 			},
-		})
+		} satisfies GameWorkerProtocolSchema.Value<"board.read">)
 		.mockResolvedValueOnce({
 			statusRevision: 0,
 			lifecycle: "active",

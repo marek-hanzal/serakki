@@ -23,7 +23,7 @@ import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSess
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
-import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
+import { InteractionDraftDefault } from "~/item-authoring/ui/InteractionDraftDefault";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { readStudioFormValidationMessageFn as readSharedValidationMessageFn } from "~/studio-control/fn/readStudioFormValidationMessageFn";
@@ -31,6 +31,8 @@ import { readStudioFormValidationMessageFn as readSharedValidationMessageFn } fr
 import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 
 import * as Atom from "effect/reactivity/Atom";
+import { Effect } from "effect";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const createSaveCommandAtomFn = (projectId: string) =>
 	RendererCommandRuntime.fn((props: Omit<saveFx.Props, "projectId">) =>
@@ -67,11 +69,11 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	})),
 	description: item.description ?? "",
 	keywords: item.keywords ?? "",
-	merge:
-		item.merge === undefined
+	interactions:
+		item.interactions === undefined
 			? undefined
 			: [
-					...item.merge,
+					...item.interactions,
 				],
 });
 
@@ -326,10 +328,18 @@ export const useFormController = ({
 			.with("interval", () => {
 				enableIntervalFn();
 			})
-			.with("merges", () => {
-				if (form.state.values.merge === undefined || form.state.values.merge.length === 0) {
-					form.setFieldValue("merge", [
-						structuredClone(MergeDraftDefault),
+			.with("interactions", () => {
+				if (
+					form.state.values.interactions === undefined ||
+					form.state.values.interactions.length === 0
+				) {
+					form.setFieldValue("interactions", [
+						{
+							...structuredClone(InteractionDraftDefault),
+							uid: RendererRuntime.runSync(
+								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+							),
+						},
 					]);
 				}
 			})

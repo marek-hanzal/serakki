@@ -84,8 +84,8 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						},
 					],
 					{
-						uid: "merge-line:4551bc04345cdc344e262198:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:4551bc04345cdc344e262198:dragged",
+						title: "dragged Apply/Receive",
 						enable: "has-water",
 						disable: "has-water",
 						input: [],
@@ -93,7 +93,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							[
 								{
 									enable: "has-water",
-									disable: "merge-only",
+									disable: "interaction-only",
 									weight: 1,
 									roll: [
 										{
@@ -129,18 +129,18 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						),
 					},
 				],
-				merge: [
+				interactions: [
 					{
-						uid: "merge:4551bc04345cdc344e262198",
-						on: "dragged" as const,
+						uid: "interaction:4551bc04345cdc344e262198",
+						on: "apply" as const,
 						first: "target",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "water",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:4551bc04345cdc344e262198:dragged",
+								lineUid: "interaction-line:4551bc04345cdc344e262198:dragged",
 								weight: 1,
 							},
 						],
@@ -185,7 +185,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					},
 					...[
 						"outcome-only",
-						"merge-only",
+						"interaction-only",
 						"appearance-only",
 					].map((uid) => ({
 						uid,
@@ -266,7 +266,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		groups: undefined,
 		lines: [],
 		production: undefined,
-		merge: undefined,
+		interactions: undefined,
 		influences: [],
 	};
 	const creation = {
@@ -314,7 +314,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		},
 		...[
 			"outcome-only",
-			"merge-only",
+			"interaction-only",
 			"appearance-only",
 		].map((conditionUid) => ({
 			conditions: config.items.water.conditions.filter(({ uid }) => uid !== conditionUid),

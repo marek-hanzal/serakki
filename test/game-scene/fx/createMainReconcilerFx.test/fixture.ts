@@ -693,6 +693,7 @@ export const transition = (...args: Parameters<typeof committedTransition>): Gam
 	const previousItems = committed.previousRuntime?.items ?? [];
 	const board: GameViewSchema.Board = {
 		boardEpoch: 1,
+		navigationNotice: null,
 		space: boardLocation.space,
 		spaceUid: "home",
 		actors: projectionState.main.map(actorValue),

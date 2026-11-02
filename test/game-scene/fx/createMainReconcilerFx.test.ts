@@ -20,7 +20,7 @@ import {
 } from "./createMainReconcilerFx.test/fixture";
 
 describe("main reconciliation / snapshot ownership", () => {
-	it("travels a Move merge source into its target before the ordinary departure fades", () => {
+	it("travels a Move interaction source into its target before the ordinary departure fades", () => {
 		const source = createItem("runtime:wolf", boardLocation);
 		const targetLocation = {
 			...boardLocation,
@@ -48,7 +48,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					2,
 					[
 						{
-							type: GameEventEnumSchema.enum.ItemMerged,
+							type: GameEventEnumSchema.enum.ItemInteracted,
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),
@@ -57,8 +57,8 @@ describe("main reconciliation / snapshot ownership", () => {
 							targetItemId: target.id,
 							targetItemUid: target.itemUid,
 							via: "move",
-							on: "dragged" as const,
-							mergeUid: "merge:test",
+							on: "apply" as const,
+							interactionUid: "interaction:test",
 						},
 					],
 					{
@@ -117,7 +117,7 @@ describe("main reconciliation / snapshot ownership", () => {
 						2,
 						[
 							{
-								type: GameEventEnumSchema.enum.ItemMerged,
+								type: GameEventEnumSchema.enum.ItemInteracted,
 								space: readSpaceInstanceIdFn({
 									spaceUid: "home",
 								}),
@@ -126,8 +126,8 @@ describe("main reconciliation / snapshot ownership", () => {
 								targetItemId: target.id,
 								targetItemUid: target.itemUid,
 								via: "move",
-								on: "received" as const,
-								mergeUid: "merge:test",
+								on: "receive" as const,
+								interactionUid: "interaction:test",
 							},
 						],
 						{
@@ -233,8 +233,8 @@ describe("main reconciliation / snapshot ownership", () => {
 					b,
 					c,
 				];
-			const merged = (source: typeof a, target: typeof a) => ({
-				type: GameEventEnumSchema.enum.ItemMerged,
+			const interacted = (source: typeof a, target: typeof a) => ({
+				type: GameEventEnumSchema.enum.ItemInteracted,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -243,8 +243,8 @@ describe("main reconciliation / snapshot ownership", () => {
 				targetItemId: target.id,
 				targetItemUid: target.itemUid,
 				via: "move" as const,
-				on: "dragged" as const,
-				mergeUid: "merge:test",
+				on: "apply" as const,
+				interactionUid: "interaction:test",
 			});
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
@@ -253,7 +253,7 @@ describe("main reconciliation / snapshot ownership", () => {
 						settlement === "delivery"
 							? []
 							: [
-									merged(a, b),
+									interacted(a, b),
 								],
 						{
 							previousItems: items,
@@ -267,7 +267,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					transition(
 						3,
 						[
-							merged(b, c),
+							interacted(b, c),
 						],
 						{
 							previousItems: currentItems,
@@ -281,7 +281,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					transition(
 						4,
 						[
-							merged(c, b),
+							interacted(c, b),
 						],
 						{
 							previousItems: currentItems,
@@ -344,8 +344,8 @@ describe("main reconciliation / snapshot ownership", () => {
 			b,
 			target,
 		].map((item) => createRuntimeItem(item));
-		const merged = (source: typeof a) => ({
-			type: GameEventEnumSchema.enum.ItemMerged,
+		const interacted = (source: typeof a) => ({
+			type: GameEventEnumSchema.enum.ItemInteracted,
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -354,16 +354,16 @@ describe("main reconciliation / snapshot ownership", () => {
 			targetItemId: target.id,
 			targetItemUid: target.itemUid,
 			via: "move" as const,
-			on: "dragged" as const,
-			mergeUid: "merge:test",
+			on: "apply" as const,
+			interactionUid: "interaction:test",
 		});
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(
 					2,
 					[
-						merged(a),
-						merged(b),
+						interacted(a),
+						interacted(b),
 					],
 					{
 						previousItems: items,
@@ -410,7 +410,7 @@ describe("main reconciliation / snapshot ownership", () => {
 						index + 2,
 						[
 							{
-								type: GameEventEnumSchema.enum.ItemMerged,
+								type: GameEventEnumSchema.enum.ItemInteracted,
 								space: boardLocation.space,
 								sourceItemId: source.id,
 								sourceItemUid: source.itemUid,
@@ -418,8 +418,8 @@ describe("main reconciliation / snapshot ownership", () => {
 								targetItemUid: target.itemUid,
 								targetLocation: target.location,
 								via: "move",
-								on: "dragged" as const,
-								mergeUid: "merge:test",
+								on: "apply" as const,
+								interactionUid: "interaction:test",
 							},
 							{
 								type: GameEventEnumSchema.enum.ItemSpawned,

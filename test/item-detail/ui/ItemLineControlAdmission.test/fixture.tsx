@@ -98,6 +98,7 @@ export const alternateLine: GameViewSchema.DetailLine = {
 };
 export const board = (boardEpoch: number): GameViewSchema.Board => ({
 	boardEpoch,
+	navigationNotice: null,
 	space: "space",
 	spaceUid: "initial",
 	actors: [],

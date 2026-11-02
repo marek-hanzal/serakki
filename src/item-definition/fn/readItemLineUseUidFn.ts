@@ -4,7 +4,7 @@ import { match } from "ts-pattern";
 export namespace readItemLineUseUidFn {
 	export type Props =
 		| {
-				readonly type: "merge";
+				readonly type: "interaction";
 				readonly uid: IdSchema.Type;
 				readonly lineUid: IdSchema.Type;
 				readonly branch: "dragged" | "target";
@@ -27,7 +27,7 @@ export const readItemLineUseUidFn = (props: readItemLineUseUidFn.Props) =>
 		match(props)
 			.with(
 				{
-					type: "merge",
+					type: "interaction",
 				},
 				({ type, uid, branch, lineUid }) => [
 					type,

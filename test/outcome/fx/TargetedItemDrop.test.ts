@@ -9,7 +9,13 @@ import { resolveItemOutcomeFx } from "~/outcome/fx/resolveItemOutcomeFx";
 import { applyOutcomeFx } from "~/outcome/fx/applyOutcomeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
-import { configFn, dropFn, spawnFx, locationFn, applyFx } from "./PositionedItemMerge.test/fixture";
+import {
+	configFn,
+	dropFn,
+	spawnFx,
+	locationFn,
+	applyFx,
+} from "./PositionedItemInteraction.test/fixture";
 
 const home = readSpaceInstanceIdFn({
 	spaceUid: "home",
@@ -102,7 +108,7 @@ it("selects pinned local targets from the actual origin and remote targets by ce
 	});
 });
 
-it("spawns the complete quantity then merges only its first planned identity with the selected remote Item", () => {
+it("spawns the complete quantity then interactions only its first planned identity with the selected remote Item", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("target", "target", 1);
@@ -140,7 +146,7 @@ it("spawns the complete quantity then merges only its first planned identity wit
 			),
 		),
 	);
-	expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(1);
+	expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(1);
 });
 
 it("blocks a stale captured target without redirecting to another occupant, definition or position", () => {

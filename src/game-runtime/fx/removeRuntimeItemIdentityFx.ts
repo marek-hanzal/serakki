@@ -66,6 +66,11 @@ export const removeRuntimeItemIdentityFx = Effect.fn("removeRuntimeItemIdentityF
 	return {
 		runtime: destroyed.runtime,
 		events: [
+			...(destroyed.evacuation === undefined
+				? []
+				: [
+						destroyed.evacuation,
+					]),
 			{
 				type: "item:removed",
 				snapshot: item,

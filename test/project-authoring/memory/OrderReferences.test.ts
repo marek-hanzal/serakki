@@ -12,7 +12,7 @@ import {
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 
-it("guards exact Order Production ownership across Item, Merge Self and Space writes without publishing failed edits", async () => {
+it("guards exact Order Production ownership across Item, Receive Self and Space writes without publishing failed edits", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	const target = {
 		type: "query",
@@ -49,9 +49,9 @@ it("guards exact Order Production ownership across Item, Merge Self and Space wr
 			},
 		],
 	});
-	const mergeLine = structuredClone(orderLine);
-	mergeLine.uid = "merge-order";
-	mergeLine.outcome![0]!.roll[0]!.outcome[0] = {
+	const interactionLine = structuredClone(orderLine);
+	interactionLine.uid = "interaction-order";
+	interactionLine.outcome![0]!.roll[0]!.outcome[0] = {
 		type: "order",
 		target: {
 			type: "self",
@@ -72,7 +72,7 @@ it("guards exact Order Production ownership across Item, Merge Self and Space wr
 				...source.items.water,
 				lines: [
 					orderLine,
-					mergeLine,
+					interactionLine,
 				],
 				production: {
 					maxQueueSize: 1,
@@ -86,18 +86,18 @@ it("guards exact Order Production ownership across Item, Merge Self and Space wr
 						},
 					],
 				},
-				merge: [
+				interactions: [
 					{
-						uid: "merge",
-						on: "dragged",
+						uid: "interaction",
+						on: "receive",
 						first: "target",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "bakery",
 						},
-						receiver: [
+						dragged: [
 							{
-								lineUid: mergeLine.uid,
+								lineUid: interactionLine.uid,
 								weight: 1,
 							},
 						],
@@ -157,6 +157,20 @@ it("guards exact Order Production ownership across Item, Merge Self and Space wr
 			},
 		}),
 	);
+	const polymorphic = serializeGameConfigFn(saved.config);
+	polymorphic.items.water!.interactions![0]!.selector = {
+		type: "any",
+	};
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: saved.projectId,
+				expectedRevision: saved.revision,
+				config: polymorphic,
+			}),
+		),
+	).rejects.toThrow("productionUid");
+	expect(await Effect.runPromise(repository.readProjectFx(saved.projectId))).toEqual(saved);
 	const bakery = saved.config.itemById.get("bakery")!;
 	const removedUse = {
 		...bakery,

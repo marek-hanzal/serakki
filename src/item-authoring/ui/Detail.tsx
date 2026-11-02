@@ -26,7 +26,7 @@ import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShort
 const showSectionHeadingFn = (sectionId: SectionId) => {
 	return match(sectionId)
 		.with(
-			"merges",
+			"interactions",
 			"production",
 			"lifetime",
 			"interval",

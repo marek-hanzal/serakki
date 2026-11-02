@@ -11,7 +11,7 @@ export namespace readItemOutcomeEntriesFn {
 	}
 }
 
-/** Reads line and merge outputs owned by one canonical item. */
+/** Reads line and interaction outputs owned by one canonical item. */
 export const readItemOutcomeEntriesFn = ({ itemUid, item }: readItemOutcomeEntriesFn.Props) => {
 	const lines = readItemLineEntriesFn({
 		itemUid,

@@ -100,6 +100,17 @@ overflow, reset or resync rebases presentation without replaying history. The ca
 Board, exact terminal Detail, gesture invalidation and command result are not cosmetic.
 The Worker follows replacement/removal for the selected Detail across skipped frames.
 
+Board also carries one latest navigation notice with its commit sequence: current-room
+rebuild, or destruction with the final destination and home fact. This receipt survives
+epoch reset, coalescing and resync independently of cosmetic hints. Ordinary navigation
+clears it. Board observation starts after the current committed sequence and retirement
+clears the receipt, so offscreen history is not replayed. The shell baselines the already
+applied receipt on mount and owns only translation and its six-second display timer.
+`view.set.boardObservationRevision` is the opening view revision or null: a new observation
+always changes it, even if close/reopen coalesces. The shell admits a notice only from a frame
+whose view revision covers the client's current observation; older valid frames still apply
+and ACK normally.
+
 Pointer pixels stay local. `drag-target` carries only a changed semantic target and
 target revision, coalesced by the client to the publication cadence. `drag.drop` includes
 the final target directly and clears any queued preview. The Worker owns the source and

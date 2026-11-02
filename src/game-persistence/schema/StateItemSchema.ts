@@ -20,8 +20,8 @@ export const StateItemSchema = z
 			.record(IdSchema, IdSchema)
 			.optional()
 			.describe("Item-owned Inventory Spaces keyed by their creating Space UID."),
-		mergeSequence: NonNegativeIntegerSchema.optional().describe(
-			"Successful merges owned by this surviving identity; omitted means zero.",
+		interactionSequence: NonNegativeIntegerSchema.optional().describe(
+			"Successful interactions owned by this surviving identity; omitted means zero.",
 		),
 		/**
 		 * Stable identity of this live item.

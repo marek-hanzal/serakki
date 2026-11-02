@@ -2,7 +2,6 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
-import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
 import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
 import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 
@@ -32,11 +31,13 @@ export default defineConfig({
 	},
 	plugins: [
 		markdownHtmlPlugin,
-		registrationArtworkPlugin,
 		wikiPlugin,
 	],
 	resolve: {
 		alias: {
+			"virtual:registration-artwork": fileURLToPath(
+				new URL("./test/registration/support/registrationArtwork.ts", import.meta.url),
+			),
 			"~": fileURLToPath(new URL("./src", import.meta.url)),
 			"~electron": fileURLToPath(new URL("./electron", import.meta.url)),
 			"~shared": fileURLToPath(new URL("./shared", import.meta.url)),

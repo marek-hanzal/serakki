@@ -143,9 +143,9 @@ describe("settled Board capture", () => {
 		expect(await Effect.runPromise(Fiber.join(retry))).toBe("data:image/png;base64,captured");
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("waits through loading replacement, merge feedback and Board barrier before copying", async () => {
+	it("waits through loading replacement, interaction feedback and Board barrier before copying", async () => {
 		const scheduled = useCaptureFramesFn();
-		const actor = createDragActor(createItem("merge-target", 0));
+		const actor = createDragActor(createItem("interaction-target", 0));
 		const replacement = createDragActor(createItem("new-artwork", 0)).currentVisual;
 		replacement.textureState = "loading";
 		actor.pendingVisual = replacement;

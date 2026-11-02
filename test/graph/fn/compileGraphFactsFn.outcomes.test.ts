@@ -22,7 +22,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 				(operation) =>
 					operation.id === edge.operationId &&
 					operation.kind === "line" &&
-					operation.execution?.type === "merge",
+					operation.execution?.type === "interaction",
 			),
 	);
 	expect(
@@ -487,8 +487,8 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					}),
 				],
 				{
-					uid: "merge-line:cff0c07d4c12c9a73c9f0c14:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -516,14 +516,17 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					],
 				},
 			],
-			merge: [
+			interactions: [
 				{
-					uid: "merge:cff0c07d4c12c9a73c9f0c14",
-					on: "received" as const,
+					uid: "interaction:cff0c07d4c12c9a73c9f0c14",
+					on: "receive" as const,
+					selector: {
+						type: "any",
+					},
 					first: "dragged",
 					dragged: [
 						{
-							lineUid: "merge-line:cff0c07d4c12c9a73c9f0c14:dragged",
+							lineUid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
 							weight: 1,
 						},
 					],

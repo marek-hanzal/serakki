@@ -6,7 +6,7 @@ import backUrl from "~/game-scene/asset/back-cursor.png?url";
 import waitUrl from "~/game-scene/asset/wait-cursor.png?url";
 import panUrl from "~/game-scene/asset/pan-cursor.png?url";
 import dragUrl from "~/game-scene/asset/drag-cursor.png?url";
-import mergeUrl from "~/game-scene/asset/merge-cursor.png?url";
+import interactionUrl from "~/game-scene/asset/apply-receive-cursor.png?url";
 import swapUrl from "~/game-scene/asset/swap-cursor.png?url";
 import blockedUrl from "~/game-scene/asset/blocked-cursor.png?url";
 import leftUrl from "~/game-scene/asset/edge-left-cursor.png?url";
@@ -58,8 +58,8 @@ export const BuiltinGameCursors = {
 		hotspotX: 33,
 		hotspotY: 24,
 	},
-	"drag-merge": {
-		url: mergeUrl,
+	"drag-apply-receive": {
+		url: interactionUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},

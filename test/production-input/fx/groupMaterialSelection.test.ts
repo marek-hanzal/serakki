@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { match } from "ts-pattern";
 import {
 	inputRuntimeTestConfig,
 	sourceLocation,
@@ -78,6 +79,25 @@ const owner = config.items.workshop;
 if (owner === undefined) throw new Error("Missing material owner.");
 const inputs = owner.lines[0]?.input;
 if (inputs === undefined) throw new Error("Missing material inputs.");
+const anyInputs = inputs.map((input, index) =>
+	input.type === "materials"
+		? {
+				...input,
+				query: {
+					...input.query,
+					selector: match(index)
+						.with(0, () => ({
+							type: "any" as const,
+						}))
+						.with(2, () => ({
+							type: "item" as const,
+							itemUid: "a",
+						}))
+						.otherwise(() => input.query.selector),
+				},
+			}
+		: input,
+);
 const target = {
 	ownerItemId: "owner",
 	executionUid: readItemLineUseUidFn({
@@ -143,6 +163,29 @@ it("rescues overlapping group minima with disjoint identities through world sele
 					"a",
 				],
 			]);
+			const anyWorld = yield* resolveLineInputsFx({
+				...target,
+				inputs: anyInputs,
+				origin: workshopLocation,
+				runtime,
+				materialSource: "world",
+			});
+			const anyIds = anyWorld.flatMap(({ plan }) =>
+				plan?.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
+			);
+			expect(anyWorld.map(({ resolution }) => resolution.ready)).toEqual([
+				true,
+				true,
+				true,
+			]);
+			expect(anyIds).toHaveLength(3);
+			expect(new Set(anyIds)).toEqual(
+				new Set([
+					"a",
+					"b",
+					"c",
+				]),
+			);
 			const plan = yield* planLineInputAutofillFx({
 				...target,
 				runtime,
@@ -181,6 +224,17 @@ it("rescues overlapping group minima with disjoint identities through world sele
 			let delivered = admitted.runtime;
 			for (let step = 0; step < 30; step++)
 				delivered = (yield* advanceDeliveriesRuntimeFx(delivered)).runtime;
+			const anyStored = yield* resolveLineInputsFx({
+				...target,
+				inputs: anyInputs,
+				origin: workshopLocation,
+				runtime: delivered,
+			});
+			expect(anyStored.map(({ resolution }) => resolution.ready)).toEqual([
+				true,
+				true,
+				true,
+			]);
 			const stored = yield* resolveLineInputsFx({
 				...target,
 				inputs,

@@ -28,6 +28,8 @@ const currentSpaceChangedEventSchema = z
 		]),
 		previousSpace: IdSchema,
 		currentSpace: IdSchema,
+		/** Captured active definition of the viewed instance destroyed during this transition. */
+		destroyedSpaceUid: IdSchema.optional(),
 	})
 	.strict();
 
@@ -132,20 +134,20 @@ const itemDiscardedEventSchema = z
 	})
 	.strict();
 
-const itemMergedEventSchema = z
+const itemInteractedEventSchema = z
 	.object({
 		type: GameEventEnumSchema.extract([
-			"ItemMerged",
+			"ItemInteracted",
 		]),
 		space: IdSchema.describe("The physical Space where this event occurred."),
 		sourceItemId: IdSchema,
 		sourceItemUid: IdSchema,
 		targetItemId: IdSchema,
 		targetItemUid: IdSchema,
-		mergeUid: IdSchema,
+		interactionUid: IdSchema,
 		on: z.enum([
-			"dragged",
-			"received",
+			"apply",
+			"receive",
 		]),
 		via: z
 			.enum([
@@ -311,7 +313,7 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	jobCompletedEventSchema,
 	jobAbortedEventSchema,
 	itemDiscardedEventSchema,
-	itemMergedEventSchema,
+	itemInteractedEventSchema,
 	itemExpiredEventSchema,
 	itemSpawnedEventSchema,
 	itemPlacedEventSchema,
@@ -326,4 +328,5 @@ export type GameEventSchema = typeof GameEventSchema;
 
 export namespace GameEventSchema {
 	export type Type = z.infer<GameEventSchema>;
+	export type CurrentSpaceChanged = z.infer<typeof currentSpaceChangedEventSchema>;
 }

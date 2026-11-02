@@ -48,10 +48,10 @@ export const nodes = new Map(
 	]),
 );
 
-// Authored owner and merge-array position name each parallel edge independently.
-export const mergeOccurrences = new Map(
+// Authored owner and interaction-array position name each parallel edge independently.
+export const interactionOccurrences = new Map(
 	facts.edges
-		.filter((edge) => edge.kind === "merge-target")
+		.filter((edge) => edge.kind === "interaction-selector")
 		.map((edge) => [
 			edge.id,
 			`${edge.source[1]}:${edge.source[3]}`,

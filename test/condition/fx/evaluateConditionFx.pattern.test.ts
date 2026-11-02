@@ -28,6 +28,26 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					runtime: withoutRight,
 				})).active,
 			).toBe(false);
+			const anyNeighbor = [
+				{
+					dx: 1,
+					dy: 0,
+					expect: {
+						type: "any" as const,
+					},
+				},
+			];
+			expect(
+				(yield* readPatternFx({
+					expected: anyNeighbor,
+				})).active,
+			).toBe(true);
+			expect(
+				(yield* readPatternFx({
+					expected: anyNeighbor,
+					runtime: withoutRight,
+				})).active,
+			).toBe(false);
 			const right = world.items.find(({ id }) => id === "right");
 			if (right === undefined) throw new Error("Missing Pattern witness");
 			const movedToOtherSpace = {

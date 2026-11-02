@@ -14,7 +14,7 @@ import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
 import { assertDropPlacementCapacityFx } from "~/item-placement/fx/assertDropPlacementCapacityFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
-import { applyPositionedItemMergesFx } from "./applyPositionedItemMergesFx";
+import { applyPositionedItemInteractionsFx } from "./applyPositionedItemInteractionsFx";
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
@@ -24,7 +24,7 @@ export namespace applyItemOutcomeFx {
 		readonly drop: ResolvedOutcome.Item;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly visitedMerges?: ReadonlySet<string>;
+		readonly visitedInteractions?: ReadonlySet<string>;
 	}
 }
 
@@ -33,7 +33,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	drop,
 	origin,
 	runtime,
-	visitedMerges,
+	visitedInteractions,
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
@@ -120,7 +120,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	});
 	const placementOrigin = destination.origin;
 	const destinationRuntime = destination.runtime;
-	const mergeTarget =
+	const interactionTarget =
 		selected ??
 		(drop.position === undefined
 			? undefined
@@ -170,25 +170,25 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	const plan = {
 		spawn: results.flatMap(({ spawn }) => spawn),
 	} satisfies PlacementPlan;
-	const merged =
-		mergeTarget === undefined
+	const interacted =
+		interactionTarget === undefined
 			? {
 					runtime: draft,
 					facts: [],
 				}
-			: yield* applyPositionedItemMergesFx({
+			: yield* applyPositionedItemInteractionsFx({
 					placement: plan,
-					target: mergeTarget,
+					target: interactionTarget,
 					runtime: draft,
-					visitedMerges,
+					visitedInteractions,
 				});
 	return [
 		plan,
-		merged.runtime,
+		interacted.runtime,
 		[
 			...prepared.facts,
 			...destination.facts,
-			...merged.facts,
+			...interacted.facts,
 		],
 	] as const;
 });

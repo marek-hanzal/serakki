@@ -15,6 +15,7 @@ import {
 
 const board = (boardEpoch: number): GameViewSchema.Board => ({
 	boardEpoch,
+	navigationNotice: null,
 	space: "space",
 	spaceUid: "space",
 	actors: [],

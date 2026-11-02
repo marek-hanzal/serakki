@@ -8,26 +8,26 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 
 describe("readDeleteBlockersFn", () => {
 	it("ignores references owned by the deleted item but keeps incoming item references", () => {
-		const merge = {
+		const interaction = {
 			rule: {
-				uid: "merge:dc60d1824c68f8f5f153ea1c",
-				on: "dragged" as const,
+				uid: "interaction:dc60d1824c68f8f5f153ea1c",
+				on: "apply" as const,
 				first: "target",
-				target: {
+				selector: {
 					type: "item" as const,
 					itemUid: "water",
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:dc60d1824c68f8f5f153ea1c:dragged",
+						lineUid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
 						weight: 1,
 					},
 				],
 			},
 			lines: [
 				{
-					uid: "merge-line:dc60d1824c68f8f5f153ea1c:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -67,9 +67,9 @@ describe("readDeleteBlockersFn", () => {
 				water: {
 					...constantConditions,
 					...studioTestConfig.items.water,
-					lines: merge.lines,
-					merge: [
-						merge.rule,
+					lines: interaction.lines,
+					interactions: [
+						interaction.rule,
 					],
 				},
 				oil: {
@@ -77,9 +77,9 @@ describe("readDeleteBlockersFn", () => {
 					...studioTestConfig.items.water,
 					uid: "oil",
 					title: "Oil",
-					lines: merge.lines,
-					merge: [
-						merge.rule,
+					lines: interaction.lines,
+					interactions: [
+						interaction.rule,
 					],
 				},
 			},
@@ -95,9 +95,9 @@ describe("readDeleteBlockersFn", () => {
 				path: [
 					"items",
 					"oil",
-					"merge",
+					"interactions",
 					0,
-					"target",
+					"selector",
 					"itemUid",
 				],
 			}),

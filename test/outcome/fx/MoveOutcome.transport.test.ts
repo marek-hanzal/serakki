@@ -15,7 +15,7 @@ import {
 	applyFx,
 } from "./MoveOutcome.transport.test/fixture";
 
-it("autonomous transport finds the return portal for the mover's home Space, not the viewed Space", () => {
+it("autonomous transport uses the actual destination center independently of the viewed Space", () => {
 	const config = createConfigFn(
 		{
 			type: "space",
@@ -23,22 +23,25 @@ it("autonomous transport finds the return portal for the mover's home Space, not
 		},
 		9,
 	);
-	config.items.reward.merge = [
+	config.items.reward.interactions = [
 		{
-			uid: "merge:d4fb1bfd81219f79ece313a8",
-			on: "received" as const,
+			uid: "interaction:d4fb1bfd81219f79ece313a8",
+			on: "receive" as const,
+			selector: {
+				type: "any",
+			},
 			first: "dragged",
 			dragged: [
 				{
-					lineUid: "merge-line:d4fb1bfd81219f79ece313a8:dragged",
+					lineUid: "interaction-line:d4fb1bfd81219f79ece313a8:dragged",
 					weight: 1,
 				},
 			],
 		},
 	];
 	config.items.reward.lines.push({
-		uid: "merge-line:d4fb1bfd81219f79ece313a8:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:d4fb1bfd81219f79ece313a8:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],
@@ -116,7 +119,7 @@ it("autonomous transport finds the return portal for the mover's home Space, not
 			spaceUid: "remote",
 		}),
 		position: {
-			x: 1,
+			x: 4,
 			y: 0,
 		},
 	});
@@ -192,7 +195,7 @@ it("completes a queued Move as a no-op when its only receiver destination is ful
 	expect(result.after.events.filter((event) => event.type === "job:completed")).toHaveLength(1);
 	expect(
 		result.after.events.some(
-			(event) => event.type === "item:moved" || event.type === "item:merged",
+			(event) => event.type === "item:moved" || event.type === "item:interacted",
 		),
 	).toBe(false);
 });

@@ -21,7 +21,7 @@ it.each([
 	(separateRolls) => {
 		const current = structuredClone(config);
 		const set = current.items.source.lines.find(
-			(line) => line.uid === current.items.source.merge![0].dragged?.[0].lineUid,
+			(line) => line.uid === current.items.source.interactions![0].dragged?.[0].lineUid,
 		)!.outcome![0];
 		if (separateRolls) {
 			const [reset, drop] = set.roll[0].outcome;
@@ -135,7 +135,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 		],
 	});
 	current.items.source.lines.find(
-		(line) => line.uid === current.items.source.merge![0].dragged?.[0].lineUid,
+		(line) => line.uid === current.items.source.interactions![0].dragged?.[0].lineUid,
 	)!.outcome = tableFn([
 		{
 			...output,

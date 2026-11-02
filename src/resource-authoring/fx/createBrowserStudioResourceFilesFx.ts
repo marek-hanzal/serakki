@@ -63,12 +63,6 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 				};
 			});
 		return {
-			types: [
-				"artwork",
-				"image",
-				"music",
-				"sfx",
-			],
 			importResourcesFx: (props) =>
 				Effect.gen(function* () {
 					if (props.files.length === 0 || props.files.length > ResourceImportLimit)

@@ -10,7 +10,7 @@ export const GraphFlowQuerySchema = GraphDiscoveryBoundsSchema.extend({
 		.array(
 			z.enum([
 				"line",
-				"merge",
+				"interaction",
 				"lifetime",
 				"interval",
 			]),

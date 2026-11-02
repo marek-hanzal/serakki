@@ -77,7 +77,7 @@ const detailSelectionSchema = z.discriminatedUnion("kind", [
 const viewSelectionSchema = z
 	.object({
 		viewRevision: counterSchema,
-		board: z.boolean(),
+		boardObservationRevision: counterSchema.nullable(),
 		detail: z
 			.object({
 				watchId: counterSchema,
@@ -86,7 +86,14 @@ const viewSelectionSchema = z
 			.strict()
 			.nullable(),
 	})
-	.strict();
+	.strict()
+	.refine(
+		({ viewRevision, boardObservationRevision }) =>
+			boardObservationRevision === null || boardObservationRevision <= viewRevision,
+		{
+			message: "Board observation must open no later than its containing view selection.",
+		},
+	);
 const playbackSchema = z
 	.object({
 		revision: counterSchema,
@@ -1038,6 +1045,7 @@ const boardPatchSchema = z.discriminatedUnion("kind", [
 				.optional(),
 			deliveries: GameViewSchema.shape.board.unwrap().shape.deliveries.optional(),
 			environment: GameViewSchema.shape.board.unwrap().shape.environment.optional(),
+			navigationNotice: GameViewSchema.shape.board.unwrap().shape.navigationNotice.optional(),
 		})
 		.strict(),
 ]);

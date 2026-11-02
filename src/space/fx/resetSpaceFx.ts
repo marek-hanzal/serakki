@@ -30,6 +30,7 @@ export const resetSpaceFx = Effect.fn("resetSpaceFx")(function* ({
 							space: targetSpace,
 							spaceUid,
 							removed: result.removed,
+							evacuation: result.evacuation,
 						},
 					},
 				] as const,

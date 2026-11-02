@@ -113,12 +113,13 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 
 it("keeps shadowed directional headers and receiver branch ownership distinct", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
-	const headers = facts.operations.filter((operation) => operation.kind === "merge");
+	const headers = facts.operations.filter((operation) => operation.kind === "interaction");
 	expect(headers).toHaveLength(3);
 	for (const header of headers) {
 		expect(
 			facts.edges.filter(
-				({ operationId, kind }) => operationId === header.id && kind !== "merge-target",
+				({ operationId, kind }) =>
+					operationId === header.id && kind !== "interaction-selector",
 			),
 		).toEqual([]);
 	}
@@ -126,19 +127,24 @@ it("keeps shadowed directional headers and receiver branch ownership distinct", 
 		facts.edges
 			.filter(
 				({ kind, operationId }) =>
-					kind === "merge-target" && headers.some(({ id }) => id === operationId),
+					kind === "interaction-selector" && headers.some(({ id }) => id === operationId),
 			)
-			.map(({ to }) => to),
+			.map(({ from, to, annotations }) => `${annotations.role}:${from}->${to}`)
+			.sort(),
 	).toEqual([
-		"item:B",
-		"item:B",
+		"source:item:A->item:A",
+		"source:item:B->item:A",
+		"source:item:C->item:A",
+		"source:item:D->item:A",
+		"target:item:A->item:B",
+		"target:item:A->item:B",
 	]);
 	const receiver = facts.operations.find(
 		(operation) =>
 			operation.kind === "line" &&
-			operation.execution?.type === "merge" &&
-			operation.execution.mergeOn === "received" &&
-			operation.execution.mergeBranch === "target",
+			operation.execution?.type === "interaction" &&
+			operation.execution.interactionOn === "receive" &&
+			operation.execution.interactionBranch === "target",
 	);
 	expect(receiver).toMatchObject({
 		owner: "item:A",

@@ -39,7 +39,7 @@ it("starts fresh Reaction randomness after same-definition Replace and preserves
 				runtime: settled.runtime,
 				facts: settled.facts,
 			});
-			expect(events.filter((event) => event.type === "item:merged")).toHaveLength(
+			expect(events.filter((event) => event.type === "item:interacted")).toHaveLength(
 				settled.attempts - 1,
 			);
 			const state = fromRuntimeFn({

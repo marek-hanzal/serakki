@@ -31,12 +31,12 @@ export const createItem = (id: string, x: number) => createTestItem(id, x);
 
 const previewState = vi.hoisted(
 	(): {
-		actorKinds: Map<string, "merge" | "move" | "reject" | "swap">;
+		actorKinds: Map<string, "interaction" | "move" | "reject" | "swap">;
 		kind: GameViewSchema.DragPreview["kind"];
 		reads: number;
 		readsByActorId: Map<string, number>;
 	} => ({
-		actorKinds: new Map<string, "merge" | "move" | "reject" | "swap">(),
+		actorKinds: new Map<string, "interaction" | "move" | "reject" | "swap">(),
 		kind: "move",
 		reads: 0,
 		readsByActorId: new Map<string, number>(),
@@ -409,6 +409,7 @@ export const mountController = ({
 			view: {
 				board: {
 					boardEpoch: 1,
+					navigationNotice: null,
 				},
 				drag,
 			},

@@ -24,7 +24,7 @@ Replace can cancel busy work. It needs no extra cell for the replacement itself,
 
 After **Replace** or **Remove**, later Self operations do nothing. **Replace → Move**, **Counter Add**, or **Order → Self** still address the retired original; they do not affect the fresh copy.
 
-Ordinary Item creation can still use the captured placement anchor. A configured Merge branch that loses its required participant instead rejects the entire interaction, even when the replacement uses the same definition.
+Ordinary Item creation can still use the captured placement anchor. A configured Apply / Receive branch that loses its required participant instead rejects the entire interaction, even when the replacement uses the same definition.
 
 ## Destruction and return capacity
 

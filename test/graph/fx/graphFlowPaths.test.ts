@@ -31,8 +31,8 @@ it("reports authored paths even when a later operation names an earlier consumed
 			A: itemFn("A", {
 				lines: [
 					{
-						uid: "merge-line:f96006943641dcb92b3ca990:target",
-						title: "target Merge",
+						uid: "interaction-line:f96006943641dcb92b3ca990:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -58,8 +58,8 @@ it("reports authored paths even when a later operation names an earlier consumed
 						],
 					},
 					{
-						uid: "merge-line:f96006943641dcb92b3ca990:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -84,24 +84,24 @@ it("reports authored paths even when a later operation names an earlier consumed
 						],
 					},
 				],
-				merge: [
+				interactions: [
 					{
-						uid: "merge:f96006943641dcb92b3ca990",
-						on: "dragged" as const,
+						uid: "interaction:f96006943641dcb92b3ca990",
+						on: "apply" as const,
 						first: "dragged",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "B",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:f96006943641dcb92b3ca990:dragged",
+								lineUid: "interaction-line:f96006943641dcb92b3ca990:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:f96006943641dcb92b3ca990:target",
+								lineUid: "interaction-line:f96006943641dcb92b3ca990:target",
 								weight: 1,
 							},
 						],

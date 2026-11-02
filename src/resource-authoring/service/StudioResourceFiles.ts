@@ -18,7 +18,6 @@ export namespace StudioResourceFiles {
 /** Host-selected preparation admits source files through the canonical project repository. */
 export namespace StudioResourceFiles {
 	export interface Service {
-		readonly types: readonly ResourceTypeSchema.Type[];
 		readonly replaceResourceFx: (props: {
 			readonly expectedRevision: number;
 			readonly projectId: string;

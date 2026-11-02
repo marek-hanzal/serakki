@@ -72,11 +72,11 @@ const operationDetailsFn = (
 			(line) => [
 				`line=${titleFn(line.title)}`,
 				`lineUid=${identityFn(line.lineUid)}`,
-				...(line.mergeUid === undefined
+				...(line.interactionUid === undefined
 					? []
 					: [
-							`mergeUid=${identityFn(line.mergeUid)}`,
-							`branch=${line.mergeBranch}`,
+							`interactionUid=${identityFn(line.interactionUid)}`,
+							`branch=${line.interactionBranch}`,
 							`Self=${line.selfItemUids === undefined ? "exact incoming Item" : line.selfItemUids.map((uid) => labelFn(`item:${uid}`)).join(" | ")}`,
 						]),
 				...(line.consumer === undefined
@@ -151,15 +151,15 @@ const operationDetailsFn = (
 		)
 		.with(
 			{
-				kind: "merge",
+				kind: "interaction",
 			},
-			(merge) => [
-				`on=${merge.on}`,
-				`first=${merge.first}`,
-				`draggedLines=${merge.draggedLineCount}`,
-				`targetLines=${merge.targetLineCount}`,
-				`ownership=${merge.ownership}`,
-				`additional outcomes=${merge.hasOutcomes}`,
+			(interaction) => [
+				`on=${interaction.on}`,
+				`first=${interaction.first}`,
+				`draggedLines=${interaction.draggedLineCount}`,
+				`targetLines=${interaction.targetLineCount}`,
+				`ownership=${interaction.ownership}`,
+				`additional outcomes=${interaction.hasOutcomes}`,
 			],
 		)
 		.with(
@@ -186,18 +186,16 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 	const subject = match(operation)
 		.with(
 			{
-				kind: "merge",
-				ownership: "receiver",
+				kind: "interaction",
 			},
-			(merge) =>
-				`${labelFn(merge.owner)} receives an incoming Item; outcomes belong to the two Line branches`,
-		)
-		.with(
-			{
-				kind: "merge",
-			},
-			(merge) => {
-				const target = match(merge)
+			(interaction) => {
+				const selector = match(interaction)
+					.with(
+						{
+							selectorType: "any",
+						},
+						() => "Any",
+					)
 					.with(
 						{
 							targetGroup: P.string,
@@ -210,8 +208,8 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 						},
 						({ target }) => labelFn(target),
 					)
-					.otherwise(() => "unknown target");
-				return `${labelFn(merge.owner)} + ${target}`;
+					.otherwise(() => "missing selector");
+				return `${labelFn(interaction.owner)} ${interaction.on === "apply" ? "applies to" : "receives from"} ${selector}`;
 			},
 		)
 		.otherwise((operation) => labelFn(operation.owner));
@@ -230,20 +228,20 @@ const edgeDetailsFn = (
 		.with(
 			"drop-target",
 			() =>
-				"Drop target: reference only; complete quantity placement precedes at most the first new Item Merge",
+				"Drop target: reference only; complete quantity placement precedes at most the first new Item Interaction",
 		)
 		.with(
 			"order-outcome",
 			() => "Order: one ordinary queue intent; nearest accepting candidate",
 		)
 		.with("move-outcome", () => "moves existing instance; not production")
-		.with("remove-outcome", () => "removes exact owner; not production")
+		.with("remove-outcome", () => "removes exact Self; not production")
 		.otherwise(() => undefined);
 	if (note !== undefined) metadata.push(note);
 	if (operation !== undefined) {
 		if (operation.owner !== edge.from && operation.owner !== edge.to)
 			metadata.push(`owner=${labelFn(operation.owner)}`);
-		if (operation.kind === "merge") {
+		if (operation.kind === "interaction") {
 			for (const [role, id] of [
 				[
 					"target",

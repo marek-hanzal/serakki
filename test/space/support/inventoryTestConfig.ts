@@ -10,7 +10,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 
@@ -135,14 +135,17 @@ export const inventoryTestConfigFn = () =>
 			warehouse: {
 				...constantConditions,
 				...itemFn("warehouse"),
-				merge: [
+				interactions: [
 					{
-						uid: "merge:3e2849d9c223f23d23cf083d",
-						on: "received" as const,
+						uid: "interaction:3e2849d9c223f23d23cf083d",
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
 						first: "dragged",
 						dragged: [
 							{
-								lineUid: "merge-line:3e2849d9c223f23d23cf083d:dragged",
+								lineUid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
 								weight: 1,
 							},
 						],
@@ -179,8 +182,8 @@ export const inventoryTestConfigFn = () =>
 						},
 					],
 					{
-						uid: "merge-line:3e2849d9c223f23d23cf083d:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -202,7 +205,7 @@ export const inventoryTestConfigFn = () =>
 														type: "inventory",
 														spaceUid: "room",
 													},
-													owner: "merge-target",
+													owner: "interaction-target",
 												},
 												enable: "condition:always",
 												disable: "condition:never",
@@ -232,24 +235,24 @@ export const inventoryTestConfigFn = () =>
 			upgrade: {
 				...constantConditions,
 				...itemFn("upgrade"),
-				merge: [
+				interactions: [
 					{
-						uid: "merge:82f1b99b32b4adbe37b2ef2a",
-						on: "dragged" as const,
+						uid: "interaction:82f1b99b32b4adbe37b2ef2a",
+						on: "apply" as const,
 						first: "dragged",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "warehouse",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:82f1b99b32b4adbe37b2ef2a:dragged",
+								lineUid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:82f1b99b32b4adbe37b2ef2a:target",
+								lineUid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
 								weight: 1,
 							},
 						],
@@ -257,8 +260,8 @@ export const inventoryTestConfigFn = () =>
 				],
 				lines: [
 					{
-						uid: "merge-line:82f1b99b32b4adbe37b2ef2a:target",
-						title: "target Merge",
+						uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -284,8 +287,8 @@ export const inventoryTestConfigFn = () =>
 						],
 					},
 					{
-						uid: "merge-line:82f1b99b32b4adbe37b2ef2a:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -377,12 +380,12 @@ export const enterInventoryFx = (ownerItemId: string) =>
 		return yield* readRuntimeFx();
 	});
 
-export const mergeInventoryItemsFx = (sourceItemId: string, targetItemId: string) =>
+export const applyReceiveInventoryItemsFx = (sourceItemId: string, targetItemId: string) =>
 	Effect.gen(function* () {
 		const runtime = yield* readRuntimeFx();
 		const source = runtime.items.find((item) => item.id === sourceItemId)!;
 		const target = runtime.items.find((item) => item.id === targetItemId)!;
-		return yield* mergeItemsFx({
+		return yield* applyReceiveItemsFx({
 			sourceItemId,
 			targetItemId,
 			sourceRevision: source.revision,

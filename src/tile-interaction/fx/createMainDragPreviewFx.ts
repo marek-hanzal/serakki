@@ -89,7 +89,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		drag: createMainDragPreviewFx.State,
 	) {
 		const factor = match(drag.previewKind)
-			.with(DropItemResultKind.Merge, () => 1.08)
+			.with(DropItemResultKind.Interaction, () => 1.08)
 			.with(
 				null,
 				DropItemResultKind.Ignored,

@@ -89,7 +89,7 @@ export const captureGamePresentationFactsFn = ({
 			)
 			.with(
 				{
-					type: "item:merged",
+					type: "item:interacted",
 					via: "move",
 				},
 				(event) => {

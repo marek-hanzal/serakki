@@ -112,7 +112,7 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 		from: "item:A",
 		direction: "both",
 		kinds: [
-			"merge-target",
+			"interaction-selector",
 		],
 		limit: 1,
 	};
@@ -274,7 +274,7 @@ it("requires explicit edge scope for deep discovery without restricting the inte
 						publishedGraph.discoveryFx({
 							...query,
 							kinds: [
-								"merge-target",
+								"interaction-selector",
 							],
 						}),
 					),

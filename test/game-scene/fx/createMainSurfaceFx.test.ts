@@ -210,6 +210,7 @@ const transition = (
 	spaceUidByInstance: Record<string, string> = {},
 ): GameViewSchema.Board => ({
 	boardEpoch: 0,
+	navigationNotice: null,
 	space,
 	spaceUid: spaceUidByInstance[space] ?? "home",
 	actors: [],

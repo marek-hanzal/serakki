@@ -140,6 +140,26 @@ it("counts group members once across nested material ownership and the direct Bo
 				group: "Stock",
 			} as const;
 			return {
+				anyPhysical: yield* queryFx({
+					origin: boardFn(),
+					candidates: "physical",
+					query: {
+						selector: {
+							type: "any",
+						},
+						distance: "spaces",
+					},
+				}),
+				anyBoard: yield* queryFx({
+					origin: boardFn(),
+					candidates: "board",
+					query: {
+						selector: {
+							type: "any",
+						},
+						distance: "any",
+					},
+				}),
 				physical: yield* queryFx({
 					origin: boardFn(),
 					candidates: "physical",
@@ -174,5 +194,11 @@ it("counts group members once across nested material ownership and the direct Bo
 	expect(selected.board.map(({ id }) => id)).toEqual([
 		"top",
 		"board-member",
+	]);
+	expect(selected.anyPhysical.map(({ id }) => id)).toEqual(snapshot.items.map(({ id }) => id));
+	expect(selected.anyBoard.map(({ id }) => id)).toEqual([
+		"top",
+		"board-member",
+		"outsider",
 	]);
 });

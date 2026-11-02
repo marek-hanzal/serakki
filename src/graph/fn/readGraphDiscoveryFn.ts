@@ -152,6 +152,14 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 			...match(annotations.selector)
 				.with(
 					{
+						type: "any",
+					},
+					() => ({
+						selectorType: "any",
+					}),
+				)
+				.with(
+					{
 						type: "group",
 					},
 					({ group }) => ({
@@ -393,7 +401,7 @@ export const readGraphDiscoveryFn = (
 				}),
 			);
 		}
-		if (operation.kind === "merge") {
+		if (operation.kind === "interaction") {
 			if (operation.target !== undefined) nodeIds.add(operation.target);
 		}
 	}

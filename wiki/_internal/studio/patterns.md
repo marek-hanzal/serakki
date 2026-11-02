@@ -1,6 +1,6 @@
 # What You Can Build
 
-Combine buildings into production chains, then let players prepare resources by hand through Merges and construct buildings from blueprints or direct recipes. A direct recipe can reward discovery with lower costs or shorter waits if authored that way. Pollution, disease, and other environmental effects can disrupt production, while friendly and hostile creatures move through the same Board and react to it: a wolf may eat sheep, or a bear may threaten a hive. Players can fight those threats through authored Merges. These systems can interact in one economy rather than separate minigames.
+Combine buildings into production chains, then let players prepare resources by hand through Apply/Receive interactions and construct buildings from blueprints or direct recipes. A direct recipe can reward discovery with lower costs or shorter waits if authored that way. Pollution, disease, and other environmental effects can disrupt production, while friendly and hostile creatures move through the same Board and react to it: a wolf may eat sheep, or a bear may threaten a hive. Players can fight those threats through authored Apply/Receive interactions. These systems can interact in one economy rather than separate minigames.
 
 ## Design from principles, not examples
 
@@ -12,13 +12,15 @@ For instance, a central objective could be represented by an Item with a finite 
 
 ## Navigation and Portals
 
-Hint: Space Outcome, Space Merge, Inventory Destination, Reset Space Outcome
+Hint: Space Outcome, Receive, Drop Self, Inventory Destination, Reset Space Outcome
 
-A Space outcome navigates the player to its selected instance. A Reset Space outcome rebuilds an instance without navigating. Receiver-owned Space Merge transports Items independently.
+A Space Outcome navigates the player; Reset Space rebuilds an instance without navigating. A Receive rule may author any ordinary Outcome. For Item transport, use its Dragged branch with Drop Self and an explicit destination, independently of navigation.
 
-- **Both:** Give a Line a Space outcome, expose it through a Production binding, and give its Item a receiver-owned Space Merge. Point both at the same named global Space or Inventory Space UID. Resetting the transport destination in that Merge would erase the moved Item.
-- **Player only:** Keep the Space outcome and omit receiver-owned Space Merge. The portal provides no general dragged-Item transport, as useful for equipment-restricted dungeons.
-- **Split route:** Deliberately give player and Items different destinations for a puzzle. Configure each return route separately.
+- **Both:** Expose a Space Outcome Line through Production, and give the portal a Receive rule selecting the incoming Item, Group or explicit Any. Its Dragged Line uses Drop Self to the same global Space or the exact target-owned Inventory. Resetting that destination afterward would erase the moved Item.
+- **Player only:** Keep navigation without a general Receive transport rule. Incoming Items still follow ordinary Apply/Receive selection and caller policy.
+- **Split route:** Give navigation and Item transport different explicit destinations, and author each return route separately.
+
+Explicit global/Inventory/Previous Drop without coordinates starts nearest-free placement at the actual destination geometry center. Portals and their Lines never identify an implicit return anchor. Ordinary arrival does not execute Receive again.
 
 ## Adventure Scenes: Switches, Doors and Time Travel
 
@@ -44,9 +46,9 @@ There is no Interval work duration, Job or Board progress bar. A missing Conditi
 
 ## Wandering Through Portals
 
-Hint: Move Outcome, Interval, Space Merge, Inventory Destination, Item States
+Hint: Move Outcome, Interval, Receive rule, Inventory Destination, Item States
 
-A creature can cross Spaces without a scripted spawn: let its interval Move land on a portal whose Space Merge transports it. The same instance can return through another portal. A Ghost may bump into a haunted castle's exit Door and emerge outside; give the castle entrance a Space Merge back to its named global interior or instance-owned Inventory. Movement distance and Board layout determine whether the Ghost can reach each portal, but Move does not guarantee when it will.
+A creature can cross Spaces without a scripted spawn: let its interval Move land on a portal whose Receive rule transports it. The same instance can return through another portal. A Ghost may bump into a haunted castle's exit Door and emerge outside; give the castle entrance a Receive rule back to its named global interior or instance-owned Inventory. Movement distance and Board layout determine whether the Ghost can reach each portal, but Move does not guarantee when it will.
 
 An Unlocked Door can let both player and Ghost leave; a Locked Door variant can omit Item transport. Let the player use an ordinary exit Line or consume a Key to lock the Door before leaving. If they leave it unlocked, the Ghost may follow later. Provide an unlock route if return access matters.
 
@@ -58,22 +60,22 @@ A Gateway can offer portals to farms, mines, shops, or tents. For a variable far
 
 ## Containers and Inventories
 
-Hint: Inventory and Previous Space outcomes, Space Merge, Board Space, Move Outcome
+Hint: Inventory and Previous Space outcomes, Receive rule, Board Space, Move Outcome
 
 1. Give the container a Line with a Space outcome targeting Inventory and a Space, then add a zero-duration Default Production binding to it; this opens its own room.
 2. Put an exit Item in that Space with a `space: "previous"` Line outcome and its own Default Production binding to return the player.
-3. Give the container a receiver-owned Space Merge targeting Inventory with the same Space, so dragged Items enter that room.
-4. Give the exit Item a receiver-owned Space Merge to Previous Space, so dragged Items can leave. Without previous navigation, player return does nothing and Item transport rejects the drop.
+3. Give the container a Receive rule with an explicit Item/Group/Any incoming selector. Its Dragged branch references a Line with Drop Self into the target-owned Inventory using the same Space.
+4. Give the exit Item a Receive rule with the intended incoming selector and a Dragged Drop Self to Previous Space. Without previous navigation, player return does nothing and Item transport rejects the drop.
 
-A Caravan or mischievous Chest can wander with interval Move while its instance keeps the same Inventory and contents. A collision Merge that destroys the owner also destroys its Inventory recursively.
+A Caravan or mischievous Chest can wander with interval Move while its instance keeps the same Inventory and contents. A collision Apply/Receive interaction that destroys the owner also destroys its Inventory recursively.
 
 ## Rooms, Dungeons, and Minigames
 
-Hint: Board Space, Reset Space Outcome, Merge, Lifetime
+Hint: Board Space, Reset Space Outcome, Apply/Receive interaction, Lifetime
 
-Build a dungeon from addressed Spaces with distinct Spaces, sizes, puzzles, and portals. It need not be an Inventory: fixed addresses allow revisits. Since `Previous Space` remembers only the last navigation, a multi-Space dungeon's final exit needs the outside world's fixed address; give dragged Items a Space Merge there if they should leave too.
+Build a dungeon from addressed Spaces with distinct Spaces, sizes, puzzles, and portals. It need not be an Inventory: fixed addresses allow revisits. Since `Previous Space` remembers only the last navigation, a multi-Space dungeon's final exit needs the outside world's fixed address; author a Receive rule on the exit selecting the intended incoming Items, with Dragged Drop Self if they should leave too.
 
-For a key puzzle, route the player through a portal Line while its Space Merge sends the dragged Key elsewhere. Provide paths for them to reunite at a Chest opened by directional Merge. If its loot is in an Inventory, give that room an exit for both player and Items as described under Containers and Inventories.
+For a key puzzle, route the player through a portal Line while its Receive rule sends the dragged Key elsewhere. Provide paths for them to reunite at a Chest opened by Apply rule. If its loot is in an Inventory, give that room an exit for both player and Items as described under Containers and Inventories.
 
 A Chest or loot-carrying creature can wander with Move, turning a fixed puzzle into an interception problem; its Inventory stays with that instance.
 
@@ -93,7 +95,7 @@ Build an economy as a network of producers: a mine supplies ore and a coal sourc
 
 ## Alternative Production Routes
 
-Hint: Line Inputs, Runtime, Item Outcomes, Directional Merge, Lifetime
+Hint: Line Inputs, Runtime, Item Outcomes, Directional Apply/Receive interaction, Lifetime
 
 Give one producer several Lines for the same product with different inputs and equipment cycles, then bind each through Production with its intended duration. A mine's slower route can consume a Candle; its faster route can consume a lit Lantern and return an Empty Lantern. Another recipe refills the Lantern, while an unused lit Lantern can go out through its Lifetime response. The player chooses simpler preparation or faster production with upkeep.
 
@@ -107,63 +109,63 @@ Tiers are an optional authoring convention, not an engine rank. Ordinary work mi
 
 ## Item-Based Quests
 
-Hint: Item Line, Material Input, Item Outcome, Directional Merge
+Hint: Item Line, Material Input, Item Outcome, Directional Apply/Receive interaction
 
 There is no dedicated Quest system. A Quest Item can offer a Production binding whose Line requires the requested goods and produces rewards on completion. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
 
-## Merge-Based Resource Bundles
+## Apply/Receive interaction-Based Resource Bundles
 
-Hint: Explicit Merge, Target Replacement, Line Outcome, Board Capacity
+Hint: Explicit Apply/Receive interaction, Target Replacement, Line Outcome, Board Capacity
 
-Merges can form upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a Wood Stack. Since Items do not stack automatically, bundles free Board cells and act as higher-value resources. Give each bundle a Production binding to a Line that splits it again; authors choose how many tiers and which producers accept them. Splitting needs room for every component.
+Apply/Receive interactions can form upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a Wood Stack. Since Items do not stack automatically, bundles free Board cells and act as higher-value resources. Give each bundle a Production binding to a Line that splits it again; authors choose how many tiers and which producers accept them. Splitting needs room for every component.
 
 ## Perishable Supply and Packaging
 
-Hint: Lifetime, Item Termination, Directional Merge, Target Replacement
+Hint: Lifetime, Item Termination, Directional Apply/Receive interaction, Target Replacement
 
-Perishability belongs to the authored Item state. A one-shot Lifetime Line can explicitly Remove goods and create spoiled variants; packaging through Merge can give the new state a longer Lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
+Perishability belongs to the authored Item state. A one-shot Lifetime Line can explicitly Remove goods and create spoiled variants; packaging through Apply/Receive interaction can give the new state a longer Lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
 
 ## Preservation as Item States
 
 Hint: Lifetime, Cooling, Refrigeration, Packaging, Item State
 
-Lifetime has no Enable/Disable filter or proximity-based pause. Model preservation through explicit Item states: a Merge can turn raw food into a chilled or packaged variant with a longer Lifetime or no timer. Give each state its own intended ending Line references. This creates the new state's normal lifecycle; do not describe it as suspending and later resuming the old Item's remaining freshness. A Condition on an ending Line controls that result, not the countdown itself.
+Lifetime has no Enable/Disable filter or proximity-based pause. Model preservation through explicit Item states: an Apply/Receive interaction can turn raw food into a chilled or packaged variant with a longer Lifetime or no timer. Give each state its own intended ending Line references. This creates the new state's normal lifecycle; do not describe it as suspending and later resuming the old Item's remaining freshness. A Condition on an ending Line controls that result, not the countdown itself.
 
 ## Hands-On Crafting Chains
 
-Hint: Directional Merge, Source Action, Target Replacement, Item Outcome
+Hint: Directional Apply/Receive interaction, Source Action, Target Replacement, Item Outcome
 
-Build a manual recipe as a sequence of Item states and directional Merges. For a stew, the player gathers wood, lights a prepared hearth, heats a water-filled pot, chops harvested vegetables on a cutting board, and adds them with meat obtained by hunting. Each step can consume an ingredient and replace the receiving Item with its next state; reusable tools can survive. The intermediate Items make preparation, order, and required supplies visible on the Board. A Lifetime timer can schedule a later change, or a Production binding can supply work time when cooking should require a Job.
+Build a manual recipe as a sequence of Item states and Apply rules. For a stew, the player gathers wood, lights a prepared hearth, heats a water-filled pot, chops harvested vegetables on a cutting board, and adds them with meat obtained by hunting. Each step can consume an ingredient and replace the receiving Item with its next state; reusable tools can survive. The intermediate Items make preparation, order, and required supplies visible on the Board. A Lifetime timer can schedule a later change, or a Production binding can supply work time when cooking should require a Job.
 
 ## Triggered Production Bursts
 
-Hint: Directional Merge, Target Replacement, Interval, Weighted Outcome Sets, Lifetime
+Hint: Directional Apply/Receive interaction, Target Replacement, Interval, Weighted Outcome Sets, Lifetime
 
 A one-time payment can turn an Item into a temporary producer. In Serakki, dragging a Coin onto Well With Beer creates Wishing Well With Beer: its Interval Line draws weighted beer-related outputs, while its one-shot Lifetime Line explicitly Removes the temporary Well and creates an Empty Well. The same pattern suits a ritual, festival, or reward fountain; duration and weights shape the event.
 
 ## Autonomous Behavior
 
-Hint: Interval, Move Outcome, Directional Merge, Distance Query
+Hint: Interval, Move Outcome, Directional Apply/Receive interaction, Distance Query
 
-Use a weighted pool of local Lines in `interval.lines`, Move Outcomes, named Conditions and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger the Wolf's matching directional Merge to produce bones or meat. Other Lines can react to nearby Items without a collision.
+Use a weighted pool of local Lines in `interval.lines`, Move Outcomes, named Conditions and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger the Wolf's matching Apply rule to produce bones or meat. Other Lines can react to nearby Items without a collision.
 
 Tune encounters through Interval, candidate-reference weights, Move distance, and Board layout. A Move randomly chooses among eligible cells; weighting its Interval reference does not favor a particular target, and it may find no destination at all. Check the scenario on a live Board, and give essential encounters a deliberate route or player action instead of relying on a lucky collision.
 
 ## Temporary Containment
 
-Hint: Directional Merge, Target Replacement, Lifetime, Item Termination
+Hint: Directional Apply/Receive interaction, Target Replacement, Lifetime, Item Termination
 
-A trap can buy time without removing a threat permanently. In Serakki, a Ghost merged onto an Empty Bed becomes a Haunted Bed, whose Lifetime Line explicitly Removes the Haunted Bed and creates the Ghost and Bed. A Bed With Teddy Bear holds the Ghost longer before releasing both. The prepared target determines the length of the safe window; the player still needs a plan for what escapes later. Move can make such an encounter happen when the wandering source lands on a matching target.
+A trap can buy time without removing a threat permanently. In Serakki, a Ghost applied to an Empty Bed becomes a Haunted Bed, whose Lifetime Line explicitly Removes the Haunted Bed and creates the Ghost and Bed. A Bed With Teddy Bear holds the Ghost longer before releasing both. The prepared target determines the length of the safe window; the player still needs a plan for what escapes later. Move can make such an encounter happen when the wandering source lands on a matching target.
 
 ## Cascading Consequences
 
-Hint: Directional Merge, Move Outcome, Item Outcome, Lifetime, Weighted Interval Lines, Rules
+Hint: Directional Apply/Receive interaction, Move Outcome, Item Outcome, Lifetime, Weighted Interval Lines, Rules
 
-One interaction can solve an immediate problem and create a delayed one. In Serakki, a Bear merged onto a Beehive becomes Bear Chased By Bees; its Lifetime Line can explicitly Remove that state and create a Sick Bear. A lower-weight interval Line can emit Disease, unlocking sickness behavior in nearby Sheep; eventual remains occupy the Board too. The Bear's Move may trigger its Beehive Merge through collision. A treatment Line or hand-crafted herb cure can contain the resulting disease.
+One interaction can solve an immediate problem and create a delayed one. In Serakki, a Bear applied to a Beehive becomes Bear Chased By Bees; its Lifetime Line can explicitly Remove that state and create a Sick Bear. A lower-weight interval Line can emit Disease, unlocking sickness behavior in nearby Sheep; eventual remains occupy the Board too. The Bear's Move may trigger its Beehive Apply/Receive interaction through collision. A treatment Line or hand-crafted herb cure can contain the resulting disease.
 
 ## Primitive Combat and Wounded States
 
-Hint: Directional Merge, Target Replacement, Lifetime, Weighted Ending Lines
+Hint: Directional Apply/Receive interaction, Target Replacement, Lifetime, Weighted Ending Lines
 
 Combat can be an authored interaction rather than a separate system. A reusable Sword can replace a Bear with a Wounded Bear, changing its behavior and threat while preserving the Sword. Give the wounded state finite Lifetime and weighted local Line references in `lifetime.lines`: one may produce rotten meat, another may recreate a healthy Bear. Each ending Line explicitly Removes the wounded state before creating its result. Separate Item states express the injury and recovery.
 
@@ -193,7 +195,7 @@ Hint: graph_search, graph_connections, graph_operations, graph_path, graph_flow,
 
 Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords/aliases. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations without a root node, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Line definitions expose `enableConditionUid` and `disableConditionUid`. Production-backed operations separately expose `showConditionUid`, `hideConditionUid`, Default and base duration from their consumer. Reaction-backed operations expose `reactionTitle`, `reactionConditionUid` and `trigger: "condition"`; their exact use combines the Reaction UID with the candidate Line UID and retains that candidate's authored weight, without timing or Default. Follow their `reaction-condition` reference to the exact Item-local trigger. An unbound definition has no execution timing, Default or visibility settings. Compact summaries distinguish the definition's `lineUid` from optional `consumer` and `executionUid`; operation references remain opaque and snapshot-bound. The `line-condition` edges retain the exact gate in `conditionField`; follow `condition-ruleset` and `rule-reference` to inspect Item queries. Graph does not evaluate these gates or invent direct Line-to-Item edges. Lifetime has no enable boolean filter or inline rules. Production Influences add `line-influence` reference edges with zero-based `influenceIndex`; pass the complete owner-qualified Influence node ID returned by discovery as `participant`, with `role: "reference"`, to find its uses. Follow `influence-condition` and `condition-ruleset` for requirements. Graph never determines Influence activity or effective duration.
 
-Outcome sets and leaves each bind required `enable`/`disable` Condition UIDs. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Merge, including Lifetime reactions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Pass the complete owner-qualified Condition node ID returned by discovery as `participant`, with `role: "reference"`, to discover owners, then follow the shared Condition/RuleSet relationships for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains duration and candidate Line references, without inline rules.
+Outcome sets and leaves each bind required `enable`/`disable` Condition UIDs. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Apply/Receive interaction, including Lifetime reactions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Pass the complete owner-qualified Condition node ID returned by discovery as `participant`, with `role: "reference"`, to discover owners, then follow the shared Condition/RuleSet relationships for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains duration and candidate Line references, without inline rules.
 
 `graph_path` follows structural relationships, potentially through a shared owner or backwards along a production edge. `graph_flow` instead binds each directed source/output step to the same operation and exposes its scoped rules, scheduling context and stochastic facts. Neither evaluates inventory, rule satisfaction, consumption state or gameplay feasibility. Disabled operations, zero-chance branches and missing references remain inspectable. A Move outcome moves an existing instance, so output participation does not by itself prove production.
 
@@ -213,7 +215,7 @@ No-match after interrupted exploration is `unknown`, never proof of absence. Eve
 
 Discovery returns compact facts and exact identities without authored configuration bodies. Pass selected opaque operation references unchanged to `graph_operations_json({ operationIds, revision, snapshotId })`; it hydrates 1–20 references, deduplicates repeated ones and reports missing ones. Never decode references into source positions. For complete Items use `items_json`; pair an owner Item UID with a `lineUid` for `item_lines_json`, comparing revisions before combining reads.
 
-Group selectors expand each authored material, Merge target or Rule mention into concrete Item-definition participants. Edges retain `group` metadata and exact source provenance; a Merge summary uses `targetGroup` instead of claiming one exact `target`. The operation and its output occurrences still count once. This describes accepted definition memberships, not runtime witnesses or consumption eligibility. SQL's `item_groups` and the selector columns on `line_inputs`/`merges` expose the same distinction without multiplying authored rows.
+Group selectors expand each authored material, Apply/Receive interaction target or Rule mention into concrete Item-definition participants. Edges retain `group` metadata and exact source provenance; an Apply/Receive interaction summary uses `targetGroup` instead of claiming one exact `target`. The operation and its output occurrences still count once. This describes accepted definition memberships, not runtime witnesses or consumption eligibility. SQL's `item_groups` and the selector columns on `line_inputs`/`interactions` expose the same distinction without multiplying authored rows.
 
 ## Auditing Authored Item Facts
 
@@ -229,15 +231,15 @@ Use graph discovery for broad questions such as where an Item can be found, what
 
 ## Reading Interaction Stories
 
-Hint: Merge, Outcome, Downstream Paths
+Hint: Apply/Receive interaction, Outcome, Downstream Paths
 
-For questions about Item interactions, start with directional Merges, then inspect the surrounding graph for participant effects, replacements, outcomes, and downstream paths. Use the graph tools to gather that context yourself and answer broad requests such as “Tell me Fawn's stories” in one coherent response, without asking the user for narrower queries. Preserve conditions and alternatives: an authored possibility is not an observed gameplay event.
+For questions about Item interactions, start with Apply rules, then inspect the surrounding graph for participant effects, replacements, outcomes, and downstream paths. Use the graph tools to gather that context yourself and answer broad requests such as “Tell me Fawn's stories” in one coherent response, without asking the user for narrower queries. Preserve conditions and alternatives: an authored possibility is not an observed gameplay event.
 
 # Weird Stuff (Intended)
 
 ## Spaces and Inventories
 
-Hint: Space Outcome, Space Merge, Rules
+Hint: Space Outcome, Receive rule, Rules
 
 Outcomes can choose weighted Space or Inventory destinations subject to Rules or material inputs. Since player and Item routes are independent, a dungeon can bar equipment, a black hole can admit Items but not players, or one portal can send each to a different Space. Use these primitives for mazes, searches, and puzzles.
 

@@ -18,6 +18,7 @@ export const transition = (sequence: number, space: string, reset = false): Game
 		hints: [],
 		board: {
 			boardEpoch,
+			navigationNotice: null,
 			space,
 			spaceUid: space,
 			actors: [],

@@ -49,7 +49,7 @@
 		"src/item-definition",
 		"src/item-location",
 		"src/item-placement",
-		"src/item-merge",
+		"src/item-apply-receive",
 		"src/space-action",
 		"src/production-condition",
 		"src/production-delivery",

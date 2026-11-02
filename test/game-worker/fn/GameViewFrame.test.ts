@@ -13,6 +13,7 @@ const boardFn = (count: number): GameViewSchema.Board => ({
 	boardEpoch: 1,
 	space: "space",
 	spaceUid: "space",
+	navigationNotice: null,
 	deliveries: [],
 	environment: {
 		atmosphereUid: null,

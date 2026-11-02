@@ -5,7 +5,7 @@ Read a complete topic or selected line ranges. This overview is the default for 
 | Call | When to read it |
 | --- | --- |
 | `knowledge({ topic: "authoring" })` | Saved Item patches, multi-Item and Line batches, Space cells and Atmospheres, Notes, resource deletion and external-file Refresh. Includes guarded write examples. |
-| `knowledge({ topic: "gameplay" })` | Engine primitives and concrete payloads: weighted movement, directional Merges, containers, remote markers and self-retiring interval Lines. |
+| `knowledge({ topic: "gameplay" })` | Engine primitives and concrete payloads: weighted movement, directional Apply/Receive interactions, containers, remote markers and self-retiring interval Lines. |
 | `knowledge({ topic: "patterns" })` | Designing combined systems: routes, economies, puzzles, combat and environmental consequences; graph discovery. |
 | `knowledge({ topic: "board" })` | Running and proving behavior on the live Board: navigation, instance identities, queue dispatch, adaptive fixtures and failure recovery. |
 

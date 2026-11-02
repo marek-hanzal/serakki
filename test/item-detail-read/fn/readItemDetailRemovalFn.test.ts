@@ -31,7 +31,7 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 			remainingDurationMs: 0,
 		},
 		revision: "terminal-revision",
-		mergeSequence: 7,
+		interactionSequence: 7,
 		item: {
 			...owner.item,
 			description: "Final authored description",

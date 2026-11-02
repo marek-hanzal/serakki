@@ -15,12 +15,12 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
    | Stone | 1 | 1 | Close |
 
 3. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Choose **Item → House**.
-4. Open **Behavior → Merges**, click **Enable**, and use these settings:
+4. Open **Behavior → Apply / Receive**, click **Enable**, and use these settings:
 
    | Field | Choose |
    | --- | --- |
-   | Interaction owner | When dragged |
-   | Merge with | Item → Foundation |
+   | Interaction | Apply |
+   | Apply to | Item → Foundation |
    | Run first | Target Item |
    | Branch | Target Item |
 
@@ -34,6 +34,6 @@ Place a Foundation, two Wood, and one Stone. Keep the materials in the Foundatio
 
 The three materials disappear, the House appears, and the Hammer survives. Try with one Wood missing: nothing is spent. Add it and drag again.
 
-> **Pitfall:** Direction matters: drag Hammer onto Foundation. If you configured an empty Dragged Item branch, use **Clear branch**; an empty configured branch blocks the Merge.
+> **Pitfall:** Direction matters: drag Hammer onto Foundation. If you configured an empty Dragged Item branch, use **Clear branch**; an empty configured branch blocks the Apply / Receive.
 
 Next: [Outcomes](../outcomes.md) · [Lines and actions](../gameplay.md)

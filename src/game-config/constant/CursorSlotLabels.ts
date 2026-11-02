@@ -9,7 +9,7 @@ export const CursorSlotLabels = {
 	wait: "Wait cursor",
 	pan: "Pan cursor",
 	drag: "Drag cursor",
-	"drag-merge": "Merge cursor",
+	"drag-apply-receive": "Apply / Receive cursor",
 	"drag-swap": "Swap cursor",
 	blocked: "Blocked cursor",
 	"edge-left": "Scroll left cursor",

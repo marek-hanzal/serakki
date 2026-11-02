@@ -257,7 +257,7 @@ it("admits session bootstrap without a document identity and binds Welcome befor
 	}
 });
 
-it("pins exact non-ASCII and unpaired-surrogate account IDs and merges Request/init headers without accepting overrides", async () => {
+it("pins exact non-ASCII and unpaired-surrogate account IDs and interactions Request/init headers without accepting overrides", async () => {
 	const fixture = await createBrowserAccountFixtureFn("účet\ud800");
 	try {
 		const { readEntitlementsFn } = await import("~/entitlement/serverfn/readEntitlementsFn");

@@ -2,7 +2,7 @@ import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
-/** Names the authored selection without choosing a representative member for a Group. */
+/** Names the authored selection without choosing a representative definition for Group or Any. */
 export const readSelectorLabelFn = ({
 	selector,
 	items,
@@ -13,6 +13,12 @@ export const readSelectorLabelFn = ({
 	readonly emptyLabel?: string;
 }): string =>
 	match(selector)
+		.with(
+			{
+				type: "any",
+			},
+			() => "Any",
+		)
 		.with(
 			{
 				type: "item",

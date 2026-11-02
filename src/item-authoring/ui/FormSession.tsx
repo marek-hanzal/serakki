@@ -44,7 +44,7 @@ export const FormSession = ({
 	inputIndex,
 	ruleIndex,
 	whenIndex,
-	mergeIndex,
+	interactionIndex,
 	outcomeSetIndex,
 	outcomeRollIndex,
 	outcomeIndex,
@@ -102,7 +102,7 @@ export const FormSession = ({
 			inputIndex,
 			ruleIndex,
 			whenIndex,
-			mergeIndex,
+			interactionIndex,
 			outcomeSetIndex,
 			outcomeRollIndex,
 			outcomeIndex,
@@ -121,7 +121,7 @@ export const FormSession = ({
 			inputIndex,
 			ruleIndex,
 			whenIndex,
-			mergeIndex,
+			interactionIndex,
 			outcomeSetIndex,
 			outcomeRollIndex,
 			outcomeIndex,
@@ -205,7 +205,7 @@ export const FormSession = ({
 							actions={match(sectionId)
 								.with(
 									"production",
-									"merges",
+									"interactions",
 									"lifetime",
 									"interval",
 									(capability) => (

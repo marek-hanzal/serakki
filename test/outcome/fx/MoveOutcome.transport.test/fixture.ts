@@ -77,14 +77,17 @@ export const createConfigFn = (
 				...base.items.reward,
 				uid: "portal",
 				title: "Portal",
-				merge: [
+				interactions: [
 					{
-						uid: "merge:a01e0ea11341be0232ac5a5d",
-						on: "received" as const,
+						uid: "interaction:a01e0ea11341be0232ac5a5d",
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
 						first: "dragged",
 						dragged: [
 							{
-								lineUid: "merge-line:a01e0ea11341be0232ac5a5d:dragged",
+								lineUid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
 								weight: 1,
 							},
 						],
@@ -93,8 +96,8 @@ export const createConfigFn = (
 				lines: [
 					...[
 						{
-							uid: "merge-line:a01e0ea11341be0232ac5a5d:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -118,7 +121,7 @@ export const createConfigFn = (
 															},
 															(inventory) => ({
 																...inventory,
-																owner: "merge-target" as const,
+																owner: "interaction-target" as const,
 															}),
 														)
 														.otherwise(() => space),

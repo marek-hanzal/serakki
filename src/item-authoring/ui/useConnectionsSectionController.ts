@@ -31,12 +31,12 @@ const Filters = [
 		value: "all",
 	},
 	{
-		label: "Merges into",
-		value: "merges-into",
+		label: "Applies to",
+		value: "applies-to",
 	},
 	{
-		label: "Accepts merge from",
-		value: "accepts-merge",
+		label: "Receives from",
+		value: "receives-from",
 	},
 	{
 		label: "Required by",

@@ -3,7 +3,7 @@ import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
 import type { InputContextError } from "~/production-input/error/InputContextError";
-import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
+import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
@@ -13,7 +13,7 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Random } from "effect";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
 import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
-import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
+import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
@@ -40,19 +40,19 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
 import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
-import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
-import { makeMergeRandomFx } from "~/item-merge/fx/makeMergeRandomFx";
-import { readMergeVisitKeyFn } from "~/item-merge/fn/readMergeVisitKeyFn";
+import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
+import { readInteractionVisitKeyFn } from "~/item-apply-receive/fn/readInteractionVisitKeyFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
 	| AtmosphereTransitionError
-	| MergeUnavailableError
+	| InteractionUnavailableError
 	| DropTargetReferenceError
 	| OrderReferenceError
 	| OrderUnavailableError
@@ -78,31 +78,31 @@ type MoveOutcomeError =
 	| JobNotReadyError
 	| JobQueueFullError
 	| SpaceNotFoundError
-	| ItemOutcomeMergeUnavailableError;
+	| ItemOutcomeInteractionUnavailableError;
 
-/** Picks one legal Board cell uniformly, then uses canonical movement or directional merge settlement. */
+/** Picks one legal Board cell uniformly, then uses canonical movement or directional interaction settlement. */
 export const applyMoveOutcomeFx: (props: {
 	readonly outcome: ResolvedOutcome.Move;
 	readonly runtime: RuntimeSchema.Type;
-	readonly visitedMerges?: ReadonlySet<string>;
+	readonly visitedInteractions?: ReadonlySet<string>;
 }) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
-	GameConfigFx | RuntimeFx | MergeRuntimeFx
+	GameConfigFx | RuntimeFx | InteractionRuntimeFx
 > = Effect.fn("applyMoveOutcomeFx")(function* ({
 	outcome,
 	runtime,
-	visitedMerges = new Set<string>(),
+	visitedInteractions = new Set<string>(),
 }: {
 	readonly outcome: ResolvedOutcome.Move;
 	readonly runtime: RuntimeSchema.Type;
-	readonly visitedMerges?: ReadonlySet<string>;
+	readonly visitedInteractions?: ReadonlySet<string>;
 }) {
 	const source = runtime.items.find(
 		(item): item is BoardRuntimeItemSchema.Type =>
 			item.id === outcome.ownerItemId && item.location.scope === "board",
 	);
-	// A held identity remains in its canonical cell and can still receive merges.
+	// A held identity remains in its canonical cell and can still receive interactions.
 	// Suppress its own Move before spending cascade allowance or gameplay randomness.
 	if (source?.movementHoldId !== undefined)
 		return {
@@ -115,11 +115,11 @@ export const applyMoveOutcomeFx: (props: {
 			applyMoveOutcomeFx({
 				outcome,
 				runtime,
-				visitedMerges,
+				visitedInteractions,
 			}),
 		);
 	// Exhaustion stops only further Move evaluations. The already admitted
-	// merge and its remaining non-Move outcomes still settle atomically.
+	// interaction and its remaining non-Move outcomes still settle atomically.
 	if (!(yield* admitMoveFx))
 		return {
 			runtime,
@@ -178,27 +178,16 @@ export const applyMoveOutcomeFx: (props: {
 							location,
 						},
 					];
-		const sourceRuleIndex =
-			source.item.merge?.findIndex(
-				(rule) =>
-					rule.on === "dragged" &&
-					selectItemsFn({
-						items: [
-							target.item,
-						],
-						selector: rule.target,
-					}).length > 0,
-			) ?? -1;
-		const receiverOwned = sourceRuleIndex < 0;
-		const ruleIndex = receiverOwned
-			? (target.item.merge?.findIndex((rule) => rule.on === "received") ?? -1)
-			: sourceRuleIndex;
-		const rule = receiverOwned
-			? target.item.merge?.[ruleIndex]
-			: source.item.merge?.[ruleIndex];
+		const selected = readInteractionRuleFn({
+			source: source.item,
+			target: target.item,
+		});
+		const rule = selected?.rule;
+		const ruleIndex = selected?.index ?? -1;
+		const receiverOwned = rule?.on === "receive";
 		return rule === undefined ||
-			visitedMerges.has(
-				readMergeVisitKeyFn({
+			visitedInteractions.has(
+				readInteractionVisitKeyFn({
 					source,
 					target,
 					rule,
@@ -220,7 +209,7 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [],
 		};
-	// Draw without replacement. A selector match can still fail canonical Merge
+	// Draw without replacement. A selector match can still fail canonical Apply/Receive
 	// admission (such as a busy owner); retry the remaining cells so every
 	// executable destination has the same eventual probability.
 	while (candidates.length > 0) {
@@ -264,20 +253,20 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 		});
 		const rule = selected.receiverOwned
-			? target.item.merge?.[selected.ruleIndex ?? -1]
-			: source.item.merge?.[selected.ruleIndex ?? -1];
+			? target.item.interactions?.[selected.ruleIndex ?? -1]
+			: source.item.interactions?.[selected.ruleIndex ?? -1];
 		if (rule === undefined) continue;
-		const merge = yield* MergeRuntimeFx;
-		const merged = yield* makeMergeRandomFx({
-			program: merge.applyFx({
+		const interaction = yield* InteractionRuntimeFx;
+		const interacted = yield* makeInteractionRandomFx({
+			program: interaction.applyFx({
 				rule,
 				ruleIndex: selected.ruleIndex ?? -1,
 				runtime,
 				source,
 				target,
-				visitedMerges: new Set([
-					...visitedMerges,
-					readMergeVisitKeyFn({
+				visitedInteractions: new Set([
+					...visitedInteractions,
+					readInteractionVisitKeyFn({
 						source,
 						target,
 						rule,
@@ -294,12 +283,12 @@ export const applyMoveOutcomeFx: (props: {
 				ItemStatefulError: () => Effect.succeed(undefined),
 				JobOwnerBusyError: () => Effect.succeed(undefined),
 				DropDestinationUnavailableError: (error) =>
-					rule.on === "received" ? Effect.succeed(undefined) : Effect.fail(error),
+					rule.on === "receive" ? Effect.succeed(undefined) : Effect.fail(error),
 			}),
 		);
-		if (merged === undefined) continue;
+		if (interacted === undefined) continue;
 		return {
-			runtime: merged.runtime,
+			runtime: interacted.runtime,
 			facts: [
 				{
 					type: GameEventEnumSchema.enum.ItemMoved,
@@ -309,18 +298,18 @@ export const applyMoveOutcomeFx: (props: {
 					location: selected.location,
 				},
 				{
-					type: GameEventEnumSchema.enum.ItemMerged,
+					type: GameEventEnumSchema.enum.ItemInteracted,
 					space: source.location.space,
 					sourceItemId: source.id,
 					sourceItemUid: source.item.uid,
 					targetItemId: target.id,
 					targetItemUid: target.item.uid,
 					targetLocation: target.location,
-					mergeUid: rule.uid,
+					interactionUid: rule.uid,
 					on: rule.on,
 					via: "move",
 				},
-				...merged.facts,
+				...interacted.facts,
 			] satisfies EngineFact[],
 		};
 	}

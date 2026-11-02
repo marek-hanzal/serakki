@@ -7,11 +7,13 @@
 | Action | What to try |
 | --- | --- |
 | Click an Item | Open its detail, or run its configured main action. |
-| Drag one Item onto another | Try a Merge. Direction matters: a key onto a lock can behave differently from a lock onto a key. |
+| Drag one Item onto another | Try an Apply / Receive. Direction matters: a key onto a lock can behave differently from a lock onto a key. |
 | Open Production | Choose a recipe and bring its ingredients into reach. |
 | Use a portal or container | Enter another Space or that container’s Inventory. |
 
 Items can also act on their own: grow fruit, wander, change form, or react to light and nearby objects.
+
+If the container owning your current room is destroyed, its room and contents disappear immediately. You return to the world’s home, with a short message naming the lost room and where you arrived. Home keeps its current state. If your room is rebuilt while its identity survives, you stay in the rebuilt room and see a brief explanation.
 
 ## When an action will not run
 

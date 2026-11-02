@@ -13,7 +13,7 @@
 
 Keep the default Enable and Disable selections for this first test. Leave Inputs empty.
 
-> **A Line does not start itself.** Production, a timer, a Reaction, or a Merge must use it.
+> **A Line does not start itself.** Production, a timer, a Reaction, or an Apply / Receive must use it.
 
 ## Where to go next
 

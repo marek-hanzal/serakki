@@ -217,10 +217,10 @@ const OperationSummary = ({
 								.with(P.nullish, () => "Unbound Line definition")
 								.with(
 									{
-										type: "merge",
+										type: "interaction",
 									},
 									(use) =>
-										`Merge · ${use.mergeBranch === "dragged" ? "Dragged Item" : "Target Item"} · Weight ${use.weight}`,
+										`Apply/Receive · ${use.interactionBranch === "dragged" ? "Dragged Item" : "Target Item"} · Weight ${use.weight}`,
 								)
 								.with(
 									{
@@ -291,22 +291,14 @@ const OperationSummary = ({
 		)
 		.with(
 			{
-				kind: "merge",
+				kind: "interaction",
 			},
 			({ data }) => (
 				<>
 					<h4 className="font-semibold text-foreground">
-						Merge · {data.on === "received" ? "When receiving" : "When dragged"}
+						{data.on === "receive" ? "Receive" : "Apply"}
 					</h4>
-					{match(data)
-						.with(
-							{
-								on: "dragged",
-								target: P.select(),
-							},
-							(target) => <SelectorDetail selector={target} />,
-						)
-						.otherwise(() => null)}
+					<SelectorDetail selector={data.selector} />
 					<p className="text-xs text-muted">
 						{data.first === "dragged" ? "Dragged" : "Target"} first · Dragged:{" "}
 						{data.dragged?.length ?? 0} Lines · Target: {data.receiver?.length ?? 0}{" "}

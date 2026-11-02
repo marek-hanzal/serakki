@@ -24,7 +24,7 @@ const cuePriority: Record<AudibleGameEvent, number> = {
 	[GameEventEnumSchema.enum.JobCompleted]: 3,
 	[GameEventEnumSchema.enum.JobAborted]: 3,
 	[GameEventEnumSchema.enum.ItemDiscarded]: 3,
-	[GameEventEnumSchema.enum.ItemMerged]: 3,
+	[GameEventEnumSchema.enum.ItemInteracted]: 3,
 	[GameEventEnumSchema.enum.ItemExpired]: 3,
 	[GameEventEnumSchema.enum.ItemSpawned]: 2,
 	[GameEventEnumSchema.enum.ItemPlaced]: 2,
@@ -116,9 +116,9 @@ const readGameAudioCueFn = (event: GameEventSchema.Type): GameEventAudioCue | un
 		)
 		.with(
 			{
-				type: GameEventEnumSchema.enum.ItemMerged,
+				type: GameEventEnumSchema.enum.ItemInteracted,
 			},
-			() => cueFn(GameEventEnumSchema.enum.ItemMerged, 2),
+			() => cueFn(GameEventEnumSchema.enum.ItemInteracted, 2),
 		)
 		.with(
 			{
@@ -175,7 +175,7 @@ const coalesceCuesFn = (
 ): ReadonlyArray<GameEventAudioCue> => {
 	const cues: Array<GameEventAudioCue> = [];
 	const indexByEvent = new Map<GameEventEnumSchema.Type, number>();
-	// Move owns this identity's relocation sound, including a Move-triggered merge return.
+	// Move owns this identity's relocation sound, including a Move-triggered interaction return.
 	// Placement facts still serve presentation; unrelated identities keep their placement SFX.
 	const movedItemIds = new Set(
 		events.flatMap((event) =>

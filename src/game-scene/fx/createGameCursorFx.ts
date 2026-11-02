@@ -35,7 +35,7 @@ const readCursorSlotFn = (
 const readDragSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
 	match(detail)
 		.with("move", "ignored", () => "drag" as const)
-		.with("merge", () => "drag-merge" as const)
+		.with("interaction", () => "drag-apply-receive" as const)
 		.with("swap", () => "drag-swap" as const)
 		.with("reject", () => "blocked" as const)
 		.with(null, () => null)

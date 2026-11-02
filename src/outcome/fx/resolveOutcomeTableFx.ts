@@ -32,7 +32,7 @@ export namespace resolveOutcomeTableFx {
 		readonly spaceExecution?: SpaceExecutionIdentity;
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin?: BoardLocationSchema.Type;
-		readonly mergeTargetItemId?: IdSchema.Type;
+		readonly interactionTargetItemId?: IdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
 		readonly outcome: OutcomeTableSchema.Type;
@@ -52,7 +52,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 	outcome,
 	ownerItemId,
 	placementOrigin = origin,
-	mergeTargetItemId,
+	interactionTargetItemId,
 }: resolveOutcomeTableFx.Props) {
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
@@ -194,7 +194,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 
 									contextRuntime,
 									subject,
-									mergeTargetItemId,
+									interactionTargetItemId,
 								}),
 						)
 						.with(

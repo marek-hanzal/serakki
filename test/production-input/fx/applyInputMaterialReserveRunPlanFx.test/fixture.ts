@@ -180,7 +180,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				inputIndex: 0,
 			}),
 
-			mergeSequence: 3,
+			interactionSequence: 3,
 		}),
 	);
 	const fillers = Array.from(

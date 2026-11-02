@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { OutcomeConditionsSchema } from "./OutcomeConditionsSchema";
 
-/** Removes the exact Outcome owner without selecting another Item or running ending actions. */
+/** Removes exact Self without selecting another Item or running ending actions. */
 export const RemoveOutcomeSchema = z
 	.object({
 		type: z.literal("remove"),
@@ -11,7 +11,7 @@ export const RemoveOutcomeSchema = z
 	.meta({
 		id: "RemoveOutcomeSchema",
 		description:
-			"Remove the exact Outcome owner and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation.",
+			"Remove exact Self and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation.",
 	});
 
 export type RemoveOutcomeSchema = typeof RemoveOutcomeSchema;

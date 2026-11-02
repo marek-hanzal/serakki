@@ -132,7 +132,7 @@ describe("Worker publication credit", () => {
 			);
 			publication.setSelectionFn({
 				viewRevision: 1,
-				board: true,
+				boardObservationRevision: 1,
 				detail: null,
 			});
 			await vi.waitFor(() => {
@@ -244,7 +244,7 @@ describe("Worker publication credit", () => {
 				op: "view.set",
 				payload: {
 					viewRevision: 1,
-					board: true,
+					boardObservationRevision: 1,
 					detail: {
 						watchId: 1,
 						target: {

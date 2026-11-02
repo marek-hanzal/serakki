@@ -8,12 +8,12 @@ import type { GroupMembershipChanges } from "~/item-authoring/type/GroupMembersh
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
 	ItemSchema.Type,
-	"description" | "keywords" | "merge" | "lines" | "influences" | "counters" | "reactions"
+	"description" | "keywords" | "interactions" | "lines" | "influences" | "counters" | "reactions"
 > & {
 	readonly description: string;
 	readonly keywords: string;
 	readonly lines?: ProductionDraft.Line[];
-	readonly merge?: ProductionDraft.Merge[];
+	readonly interactions?: ProductionDraft.Interaction[];
 	readonly influences: InfluenceDraft[];
 	readonly counters: CounterSchema.Type[];
 	readonly reactions: ReactionSchema.Type[];

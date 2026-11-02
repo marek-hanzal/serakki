@@ -11,7 +11,7 @@ import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
 import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -193,7 +193,7 @@ it("retains a reservation when a busy producer reaches the reserved owner's room
 				scope: "reserved",
 				jobId: job.id,
 			});
-			yield* mergeItemsFx({
+			yield* applyReceiveItemsFx({
 				sourceItemId: producer.id,
 				sourceRevision: producer.revision,
 				targetItemId: portal.id,

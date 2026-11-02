@@ -37,8 +37,8 @@ it("retains authored group selectors separately from expanded definition members
 						}),
 					],
 					{
-						uid: "merge-line:f80e11681e372cb23b14dcc7:target",
-						title: "target Merge",
+						uid: "interaction-line:f80e11681e372cb23b14dcc7:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -64,8 +64,8 @@ it("retains authored group selectors separately from expanded definition members
 						],
 					},
 					{
-						uid: "merge-line:f80e11681e372cb23b14dcc7:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:f80e11681e372cb23b14dcc7:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -90,21 +90,21 @@ it("retains authored group selectors separately from expanded definition members
 						],
 					},
 				],
-				merge: [
+				interactions: [
 					{
-						uid: "merge:f80e11681e372cb23b14dcc7",
-						on: "dragged" as const,
+						uid: "interaction:f80e11681e372cb23b14dcc7",
+						on: "apply" as const,
 						first: "dragged",
-						target: selector,
+						selector: selector,
 						dragged: [
 							{
-								lineUid: "merge-line:f80e11681e372cb23b14dcc7:dragged",
+								lineUid: "interaction-line:f80e11681e372cb23b14dcc7:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:f80e11681e372cb23b14dcc7:target",
+								lineUid: "interaction-line:f80e11681e372cb23b14dcc7:target",
 								weight: 1,
 							},
 						],
@@ -143,14 +143,14 @@ it("retains authored group selectors separately from expanded definition members
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.target_selector_type,m.target_item_uid,m.target_group_name,m.interaction_on,m.first_branch,
+				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.selector_type AS interaction_selector_type,m.selector_item_uid,m.selector_group_name,m.interaction_on,m.first_branch,
 			(SELECT count(*) FROM item_groups) AS memberships,
 			(SELECT count(*) FROM line_inputs) AS inputs,
-			(SELECT count(*) FROM merges) AS merges,
+			(SELECT count(*) FROM interactions) AS interactions,
 			(SELECT count(*) FROM graph_edges WHERE kind='line-material') AS material_participants,
 			(SELECT count(*) FROM graph_operations) AS operations,
 			(SELECT count(*) FROM outcomes) AS outcomes
-			FROM line_inputs i CROSS JOIN merges m`,
+			FROM line_inputs i CROSS JOIN interactions m`,
 			}),
 		);
 		expect(JSON.parse(result)).toEqual({
@@ -158,14 +158,14 @@ it("retains authored group selectors separately from expanded definition members
 			item_uid: null,
 			group_name: "Pigments",
 			distance: "close",
-			target_selector_type: "group",
-			target_item_uid: null,
-			target_group_name: "Pigments",
-			interaction_on: "dragged",
+			interaction_selector_type: "group",
+			selector_item_uid: null,
+			selector_group_name: "Pigments",
+			interaction_on: "apply",
 			first_branch: "dragged",
 			memberships: 2,
 			inputs: 1,
-			merges: 1,
+			interactions: 1,
 			material_participants: 2,
 			operations: 4,
 			outcomes: 3,
@@ -203,6 +203,51 @@ it("retains authored group selectors separately from expanded definition members
 				]),
 			},
 		]);
+		const itemById = new Map(config.itemById);
+		const item = itemById.get("A")!;
+		itemById.set("A", {
+			...item,
+			interactions: [
+				{
+					...item.interactions![0]!,
+					on: "receive",
+					selector: {
+						type: "any",
+					},
+				},
+			],
+		});
+		await Effect.runPromise(
+			owner.handleFx({
+				requestId: 4,
+				kind: "publish",
+				source: {
+					projectId: "test",
+					revision: 2,
+					config: {
+						...config,
+						itemById,
+					},
+				},
+			}),
+		);
+		const anyRow = await Effect.runPromise(
+			owner.handleFx({
+				requestId: 5,
+				kind: "query",
+				format: "jsonl",
+				params: [],
+				query: "SELECT selector_type,selector_item_uid,selector_group_name,interaction_on,(SELECT count(*) FROM interactions) AS headers,(SELECT count(*) FROM graph_edges WHERE kind='interaction-selector' AND json_extract(json,'$.annotations.selector.type')='any') AS participants FROM interactions",
+			}),
+		);
+		expect(JSON.parse(anyRow)).toEqual({
+			selector_type: "any",
+			selector_item_uid: null,
+			selector_group_name: null,
+			interaction_on: "receive",
+			headers: 1,
+			participants: 12,
+		});
 	} finally {
 		await Effect.runPromise(owner.closeFx);
 	}

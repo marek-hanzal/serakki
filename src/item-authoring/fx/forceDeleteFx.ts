@@ -9,7 +9,7 @@ import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 interface ItemCleanup {
-	readonly mergeIndexes: Set<number>;
+	readonly interactionIndexes: Set<number>;
 	readonly lineIndexes: Set<number>;
 }
 
@@ -20,7 +20,7 @@ export namespace forceDeleteFx {
 			readonly lineUid: string;
 			readonly title: string;
 		}>;
-		readonly removedMergeRules: ReadonlyArray<{
+		readonly removedInteractionRules: ReadonlyArray<{
 			readonly ownerItemUid: string;
 			readonly ruleNumber: number;
 		}>;
@@ -43,7 +43,7 @@ export namespace forceDeleteFx {
 }
 
 const createItemCleanupFn = (): ItemCleanup => ({
-	mergeIndexes: new Set(),
+	interactionIndexes: new Set(),
 	lineIndexes: new Set(),
 });
 
@@ -72,10 +72,12 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		const cleanup = itemCleanups.get(second) ?? createItemCleanupFn();
 		itemCleanups.set(second, cleanup);
 		match(third)
-			.with("merge", () => {
+			.with("interactions", () => {
 				if (typeof fourth !== "number")
-					throw new Error(`Invalid merge reference path ${blocker.path.join(".")}.`);
-				cleanup.mergeIndexes.add(fourth);
+					throw new Error(
+						`Invalid interaction reference path ${blocker.path.join(".")}.`,
+					);
+				cleanup.interactionIndexes.add(fourth);
 			})
 			.with("lines", () => {
 				if (typeof fourth !== "number")
@@ -94,7 +96,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		lineUid: string;
 		title: string;
 	}> = [];
-	const removedMergeRules: Array<{
+	const removedInteractionRules: Array<{
 		ownerItemUid: string;
 		ruleNumber: number;
 	}> = [];
@@ -107,13 +109,13 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		const candidate: Record<string, unknown> = {
 			...owner,
 		};
-		if (cleanup.mergeIndexes.size > 0) {
-			const merge = (owner.merge ?? []).filter(
-				(_rule, index) => !cleanup.mergeIndexes.has(index),
-			);
-			candidate.merge = merge.length === 0 ? undefined : merge;
-			for (const index of cleanup.mergeIndexes)
-				removedMergeRules.push({
+		const interactions = owner.interactions?.filter(
+			(_rule, index) => !cleanup.interactionIndexes.has(index),
+		);
+		if (cleanup.interactionIndexes.size > 0) {
+			candidate.interactions = interactions?.length === 0 ? undefined : interactions;
+			for (const index of cleanup.interactionIndexes)
+				removedInteractionRules.push({
 					ownerItemUid,
 					ruleNumber: index + 1,
 				});
@@ -124,6 +126,21 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			);
 			candidate.lines = lines;
 			const retained = new Set(lines.map(({ uid }) => uid));
+			if (interactions !== undefined && interactions.length > 0)
+				// Omit emptied branches so they stay neutral without changing selector priority.
+				candidate.interactions = interactions.map((interaction) => {
+					const dragged = interaction.dragged?.filter(({ lineUid }) =>
+						retained.has(lineUid),
+					);
+					const receiver = interaction.receiver?.filter(({ lineUid }) =>
+						retained.has(lineUid),
+					);
+					return {
+						...interaction,
+						dragged: dragged?.length === 0 ? undefined : dragged,
+						receiver: receiver?.length === 0 ? undefined : receiver,
+					};
+				});
 			if (owner.reactions !== undefined)
 				candidate.reactions = owner.reactions.flatMap((reaction) => {
 					const lines = reaction.lines.filter(({ lineUid }) => retained.has(lineUid));
@@ -188,7 +205,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 						];
 			}),
 			removedLines,
-			removedMergeRules,
+			removedInteractionRules,
 		},
 	};
 });

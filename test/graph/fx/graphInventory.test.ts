@@ -39,14 +39,17 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				],
 			}),
 			B: itemFn("B", {
-				merge: [
+				interactions: [
 					{
-						uid: "merge:077e12363eeabad3e1ebab2f",
-						on: "received" as const,
+						uid: "interaction:077e12363eeabad3e1ebab2f",
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
 						first: "dragged",
 						dragged: [
 							{
-								lineUid: "merge-line:077e12363eeabad3e1ebab2f:dragged",
+								lineUid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
 								weight: 1,
 							},
 						],
@@ -55,8 +58,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				lines: [
 					...[
 						{
-							uid: "merge-line:077e12363eeabad3e1ebab2f:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -75,7 +78,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 													placement: "drop",
 													destination: {
 														...space,
-														owner: "merge-target" as const,
+														owner: "interaction-target" as const,
 													},
 													enable: "condition:always",
 													disable: "condition:never",
@@ -92,8 +95,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			C: itemFn("C", {
 				lines: [
 					{
-						uid: "merge-line:b98c46884837e6d111a44184:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:b98c46884837e6d111a44184:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -115,7 +118,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 														type: "inventory",
 														spaceUid: "missing",
 													},
-													owner: "merge-target",
+													owner: "interaction-target",
 												},
 												enable: "condition:always",
 												disable: "condition:never",
@@ -127,14 +130,17 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						],
 					},
 				],
-				merge: [
+				interactions: [
 					{
-						uid: "merge:b98c46884837e6d111a44184",
-						on: "received" as const,
+						uid: "interaction:b98c46884837e6d111a44184",
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
 						first: "dragged",
 						dragged: [
 							{
-								lineUid: "merge-line:b98c46884837e6d111a44184:dragged",
+								lineUid: "interaction-line:b98c46884837e6d111a44184:dragged",
 								weight: 1,
 							},
 						],
@@ -281,8 +287,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	]);
 	expect(operations.operations.find(({ owner }) => owner === "item:B")).toMatchObject({
 		owner: "item:B",
-		consumer: "merge",
-		mergeBranch: "dragged",
+		consumer: "interaction",
+		interactionBranch: "dragged",
 	});
 	expect(operations.nodes.find(({ id }) => id === recipeId)).toMatchObject({
 		spaceUid: "T",
@@ -295,6 +301,12 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					from: "item:A",
 					to: "item:Source",
 					direction: "out",
+					kinds: [
+						"space-outcome",
+						"item-space",
+						"inventory-space",
+						"space-item",
+					],
 					maxDepth: 5,
 				}),
 			),
@@ -374,15 +386,21 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		),
 	);
 	expect(audit.audit?.matches.map(({ nodeId }) => nodeId)).toContain("item:Source");
-	const produced = await Effect.runPromise(
+	const participations = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					participant: "item:Source",
+					role: "source",
 				}),
 			),
 		),
 	);
-	expect(produced.operations).toEqual([]);
+	expect(participations.operations.map(({ owner, kind }) => `${owner}:${kind}`).sort()).toEqual([
+		"item:B:interaction",
+		"item:B:line",
+		"item:C:interaction",
+		"item:C:line",
+	]);
 });

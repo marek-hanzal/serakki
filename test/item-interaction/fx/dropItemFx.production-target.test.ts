@@ -19,29 +19,29 @@ import {
 
 const lineUid = "line:workshop:build";
 
-const mergeBeforeInputConfig = GameConfigSchema.parse({
+const interactionBeforeInputConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
 	meta: {
 		...inputRuntimeTestConfig.meta,
-		id: "game:drop-input-merge-precedence",
+		id: "game:drop-input-interaction-precedence",
 	},
 	items: {
 		...inputRuntimeTestConfig.items,
 		water: {
 			...constantConditions,
 			...inputRuntimeTestConfig.items.water,
-			merge: [
+			interactions: [
 				{
-					uid: "merge:fe280111f340a5fd15656924",
-					on: "dragged" as const,
+					uid: "interaction:fe280111f340a5fd15656924",
+					on: "apply" as const,
 					first: "dragged",
-					target: {
+					selector: {
 						type: "item",
 						itemUid: "workshop",
 					},
 					dragged: [
 						{
-							lineUid: "merge-line:fe280111f340a5fd15656924:dragged",
+							lineUid: "interaction-line:fe280111f340a5fd15656924:dragged",
 							weight: 1,
 						},
 					],
@@ -49,8 +49,8 @@ const mergeBeforeInputConfig = GameConfigSchema.parse({
 			],
 			lines: [
 				{
-					uid: "merge-line:fe280111f340a5fd15656924:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:fe280111f340a5fd15656924:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -224,7 +224,7 @@ describe("dropItemFx production targets", () => {
 			result.before.defaultProductionByOwnerItemId,
 		);
 	});
-	it("keeps an explicit source merge ahead of swap on a compatible producer", () => {
+	it("keeps an explicit source interaction ahead of swap on a compatible producer", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const { owner, source } = yield* setupFx();
@@ -240,10 +240,10 @@ describe("dropItemFx production targets", () => {
 					runtime: yield* readRuntimeFx(),
 				};
 			}),
-			mergeBeforeInputConfig,
+			interactionBeforeInputConfig,
 		);
-		expect(result.preview.kind).toBe(DropItemResultKind.Merge);
-		expect(result.outcome.kind).toBe(DropItemResultKind.Merge);
+		expect(result.preview.kind).toBe(DropItemResultKind.Interaction);
+		expect(result.outcome.kind).toBe(DropItemResultKind.Interaction);
 		expect(result.runtime.items.map((item) => item.id)).toEqual([
 			"runtime:workshop",
 		]);

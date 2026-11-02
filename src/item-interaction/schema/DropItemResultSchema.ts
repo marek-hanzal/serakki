@@ -12,7 +12,7 @@ const MovedActorSchema = z
 		location: BoardLocationSchema,
 	})
 	.strict();
-const MergedActorSchema = z
+const InteractedActorSchema = z
 	.object({
 		itemId: IdSchema,
 		previousRevision: RevisionSchema,
@@ -42,14 +42,14 @@ export const DropItemResultSchema = z
 			.strict(),
 		z
 			.object({
-				kind: z.literal("merge"),
-				mergeUid: IdSchema,
+				kind: z.literal("interaction"),
+				interactionUid: IdSchema,
 				on: z.enum([
-					"dragged",
-					"received",
+					"apply",
+					"receive",
 				]),
-				source: MergedActorSchema,
-				target: MergedActorSchema.extend({
+				source: InteractedActorSchema,
+				target: InteractedActorSchema.extend({
 					itemUid: IdSchema,
 				}),
 			})

@@ -317,6 +317,7 @@ export const transition: GameSceneFrame = {
 	hints: [],
 	board: {
 		boardEpoch: 0,
+		navigationNotice: null,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

@@ -37,7 +37,7 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 							item.id === "near"
 								? {
 										...item,
-										mergeSequence: 19,
+										interactionSequence: 19,
 										reactionSequence: 12,
 										movementHoldId: "old-gesture",
 										counters: {
@@ -93,7 +93,7 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 	expect(successor?.revision).not.toBe(
 		result.before.items.find(({ id }) => id === "near")?.revision,
 	);
-	expect(successor?.mergeSequence).toBeUndefined();
+	expect(successor?.interactionSequence).toBeUndefined();
 	expect(successor?.reactionSequence).toBeUndefined();
 	expect(successor?.movementHoldId).toBeUndefined();
 	expect(successor?.inventories).toBeUndefined();

@@ -32,7 +32,7 @@ describe("committed runtime removal snapshots", () => {
 							item: {
 								...initial,
 
-								mergeSequence: 7,
+								interactionSequence: 7,
 								schedule: {
 									...initial.schedule!,
 									remainingDurationMs: 0,
@@ -85,7 +85,7 @@ describe("committed runtime removal snapshots", () => {
 			item: result.initial.item,
 			location: result.initial.location,
 
-			mergeSequence: 7,
+			interactionSequence: 7,
 			schedule: {
 				remainingDurationMs: 0,
 			},
@@ -110,7 +110,7 @@ describe("committed runtime removal snapshots", () => {
 							const item = yield* reviseRuntimeItemFx({
 								item: {
 									...initial,
-									mergeSequence: 7,
+									interactionSequence: 7,
 								},
 							});
 							const second = yield* removeRuntimeItemIdentityFx({

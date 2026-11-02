@@ -14,14 +14,14 @@ export const readItemConnectionQueryFn = (
 	direction: match(filter)
 		.returnType<GraphQuerySchema.Type["direction"]>()
 		.with("all", () => "both")
-		.with("accepts-merge", "inputs", "produced-by", "referenced-by", () => "in")
-		.with("merges-into", "required-by", "produces", "references", () => "out")
+		.with("receives-from", "inputs", "produced-by", "referenced-by", () => "in")
+		.with("applies-to", "required-by", "produces", "references", () => "out")
 		.exhaustive(),
 	kinds: match(filter)
 		.returnType<GraphQuerySchema.Type["kinds"]>()
 		.with("all", () => undefined)
-		.with("merges-into", "accepts-merge", () => [
-			"merge-target",
+		.with("applies-to", "receives-from", () => [
+			"interaction-selector",
 		])
 		.with("references", "referenced-by", () => [
 			"item-material",

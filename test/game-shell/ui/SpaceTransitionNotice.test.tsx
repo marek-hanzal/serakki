@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { Effect } from "effect";
+import { expect, it, vi } from "vitest";
+import { inventoryTestConfigFn } from "~test/space/support/inventoryTestConfig";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { SpaceTransitionNotice } from "~/game-shell/ui/SpaceTransitionNotice";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+it("baselines applied receipts, expires each new notice once and clears navigation without replay after remount", async () => {
+	vi.useFakeTimers();
+	const fixture = createGameWorkerClientFixture();
+	const { game } = Effect.runSync(
+		createGameEngineResourceFx({
+			...fixture.client,
+			config: prepareGameConfigFn(inventoryTestConfigFn()),
+			resources: [],
+			getResourceUrlFn: (uid) => uid,
+			disposeFx: Effect.void,
+			disposeWithoutSaveFx: Effect.void,
+			flushSaveFx: Effect.void,
+		}),
+	);
+	const publishFn = (navigationNotice: GameViewSchema.NavigationNotice | null) =>
+		fixture.publishViewFn(
+			{
+				board: {
+					boardEpoch: 1,
+					space: "home",
+					spaceUid: "home",
+					navigationNotice,
+					actors: [],
+					deliveries: [],
+					environment: {
+						atmosphereUid: null,
+						assignmentRevision: 0,
+					},
+				},
+				detail: null,
+				drag: null,
+				hints: [],
+			},
+			"reset",
+		);
+	const receiptFn = (sequence: number): GameViewSchema.NavigationNotice => ({
+		sequence,
+		reason: "destroyed",
+		destroyedSpaceUid: "room",
+		destinationSpaceUid: "home",
+		home: true,
+	});
+	const container = document.createElement("div");
+	document.body.append(container);
+	let root = createRoot(container);
+	const renderFn = () =>
+		root.render(
+			<GameEngineProvider game={game}>
+				<SpaceTransitionNotice />
+			</GameEngineProvider>,
+		);
+	try {
+		publishFn(receiptFn(1));
+		await act(async () => renderFn());
+		expect(container.children).toHaveLength(0);
+		await act(async () => publishFn(receiptFn(2)));
+		expect(container.children).toHaveLength(1);
+		await act(async () => vi.advanceTimersByTime(3000));
+		// Resync repeats the same reliable receipt; it cannot restart the UI timer.
+		await act(async () => publishFn(receiptFn(2)));
+		await act(async () => vi.advanceTimersByTime(3000));
+		expect(container.children).toHaveLength(0);
+		await act(async () => publishFn(receiptFn(3)));
+		expect(container.children).toHaveLength(1);
+		await act(async () => publishFn(null));
+		expect(container.children).toHaveLength(0);
+		await act(async () =>
+			publishFn({
+				sequence: 4,
+				reason: "rebuilt",
+				destinationSpaceUid: "home",
+			}),
+		);
+		expect(container.children).toHaveLength(1);
+		await act(async () => root.unmount());
+		root = createRoot(container);
+		await act(async () => renderFn());
+		expect(container.children).toHaveLength(0);
+	} finally {
+		await act(async () => root.unmount());
+		container.remove();
+		vi.useRealTimers();
+	}
+});

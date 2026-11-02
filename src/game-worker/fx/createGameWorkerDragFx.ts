@@ -10,6 +10,7 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
@@ -217,20 +218,27 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 				clearItemIds,
 			};
 		const targets = new Set<string>();
-		for (const rule of source.item.merge ?? []) {
-			if (rule.on === "received") continue;
+		for (const rule of source.item.interactions ?? []) {
+			if (rule.on === "receive") continue;
 			for (const item of selectItemsFn({
 				items: [
 					...config.itemById.values(),
 				],
-				selector: rule.target,
+				selector: rule.selector,
 			}))
 				targets.add(item.uid);
 		}
 		for (const item of runtime.items) {
 			if (item.location.scope !== "board" || item.location.space !== runtime.currentSpace)
 				continue;
-			const receivesTransport = item.item.merge?.some((rule) => rule.on === "received");
+			const receivesTransport = item.item.interactions?.some(
+				(rule) =>
+					rule.on === "receive" &&
+					matchesItemSelectorFn({
+						item: source.item,
+						selector: rule.selector,
+					}),
+			);
 			if (item.id === source.id || targets.has(item.item.uid) || receivesTransport)
 				clearItemIds.push(item.id);
 		}

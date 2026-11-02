@@ -144,7 +144,7 @@ describe("dropItemFx / move storage and swap", () => {
 			),
 		).toHaveLength(1);
 	});
-	it("swaps two non-mergeable occupied Board items and returns both actor identities", () => {
+	it("swaps two non-interactionable occupied Board items and returns both actor identities", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({

@@ -24,6 +24,7 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 	});
 	const board = {
 		boardEpoch: 1,
+		navigationNotice: null,
 		space: "space",
 		spaceUid: "initial",
 		actors: [],

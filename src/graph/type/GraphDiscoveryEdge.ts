@@ -21,6 +21,7 @@ export interface GraphDiscoveryEdge {
 		| "outcomeConditionField"
 		| "influenceIndex"
 	> & {
+		readonly selectorType?: "item" | "group" | "any";
 		readonly group?: string;
 		readonly inputType?: "materials" | "counter";
 		readonly mode?: "consume" | "reserve";

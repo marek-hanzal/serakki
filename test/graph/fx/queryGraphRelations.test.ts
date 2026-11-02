@@ -75,13 +75,13 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 		[
 			"items",
 			"A",
-			"merge",
+			"interactions",
 			0,
 		],
 		[
 			"items",
 			"A",
-			"merge",
+			"interactions",
 			1,
 		],
 	]);
@@ -89,17 +89,17 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 		[
 			"items",
 			"A",
-			"merge",
+			"interactions",
 			0,
-			"target",
+			"selector",
 			"itemUid",
 		],
 		[
 			"items",
 			"A",
-			"merge",
+			"interactions",
 			1,
-			"target",
+			"selector",
 			"itemUid",
 		],
 	]);

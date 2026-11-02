@@ -165,10 +165,10 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		canvas.dispatchEvent(
 			new CustomEvent(ItemDragEvent, {
 				bubbles: true,
-				detail: "merge",
+				detail: "interaction",
 			}),
 		);
-		expect(image.dataset.cursorSlot).toBe("drag-merge");
+		expect(image.dataset.cursorSlot).toBe("drag-apply-receive");
 		canvas.dispatchEvent(
 			new CustomEvent(ItemDragEvent, {
 				bubbles: true,

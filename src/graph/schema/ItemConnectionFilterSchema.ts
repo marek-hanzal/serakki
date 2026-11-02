@@ -2,8 +2,8 @@ import { z } from "zod";
 
 export const ItemConnectionFilterSchema = z.enum([
 	"all",
-	"merges-into",
-	"accepts-merge",
+	"applies-to",
+	"receives-from",
 	"required-by",
 	"inputs",
 	"produces",

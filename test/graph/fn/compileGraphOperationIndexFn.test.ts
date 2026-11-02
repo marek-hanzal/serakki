@@ -35,8 +35,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							}),
 						],
 						{
-							uid: "merge-line:ea8a83bb65401990e94b62f9:target",
-							title: "target Merge",
+							uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
+							title: "target Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -62,8 +62,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							],
 						},
 						{
-							uid: "merge-line:ea8a83bb65401990e94b62f9:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -88,8 +88,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							],
 						},
 						{
-							uid: "merge-line:ec705bf9ed7049193eed318b:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -120,35 +120,38 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							],
 						},
 					],
-					merge: [
+					interactions: [
 						{
-							uid: "merge:ea8a83bb65401990e94b62f9",
-							on: "dragged" as const,
+							uid: "interaction:ea8a83bb65401990e94b62f9",
+							on: "apply" as const,
 							first: "dragged",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "target",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:ea8a83bb65401990e94b62f9:dragged",
+									lineUid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "merge-line:ea8a83bb65401990e94b62f9:target",
+									lineUid: "interaction-line:ea8a83bb65401990e94b62f9:target",
 									weight: 1,
 								},
 							],
 						},
 						{
-							uid: "merge:ec705bf9ed7049193eed318b",
-							on: "received" as const,
+							uid: "interaction:ec705bf9ed7049193eed318b",
+							on: "receive" as const,
+							selector: {
+								type: "any",
+							},
 							first: "dragged",
 							dragged: [
 								{
-									lineUid: "merge-line:ec705bf9ed7049193eed318b:dragged",
+									lineUid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
 									weight: 1,
 								},
 							],
@@ -226,24 +229,26 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		rolesFn(
 			JSON.stringify([
 				"item:A",
-				"merge",
-				"merge:ea8a83bb65401990e94b62f9",
+				"interaction",
+				"interaction:ea8a83bb65401990e94b62f9",
 			]),
 		),
 	).toEqual([
 		"owner:item:A",
+		"source:item:A",
 		"target:item:target",
 	]);
 	expect(
 		rolesFn(
 			JSON.stringify([
 				"item:A",
-				"merge",
-				"merge:ec705bf9ed7049193eed318b",
+				"interaction",
+				"interaction:ec705bf9ed7049193eed318b",
 			]),
 		),
 	).toEqual([
 		"owner:item:A",
+		"source:item:A",
 		"target:item:A",
 	]);
 });

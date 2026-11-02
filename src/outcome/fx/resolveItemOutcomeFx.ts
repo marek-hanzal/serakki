@@ -21,7 +21,7 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 	contextRuntime,
 	subject,
 	subjectItemId,
-	mergeTargetItemId,
+	interactionTargetItemId,
 }: {
 	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly outcome: ItemOutcomeSchema.Type;
@@ -29,7 +29,7 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 	readonly contextRuntime?: RuntimeSchema.Type;
 	readonly subject?: RuntimeItemSchema.Type;
 	readonly subjectItemId?: IdSchema.Type;
-	readonly mergeTargetItemId?: IdSchema.Type;
+	readonly interactionTargetItemId?: IdSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
 	if (
@@ -76,9 +76,9 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 							ownerItemId: subjectItemId,
 							reason: "missing-self",
 						}))
-						.with("merge-target", () => ({
-							ownerItemId: mergeTargetItemId,
-							reason: "missing-merge-target",
+						.with("interaction-target", () => ({
+							ownerItemId: interactionTargetItemId,
+							reason: "missing-interaction-target",
 						}))
 						.exhaustive();
 					if (ownerItemId === undefined)

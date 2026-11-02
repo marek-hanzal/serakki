@@ -5,7 +5,7 @@ import { Effect, Option } from "effect";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
-import { resolveMergeRuleFx } from "~/item-merge/fx/resolveMergeRuleFx";
+import { resolveInteractionRuleFx } from "~/item-apply-receive/fx/resolveInteractionRuleFx";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -19,7 +19,7 @@ export namespace readDropItemPreviewFx {
 				readonly kind:
 					| typeof DropItemResultKind.Move
 					| typeof DropItemResultKind.Swap
-					| typeof DropItemResultKind.Merge;
+					| typeof DropItemResultKind.Interaction;
 		  }
 		| {
 				readonly kind: typeof DropItemResultKind.Ignored;
@@ -126,13 +126,13 @@ export const readDropItemPreviewFx = Effect.fnUntraced(function* ({
 	if (source.location.space !== targetItem.location.space) {
 		return rejectedFn(DropItemRejectedReason.InvalidTarget);
 	}
-	const mergeRule = yield* resolveMergeRuleFx({
+	const interactionRule = yield* resolveInteractionRuleFx({
 		source,
 		target: targetItem,
 	}).pipe(Effect.option);
-	if (Option.isSome(mergeRule)) {
+	if (Option.isSome(interactionRule)) {
 		return {
-			kind: DropItemResultKind.Merge,
+			kind: DropItemResultKind.Interaction,
 		} satisfies readDropItemPreviewFx.Result;
 	}
 	return {

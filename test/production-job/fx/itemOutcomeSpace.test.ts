@@ -12,25 +12,28 @@ import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletion
 
 import { fixtureFn } from "./itemOutcomeSpace.test/fixture";
 
-it("remote output drops around a present return portal while navigation and rules retain their own origins", () => {
+it("remote output drops around the destination center while navigation and rules retain their own origins", () => {
 	const { config, state } = fixtureFn();
 	config.spaces![0]!.width = 9;
-	config.items.upgrade!.merge = [
+	config.items.upgrade!.interactions = [
 		{
-			uid: "merge:8ab1a9544654db1c69f32a68",
-			on: "received" as const,
+			uid: "interaction:8ab1a9544654db1c69f32a68",
+			on: "receive" as const,
+			selector: {
+				type: "any",
+			},
 			first: "dragged",
 			dragged: [
 				{
-					lineUid: "merge-line:8ab1a9544654db1c69f32a68:dragged",
+					lineUid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
 					weight: 1,
 				},
 			],
 		},
 	];
 	config.items.upgrade!.lines.push({
-		uid: "merge-line:8ab1a9544654db1c69f32a68:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],
@@ -110,7 +113,7 @@ it("remote output drops around a present return portal while navigation and rule
 				spaceUid: "room",
 			}),
 			position: {
-				x: 1,
+				x: 4,
 				y: 0,
 			},
 		},
@@ -120,7 +123,7 @@ it("remote output drops around a present return portal while navigation and rule
 				spaceUid: "room",
 			}),
 			position: {
-				x: 2,
+				x: 3,
 				y: 0,
 			},
 		},

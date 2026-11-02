@@ -13,7 +13,7 @@ import {
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 export const outcomeTableFn = (
 	outcome: [
@@ -91,11 +91,11 @@ export const createReactionConfigFn = ({
 	width?: number;
 	height?: number;
 } = {}) => {
-	const base = createMergeTestConfig({
+	const base = createInteractionTestConfig({
 		lines: [
 			{
-				uid: "merge-line:1910a1f251d920c999ff143a:dragged",
-				title: "dragged Merge",
+				uid: "interaction-line:1910a1f251d920c999ff143a:dragged",
+				title: "dragged Apply/Receive",
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
@@ -127,16 +127,16 @@ export const createReactionConfigFn = ({
 			height,
 		},
 		rule: {
-			uid: "merge:1910a1f251d920c999ff143a",
-			on: "dragged" as const,
+			uid: "interaction:1910a1f251d920c999ff143a",
+			on: "apply" as const,
 			first: "target",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "target",
 			},
 			dragged: [
 				{
-					lineUid: "merge-line:1910a1f251d920c999ff143a:dragged",
+					lineUid: "interaction-line:1910a1f251d920c999ff143a:dragged",
 					weight: 1,
 				},
 			],
@@ -155,7 +155,7 @@ export const createReactionConfigFn = ({
 	});
 	const actor = {
 		...base.items.source,
-		merge: undefined,
+		interactions: undefined,
 		counters: [
 			{
 				uid: "hits",
@@ -359,24 +359,24 @@ export const createReactionChanceConfigFn = () => {
 			},
 			output: {
 				...base.items.output,
-				merge: [
+				interactions: [
 					{
-						uid: "merge:afeaeaa6d49eb1e34a40c33f",
-						on: "dragged" as const,
+						uid: "interaction:afeaeaa6d49eb1e34a40c33f",
+						on: "apply" as const,
 						first: "dragged",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "source",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:afeaeaa6d49eb1e34a40c33f:dragged",
+								lineUid: "interaction-line:afeaeaa6d49eb1e34a40c33f:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:afeaeaa6d49eb1e34a40c33f:target",
+								lineUid: "interaction-line:afeaeaa6d49eb1e34a40c33f:target",
 								weight: 1,
 							},
 						],
@@ -384,8 +384,8 @@ export const createReactionChanceConfigFn = () => {
 				],
 				lines: [
 					{
-						uid: "merge-line:afeaeaa6d49eb1e34a40c33f:target",
-						title: "target Merge",
+						uid: "interaction-line:afeaeaa6d49eb1e34a40c33f:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -411,8 +411,8 @@ export const createReactionChanceConfigFn = () => {
 						],
 					},
 					{
-						uid: "merge-line:afeaeaa6d49eb1e34a40c33f:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:afeaeaa6d49eb1e34a40c33f:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],

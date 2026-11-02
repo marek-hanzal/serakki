@@ -43,7 +43,7 @@ const searchInputFn = (queries: string[], limit = 6) =>
 	});
 
 describe("pinned knowledge discovery and reads", () => {
-	it("combines exact inclusive ranges, merges overlaps and preserves caller data", async () => {
+	it("combines exact inclusive ranges, interactions overlaps and preserves caller data", async () => {
 		const knowledge = await Effect.runPromise(createKnowledgeFx(sources));
 		const input = KnowledgeInputSchema.parse({
 			excerpts: [

@@ -106,7 +106,6 @@ export const resolveDropPlacementFx = Effect.fn("resolveDropPlacementFx")(functi
 		)
 		.otherwise(() =>
 			resolveSpaceDropOriginFx({
-				fromSpace: origin.space,
 				space: resolved.space,
 				runtime: resolved.runtime,
 			}),

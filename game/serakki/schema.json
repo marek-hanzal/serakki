@@ -315,7 +315,7 @@
 				"wait",
 				"pan",
 				"drag",
-				"drag-merge",
+				"drag-apply-receive",
 				"drag-swap",
 				"blocked",
 				"edge-left",
@@ -608,6 +608,19 @@
 							"type": "string",
 							"const": "off"
 						},
+						"backgroundPeriod": {
+							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+							"type": "number",
+							"minimum": 0,
+							"maximum": 240
+						},
+						"boardOcclusionColor": {
+							"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+						},
+						"background": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+						},
 						"maxBrightness": {
 							"type": "number",
 							"minimum": 0,
@@ -635,6 +648,12 @@
 							"type": "string",
 							"const": "fixed"
 						},
+						"backgroundPeriod": {
+							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+							"type": "number",
+							"minimum": 0,
+							"maximum": 240
+						},
 						"shadowCapacity": {
 							"type": "number",
 							"minimum": 0.05,
@@ -659,6 +678,12 @@
 							"type": "string",
 							"const": "cycle"
 						},
+						"backgroundPeriod": {
+							"description": "Shared horizontal Background drift period in game hours per Material repeat, in every lighting mode. Omission or 0 disables drift; 24 moves one tile per game day, 12 twice as fast, 48 half as fast. Phase switches retain the same drift.",
+							"type": "number",
+							"minimum": 0,
+							"maximum": 240
+						},
 						"shadowCapacity": {
 							"type": "number",
 							"minimum": 0.05,
@@ -677,6 +702,14 @@
 						"dawn": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -714,6 +747,14 @@
 						"noon": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -751,6 +792,14 @@
 						"midnight": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -788,6 +837,14 @@
 						"dusk": {
 							"type": "object",
 							"properties": {
+								"boardOcclusionColor": {
+									"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
+								"background": {
+									"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+								},
 								"maxBrightness": {
 									"type": "number",
 									"minimum": 0,
@@ -869,9 +926,93 @@
 				}
 			]
 		},
+		"AtmosphereColorSchema": {
+			"type": "string",
+			"pattern": "^#[\\da-fA-F]{6}$"
+		},
+		"AtmosphereBackgroundSchema": {
+			"type": "object",
+			"properties": {
+				"visible": {
+					"type": "boolean",
+					"description": "Explicit background visibility. Hidden appearances blend to black, including their Material emission and Glow."
+				},
+				"color": {
+					"description": "Opaque color behind Material alpha. Omission means black.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"materialUid": {
+					"description": "Optional Material from the project catalog, including its actual surface maps, emission and Glow.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"scale": {
+					"type": "number",
+					"minimum": 0.5,
+					"maximum": 16,
+					"description": "Repeating Material tile width in Board cells at camera zoom 1 (512 pixels per cell). The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom."
+				},
+				"bloom": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 4,
+					"description": "Multiplier of the Material's existing Emissive and Glow optical halos: 0 disables halos, 1 preserves them, 4 quadruples them. Direct emission, halo radius and incident light remain unchanged. Without Material emission this creates no new source."
+				},
+				"illumination": {
+					"description": "Background-only incident light. Independent of Off/Fixed/Board/Item illumination; excludes local Item lamps and shadows.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+				},
+				"maxBrightness": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1,
+					"description": "Background Material brightness limit, before its optical bloom. Does not darken the authored background color."
+				},
+				"saturation": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Background Material reflected-color saturation; emission retains Material ownership."
+				}
+			},
+			"required": [
+				"visible",
+				"scale",
+				"bloom",
+				"illumination",
+				"maxBrightness",
+				"saturation"
+			],
+			"additionalProperties": false
+		},
+		"AtmosphereAmbientSchema": {
+			"type": "object",
+			"properties": {
+				"color": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"intensity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"color",
+				"intensity"
+			],
+			"additionalProperties": false
+		},
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
 			"properties": {
+				"boardOcclusionColor": {
+					"description": "Multiplicative contact shadow beneath the Board silhouette, including mask holes. Uses the Item AO mechanism; white or omission disables it. Decorative only, independent of ambient, lamps and bloom. Follows this phase and the shared environment handoff.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"background": {
+					"description": "Independent surroundings behind the Board. Omission intentionally selects black.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereBackgroundSchema"
+				},
 				"maxBrightness": {
 					"type": "number",
 					"minimum": 0,
@@ -931,28 +1072,6 @@
 				"strength"
 			],
 			"additionalProperties": false
-		},
-		"AtmosphereAmbientSchema": {
-			"type": "object",
-			"properties": {
-				"color": {
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"intensity": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1
-				}
-			},
-			"required": [
-				"color",
-				"intensity"
-			],
-			"additionalProperties": false
-		},
-		"AtmosphereColorSchema": {
-			"type": "string",
-			"pattern": "^#[\\da-fA-F]{6}$"
 		},
 		"AtmosphereCycleTimingSchema": {
 			"type": "object",
@@ -1150,7 +1269,7 @@
 				"job:completed",
 				"job:aborted",
 				"item:discarded",
-				"item:merged",
+				"item:interacted",
 				"item:expired",
 				"item:spawned",
 				"item:placed",
@@ -1542,6 +1661,19 @@
 					"properties": {
 						"type": {
 							"type": "string",
+							"const": "any"
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
 							"const": "group"
 						},
 						"group": {
@@ -1555,7 +1687,7 @@
 					"additionalProperties": false
 				}
 			],
-			"description": "Selects one exact Item UID or one group name. Groups match definition membership; the consumer still owns population, visibility, distance, order and eligibility. A selector never chooses an output definition."
+			"description": "Selects one exact Item UID, one group name, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition."
 		},
 		"ItemSelectorSchema": {
 			"type": "object",
@@ -2523,7 +2655,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Order one exact Production use through normal player queue admission. Self is the actual execution subject; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
+			"description": "Order one exact Production use through normal player queue admission. Self is the captured exact execution subject and does nothing after that identity is retired; a query selects one Item definition in spatial reach and tries nearest candidates until one accepts. Missing Material supply may wait in the ordinary queue; Counter affordability is checked now and paid only at start. No accepting candidate blocks the complete owning attempt."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -2560,6 +2692,9 @@
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
 						},
 						"position": {
+							"not": {}
+						},
+						"target": {
 							"not": {}
 						}
 					},
@@ -2621,8 +2756,11 @@
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
 						},
 						"position": {
-							"description": "Explicit global drop origin; spawned Items attempt the normal directional Merge at this address after complete placement.",
+							"description": "Explicit global drop origin; only the first newly placed Item attempts ordinary Apply/Receive at this address after complete quantity placement.",
 							"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
+						},
+						"target": {
+							"not": {}
 						}
 					},
 					"required": [
@@ -2634,6 +2772,57 @@
 						"itemUid",
 						"quantity",
 						"position"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"placement": {
+							"default": "drop",
+							"type": "string",
+							"const": "drop"
+						},
+						"destination": {
+							"not": {}
+						},
+						"enable": {
+							"description": "The Condition that must pass for this outcome or roll set to be available.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"disable": {
+							"description": "The Condition whose positive result vetoes this outcome or roll set.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"subject": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"position": {
+							"not": {}
+						},
+						"target": {
+							"$ref": "urn:serakki:schema:project#/$defs/DropTargetSchema"
+						}
+					},
+					"required": [
+						"type",
+						"enable",
+						"disable",
+						"subject",
+						"itemUid",
+						"quantity",
+						"target"
 					],
 					"additionalProperties": false
 				},
@@ -2683,7 +2872,7 @@
 										},
 										"owner": {
 											"type": "string",
-											"const": "merge-target"
+											"const": "interaction-target"
 										}
 									},
 									"required": [
@@ -2708,6 +2897,9 @@
 							"const": "self"
 						},
 						"position": {
+							"not": {}
+						},
+						"target": {
 							"not": {}
 						}
 					},
@@ -2767,9 +2959,9 @@
 							"type": "string",
 							"enum": [
 								"self",
-								"merge-target"
+								"interaction-target"
 							],
-							"description": "The exact Self or captured Merge receiver owns the room. merge-target requires a Merge Line use."
+							"description": "The exact Self or captured interaction target owns the room. interaction-target requires an Apply/Receive Line use."
 						}
 					},
 					"required": [
@@ -2804,6 +2996,49 @@
 				"quantity-bound-ordering"
 			]
 		},
+		"DropTargetSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "query"
+						},
+						"query": {
+							"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+						}
+					},
+					"required": [
+						"type",
+						"query"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "space"
+						},
+						"spaceUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"selector": {
+							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+						}
+					},
+					"required": [
+						"type",
+						"spaceUid",
+						"selector"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "Capture one real Board Item: nearest from the action origin with Query, or stable y/x/ID in an explicit global Space without distance. First use initializes a missing Space transactionally before selecting a real Item. Missing or changed targets block the owning attempt."
+		},
 		"MoveOutcomeSchema": {
 			"type": "object",
 			"properties": {
@@ -2836,7 +3071,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Move the existing outcome owner to a random eligible Board cell at the selected Chebyshev distance. An occupied cell may trigger a matching source-owned merge or receiver-owned Space transport; the source-owned match takes precedence and transport can carry the same instance to another Space or Inventory. No eligible cell means no movement."
+			"description": "Move the existing outcome owner to a random eligible Board cell at the selected Chebyshev distance. An occupied cell may trigger a matching source-owned interaction or receiver-owned Space transport; the source-owned match takes precedence and transport can carry the same instance to another Space or Inventory. No eligible cell means no movement."
 		},
 		"SpaceOutcomeSchema": {
 			"type": "object",
@@ -3061,7 +3296,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Remove the exact Outcome owner and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation."
+			"description": "Remove exact Self and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation."
 		},
 		"ReplaceOutcomeSchema": {
 			"type": "object",
@@ -3089,7 +3324,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Replace exact Self in place, retaining identity and Inventory bindings; initializes the new definition's schedule and transfers Counter values by technical name. Owned Production state blocks replacement."
+			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
 		},
 		"roll.ChanceSchema": {
 			"type": "object",
@@ -3551,31 +3786,18 @@
 						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
 					}
 				},
-				"merge": {
-					"description": "Ordered source-owned Merge selectors and at most one receiver-owned fallback, executing two weighted Line branches atomically.",
+				"interactions": {
+					"description": "Ordered Apply and Receive rules. First matching Apply on the source wins, then first matching Receive on the target. Apply Any shadows every Receive. A selected rejection never tries another rule or Swap.",
 					"type": "array",
 					"prefixItems": [
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
+							"$ref": "urn:serakki:schema:project#/$defs/InteractionSchema"
 						}
 					],
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/InteractionSchema"
 					},
-					"minItems": 1,
-					"contains": {
-						"type": "object",
-						"properties": {
-							"on": {
-								"const": "received"
-							}
-						},
-						"required": [
-							"on"
-						]
-					},
-					"minContains": 0,
-					"maxContains": 1
+					"minItems": 1
 				},
 				"lifetime": {
 					"$ref": "urn:serakki:schema:project#/$defs/LifetimeSchema"
@@ -3794,7 +4016,7 @@
 				"name": {
 					"type": "string",
 					"pattern": "^[a-z][a-z0-9_-]{0,63}$",
-					"description": "Unique name within this Item. References use the UID; replacement transfers values between matching names."
+					"description": "Unique technical name within this Item. References use the immutable Counter UID."
 				},
 				"title": {
 					"description": "English player-facing name, translated through the pack text pipeline.",
@@ -3954,82 +4176,48 @@
 			"additionalProperties": false,
 			"description": "An Item-local named Influence with one local Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay."
 		},
-		"MergeSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"uid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"first": {
-							"type": "string",
-							"enum": [
-								"dragged",
-								"target"
-							],
-							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
-						},
-						"dragged": {
-							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"receiver": {
-							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"on": {
-							"type": "string",
-							"const": "dragged"
-						},
-						"target": {
-							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-						}
-					},
-					"required": [
-						"uid",
-						"first",
-						"on",
+		"InteractionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"first": {
+					"type": "string",
+					"enum": [
+						"dragged",
 						"target"
 					],
-					"additionalProperties": false
+					"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
 				},
-				{
-					"type": "object",
-					"properties": {
-						"uid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"first": {
-							"type": "string",
-							"enum": [
-								"dragged",
-								"target"
-							],
-							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
-						},
-						"dragged": {
-							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"receiver": {
-							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"on": {
-							"type": "string",
-							"const": "received",
-							"description": "Receiver-owned fallback when no source selector matches. Receives any incoming Item; never swaps after rejection."
-						}
-					},
-					"required": [
-						"uid",
-						"first",
-						"on"
+				"dragged": {
+					"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+				},
+				"receiver": {
+					"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this interaction's Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+				},
+				"on": {
+					"type": "string",
+					"enum": [
+						"apply",
+						"receive"
 					],
-					"additionalProperties": false
+					"description": "Apply selects the target from the dragged Item; Receive selects the incoming Item from the target. First matching Apply wins before Receive; selected rejection never falls through."
+				},
+				"selector": {
+					"description": "The opposite participant. Apply Any intentionally shadows every Receive rule on the target.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				}
+			},
+			"required": [
+				"uid",
+				"first",
+				"on",
+				"selector"
 			],
+			"additionalProperties": false,
 			"description": "One atomic immediate interaction with two exact Self subjects and weighted local Line pools. No implicit participant effects."
 		},
 		"ProductionSchema": {

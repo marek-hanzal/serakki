@@ -53,20 +53,25 @@ const readCandidatesFn = (
 	return candidates;
 };
 
-/** One observation wave owns lazy Space populations; no revision key or cross-wave invalidation. */
+/** One immutable snapshot owns lazy Space populations; no revision key or cross-wave invalidation. */
 export const createItemQueryCandidatesFx = (runtime: RuntimeSchema.Type) =>
 	Effect.sync((): ItemQueryCandidatesFx.Service => {
 		let population: Population | undefined;
+		const candidatesBySpace = new Map<IdSchema.Type, readonly RuntimeItemSchema.Type[]>();
 		return {
 			runtime,
 			readFx: (space) =>
 				Effect.sync(() => {
+					const cached = candidatesBySpace.get(space);
+					if (cached !== undefined) return cached;
 					population ??= preparePopulationFn(runtime);
-					return readCandidatesFn(
+					const candidates = readCandidatesFn(
 						runtime,
 						population.bySpace.get(space) ?? [],
 						population.held,
 					);
+					candidatesBySpace.set(space, candidates);
+					return candidates;
 				}),
 		};
 	});

@@ -119,6 +119,7 @@ export const createGameWorkerClientFixture = ({
 		},
 		requestFn: () => Promise.reject(new Error("Unexpected test Worker request.")),
 		getViewFn: () => view,
+		getBoardObservationRevisionFn: () => 0,
 		getStatusFn: () => status,
 		getFatalErrorFn: () => null,
 		subscribeViewFn: (listenerFn) => {

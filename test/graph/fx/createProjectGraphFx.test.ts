@@ -72,24 +72,24 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	]);
 	const original = await Effect.runPromise(graph.publishFx(first));
 	const changed = structuredClone(first);
-	requireConfigItem(changed.config, "A").merge![0] = {
-		uid: "merge:dfa87ef221d36f683c0585d5",
-		on: "dragged" as const,
+	requireConfigItem(changed.config, "A").interactions![0] = {
+		uid: "interaction:dfa87ef221d36f683c0585d5",
+		on: "apply" as const,
 		first: "target",
-		target: {
+		selector: {
 			type: "item",
 			itemUid: "C",
 		},
 		dragged: [
 			{
-				lineUid: "merge-line:dfa87ef221d36f683c0585d5:dragged",
+				lineUid: "interaction-line:dfa87ef221d36f683c0585d5:dragged",
 				weight: 1,
 			},
 		],
 	};
 	requireConfigItem(changed.config, "A").lines.push({
-		uid: "merge-line:dfa87ef221d36f683c0585d5:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:dfa87ef221d36f683c0585d5:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],

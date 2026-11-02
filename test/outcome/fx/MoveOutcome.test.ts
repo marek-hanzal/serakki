@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
@@ -141,11 +141,11 @@ describe("Move outcome", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createMergeTestConfig({
+					config: createInteractionTestConfig({
 						lines: [
 							{
-								uid: "merge-line:ff0dd005b78f3c92d0812611:target",
-								title: "target Merge",
+								uid: "interaction-line:ff0dd005b78f3c92d0812611:target",
+								title: "target Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -171,8 +171,8 @@ describe("Move outcome", () => {
 								],
 							},
 							{
-								uid: "merge-line:ff0dd005b78f3c92d0812611:dragged",
-								title: "dragged Merge",
+								uid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
+								title: "dragged Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -202,22 +202,22 @@ describe("Move outcome", () => {
 							height: 3,
 						},
 						rule: {
-							uid: "merge:ff0dd005b78f3c92d0812611",
-							on: "dragged" as const,
+							uid: "interaction:ff0dd005b78f3c92d0812611",
+							on: "apply" as const,
 							first: "dragged",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "target",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:ff0dd005b78f3c92d0812611:dragged",
+									lineUid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "merge-line:ff0dd005b78f3c92d0812611:target",
+									lineUid: "interaction-line:ff0dd005b78f3c92d0812611:target",
 									weight: 1,
 								},
 							],
@@ -246,7 +246,7 @@ describe("Move outcome", () => {
 		);
 	});
 
-	it("merges with an eligible occupied cell through the standard directional merge", () => {
+	it("interactions with an eligible occupied cell through the standard directional interaction", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -266,11 +266,11 @@ describe("Move outcome", () => {
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({
-					config: createMergeTestConfig({
+					config: createInteractionTestConfig({
 						lines: [
 							{
-								uid: "merge-line:771412ce39e58419fcf6ad0a:target",
-								title: "target Merge",
+								uid: "interaction-line:771412ce39e58419fcf6ad0a:target",
+								title: "target Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -296,8 +296,8 @@ describe("Move outcome", () => {
 								],
 							},
 							{
-								uid: "merge-line:771412ce39e58419fcf6ad0a:dragged",
-								title: "dragged Merge",
+								uid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
+								title: "dragged Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -327,22 +327,22 @@ describe("Move outcome", () => {
 							height: 3,
 						},
 						rule: {
-							uid: "merge:771412ce39e58419fcf6ad0a",
-							on: "dragged" as const,
+							uid: "interaction:771412ce39e58419fcf6ad0a",
+							on: "apply" as const,
 							first: "dragged",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "target",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:771412ce39e58419fcf6ad0a:dragged",
+									lineUid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "merge-line:771412ce39e58419fcf6ad0a:target",
+									lineUid: "interaction-line:771412ce39e58419fcf6ad0a:target",
 									weight: 1,
 								},
 							],
@@ -366,7 +366,7 @@ describe("Move outcome", () => {
 		);
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
-				type: "item:merged",
+				type: "item:interacted",
 				sourceItemId: "moving",
 				targetItemId: "prey",
 				via: "move",
@@ -374,12 +374,12 @@ describe("Move outcome", () => {
 		);
 	});
 
-	it("prefers the mover's explicit merge over receiver-owned transport", () => {
-		const config = createMergeTestConfig({
+	it("prefers the mover's explicit interaction over receiver-owned transport", () => {
+		const config = createInteractionTestConfig({
 			lines: [
 				{
-					uid: "merge-line:de3fb8add23d88cff104fa32:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -409,37 +409,40 @@ describe("Move outcome", () => {
 				height: 3,
 			},
 			rule: {
-				uid: "merge:de3fb8add23d88cff104fa32",
-				on: "dragged" as const,
+				uid: "interaction:de3fb8add23d88cff104fa32",
+				on: "apply" as const,
 				first: "dragged",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: "target",
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:de3fb8add23d88cff104fa32:dragged",
+						lineUid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
 						weight: 1,
 					},
 				],
 			},
 		});
-		config.items.target.merge = [
+		config.items.target.interactions = [
 			{
-				uid: "merge:defcdce9298144b18cd91ec3",
-				on: "received" as const,
+				uid: "interaction:defcdce9298144b18cd91ec3",
+				on: "receive" as const,
+				selector: {
+					type: "any",
+				},
 				first: "dragged",
 				dragged: [
 					{
-						lineUid: "merge-line:defcdce9298144b18cd91ec3:dragged",
+						lineUid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
 						weight: 1,
 					},
 				],
 			},
 		];
 		config.items.target.lines.push({
-			uid: "merge-line:defcdce9298144b18cd91ec3:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -501,19 +504,19 @@ describe("Move outcome", () => {
 		});
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
-				type: "item:merged",
-				on: "dragged",
+				type: "item:interacted",
+				on: "apply",
 				via: "move",
 			}),
 		);
 	});
 
 	it("leaves the mover intact when a receiver's Previous Space is unavailable", () => {
-		const config = createMergeTestConfig({
+		const config = createInteractionTestConfig({
 			lines: [
 				{
-					uid: "merge-line:7c6f06e3bf99e2602fbf50fa:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -543,37 +546,40 @@ describe("Move outcome", () => {
 				height: 3,
 			},
 			rule: {
-				uid: "merge:7c6f06e3bf99e2602fbf50fa",
-				on: "dragged" as const,
+				uid: "interaction:7c6f06e3bf99e2602fbf50fa",
+				on: "apply" as const,
 				first: "dragged",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: "result",
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:7c6f06e3bf99e2602fbf50fa:dragged",
+						lineUid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
 						weight: 1,
 					},
 				],
 			},
 		});
-		config.items.target.merge = [
+		config.items.target.interactions = [
 			{
-				uid: "merge:c2f29fe0e388e213c7502662",
-				on: "received" as const,
+				uid: "interaction:c2f29fe0e388e213c7502662",
+				on: "receive" as const,
+				selector: {
+					type: "any",
+				},
 				first: "dragged",
 				dragged: [
 					{
-						lineUid: "merge-line:c2f29fe0e388e213c7502662:dragged",
+						lineUid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
 						weight: 1,
 					},
 				],
 			},
 		];
 		config.items.target.lines.push({
-			uid: "merge-line:c2f29fe0e388e213c7502662:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -633,11 +639,11 @@ describe("Move outcome", () => {
 	});
 
 	it("can visit a replaced target's different receiver-owned rule in a nested Move", () => {
-		const config = createMergeTestConfig({
+		const config = createInteractionTestConfig({
 			lines: [
 				{
-					uid: "merge-line:dab0fe8e7bf15bc96abf85dd:target",
-					title: "target Merge",
+					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
+					title: "target Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -663,8 +669,8 @@ describe("Move outcome", () => {
 					],
 				},
 				{
-					uid: "merge-line:dab0fe8e7bf15bc96abf85dd:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -683,43 +689,46 @@ describe("Move outcome", () => {
 				height: 3,
 			},
 			rule: {
-				uid: "merge:dab0fe8e7bf15bc96abf85dd",
-				on: "dragged" as const,
+				uid: "interaction:dab0fe8e7bf15bc96abf85dd",
+				on: "apply" as const,
 				first: "target",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: "target",
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:dab0fe8e7bf15bc96abf85dd:dragged",
+						lineUid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "merge-line:dab0fe8e7bf15bc96abf85dd:target",
+						lineUid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
 						weight: 1,
 					},
 				],
 			},
 		});
-		config.items.result.merge = [
+		config.items.result.interactions = [
 			{
-				uid: "merge:f0d742404f098741c987776b",
-				on: "received" as const,
+				uid: "interaction:f0d742404f098741c987776b",
+				on: "receive" as const,
+				selector: {
+					type: "any",
+				},
 				first: "dragged",
 				dragged: [
 					{
-						lineUid: "merge-line:f0d742404f098741c987776b:dragged",
+						lineUid: "interaction-line:f0d742404f098741c987776b:dragged",
 						weight: 1,
 					},
 				],
 			},
 		];
 		config.items.result.lines.push({
-			uid: "merge-line:f0d742404f098741c987776b:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:f0d742404f098741c987776b:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -772,7 +781,7 @@ describe("Move outcome", () => {
 				}),
 			),
 		);
-		expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(2);
+		expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(2);
 		expect(result.runtime.items.find((item) => item.id === "moving")?.location).toEqual({
 			...locationFn(1, 1),
 			space: readSpaceInstanceIdFn({
@@ -781,7 +790,7 @@ describe("Move outcome", () => {
 		});
 	});
 
-	it("keeps a selected merge's authored placement failure transactional", () => {
+	it("keeps a selected interaction's authored placement failure transactional", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -804,11 +813,11 @@ describe("Move outcome", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createMergeTestConfig({
+					config: createInteractionTestConfig({
 						lines: [
 							{
-								uid: "merge-line:d411c50ad94ff03290516df8:target",
-								title: "target Merge",
+								uid: "interaction-line:d411c50ad94ff03290516df8:target",
+								title: "target Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -827,8 +836,8 @@ describe("Move outcome", () => {
 								]),
 							},
 							{
-								uid: "merge-line:d411c50ad94ff03290516df8:dragged",
-								title: "dragged Merge",
+								uid: "interaction-line:d411c50ad94ff03290516df8:dragged",
+								title: "dragged Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -858,22 +867,22 @@ describe("Move outcome", () => {
 							height: 1,
 						},
 						rule: {
-							uid: "merge:d411c50ad94ff03290516df8",
-							on: "dragged" as const,
+							uid: "interaction:d411c50ad94ff03290516df8",
+							on: "apply" as const,
 							first: "dragged",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "target",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:d411c50ad94ff03290516df8:dragged",
+									lineUid: "interaction-line:d411c50ad94ff03290516df8:dragged",
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "merge-line:d411c50ad94ff03290516df8:target",
+									lineUid: "interaction-line:d411c50ad94ff03290516df8:target",
 									weight: 1,
 								},
 							],
@@ -891,7 +900,7 @@ describe("Move outcome", () => {
 		expect(result.after).toBe(result.before);
 	});
 
-	it("leaves the item in place when no empty or mergeable cell exists", () => {
+	it("leaves the item in place when no empty or interactionable cell exists", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
@@ -909,11 +918,11 @@ describe("Move outcome", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createMergeTestConfig({
+					config: createInteractionTestConfig({
 						lines: [
 							{
-								uid: "merge-line:3e5259138379966f51bca538:dragged",
-								title: "dragged Merge",
+								uid: "interaction-line:3e5259138379966f51bca538:dragged",
+								title: "dragged Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -943,16 +952,16 @@ describe("Move outcome", () => {
 							height: 3,
 						},
 						rule: {
-							uid: "merge:3e5259138379966f51bca538",
-							on: "dragged" as const,
+							uid: "interaction:3e5259138379966f51bca538",
+							on: "apply" as const,
 							first: "dragged",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "target",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:3e5259138379966f51bca538:dragged",
+									lineUid: "interaction-line:3e5259138379966f51bca538:dragged",
 									weight: 1,
 								},
 							],
@@ -967,7 +976,7 @@ describe("Move outcome", () => {
 		expect(result.transition.events).toEqual([]);
 	});
 
-	it("advances the cursor for distinct nested use merges without reentering either pair", () => {
+	it("advances the cursor for distinct nested use interactions without reentering either pair", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
@@ -993,11 +1002,11 @@ describe("Move outcome", () => {
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({
-					config: createMergeTestConfig({
+					config: createInteractionTestConfig({
 						lines: [
 							{
-								uid: "merge-line:5c85757919787e1ac31f58a2:dragged",
-								title: "dragged Merge",
+								uid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
+								title: "dragged Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -1028,16 +1037,16 @@ describe("Move outcome", () => {
 							height: 3,
 						},
 						rule: {
-							uid: "merge:5c85757919787e1ac31f58a2",
-							on: "dragged" as const,
+							uid: "interaction:5c85757919787e1ac31f58a2",
+							on: "apply" as const,
 							first: "target",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "target",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:5c85757919787e1ac31f58a2:dragged",
+									lineUid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
 									weight: 1,
 								},
 							],
@@ -1046,7 +1055,9 @@ describe("Move outcome", () => {
 				}),
 			),
 		);
-		expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(2);
-		expect(result.runtime.items.find((item) => item.id === "moving")?.mergeSequence).toBe(2);
+		expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(2);
+		expect(result.runtime.items.find((item) => item.id === "moving")?.interactionSequence).toBe(
+			2,
+		);
 	});
 });

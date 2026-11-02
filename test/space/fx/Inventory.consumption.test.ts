@@ -10,7 +10,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
-	mergeInventoryItemsFx,
+	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -102,10 +102,11 @@ it("consuming a container destroys its interior producer and detached job reserv
 		ownerItemId: "container",
 	});
 	state.previousSpace = readSpaceInstanceIdFn({
-		spaceUid: "home",
+		spaceUid: "room-7",
 	});
 	state.spaceUidByInstance = {
 		...state.spaceUidByInstance,
+		[state.previousSpace]: "room-7",
 		[readSpaceInstanceIdFn({
 			spaceUid: "room",
 			ownerItemId: "container",
@@ -191,6 +192,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 	expect(result.settled.jobs).toEqual([]);
 	expect(result.settled.jobQueue).toEqual([]);
 	expect(result.settled.spaceUidByInstance).toEqual({
+		[state.previousSpace]: "room-7",
 		[readSpaceInstanceIdFn({
 			spaceUid: "home",
 		})]: "home",
@@ -207,6 +209,19 @@ it("consuming a container destroys its interior producer and detached job reserv
 		}),
 	);
 	expect(result.transition.events.some((event) => event.type === "item:placed")).toBe(false);
+	expect(result.settled.previousSpace).toBe(state.previousSpace);
+	expect(
+		result.transition.events.filter((event) => event.type === "current-space:changed"),
+	).toEqual([
+		{
+			type: "current-space:changed",
+			previousSpace: state.currentSpace,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			destroyedSpaceUid: "room",
+		},
+	]);
 	expect(result.later.items).toEqual([]);
 });
 
@@ -246,24 +261,24 @@ it("removing a container releases its passive input but destroys the room after 
 		show: "condition:always",
 		hide: "condition:never",
 	});
-	config.items.upgrade!.merge = [
+	config.items.upgrade!.interactions = [
 		{
-			uid: "merge:06388f2c16350ac2ea534baf",
-			on: "dragged" as const,
+			uid: "interaction:06388f2c16350ac2ea534baf",
+			on: "apply" as const,
 			first: "dragged",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "warehouse",
 			},
 			dragged: [
 				{
-					lineUid: "merge-line:06388f2c16350ac2ea534baf:dragged",
+					lineUid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "merge-line:06388f2c16350ac2ea534baf:target",
+					lineUid: "interaction-line:06388f2c16350ac2ea534baf:target",
 					weight: 1,
 				},
 			],
@@ -271,8 +286,8 @@ it("removing a container releases its passive input but destroys the room after 
 	];
 	config.items.upgrade!.lines.push(
 		{
-			uid: "merge-line:06388f2c16350ac2ea534baf:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -297,8 +312,8 @@ it("removing a container releases its passive input but destroys the room after 
 			],
 		},
 		{
-			uid: "merge-line:06388f2c16350ac2ea534baf:target",
-			title: "target Merge",
+			uid: "interaction-line:06388f2c16350ac2ea534baf:target",
+			title: "target Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -380,7 +395,7 @@ it("removing a container releases its passive input but destroys the room after 
 	);
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* mergeInventoryItemsFx("tool", "first");
+			yield* applyReceiveInventoryItemsFx("tool", "first");
 			return yield* readRuntimeFx();
 		}).pipe(
 			useGameFx({

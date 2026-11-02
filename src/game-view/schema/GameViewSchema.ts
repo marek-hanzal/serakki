@@ -68,11 +68,31 @@ const environmentSchema = z
 	})
 	.strict();
 
+const navigationNoticeSchema = z.discriminatedUnion("reason", [
+	z
+		.object({
+			sequence: NonNegativeIntegerSchema,
+			reason: z.literal("rebuilt"),
+			destinationSpaceUid: IdSchema,
+		})
+		.strict(),
+	z
+		.object({
+			sequence: NonNegativeIntegerSchema,
+			reason: z.literal("destroyed"),
+			destroyedSpaceUid: IdSchema,
+			destinationSpaceUid: IdSchema,
+			home: z.boolean(),
+		})
+		.strict(),
+]);
+
 const boardSchema = z
 	.object({
 		boardEpoch: NonNegativeIntegerSchema,
 		space: IdSchema,
 		spaceUid: IdSchema,
+		navigationNotice: navigationNoticeSchema.nullable(),
 		actors: z.array(actorSchema),
 		deliveries: z.array(deliverySchema),
 		environment: environmentSchema,
@@ -324,7 +344,7 @@ const dragSchema = z.discriminatedUnion("state", [
 							kind: z.enum([
 								"move",
 								"swap",
-								"merge",
+								"interaction",
 							]),
 						})
 						.strict(),
@@ -509,6 +529,7 @@ export namespace GameViewSchema {
 	export type Delivery = z.infer<typeof deliverySchema>;
 	export type Environment = z.infer<typeof environmentSchema>;
 	export type Board = z.infer<typeof boardSchema>;
+	export type NavigationNotice = z.infer<typeof navigationNoticeSchema>;
 	export type RuleHint = z.infer<typeof ruleHintSchema>;
 	export type DetailTarget = z.infer<typeof detailTargetSchema>;
 	export type Detail = z.infer<typeof detailSchema>;

@@ -7,7 +7,7 @@ import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -33,14 +33,17 @@ it("returns locally admitted deliveries after their transported owner is erased 
 				...constantConditions,
 				...inputRuntimeTestConfig.items.stone,
 				uid: "portal",
-				merge: [
+				interactions: [
 					{
-						uid: "merge:291e95d2f39943773e5c5664",
-						on: "received" as const,
+						uid: "interaction:291e95d2f39943773e5c5664",
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
 						first: "dragged",
 						dragged: [
 							{
-								lineUid: "merge-line:291e95d2f39943773e5c5664:dragged",
+								lineUid: "interaction-line:291e95d2f39943773e5c5664:dragged",
 								weight: 1,
 							},
 						],
@@ -48,8 +51,8 @@ it("returns locally admitted deliveries after their transported owner is erased 
 				],
 				lines: [
 					{
-						uid: "merge-line:291e95d2f39943773e5c5664:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:291e95d2f39943773e5c5664:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -148,7 +151,7 @@ it("returns locally admitted deliveries after their transported owner is erased 
 			const admitted = yield* readRuntimeFx();
 			const owner = admitted.items.find(({ id }) => id === "owner")!;
 			const portal = admitted.items.find(({ id }) => id === "portal")!;
-			yield* mergeItemsFx({
+			yield* applyReceiveItemsFx({
 				sourceItemId: owner.id,
 				sourceRevision: owner.revision,
 				targetItemId: portal.id,

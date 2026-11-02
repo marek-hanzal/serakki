@@ -692,7 +692,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 							if (actor.pendingVisual !== null || visual.textureState !== "ready")
 								visualsReady = false;
 						}
-						// A fresh frame can still show a held merge target or a loading replacement.
+						// A fresh frame can still show a held interaction target or a loading replacement.
 						// Recheck the exact owners until their finite feedback and textures settle.
 						if (
 							!visualsReady ||

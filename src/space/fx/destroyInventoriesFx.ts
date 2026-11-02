@@ -1,4 +1,5 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -17,6 +18,7 @@ export namespace destroyInventoriesFx {
 	export interface Result {
 		readonly runtime: RuntimeSchema.Type;
 		readonly removed: readonly RuntimeItemSchema.Type[];
+		readonly evacuation?: GameEventSchema.CurrentSpaceChanged;
 	}
 }
 
@@ -77,6 +79,18 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 		runtime.previousSpace !== undefined && !spaces.has(runtime.previousSpace)
 			? runtime.previousSpace
 			: undefined;
+	const evacuation: GameEventSchema.CurrentSpaceChanged | undefined = spaces.has(
+		runtime.currentSpace,
+	)
+		? {
+				type: "current-space:changed",
+				previousSpace: runtime.currentSpace,
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: config.start.currentSpaceUid,
+				}),
+				destroyedSpaceUid: runtime.spaceUidByInstance[runtime.currentSpace],
+			}
+		: undefined;
 	const draft: RuntimeSchema.Type = {
 		...runtime,
 		...(runtime.spaceExecutionByInstance === undefined
@@ -97,12 +111,7 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 						),
 					),
 				}),
-		currentSpace: spaces.has(runtime.currentSpace)
-			? (previousSpace ??
-				readSpaceInstanceIdFn({
-					spaceUid: config.start.currentSpaceUid,
-				}))
-			: runtime.currentSpace,
+		currentSpace: evacuation?.currentSpace ?? runtime.currentSpace,
 		previousSpace,
 		items: runtime.items.filter(({ id }) => !discardedIds.has(id)),
 		jobs: runtime.jobs.filter(({ id }) => !discardedJobs.has(id)),
@@ -138,5 +147,6 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 			runtime: returnedRuntime,
 		}),
 		removed,
+		evacuation,
 	} satisfies destroyInventoriesFx.Result;
 });

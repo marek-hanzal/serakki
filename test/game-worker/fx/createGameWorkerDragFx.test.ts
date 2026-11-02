@@ -4,8 +4,11 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { createGameWorkerDragFx } from "~/game-worker/fx/createGameWorkerDragFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startFx } from "~/game-start/fx/startFx";
@@ -20,8 +23,8 @@ const locationFn = (x: number) => ({
 		y: 0,
 	},
 });
-const fixtureFn = async () => {
-	const config = prepareGameConfigFn(createJobTestConfig());
+const fixtureFn = async (source = createJobTestConfig()) => {
+	const config = prepareGameConfigFn(source);
 	const session = await createTestGameSession({
 		config,
 		startPaused: true,
@@ -110,6 +113,111 @@ const fixtureFn = async () => {
 };
 
 describe("Worker gesture ownership", () => {
+	it("publishes Apply/Receive preview and assistance only for matching live participants", async () => {
+		const base = createJobTestConfig();
+		const fixture = await fixtureFn(
+			GameConfigSchema.parse({
+				...base,
+				items: {
+					...base.items,
+					water: {
+						...base.items.water,
+						interactions: [
+							{
+								uid: "apply:tool",
+								on: "apply",
+								selector: {
+									type: "item",
+									itemUid: "tool",
+								},
+								first: "dragged",
+							},
+						],
+					},
+					forge: {
+						...base.items.forge,
+						interactions: [
+							{
+								uid: "receive:water",
+								on: "receive",
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
+								first: "dragged",
+							},
+						],
+					},
+					unmatched: {
+						...base.items.tool,
+						uid: "unmatched",
+						interactions: [
+							{
+								uid: "receive:tool",
+								on: "receive",
+								selector: {
+									type: "item",
+									itemUid: "tool",
+								},
+								first: "dragged",
+							},
+						],
+					},
+				},
+			}),
+		);
+		try {
+			for (const [index, itemUid] of [
+				"tool",
+				"forge",
+				"unmatched",
+			].entries())
+				await fixture.session.runFn(
+					spawnItemFx({
+						id: itemUid,
+						itemUid,
+						location: locationFn(index + 1),
+					}),
+				);
+			await fixture.session.runFn(setSimpleModeFx(true));
+			expect(await fixture.beginFn(1)).toBe(true);
+			const target = fixture.session
+				.getSnapshotFn()
+				.items.find((item) => item.id === "forge");
+			if (target?.location.scope !== "board") throw new Error("Missing Receive target.");
+			fixture.drag.setTargetFn({
+				gestureId: 1,
+				targetRevision: 1,
+				target: {
+					kind: "slot",
+					location: target.location,
+					occupant: {
+						itemId: target.id,
+						revision: target.revision,
+					},
+				},
+			});
+			const view = await Effect.runPromise(
+				fixture.drag.readViewFx(fixture.session.getSnapshotFn()),
+			);
+			expect(GameViewSchema.shape.drag.parse(structuredClone(view))).toMatchObject({
+				state: "active",
+				preview: {
+					kind: "interaction",
+				},
+				assistance: {
+					enabled: true,
+					clearItemIds: [
+						"source",
+						"tool",
+						"forge",
+					],
+				},
+			});
+		} finally {
+			await fixture.disposeFn();
+		}
+	});
 	it("requires an exact initial revision, refreshes a stationary source revision, and settles rejected and accepted drops", async () => {
 		const fixture = await fixtureFn();
 		try {

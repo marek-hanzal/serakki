@@ -19,6 +19,7 @@ type Comparable =
 	| GameViewSchema.Detail
 	| GameViewSchema.Drag
 	| GameViewSchema.Environment
+	| GameViewSchema.NavigationNotice
 	| readonly GameViewSchema.Delivery[]
 	| null;
 const sameValueFn = (left: Comparable, right: Comparable) =>
@@ -55,7 +56,17 @@ const boardChangeFn = (
 		.map((actor) => actor.id);
 	const deliveriesChanged = !sameValueFn(previous.deliveries, current.deliveries);
 	const environmentChanged = !sameValueFn(previous.environment, current.environment);
-	if (upsert.length === 0 && remove.length === 0 && !deliveriesChanged && !environmentChanged)
+	const navigationNoticeChanged = !sameValueFn(
+		previous.navigationNotice,
+		current.navigationNotice,
+	);
+	if (
+		upsert.length === 0 &&
+		remove.length === 0 &&
+		!deliveriesChanged &&
+		!environmentChanged &&
+		!navigationNoticeChanged
+	)
 		return undefined;
 	return {
 		kind: "patch",
@@ -76,6 +87,11 @@ const boardChangeFn = (
 		...(environmentChanged
 			? {
 					environment: current.environment,
+				}
+			: {}),
+		...(navigationNoticeChanged
+			? {
+					navigationNotice: current.navigationNotice,
 				}
 			: {}),
 	};

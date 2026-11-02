@@ -11,6 +11,7 @@ import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresen
 import { projectGamePresentationHintsFn } from "~/game-view/fn/projectGamePresentationHintsFn";
 import { readGameBoardViewFx } from "~/game-view/fx/readGameBoardViewFx";
 import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
+import { readGameNavigationNoticeFn } from "~/game-view/fn/readGameNavigationNoticeFn";
 import { createGameViewFrameFn } from "~/game-worker/fn/createGameViewFrameFn";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -43,10 +44,12 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	let simulationStep = 0;
 	let selection: GameWorkerProtocolSchema.ViewSelection = {
 		viewRevision: 0,
-		board: false,
+		boardObservationRevision: null,
 		detail: null,
 	};
 	let subject: GameDetailSubject | null = null;
+	let navigationNotice: GameViewSchema.NavigationNotice | null = null;
+	let boardObservedAfterSequence = current.sequence;
 	let facts: readonly captureGamePresentationFactsFn.Fact[] = [];
 	let reset = true;
 	let dirty = false;
@@ -69,6 +72,15 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		if (transition.sequence <= current.sequence) return;
 		const runtime = transition.runtime;
 		const old = current.runtime;
+		if (
+			selection.boardObservationRevision !== null &&
+			transition.sequence > boardObservedAfterSequence
+		)
+			navigationNotice = readGameNavigationNoticeFn({
+				transition,
+				previous: navigationNotice,
+				homeSpaceUid: config.start.currentSpaceUid,
+			});
 		const retired =
 			runtime.currentSpace !== old.currentSpace ||
 			runtime.spaceUidByInstance[runtime.currentSpace] !==
@@ -130,9 +142,12 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		if (next.viewRevision <= selection.viewRevision) return selection.viewRevision;
 		if (next.detail?.watchId !== selection.detail?.watchId)
 			subject = next.detail?.target ?? null;
-		if (next.board !== selection.board) {
+		if (next.boardObservationRevision !== selection.boardObservationRevision) {
 			reset = true;
 			facts = [];
+			navigationNotice = null;
+			// A queued transition from the offscreen interval is not a live notice.
+			boardObservedAfterSequence = session.getTransitionSnapshotFn().sequence;
 		}
 		selection = next;
 		dirtyFn();
@@ -168,19 +183,22 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const epoch = boardEpoch;
 			const step = simulationStep;
 			const capturedFacts = facts;
+			const capturedNavigationNotice = navigationNotice;
 			const shouldReset = reset;
 			const sessionView = readSessionFn(snapshot.runtime);
 			const dragFx = readDragFx(snapshot.runtime);
 			facts = [];
 			reset = false;
 			dirty = false;
-			const board = selected.board
-				? yield* readGameBoardViewFx({
-						runtime: snapshot.runtime,
-						boardEpoch: epoch,
-						assignmentRevision,
-					})
-				: null;
+			const board =
+				selected.boardObservationRevision !== null
+					? yield* readGameBoardViewFx({
+							runtime: snapshot.runtime,
+							boardEpoch: epoch,
+							assignmentRevision,
+							navigationNotice: capturedNavigationNotice,
+						})
+					: null;
 			const detail =
 				selected.detail !== null && selectedSubject !== null
 					? yield* readGameDetailViewFx({

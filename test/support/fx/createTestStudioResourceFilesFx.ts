@@ -24,12 +24,6 @@ export const createTestStudioResourceFilesFx = Effect.fn("createTestStudioResour
 		replaceResourceFx: StudioResourceFiles.Service["replaceResourceFx"],
 	) =>
 		Effect.succeed<StudioResourceFiles.Service>({
-			types: [
-				"artwork",
-				"image",
-				"music",
-				"sfx",
-			],
 			replaceResourceFx,
 			importResourcesFx: (props) =>
 				invokeProjectTransportFx({

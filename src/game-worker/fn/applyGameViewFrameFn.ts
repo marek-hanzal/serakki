@@ -128,6 +128,10 @@ export const applyGameViewFrameFn = ({
 										actors,
 										deliveries: patch.deliveries ?? board.deliveries,
 										environment: patch.environment ?? board.environment,
+										navigationNotice:
+											patch.navigationNotice === undefined
+												? board.navigationNotice
+												: patch.navigationNotice,
 									},
 								};
 							},

@@ -86,7 +86,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 	const query = {
 		kind: "operations",
 		operationKinds: [
-			"merge",
+			"interaction",
 		],
 		aggregate: {
 			mode: "group",
@@ -173,7 +173,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		},
 		{
 			filter: {
-				on: "dragged",
+				on: "apply",
 			},
 		},
 	]) {
@@ -268,7 +268,7 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 				count: 6,
 			},
 			{
-				key: "dragged",
+				key: "apply",
 				count: 1,
 			},
 		],

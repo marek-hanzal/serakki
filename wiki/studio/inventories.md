@@ -22,25 +22,29 @@ Place two chests on a test Board. Open each: they use the same layout but have i
 
 Define the receiving interaction on **Chest**:
 
-1. Add a **Store item** Line with a Guaranteed **Drop - Local** Outcome. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Merge Target Item**.
-2. In **Behavior → Merges**, add a binding with **Interaction owner → When receiving**.
+1. Add a **Store item** Line with a Guaranteed **Drop - Local** Outcome. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Interaction Target Item**.
+2. In **Behavior → Apply / Receive**, add a binding with **Interaction → Receive**, then **Receive from → Any**.
 3. Choose **Branch → Dragged Item**, click **Configure branch**, and add **Store item**. Leave the Target Item branch unconfigured. Save.
 
 **Try it:** drag an ordinary Fruit onto Chest, then open Chest. The same Fruit has moved into its room. The storage interaction itself does not navigate there.
 
-The dragged Item’s own matching Merge takes priority over a receiver binding. Test with an Item that has no competing interaction first.
+The first matching Apply on the dragged Item takes priority over Receive. Apply Any shadows all Receive rules. Test with an Item that has no competing interaction first.
 
-[Check branch order, captured locations, and rollback.](merges.md)
+[Check branch order, captured locations, and rollback.](interactions.md)
 
 ## Keep identity and contents in mind
 
 - Moving the chest preserves its room. **Replace destroys the old room** and creates a fresh chest; opening that new chest initializes its own room.
-- **Destroying the chest destroys its Inventory and nested contents.** An Inventory is not independent global storage.
-- **Reset Space** rebuilds the selected room from its starting layout, discarding its current contents and work.
+- **Destroying the chest immediately destroys its Inventory, nested rooms, contents and work**, even while the player is inside. There are no refunds. The player returns to the project’s starting global room and sees an explanation naming the lost room. Previous Space does not choose this forced return.
+- **Reset Space** rebuilds the selected exact room from the chosen design, discarding its current contents and work while preserving the room identity. A player viewing that surviving room stays there and sees a brief rebuild notice.
 - Every initialized room keeps simulating, even while another room is viewed.
+
+Keep the project’s starting room safe: it is also the player’s home for forced returns. A return uses that room’s existing state. If you rebuild Village as Ruins, the player returns to those Ruins; arrival does not restore Village or its initial contents. Later explicit navigation in the same action still chooses the final destination, and the explanation follows that result. Changing a Material preserves the Item and its rooms, without a travel or rebuild message.
 
 For portals, use a **Space** Outcome on an ordinary Line. For automatic movement of goods, choose a Drop’s **Global Space**, **Inventory**, or **Previous Space** destination.
 
 Previous Space is one remembered room, not a stack of visits. Without history, Previous navigation does nothing; Previous transport blocks its whole attempt. A global or Inventory transport uses the exact chosen destination and does not fall back to another room.
 
 [Control which rooms start immediately.](project.md#choose-the-beginning)
+
+A Drop without an explicit destination uses its captured placement anchor. An explicit Global Space, Inventory or Previous destination without coordinates starts nearest-free placement at the actual destination center. Portal Items and their Lines do not influence this origin; arriving there does not run Receive again. Capacity, masks and claims still apply.

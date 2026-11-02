@@ -51,10 +51,6 @@ const fixtureFn = () => {
 		...createTestRendererRuntime({
 			createResourceFx: () => Effect.die("Unexpected installed Game."),
 			studioResourceFiles: {
-				types: [
-					"music",
-					"sfx",
-				],
 				replaceResourceFx: () =>
 					Effect.die("Unexpected visual replacement in an audio import fixture."),
 				importResourcesFx,

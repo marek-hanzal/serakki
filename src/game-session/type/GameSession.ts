@@ -11,7 +11,7 @@ import type { TickFx } from "~/game-tick/service/TickFx";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import type { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
 import type * as Atom from "effect/reactivity/Atom";
 
 export namespace GameSession {
@@ -19,7 +19,7 @@ export namespace GameSession {
 		| GameConfigFx
 		| RuntimeStoreFx
 		| RuntimeFx
-		| MergeRuntimeFx
+		| InteractionRuntimeFx
 		| CommittedTransitionsFx
 		| TickFx
 		| GameLoopFx

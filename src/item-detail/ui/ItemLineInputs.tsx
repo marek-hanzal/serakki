@@ -16,6 +16,7 @@ import {
 	Scan,
 	Gauge,
 	Tags,
+	Asterisk,
 } from "lucide-react";
 import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
@@ -587,6 +588,20 @@ export const ItemLineInputs = ({
 						},
 						(input) => {
 							const selection = match(input.selector)
+								.with(
+									{
+										type: "any",
+									},
+									() => ({
+										title: translate("Any Item"),
+										groupMembers: undefined,
+										artwork: (
+											<span className="grid size-[var(--ak-item-detail-line-input-size)] place-content-center rounded-xl bg-canvas/70 text-accent group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22">
+												<Asterisk className="size-9" />
+											</span>
+										),
+									}),
+								)
 								.with(
 									{
 										type: "item",

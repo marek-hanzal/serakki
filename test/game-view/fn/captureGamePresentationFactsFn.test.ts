@@ -4,6 +4,55 @@ import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresen
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { runtime, owner, retiredExecutionUid } from "../fx/readGameDetailViewFx.test/fixture";
 
+it("retains the exact movement contact when Apply/Receive retires the target before publication", () => {
+	if (owner.location.scope !== "board") throw new Error("Expected a Board source.");
+	const targetLocation = {
+		...owner.location,
+		position: {
+			x: 2,
+			y: 0,
+		},
+	};
+	const transition = CommittedTransitionSchema.parse({
+		sequence: 8,
+		previousRuntime: runtime,
+		runtime,
+		events: [
+			{
+				type: "item:interacted",
+				via: "move",
+				space: runtime.currentSpace,
+				sourceItemId: owner.id,
+				sourceItemUid: owner.item.uid,
+				targetItemId: "retired-target",
+				targetItemUid: "supply",
+				targetLocation,
+				interactionUid: "receive:source",
+				on: "receive",
+			},
+		],
+	});
+	expect(
+		captureGamePresentationFactsFn({
+			transition,
+		}).facts.find((fact) => fact.kind === "move-contact"),
+	).toEqual({
+		kind: "move-contact",
+		sequence: 8,
+		space: runtime.currentSpace,
+		source: {
+			itemId: owner.id,
+			itemUid: owner.item.uid,
+			location: owner.location,
+		},
+		target: {
+			itemId: "retired-target",
+			itemUid: "supply",
+			location: targetLocation,
+		},
+	});
+});
+
 it("captures a watched zero-duration start even when no active Job survives the publication", () => {
 	const transition = CommittedTransitionSchema.parse({
 		sequence: 9,

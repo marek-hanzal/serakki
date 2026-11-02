@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
+import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createLine,
@@ -32,6 +33,46 @@ describe("forceDeleteFx", () => {
 					}),
 				],
 			}),
+			interactions: [
+				{
+					uid: "interaction:clock",
+					on: "receive",
+					selector: {
+						type: "any",
+					},
+					first: "dragged",
+					dragged: [
+						{
+							lineUid: "expiry:clock",
+							weight: 1,
+						},
+					],
+					receiver: [
+						{
+							lineUid: "expiry:clock",
+							weight: 5,
+						},
+						{
+							lineUid: "safe:clock",
+							weight: 2,
+						},
+					],
+				},
+				{
+					uid: "interaction:retained",
+					on: "apply",
+					selector: {
+						type: "any",
+					},
+					first: "target",
+					dragged: [
+						{
+							lineUid: "safe:clock",
+							weight: 3,
+						},
+					],
+				},
+			],
 			lifetime: {
 				durationMs: 1000,
 				lines: [
@@ -104,9 +145,40 @@ describe("forceDeleteFx", () => {
 			forceDeleteFx({
 				config: prepareGameConfigFn(config),
 				itemUid: "water",
-			}),
+			}).pipe(Effect.tap(({ config }) => assertConditionReferencesFx(config, "delete-item"))),
 		);
 		expect(result.config.itemById.get("clock")).toMatchObject({
+			interactions: [
+				{
+					uid: "interaction:clock",
+					on: "receive",
+					selector: {
+						type: "any",
+					},
+					first: "dragged",
+					dragged: undefined,
+					receiver: [
+						{
+							lineUid: "safe:clock",
+							weight: 2,
+						},
+					],
+				},
+				{
+					uid: "interaction:retained",
+					on: "apply",
+					selector: {
+						type: "any",
+					},
+					first: "target",
+					dragged: [
+						{
+							lineUid: "safe:clock",
+							weight: 3,
+						},
+					],
+				},
+			],
 			reactions: [
 				{
 					uid: "reaction:retained",
@@ -158,18 +230,18 @@ describe("forceDeleteFx", () => {
 				oil: {
 					...constantConditions,
 					...oil,
-					merge: [
+					interactions: [
 						{
-							uid: "merge:78a679b599fa757fcb45726c",
-							on: "dragged" as const,
+							uid: "interaction:78a679b599fa757fcb45726c",
+							on: "apply" as const,
 							first: "target",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "water",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:78a679b599fa757fcb45726c:dragged",
+									lineUid: "interaction-line:78a679b599fa757fcb45726c:dragged",
 									weight: 1,
 								},
 							],
@@ -177,8 +249,8 @@ describe("forceDeleteFx", () => {
 					],
 					lines: [
 						{
-							uid: "merge-line:78a679b599fa757fcb45726c:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -236,7 +308,7 @@ describe("forceDeleteFx", () => {
 		expect(result.config.itemById.get("water")).toBeUndefined();
 		expect(result.config.spaces![0]!.board).toEqual([]);
 		expect(result.config.itemById.get("oil")?.title).toBe(oil.title);
-		expect(result.config.itemById.get("oil")?.merge).toBeUndefined();
+		expect(result.config.itemById.get("oil")?.interactions).toBeUndefined();
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			lines: [
 				{
@@ -259,7 +331,7 @@ describe("forceDeleteFx", () => {
 					title: "water-line",
 				},
 			],
-			removedMergeRules: [
+			removedInteractionRules: [
 				{
 					ownerItemUid: "oil",
 					ruleNumber: 1,

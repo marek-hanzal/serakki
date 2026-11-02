@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { matchesItemSelectorFn } from "./matchesItemSelectorFn";
 import { readItemLineUseUidFn } from "./readItemLineUseUidFn";
@@ -7,7 +7,7 @@ import { readItemLineUseUidFn } from "./readItemLineUseUidFn";
 export namespace readItemLineSubjectsFn {
 	/** Only consumer identities decide Self; unfinished authored Line bodies are irrelevant. */
 	export interface Definition extends Pick<ItemSchema.Type, "uid" | "groups"> {
-		readonly merge?: readonly MergeSchema.Type[];
+		readonly interactions?: readonly InteractionSchema.Type[];
 		readonly production?: {
 			readonly lines: readonly {
 				readonly uid: string;
@@ -89,50 +89,48 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 					) === executionUid)
 		)
 			subjects.set(item.uid, item);
-	for (const merge of item.merge ?? [])
+	for (const interaction of item.interactions ?? [])
 		for (const branch of [
 			"dragged",
 			"target",
 		] as const)
-			for (const use of (branch === "dragged" ? merge.dragged : merge.receiver) ?? []) {
+			for (const use of (branch === "dragged" ? interaction.dragged : interaction.receiver) ??
+				[]) {
 				if (
 					use.lineUid !== lineUid ||
 					(executionUid !== undefined &&
 						readItemLineUseUidFn({
-							type: "merge",
-							uid: merge.uid,
+							type: "interaction",
+							uid: interaction.uid,
 							branch,
 							lineUid,
 						}) !== executionUid)
 				)
 					continue;
 				const selected = match({
-					merge,
+					interaction,
 					branch,
 				})
 					.with(
 						{
-							merge: {
-								on: "dragged",
+							interaction: {
+								on: "apply",
 							},
 							branch: "target",
 						},
-						({ merge }) =>
-							items.filter((candidate) =>
-								matchesItemSelectorFn({
-									item: candidate,
-									selector: merge.target,
-								}),
-							),
-					)
-					.with(
 						{
-							merge: {
-								on: "received",
+							interaction: {
+								on: "receive",
 							},
 							branch: "dragged",
 						},
-						() => items,
+						({ interaction }) =>
+							items.filter((candidate) =>
+								matchesItemSelectorFn({
+									item: candidate,
+									selector: interaction.selector,
+								}),
+							),
 					)
 					.otherwise(() => [
 						item,

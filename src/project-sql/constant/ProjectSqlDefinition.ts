@@ -39,8 +39,8 @@ CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
 CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(owner_id,1,5)='item:' THEN CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(owner_id,1,6)='space:' THEN CAST(substr(CAST(owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, line_uid, execution_uid, use_type,
  json_extract(json,'$.execution.sourceUid') AS source_uid,
- json_extract(json,'$.execution.mergeOn') AS merge_on,
- json_extract(json,'$.execution.mergeBranch') AS merge_branch,
+ json_extract(json,'$.execution.interactionOn') AS interaction_on,
+ json_extract(json,'$.execution.interactionBranch') AS interaction_branch,
 	json_extract(json,'$.execution.reactionTitle') AS reaction_title,
 	json_extract(json,'$.execution.conditionUid') AS reaction_condition_uid,
  json_extract(json,'$.execution.artwork') AS artwork_uid,
@@ -85,21 +85,21 @@ CREATE TABLE line_inputs AS SELECT l.uid AS line_uid, i.key AS input_index,
  FROM lines l, json_each(l.json,'$.input') i;
 CREATE INDEX line_inputs_line ON line_inputs(line_uid);
 CREATE INDEX line_inputs_item ON line_inputs(item_uid);
-CREATE TABLE merges AS SELECT i.uid AS item_uid, m.key AS merge_index,
+CREATE TABLE interactions AS SELECT i.uid AS item_uid, m.key AS interaction_index,
  json_extract(m.value,'$.uid') AS uid, json_extract(m.value,'$.on') AS interaction_on,
  json_extract(m.value,'$.first') AS first_branch,
- json_extract(m.value,'$.target.type') AS target_selector_type,
- json_extract(m.value,'$.target.itemUid') AS target_item_uid,
- json_extract(m.value,'$.target.group') AS target_group_name,
- json_array('items',i.uid,'merge',m.key) AS source_json, m.value AS json
- FROM items i, json_each(i.json,'$.merge') m;
-CREATE UNIQUE INDEX merges_owner_uid ON merges(item_uid,uid);
-CREATE TABLE merge_lines AS SELECT m.item_uid AS owner_item_uid, m.uid AS merge_uid,
+ json_extract(m.value,'$.selector.type') AS selector_type,
+ json_extract(m.value,'$.selector.itemUid') AS selector_item_uid,
+ json_extract(m.value,'$.selector.group') AS selector_group_name,
+ json_array('items',i.uid,'interactions',m.key) AS source_json, m.value AS json
+ FROM items i, json_each(i.json,'$.interactions') m;
+CREATE UNIQUE INDEX interactions_owner_uid ON interactions(item_uid,uid);
+CREATE TABLE interaction_lines AS SELECT m.item_uid AS owner_item_uid, m.uid AS interaction_uid,
  b.value AS branch, l.key AS line_index, json_extract(l.value,'$.lineUid') AS line_uid,
  json_extract(l.value,'$.weight') AS weight,
  json_insert(m.source_json,'$[#]',b.value,'$[#]',l.key) AS source_json
- FROM merges m,json_each('["dragged","receiver"]') b,json_each(m.json,'$.'||b.value) l;
-CREATE UNIQUE INDEX merge_lines_owner_branch_uid ON merge_lines(owner_item_uid,merge_uid,branch,line_uid);
+ FROM interactions m,json_each('["dragged","receiver"]') b,json_each(m.json,'$.'||b.value) l;
+CREATE UNIQUE INDEX interaction_lines_owner_branch_uid ON interaction_lines(owner_item_uid,interaction_uid,branch,line_uid);
 
 CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, CASE WHEN substr(o.owner_id,1,5)='item:' THEN CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(o.owner_id,1,6)='space:' THEN CAST(substr(CAST(o.owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, o.owner_id, s.key AS set_index,
  json_extract(s.value,'$.weight') AS weight,
@@ -188,18 +188,19 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 			"One authored Item or Space definition owning local behavior. owner_id is the exact namespaced graph node; owner_item_uid and owner_space_uid are mutually exclusive. source_json is the exact canonical owner path. Join shared local logic on owner_id plus local UID; no runtime owner or execution is projected.",
 		lines: "One atemporal Line definition. uid is project-unique; item_uid -> items.uid. enable_condition_uid/disable_condition_uid -> conditions.uid together with owner_id. owner_id joins behavior_owners and qualifies local Condition references for both Item and Space; owner_space_uid is set only for Space Lines. No duration or selection weight belongs to this definition.",
 		line_uses:
-			"owner_id qualifies the authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. Space uses have no Self Item, work duration, UI, Default or termination; Lifetime uses trigger=space-lifetime. One bound use of a Line: production, interval, lifetime, reaction or merge. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid identifies an exact consumer/candidate pair; source_uid is the Reaction/Merge header UID for those uses, the Production UID for Production, or the referenced Line UID for Interval/Lifetime. owner_id qualifies local gate/Reaction references; Item-only owner_item_uid -> items.uid qualifies show/hide and Influence references; artwork_uid belongs only to Production. Merge uses expose merge_on, merge_branch and candidate weight; Reaction uses expose reaction_title, reaction_condition_uid and candidate weight; runtime_ms and is_default are NULL. Timers execute immediately; their scheduling is on items or spaces according to owner_id. Selection weight belongs to each Reaction or timer pool reference, never the shared Line.",
+			"owner_id qualifies the authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. Space uses have no Self Item, work duration, UI, Default or termination; Lifetime uses trigger=space-lifetime. One bound use of a Line: production, interval, lifetime, reaction or interaction. line_uid -> lines.uid; operation_id -> graph_operations.id. execution_uid identifies an exact consumer/candidate pair; source_uid is the Reaction/Interaction header UID for those uses, the Production UID for Production, or the referenced Line UID for Interval/Lifetime. owner_id qualifies local gate/Reaction references; Item-only owner_item_uid -> items.uid qualifies show/hide and Influence references; artwork_uid belongs only to Production. Interaction uses expose interaction_on, interaction_branch and candidate weight; Reaction uses expose reaction_title, reaction_condition_uid and candidate weight; runtime_ms and is_default are NULL. Timers execute immediately; their scheduling is on items or spaces according to owner_id. Selection weight belongs to each Reaction or timer pool reference, never the shared Line.",
 		reactions:
 			"One Item- or Space-local Reaction header, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. condition_uid joins conditions on BOTH owner_id and uid. Candidates live in reaction_lines, never a fabricated scalar line_uid on the header. source_json is the exact authored occurrence. A true activation remains waiting until success/noop; unavailable candidates or blocked Outcomes keep it pending, and false cancels/rearms it. No work duration, queue, Job or runtime pending state is projected.",
 		reaction_lines:
 			"One ordered weighted candidate in a Reaction, keyed by (owner_id,reaction_uid,line_uid); line_index is its zero-based position. Join reactions on owner_id + reaction_uid=uid and lines on owner_id + line_uid=uid. Match line_uses on use_type='reaction' AND owner_id AND source_uid=reaction_uid AND line_uid. weight is authored relative selection weight, not a normalized probability. source_json points to reactions[index].lines[line_index]; it never implies that this candidate ran.",
 		line_use_subjects:
-			"One statically known possible Self definition per Line operation. Join on operation_id; subject_item_uid + a Self Counter UID joins counters. An incoming receiver Dragged branch has no static subject rows: Self is the exact arbitrary incoming identity, never the Merge author. This projects authored possibilities, not runtime eligibility. Ordinary consumers bind their owner; directional Target branches expand their Item/Group selector. Conditions still belong to owner_item_uid.",
+			"One statically known possible Self definition per Line operation. Join on operation_id; subject_item_uid + a Self Counter UID joins counters. Apply Target and Receive Dragged branches expand their actual selector, including Any over the accepted definitions; Self never substitutes the definition author. This projects authored possibilities, not runtime eligibility. Ordinary consumers bind their owner; counterparty branches expand their Item/Group/Any selector. Conditions still belong to owner_item_uid.",
 		line_inputs:
-			"owner_id qualifies the exact authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_id is the exact authored Line owner. type distinguishes materials and counter. Material selector_type='item' uses item_uid -> items.uid; selector_type='group' uses group_name -> item_groups.group_name and leaves item_uid NULL. This row is not multiplied by group membership; graph_edges line-material expands concrete members with the original selector provenance. Materials retain distance, mode and quantity_min/max; NULL max means unbounded. Queried Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters. Self leaves counter_owner_item_uid NULL because its namespace binds through each Line use and Merge subject; with counter_target_type, optional counter_distance and counter_cost. Counter queries remain exact-Item only. One queried payer supplies the entire cost when the Line starts; this is not Item delivery or an inferred runtime payment. Production owns buffers/delivery; Reaction reads direct Board candidates. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
-		merges: "One atomic Merge header keyed by (item_uid,uid), with merge_index retaining authored priority. interaction_on selects dragged source ownership or received fallback. first_branch owns deterministic allocation/application order. Target selectors retain exact Item/Group references. Outcomes belong to referenced branch Lines, never the header.",
-		merge_lines:
-			"One weighted Line candidate per exact (owner_item_uid,merge_uid,branch,line_uid). branch is dragged or receiver; line_uses encodes the corresponding runtime Self branch as dragged or target and source_uid is merge_uid. No Job, timer or duration is implied.",
+			"owner_id qualifies the exact authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_id is the exact authored Line owner. type distinguishes materials and counter. Material selector_type='item' uses item_uid -> items.uid; selector_type='group' uses group_name -> item_groups.group_name and leaves item_uid NULL. selector_type='any' leaves both item_uid and group_name NULL. This row is not multiplied by selector expansion; graph_edges line-material expands concrete members with the original selector provenance. Materials retain distance, mode and quantity_min/max; NULL max means unbounded. Queried Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters. Self leaves counter_owner_item_uid NULL because its namespace binds through each Line use and Interaction subject; with counter_target_type, optional counter_distance and counter_cost. Counter queries remain exact-Item only. One queried payer supplies the entire cost when the Line starts; this is not Item delivery or an inferred runtime payment. Production owns buffers/delivery; Reaction reads direct Board candidates. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
+		interactions:
+			"One atomic Apply/Receive header keyed by (item_uid,uid), with interaction_index retaining authored priority. interaction_on is apply or receive. First matching Apply on the source precedes first matching Receive on the target; selected rejection never retries. first_branch owns deterministic allocation/application order. selector_type is item, group or any; selector_item_uid and selector_group_name are NULL for any. Outcomes belong to referenced branch Lines, never the header.",
+		interaction_lines:
+			"One weighted Line candidate per exact (owner_item_uid,interaction_uid,branch,line_uid). branch is dragged or receiver; line_uses encodes the corresponding runtime Self branch as dragged or target and source_uid is interaction_uid. No Job, timer or duration is implied.",
 		outcome_sets:
 			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One alternative set per graph operation, keyed by (operation_id,set_index). operation_id -> graph_operations.id. weight is an authored relative weight, never a normalized probability. Sets are alternatives, not cumulative outputs. owner_id qualifies their enable/disable references into conditions.",
 		outcome_rolls:
@@ -228,7 +229,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		graph_nodes:
 			"One existing graph node. id is namespaced (item:<UID>, space:<UID>, etc.); use id verbatim, never split IDs on punctuation. missing=1 preserves an absent authored target. source_json is an exact canonical config path array. Logic-node json.ownerItemUid or json.ownerSpaceUid plus localUid identifies the exact authored local definition.",
 		graph_operations:
-			"One existing reified authored operation, including bound Line uses, unbound Lines, Merges and scheduling records. id is opaque; owner_id -> graph_nodes.id. line_uid -> lines.uid when present. json preserves exact data, execution and executionSource. A lifetime/interval record is a schedule, not an additional Line execution.",
+			"One existing reified authored operation, including bound Line uses, unbound Lines, interactions and scheduling records. id is opaque; owner_id -> graph_nodes.id. line_uid -> lines.uid when present. json preserves exact data, execution and executionSource. A lifetime/interval record is a schedule, not an additional Line execution.",
 		graph_edges:
 			"One relationship occurrence. from_id/to_id -> graph_nodes.id; operation_id -> graph_operations.id when present. id,set_id,roll_id are opaque identities. source_json is the exact config path; json.annotations retains roles, gates and branch metadata. Multiple edges can describe ONE leaf Outcome: never count edges as output quantities. Read distinct kind values to discover relationship vocabulary.",
 	},
@@ -236,7 +237,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 Start with sql_schema, then small SELECTs; use LIMIT and explicit ORDER BY for repeatable pages.
 SQL values: TEXT/INTEGER/REAL/NULL; booleans are 0/1. All *_ms columns are milliseconds; indexes are zero-based. json/config_json/source_json columns are JSON TEXT, preserved as strings in JSONL. Use json_extract, json_each or json_tree to explore every field, including fields without normalized columns.
 RuleSet/Condition/Reaction UIDs are scoped to one authored Item or Space. Join their tables on owner_id AND uid; owner_item_uid and owner_space_uid are mutually exclusive. Influences and Counters remain Item-only, joined on owner_item_uid AND uid; a UID-only join mixes unrelated definitions. Counter rules and mutations carry counter_owner_item_uid separately from the operation/rule owner. Counter values, bounds, adjustments and amounts use authored decimal values; duration adjustments remain milliseconds in their modifier JSON.
-Item groups are authored definition memberships in item_groups. Group selectors retain one authored row; join group_name (or target_group_name) to inspect all concrete member definitions. Membership expansion never changes Line/operation/Outcome counts and never establishes runtime presence or consumability.
+Item groups are authored definition memberships in item_groups. Group selectors retain one authored row; join group_name (or selector_group_name) to inspect all concrete member definitions. Membership expansion never changes Line/operation/Outcome counts and never establishes runtime presence or consumability.
 Pattern cells remain complete in rule_sets.json. json_each rule/cell keys and rule_sets.source_json preserve each exact occurrence, including empty/occupied literals and repeated Item selectors at different offsets. graph_edges rule-reference rows add json.annotations.patternCell and exact selector source_json; these are expected neighbors, never material supply or evaluated matches.
 Only one read statement is admitted (SELECT, WITH, EXPLAIN). Bind ? placeholders through params, never interpolate values. Writes, ATTACH, transaction control and PRAGMA statements are rejected.
 Limits: 1000 rows, 256 KiB UTF-8 output, 5 seconds of SQL execution, 64 KiB SQL, 128 params, 16 MiB SQLite value length. Overflow/timeout is an error without partial results. Use aggregates or smaller LIMIT pages. JSONL is text, not transport streaming; no header, metadata rows or Markdown fences. Zero rows means empty text. Duplicate output column names require AS aliases. Large integers become exact decimal strings; BLOBs become lowercase hex strings; non-finite numbers are rejected (CAST AS TEXT to inspect them).

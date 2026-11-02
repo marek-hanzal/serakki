@@ -5,7 +5,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { useGameFx } from "~test/support/useGameFx";
-import { configFn, dropFn, applyFx } from "./PositionedItemMerge.test/fixture";
+import { configFn, dropFn, applyFx } from "./PositionedItemInteraction.test/fixture";
 
 const remote = readSpaceInstanceIdFn({
 	spaceUid: "remote",
@@ -60,7 +60,7 @@ const coldConfigFn = () => {
 	});
 };
 
-it("initializes a cold remote Board once, merges the first spawn, and lets a later first-use Drop select the resulting real Item", () => {
+it("initializes a cold remote Board once, interactions the first spawn, and lets a later first-use Drop select the resulting real Item", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
@@ -92,10 +92,10 @@ it("initializes a cold remote Board once, merges the first spawn, and lets a lat
 	expect(result.after.sequence).toBe(result.before.sequence + 1);
 	expect(result.after.runtime.currentSpace).toBe(result.before.runtime.currentSpace);
 	expect(result.after.events.filter((event) => event.type === "space:reset")).toHaveLength(1);
-	expect(result.after.events.filter((event) => event.type === "item:merged")).toHaveLength(1);
+	expect(result.after.events.filter((event) => event.type === "item:interacted")).toHaveLength(1);
 });
 
-it("rolls cold initialization, every spawn and its Merge facts back when a later quantity cannot fit", () => {
+it("rolls cold initialization, every spawn and its Apply/Receive facts back when a later quantity cannot fit", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
@@ -123,10 +123,10 @@ it("rolls cold initialization, every spawn and its Merge facts back when a later
 	});
 });
 
-it("keeps outer queries pinned while a newly initialized target supplies real Merge context", () => {
+it("keeps outer queries pinned while a newly initialized target supplies real Apply/Receive context", () => {
 	const base = coldConfigFn();
 	const source = base.items.source;
-	const draggedLine = source.merge?.[0]?.dragged?.[0]?.lineUid;
+	const draggedLine = source.interactions?.[0]?.dragged?.[0]?.lineUid;
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
@@ -196,9 +196,9 @@ it("keeps outer queries pinned while a newly initialized target supplies real Me
 	expect(result).toMatchObject({
 		_tag: "Failure",
 		failure: {
-			_tag: "ItemOutcomeMergeUnavailableError",
+			_tag: "ItemOutcomeInteractionUnavailableError",
 			cause: {
-				_tag: "MergeUnavailableError",
+				_tag: "InteractionUnavailableError",
 			},
 		},
 	});

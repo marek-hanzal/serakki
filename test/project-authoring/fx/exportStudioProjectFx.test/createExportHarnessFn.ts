@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { exportStudioProjectFx } from "~/project-authoring/fx/exportStudioProjectFx";
+import type { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -151,7 +152,7 @@ export const createExportHarnessFn = () => {
 		),
 	};
 	const controller = new AbortController();
-	const progress: exportStudioProjectFx.Progress[] = [];
+	const progress: saveDirectoryFx.Progress[] = [];
 	const fetchFn = vi.fn<typeof fetch>(async (input) => {
 		const version = new URL(String(input)).pathname.slice(1);
 		const body = bodies.get(version);

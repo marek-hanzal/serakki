@@ -149,7 +149,7 @@ describe("main drag controller: pointer", () => {
 			],
 		});
 		mounted.setOccupant(target);
-		previewState.kind = "merge";
+		previewState.kind = "interaction";
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
@@ -157,7 +157,7 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				type: ItemDragEvent,
-				detail: "merge",
+				detail: "interaction",
 			}),
 		);
 		expect(
@@ -207,7 +207,7 @@ describe("main drag controller: pointer", () => {
 				detail: "reject",
 			}),
 		);
-		// Non-merge previews retire the earlier target response; the cursor retains their meaning.
+		// Non-interaction previews retire the earlier target response; the cursor retains their meaning.
 		expect(
 			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
 		).toMatchObject({

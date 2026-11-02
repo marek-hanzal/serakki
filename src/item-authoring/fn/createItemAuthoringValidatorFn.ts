@@ -109,7 +109,7 @@ export const createItemAuthoringValidatorFn = (
 							"production",
 							"interval",
 							"lifetime",
-							"merge",
+							"interactions",
 						),
 						...P.array(),
 					],

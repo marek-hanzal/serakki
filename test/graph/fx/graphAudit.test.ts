@@ -486,9 +486,13 @@ it("keeps configuration-only items visible while separating production, usage an
 	]);
 });
 
-it("counts merge participants without counting mere operation ownership as usage", async () => {
+it("counts Apply/Receive participants without counting mere operation ownership as usage", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = factualAuditProjectFn();
+	project.config.itemById.get("receiver")!.interactions![0]!.selector = {
+		type: "item",
+		itemUid: "reference",
+	};
 	const result = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -502,9 +506,10 @@ it("counts merge participants without counting mere operation ownership as usage
 	);
 	const unused = result.audit!.matches.map(({ nodeId }) => nodeId);
 	for (const item of [
-		"mergeSource",
-		"mergeTarget",
+		"interactionSource",
+		"interactionTarget",
 		"receiver",
+		"reference",
 	])
 		expect(unused).not.toContain(`item:${item}`);
 	expect(unused).toContain("item:factory");

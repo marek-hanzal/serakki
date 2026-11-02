@@ -14,11 +14,13 @@ export const readGameBoardViewFx = Effect.fn("readGameBoardViewFx")(function* ({
 	space = runtime.currentSpace,
 	boardEpoch,
 	assignmentRevision,
+	navigationNotice = null,
 }: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly space?: string;
 	readonly boardEpoch: number;
 	readonly assignmentRevision: number;
+	readonly navigationNotice?: GameViewSchema.NavigationNotice | null;
 }) {
 	return yield* Effect.gen(function* () {
 		const config = yield* GameConfigFx;
@@ -100,6 +102,7 @@ export const readGameBoardViewFx = Effect.fn("readGameBoardViewFx")(function* ({
 			boardEpoch,
 			space,
 			spaceUid: definition.uid,
+			navigationNotice,
 			actors: yield* readGameBoardActorsFx({
 				runtime,
 				space,

@@ -22,6 +22,7 @@ const command = {
 } as const;
 const board = (revision: string = command.ownerRevision, boardEpoch = 1): GameViewSchema.Board => ({
 	boardEpoch,
+	navigationNotice: null,
 	space: "home",
 	spaceUid: "home",
 	actors: [

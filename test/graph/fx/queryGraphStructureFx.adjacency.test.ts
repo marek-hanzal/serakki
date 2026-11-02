@@ -8,7 +8,7 @@ import { projectFn } from "./createProjectGraphFx.test/fixtures";
 import {
 	adjacency,
 	facts,
-	mergeOccurrences,
+	interactionOccurrences,
 	nodes,
 } from "./queryGraphStructureFx.adjacency.test/fixture";
 
@@ -25,7 +25,7 @@ it("shares convergent adjacency without collapsing parallel paths, BFS order or 
 			to: "item:T",
 			maxDepth: 6,
 			kinds: [
-				"merge-target",
+				"interaction-selector",
 			],
 		}),
 		adjacentFn,
@@ -41,7 +41,7 @@ it("shares convergent adjacency without collapsing parallel paths, BFS order or 
 		"item:A → item:C → item:D → item:B → item:T",
 	]);
 	expect(
-		first.paths.map((path) => path.edges.map((edgeId) => mergeOccurrences.get(edgeId))),
+		first.paths.map((path) => path.edges.map((edgeId) => interactionOccurrences.get(edgeId))),
 	).toEqual([
 		[
 			"A:3",
@@ -121,7 +121,7 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 		to: "item:C",
 		direction: "out",
 		kinds: [
-			"merge-target",
+			"interaction-selector",
 		],
 	};
 	const first = await Effect.runPromise(original.queryFx(query));
@@ -209,26 +209,26 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 		],
 	]);
 	const changed = structuredClone(project);
-	requireConfigItem(changed.config, "B").merge = [
+	requireConfigItem(changed.config, "B").interactions = [
 		{
-			uid: "merge:6fb5a4bf70c4523f4fe8f210",
-			on: "dragged" as const,
+			uid: "interaction:6fb5a4bf70c4523f4fe8f210",
+			on: "apply" as const,
 			first: "target",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "D",
 			},
 			dragged: [
 				{
-					lineUid: "merge-line:6fb5a4bf70c4523f4fe8f210:dragged",
+					lineUid: "interaction-line:6fb5a4bf70c4523f4fe8f210:dragged",
 					weight: 1,
 				},
 			],
 		},
 	];
 	requireConfigItem(changed.config, "B").lines.push({
-		uid: "merge-line:6fb5a4bf70c4523f4fe8f210:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:6fb5a4bf70c4523f4fe8f210:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],

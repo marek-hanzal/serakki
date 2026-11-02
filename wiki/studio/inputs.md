@@ -12,7 +12,7 @@ Open **Item → Logic → Lines → your Line → Inputs → +**.
 | **Materials — Reserve** | Require matching copies without spending them. Production holds them for the job and returns them afterward. | Keep a hammer available while crafting. |
 | **Counter cost** | One Item pays a fixed amount from its Counter. | Spend energy or one durability point. |
 
-For materials, set **Required item** to a specific Item or Group, then choose **Minimum**, **Maximum**, and **Search area**. Set Minimum and Maximum to the same number for an exact quantity.
+For materials, set **Required item** to a specific Item, Group or explicit Any, then choose **Minimum**, **Maximum**, and **Search area**. Set Minimum and Maximum to the same number for an exact quantity.
 
 **Minimum 0** makes a material optional. An empty Maximum can collect every available match, so use an explicit cap when you want a small recipe.
 
@@ -33,16 +33,16 @@ Place the Stove, fish and pan beside each other. Starting the job delivers the i
 | Trigger | How materials are used |
 | --- | --- |
 | **Production** | Delivers and holds materials before timed work. It can wait for missing materials. |
-| **Reaction / Merge** | Takes eligible materials directly from the Board; Reserve checks their presence in place. A blocked attempt spends nothing. |
+| **Reaction / Apply / Receive** | Takes eligible materials directly from the Board; Reserve checks their presence in place. A blocked attempt spends nothing. |
 | **Item Interval / Lifetime** | Uses input-free Lines. |
 | **Space Interval / Lifetime** | Can use direct Board materials and query Counter costs. |
 
 **Close** includes diagonals. Material searches use available Board Items; a busy producer is not an ordinary spare ingredient. A Rule finding an Item is not proof that the same Item can be consumed now.
 
-Dropping an Item onto the producer does not feed these Inputs. That gesture follows [manual Merge or Swap rules](merges.md#what-a-player-drop-chooses); Production delivers its own selected ingredients.
+Dropping an Item onto the producer does not feed these Inputs. That gesture follows [manual Apply / Receive or Swap rules](interactions.md#what-a-player-drop-chooses); Production delivers its own selected ingredients.
 
 > **Cancellation is not a refund.** Started Production can spend consumed materials and Counter costs. Reserved tools are returned through the normal release process.
 
 [A blocked return can also prevent cancellation.](outcome-flow.md#production-already-paid-at-start)
 
-[Counter costs](counters.md#change-a-value-or-charge-for-an-action) · [Build with a Merge](examples/hammer-house.md)
+[Counter costs](counters.md#change-a-value-or-charge-for-an-action) · [Build with an Apply / Receive](examples/hammer-house.md)
