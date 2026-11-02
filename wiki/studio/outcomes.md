@@ -53,9 +53,11 @@ Space Lines can **drop new Items**, change **Counters on selected Items**, **Ord
 
 Interval, Lifetime, each Reaction and each Apply / Receive participant pool keep separate choices, even when they share a Line. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
 
-Unlock is checked before the next ordinary Line choice. When it passes, the pool makes one normal selection; it may choose the same Line. Unlock does not restart a completed Lifetime or Reaction. If the Condition already passes when Lock runs, no lock is stored. Repeating the same Lock makes no additional change; conflicting active Locks block the complete attempt.
+Unlock is checked before the next ordinary Line choice. When it passes, the old Lock is released immediately and the pool makes one normal selection; it may choose the same Line. The release remains even if no Line is ready or the selected activity fails. Unlock does not restart a completed Lifetime or Reaction. If the Condition already passes when Lock runs, no lock is stored. Repeating the same Lock makes no additional change; conflicting active Locks block the complete attempt.
 
-Lock keeps the **Line**, not its Outcome set, chance result, Move target Item or route. Those resolve normally on every attempt. Apply / Receive stores the choice on its author, while unlock uses the current participant and origin. Saving preserves the choice; Remove, Replace and Space reset discard that owner’s choices. A blocked attempt undoes new locks and unlocks together with its other changes.
+Lock keeps the **Line**, not its Outcome set, chance result, Move target Item or route. Those resolve normally on every attempt. Apply / Receive stores the choice on its author, while unlock uses the current participant and origin. Saving preserves the choice; Remove, Replace and Space reset discard that owner’s choices. A blocked attempt undoes new Locks together with its other Outcomes, while an observed release of an existing Lock remains.
+
+For example, a tree keeps Line A until a dwarf appears. At the next choice the dwarf is present, so A is released. Line B is selected but its output does not fit. If the dwarf leaves before the next choice, the tree still uses the full pool: the failed activity did not restore the old Lock. A new Lock authored in B would roll back with B's failed Outcomes.
 
 ## Control the result
 

@@ -12,6 +12,7 @@ import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
+import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
 /** Item timers precede this stable instance cohort; resets/new rooms first earn time next step. */
 export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
@@ -125,8 +126,7 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 					state.schedule.pulseSequence ?? 0,
 				]),
 			});
-			if (attempted.type === "success" || attempted.type === "noop")
-				draft = attempted.runtime;
+			draft = attempted.runtime;
 			facts.push(...attempted.facts);
 		}
 	}
@@ -134,4 +134,4 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 		runtime: draft,
 		facts,
 	} satisfies RuntimeFactResult;
-});
+}, withLineSelectionUnlocksFx);

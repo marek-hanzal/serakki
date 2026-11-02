@@ -11,8 +11,9 @@ import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelecti
 import { setLineSelectionLockFx } from "~/production-line/fx/setLineSelectionLockFx";
 import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
+import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
 
-/** Unlock precedes Line readiness; the caller publishes this draft only with its complete attempt. */
+/** Unlock precedes readiness and releases the old acquisition even when the following attempt blocks. */
 export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 	pool,
 	definitions,
@@ -82,7 +83,8 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 			read: Effect.succeed(conditionRuntime ?? runtime),
 		}),
 	);
-	if (unlocked.active)
+	if (unlocked.active) {
+		yield* (yield* LineSelectionUnlocksFx).recordFx(pool, lock);
 		return {
 			runtime: yield* setLineSelectionLockFx({
 				pool,
@@ -90,6 +92,7 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 			}),
 			references,
 		};
+	}
 	const selected = references.find(({ lineUid }) => lineUid === lock.lineUid);
 	return {
 		runtime,

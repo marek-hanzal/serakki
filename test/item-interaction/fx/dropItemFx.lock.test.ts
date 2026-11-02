@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { applyLockOutcomeFx } from "~/outcome/fx/applyLockOutcomeFx";
 import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelectionPoolUidFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -12,6 +15,7 @@ import {
 	lineFn,
 	locationFn,
 	lockFn,
+	poolFn,
 	spawnFn,
 	spawnOwnerFx,
 } from "~test/production-line/fx/LineSelectionLock.test/fixture";
@@ -175,7 +179,11 @@ describe("interaction Line selection locks", () => {
 		},
 	);
 
-	it("discards the first branch's new locks and Counters when the second branch blocks", () => {
+	it.each([
+		"new-lock",
+		"unlock",
+		"typed-unlock",
+	])("discards both branches' Outcomes while retaining observed releases (%s)", (mode) => {
 		const config = configFn();
 		config.items.source.lines = [
 			lineFn("a", [
@@ -195,9 +203,49 @@ describe("interaction Line selection locks", () => {
 					itemUid: "target",
 					location: locationFn(4),
 				});
+				if (mode !== "new-lock")
+					yield* modifyRuntimeFx((runtime) =>
+						Effect.gen(function* () {
+							const locked = yield* applyLockOutcomeFx({
+								runtime,
+								outcome: {
+									type: "lock",
+									pool: poolFn({
+										type: "interaction",
+										uid: "interaction",
+										branch: "dragged",
+									}),
+									lineUid: "a",
+									unlockConditionUid: "condition:always",
+								},
+							});
+							return [
+								undefined,
+								locked,
+							] as const;
+						}),
+					);
 				const before = yield* readRuntimeFx();
-				expect((yield* dropFx()).kind).toBe("reject");
-				expect(yield* readRuntimeFx()).toBe(before);
+				if (mode === "typed-unlock") {
+					const rejected = yield* applyReceiveItemsFx({
+						sourceItemId: "owner",
+						sourceRevision: before.items[0].revision,
+						targetItemId: "partner",
+						targetRevision: before.items[1].revision,
+					}).pipe(Effect.result);
+					expect(rejected).toMatchObject({
+						_tag: "Failure",
+						failure: {
+							_tag: "PlacementUnavailableError",
+						},
+					});
+				} else expect((yield* dropFx()).kind).toBe("reject");
+				const after = yield* readRuntimeFx();
+				if (mode === "new-lock") expect(after).toBe(before);
+				expect(after.items[0].lineSelectionLocks).toBeUndefined();
+				expect(after.items[0].counters).toEqual(before.items[0].counters);
+				expect(after.items[0].interactionSequence).toBeUndefined();
+				expect(after.items[1]).toBe(before.items[1]);
 			}).pipe(
 				useGameFx({
 					config,

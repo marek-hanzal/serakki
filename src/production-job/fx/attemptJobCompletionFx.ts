@@ -5,6 +5,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
+import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
 export namespace attemptJobCompletionFx {
 	export interface Props {
@@ -30,11 +32,17 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 	jobId,
 	runtime,
 }: attemptJobCompletionFx.Props) {
-	const blockedFn = (error: OutcomeBlock): attemptJobCompletionFx.Result => ({
-		type: "blocked",
-		error,
-		runtime,
-	});
+	const unlocks = yield* LineSelectionUnlocksFx;
+	const blockedFx = (error: OutcomeBlock) =>
+		unlocks.reapplyFx(runtime).pipe(
+			Effect.map(
+				(runtime): attemptJobCompletionFx.Result => ({
+					type: "blocked",
+					error,
+					runtime,
+				}),
+			),
+		);
 	return yield* completeJobTransitionFx({
 		jobId,
 		runtime,
@@ -48,17 +56,17 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
-			LineSelectionLockConflictError: (error) => Effect.succeed(blockedFn(error)),
-			OrderUnavailableError: (error) => Effect.succeed(blockedFn(error)),
-			ItemOutcomeInteractionUnavailableError: (error) => Effect.succeed(blockedFn(error)),
-			MoveBlockedError: (error) => Effect.succeed(blockedFn(error)),
-			PlacementUnavailableError: (error) => Effect.succeed(blockedFn(error)),
-			SpaceNotFoundError: (error) => Effect.succeed(blockedFn(error)),
-			InteractionUnavailableError: (error) => Effect.succeed(blockedFn(error)),
-			InputRunPlanInvalidError: (error) => Effect.succeed(blockedFn(error)),
-			ItemStatefulError: (error) => Effect.succeed(blockedFn(error)),
-			JobOwnerBusyError: (error) => Effect.succeed(blockedFn(error)),
-			DropDestinationUnavailableError: (error) => Effect.succeed(blockedFn(error)),
+			LineSelectionLockConflictError: blockedFx,
+			OrderUnavailableError: blockedFx,
+			ItemOutcomeInteractionUnavailableError: blockedFx,
+			MoveBlockedError: blockedFx,
+			PlacementUnavailableError: blockedFx,
+			SpaceNotFoundError: blockedFx,
+			InteractionUnavailableError: blockedFx,
+			InputRunPlanInvalidError: blockedFx,
+			ItemStatefulError: blockedFx,
+			JobOwnerBusyError: blockedFx,
+			DropDestinationUnavailableError: blockedFx,
 		}),
 	);
-});
+}, withLineSelectionUnlocksFx);

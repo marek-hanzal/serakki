@@ -29,6 +29,8 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
+import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
+import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
 type Identity =
 	| {
@@ -513,7 +515,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 					});
 				else yield* Effect.logWarning("Reaction cascade rejected", data);
 				// Reject the entire speculative mixed cascade and quarantine its entry windows until false.
-				let quarantined = baseline;
+				let quarantined = yield* (yield* LineSelectionUnlocksFx).reapplyFx(baseline);
 				for (const entryActivation of entry)
 					quarantined = yield* markActivationFx(quarantined, entryActivation, "faulted");
 				return {
@@ -664,10 +666,10 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 					)
 					.exhaustive(),
 			});
-			if (applied.type === "success" || applied.type === "noop") {
-				changed ||= applied.runtime !== draft;
-				draft = yield* markActivationFx(applied.runtime, activation, "fired");
-			}
+			changed ||= applied.runtime !== draft;
+			draft = applied.runtime;
+			if (applied.type === "success" || applied.type === "noop")
+				draft = yield* markActivationFx(draft, activation, "fired");
 			facts.push(...applied.facts);
 		}
 		if (!changed) break;
@@ -684,4 +686,4 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 		waves,
 		limited: false,
 	} satisfies settleReactionsFx.Result;
-});
+}, withLineSelectionUnlocksFx);

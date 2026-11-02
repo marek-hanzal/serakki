@@ -11,12 +11,16 @@ const nextLocksFn = ({
 	previous,
 	key,
 	value,
+	expected,
 }: {
 	readonly previous: Readonly<Record<string, LineSelectionLockSchema.Type>> | undefined;
 	readonly key: string;
 	readonly value: LineSelectionLockSchema.Type | undefined;
+	readonly expected: LineSelectionLockSchema.Type | undefined;
 }) => {
 	const existing = previous?.[key];
+	// A rollback may restore this acquisition, but a later Lock is a different object even for the same pair.
+	if (expected !== undefined && existing !== expected) return previous;
 	if (
 		existing?.lineUid === value?.lineUid &&
 		existing?.unlockConditionUid === value?.unlockConditionUid
@@ -35,10 +39,12 @@ export const setLineSelectionLockFx = Effect.fnUntraced(function* ({
 	pool,
 	value,
 	runtime,
+	expected,
 }: {
 	readonly pool: LineSelectionPool;
 	readonly value?: LineSelectionLockSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
+	readonly expected?: LineSelectionLockSchema.Type;
 }) {
 	const key = readLineSelectionPoolUidFn(pool.source);
 	return yield* match(pool.owner)
@@ -60,6 +66,7 @@ export const setLineSelectionLockFx = Effect.fnUntraced(function* ({
 						previous: owner.lineSelectionLocks,
 						key,
 						value,
+						expected,
 					});
 					if (locks === owner.lineSelectionLocks) return runtime;
 					const { lineSelectionLocks: _, ...rest } = owner;
@@ -97,6 +104,7 @@ export const setLineSelectionLockFx = Effect.fnUntraced(function* ({
 						previous: owner.lineSelectionLocks,
 						key,
 						value,
+						expected,
 					});
 					if (locks === owner.lineSelectionLocks) return runtime;
 					const { lineSelectionLocks: _, ...rest } = owner;

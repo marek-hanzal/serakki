@@ -4,12 +4,16 @@ import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeIt
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
+import { applyLockOutcomeFx } from "~/outcome/fx/applyLockOutcomeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import {
 	configFn,
 	count,
 	locationFn,
 	lockFn,
+	poolFn,
+	spawnFn,
 	spawnMarkerFx,
 	spawnOwnerFx,
 } from "~test/production-line/fx/LineSelectionLock.test/fixture";
@@ -77,6 +81,65 @@ it("preserves independent Reaction locks across rearming and waits on unavailabl
 			expect(Object.values(waiting.reactions ?? {}).map(({ status }) => status)).toEqual([
 				"waiting",
 				"waiting",
+			]);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+// Missing proof: a waiting Reaction must adopt the released baseline even when its replacement blocks.
+it("retains a transient unlock while a blocked Reaction waits and later succeeds", () => {
+	const config = configFn({
+		b: [
+			count,
+			lockFn("condition:never"),
+			spawnFn("output:a", 14),
+		],
+	});
+	delete config.items.source.interval;
+	delete config.items.source.lifetime;
+	config.items.source.reactions = [
+		{
+			...config.items.source.reactions![0],
+			conditionUid: "condition:always",
+		},
+	];
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnOwnerFx();
+			yield* spawnMarkerFx("blocker");
+			yield* spawnMarkerFx("output", 7);
+			const runtime = yield* applyLockOutcomeFx({
+				runtime: yield* readRuntimeFx(),
+				outcome: {
+					type: "lock",
+					pool: poolFn({
+						type: "reaction",
+						uid: "r1",
+					}),
+					lineUid: "a",
+					unlockConditionUid: "permit",
+				},
+			});
+			const waiting = yield* settleReactionsFx(runtime);
+			expect(waiting.runtime.items[0].lineSelectionLocks).toBeUndefined();
+			expect(waiting.runtime.items[0].reactions?.r1.status).toBe("waiting");
+			expect(waiting.runtime.items[0].counters?.count.value).toBe(0);
+			expect(waiting.facts).toEqual([]);
+			const retried = yield* settleReactionsFx({
+				...waiting.runtime,
+				items: waiting.runtime.items.filter(({ item }) => item.uid !== "output"),
+			});
+			expect(retried.runtime.items[0].reactions?.r1.status).toBe("fired");
+			expect(retried.runtime.items[0].counters?.count.value).toBe(1);
+			expect(Object.values(retried.runtime.items[0].lineSelectionLocks ?? {})).toEqual([
+				{
+					lineUid: "b",
+					unlockConditionUid: "condition:never",
+				},
 			]);
 		}).pipe(
 			useGameFx({

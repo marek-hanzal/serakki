@@ -54,7 +54,7 @@ Missing authored references are configuration errors, not an invitation to try a
 
 Space timers and Reactions also roll back their immediate material and Counter payments. Consumed timer events and elapsed simulation time are not an input refund.
 
-New Locks and prepared unlocks roll back with a failed attempt too. If unlocking leads to an unavailable Line or blocked result, the old lock remains. Both Apply / Receive branches commit together. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
+New Locks roll back with a failed attempt too. Once an existing Lock's Unlock Condition is observed true, that old Lock stays released even if no Line is ready, a result blocks or a later Apply / Receive branch fails. Both branches still commit their inputs and Outcomes together. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
 
 ## Production already paid at start
 

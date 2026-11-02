@@ -954,7 +954,7 @@ export const OutcomeFields = ({
 						<ConditionControl
 							label="Unlock when"
 							value={outcome.unlock}
-							description="Before the next ordinary choice, this Condition releases this pool's Line. Other pools keep their own choices. Production cannot use Lock."
+							description="Before the next ordinary choice, this Condition releases this pool's Line. Once observed true, the old Lock stays released even if no Line is ready or the attempt blocks. A new Lock still rolls back with failed Outcomes. Other pools keep their own choices. Production cannot use Lock."
 							error={readStudioFormValidationErrorFn(validationIssues, "unlock")}
 							onChangeFn={(unlock) =>
 								onChangeFn({

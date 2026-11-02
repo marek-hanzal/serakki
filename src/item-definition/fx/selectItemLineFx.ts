@@ -7,6 +7,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { selectLineFx } from "~/production-line/fx/selectLineFx";
+import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
 /** Resolves the chosen Item capability's definition references before the shared selection. */
 export const selectItemLineFx = Effect.fnUntraced(function* ({
@@ -67,11 +68,9 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 		runtime: prepared.runtime,
 		randomSeed,
 	});
-	return line === undefined
-		? undefined
-		: {
-				line,
-				pool,
-				runtime: prepared.runtime,
-			};
-});
+	return {
+		line,
+		pool,
+		runtime: prepared.runtime,
+	};
+}, withLineSelectionUnlocksFx);

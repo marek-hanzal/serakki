@@ -24,7 +24,7 @@ The calling Line, Outcome set and Move Outcome own their Enable / Disable Condit
 
 No legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
 
-A blocked attempt rolls back earlier sibling movement, payments and world changes together. New Locks and prepared unlocks roll back with the complete failed attempt too. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
+A blocked attempt rolls back earlier sibling movement, payments, new Locks and world changes together. An existing Lock whose Unlock Condition was observed true stays released, including during a nested contact whose enclosing attempt later blocks. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
 
 ## Drop placement is different
 

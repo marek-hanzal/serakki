@@ -6,8 +6,9 @@ import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
-/** One pulse attempts once. Unavailable requirements or blocked settlement change nothing. */
+/** One pulse attempts once; rejection retains observed unlocks but no payments or Outcomes. */
 export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	item,
 	type,
@@ -28,9 +29,9 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 		runtime,
 		randomSeed,
 	});
-	if (selected === undefined)
+	if (selected.line === undefined)
 		return {
-			runtime,
+			runtime: selected.runtime,
 			facts: [],
 		} satisfies RuntimeFactResult;
 	const { line, pool } = selected;
@@ -57,13 +58,8 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 			randomSeed,
 		]),
 	});
-	if (applied.type === "block" || applied.type === "unavailable")
-		return {
-			runtime,
-			facts: [],
-		} satisfies RuntimeFactResult;
 	return {
 		runtime: applied.runtime,
 		facts: applied.facts,
 	} satisfies RuntimeFactResult;
-});
+}, withLineSelectionUnlocksFx);

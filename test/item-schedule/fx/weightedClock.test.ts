@@ -47,7 +47,7 @@ describe("weighted Clock admission", () => {
 					randomSeed: "single-eligible-pulse",
 					runtime,
 					item: owner,
-				}))?.line.uid;
+				})).line?.uid;
 			}).pipe(
 				useGameFx({
 					config: createClockConfig({
@@ -120,7 +120,7 @@ describe("weighted Clock admission", () => {
 							},
 						},
 					});
-					if (line !== undefined) {
+					if (line.line !== undefined) {
 						draws.push(line.line.uid);
 						const attempted = yield* attemptItemTimerLineFx({
 							item: owner,
@@ -141,7 +141,7 @@ describe("weighted Clock admission", () => {
 						runtime,
 						item: owner,
 					});
-					if (lifetimeLine !== undefined) lifetimeDraws.push(lifetimeLine.line.uid);
+					if (lifetimeLine.line !== undefined) lifetimeDraws.push(lifetimeLine.line.uid);
 				}
 				const first = yield* replayRuntimeStepsFx({
 					runtime,
@@ -255,7 +255,8 @@ describe("weighted Clock admission", () => {
 					item: owner,
 					runtime,
 				});
-				if (selected === undefined) throw new Error("Expected a selected line");
+				if (selected.line === undefined) throw new Error("Expected a selected line");
+				const selectedLine = selected.line;
 				// Only the drawn Line overflows capacity; the sibling can still place its output.
 				const blocked: RuntimeSchema.Type = {
 					...runtime,
@@ -265,7 +266,7 @@ describe("weighted Clock admission", () => {
 							item: {
 								...owner.item,
 								lines: owner.item.lines.map((line) =>
-									line.uid === selected.line.uid
+									line.uid === selectedLine.uid
 										? {
 												...line,
 												outcome: createOutput(

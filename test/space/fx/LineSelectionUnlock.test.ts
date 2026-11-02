@@ -1,0 +1,99 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { applyLockOutcomeFx } from "~/outcome/fx/applyLockOutcomeFx";
+import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
+import { useGameFx } from "~test/support/useGameFx";
+import {
+	configFn,
+	locationFn,
+	lockFn,
+	spawnFn,
+	spawnMarkerFx,
+	spawnOwnerFx,
+} from "~test/production-line/fx/LineSelectionLock.test/fixture";
+
+// Missing proof: Space callers must retain unlocks while consuming blocked Interval and Lifetime events.
+it("retains Space timer unlocks after blocked attempts without replaying the Lifetime", () => {
+	const config = configFn({
+		a: [
+			lockFn("condition:always"),
+		],
+		b: [
+			lockFn("condition:never"),
+			spawnFn("output:a", 14),
+		],
+	});
+	const home = config.spaces.find(({ uid }) => uid === "home")!;
+	home.conditions = config.items.source.conditions;
+	home.lines = config.items.source.lines;
+	home.interval = config.items.source.interval;
+	home.lifetime = config.items.source.lifetime;
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnOwnerFx();
+			yield* spawnMarkerFx("blocker");
+			yield* spawnMarkerFx("output", 7);
+			let runtime = yield* readRuntimeFx();
+			const space = locationFn().space;
+			const generation = runtime.spaceExecutionByInstance![space].generation;
+			for (const type of [
+				"interval",
+				"lifetime",
+			] as const)
+				runtime = yield* applyLockOutcomeFx({
+					runtime,
+					outcome: {
+						type: "lock",
+						pool: {
+							owner: {
+								type: "space",
+								spaceUid: "home",
+								execution: {
+									space,
+									generation,
+								},
+							},
+							source: {
+								type,
+							},
+						},
+						lineUid: "a",
+						unlockConditionUid: "permit",
+					},
+				});
+			const blocked = yield* advanceSpaceSchedulesFx({
+				stepStart: runtime,
+				runtime,
+			});
+			const waiting = blocked.runtime.spaceExecutionByInstance![space];
+			expect(waiting.lineSelectionLocks).toBeUndefined();
+			expect(waiting.schedule).toMatchObject({
+				remainingDurationMs: 0,
+				pulseSequence: 1,
+			});
+			expect(waiting.generation).toBe(generation);
+			expect(blocked.runtime.items).toBe(runtime.items);
+			expect(blocked.facts).toEqual([]);
+			const freed = {
+				...blocked.runtime,
+				items: blocked.runtime.items.filter(({ item }) => item.uid !== "output"),
+			};
+			const retried = yield* advanceSpaceSchedulesFx({
+				stepStart: freed,
+				runtime: freed,
+			});
+			expect(retried.runtime.items).toHaveLength(16);
+			expect(retried.runtime.spaceExecutionByInstance![space].lineSelectionLocks).toEqual({
+				'["interval"]': {
+					lineUid: "b",
+					unlockConditionUid: "condition:never",
+				},
+			});
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});

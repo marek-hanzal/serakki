@@ -1,5 +1,5 @@
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -8,6 +8,8 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
+import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
 type RuntimeUpdateResult<Result> =
 	| readonly [
@@ -48,62 +50,66 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 	} = {},
 ) {
 	const store = yield* RuntimeStoreFx;
+	const unlocks = yield* LineSelectionUnlocksFx;
 
-	return yield* store.modifyEffectFx((transition) =>
-		updateFx(transition.runtime).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(transition.runtime),
-			}),
-			Effect.map(
-				([result, nextRuntime, facts]) =>
-					[
-						result,
-						// Replay has already settled each fixed step under this same lock.
-						// Outer publication must not overwrite that last step's history.
-						navigationHistory === "settled"
-							? nextRuntime
-							: settleRuntimeNavigationFn({
-									previousRuntime: transition.runtime,
-									runtime: nextRuntime,
-								}),
-						facts,
-					] as const,
-			),
-			Effect.tap(([, nextRuntime]) => {
-				if (nextRuntime === transition.runtime) return Effect.void;
-				return assertRuntimeFx({
-					runtime: nextRuntime,
-				});
-			}),
-			Effect.map(([result, nextRuntime, facts = []]) => {
-				const events = projectCommittedEngineFactsFn({
-					previousRuntime: transition.runtime,
-					runtime: nextRuntime,
-					facts,
-				});
-				const changed = nextRuntime !== transition.runtime || events.length > 0;
-				const nextTransition = changed
-					? {
-							sequence: transition.sequence + 1,
+	const modification = yield* store.modifyEffectFx((transition) =>
+		Effect.gen(function* () {
+			const attempted = yield* updateFx(transition.runtime).pipe(
+				Effect.provideService(RuntimeFx, {
+					read: Effect.succeed(transition.runtime),
+				}),
+				Effect.result,
+			);
+			// Expected rejection discards the candidate; only observed releases reach this baseline.
+			// Defects and interruption retain the ordinary uncommitted transaction boundary.
+			const unlocked = yield* unlocks.reapplyFx(
+				Result.isSuccess(attempted) ? attempted.success[1] : transition.runtime,
+			);
+			// Replay has already settled each fixed step under this same lock.
+			const nextRuntime =
+				navigationHistory === "settled"
+					? unlocked
+					: settleRuntimeNavigationFn({
 							previousRuntime: transition.runtime,
-							runtime: nextRuntime,
-							events,
-							...(simulationElapsedMs === undefined
-								? {}
-								: {
-										simulationElapsedMs,
-									}),
-						}
-					: transition;
+							runtime: unlocked,
+						});
+			if (nextRuntime !== transition.runtime)
+				yield* assertRuntimeFx({
+					runtime: nextRuntime,
+				});
+			const facts = Result.isSuccess(attempted) ? (attempted.success[2] ?? []) : [];
+			const events = projectCommittedEngineFactsFn({
+				previousRuntime: transition.runtime,
+				runtime: nextRuntime,
+				facts,
+			});
+			const changed = nextRuntime !== transition.runtime || events.length > 0;
+			const nextTransition = changed
+				? {
+						sequence: transition.sequence + 1,
+						previousRuntime: transition.runtime,
+						runtime: nextRuntime,
+						events,
+						...(simulationElapsedMs === undefined || Result.isFailure(attempted)
+							? {}
+							: {
+									simulationElapsedMs,
+								}),
+					}
+				: transition;
 
-				return [
-					{
-						result,
-						transition: changed ? nextTransition : null,
-					} satisfies RuntimeModification<Result>,
-					nextTransition,
-				] as const;
-			}),
-		),
+			return [
+				{
+					result: Result.map(attempted, ([result]) => result),
+					transition: changed ? nextTransition : null,
+				},
+				nextTransition,
+			] as const;
+		}),
 	);
-});
+	// Preserve the command's original error after publishing only its observed unlocks.
+	return {
+		result: yield* Effect.fromResult(modification.result),
+		transition: modification.transition,
+	} satisfies RuntimeModification<Result>;
+}, withLineSelectionUnlocksFx);
