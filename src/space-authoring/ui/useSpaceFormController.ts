@@ -23,6 +23,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
+import { isMatching } from "ts-pattern";
 
 export namespace useSpaceFormController {
 	export interface Output {
@@ -335,8 +336,12 @@ export const useSpaceFormController = ({
 				? (location.routeId === resolvePath(studioEntry, "./spaces/new", "preserve") ||
 						location.routeId ===
 							resolvePath(studioEntry, "./spaces/new/$sectionId", "preserve")) &&
-					"projectId" in location.params &&
-					location.params.projectId === project.projectId
+					isMatching(
+						{
+							projectId: project.projectId,
+						},
+						location.params,
+					)
 				: (location.routeId ===
 						resolvePath(studioEntry, "./spaces/$spaceUid/form", "preserve") ||
 						location.routeId ===
@@ -345,10 +350,13 @@ export const useSpaceFormController = ({
 								"./spaces/$spaceUid/form/$sectionId",
 								"preserve",
 							)) &&
-					"projectId" in location.params &&
-					location.params.projectId === project.projectId &&
-					"spaceUid" in location.params &&
-					location.params.spaceUid === value.uid,
+					isMatching(
+						{
+							projectId: project.projectId,
+							spaceUid: value.uid,
+						},
+						location.params,
+					),
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;

@@ -3,7 +3,7 @@ import { SpaceExecutionFields } from "~/space-authoring/ui/SpaceExecutionFields"
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { paintSpaceMaskFn } from "~/space-authoring/fn/paintSpaceMaskFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { SpaceAtmosphereSection } from "~/atmosphere-authoring/ui/SpaceAtmosphereSection";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
@@ -253,13 +253,23 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 											mask={value.mask}
 											sourceRevision={project.revision}
 											invalidCells={issues.flatMap((issue) =>
-												issue.path[0] === "board" &&
-												typeof issue.path[1] === "number" &&
-												value.board[issue.path[1]] !== undefined
-													? [
-															value.board[issue.path[1]]!,
-														]
-													: [],
+												match(issue.path)
+													.with(
+														[
+															"board",
+															P.select(P.number),
+															...P.array(P._),
+														],
+														(index) => {
+															const cell = value.board[index];
+															return cell === undefined
+																? []
+																: [
+																		cell,
+																	];
+														},
+													)
+													.otherwise(() => []),
 											)}
 											onMaskPaintFn={(positions, enabled) => {
 												touchFieldFn("mask");

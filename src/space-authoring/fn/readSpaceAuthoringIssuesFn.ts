@@ -4,6 +4,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
 import { readLineOutcomePositionIssuesFn } from "~/game-config-validation/fn/readLineOutcomePositionIssuesFn";
+import { isMatching, match, P } from "ts-pattern";
 
 /** One Space Save validates its own references and identities while unfinished peers remain editable. */
 export const readSpaceAuthoringIssuesFn = (
@@ -37,11 +38,38 @@ export const readSpaceAuthoringIssuesFn = (
 		}),
 	]) {
 		if (diagnostic.severity !== "error") continue;
-		const path =
-			diagnostic.code === "line:duplicate-uid"
-				? diagnostic.paths.find((path) => path[0] === "spaces" && path[1] === index)
-				: diagnostic.path;
-		if (path?.[0] !== "spaces" || path[1] !== index) continue;
+		const path = match(diagnostic)
+			.with(
+				{
+					code: "line:duplicate-uid",
+					paths: P.select(),
+				},
+				(paths) =>
+					paths.find(
+						(path) =>
+							isMatching(
+								[
+									"spaces",
+									P.number,
+									...P.array(P._),
+								],
+								path,
+							) && path[1] === index,
+					),
+			)
+			.otherwise(({ path }) => path);
+		if (
+			!isMatching(
+				[
+					"spaces",
+					P.number,
+					...P.array(P._),
+				],
+				path,
+			) ||
+			path[1] !== index
+		)
+			continue;
 		issues.push({
 			path: path.slice(2),
 			message: diagnostic.message,

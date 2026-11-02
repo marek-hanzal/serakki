@@ -1,5 +1,6 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { isMatching, match, P } from "ts-pattern";
 
 /** Studio and MCP use the canonical reference traversal, including every outcome owner. */
 export const readSpaceDeleteBlockersFn = (config: GameConfig, spaceUid: string) => {
@@ -20,16 +21,23 @@ export const readSpaceDeleteBlockersFn = (config: GameConfig, spaceUid: string) 
 		},
 	})
 		.filter(
-			(entry) =>
-				entry.code === "config:missing-reference" &&
-				entry.reference === "space" &&
-				entry.referenceId === spaceUid,
+			isMatching({
+				code: "config:missing-reference",
+				reference: "space",
+				referenceId: spaceUid,
+			}),
 		)
 		.map((entry) => {
-			const owner =
-				entry.path[0] === "spaces" && typeof entry.path[1] === "number"
-					? spaces[entry.path[1]]
-					: undefined;
+			const owner = match(entry.path)
+				.with(
+					[
+						"spaces",
+						P.select(P.number),
+						...P.array(P._),
+					],
+					(index) => spaces[index],
+				)
+				.otherwise(() => undefined);
 			const originalIndex =
 				owner === undefined ? undefined : originalIndexByUid.get(owner.uid);
 			return {

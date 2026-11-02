@@ -1,6 +1,6 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
@@ -86,24 +86,48 @@ export const useSpaceSectionBarController = (
 				]
 			: []),
 	];
-	const navigation =
-		props.destination === "new"
-			? {
-					to: "./spaces/new/$sectionId" as const,
-					params: {
-						projectId,
-					},
-				}
-			: {
-					to:
-						props.destination === "detail"
-							? ("./spaces/$spaceUid/detail/$sectionId" as const)
-							: ("./spaces/$spaceUid/form/$sectionId" as const),
-					params: {
-						projectId,
-						spaceUid: props.spaceUid,
-					},
-				};
+	const navigation = match<
+		useSpaceSectionBarController.Props,
+		useSpaceSectionBarController.Output["navigation"]
+	>(props)
+		.with(
+			{
+				destination: "new",
+			},
+			() => ({
+				to: "./spaces/new/$sectionId",
+				params: {
+					projectId,
+				},
+			}),
+		)
+		.with(
+			{
+				destination: "detail",
+				spaceUid: P.select(),
+			},
+			(spaceUid) => ({
+				to: "./spaces/$spaceUid/detail/$sectionId",
+				params: {
+					projectId,
+					spaceUid,
+				},
+			}),
+		)
+		.with(
+			{
+				destination: "form",
+				spaceUid: P.select(),
+			},
+			(spaceUid) => ({
+				to: "./spaces/$spaceUid/form/$sectionId",
+				params: {
+					projectId,
+					spaceUid,
+				},
+			}),
+		)
+		.exhaustive();
 	useSectionShortcuts({
 		enabled: shellNavigation.enabled,
 		options,
@@ -121,17 +145,23 @@ export const useSpaceSectionBarController = (
 			);
 			// Form/New retain the draft across sections; a waiting identity or mode replacement retires it.
 			if (
-				!router
-					.matchRoutes(router.state.location)
-					.some(
-						(match) =>
-							match.routeId === routeId &&
-							"projectId" in match.params &&
-							match.params.projectId === projectId &&
-							(destination === "new" ||
-								("spaceUid" in match.params &&
-									match.params.spaceUid === props.spaceUid)),
-					)
+				!router.matchRoutes(router.state.location).some(
+					(match) =>
+						match.routeId === routeId &&
+						isMatching(
+							{
+								projectId,
+							},
+							match.params,
+						) &&
+						(destination === "new" ||
+							isMatching(
+								{
+									spaceUid: props.spaceUid,
+								},
+								match.params,
+							)),
+				)
 			)
 				return;
 			void router.navigate({
