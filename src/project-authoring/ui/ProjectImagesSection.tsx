@@ -30,6 +30,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 		<div className="grid gap-6">
 			<StudioFormSection
 				title="Hero image"
+				variant="secondary"
 				description={
 					<Markdown>
 						{
@@ -52,6 +53,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 			</StudioFormSection>
 			<StudioFormSection
 				title="About avatars"
+				variant="secondary"
 				description={
 					<Markdown>
 						{

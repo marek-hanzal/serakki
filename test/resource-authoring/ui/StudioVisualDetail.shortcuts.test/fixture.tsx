@@ -38,6 +38,7 @@ const Detail = ({ type }: { readonly type: "artwork" | "image" }) => {
 	if (resourceUid === undefined) throw new Error("Missing resource identity.");
 	return (
 		<StudioVisualDetail
+			sectionTitle="Overview"
 			type={type}
 			resourceUid={resourceUid}
 			filter={

@@ -28,6 +28,11 @@ export const createStudioProjectIdImagesResourceUidDetailViewFn = createClientOn
 					<StudioVisualDetail
 						type="image"
 						help={StudioImageSectionHelp[section]}
+						sectionTitle={
+							section === "overview"
+								? "Overview"
+								: StudioImageSectionHelp[section].title
+						}
 						contentMode={
 							section === "overview" || section === "notes" ? "viewport" : "scroll"
 						}

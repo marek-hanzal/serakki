@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
@@ -219,9 +220,10 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 			scrollRestorationId="studio-image-list"
 		>
 			<div
-				className="flex flex-1 flex-col"
+				className="flex flex-1 flex-col gap-4"
 				data-ui="StudioImageManager"
 			>
+				<StudioFormSectionDivider title="Images" />
 				{controller.importError === undefined ? null : (
 					<p className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 						{String(controller.importError)}

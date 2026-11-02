@@ -11,7 +11,8 @@ import { Status } from "~/ui/ui/Status";
 import { SpaceSectionBar } from "~/space-authoring/ui/SpaceSectionBar";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
-import { DetailSection } from "~/item-authoring/ui/DetailSection";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { ChevronRight, Copy, Map as MapIcon, Pencil, ShieldCheck, ShieldAlert } from "lucide-react";
@@ -145,6 +146,9 @@ export const SpaceDetail = ({
 	});
 	const pending = pendingUid !== undefined;
 	const editActionRef = useStudioEditShortcut();
+	const sectionTitle =
+		SpaceSectionOptions.find((candidate) => candidate.value === section)?.label ??
+		"Delete space";
 
 	if (space === undefined) return <p className="p-6">Space not found.</p>;
 	return (
@@ -213,6 +217,7 @@ export const SpaceDetail = ({
 				className="mx-auto grid max-w-[90rem] gap-6"
 				data-ui="SpaceDetail"
 			>
+				<StudioFormSectionDivider title={sectionTitle} />
 				{error === undefined ? null : <p className="text-danger">{error}</p>}
 				{section === "delete" ? (
 					<section
@@ -265,26 +270,24 @@ export const SpaceDetail = ({
 				{match(section)
 					.with("general", () => (
 						<StudioRootCard dataUi="SpaceGeneralDetail">
-							<DetailSection title="General">
-								<DetailFacts columns={2}>
-									<DetailFact
-										label="Title"
-										value={space.title}
-									/>
-									<DetailFact
-										label="UID"
-										value={<code>{space.uid}</code>}
-									/>
-									<DetailFact
-										label="Capacity"
-										value={`${space.width} × ${space.height}; ${space.width * space.height - space.mask.length} usable cells`}
-									/>
-									<DetailFact
-										label="Items"
-										value={space.board.length}
-									/>
-								</DetailFacts>
-							</DetailSection>
+							<DetailFacts columns={2}>
+								<DetailFact
+									label="Title"
+									value={space.title}
+								/>
+								<DetailFact
+									label="UID"
+									value={<code>{space.uid}</code>}
+								/>
+								<DetailFact
+									label="Capacity"
+									value={`${space.width} × ${space.height}; ${space.width * space.height - space.mask.length} usable cells`}
+								/>
+								<DetailFact
+									label="Items"
+									value={space.board.length}
+								/>
+							</DetailFacts>
 						</StudioRootCard>
 					))
 					.with("board", () => (

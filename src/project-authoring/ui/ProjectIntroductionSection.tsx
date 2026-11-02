@@ -8,11 +8,7 @@ export const ProjectIntroductionSection = () => {
 		<StudioFormCard>
 			<form.Field name="introduction">
 				{(field) => (
-					<label
-						className="grid gap-2"
-						data-ui="ProjectIntroductionSection"
-					>
-						<span className="font-semibold">Introduction</span>
+					<div data-ui="ProjectIntroductionSection">
 						<StudioTextarea
 							minRows={20}
 							maxRows={null}
@@ -23,7 +19,7 @@ export const ProjectIntroductionSection = () => {
 							onChange={(event) => field.handleChange(event.currentTarget.value)}
 							placeholder="Write a welcome in Markdown…"
 						/>
-					</label>
+					</div>
 				)}
 			</form.Field>
 		</StudioFormCard>

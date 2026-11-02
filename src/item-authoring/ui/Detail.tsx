@@ -26,7 +26,7 @@ import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShort
 
 const showSectionHeadingFn = (sectionId: SectionId) => {
 	return match(sectionId)
-		.with("notes", "delete", () => {
+		.with("delete", () => {
 			return false;
 		})
 		.otherwise(() => {
@@ -156,9 +156,10 @@ export const Detail = ({
 			{match(sectionId)
 				.with("notes", () => (
 					<div
-						className="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)]"
+						className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-[var(--ak-viewport-gap)] p-3"
 						data-ui="StudioItemDetailPageContent"
 					>
+						{sectionHeading}
 						{children}
 					</div>
 				))

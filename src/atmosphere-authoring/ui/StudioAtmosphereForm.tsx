@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { AtmosphereBackgroundFields } from "~/atmosphere-authoring/ui/AtmosphereBackgroundFields";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { match } from "ts-pattern";
@@ -191,6 +192,16 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 					className="grid gap-4"
 					data-ui="StudioAtmosphereForm"
 				>
+					{section === "timing" && controller.lighting.type === "cycle" ? null : (
+						<StudioFormSectionDivider
+							title={
+								section === "delete"
+									? "Delete atmosphere"
+									: (sections.find(({ value }) => value === section)?.label ??
+										"Atmosphere")
+							}
+						/>
+					)}
 					{controller.lightingError === undefined ? null : (
 						<p
 							className="text-danger"

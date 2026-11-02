@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { BadgeCheck, ImageOff, Layers3, LoaderCircle, Plus, SearchX } from "lucide-react";
@@ -249,9 +250,10 @@ export const StudioMaterials = createClientOnlyFn(() => {
 			}
 		>
 			<div
-				className="flex flex-1 flex-col"
+				className="flex flex-1 flex-col gap-4"
 				data-ui="StudioMaterials"
 			>
+				<StudioFormSectionDivider title="Materials" />
 				<div
 					ref={preview.hostRef}
 					className="pointer-events-none invisible fixed left-0 top-0 size-66"

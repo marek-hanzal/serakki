@@ -14,6 +14,7 @@ import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 import { type ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import { ProjectSectionHelp } from "~/project-authoring/ui/ProjectSectionHelp";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
 export const ProjectFormSession = ({
 	children,
@@ -37,6 +38,8 @@ export const ProjectFormSession = ({
 		onInvalidDestinationFn,
 		onSavedFn,
 	});
+	const sectionTitle =
+		ProjectSections.find((section) => section.id === sectionId)?.label ?? sectionId;
 	return (
 		<ProjectFormProvider value={controller}>
 			<section
@@ -83,6 +86,7 @@ export const ProjectFormSession = ({
 						</h1>
 					}
 				>
+					<StudioFormSectionDivider title={sectionTitle} />
 					{children}
 				</StudioFormSectionPage>
 			</section>

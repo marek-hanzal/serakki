@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -24,6 +25,7 @@ import { Status } from "~/ui/ui/Status";
 
 interface StudioAudioResourceManagerProps extends useStudioAudioResourceListController.Props {
 	readonly children?: ReactNode;
+	readonly heading?: ReactNode;
 	readonly controller: useStudioAudioResourceManagerController.Output;
 	readonly extraError?: unknown;
 	readonly sidePanel?: ReactNode;
@@ -41,6 +43,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 /** Renders the shared Music/SFX library, import controls and lazy preview rows. */
 export const StudioAudioResourceManager = ({
 	children,
+	heading,
 	controller,
 	extraError,
 	sidePanel,
@@ -216,6 +219,11 @@ export const StudioAudioResourceManager = ({
 					className="h-full min-h-0 min-w-0 flex-1 p-3 pb-[50dvh]"
 					data-ui={`${dataUiPrefix}Scroll`}
 				>
+					{heading === null ? null : (
+						<div className="mb-4">
+							{heading ?? <StudioFormSectionDivider title={title} />}
+						</div>
+					)}
 					{notice}
 					{errorMessage === undefined ? null : (
 						<p

@@ -62,6 +62,7 @@ const Artwork = () => {
 	if (resourceUid === undefined) throw new Error("Missing resource identity.");
 	return (
 		<StudioArtworkDetail
+			sectionTitle="Overview"
 			resourceUid={resourceUid}
 			filter="all"
 			query=""

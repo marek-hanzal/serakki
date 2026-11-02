@@ -27,6 +27,11 @@ export const createStudioProjectIdArtworkResourceUidDetailViewFn = createClientO
 				return (
 					<StudioArtworkDetail
 						help={StudioArtworkSectionHelp[section]}
+						sectionTitle={
+							section === "overview"
+								? "Overview"
+								: StudioArtworkSectionHelp[section].title
+						}
 						contentMode={
 							section === "overview" || section === "notes" ? "viewport" : "scroll"
 						}

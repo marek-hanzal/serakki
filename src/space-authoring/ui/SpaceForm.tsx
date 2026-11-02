@@ -17,6 +17,8 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useSpaceFormNavigation } from "~/space-authoring/ui/useSpaceFormNavigation";
 import { useSpaceFormController } from "~/space-authoring/ui/useSpaceFormController";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
+import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
 interface SpaceFormProps extends useSpaceFormNavigation.Props {}
 
@@ -44,6 +46,8 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 		issues,
 	} = controller;
 	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
+	const sectionTitle =
+		SpaceSectionOptions.find((candidate) => candidate.value === section)?.label ?? section;
 	if (controller.missing && !controller.retainDraft) return <p>Space not found.</p>;
 	return (
 		<StudioFormSectionPage
@@ -108,7 +112,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 				}}
 			>
 				<div
-					className="grid w-full min-h-0 gap-6 data-[ui-board=true]:h-full"
+					className="grid w-full min-h-0 gap-6 data-[ui-board=true]:h-full data-[ui-board=true]:grid-rows-[auto_minmax(0,1fr)]"
 					{...readDataUiFn({
 						dataUi: "SpaceForm",
 						state: {
@@ -116,6 +120,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 						},
 					})}
 				>
+					<StudioFormSectionDivider title={sectionTitle} />
 					<div className="flex min-w-0 min-h-0 flex-col gap-6">
 						{match(section)
 							.with("general", () => (

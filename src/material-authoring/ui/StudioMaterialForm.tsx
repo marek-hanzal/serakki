@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { AtmosphereDetailReference } from "~/atmosphere-authoring/ui/AtmosphereDetailReference";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -576,6 +577,14 @@ export const StudioMaterialForm = createClientOnlyFn(
 					className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
 					data-ui="StudioMaterialForm"
 				>
+					<StudioFormSectionDivider
+						title={
+							section === "delete"
+								? "Delete material"
+								: (sectionOptions.find(({ value }) => value === section)?.label ??
+									"Material")
+						}
+					/>
 					{controller.validationError !== undefined ? (
 						<p className="text-danger">{controller.validationError}</p>
 					) : null}

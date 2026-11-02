@@ -17,6 +17,7 @@ export const StudioArtworkDetail = ({
 	help,
 	query,
 	resourceUid,
+	sectionTitle,
 }: PropsWithChildren<Omit<StudioVisualDetail.Props, "type" | "extraActions">>) => {
 	const project = useStudioProject();
 	const resource = useStudioArtworkByUid(resourceUid);
@@ -48,6 +49,7 @@ export const StudioArtworkDetail = ({
 	return (
 		<StudioVisualDetail
 			contentMode={contentMode}
+			sectionTitle={sectionTitle}
 			extraActions={extraActions}
 			filter={filter}
 			help={help}

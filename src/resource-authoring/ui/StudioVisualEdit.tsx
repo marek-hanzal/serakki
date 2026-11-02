@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -116,6 +117,7 @@ export const StudioVisualEdit = ({
 				data-ui="StudioVisualEdit"
 				ref={controller.formRef}
 			>
+				<StudioFormSectionDivider title={artwork ? "Edit artwork" : "Edit image"} />
 				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
 				<StudioTextControl
 					name="title"

@@ -15,6 +15,7 @@ import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSec
 import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 import { type ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
 export const ProjectDetail = ({
 	children,
@@ -29,9 +30,11 @@ export const ProjectDetail = ({
 	useProjectSectionShortcuts({
 		projectId: project.projectId,
 	});
+	const sectionTitle =
+		ProjectSections.find((section) => section.id === sectionId)?.label ?? sectionId;
 	return (
 		<StudioSectionPage
-			contentClassName="mx-auto w-3/4"
+			contentClassName="mx-auto grid w-3/4 gap-6"
 			header={
 				<StudioSectionNavigation
 					action={
@@ -81,6 +84,9 @@ export const ProjectDetail = ({
 				</StudioSectionBar>
 			}
 		>
+			{sectionId === "translations" ? null : (
+				<StudioFormSectionDivider title={sectionTitle} />
+			)}
 			{children}
 		</StudioSectionPage>
 	);

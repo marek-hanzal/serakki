@@ -1,3 +1,5 @@
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { FileQuestion, Pencil } from "lucide-react";
@@ -21,6 +23,7 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 export namespace StudioVisualDetail {
 	export interface Props extends useStudioVisualDetailController.Props {
 		readonly contentMode?: "scroll" | "viewport";
+		readonly sectionTitle: string;
 		readonly extraActions?: ReactNode;
 		readonly help: StudioPageHelp.Content;
 	}
@@ -35,6 +38,7 @@ export const StudioVisualDetail = ({
 	help,
 	query,
 	resourceUid,
+	sectionTitle,
 	type,
 }: PropsWithChildren<StudioVisualDetail.Props>) => {
 	const studioEntry = useStudioEntry();
@@ -172,7 +176,18 @@ export const StudioVisualDetail = ({
 				</>
 			}
 		>
-			{children}
+			<div
+				className="grid min-h-0 gap-[var(--ak-viewport-gap)] data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:grid-rows-[auto_minmax(0,1fr)] data-[ui-content-mode=viewport]:p-3"
+				{...readDataUiFn({
+					dataUi: "StudioVisualDetailContent",
+					state: {
+						contentMode,
+					},
+				})}
+			>
+				<StudioFormSectionDivider title={sectionTitle} />
+				{children}
+			</div>
 		</StudioSectionPage>
 	);
 };

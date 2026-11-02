@@ -197,6 +197,7 @@ const StudioAudioResourceEdit = ({
 				data-ui="StudioAudioResourceEdit"
 				className="grid w-full max-w-3xl gap-6"
 			>
+				<StudioFormSectionDivider title={type === "music" ? "Edit track" : "Edit SFX"} />
 				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
 				<StudioTextControl
 					name="title"
@@ -472,7 +473,8 @@ export const StudioAudioResourceDetail = ({
 									data-ui="StudioAudioResourceMetadata"
 								>
 									<StudioFormSectionDivider
-										title={type === "music" ? "Tracks" : "SFX"}
+										title="Metadata"
+										variant="secondary"
 										action={
 											<LinkButtonLink
 												data-action={`edit ${type} ${resourceUid}`}

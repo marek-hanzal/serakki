@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, CloudOff, CloudSun, Plus, SearchX } from "lucide-react";
@@ -176,6 +177,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 				className="grid w-full gap-4"
 				data-ui="StudioAtmospheres"
 			>
+				<StudioFormSectionDivider title="Atmospheres" />
 				{atmospheres.length === 0 ? (
 					<Status
 						icon={emptyState.icon}

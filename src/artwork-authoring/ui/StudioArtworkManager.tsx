@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -228,9 +229,10 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 			scrollRestorationId="studio-artwork-list"
 		>
 			<div
-				className="flex flex-1 flex-col"
+				className="flex flex-1 flex-col gap-4"
 				data-ui="StudioArtworkManager"
 			>
+				<StudioFormSectionDivider title="Artwork" />
 				{importError === undefined ? null : (
 					<p
 						className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"

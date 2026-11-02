@@ -1,3 +1,4 @@
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Save, ShieldCheck, ShieldAlert, Undo2 } from "lucide-react";
@@ -165,6 +166,16 @@ export const StudioPlaylistForm = createClientOnlyFn(
 					data-ui="StudioPlaylistForm"
 				>
 					<StudioAudioResourceManager
+						heading={
+							view === "detail" || view === "delete" ? null : (
+								<StudioFormSectionDivider
+									title={match(view)
+										.with("playlist", () => "Playlist tracks")
+										.with("unused", () => "Unused tracks")
+										.otherwise(() => "All tracks")}
+								/>
+							)
+						}
 						controller={audio}
 						resources={resources}
 						importEnabled={false}
@@ -285,6 +296,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									className="mx-auto grid w-3/4 min-w-0 gap-6"
 									data-ui="StudioPlaylistDetail"
 								>
+									<StudioFormSectionDivider title="Playlist details" />
 									<StudioFormCard>
 										<StudioTextControl
 											name="playlist-title"
