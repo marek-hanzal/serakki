@@ -2,6 +2,7 @@ import { Effect, Option } from "effect";
 import { match } from "ts-pattern";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -12,6 +13,7 @@ import { setLineSelectionLockFx } from "~/production-line/fx/setLineSelectionLoc
 import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
+import type { LineSelection } from "~/production-line/type/LineSelection";
 
 /** Unlock precedes readiness and releases the old acquisition even when the following attempt blocks. */
 export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
@@ -96,6 +98,16 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* ({
 	const selected = references.find(({ lineUid }) => lineUid === lock.lineUid);
 	return {
 		runtime,
+		unlockEvaluation: {
+			conditionUid: lock.unlockConditionUid,
+			definitions,
+			runtime: conditionRuntime ?? runtime,
+			contextRuntime: runtime,
+			origin,
+			subjectItemId,
+			subject,
+			config: Option.getOrUndefined(yield* Effect.serviceOption(GameConfigFx)),
+		} satisfies LineSelection.UnlockEvaluation,
 		references:
 			selected === undefined
 				? []

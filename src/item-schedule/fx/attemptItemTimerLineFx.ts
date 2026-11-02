@@ -55,10 +55,17 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 						origin,
 						contextRuntime: selected.runtime,
 						outcome: line.outcome,
-						selection: {
-							pool,
-							lineUid: line.uid,
-						},
+						selection:
+							selected.unlockEvaluation === undefined
+								? {
+										pool,
+										lineUid: line.uid,
+									}
+								: {
+										pool,
+										lineUid: line.uid,
+										unlockEvaluation: selected.unlockEvaluation,
+									},
 					});
 		const paid = yield* applyImmediateLineInputsFx({
 			lines: [

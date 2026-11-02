@@ -83,5 +83,6 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 				...selected,
 				pool,
 				runtime: prepared.runtime,
+				unlockEvaluation: prepared.unlockEvaluation,
 			};
 }, withLineSelectionUnlocksFx);

@@ -27,6 +27,7 @@ import { selectRollSetFx } from "./selectRollSetFx";
 import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
 import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
+import type { LineSelection } from "~/production-line/type/LineSelection";
 
 export namespace resolveOutcomeTableFx {
 	export interface Props {
@@ -39,7 +40,7 @@ export namespace resolveOutcomeTableFx {
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
 		readonly outcome: OutcomeTableSchema.Type;
-		readonly selection?: Pick<ResolvedOutcome.Lock, "pool" | "lineUid">;
+		readonly selection?: LineSelection;
 	}
 	export interface Result {
 		readonly roll: readonly ResolvedOutcomeRoll[];

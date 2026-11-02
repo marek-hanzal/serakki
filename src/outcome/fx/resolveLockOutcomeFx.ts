@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
@@ -9,6 +10,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { LockOutcomeSchema } from "~/outcome/schema/LockOutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
+import type { LineSelection } from "~/production-line/type/LineSelection";
 
 /** Both permission and initial unlock observe the same pinned operation snapshot. */
 export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
@@ -21,7 +23,7 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 	contextRuntime,
 }: {
 	readonly outcome: LockOutcomeSchema.Type;
-	readonly selection?: Pick<ResolvedOutcome.Lock, "pool" | "lineUid">;
+	readonly selection?: LineSelection;
 	readonly definitions: ConditionDefinitions;
 	readonly origin: BoardLocationSchema.Type;
 	readonly subjectItemId?: string;
@@ -46,7 +48,21 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 		})).active
 	)
 		return undefined;
+	// Permission/veto still execute first. A retained Lock proves only this exact Unlock read.
+	const { unlockEvaluation } = selection;
+	const alreadyEvaluated =
+		unlockEvaluation !== undefined &&
+		unlockEvaluation.conditionUid === outcome.unlock &&
+		unlockEvaluation.definitions === definitions &&
+		unlockEvaluation.runtime === runtime &&
+		unlockEvaluation.contextRuntime === contextRuntime &&
+		unlockEvaluation.origin === origin &&
+		unlockEvaluation.subjectItemId === subjectItemId &&
+		unlockEvaluation.subject === subject &&
+		unlockEvaluation.config ===
+			Option.getOrUndefined(yield* Effect.serviceOption(GameConfigFx));
 	if (
+		!alreadyEvaluated &&
 		(yield* evaluateConditionFx({
 			definitions,
 			origin,
@@ -59,7 +75,8 @@ export const resolveLockOutcomeFx = Effect.fnUntraced(function* ({
 		return undefined;
 	return {
 		type: "lock",
-		...selection,
+		pool: selection.pool,
+		lineUid: selection.lineUid,
 		unlockConditionUid: outcome.unlock,
 	} satisfies ResolvedOutcome.Lock;
 });

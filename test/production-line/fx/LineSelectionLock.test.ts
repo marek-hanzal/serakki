@@ -1,5 +1,6 @@
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as Condition from "~/condition/fx/evaluateConditionFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -19,68 +20,86 @@ import {
 } from "./LineSelectionLock.test/fixture";
 
 describe("Line selection Lock", () => {
-	it("keeps each consumer pool and owner independent while ordinary Outcomes run again", () =>
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* spawnOwnerFx("other", 2);
-				const before = yield* readRuntimeFx();
-				const first = yield* attemptFx(before);
-				const second = yield* attemptFx(first.runtime);
-				expect(second.runtime.items[0].counters?.count.value).toBe(2);
-				const interval = readLineSelectionPoolUidFn({
-					type: "interval",
-				});
-				expect(second.runtime.items[0].lineSelectionLocks?.[interval]).toEqual({
-					lineUid: "a",
-					unlockConditionUid: "permit",
-				});
-				let runtime = second.runtime;
-				const sources = [
-					{
-						type: "lifetime" as const,
-					},
-					{
-						type: "reaction" as const,
-						uid: "r1",
-					},
-					{
-						type: "reaction" as const,
-						uid: "r2",
-					},
-					{
-						type: "interaction" as const,
-						uid: "interaction",
-						branch: "dragged" as const,
-					},
-					{
-						type: "interaction" as const,
-						uid: "interaction",
-						branch: "target" as const,
-					},
-				];
-				for (const source of sources)
-					runtime = yield* applyLockOutcomeFx({
-						runtime,
-						outcome: {
-							type: "lock",
-							pool: poolFn(source),
-							lineUid:
-								source.type === "interaction" && source.branch === "dragged"
-									? "a"
-									: "b",
-							unlockConditionUid: "condition:never",
-						},
-					});
-				expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(6);
-				expect(runtime.items[0].lineSelectionLocks?.[interval]?.lineUid).toBe("a");
-				expect(runtime.items[1].lineSelectionLocks).toBeUndefined();
-			}).pipe(
-				useGameFx({
-					config: configFn(),
-				}),
+	it("keeps each consumer pool and owner independent while ordinary Outcomes run again", () => {
+		let unlockEvaluations = 0;
+		const evaluateFx = Condition.evaluateConditionFx;
+		const spy = vi.spyOn(Condition, "evaluateConditionFx").mockImplementation((props) =>
+			evaluateFx(props).pipe(
+				Effect.tap(() =>
+					Effect.sync(() => {
+						if (props.conditionUid === "permit") unlockEvaluations++;
+					}),
+				),
 			),
-		));
+		);
+		try {
+			Effect.runSync(
+				Effect.gen(function* () {
+					yield* spawnOwnerFx();
+					yield* spawnOwnerFx("other", 2);
+					const before = yield* readRuntimeFx();
+					const first = yield* attemptFx(before);
+					expect(unlockEvaluations).toBe(1);
+					const second = yield* attemptFx(first.runtime);
+					expect(unlockEvaluations).toBe(2);
+					expect(second.runtime.items[0].counters?.count.value).toBe(2);
+					const interval = readLineSelectionPoolUidFn({
+						type: "interval",
+					});
+					expect(second.runtime.items[0].lineSelectionLocks?.[interval]).toEqual({
+						lineUid: "a",
+						unlockConditionUid: "permit",
+					});
+					let runtime = second.runtime;
+					const sources = [
+						{
+							type: "lifetime" as const,
+						},
+						{
+							type: "reaction" as const,
+							uid: "r1",
+						},
+						{
+							type: "reaction" as const,
+							uid: "r2",
+						},
+						{
+							type: "interaction" as const,
+							uid: "interaction",
+							branch: "dragged" as const,
+						},
+						{
+							type: "interaction" as const,
+							uid: "interaction",
+							branch: "target" as const,
+						},
+					];
+					for (const source of sources)
+						runtime = yield* applyLockOutcomeFx({
+							runtime,
+							outcome: {
+								type: "lock",
+								pool: poolFn(source),
+								lineUid:
+									source.type === "interaction" && source.branch === "dragged"
+										? "a"
+										: "b",
+								unlockConditionUid: "condition:never",
+							},
+						});
+					expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(6);
+					expect(runtime.items[0].lineSelectionLocks?.[interval]?.lineUid).toBe("a");
+					expect(runtime.items[1].lineSelectionLocks).toBeUndefined();
+				}).pipe(
+					useGameFx({
+						config: configFn(),
+					}),
+				),
+			);
+		} finally {
+			spy.mockRestore();
+		}
+	});
 
 	it("holds an unavailable Line without fallback and unlocks before checking its failed gates", () =>
 		Effect.runSync(
