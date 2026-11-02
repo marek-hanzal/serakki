@@ -35,9 +35,11 @@ The first matching Apply on the dragged Item takes priority over Receive. Apply 
 ## Keep identity and contents in mind
 
 - Moving the chest preserves its room. **Replace destroys the old room** and creates a fresh chest; opening that new chest initializes its own room.
-- **Destroying the chest destroys its Inventory and nested contents.** An Inventory is not independent global storage.
-- **Reset Space** rebuilds the selected room from its starting layout, discarding its current contents and work.
+- **Destroying the chest immediately destroys its Inventory, nested rooms, contents and work**, even while the player is inside. There are no refunds. The player returns to the project’s starting global room and sees an explanation naming the lost room. Previous Space does not choose this forced return.
+- **Reset Space** rebuilds the selected exact room from the chosen design, discarding its current contents and work while preserving the room identity. A player viewing that surviving room stays there and sees a brief rebuild notice.
 - Every initialized room keeps simulating, even while another room is viewed.
+
+Keep the project’s starting room safe: it is also the player’s home for forced returns. A return uses that room’s existing state. If you rebuild Village as Ruins, the player returns to those Ruins; arrival does not restore Village or its initial contents. Later explicit navigation in the same action still chooses the final destination, and the explanation follows that result. Changing a Material preserves the Item and its rooms, without a travel or rebuild message.
 
 For portals, use a **Space** Outcome on an ordinary Line. For automatic movement of goods, choose a Drop’s **Global Space**, **Inventory**, or **Previous Space** destination.
 

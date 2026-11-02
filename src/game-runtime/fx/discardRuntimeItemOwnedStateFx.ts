@@ -65,14 +65,21 @@ export const discardRuntimeItemOwnedStateFx = Effect.fn("discardRuntimeItemOwned
 		return {
 			runtime: destroyed.runtime,
 			events: [
-				...discardedItems,
-				...destroyed.removed,
-			].map(
-				(snapshot): GameEventSchema.Type => ({
-					type: "item:removed",
-					snapshot,
-				}),
-			),
+				...(destroyed.evacuation === undefined
+					? []
+					: [
+							destroyed.evacuation,
+						]),
+				...[
+					...discardedItems,
+					...destroyed.removed,
+				].map(
+					(snapshot): GameEventSchema.Type => ({
+						type: "item:removed",
+						snapshot,
+					}),
+				),
+			],
 		};
 	},
 );

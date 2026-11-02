@@ -1,6 +1,9 @@
 {
 	"en": {},
 	"cs": {
+		"Space “{destination}” was rebuilt.": "Prostor „{destination}“ byl přestavěn.",
+		"Space “{space}” was destroyed. You are home in “{destination}”.": "Prostor „{space}“ zanikl. Jsi doma v prostoru „{destination}“.",
+		"Space “{space}” was destroyed. You are now in “{destination}”.": "Prostor „{space}“ zanikl. Teď jsi v prostoru „{destination}“.",
 		"Selected": "Vybráno",
 		"Reactions": "Reakce",
 		"No Reactions configured.": "Tento Item nemá nastavené reakce.",
@@ -371,6 +374,9 @@
 		"Canceling work does not return this payment.": "Zrušením práce se tato platba nevrací."
 	},
 	"zh-Hans": {
+		"Space “{destination}” was rebuilt.": "空间“{destination}”已重建。",
+		"Space “{space}” was destroyed. You are home in “{destination}”.": "空间“{space}”已消失。你已回到家园“{destination}”。",
+		"Space “{space}” was destroyed. You are now in “{destination}”.": "空间“{space}”已消失。你现在位于“{destination}”。",
 		"Selected": "已选择",
 		"Reactions": "反应",
 		"No Reactions configured.": "此物品未配置反应。",

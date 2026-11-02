@@ -61,6 +61,11 @@ const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 const projectSpaceResetEventsFn = (
 	effect: EngineFact.AppliedOutcome.SpaceReset,
 ): GameEventSchema.Type[] => [
+	...(effect.evacuation === undefined
+		? []
+		: [
+				effect.evacuation,
+			]),
 	...effect.removed.map(
 		(snapshot): GameEventSchema.Type => ({
 			type: GameEventEnumSchema.enum.ItemRemoved,
@@ -310,11 +315,26 @@ export const projectCommittedEngineFactsFn = ({
 				location: candidate.location,
 			});
 	}
-	if (previousRuntime.currentSpace !== runtime.currentSpace)
+	if (previousRuntime.currentSpace !== runtime.currentSpace) {
+		// Only destruction of the published view needs an explanation. Draft-only visits stay hidden;
+		// later explicit navigation still determines the destination of this one public event.
+		const evacuation = candidates.find(
+			(candidate) =>
+				candidate.type === GameEventEnumSchema.enum.CurrentSpaceChanged &&
+				candidate.previousSpace === previousRuntime.currentSpace &&
+				candidate.destroyedSpaceUid !== undefined,
+		);
 		events.push({
 			type: GameEventEnumSchema.enum.CurrentSpaceChanged,
 			previousSpace: previousRuntime.currentSpace,
 			currentSpace: runtime.currentSpace,
+			...(evacuation?.type === GameEventEnumSchema.enum.CurrentSpaceChanged &&
+			!Object.hasOwn(runtime.spaceUidByInstance, previousRuntime.currentSpace)
+				? {
+						destroyedSpaceUid: evacuation.destroyedSpaceUid,
+					}
+				: {}),
 		});
+	}
 	return events;
 };

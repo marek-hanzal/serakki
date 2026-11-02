@@ -121,6 +121,7 @@ authored Material or Engine state.
   A routed transition already owning the document, a hidden document or unavailable native support
   uses the same replacement without starting another animation. Native skips still join update
   settlement. Close skips animation and invalidates callbacks without waiting for a frame.
+- The shared [Game Shell notice](../game-shell/ui/SpaceTransitionNotice.tsx) explains committed destruction of the viewed room and surviving current-instance rebuilds. It names the actual final destination, clears on later navigation and expires without blocking gameplay. It observes only live committed transitions, ignoring replay and offscreen work; no notification history is persisted. Board transitions, admission and Item Detail retirement retain their existing owners.
 - Tick and jobs continue in the Engine while a Board is hidden. Their completed results are
   projected from the latest snapshot when shown; hidden feedback is not replayed. Commits received
   during native animation coalesce; a new Space navigation or reset gets a subsequent transition, while

@@ -47,6 +47,7 @@ export namespace EngineFact {
 			readonly space: string;
 			readonly spaceUid: IdSchema.Type;
 			readonly removed: readonly RuntimeItemSchema.Type[];
+			readonly evacuation?: GameEventSchema.CurrentSpaceChanged;
 		}
 	}
 }

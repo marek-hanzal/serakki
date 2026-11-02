@@ -28,6 +28,8 @@ const currentSpaceChangedEventSchema = z
 		]),
 		previousSpace: IdSchema,
 		currentSpace: IdSchema,
+		/** Captured active definition of the viewed instance destroyed during this transition. */
+		destroyedSpaceUid: IdSchema.optional(),
 	})
 	.strict();
 
@@ -326,4 +328,5 @@ export type GameEventSchema = typeof GameEventSchema;
 
 export namespace GameEventSchema {
 	export type Type = z.infer<GameEventSchema>;
+	export type CurrentSpaceChanged = z.infer<typeof currentSpaceChangedEventSchema>;
 }

@@ -369,6 +369,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							space: outcome.space,
 							spaceUid: outcome.spaceUid,
 							removed: applied.removed,
+							evacuation: applied.evacuation,
 						});
 					}),
 			)

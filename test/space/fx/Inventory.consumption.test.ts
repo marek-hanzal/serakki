@@ -102,10 +102,11 @@ it("consuming a container destroys its interior producer and detached job reserv
 		ownerItemId: "container",
 	});
 	state.previousSpace = readSpaceInstanceIdFn({
-		spaceUid: "home",
+		spaceUid: "room-7",
 	});
 	state.spaceUidByInstance = {
 		...state.spaceUidByInstance,
+		[state.previousSpace]: "room-7",
 		[readSpaceInstanceIdFn({
 			spaceUid: "room",
 			ownerItemId: "container",
@@ -191,6 +192,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 	expect(result.settled.jobs).toEqual([]);
 	expect(result.settled.jobQueue).toEqual([]);
 	expect(result.settled.spaceUidByInstance).toEqual({
+		[state.previousSpace]: "room-7",
 		[readSpaceInstanceIdFn({
 			spaceUid: "home",
 		})]: "home",
@@ -207,6 +209,19 @@ it("consuming a container destroys its interior producer and detached job reserv
 		}),
 	);
 	expect(result.transition.events.some((event) => event.type === "item:placed")).toBe(false);
+	expect(result.settled.previousSpace).toBe(state.previousSpace);
+	expect(
+		result.transition.events.filter((event) => event.type === "current-space:changed"),
+	).toEqual([
+		{
+			type: "current-space:changed",
+			previousSpace: state.currentSpace,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			destroyedSpaceUid: "room",
+		},
+	]);
 	expect(result.later.items).toEqual([]);
 });
 
