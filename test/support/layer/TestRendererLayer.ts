@@ -14,6 +14,9 @@ import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioPr
 import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect, Layer } from "effect";
+import { vi } from "vitest";
+import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
@@ -68,6 +71,25 @@ import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCom
 import { createElectronShellCompletionInstallationFx } from "~/cli-installation/fx/createElectronShellCompletionInstallationFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
+
+// Refresh acquires a real new Board session. Keep that lifecycle on the actual client/server
+// while the test host supplies its scoped MessageChannel instead of a browser Worker global.
+vi.mock("~/game-worker/fx/createGameWorkerClientFx", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("~/game-worker/fx/createGameWorkerClientFx")>();
+	return {
+		createGameWorkerClientFx: (props: GameWorkerClientFactory.Props) =>
+			props.createWorkerFn === undefined
+				? Effect.gen(function* () {
+						const transport = yield* createGameWorkerTransportFixtureFx();
+						return yield* original.createGameWorkerClientFx({
+							...props,
+							createWorkerFn: transport.createWorkerFn,
+						});
+					})
+				: original.createGameWorkerClientFx(props),
+	};
+});
 
 const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry);
 
