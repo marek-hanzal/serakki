@@ -17,12 +17,6 @@ const resultSchema = z
 export const createHttpStudioResourceFilesFx = Effect.gen(function* () {
 	const connection = yield* BackendConnection;
 	return {
-		types: [
-			"artwork",
-			"image",
-			"music",
-			"sfx",
-		],
 		importResourcesFx: (props) =>
 			props.files.length > ResourceImportLimit
 				? Effect.fail(

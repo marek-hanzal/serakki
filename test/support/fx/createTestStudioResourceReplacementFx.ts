@@ -8,12 +8,6 @@ export const createTestStudioResourceReplacementFx = (
 	replaceResourceFx: ProjectRepository.Service["replaceResourceFx"],
 ) =>
 	Effect.succeed({
-		types: [
-			"artwork",
-			"image",
-			"music",
-			"sfx",
-		],
 		importResourcesFx: () => Effect.die("Unexpected resource import in a replacement fixture."),
 		replaceResourceFx: ({ projectId, expectedRevision, resourceUid, title, type, file }) =>
 			replaceResourceFx({

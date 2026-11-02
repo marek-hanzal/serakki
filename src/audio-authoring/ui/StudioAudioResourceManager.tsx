@@ -28,7 +28,6 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly extraError?: unknown;
 	readonly sidePanel?: ReactNode;
 	readonly renderResourceActionFn?: (resource: ProjectResourceSchema.Type) => ReactNode;
-	readonly secondaryActions?: ReactNode;
 	readonly secondaryNavigation: ReactNode;
 	readonly headerActions?: ReactNode;
 	readonly importEnabled?: boolean;
@@ -50,7 +49,6 @@ export const StudioAudioResourceManager = ({
 	onResourceDragEndFn,
 	renderResourceActionFn,
 	resources,
-	secondaryActions,
 	secondaryNavigation,
 	headerActions,
 	importEnabled = true,
@@ -81,7 +79,7 @@ export const StudioAudioResourceManager = ({
 		.with(P.instanceOf(Error), (error) => error.message)
 		.otherwise((error) => String(error));
 	const importButton =
-		!importEnabled || importCapability?.types.includes(controller.type) !== true ? null : (
+		!importEnabled || importCapability === undefined ? null : (
 			<PrimaryButton
 				data-action={`import ${controller.type}`}
 				className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
@@ -171,7 +169,6 @@ export const StudioAudioResourceManager = ({
 			}
 			secondaryNavigation={
 				<StudioSectionBar
-					actions={secondaryActions}
 					help={
 						help ?? (
 							<StudioPageHelp
