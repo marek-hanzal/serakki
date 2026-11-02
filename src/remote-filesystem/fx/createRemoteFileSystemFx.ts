@@ -119,9 +119,7 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 								!response.ok &&
 								!(
 									response.status === 404 &&
-									(input.action === "read" ||
-										input.action === "stat" ||
-										input.action === "remove")
+									(input.action === "read" || input.action === "remove")
 								)
 							)
 								throw response;
@@ -140,8 +138,7 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 				}),
 			{
 				access,
-				retryRead:
-					input.action === "read" || input.action === "stat" || input.action === "list",
+				retryRead: input.action === "read" || input.action === "list",
 			},
 		);
 	});
@@ -293,31 +290,6 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 				})),
 				(file, access) => transferFx(file.request, access, async () => {}),
 			).pipe(Effect.asVoid),
-		statFx: Effect.fn("statRemoteFileFx")(function* (path) {
-			const { value: response } = yield* requestFx(
-				{
-					action: "stat",
-					path,
-				},
-				async (response) => response,
-			);
-			if (response.status === 404) return null;
-			const rawSize = response.headers.get("content-length");
-			const size = rawSize === null ? Number.NaN : Number(rawSize);
-			const modifiedAtMs = Date.parse(response.headers.get("last-modified") ?? "");
-			if (!Number.isSafeInteger(size) || size < 0 || !Number.isFinite(modifiedAtMs))
-				return yield* Effect.fail(new Error("Invalid remote file metadata."));
-			const etag = response.headers.get("etag");
-			return {
-				size,
-				modifiedAtMs,
-				...(etag === null
-					? {}
-					: {
-							etag,
-						}),
-			};
-		}),
 		listFx: Effect.fn("listRemoteFilesFx")(function* (path) {
 			const files: RemoteFileSystem.File[] = [];
 			const tokens = new Set<string>();

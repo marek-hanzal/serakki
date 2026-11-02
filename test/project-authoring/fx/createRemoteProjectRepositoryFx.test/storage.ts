@@ -52,17 +52,6 @@ export const createStorageFn = () => {
 			Effect.sync(() => {
 				files.delete(path);
 			}),
-		statFx: (path) =>
-			Effect.sync(() => {
-				const file = files.get(path);
-				return file === undefined
-					? null
-					: {
-							size: file.bytes.byteLength,
-							modifiedAtMs: file.modifiedAtMs,
-							etag: file.etag,
-						};
-			}),
 		listFx: (prefix) =>
 			Effect.sync(() =>
 				[
@@ -83,6 +72,17 @@ export const createStorageFn = () => {
 					path,
 					version,
 				]),
+				useFx: (consumeFx) => consumeFx(`https://files.example.test/${path}`),
+			}),
+		downloadUrlFx: (path, version, etag) =>
+			Effect.succeed({
+				key: JSON.stringify([
+					path,
+					version,
+					etag,
+					"download",
+				]),
+				etag,
 				useFx: (consumeFx) => consumeFx(`https://files.example.test/${path}`),
 			}),
 	};

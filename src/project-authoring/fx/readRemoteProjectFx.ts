@@ -109,29 +109,22 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 		Effect.gen(function* () {
 			const path = paths[index];
 			const url = yield* fileSystem.urlFx(path, resource.version);
-			const download =
-				fileSystem.downloadUrlFx === undefined
-					? undefined
-					: yield* fileSystem.downloadUrlFx(
-							path,
-							resource.version,
-							inventory.find((entry) => entry.path === path)?.etag,
-						);
+			const download = yield* fileSystem.downloadUrlFx(
+				path,
+				resource.version,
+				inventory.find((entry) => entry.path === path)?.etag,
+			);
 			const packPath = `${root}${resource.type}/${resource.uid}.pack.avif`;
 			const pack =
 				resource.pack === undefined
 					? undefined
 					: {
 							url: yield* fileSystem.urlFx(packPath, resource.pack.version),
-							download:
-								fileSystem.downloadUrlFx === undefined
-									? undefined
-									: yield* fileSystem.downloadUrlFx(
-											packPath,
-											resource.pack.version,
-											inventory.find((entry) => entry.path === packPath)
-												?.etag,
-										),
+							download: yield* fileSystem.downloadUrlFx(
+								packPath,
+								resource.pack.version,
+								inventory.find((entry) => entry.path === packPath)?.etag,
+							),
 						};
 			return {
 				identity: {

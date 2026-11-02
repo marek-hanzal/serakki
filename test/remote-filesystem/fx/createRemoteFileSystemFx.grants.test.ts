@@ -198,7 +198,7 @@ it.effect("renews near-expiry read access before admitting a full S3 rate-limit 
 	Effect.gen(function* () {
 		const fixture = yield* createGameGrantFixtureFx();
 		const path = "game/saves/game/current.serasave";
-		yield* fixture.files.statFx(path);
+		yield* fixture.files.readFx(path);
 		const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);
 		yield* TestClock.adjust(3_569_000);
 		fixture.dataFetchFn.mockResolvedValueOnce(
@@ -209,7 +209,7 @@ it.effect("renews near-expiry read access before admitting a full S3 rate-limit 
 				},
 			}),
 		);
-		const pending = yield* fixture.files.statFx(path).pipe(Effect.forkChild);
+		const pending = yield* fixture.files.readFx(path).pipe(Effect.forkChild);
 		yield* TestClock.adjust(60_000);
 		expect(yield* Fiber.join(pending)).toBeNull();
 		expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);

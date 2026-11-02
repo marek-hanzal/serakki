@@ -19,10 +19,9 @@ export interface RemoteFileSystem {
 	) => Effect.Effect<void, unknown>;
 	readonly removeFilesFx: (paths: readonly string[]) => Effect.Effect<void, unknown>;
 	readonly listFx: (prefix: string) => Effect.Effect<readonly RemoteFileSystem.File[], unknown>;
-	readonly statFx: (path: string) => Effect.Effect<RemoteFileSystem.Stat | null, unknown>;
 	readonly urlFx: (path: string, version: string) => Effect.Effect<MediaUrl, unknown>;
 	/** Direct object access retains the inventory revision independently of presentation CDN URLs. */
-	readonly downloadUrlFx?: (
+	readonly downloadUrlFx: (
 		path: string,
 		version: string,
 		etag?: string,
@@ -35,13 +34,11 @@ export namespace RemoteFileSystem {
 		readonly bytes: Uint8Array;
 		readonly contentType?: string;
 	}
-	export interface Stat {
+	export interface File {
+		readonly path: string;
 		readonly size: number;
 		readonly modifiedAtMs: number;
 		readonly etag?: string;
-	}
-	export interface File extends Stat {
-		readonly path: string;
 	}
 }
 

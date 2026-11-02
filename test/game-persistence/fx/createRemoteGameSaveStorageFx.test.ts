@@ -51,16 +51,6 @@ const createFilesFn = () => {
 			Effect.sync(() => {
 				files.delete(path);
 			}),
-		statFx: (path) =>
-			Effect.sync(() => {
-				const file = files.get(path);
-				return file
-					? {
-							size: file.bytes.byteLength,
-							modifiedAtMs: file.modifiedAtMs,
-						}
-					: null;
-			}),
 		listFx: (prefix) =>
 			Effect.sync(() =>
 				Array.from(files)
@@ -72,6 +62,7 @@ const createFilesFn = () => {
 					})),
 			),
 		urlFx: () => Effect.die("Unexpected URL."),
+		downloadUrlFx: () => Effect.die("Unexpected download URL."),
 	};
 	return {
 		files,
@@ -127,7 +118,6 @@ describe("remote game save files", () => {
 				fileSystem: {
 					...storage.fileSystem,
 					listFx,
-					statFx: () => Effect.die("Timestamp lookup must use the package inventory."),
 				},
 			}),
 		);
@@ -235,8 +225,6 @@ describe("remote game save files", () => {
 					...storage.fileSystem,
 					listFx,
 					writeFilesFx,
-					statFx: () =>
-						Effect.die("Checkpoint lookup must use one fresh package inventory."),
 				},
 			}),
 		);

@@ -30,7 +30,6 @@ it("sends file bytes only to the exact signed S3 object without application head
 	expect(dataFetchFn.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
 	expect(await Effect.runPromise(fileSystem.readFx(path))).toEqual(bytes);
 	expect(dataFetchFn.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
-	if (fileSystem.downloadUrlFx === undefined) throw new Error("Missing download capability.");
 	const downloads = signingFetchFn.mock.calls.length;
 	const download = await Effect.runPromise(
 		fileSystem.downloadUrlFx(path, "original-version", '"original-object"'),
