@@ -8,6 +8,7 @@ import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTransl
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useItemDetailLayoutController } from "~/item-detail/ui/useItemDetailLayoutController";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
+import { match } from "ts-pattern";
 
 interface ItemDetailDefaultProps {
 	readonly detail: useItemDetailSceneController.Detail;
@@ -25,6 +26,28 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 	});
 	const { translateItemFn } = useGamePackTranslation();
 	const { translate } = useGameTranslation();
+	const lineIdentity = stale
+		? undefined
+		: match(target)
+				.with(
+					{
+						kind: "runtime",
+					},
+					({ itemId }) => ({
+						key: `runtime:${itemId}`,
+						ownerItemId: itemId,
+					}),
+				)
+				.with(
+					{
+						kind: "definition",
+					},
+					({ itemUid }) => ({
+						key: `definition:${itemUid}`,
+						ownerItemId: undefined,
+					}),
+				)
+				.exhaustive();
 	return (
 		<div
 			ref={header.hostRef}
@@ -60,9 +83,9 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 				stale={stale}
 				layout="default"
 			/>
-			{stale ? null : (
+			{lineIdentity === undefined ? null : (
 				<ItemLines
-					key={`${target.kind}:${target.kind === "runtime" ? target.itemId : target.itemUid}`}
+					key={lineIdentity.key}
 					lines={detail.lines}
 					ownerItemUid={detail.itemUid}
 					detachedJobs={detail.detachedJobs}
@@ -73,7 +96,7 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
 					queueReadyLineUids={detail.queueReadyLineUids}
 					playReadyLineUids={detail.playReadyLineUids}
-					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
+					ownerItemId={lineIdentity.ownerItemId}
 					disabled={disabled}
 					makeDisabled={!detail.canMake}
 				/>

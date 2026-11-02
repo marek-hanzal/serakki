@@ -9,6 +9,7 @@ import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { GameMarkdown } from "~/game-presentation/ui/GameMarkdown";
 import { Scrollable } from "~/ui/ui/Scrollable";
+import { match, P } from "ts-pattern";
 
 interface ItemInfoProps {
 	readonly detail: useItemDetailSceneController.Detail;
@@ -77,16 +78,22 @@ export const ItemInfo = ({
 				value={formatDurationFn(detail.lifetime.remainingMs, "countdown")}
 			/>
 		);
-	const jobProgress =
-		(detail.ui !== "production" && detail.ui !== "simple-production") ||
-		detail.activeJob === undefined ||
-		detail.activeJob.durationMs <= 0 ? null : (
-			<ItemInfoProgress
-				dataUi="ItemJobProgress"
-				fraction={1 - detail.activeJob.remainingMs / detail.activeJob.durationMs}
-				value={`${formatDurationFn(detail.activeJob.durationMs - detail.activeJob.remainingMs, "countdown")} / ${formatDurationFn(detail.activeJob.durationMs)}`}
-			/>
-		);
+	const jobProgress = match(detail)
+		.with(
+			{
+				ui: P.union("production", "simple-production"),
+				activeJob: P.select(P.not(undefined)),
+			},
+			(activeJob) =>
+				activeJob.durationMs <= 0 ? null : (
+					<ItemInfoProgress
+						dataUi="ItemJobProgress"
+						fraction={1 - activeJob.remainingMs / activeJob.durationMs}
+						value={`${formatDurationFn(activeJob.durationMs - activeJob.remainingMs, "countdown")} / ${formatDurationFn(activeJob.durationMs)}`}
+					/>
+				),
+		)
+		.otherwise(() => null);
 	const simple = layout === "simple";
 	const artworkProgress =
 		[
