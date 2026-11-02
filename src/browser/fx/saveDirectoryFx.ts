@@ -13,17 +13,12 @@ export namespace saveDirectoryFx {
 	}
 	export interface SavedFile {
 		readonly path: string;
-		readonly size: number;
 		readonly hash: string;
 	}
 	export interface Progress {
 		readonly completed: number;
 		readonly total: number;
 		readonly file?: string;
-	}
-	export interface Result {
-		readonly directory: string;
-		readonly files: number;
 	}
 	export interface Plan {
 		readonly files: readonly File[];
@@ -111,7 +106,6 @@ const writeMediaFx = (props: {
 					await writable.close();
 					return {
 						path: file.path,
-						size,
 						hash: actualHash,
 					};
 				} catch (cause) {
@@ -281,10 +275,6 @@ const writeDirectoryFx = Effect.fn("writeDirectoryFx")(function* ({
 		},
 		catch: (cause) => cause,
 	});
-	return {
-		directory: name,
-		files: total,
-	} satisfies saveDirectoryFx.Result;
 });
 
 /** One fresh directory owns every stream; interruption joins its actual Exit, including cleanup failures. */

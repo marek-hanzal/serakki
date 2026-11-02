@@ -10,23 +10,12 @@ import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProj
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 
 export namespace exportStudioProjectFx {
-	export interface Progress {
-		readonly phase: "validating" | "saving";
-		readonly completed: number;
-		readonly total: number;
-		readonly file?: string;
-	}
-	export interface Result {
-		readonly directory: string;
-		readonly files: number;
-		readonly revision: number;
-	}
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly directory: FileSystemDirectoryHandle;
 		readonly signal: AbortSignal;
 		readonly isCurrentFn: () => boolean;
-		readonly onProgressFn: (progress: Progress) => void;
+		readonly onProgressFn: (progress: saveDirectoryFx.Progress) => void;
 		readonly fetchFn?: typeof fetch;
 	}
 }
@@ -54,22 +43,17 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 	});
 	yield* Effect.sync(() =>
 		onProgressFn({
-			phase: "validating",
 			completed: 0,
 			total: 0,
 		}),
 	);
 
-	const result = yield* saveDirectoryFx({
+	yield* saveDirectoryFx({
 		directory,
 		prefix: `${encodeGameProjectFileStemFn(project.projectId)}-export`,
 		signal,
 		fetchFn,
-		onProgressFn: (progress) =>
-			onProgressFn({
-				...progress,
-				phase: "saving",
-			}),
+		onProgressFn,
 		prepareFx: Effect.gen(function* () {
 			const notes = yield* repository.listNotesFx(project.projectId);
 			const source = yield* Effect.try(() =>
@@ -153,8 +137,4 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 			};
 		}),
 	});
-	return {
-		...result,
-		revision: project.revision,
-	} satisfies exportStudioProjectFx.Result;
 });

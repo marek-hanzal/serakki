@@ -18,12 +18,7 @@ import {
 
 const state = vi.hoisted(() => ({
 	allowed: true,
-	exportFx:
-		vi.fn<
-			(
-				props: exportStudioProjectFx.Props,
-			) => Effect.Effect<exportStudioProjectFx.Result, unknown>
-		>(),
+	exportFx: vi.fn<(props: exportStudioProjectFx.Props) => Effect.Effect<void, unknown>>(),
 }));
 vi.mock("~/project-authoring/fx/exportStudioProjectFx", () => ({
 	exportStudioProjectFx: state.exportFx,
@@ -59,11 +54,6 @@ const directory = {
 	name: "selected",
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Controller tests pass only native handle identity to the mocked export operation; no filesystem methods execute here.
 } as FileSystemDirectoryHandle;
-const result: exportStudioProjectFx.Result = {
-	directory: "export",
-	files: 3,
-	revision: 3,
-};
 const disposers: Array<() => Promise<void>> = [];
 const mountFn = async () => {
 	const registry = AtomRegistry.make();
@@ -109,7 +99,7 @@ const mountFn = async () => {
 beforeEach(() => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	state.allowed = true;
-	state.exportFx.mockReset().mockReturnValue(Effect.succeed(result));
+	state.exportFx.mockReset().mockReturnValue(Effect.void);
 });
 afterEach(async () => {
 	for (const disposeFn of disposers.splice(0)) await disposeFn();
@@ -155,14 +145,13 @@ it("aborts a retired export and suppresses its late progress and settlement in t
 		"showDirectoryPicker",
 		vi.fn(async () => directory),
 	);
-	const first = Promise.withResolvers<exportStudioProjectFx.Result>();
-	const second = Promise.withResolvers<exportStudioProjectFx.Result>();
+	const first = Promise.withResolvers<void>();
+	const second = Promise.withResolvers<void>();
 	state.exportFx
 		.mockImplementationOnce((props) =>
 			Effect.andThen(
 				Effect.sync(() =>
 					props.onProgressFn({
-						phase: "saving",
 						completed: 0,
 						total: 3,
 						file: "first",
@@ -175,7 +164,6 @@ it("aborts a retired export and suppresses its late progress and settlement in t
 			Effect.andThen(
 				Effect.sync(() =>
 					props.onProgressFn({
-						phase: "saving",
 						completed: 0,
 						total: 3,
 						file: "successor",
@@ -200,12 +188,11 @@ it("aborts a retired export and suppresses its late progress and settlement in t
 	if (nextRequest === undefined) throw new Error("Missing successor export");
 	await act(async () => {
 		oldRequest.onProgressFn({
-			phase: "saving",
 			completed: 3,
 			total: 3,
 			file: "retired",
 		});
-		first.resolve(result);
+		first.resolve();
 	});
 	expect(fixture.readFn().state).toMatchObject({
 		type: "running",
@@ -215,17 +202,9 @@ it("aborts a retired export and suppresses its late progress and settlement in t
 		},
 	});
 	expect(nextRequest.signal.aborted).toBe(false);
-	await act(async () =>
-		second.resolve({
-			...result,
-			revision: 4,
-		}),
-	);
-	expect(fixture.readFn().state).toMatchObject({
+	await act(async () => second.resolve());
+	expect(fixture.readFn().state).toEqual({
 		type: "success",
-		result: {
-			revision: 4,
-		},
 	});
 });
 

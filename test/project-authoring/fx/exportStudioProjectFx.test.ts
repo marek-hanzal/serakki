@@ -7,7 +7,7 @@ describe("portable Studio source export", () => {
 	it("preserves originals, prepared siblings, unused audio and Notes even when the authored game cannot compile", async () => {
 		const fixture = createExportHarnessFn();
 		fixture.state.awaitIdleFx = Effect.never.pipe(Effect.uninterruptible);
-		const result = await Effect.runPromise(fixture.runFx);
+		await Effect.runPromise(fixture.runFx);
 		const manifestBytes = fixture.files.get("project.json");
 		if (manifestBytes === undefined) throw new Error("Missing committed project");
 		const serialized = new TextDecoder().decode(manifestBytes);
@@ -85,10 +85,6 @@ describe("portable Studio source export", () => {
 			completed: 7,
 			total: 7,
 			file: "project.json",
-		});
-		expect(result).toMatchObject({
-			files: 7,
-			revision: fixture.project.revision,
 		});
 		expect(serialized).not.toContain("signed-token");
 		expect(fixture.awaitIdleFx).not.toHaveBeenCalled();

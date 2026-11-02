@@ -98,12 +98,7 @@ export const createHostFn = async () => {
 		},
 		resetFn: async (installed: ReadonlyArray<GameDirectoryDescriptor> = []) => {
 			games = installed;
-			saveFx.mockReset().mockReturnValue(
-				Effect.succeed({
-					directory: "saved",
-					files: 3,
-				}),
-			);
+			saveFx.mockReset().mockReturnValue(Effect.void);
 			installFx.mockReset().mockImplementation((request) =>
 				Effect.succeed({
 					...descriptorFn(artifact.version),

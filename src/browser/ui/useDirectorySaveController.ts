@@ -16,7 +16,6 @@ export namespace useDirectorySaveController {
 		  }
 		| {
 				readonly type: "success";
-				readonly result: saveDirectoryFx.Result;
 		  }
 		| {
 				readonly type: "failure";
@@ -30,9 +29,7 @@ export namespace useDirectorySaveController {
 	export interface Props<Requirements> {
 		readonly identity: unknown;
 		readonly canStartFn: () => boolean;
-		readonly saveFx: (
-			request: Request,
-		) => Effect.Effect<saveDirectoryFx.Result, unknown, Requirements>;
+		readonly saveFx: (request: Request) => Effect.Effect<void, unknown, Requirements>;
 		readonly failureMessage: string;
 	}
 	export interface Output {
@@ -144,7 +141,6 @@ export const useDirectorySaveController = <Requirements>({
 					if (Exit.isSuccess(exit)) {
 						setStateFn({
 							type: "success",
-							result: exit.value,
 						});
 						return;
 					}

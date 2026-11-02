@@ -158,10 +158,6 @@ it("joins retired Save/Install settlement while the successor observes only auth
 			});
 			await Effect.runPromise(Deferred.await(release));
 			exportSettled();
-			return {
-				directory: "retired-save",
-				files: 3,
-			};
 		}),
 	);
 	host.installFx.mockImplementation(() =>

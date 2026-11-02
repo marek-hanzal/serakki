@@ -297,13 +297,7 @@ it.each([
 					total: 3,
 					file: "hero.avif",
 				}),
-			).pipe(
-				Effect.andThen(Deferred.await(release)),
-				Effect.as({
-					directory: "saved",
-					files: 3,
-				}),
-			),
+			).pipe(Effect.andThen(Deferred.await(release))),
 		);
 		const install = vi.spyOn(catalog, "installFx").mockImplementation((request) =>
 			Deferred.await(installRelease).pipe(
