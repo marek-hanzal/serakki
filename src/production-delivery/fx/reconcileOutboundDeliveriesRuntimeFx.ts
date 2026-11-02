@@ -11,7 +11,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { DeliveryRuntimeItemSchema } from "~/game-runtime/schema/DeliveryRuntimeItemSchema";
+import { isOutboundDeliveryFn } from "~/production-delivery/fn/isOutboundDeliveryFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import type { LineInputDeliveryTargetSchema } from "~/production-delivery/schema/LineInputDeliveryTargetSchema";
 
@@ -41,12 +41,6 @@ const countStoredSlotRootsFn = (
 				: total,
 		0,
 	);
-
-const isOutboundDeliveryFn = (
-	item: RuntimeItemSchema.Type,
-): item is DeliveryRuntimeItemSchema.Type =>
-	item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
-	item.location.phase === "outbound";
 
 const readReconciliationLookupsFn = (
 	runtime: RuntimeSchema.Type,

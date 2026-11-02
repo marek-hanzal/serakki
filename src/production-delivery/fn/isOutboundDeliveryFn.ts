@@ -1,6 +1,4 @@
-import { Option } from "effect";
-
-import { narrowDeliveryRuntimeItemFn } from "~/game-runtime/fn/narrowDeliveryRuntimeItemFn";
+import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { DeliveryRuntimeItemSchema } from "~/game-runtime/schema/DeliveryRuntimeItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
@@ -13,7 +11,6 @@ type OutboundDelivery = DeliveryRuntimeItemSchema.Type & {
 	>;
 };
 
-export const isOutboundDeliveryFn = (item: RuntimeItemSchema.Type): item is OutboundDelivery => {
-	const delivery = narrowDeliveryRuntimeItemFn(item);
-	return Option.isSome(delivery) && delivery.value.location.phase === "outbound";
-};
+export const isOutboundDeliveryFn = (item: RuntimeItemSchema.Type): item is OutboundDelivery =>
+	item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
+	item.location.phase === "outbound";

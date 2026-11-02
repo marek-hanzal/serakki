@@ -16,6 +16,8 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 
 describe("startLineRuntimeFx", () => {
 	it("keeps two Production uses of one recipe isolated through start, delivery and unassigned completion", () => {
@@ -123,10 +125,12 @@ describe("startLineRuntimeFx", () => {
 							: item,
 					),
 				};
+				const itemIndex = yield* createRuntimeItemIndexFx();
+				itemIndex.readPopulationFn(withoutBinding.items);
 				const completed = yield* completeJobTransitionFx({
 					jobId: job.id,
 					runtime: withoutBinding,
-				});
+				}).pipe(Effect.provideService(RuntimeItemIndexFx, itemIndex));
 				let delivered = completed.runtime;
 				for (let step = 0; step < 10 && delivered.jobs.length === 0; step++)
 					delivered = (yield* advanceRuntimeStepFx(delivered)).runtime;
@@ -179,6 +183,9 @@ describe("startLineRuntimeFx", () => {
 			),
 		).toHaveLength(3);
 		expect(result.completed.runtime.jobs).toEqual([]);
+		expect(
+			result.completed.runtime.items.some((item) => item.id === result.consumedSource.id),
+		).toBe(false);
 		expect(result.completed.runtime.jobQueue).toEqual([
 			result.pending,
 		]);

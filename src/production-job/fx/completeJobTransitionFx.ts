@@ -15,6 +15,7 @@ import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 const isJobRuntimeItemFn = (item: RuntimeItemSchema.Type): item is JobRuntimeItemSchema.Type =>
@@ -54,7 +55,11 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 			}),
 		);
 
-	const runtimeOwner = runtime.items.find((item) => item.id === job.ownerItemId);
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const ownerSlot =
+		runtimeItemIndex?.findSlotFn(runtime.items, job.ownerItemId) ??
+		runtime.items.findIndex((item) => item.id === job.ownerItemId);
+	const runtimeOwner = runtime.items[ownerSlot];
 	if (runtimeOwner === undefined)
 		return yield* Effect.die(new Error(`Job ${job.id} owner is missing.`));
 	const owner = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeOwner));
@@ -74,9 +79,11 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		return yield* Effect.die(new Error(`Job ${job.id} line ${job.lineUid} is missing.`));
 	const consumedItems: JobRuntimeItemSchema.Type[] = [];
 	const reservations: ReservedRuntimeItemSchema.Type[] = [];
-	// Each completion needs both cohorts; avoid profiled world-sized Option allocations while
-	// preserving their Runtime order and exact material references.
-	for (const item of runtime.items) {
+	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
+	const length = population === undefined ? runtime.items.length : population.held.length;
+	// Topology narrows candidates; scope and Job membership remain current snapshot values.
+	for (let ordinal = 0; ordinal < length; ordinal += 1) {
+		const item = runtime.items[population === undefined ? ordinal : population.held[ordinal]];
 		if (isJobRuntimeItemFn(item) && item.location.jobId === job.id) consumedItems.push(item);
 		if (isReservedRuntimeItemFn(item) && item.location.jobId === job.id)
 			reservations.push(item);
