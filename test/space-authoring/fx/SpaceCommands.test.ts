@@ -128,26 +128,54 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			],
 		},
 	});
-	const copied = copySpaceFn(original, "copy");
-	const lineUid = copied.lines[0].uid;
-	expect(lineUid).not.toBe(original.lines[0].uid);
-	expect(copied.reactions?.[0].lines).toEqual([
-		{
-			lineUid,
-			weight: 2,
-		},
+	let previous = original;
+	const lineUids = new Set([
+		original.lines[0].uid,
 	]);
-	expect(copied.interval?.lines).toEqual([
-		{
-			lineUid,
-			weight: 3,
-		},
-	]);
-	expect(copied.lifetime?.lines).toEqual([
-		{
-			lineUid,
-			weight: 4,
-		},
-	]);
+	for (let generation = 0; generation < 8; generation += 1) {
+		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
+		const lineUid = copied.lines[0].uid;
+		expect(lineUids.has(lineUid)).toBe(false);
+		expect(lineUid.length).toBeLessThan(128);
+		expect(copied.lines).toEqual([
+			{
+				...original.lines[0],
+				uid: lineUid,
+			},
+		]);
+		expect(copied.ruleSets).toEqual(original.ruleSets);
+		expect(copied.conditions).toEqual(original.conditions);
+		expect(copied.reactions).toEqual([
+			{
+				...original.reactions?.[0],
+				lines: [
+					{
+						lineUid,
+						weight: 2,
+					},
+				],
+			},
+		]);
+		expect(copied.interval).toEqual({
+			...original.interval,
+			lines: [
+				{
+					lineUid,
+					weight: 3,
+				},
+			],
+		});
+		expect(copied.lifetime).toEqual({
+			...original.lifetime,
+			lines: [
+				{
+					lineUid,
+					weight: 4,
+				},
+			],
+		});
+		lineUids.add(lineUid);
+		previous = copied;
+	}
 	expect(original.lines[0].uid).toBe("line:original");
 });

@@ -5,12 +5,12 @@ import type { LineReferenceSchema } from "~/production-line/schema/LineReference
 export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.Type => {
 	const copy = structuredClone(space);
 	const lineUids = new Map(
-		copy.lines.map((line) => [
+		copy.lines.map((line, index) => [
 			line.uid,
 			JSON.stringify([
 				"space-line",
 				uid,
-				line.uid,
+				index,
 			]),
 		]),
 	);
