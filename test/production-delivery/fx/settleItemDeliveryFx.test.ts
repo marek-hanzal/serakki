@@ -1,7 +1,7 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -60,7 +60,7 @@ describe("settleItemDeliveryFx", () => {
 				const enabled = yield* readRuntimeFx();
 
 				for (let step = 0; step < 2; step++) {
-					yield* runTickRuntimeByFx({
+					yield* wakeTickAfterFx({
 						elapsedMs: 50,
 					});
 				}
@@ -74,7 +74,7 @@ describe("settleItemDeliveryFx", () => {
 				});
 				const returning = yield* readRuntimeFx();
 				for (let step = 0; step < 3; step++) {
-					yield* runTickRuntimeByFx({
+					yield* wakeTickAfterFx({
 						elapsedMs: 50,
 					});
 				}
@@ -203,9 +203,12 @@ describe("settleItemDeliveryFx", () => {
 					location: sourceLocation(2),
 				});
 				const conflictingMove = yield* dropItemFx({
-					sourceItemId: intruder.id,
-					sourceLocation: intruder.location,
-					sourceRevision: intruder.revision,
+					kind: "exact",
+					source: {
+						itemId: intruder.id,
+						revision: intruder.revision,
+						location: intruder.location,
+					},
 					target: {
 						kind: "slot",
 						location: sourceLocation(1),

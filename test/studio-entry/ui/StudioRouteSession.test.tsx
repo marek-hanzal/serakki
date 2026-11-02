@@ -15,6 +15,9 @@ import { createStudioTestRouterFx } from "./StudioRouteSession.test/createStudio
 import type { StudioHostNavigation } from "~/authoring-shell/type/StudioHostNavigation";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
@@ -40,6 +43,10 @@ const boardRelease = vi.hoisted(
 		cause?: Cause.Cause<unknown>;
 	} => ({}),
 );
+// Route admission and teardown use a client capability; canonical gameplay has transport proofs.
+vi.mock("~/game-worker/fx/createGameWorkerClientFx", () => ({
+	createGameWorkerClientFx: () => Effect.succeed(createGameWorkerClientFixture().client),
+}));
 vi.mock("~/studio-board/fx/createStudioBoardGameResourceFx", async (importOriginal) => {
 	const original =
 		await importOriginal<typeof import("~/studio-board/fx/createStudioBoardGameResourceFx")>();
@@ -120,6 +127,7 @@ beforeAll(async () => {
 			StudioLayer.pipe(
 				Layer.provideMerge(
 					Layer.mergeAll(
+						Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx()),
 						Layer.succeed(ApplicationDiagnostics, {
 							writeApplicationLogFx: () => Effect.void,
 							writeDiagnosticRecordFx: () => Effect.void,

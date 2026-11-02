@@ -1,7 +1,6 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
@@ -19,14 +18,13 @@ import { afterEach, vi } from "vitest";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
-import type { Game } from "~/installed-game/type/Game";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { Route as SettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings";
 import { Route as DevSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/dev";
 import { Route as GameSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/game";
 import { Route as SoundSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/sound";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
 	adoptTestGameEngineResourceFx,
@@ -212,16 +210,7 @@ export const renderSettings = async (
 	let game: GameEngine | null = null;
 	if (activeGame) {
 		const config = createJobTestConfig();
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(config),
-			tickIntervalMs: 60_000,
-		});
-		const createdGame: Game = {
-			diagnosticSessionId: crypto.randomUUID(),
-			...session,
-			manualSaveFx: Effect.void,
-			listSavesFx: Effect.succeed([]),
-			prepareRestoreFx: () => Effect.succeed(Effect.void),
+		const { game: createdGame } = createInstalledGameFixture({
 			directory: {
 				packageId: "package:settings",
 				contentHash: "content:settings",
@@ -237,7 +226,7 @@ export const renderSettings = async (
 			saveKey: {
 				packageId: "package:settings",
 			},
-		};
+		});
 		const runtimeHarness = createTestRendererRuntime({
 			createResourceFx: () => createGameEngineResourceFx(createdGame),
 		});

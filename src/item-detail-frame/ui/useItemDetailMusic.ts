@@ -15,7 +15,7 @@ export namespace useItemDetailMusic {
 	}
 }
 
-/** Projects canonical Detail and Runtime directly into the session's existing mixer. */
+/** Projects the watched Detail identity directly into the session's existing mixer. */
 export const useItemDetailMusic = ({
 	game,
 	readStateFn,
@@ -26,7 +26,7 @@ export const useItemDetailMusic = ({
 	const session = useMemo(
 		() => game,
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 		],
 	);
 	// Bind after parent Audio layout activation. Later updates never wait for a React render.
@@ -41,10 +41,9 @@ export const useItemDetailMusic = ({
 			}
 			const { target } = state;
 			const music =
-				target.kind === "definition"
-					? session.config.itemById.get(target.itemUid)?.music
-					: session.getSnapshotFn().items.find((item) => item.id === target.itemId)?.item
-							.music;
+				target.kind === "runtime" && target.removedAtSequence !== undefined
+					? undefined
+					: session.config.itemById.get(target.itemUid)?.music;
 			requestDetailMusicFn(music);
 		};
 		const scope = RendererRuntime.runSync(Scope.make());
@@ -61,7 +60,7 @@ export const useItemDetailMusic = ({
 					(unsubscribeFn) => Effect.sync(unsubscribeFn),
 				);
 				yield* Effect.acquireRelease(
-					Effect.sync(() => session.subscribeTransitionsFn(projectFn)),
+					Effect.sync(() => session.subscribeViewFn(projectFn)),
 					(unsubscribeFn) => Effect.sync(unsubscribeFn),
 				);
 				// Both subscriptions precede the read; replay is current intent, never historical audio.

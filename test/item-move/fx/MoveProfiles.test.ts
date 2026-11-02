@@ -9,6 +9,7 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -504,9 +505,14 @@ describe("Move profile ownership and atomic selection", () => {
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnFx(2);
-				yield* holdItemMovementFx({
+				const source = yield* readBoardRuntimeItemByIdFx({
 					itemId: "mover",
-					location: locationFn(0),
+					runtime: yield* readRuntimeFx(),
+				});
+				yield* holdItemMovementFx({
+					itemId: source.id,
+					itemUid: source.item.uid,
+					location: source.location,
 				});
 				const before = yield* readRuntimeFx();
 				const result: attemptImmediateLineFx.Result = yield* attemptFx([

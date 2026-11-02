@@ -36,6 +36,8 @@ export const createCloseRouterFn = async (
 			),
 		},
 		gameOnboardingPreferences: {
+			readWriteRevisionFn: () => 0,
+			acknowledgeIfUnchangedFx: () => Effect.void,
 			readFx: Effect.succeed(true),
 			writeFx: () => Effect.void,
 		},

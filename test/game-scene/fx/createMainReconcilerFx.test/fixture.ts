@@ -2,6 +2,10 @@ import { constantConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresentationFactsFn";
+import { projectGamePresentationHintsFn } from "~/game-view/fn/projectGamePresentationHintsFn";
 import { beforeEach, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -40,7 +44,7 @@ import { createDragActor } from "~test/tile-interaction/fx/MainDragController.te
 
 const projectionState = vi.hoisted(
 	(): {
-		main: unknown[];
+		main: TileActorItem[];
 	} => ({
 		main: [],
 	}),
@@ -58,10 +62,13 @@ const createdVisualState = vi.hoisted(
 
 export const __fixture_createdVisualState = createdVisualState;
 
-vi.mock("~/tile-presentation/fx/readTileActorsFx", () => ({
-	readTileActorsFx: () => ({
-		kind: "tile-actors",
-	}),
+vi.mock("~/tile-presentation/fx/readTileActorFromViewFx", () => ({
+	readTileActorFromViewFx: ({ actor }: { actor: GameViewSchema.Actor }) =>
+		Effect.sync(() => {
+			const item = projectionState.main.find((item) => item.id === actor.id);
+			if (item === undefined) throw new Error(`Missing hydrated actor ${actor.id}`);
+			return item;
+		}),
 }));
 
 vi.mock("~/tile-rendering/fx/createActorVisualFx", async () => {
@@ -79,7 +86,7 @@ vi.mock("~/tile-rendering/fx/createActorVisualFx", async () => {
 		}) =>
 			EffectModule.sync(() => {
 				const visual = createDragActor(item).currentVisual;
-				visual.container.label = `TestVisual:${item.revision}`;
+				visual.container.label = `TestVisual:${item.itemUid}`;
 				visual.size = size;
 				visual.textureGeneration = 1;
 				visual.textureState = "loading";
@@ -129,10 +136,7 @@ export const createItem = (
 
 	location,
 
-	primaryAction: {
-		kind: "none",
-	},
-	revision: `revision:${id}`,
+	shortcutAvailable: false,
 	running: false,
 
 	artworkScale: 0.8,
@@ -158,7 +162,7 @@ export const createRuntimeItem = (
 		},
 	}),
 	location,
-	revision: item.revision,
+	revision: `fixture:${item.id}`,
 });
 
 export const createVisual = (
@@ -166,13 +170,15 @@ export const createVisual = (
 	textureState: ActorVisual["textureState"] = "ready",
 ) => {
 	const visual = createDragActor(item).currentVisual;
-	visual.container.label = `CurrentVisual:${item.revision}`;
+	visual.container.label = `CurrentVisual:${item.itemUid}`;
 	visual.textureGeneration = 1;
 	visual.textureState = textureState;
 	return visual;
 };
 
+const visibleItems = new Map<string, TileActorItem>();
 export const createActor = (item: TileActorItem): PixiTileActor => {
+	visibleItems.set(item.id, item);
 	const container = new Container({
 		eventMode: "static",
 	});
@@ -475,7 +481,6 @@ export const createReconcilerHarness = ({
 		y: 60,
 	},
 	readPose = true,
-	readSnapshotFn = () => transition(1),
 }: {
 	readonly actor: PixiTileActor;
 	readonly pose?: {
@@ -484,7 +489,6 @@ export const createReconcilerHarness = ({
 		readonly y: number;
 	};
 	readonly readPose?: boolean;
-	readonly readSnapshotFn?: () => CommittedTransitionSchema.Type;
 }) => {
 	const { actors, canonicalItems, store } = createActorStore(actor);
 	const animatorHarness = createAnimator();
@@ -538,27 +542,16 @@ export const createReconcilerHarness = ({
 		renderDropFeedbackFx: () => Effect.void,
 		redrawFx: Effect.void,
 		setPaletteFx: () => Effect.void,
-		setTransitionFx: () => Effect.void,
+		setBoardFx: () => Effect.void,
 		transientActorLayer,
 	} satisfies MainSurface;
 	const dropPresentation = Effect.runSync(createDropPresentationFx());
 	const canvas = Object.assign(new EventTarget(), {
 		isConnected: true,
 	});
-	const game = {
-		getTransitionSnapshotFn: readSnapshotFn,
-		readOrThrowFn: (query: unknown) => {
-			if (
-				typeof query !== "object" ||
-				query === null ||
-				!("kind" in query) ||
-				query.kind !== "tile-actors"
-			)
-				throw new Error("Unexpected game read.");
-			return projectionState.main;
-		},
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The projection module is mocked to isolate scene reconciliation; a live GameEngine owns an unrelated session lifecycle.
-	} as unknown as GameEngine;
+	// Only media hydration is mocked; the reconciler receives semantic frames directly.
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Media hydration is mocked and this scene fixture admits no session operations.
+	const game = {} as GameEngine;
 	const reconciler = Effect.runSync(
 		createMainReconcilerFx({
 			application: {
@@ -628,7 +621,7 @@ export const createReconcilerHarness = ({
 	};
 };
 
-export const transition = (
+const committedTransition = (
 	sequence: number,
 	events: CommittedTransitionSchema.Type["events"] = [],
 	runtimes?: {
@@ -649,7 +642,9 @@ export const transition = (
 				spaceUid: "home",
 			}),
 			defaultProductionByOwnerItemId: {},
-			items: runtimes?.previousItems ?? [],
+			items:
+				runtimes?.previousItems ??
+				Array.from(visibleItems.values(), (item) => createRuntimeItem(item)),
 			jobs: [],
 			jobQueue: [],
 			spaceUidByInstance: {
@@ -681,7 +676,89 @@ export const transition = (
 		sequence,
 	}) satisfies CommittedTransitionSchema.Type;
 
+const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
+	id: item.id,
+	itemUid: item.itemUid,
+	position: item.location.position,
+	materialUid: item.material.definition.uid,
+	running: item.running,
+	shortcutAvailable: item.shortcutAvailable,
+	progressRatio: item.progressRatio,
+	badgeCount: item.badgeCount,
+});
+export const transition = (...args: Parameters<typeof committedTransition>): GameSceneFrame => {
+	const committed = committedTransition(...args);
+	const previousItems = committed.previousRuntime?.items ?? [];
+	const board: GameViewSchema.Board = {
+		boardEpoch: 1,
+		navigationNotice: null,
+		space: boardLocation.space,
+		spaceUid: "home",
+		actors: projectionState.main.map(actorValue),
+		deliveries: committed.runtime.items.flatMap((item) => {
+			const location = item.location;
+			if (location.scope !== "delivery") return [];
+			const destination =
+				location.phase === "returning"
+					? location.origin
+					: (projectionState.main.find(
+							(target) => target.id === location.target.ownerItemId,
+						)?.location ?? null);
+			return [
+				{
+					itemId: item.id,
+					itemUid: item.item.uid,
+					materialUid: item.item.artwork.materialUid,
+					generation: location.generation,
+					phase: location.phase,
+					origin: location.origin,
+					destination,
+					targetItemId:
+						location.phase === "outbound" ? location.target.ownerItemId : undefined,
+				},
+			];
+		}),
+		environment: {
+			atmosphereUid: null,
+			assignmentRevision: 0,
+		},
+	};
+	const previous: GameViewSchema.Board = {
+		...board,
+		actors: previousItems.flatMap((item) =>
+			item.location.scope === "board"
+				? [
+						{
+							id: item.id,
+							itemUid: item.item.uid,
+							position: item.location.position,
+							materialUid: item.item.artwork.materialUid,
+							running: false,
+							shortcutAvailable: false,
+						},
+					]
+				: [],
+		),
+	};
+	return {
+		publicationId: committed.sequence,
+		throughSequence: committed.sequence,
+		simulationStep: 0,
+		worldTime: 720,
+		presentation: "continue",
+		board,
+		hints: projectGamePresentationHintsFn({
+			facts: captureGamePresentationFactsFn({
+				transition: committed,
+			}).facts,
+			previous,
+			current: board,
+		}),
+	};
+};
+
 beforeEach(() => {
 	projectionState.main = [];
 	createdVisualState.created = [];
+	visibleItems.clear();
 });

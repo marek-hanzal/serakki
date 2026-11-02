@@ -1,55 +1,46 @@
 import { useEffect, useState } from "react";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 /** One live explanation per mounted Game; replay and offscreen work never announce history. */
 export const useSpaceTransitionNotice = () => {
-	const { config, subscribeTransitionsFn } = useGameEngine();
+	const { config, getViewFn, getBoardObservationRevisionFn, subscribeViewFn } = useGameEngine();
 	const { translate } = useGameTranslation();
 	const [message, setMessage] = useState<string | null>(null);
 	useEffect(() => {
 		setMessage(null);
 		let active = true;
-		let sequence: number | undefined;
+		const readNoticeFn = () => {
+			const observation = getBoardObservationRevisionFn();
+			const view = getViewFn();
+			return observation !== null && view.viewRevision >= observation
+				? (view.view.board?.navigationNotice ?? null)
+				: null;
+		};
+		let receipt = readNoticeFn();
 		let timeout: number | undefined;
-		const unsubscribeFn = subscribeTransitionsFn((transition) => {
+		const updateFn = () => {
 			if (!active) return;
-			if (sequence === undefined) {
-				sequence = transition.sequence;
+			const next = readNoticeFn();
+			if (next?.sequence === receipt?.sequence) return;
+			receipt = next;
+			window.clearTimeout(timeout);
+			if (next === null) {
+				setMessage(null);
 				return;
 			}
-			if (transition.sequence <= sequence) return;
-			sequence = transition.sequence;
-			const { runtime, previousRuntime, events } = transition;
-			const navigation = events.find((event) => event.type === "current-space:changed");
-			const reset =
-				previousRuntime?.currentSpace === runtime.currentSpace &&
-				Object.hasOwn(previousRuntime.spaceUidByInstance, runtime.currentSpace) &&
-				events.some(
-					(event) => event.type === "space:reset" && event.space === runtime.currentSpace,
-				);
-			if (navigation === undefined && !reset) return;
-			window.clearTimeout(timeout);
 			const destination = config.spaces.find(
-				(space) => space.uid === runtime.spaceUidByInstance[runtime.currentSpace],
+				(space) => space.uid === next.destinationSpaceUid,
 			);
-			const destroyed = config.spaces.find(
-				(space) => space.uid === navigation?.destroyedSpaceUid,
-			);
-			const template = match({
-				destroyed,
-				reset,
-				home:
-					runtime.currentSpace ===
-					readSpaceInstanceIdFn({
-						spaceUid: config.start.currentSpaceUid,
-					}),
-			})
+			const destroyed =
+				next.reason === "destroyed"
+					? config.spaces.find((space) => space.uid === next.destroyedSpaceUid)
+					: undefined;
+			const template = match(next)
 				.with(
 					{
-						destroyed: P.not(undefined),
+						reason: "destroyed",
 						home: true,
 					},
 					() =>
@@ -59,19 +50,22 @@ export const useSpaceTransitionNotice = () => {
 				)
 				.with(
 					{
-						destroyed: P.not(undefined),
+						reason: "destroyed",
 					},
 					() =>
 						translate("Space “{space}” was destroyed. You are now in “{destination}”."),
 				)
 				.with(
 					{
-						reset: true,
+						reason: "rebuilt",
 					},
 					() => translate("Space “{destination}” was rebuilt."),
 				)
-				.otherwise(() => null);
-			if (template === null || destination === undefined) {
+				.exhaustive();
+			if (
+				destination === undefined ||
+				(next.reason === "destroyed" && destroyed === undefined)
+			) {
 				setMessage(null);
 				return;
 			}
@@ -83,7 +77,9 @@ export const useSpaceTransitionNotice = () => {
 			timeout = window.setTimeout(() => {
 				if (active) setMessage(null);
 			}, 6000);
-		});
+		};
+		const unsubscribeFn = subscribeViewFn(updateFn);
+		updateFn();
 		return () => {
 			active = false;
 			unsubscribeFn();
@@ -91,7 +87,9 @@ export const useSpaceTransitionNotice = () => {
 		};
 	}, [
 		config,
-		subscribeTransitionsFn,
+		getViewFn,
+		getBoardObservationRevisionFn,
+		subscribeViewFn,
 		translate,
 	]);
 	return message;

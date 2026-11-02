@@ -1,6 +1,7 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -18,29 +19,29 @@ const state = vi.hoisted(() => ({
 	autofillFx: vi.fn(),
 	withdrawFx: vi.fn(),
 	game: {
-		runFx: vi.fn(),
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	},
 }));
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
-vi.mock("~/item-detail/fx/readItemLineControlEnabledFx", () => ({
-	readItemLineControlEnabledFx: () => Effect.succeed(true),
-}));
-vi.mock("~/production-input/fx/autofillLineInputFx", () => ({
-	autofillLineInputFx: state.autofillFx,
-}));
-vi.mock("~/production-input/fx/withdrawLineInputFx", () => ({
-	withdrawLineInputFx: state.withdrawFx,
+vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
+	requestGameWorkerFx: ({
+		request,
+	}: {
+		readonly request: GameWorkerProtocolSchema.Operation;
+	}) => {
+		if (request.op === "input.autofill") return state.autofillFx(request.payload);
+		if (request.op === "input.withdraw") return state.withdrawFx(request.payload);
+		throw new Error("Unexpected request.");
+	},
 }));
 
 beforeEach(() => {
 	state.autofillFx.mockReset().mockReturnValue(Effect.void);
 	state.withdrawFx.mockReset().mockReturnValue(Effect.void);
 	state.game = {
-		runFx: vi.fn((effect) => effect),
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	};
 });
 const cleanups: Array<() => Promise<void>> = [];
@@ -72,6 +73,10 @@ const renderController = async (initial = base) => {
 					<ItemDetailIntentContext.Provider
 						value={{
 							canSubmitFn: () => true,
+							origin: {
+								kind: "detail",
+								watchId: 1,
+							},
 						}}
 					>
 						<Probe {...props} />
@@ -169,7 +174,7 @@ it("retires stored slot callbacks on line, owner, disabled, session changes and 
 	const retiredFn = readFn().activateFn;
 	state.game = {
 		...state.game,
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	};
 	await renderFn(base);
 	await act(async () => {

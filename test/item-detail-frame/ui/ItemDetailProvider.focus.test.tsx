@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import { act, useState } from "react";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -10,7 +10,6 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import { useItemDetailFocus } from "~/item-detail/ui/useItemDetailFocus";
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import {
 	completeEnter,
 	completeExit,
@@ -92,7 +91,7 @@ const openSearchFn = async () => {
 	return input;
 };
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 afterAll(() => RendererRuntime.dispose());
 
 it("lets foreground Spotlight consume Escape without closing the underlying Detail", async () => {

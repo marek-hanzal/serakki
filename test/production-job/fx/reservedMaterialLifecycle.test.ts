@@ -16,7 +16,7 @@ import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const base = (id: string) => ({
 	uid: id,
@@ -230,7 +230,7 @@ describe("reserved material lifecycle", () => {
 					location: board(1),
 				});
 
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				const job = yield* reserveWorkerFx({
@@ -238,7 +238,7 @@ describe("reserved material lifecycle", () => {
 					workerId: worker.id,
 				});
 				const reserved = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				const store = yield* RuntimeStoreFx;
@@ -338,7 +338,7 @@ it("keeps the whole completion blocked when a reservation has no exclusive cell"
 					location,
 				});
 			}
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 200,
 			});
 			return {

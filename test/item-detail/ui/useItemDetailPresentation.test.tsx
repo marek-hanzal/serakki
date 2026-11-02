@@ -17,6 +17,8 @@ it("settles a target arriving in the deadline batch through the next fixed windo
 			disabled: false,
 			target: {
 				kind: "runtime",
+				itemUid: "item-definition",
+				watchId: 1,
 				itemId,
 				origin: null,
 			},

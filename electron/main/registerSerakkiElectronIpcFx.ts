@@ -25,7 +25,7 @@ import type { WindowPreferences } from "./window/createFilesystemWindowPreferenc
 import type { WindowModeControllerOwnership } from "./window/createWindowModeControllerOwnershipFx";
 import { requestApplicationHardResetFx } from "./requestApplicationHardResetFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
-import { createSystemTickClockFx } from "./createSystemTickClockFx";
+import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";
 import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 
 let registered = false;
@@ -63,14 +63,17 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 		Effect.gen(function* () {
 			if (registered) throw new Error("Serakki IPC is already registered.");
 			registered = true;
-			const tickClock = yield* createSystemTickClockFx(powerMonitor, () => {
+			const simulationPause = yield* createSystemSimulationPauseFx(powerMonitor, (state) => {
 				for (const window of BrowserWindow.getAllWindows()) {
 					const { webContents } = window;
 					if (
 						!webContents.isDestroyed() &&
 						trustedRenderer.isTrustedUrlFn(webContents.getURL())
-					)
-						webContents.send(SerakkiElectronApi.channels.systemPaused);
+					) {
+						webContents.send(SerakkiElectronApi.channels.simulationPauseChanged, state);
+						if (state.paused)
+							webContents.send(SerakkiElectronApi.channels.systemPaused);
+					}
 				}
 			});
 			yield* Effect.sync(() => {
@@ -107,8 +110,8 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				ipcMain.handle(SerakkiElectronApi.channels.platformRead, (event) =>
 					runAuthorizedFn(event, platformIdentity.readFx),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.tickTimeRead, (event) =>
-					runAuthorizedFn(event, tickClock.readTimeFx),
+				ipcMain.handle(SerakkiElectronApi.channels.simulationPauseRead, (event) =>
+					runAuthorizedFn(event, Effect.sync(simulationPause.readFn)),
 				);
 				ipcMain.handle(SerakkiElectronApi.channels.clipboardWriteText, (event, candidate) =>
 					runAuthorizedFn(
@@ -241,13 +244,13 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.userDataOpenDirectory,
 						SerakkiElectronApi.channels.userDataHardReset,
 						SerakkiElectronApi.channels.windowModeRead,
-						SerakkiElectronApi.channels.tickTimeRead,
+						SerakkiElectronApi.channels.simulationPauseRead,
 						SerakkiElectronApi.channels.windowModeWrite,
 					]) {
 						ipcMain.removeHandler(channel);
 					}
 					registered = false;
-					ElectronMainRuntime.runSync(tickClock.closeFx);
+					ElectronMainRuntime.runSync(simulationPause.closeFx);
 				};
 				app.once("will-quit", cleanupFn);
 			});

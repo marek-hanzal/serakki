@@ -10,6 +10,7 @@ import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailCo
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match } from "ts-pattern";
 import { useMemo, useRef, type RefObject } from "react";
+import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { ItemDetailArtworkProvider } from "~/item-detail/ui/ItemDetailArtworkProvider";
 
@@ -42,9 +43,14 @@ const ItemDetailContent = ({
 	const intent = useMemo(
 		() => ({
 			canSubmitFn: controller.canSubmitFn,
+			origin: {
+				kind: "detail" as const,
+				watchId: target.watchId,
+			},
 		}),
 		[
 			controller.canSubmitFn,
+			target.watchId,
 		],
 	);
 	const content = match(detail)
@@ -118,7 +124,9 @@ const ItemDetailContent = ({
 			})}
 		>
 			<ItemDetailIntentContext.Provider value={intent}>
-				{content}
+				<ItemDetailProjectionContext value={detail?.projection}>
+					{content}
+				</ItemDetailProjectionContext>
 			</ItemDetailIntentContext.Provider>
 		</div>
 	);

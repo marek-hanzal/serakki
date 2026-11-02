@@ -1,11 +1,10 @@
-import { startFx } from "~/game-start/fx/startFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { GameLanguageContext } from "~/game-language/ui/GameLanguageContext";
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,8 +12,6 @@ import { afterAll, vi } from "vitest";
 
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
@@ -23,9 +20,7 @@ import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import type { GameSession } from "~/game-session/type/GameSession";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 import { CheatItemSpawnCommandAtom } from "~/game-cheat/atom/CheatItemSpawnCommandAtom";
@@ -63,12 +58,23 @@ const state = vi.hoisted(() => {
 
 export const spotlightState = state;
 
-vi.mock("~/game-cheat/fx/spawnCheatItemFx", async () => {
+vi.mock("~/game-worker/fx/requestGameWorkerFx", async () => {
 	const { Effect } = await import("effect");
 	return {
-		spawnCheatItemFx: ({ itemUid }: { readonly itemUid: string }) =>
+		requestGameWorkerFx: ({
+			request,
+		}: {
+			readonly request: {
+				readonly op: string;
+				readonly payload: {
+					readonly itemUid: string;
+				};
+			};
+		}) =>
 			Effect.suspend(() => {
-				state.spawn(itemUid);
+				if (request.op !== "cheat.spawnItem")
+					throw new Error("Unexpected Worker operation.");
+				state.spawn(request.payload.itemUid);
 				if (state.failure !== undefined) return Effect.fail(state.failure);
 				if (state.mode === "success") return Effect.void;
 				return Effect.callback<void>((resume) => {
@@ -104,7 +110,7 @@ const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
 let registry: AtomRegistry.AtomRegistry;
 
-const sessions: GameSession[] = [];
+const sessions: GameEngine[] = [];
 
 export const createGame = async (): Promise<GameEngine> => {
 	const base = createJobTestConfig();
@@ -150,34 +156,23 @@ export const createGame = async (): Promise<GameEngine> => {
 			],
 		},
 	});
-	const session = await createTestGameSession({
-		config: prepareGameConfigFn(config),
-		tickIntervalMs: 60_000,
+	const fixture = createGameEngineFixture(prepareGameConfigFn(config));
+	fixture.publishStatusFn({
+		...fixture.game.getStatusFn(),
+		cheats: {
+			enabled: true,
+			everEnabled: true,
+			speedUpGameplay: false,
+		},
 	});
-	await session.runFn(startFx());
-	sessions.push(session);
-	await Effect.runPromise(
-		session.runFx(
-			setCheatEnabledFx({
-				enabled: true,
-			}),
-		),
-	);
-	return Effect.runSync(
-		createGameEngineResourceFx({
-			...session,
-			config: prepareGameConfigFn(config),
-			resources: [],
-			getResourceUrlFn: (resourceUid: string) => `blob:${resourceUid}`,
-		}),
-	).game;
+	sessions.push(fixture.game);
+	return fixture.game;
 };
 
 afterAll(() => RendererRuntime.dispose());
 
 export const beforeEachSpotlightTest = () => {
-	if (!RendererRuntime.isInstalledFn())
-		Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
+	if (!RendererRuntime.isInstalledFn()) Effect.runSync(RendererRuntime.installFx(Layer.empty));
 	registry = AtomRegistry.make({
 		scheduleTask,
 	});

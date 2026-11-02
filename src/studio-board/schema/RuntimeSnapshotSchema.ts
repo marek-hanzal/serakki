@@ -1,23 +1,34 @@
 import { z } from "zod";
-import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
+const itemSchema = StateItemSchema.extend({
+	revision: RevisionSchema,
+	movementHoldId: IdSchema.optional(),
+});
+const worldSchema = StateSchema.omit({
+	items: true,
+}).extend({
+	items: z.array(itemSchema),
+});
+
 export const RuntimeSnapshotSchema = z
 	.union([
-		RuntimeSchema,
+		worldSchema,
 		z
 			.object({
-				selectedItem: RuntimeItemSchema,
-				containingInputOwner: RuntimeItemSchema.nullable(),
+				selectedItem: itemSchema,
+				containingInputOwner: itemSchema.nullable(),
 				containingJob: JobSchema.nullable(),
-				inventoryRootItems: RuntimeSchema.shape.items,
-				inputItems: RuntimeSchema.shape.items,
-				jobs: RuntimeSchema.shape.jobs,
-				jobItems: RuntimeSchema.shape.items,
-				queuedJobs: RuntimeSchema.shape.jobQueue,
-				inboundDeliveries: RuntimeSchema.shape.items,
+				inventoryRootItems: z.array(itemSchema),
+				inputItems: z.array(itemSchema),
+				jobs: StateSchema.shape.jobs,
+				jobItems: z.array(itemSchema),
+				queuedJobs: StateSchema.shape.jobQueue,
+				inboundDeliveries: z.array(itemSchema),
 				ownedInventorySpaces: z.array(
 					z
 						.object({
@@ -28,14 +39,14 @@ export const RuntimeSnapshotSchema = z
 						})
 						.strict(),
 				),
-				defaultProductionByOwnerItemId: RuntimeSchema.shape.defaultProductionByOwnerItemId,
+				defaultProductionByOwnerItemId: StateSchema.shape.defaultProductionByOwnerItemId,
 			})
 			.strict(),
 	])
 	.meta({
 		id: "RuntimeSnapshotSchema",
 		description:
-			"Complete canonical runtime or the exact ownership closure of one focused instance.",
+			"Complete canonical state or exact live ownership closure, with identity revisions and no hydrated definitions.",
 	});
 export type RuntimeSnapshotSchema = typeof RuntimeSnapshotSchema;
 export namespace RuntimeSnapshotSchema {

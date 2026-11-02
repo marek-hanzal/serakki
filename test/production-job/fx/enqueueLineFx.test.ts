@@ -12,7 +12,8 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { existsWhen } from "~test/production-job/support/lineTestRuntime";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
@@ -295,7 +296,7 @@ describe("enqueueLineFx", () => {
 					},
 				});
 
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const delivering = yield* readRuntimeFx();
@@ -308,7 +309,7 @@ describe("enqueueLineFx", () => {
 				}
 
 				const settled = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				return {
@@ -439,24 +440,24 @@ describe("enqueueLineFx", () => {
 				yield* enqueueLineFx(props);
 				yield* enqueueLineFx(props);
 				for (let step = 0; step < 10; step++) {
-					yield* runTickRuntimeByFx({
+					yield* wakeTickAfterFx({
 						elapsedMs: 10,
 					});
 				}
 				const afterFirstStep = yield* readRuntimeFx();
 				for (let step = 0; step < 10; step++) {
-					yield* runTickRuntimeByFx({
+					yield* wakeTickAfterFx({
 						elapsedMs: 10,
 					});
 				}
 				const afterSecondStep = yield* readRuntimeFx();
 				for (let step = 0; step < 10; step++) {
-					yield* runTickRuntimeByFx({
+					yield* wakeTickAfterFx({
 						elapsedMs: 10,
 					});
 				}
 				const afterThirdStep = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 10,
 				});
 				return {

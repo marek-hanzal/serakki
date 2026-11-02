@@ -6,7 +6,7 @@ import {
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -374,7 +374,7 @@ export const enterInventoryFx = (ownerItemId: string) =>
 		yield* enqueueDefaultLineFx({
 			ownerItemId,
 		});
-		yield* runTickRuntimeByFx({
+		yield* advanceRuntimeElapsedFx({
 			elapsedMs: 100,
 		});
 		return yield* readRuntimeFx();
@@ -398,8 +398,11 @@ export const removeInventoryItemFx = (itemId: string) =>
 		const runtime = yield* readRuntimeFx();
 		const item = runtime.items.find((candidate) => candidate.id === itemId)!;
 		yield* removeCheatItemFx({
-			itemId,
-			revision: item.revision,
+			kind: "exact",
+			item: {
+				itemId: itemId,
+				revision: item.revision,
+			},
 		});
 		return yield* readRuntimeFx();
 	});

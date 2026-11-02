@@ -6,7 +6,15 @@ import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioB
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { failedCreationProject as project } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
 
+import { afterEach, vi } from "vitest";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+
+afterEach(() => vi.unstubAllGlobals());
+
 const HostLayer = Layer.mergeAll(
+	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,
@@ -51,6 +59,8 @@ describe("Board batch Cause boundary", () => {
 			`propagates exact ${label} without losing committed prefix or retaining admission`,
 			() =>
 				Effect.gen(function* () {
+					const transport = yield* createGameWorkerTransportFixtureFx();
+					vi.stubGlobal("Worker", transport.Worker);
 					const owner = yield* createStudioBoardGameResourceFx().pipe(
 						Effect.provide(HostLayer),
 					);
@@ -104,6 +114,8 @@ describe("Board batch Cause boundary", () => {
 
 	it.effect("retains settled step outcomes only for an isolated typed rejection", () =>
 		Effect.gen(function* () {
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
 			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(HostLayer));
 			try {
 				yield* owner.syncFx(project);

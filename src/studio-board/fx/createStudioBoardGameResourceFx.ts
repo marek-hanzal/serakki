@@ -1,3 +1,4 @@
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Cause, Clock, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
@@ -10,12 +11,9 @@ import { type StudioBoardGameResource } from "~/studio-board/service/StudioBoard
 import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
-import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { runBoardCommandBatchFx } from "~/studio-board/fx/runBoardCommandBatchFx";
-import type { GameSession } from "~/game-session/type/GameSession";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { TickClockFx } from "~/game-tick/context/TickClockFx";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
@@ -52,11 +50,10 @@ const ownsNewerRevisionFn = (
 export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameResourceFx")(
 	(dependencies: createStudioBoardGameResourceFx.Dependencies = {}) =>
 		Effect.gen(function* () {
+			const hostLifecycle = yield* RendererLifecycle;
 			const diagnostics = yield* ApplicationDiagnostics;
 			const resourceUrls = yield* ProjectResourceUrls;
 			const clock = yield* Clock.Clock;
-			const identityFx = yield* RuntimeIdentityFx;
-			const tickClockFx = yield* TickClockFx;
 			const lifecycle = yield* Semaphore.make(1);
 			const state = yield* SubscriptionRef.make<StudioBoardGameResource.State>({
 				type: "idle",
@@ -65,12 +62,12 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			let current: StudioBoardGameResource.Resource | undefined;
 			let sceneCapture:
 				| {
-						readonly game: GameSession;
+						readonly game: Pick<GameWorkerClient, "sessionId">;
 						readonly captureFx: Effect.Effect<string, unknown, never>;
 				  }
 				| undefined;
 			const captureWaiters = new Set<{
-				readonly game: GameSession;
+				readonly game: Pick<GameWorkerClient, "sessionId">;
 				readonly resumeFn: (effect: Effect.Effect<string, unknown, never>) => void;
 			}>();
 			let routedProjectId: string | undefined;
@@ -84,11 +81,10 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 								startPaused,
 							}),
 						),
+						Effect.provideService(RendererLifecycle, hostLifecycle),
 						Effect.provideService(ApplicationDiagnostics, diagnostics),
 						Effect.provideService(ProjectResourceUrls, resourceUrls),
 						Effect.provideService(Clock.Clock, clock),
-						Effect.provideService(RuntimeIdentityFx, identityFx),
-						Effect.provideService(TickClockFx, tickClockFx),
 						Effect.flatMap((game) => createGameEngineResourceFx(game)),
 					));
 			const publishFailureFx = (
@@ -213,9 +209,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 
 			const readModeFn = (): StudioBoardModeSchema.Type => {
 				if (SubscriptionRef.getUnsafe(manualMode)) return "manual";
-				return current?.game.getSnapshotFn().cheats.speedUpGameplay
-					? "speed_up"
-					: "default";
+				return current?.game.getStatusFn().cheats.speedUpGameplay ? "speed_up" : "default";
 			};
 			const setModeOwnedFx = (mode: StudioBoardModeSchema.Type) =>
 				Effect.gen(function* () {
@@ -223,16 +217,20 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 						return yield* Effect.fail(new Error("Studio Board is not ready."));
 					const game = current.game;
 					if (mode === "manual") {
-						yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.pause)));
+						yield* Effect.tryPromise(() => game.setSimulationModeFn("manual"));
 						yield* SubscriptionRef.set(manualMode, true);
 						return;
 					}
-					yield* game.runFx(
-						setSpeedUpGameplayFx({
-							enabled: mode === "speed_up",
-						}),
-					);
-					yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));
+					yield* requestGameWorkerFx({
+						game,
+						request: {
+							op: "cheat.setSpeedUp",
+							payload: {
+								enabled: mode === "speed_up",
+							},
+						},
+					});
+					yield* Effect.tryPromise(() => game.setSimulationModeFn("automatic"));
 					yield* SubscriptionRef.set(manualMode, false);
 				}).pipe(
 					// Once admitted, playback and its Manual owner settle before replacement or release.

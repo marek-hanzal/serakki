@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -52,7 +52,7 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 					}),
 				});
 			for (const elapsedMs of steps)
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs,
 				});
 			return (yield* readRuntimeFx()).items.map((item) => item.item.uid).sort();

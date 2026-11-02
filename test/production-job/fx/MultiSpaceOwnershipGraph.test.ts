@@ -14,7 +14,7 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 
 const ownerItemId = "runtime:forge";
@@ -183,7 +183,7 @@ const prepareTravelFx = Effect.fn("prepareTravelFx")(function* () {
 			uid: lineUid,
 		}),
 	});
-	yield* runTickRuntimeByFx({
+	yield* advanceRuntimeElapsedFx({
 		elapsedMs: 400,
 	});
 	yield* moveOwnerToSpaceFx(
@@ -198,7 +198,7 @@ describe("multi-space owner ownership graph", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareTravelFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 600,
 				});
 				return yield* readRuntimeFx();
@@ -234,7 +234,7 @@ describe("multi-space owner ownership graph", () => {
 						},
 					},
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 600,
 				});
 				return yield* readRuntimeFx();

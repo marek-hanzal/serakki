@@ -1,13 +1,12 @@
 import { useAtom } from "@effect/atom-react";
-import { Effect } from "effect";
+import { Cause, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { resolveItemDetailTargetFn } from "~/item-detail-read/fn/resolveItemDetailTargetFn";
-import { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
-import { readItemDetailSuccessorFn } from "~/item-detail-read/fn/readItemDetailSuccessorFn";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -40,17 +39,24 @@ export const useItemDetailController = ({
 	gameMenu,
 }: useItemDetailController.Props): useItemDetailController.Output => {
 	const { playSfxEventFn } = useGameAudioControl();
-	// Studio metadata changes replace the Game wrapper while retaining this exact session's Atom.
-	const owner = useMemo(
-		() => ({
-			controller: RendererRuntime.runSync(createItemDetailControllerFx()),
-			subscribeTransitionsFn: game.subscribeTransitionsFn,
+	// Studio metadata wrappers retain the same Worker session identity.
+	const owner = useMemo(() => {
+		const controller = RendererRuntime.runSync(createItemDetailControllerFx());
+		const state: {
+			controller: typeof controller;
+			watch: GameWorkerClient.DetailWatch | undefined;
+			requestGeneration: number;
+			active: boolean;
+		} = {
+			controller,
+			watch: undefined,
+			requestGeneration: 0,
 			active: false,
-		}),
-		[
-			game.committedTransitionAtom,
-		],
-	);
+		};
+		return state;
+	}, [
+		game.sessionId,
+	]);
 	const { controller } = owner;
 	const readPhaseFn = useCallback(
 		() => controller.getSnapshotFn().phase,
@@ -81,12 +87,14 @@ export const useItemDetailController = ({
 			return (
 				(current.phase === "entering" || current.phase === "open") &&
 				current.generation === generation &&
-				current.target === target
+				current.target === target &&
+				owner.watch?.watchId === target.watchId
 			);
 		},
 		[
 			canOpenFn,
 			controller,
+			owner,
 		],
 	);
 	useLayoutEffect(() => {
@@ -94,6 +102,9 @@ export const useItemDetailController = ({
 		return () => {
 			// Retire every retained capability before settling this exact Game's close waiters.
 			owner.active = false;
+			owner.requestGeneration += 1;
+			owner.watch?.closeFn();
+			owner.watch = undefined;
 			RendererRuntime.runSync(controller.resetFx);
 		};
 	}, [
@@ -121,6 +132,7 @@ export const useItemDetailController = ({
 		(props?: ItemDetailControl.CloseProps) =>
 			Effect.suspend(() => {
 				if (!owner.active) return Effect.void;
+				owner.requestGeneration += 1;
 				const phase = controller.getSnapshotFn().phase;
 				if (phase !== "closed" && phase !== "exiting") {
 					playSfxEventFn(PresentationSfxEventEnumSchema.enum.ItemDetailClosed);
@@ -171,74 +183,61 @@ export const useItemDetailController = ({
 		closeFn,
 	]);
 	useLayoutEffect(() => {
-		let active = true;
-		let observedSpace: string | undefined;
-		const unsubscribeFn = owner.subscribeTransitionsFn((transition) => {
-			if (!active || !owner.active) return;
-			const nextSpace = transition.runtime.currentSpace;
-			if (observedSpace === undefined) {
-				// The atomically captured replay seeds this listener; its events are historical.
-				observedSpace = nextSpace;
-				return;
-			}
-			const spaceChanged = nextSpace !== observedSpace;
-			observedSpace = nextSpace;
-			const currentBoardReset = transition.events.some(
-				(event) => event.type === "space:reset" && event.space === nextSpace,
-			);
+		let observedBoardEpoch = game.getViewFn().view.board?.boardEpoch;
+		const projectFn = () => {
+			if (!owner.active) return;
+			const { board, detail } = game.getViewFn().view;
+			const boardChanged =
+				board !== null &&
+				observedBoardEpoch !== undefined &&
+				board.boardEpoch !== observedBoardEpoch;
+			if (board !== null) observedBoardEpoch = board.boardEpoch;
 			const current = controller.getSnapshotFn();
 			if (current.phase === "closed") return;
-			if (spaceChanged || currentBoardReset) {
+			if (boardChanged) {
 				closeFn({
 					restoreFocus: false,
 					exitDelayMs: boardChangeDetailExitDelayMs,
 				});
 				return;
 			}
-			if (
-				current.phase === "exiting" ||
-				current.target.kind !== "runtime" ||
-				current.target.removal !== undefined
-			)
-				return;
-			const removal = readItemDetailRemovalFn(transition, current.target.itemId);
-			if (removal === undefined) {
-				const itemId = current.target.itemId;
-				const previous = transition.previousRuntime?.items.find(
-					(item) => item.id === itemId,
-				);
-				const next = transition.runtime.items.find((item) => item.id === itemId);
-				if (previous?.item.uid !== next?.item.uid) {
-					// A same-identity transformation supersedes rendered controls before React observes it.
-					RendererRuntime.runSync(
-						controller.openTargetFx({
-							...current.target,
-							preserveScroll: true,
-						}),
-					);
-				}
+			if (current.phase === "exiting" || detail?.watchId !== current.target.watchId) return;
+			if (detail.target.kind === "unavailable") {
+				closeFn({
+					restoreFocus: false,
+				});
 				return;
 			}
-			const successorItemId = readItemDetailSuccessorFn(transition, removal.snapshot);
-			// Advance the logical target before React can batch the next replacement or removal.
+			if (current.target.kind !== "runtime" || detail.target.kind === "definition") return;
+			const removedAtSequence =
+				detail.target.kind === "removed" ? detail.target.removedAtSequence : undefined;
+			if (
+				current.target.itemId === detail.target.itemId &&
+				current.target.itemUid === detail.target.itemUid &&
+				current.target.removedAtSequence === removedAtSequence
+			)
+				return;
+			// Worker follows every commit; this notification only replaces the modal's presentation identity.
 			RendererRuntime.runSync(
 				controller.openTargetFx({
 					...current.target,
-					itemId: successorItemId ?? current.target.itemId,
+					itemId: detail.target.itemId,
+					itemUid: detail.target.itemUid,
+					removedAtSequence,
 					preserveScroll: true,
-					removal: successorItemId === undefined ? removal : undefined,
 				}),
 			);
-		});
-		return () => {
-			active = false;
-			unsubscribeFn();
 		};
+		const unsubscribeFn = game.subscribeViewFn(projectFn);
+		projectFn();
+		return unsubscribeFn;
 	}, [
+		game,
 		controller,
 		owner,
 		closeFn,
 	]);
+
 	const snapshot = useSyncExternalStore(
 		controller.subscribeFn,
 		controller.getSnapshotFn,
@@ -251,47 +250,108 @@ export const useItemDetailController = ({
 		isCurrentFn,
 	});
 
-	const openItemDetailFx = useCallback(
-		({ itemId, origin = null }: ItemDetailControl.OpenProps) =>
-			Effect.suspend(() => {
-				if (!canOpenFn()) return Effect.succeed(false);
-				const runtime = game.getSnapshotFn();
-				const resolved = resolveItemDetailTargetFn({
-					itemId,
-					runtime,
-				});
-				if (resolved.kind === "unavailable") return Effect.succeed(false);
-				return openTargetFx({
-					kind: "runtime",
-					itemId: resolved.itemId,
-					origin: controller.readOriginFn(origin),
-				});
+	const openSelectionFx = useCallback(
+		(selection: GameWorkerProtocolSchema.DetailSelection, origin: HTMLElement | null) =>
+			Effect.gen(function* () {
+				if (!canOpenFn()) return false;
+				const generation = ++owner.requestGeneration;
+				const retainedOrigin = controller.readOriginFn(origin);
+				const previous = owner.watch;
+				const watch = game.observeDetailFn(selection);
+				owner.watch = watch;
+				previous?.closeFn();
+				const initial = yield* Effect.promise(() => watch.ready).pipe(
+					Effect.catchCause((cause) =>
+						Effect.sync(() => {
+							if (
+								!Cause.hasInterruptsOnly(cause) &&
+								canOpenFn() &&
+								generation === owner.requestGeneration &&
+								owner.watch === watch
+							)
+								game.failStopFn("presentation", cause);
+							return undefined;
+						}),
+					),
+				);
+				// Read the applied cache after readiness: a successor may have arrived before this continuation.
+				const detail = game.getViewFn().view.detail;
+				if (
+					!canOpenFn() ||
+					generation !== owner.requestGeneration ||
+					owner.watch !== watch ||
+					initial === undefined ||
+					detail?.watchId !== watch.watchId
+				) {
+					if (owner.watch === watch) {
+						watch.closeFn();
+						owner.watch = undefined;
+					}
+					return false;
+				}
+				if (detail.target.kind === "unavailable") {
+					watch.closeFn();
+					owner.watch = undefined;
+					closeFn({
+						restoreFocus: false,
+					});
+					return false;
+				}
+				return yield* openTargetFx(
+					detail.target.kind === "definition"
+						? {
+								kind: "definition",
+								itemUid: detail.target.itemUid,
+								watchId: watch.watchId,
+								origin: retainedOrigin,
+							}
+						: {
+								kind: "runtime",
+								itemId: detail.target.itemId,
+								itemUid: detail.target.itemUid,
+								watchId: watch.watchId,
+								origin: retainedOrigin,
+								...(detail.target.kind === "removed"
+									? {
+											removedAtSequence: detail.target.removedAtSequence,
+										}
+									: {}),
+							},
+				);
 			}),
 		[
 			game,
 			canOpenFn,
 			controller,
+			owner,
 			openTargetFx,
+			closeFn,
 		],
 	);
-
+	const openItemDetailFx = useCallback(
+		({ itemId, origin = null }: ItemDetailControl.OpenProps) =>
+			openSelectionFx(
+				{
+					kind: "instance",
+					itemId,
+				},
+				origin,
+			),
+		[
+			openSelectionFx,
+		],
+	);
 	const openItemDefinitionDetailFx = useCallback(
 		({ itemUid, origin = null }: ItemDetailControl.OpenDefinitionProps) =>
-			Effect.suspend(() => {
-				if (!canOpenFn()) return Effect.succeed(false);
-				const item = game.config.itemById.get(itemUid);
-				if (item === undefined) return Effect.succeed(false);
-				return openTargetFx({
+			openSelectionFx(
+				{
 					kind: "definition",
 					itemUid,
-					origin: controller.readOriginFn(origin),
-				});
-			}),
+				},
+				origin,
+			),
 		[
-			game,
-			canOpenFn,
-			controller,
-			openTargetFx,
+			openSelectionFx,
 		],
 	);
 
@@ -329,7 +389,17 @@ export const useItemDetailController = ({
 	const completeExitFx = useCallback(
 		(generation: number) =>
 			Effect.suspend(() =>
-				owner.active ? controller.completeExitFx(generation) : Effect.void,
+				owner.active
+					? controller.completeExitFx(generation).pipe(
+							Effect.tap(() =>
+								Effect.sync(() => {
+									if (controller.getSnapshotFn().phase !== "closed") return;
+									owner.watch?.closeFn();
+									owner.watch = undefined;
+								}),
+							),
+						)
+					: Effect.void,
 			),
 		[
 			owner,

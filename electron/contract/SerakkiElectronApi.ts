@@ -34,7 +34,8 @@ export namespace SerakkiElectronApi {
 		windowModeWrite: "serakki:window:mode:write",
 		windowModeChanged: "serakki:window:mode:changed",
 		windowVisible: "serakki:lifecycle:window-visible",
-		tickTimeRead: "serakki:lifecycle:tick-time:read",
+		simulationPauseRead: "serakki:lifecycle:simulation-pause:read",
+		simulationPauseChanged: "serakki:lifecycle:simulation-pause:changed",
 		systemPaused: "serakki:lifecycle:system-paused",
 		beforeClose: "serakki:lifecycle:before-close",
 		closeReady: "serakki:lifecycle:close-ready",
@@ -99,8 +100,14 @@ export namespace SerakkiElectronApi {
 			) => () => void;
 		};
 		readonly lifecycle: {
-			/** Unlocked awake milliseconds for simulation only; never a persisted timestamp. */
-			readonly readTickTimeFn: () => Promise<number>;
+			/** Revision prevents an initial read from overwriting a newer pause/resume event. */
+			readonly readSimulationPauseFn: () => Promise<{
+				revision: number;
+				paused: boolean;
+			}>;
+			readonly onSimulationPauseFn: (
+				listenerFn: (state: { revision: number; paused: boolean }) => void,
+			) => () => void;
 			readonly onSystemPauseFn: (listenerFn: () => void) => () => void;
 			readonly waitUntilVisibleFn: () => Promise<number>;
 			readonly onBeforeCloseFn: (listenerFn: () => Promise<void>) => () => void;

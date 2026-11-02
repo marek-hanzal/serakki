@@ -57,6 +57,12 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			const selectedGameDirectoryCatalog0 = catalog;
 			const selectedRendererLifecycle0 = Effect.runSync(
 				createRendererLifecycleFx(() => ({
+					readSimulationPauseFn: () =>
+						Promise.resolve({
+							revision: 0,
+							paused: false,
+						}),
+					onSimulationPauseFn: () => () => undefined,
 					onSystemPauseFn: () => () => undefined,
 					onCloseFailedFn: () => () => undefined,
 					forceCloseFn: () => undefined,

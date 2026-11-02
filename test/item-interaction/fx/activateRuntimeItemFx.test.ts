@@ -1,6 +1,7 @@
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
@@ -50,14 +51,22 @@ const spawnOwnerFx = spawnItemFx({
 	},
 });
 
+const referenceFn = (item: RuntimeItemSchema.Type) => {
+	if (item.location.scope !== "board") throw new Error("Expected a Board owner.");
+	return {
+		itemId: item.id,
+		itemUid: item.item.uid,
+		location: item.location,
+	};
+};
+
 describe("activateRuntimeItemFx", () => {
 	it("uses trigger independently of presentation and preserves a missing-material enqueue through Autofill", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnOwnerFx;
 				const action = yield* activateRuntimeItemFx({
-					ownerItemId: owner.id,
-					ownerRevision: owner.revision,
+					item: referenceFn(owner),
 					kind: "enqueue",
 				});
 				const queued = yield* readRuntimeFx();
@@ -126,8 +135,7 @@ describe("activateRuntimeItemFx", () => {
 					runtime: before,
 				});
 				const action = yield* activateRuntimeItemFx({
-					ownerItemId: owner.id,
-					ownerRevision: owner.revision,
+					item: referenceFn(owner),
 					kind: "fill",
 				});
 				return {
@@ -191,14 +199,12 @@ describe("activateRuntimeItemFx", () => {
 					const owner = yield* spawnOwnerFx;
 					if (fill)
 						yield* activateRuntimeItemFx({
-							ownerItemId: owner.id,
-							ownerRevision: owner.revision,
+							item: referenceFn(owner),
 							kind: "enqueue",
 						});
 					const before = yield* readRuntimeFx();
 					const action = yield* activateRuntimeItemFx({
-						ownerItemId: owner.id,
-						ownerRevision: owner.revision,
+						item: referenceFn(owner),
 						kind: fill ? "fill" : "enqueue",
 					});
 					return {
@@ -224,14 +230,15 @@ describe("activateRuntimeItemFx", () => {
 				const owner = yield* spawnOwnerFx;
 				const before = yield* readRuntimeFx();
 				const stale = yield* activateRuntimeItemFx({
-					ownerItemId: owner.id,
-					ownerRevision: "obsolete",
+					item: {
+						...referenceFn(owner),
+						itemUid: "obsolete",
+					},
 					kind: "enqueue",
 				});
 				const failure = yield* Effect.result(
 					activateRuntimeItemFx({
-						ownerItemId: owner.id,
-						ownerRevision: owner.revision,
+						item: referenceFn(owner),
 						kind: "enqueue",
 					}),
 				);

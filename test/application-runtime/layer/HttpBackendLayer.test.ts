@@ -12,8 +12,11 @@ import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceU
 import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectApi.test/fixture";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 
-const DiagnosticsLayer = Layer.mergeAll(
+const HostLayer = Layer.mergeAll(
+	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,
@@ -28,7 +31,7 @@ it("shares one HTTP connection and write authority while resolving media against
 	const registry = AtomRegistry.make();
 	const runtime = ManagedRuntime.make(
 		HttpBackendLayer.pipe(
-			Layer.provideMerge(DiagnosticsLayer),
+			Layer.provideMerge(HostLayer),
 			Layer.provideMerge(
 				Layer.succeed(BackendConnection, {
 					...fixture.connection,
@@ -82,7 +85,7 @@ it("adds desktop MCP only with the local event port and releases its listeners",
 	const registry = AtomRegistry.make();
 	const runtime = ManagedRuntime.make(
 		HttpBackendLayer.pipe(
-			Layer.provideMerge(DiagnosticsLayer),
+			Layer.provideMerge(HostLayer),
 			Layer.provideMerge(
 				Layer.succeed(BackendConnection, {
 					...fixture.connection,

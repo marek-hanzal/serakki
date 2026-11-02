@@ -1,7 +1,6 @@
 import { Cause, Effect, Fiber, Layer, Ref, Schedule, Semaphore, Sink, Stream } from "effect";
 
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -11,7 +10,10 @@ interface Props<Error = unknown> {
 	intervalMs?: number;
 	isEnabledFn?: () => boolean;
 	onFatalErrorFn?: (cause: Cause.Cause<Error>) => void;
-	saveFx: (state: StateSchema.Type) => Effect.Effect<void, Error, never>;
+	saveFx: (
+		state: StateSchema.Type,
+		metadata: RuntimeSaveFx.Metadata,
+	) => Effect.Effect<void, Error, never>;
 }
 
 /**
@@ -31,7 +33,6 @@ export const RuntimeSaveLayerFx = <Error>({
 		RuntimeSaveFx,
 		Effect.gen(function* () {
 			const committedTransitions = yield* CommittedTransitionsFx;
-			const runtimeFx = yield* RuntimeFx;
 			const lastSaved = yield* Ref.make<RuntimeSchema.Type | undefined>(undefined);
 			const discarded = yield* Ref.make(false);
 			const saveMutex = yield* Semaphore.make(1);
@@ -42,16 +43,19 @@ export const RuntimeSaveLayerFx = <Error>({
 						// Skipped admission must never acknowledge an unwritten snapshot.
 						if (!isEnabledFn()) return Effect.void;
 						return Effect.all([
-							runtimeFx.read,
+							committedTransitions.read,
 							Ref.get(lastSaved),
 						]).pipe(
-							Effect.flatMap(([runtime, saved]) =>
+							Effect.flatMap(([{ runtime, sequence }, saved]) =>
 								runtime === saved
 									? Effect.void
 									: saveFx(
 											fromRuntimeFn({
 												runtime,
 											}),
+											{
+												sequence,
+											},
 										).pipe(Effect.andThen(Ref.set(lastSaved, runtime))),
 							),
 						);
@@ -60,17 +64,23 @@ export const RuntimeSaveLayerFx = <Error>({
 			);
 
 			const saveSnapshotFx = (
-				writeFx: (state: StateSchema.Type) => Effect.Effect<void, unknown>,
+				writeFx: (
+					state: StateSchema.Type,
+					metadata: RuntimeSaveFx.Metadata,
+				) => Effect.Effect<void, unknown>,
 			) =>
 				saveMutex.withPermits(1)(
 					Effect.uninterruptible(
 						Effect.gen(function* () {
 							if (!isEnabledFn() || (yield* Ref.get(discarded))) return;
-							const runtime = yield* runtimeFx.read;
+							const { runtime, sequence } = yield* committedTransitions.read;
 							yield* writeFx(
 								fromRuntimeFn({
 									runtime,
 								}),
+								{
+									sequence,
+								},
 							);
 						}),
 					),

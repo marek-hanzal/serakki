@@ -263,12 +263,11 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		// Stop drawing before actors, their borrowed light targets and texture leases retire.
 		yield* Effect.addFinalizer(() => application.frames.closeFx);
 
-		const createFaceFx = (visual: TileActorVisual, index: number, revision: number) =>
+		const createFaceFx = (visual: TileActorVisual, index: number, generation: number) =>
 			Effect.gen(function* () {
 				const item: TileActorItem = {
 					...visual,
-					id: `preview:${revision}:${index}`,
-					revision: String(revision),
+					id: `preview:${generation}:${index}`,
 					location: {
 						scope: "board",
 						space: "atmosphere-preview",
@@ -278,9 +277,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						},
 					},
 					running: false,
-					primaryAction: {
-						kind: "none",
-					},
+					shortcutAvailable: false,
 				};
 				const actor = yield* Effect.acquireRelease(
 					createTileActorFx({

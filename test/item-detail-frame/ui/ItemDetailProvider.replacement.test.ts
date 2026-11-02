@@ -1,15 +1,11 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 // @vitest-environment jsdom
-import { Effect } from "effect";
+
+import { Effect, Layer } from "effect";
 import { act } from "react";
 import { afterAll, beforeAll, expect, it } from "vitest";
-
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { lineRunRuntime } from "~test/production-job/support/lineRunTestRuntime";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import {
 	completeExit,
 	close,
@@ -17,278 +13,168 @@ import {
 	renderProvider,
 } from "../support/ItemDetailProviderFixture";
 
-const renderObservedDetail = async () => {
-	let runtime = lineRunRuntime({});
-	const listeners = new Set<
-		(transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>
-	>();
-	const provider = await renderProvider({
-		getSnapshotFn: () => runtime,
-		subscribeTransitionsFn: (listenerFn) => {
-			listeners.add(listenerFn);
-			listenerFn({
-				sequence: 0,
-				previousRuntime: null,
-				runtime,
-				events: [],
-			});
-			return () => listeners.delete(listenerFn);
-		},
-	});
-	let sequence = 0;
-	return {
-		...provider,
-		owner: runtime.items[0],
-		notifyFn: (
-			items: RuntimeItemSchema.Type[],
-			removed?: RuntimeItemSchema.Type,
-			reset = false,
-		) => {
-			const previousRuntime = runtime;
-			runtime = {
-				...runtime,
-				items,
-			};
-			const transition: CommittedTransitionSchema.Type = {
-				sequence: ++sequence,
-				previousRuntime,
-				runtime,
-				events: [
-					...(removed === undefined
-						? []
-						: [
-								{
-									type: "item:removed" as const,
-									snapshot: removed,
-								},
-							]),
-					...(reset
-						? [
-								{
-									type: "space:reset" as const,
-									space: runtime.currentSpace,
-									spaceUid: "template:reset",
-								},
-							]
-						: []),
-				],
-			};
-			for (const listenerFn of listeners) listenerFn(transition);
-		},
-	};
-};
+const board = (boardEpoch: number): GameViewSchema.Board => ({
+	boardEpoch,
+	navigationNotice: null,
+	space: "space",
+	spaceUid: "space",
+	actors: [],
+	deliveries: [],
+	environment: {
+		atmosphereUid: null,
+		assignmentRevision: 0,
+	},
+});
 
-it("follows external replacements through batched commits and retains the final removed successor", async () => {
-	const { owner, readControl, notifyFn, playSfxEventFn } = await renderObservedDetail();
+it("applies a Worker-selected successor and terminal target without replaying open motion or sound", async () => {
+	const { readControl, publishDetailFn, game, playSfxEventFn } = await renderProvider();
 	const origin = document.createElement("button");
-	await act(async () => {
+	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: owner.id,
+			itemId: "first",
 			origin,
-		});
-	});
-	const second = {
-		...owner,
-		id: "runtime:second",
-	};
-	const third = {
-		...owner,
-		id: "runtime:third",
-	};
-	const final = {
-		...third,
-
-		revision: "terminal-revision",
-	};
+		}),
+	);
+	const opened = game.getViewFn().view.detail;
+	if (opened === null) throw new Error("Missing watched detail.");
 	await act(async () => {
-		notifyFn(
-			[
-				second,
-			],
-			owner,
-		);
-		notifyFn(
-			[
-				third,
-			],
-			second,
-		);
-		notifyFn([], final);
-		notifyFn([]);
+		publishDetailFn({
+			...opened,
+			target: {
+				kind: "live",
+				itemId: "third",
+				itemUid: "definition:third",
+			},
+		});
+		publishDetailFn({
+			...opened,
+			target: {
+				kind: "removed",
+				itemId: "third",
+				itemUid: "definition:third",
+				removedAtSequence: 4,
+			},
+		});
 	});
 	expect(readControl().state).toMatchObject({
 		phase: "entering",
 		target: {
-			itemId: third.id,
+			itemId: "third",
+			itemUid: "definition:third",
 			origin,
-			removal: {
-				snapshot: final,
-			},
+			removedAtSequence: 4,
+			preserveScroll: true,
 		},
 	});
 	expect(playSfxEventFn).toHaveBeenCalledTimes(1);
-	await act(async () =>
-		notifyFn([
-			{
-				...owner,
-				id: "runtime:later-arrival",
-			},
-		]),
-	);
+	// Unrelated Board updates keep the current terminal projection; UI does not search cells.
+	await act(async () => publishDetailFn(game.getViewFn().view.detail));
 	expect(readControl().state).toMatchObject({
 		target: {
-			itemId: third.id,
-			removal: {
-				snapshot: final,
-			},
+			itemId: "third",
+			removedAtSequence: 4,
 		},
 	});
 });
 
-it("keeps tracking a moved live identity and follows only its own Space and cell on removal", async () => {
-	const { owner, readControl, notifyFn } = await renderObservedDetail();
-	await act(async () => {
+it("ignores another watch and resets scroll policy on a manual target change", async () => {
+	const { readControl, publishDetailFn, game } = await renderProvider();
+	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: owner.id,
-		});
-	});
-	const location = {
-		scope: "board",
-		space: readSpaceInstanceIdFn({
-			spaceUid: "room-7",
+			itemId: "first",
 		}),
-		position: {
-			x: 3,
-			y: 2,
-		},
-	} as const;
-	const moved = {
-		...owner,
-		location,
-	};
-	const oldCellOccupant = {
-		...owner,
-		id: "runtime:old-cell",
-	};
+	);
+	const opened = game.getViewFn().view.detail;
+	if (opened === null) throw new Error("Missing watched detail.");
 	await act(async () =>
-		notifyFn([
-			moved,
-			oldCellOccupant,
-		]),
+		publishDetailFn({
+			...opened,
+			watchId: opened.watchId + 1,
+			target: {
+				kind: "live",
+				itemId: "stale",
+				itemUid: "definition:stale",
+			},
+		}),
 	);
 	expect(readControl().state).toMatchObject({
 		target: {
-			itemId: owner.id,
+			itemId: "first",
 		},
 	});
-	const neighbour = {
-		...moved,
-		id: "runtime:neighbour",
-		location: {
-			...location,
-			position: {
-				x: 4,
-				y: 2,
-			},
-		},
-	};
-	const otherSpace = {
-		...moved,
-		id: "runtime:other-space",
-		location: {
-			...location,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-8",
-			}),
-		},
-	};
-	const successor = {
-		...moved,
-		id: "runtime:successor",
-	};
 	await act(async () =>
-		notifyFn(
-			[
-				oldCellOccupant,
-				neighbour,
-				otherSpace,
-				successor,
-			],
-			moved,
-		),
+		publishDetailFn({
+			...opened,
+			target: {
+				kind: "live",
+				itemId: "successor",
+				itemUid: "definition:next",
+			},
+		}),
 	);
 	expect(readControl().state).toMatchObject({
 		target: {
-			itemId: successor.id,
+			itemId: "successor",
 			preserveScroll: true,
-			removal: undefined,
 		},
 	});
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: oldCellOccupant.id,
+			itemId: "manual",
 		}),
 	);
-	const manuallyOpened = readControl().state;
-	if (manuallyOpened.phase === "closed") throw new Error("Expected a manually opened detail.");
-	expect(manuallyOpened.target).toMatchObject({
-		itemId: oldCellOccupant.id,
+	const manual = readControl().state;
+	if (manual.phase === "closed") throw new Error("Missing manual detail.");
+	expect(manual.target).toMatchObject({
+		itemId: "manual",
 	});
-	expect(manuallyOpened.target).not.toHaveProperty("preserveScroll");
+	expect(manual.target).not.toHaveProperty("preserveScroll");
 });
 
-it("closes on Board reset and never revives an exiting detail through replacement", async () => {
-	const { owner, readControl, notifyFn } = await renderObservedDetail();
-	await act(async () => {
-		openItemDetail(readControl(), {
-			itemId: owner.id,
-		});
-	});
+it("closes on Board epoch change and never revives an exiting detail from a later projection", async () => {
+	const { readControl, publishViewFn, publishDetailFn, game } = await renderProvider();
 	await act(async () =>
-		notifyFn(
-			[
-				{
-					...owner,
-					id: "runtime:template",
-				},
-			],
-			owner,
-			true,
-		),
+		publishViewFn({
+			...game.getViewFn().view,
+			board: board(1),
+		}),
+	);
+	await act(async () =>
+		openItemDetail(readControl(), {
+			itemId: "first",
+		}),
+	);
+	await act(async () =>
+		publishViewFn({
+			...game.getViewFn().view,
+			board: board(2),
+		}),
 	);
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
 		target: {
-			itemId: owner.id,
+			itemId: "first",
 		},
 	});
 	const exiting = readControl().state;
 	if (exiting.phase !== "exiting") throw new Error("Expected exiting detail.");
 	await act(async () => completeExit(readControl(), exiting.generation));
-	await act(async () => {
+	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "runtime:template",
-		});
-	});
+			itemId: "next",
+		}),
+	);
 	const closing = close(readControl());
-	await act(async () => {
-		notifyFn(
-			[
-				{
-					...owner,
-					id: "runtime:after-close",
-				},
-			],
-			{
-				...owner,
-				id: "runtime:template",
-			},
-		);
-	});
+	await act(async () =>
+		publishDetailFn({
+			...createDetailProjectionFn("later", "later"),
+			watchId: 2,
+		}),
+	);
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
 		target: {
-			itemId: "runtime:template",
+			itemId: "next",
 		},
 	});
 	const nextExit = readControl().state;
@@ -297,9 +183,5 @@ it("closes on Board reset and never revives an exiting detail through replacemen
 	await closing;
 });
 
-beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
-	RendererRuntime.runSync(Effect.void);
-});
-
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 afterAll(() => RendererRuntime.dispose());

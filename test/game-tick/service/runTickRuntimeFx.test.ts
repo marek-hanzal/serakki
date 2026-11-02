@@ -3,7 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Deferred, Effect, Fiber } from "effect";
+import { Clock, Deferred, Effect, Fiber } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -16,7 +16,8 @@ import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/remov
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { TickFx } from "~/game-tick/service/TickFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
@@ -132,26 +133,31 @@ const createLiveRuleConfig = () => {
 	});
 };
 
-describe("TickFx elapsed budget", () => {
-	it("caps one missing host interval at ten minutes and retires the discarded debt", () => {
+describe("TickFx automatic pacing", () => {
+	it("advances one step after a missing host interval without retaining fractional debt", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();
 				yield* startLineFx(props);
-				yield* runTickRuntimeByFx({
-					elapsedMs: 6 * 60 * 60 * 1000,
+				yield* wakeTickAfterFx({
+					elapsedMs: 6 * 60 * 60 * 1000 + 99,
 				});
 				const afterGap = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 0,
 				});
 				const afterRepeatedWake = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
-					elapsedMs: 100,
+				yield* wakeTickAfterFx({
+					elapsedMs: 99,
+				});
+				const beforeNextStep = yield* readRuntimeFx();
+				yield* wakeTickAfterFx({
+					elapsedMs: 1,
 				});
 				return {
 					afterGap,
 					afterRepeatedWake,
+					beforeNextStep,
 					afterNextStep: yield* readRuntimeFx(),
 				};
 			}).pipe(
@@ -160,20 +166,21 @@ describe("TickFx elapsed budget", () => {
 				}),
 			),
 		);
-		expect(result.afterGap.jobs[0]?.remainingMs).toBe(50 * 60 * 1000);
+		expect(result.afterGap.jobs[0]?.remainingMs).toBe(60 * 60 * 1000 - 100);
 		expect(result.afterRepeatedWake).toBe(result.afterGap);
-		expect(result.afterNextStep.jobs[0]?.remainingMs).toBe(50 * 60 * 1000 - 100);
+		expect(result.beforeNextStep).toBe(result.afterGap);
+		expect(result.afterNextStep.jobs[0]?.remainingMs).toBe(60 * 60 * 1000 - 200);
 	});
 	it("accumulates wall time until the exact fixed-step boundary", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();
 				yield* startLineFx(props);
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 99,
 				});
 				const beforeBoundary = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 1,
 				});
 				return {
@@ -190,16 +197,50 @@ describe("TickFx elapsed budget", () => {
 		expect(result.beforeBoundary.jobs[0]?.remainingMs).toBe(1_000);
 		expect(result.atBoundary.jobs[0]?.remainingMs).toBe(900);
 	});
+	it("paces from the local monotonic clock even when the wall clock moves backwards", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* prepareJobLineFx();
+				yield* startLineFx(props);
+				const clock = yield* Clock.Clock;
+				return yield* Effect.gen(function* () {
+					yield* wakeTickAfterFx({
+						elapsedMs: 99,
+					});
+					const before = yield* readRuntimeFx();
+					yield* wakeTickAfterFx({
+						elapsedMs: 1,
+					});
+					return {
+						before,
+						after: yield* readRuntimeFx(),
+					};
+				}).pipe(
+					Effect.provideService(Clock.Clock, {
+						...clock,
+						currentTimeMillis: Effect.succeed(-1_000_000),
+						currentTimeMillisUnsafe: () => -1_000_000,
+					}),
+				);
+			}).pipe(
+				useGameFx({
+					config: createJobTestConfig(),
+				}),
+			),
+		);
+		expect(result.before.jobs[0]?.remainingMs).toBe(1_000);
+		expect(result.after.jobs[0]?.remainingMs).toBe(900);
+	});
 
 	it("publishes world time in an idle Runtime and keeps advancing after an external command", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
 				const beforeIdle = yield* (yield* CommittedTransitionsFx).read;
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 200,
 				});
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 2_000,
 				});
 				const afterIdle = yield* (yield* CommittedTransitionsFx).read;
@@ -207,7 +248,7 @@ describe("TickFx elapsed budget", () => {
 				yield* prepareJobLineFx();
 				yield* startLineFx(props);
 				const afterCommand = yield* (yield* CommittedTransitionsFx).read;
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 200,
 				});
 				const afterRearmedTick = yield* (yield* CommittedTransitionsFx).read;
@@ -225,14 +266,14 @@ describe("TickFx elapsed budget", () => {
 			),
 		);
 
-		expect(result.afterIdle.runtime.time).toBe(result.beforeIdle.runtime.time + 0.825);
+		expect(result.afterIdle.runtime.time).toBe(result.beforeIdle.runtime.time + 0.075);
 		expect(result.afterIdle.runtime.items).toBe(result.beforeIdle.runtime.items);
 		expect(result.afterIdle.sequence).toBe(result.beforeIdle.sequence + 2);
 		expect(result.afterRearmedTick.sequence).toBe(result.afterCommand.sequence + 1);
-		expect(result.afterRearmedTick.runtime.jobs[0]?.remainingMs).toBe(800);
+		expect(result.afterRearmedTick.runtime.jobs[0]?.remainingMs).toBe(900);
 	});
 
-	it("serializes concurrent elapsed impulses without losing time", async () => {
+	it("serializes concurrent wakes without admitting the same cadence slot twice", async () => {
 		const result = await Effect.runPromise(
 			Effect.gen(function* () {
 				const firstObserved = yield* Deferred.make<void>();
@@ -254,13 +295,21 @@ describe("TickFx elapsed budget", () => {
 					nowMs = 200;
 					const first = yield* tick.advanceRuntime.pipe(Effect.forkChild);
 					yield* Deferred.await(firstObserved);
-					nowMs = 500;
 					const second = yield* tick.advanceRuntime.pipe(Effect.forkChild);
 					yield* Effect.yieldNow;
 					yield* Deferred.succeed(releaseFirst, undefined);
 					yield* Fiber.join(first);
 					yield* Fiber.join(second);
-					return yield* readRuntimeFx();
+					const concurrent = yield* readRuntimeFx();
+					nowMs = 500;
+					yield* tick.advanceRuntime;
+					const later = yield* readRuntimeFx();
+					yield* tick.advanceRuntime;
+					return {
+						concurrent,
+						later,
+						repeated: yield* readRuntimeFx(),
+					};
 				}).pipe(
 					useGameFx({
 						config: createJobTestConfig(),
@@ -270,18 +319,45 @@ describe("TickFx elapsed budget", () => {
 			}),
 		);
 
-		expect(result.jobs[0]?.remainingMs).toBe(500);
+		expect(result.concurrent.jobs[0]?.remainingMs).toBe(900);
+		expect(result.later.jobs[0]?.remainingMs).toBe(800);
+		expect(result.repeated).toBe(result.later);
 	});
 });
 
-describe("runTickRuntimeByFx", () => {
-	it("uses one long real-time tick to complete an active job and its whole queued chain", () => {
+describe("explicit runtime advancement", () => {
+	it("retains a ten-minute manual simulation budget in one atomic commit", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* prepareJobLineFx();
+				yield* startLineFx(props);
+				const transitions = yield* CommittedTransitionsFx;
+				const before = yield* transitions.read;
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 600_000,
+				});
+				return {
+					before,
+					after: yield* transitions.read,
+				};
+			}).pipe(
+				useGameFx({
+					config: createJobTestConfig(2, 60 * 60 * 1000),
+				}),
+			),
+		);
+		expect(result.after.sequence).toBe(result.before.sequence + 1);
+		expect(result.after.simulationElapsedMs).toBe(600_000);
+		expect(result.after.runtime.jobs[0]?.remainingMs).toBe(50 * 60 * 1000);
+		expect(result.after.runtime.time).toBe(result.before.runtime.time + 225);
+	});
+	it("uses one explicit simulation budget to complete an active job and its whole queued chain", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();
 				const first = yield* startLineFx(props);
 				const second = yield* enqueueLineFx(props);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2_500,
 				});
 				return {
@@ -317,13 +393,13 @@ describe("runTickRuntimeByFx", () => {
 				yield* enqueueLineFx(props);
 				yield* removeAvailableWaterFx();
 
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
 				});
 				const blocked = yield* readRuntimeFx();
 
 				yield* refillBufferedWaterFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 500,
 				});
 				return {
@@ -367,7 +443,7 @@ describe("runTickRuntimeByFx", () => {
 					itemId: permit.id,
 					revision: permit.revision,
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 500,
 				});
 				const paused = yield* readRuntimeFx();
@@ -385,7 +461,7 @@ describe("runTickRuntimeByFx", () => {
 						},
 					},
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 500,
 				});
 				const resumed = yield* readRuntimeFx();

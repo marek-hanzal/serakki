@@ -5,7 +5,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 // A normal refused Order at earned completion must retain work, never fail-stop the Game.
@@ -38,11 +38,11 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "source",
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const blocked = yield* readRuntimeFx();
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const retry = yield* readRuntimeFx();
@@ -51,11 +51,11 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 				itemUid: "forge",
 				location: locationFn(1),
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const accepted = yield* readRuntimeFx();
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			return {

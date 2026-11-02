@@ -1,13 +1,13 @@
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Effect } from "effect";
 
 interface Props {
 	readonly applyTransitionFn: (
-		transition: CommittedTransitionSchema.Type,
+		transition: GameSceneFrame,
 		mode: "hydrate" | "present" | "board-arrive",
 	) => void;
-	readonly initialTransition: CommittedTransitionSchema.Type;
-	readonly readLatestTransitionFn: () => CommittedTransitionSchema.Type;
+	readonly initialTransition: GameSceneFrame;
+	readonly readLatestTransitionFn: () => GameSceneFrame;
 	readonly renderBoardFn: () => Promise<void>;
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	readonly setInteractionBlockedFn: (blocked: boolean) => void;
@@ -27,7 +27,6 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 			let closed = false;
 			let visible = initialTransition;
 			let latest = initialTransition;
-			let pendingReset = false;
 			let externalBlocked = false;
 			let effectiveBlocked = false;
 			let active: {
@@ -45,10 +44,11 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				applyTransitionFn(visible, mode);
 			};
 			const processFn = (mode: "hydrate" | "present") => {
-				if (latest.runtime.currentSpace !== visible.runtime.currentSpace || pendingReset) {
+				if (latest.board.boardEpoch !== visible.board.boardEpoch) {
 					startFn();
 				} else {
-					if (latest.sequence > visible.sequence) applyFn(mode);
+					if (latest.publicationId > visible.publicationId)
+						applyFn(latest.presentation === "reset" ? "hydrate" : mode);
 					syncBlockFn();
 				}
 			};
@@ -62,7 +62,6 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					if (closed || active !== request) return;
 					// This is the only read-ahead boundary: outgoing pixels have already been captured.
 					latest = readLatestTransitionFn();
-					pendingReset = false;
 					applyFn("board-arrive");
 					await renderBoardFn();
 				};
@@ -105,14 +104,9 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 
 			return {
 				isSettledFx: Effect.sync(() => !closed && active === null),
-				presentFn: (transition: CommittedTransitionSchema.Type) => {
-					if (closed || transition.sequence <= latest.sequence) return;
+				presentFn: (transition: GameSceneFrame) => {
+					if (closed || transition.publicationId <= latest.publicationId) return;
 					latest = transition;
-					pendingReset ||= transition.events.some(
-						(event) =>
-							event.type === "space:reset" &&
-							event.space === visible.runtime.currentSpace,
-					);
 					if (active === null) processFn("present");
 				},
 				refreshFn: () => {

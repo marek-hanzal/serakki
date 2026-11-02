@@ -37,7 +37,6 @@ describe("held Move interaction target", () => {
 			Effect.runSync(harness.store.setActorFx(targetActor));
 			const replacement = createItem(target.id, target.location, {
 				itemUid: "result",
-				revision: "revision:result",
 			});
 			projectionProbeState.main =
 				effect === "replace"

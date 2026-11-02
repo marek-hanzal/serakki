@@ -19,9 +19,12 @@ describe("dropItemFx / stale and ignored identity", () => {
 					location: sourceLocation,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: sourceLocation,
+					},
 					target: {
 						kind: "slot",
 						location: sourceLocation,
@@ -59,9 +62,12 @@ describe("dropItemFx / stale and ignored identity", () => {
 					location: sourceLocation,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation: occupiedLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: occupiedLocation,
+					},
 					target: {
 						kind: "slot",
 						location: emptyLocation,
@@ -100,9 +106,12 @@ describe("dropItemFx / stale and ignored identity", () => {
 					location: occupiedLocation,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: sourceLocation,
+					},
 					target: {
 						kind: "slot",
 						location: occupiedLocation,

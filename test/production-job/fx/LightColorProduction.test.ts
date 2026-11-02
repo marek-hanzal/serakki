@@ -22,9 +22,12 @@ const moveBlueFx = Effect.fnUntraced(function* (x: number) {
 	const blue = runtime.items.find(({ item }) => item.uid === "blue");
 	if (blue === undefined || blue.location.scope !== "board") throw new Error("Missing source");
 	return yield* dropItemFx({
-		sourceItemId: blue.id,
-		sourceRevision: blue.revision,
-		sourceLocation: blue.location,
+		kind: "exact",
+		source: {
+			itemId: blue.id,
+			revision: blue.revision,
+			location: blue.location,
+		},
 		target: {
 			kind: "slot",
 			occupant: null,

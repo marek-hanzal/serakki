@@ -1,10 +1,11 @@
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { Effect, SubscriptionRef } from "effect";
+import { Effect, Exit, Scope, SubscriptionRef } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
@@ -17,9 +18,9 @@ import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineR
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
-import { testGameRead } from "~test/support/testGameRead";
-import { testGameRuntime } from "~test/support/testGameRuntime";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 export const packageId = "package-route-load";
 
@@ -54,15 +55,62 @@ export const createGame = ({
 	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
-	readFn: testGameRead,
-	runFn: () => Promise.reject(new Error("Not used by this test.")),
+	...createGameWorkerClientFixture().client,
+	acknowledgeEntryFx: Effect.succeed(false),
 	saveKey: {
 		packageId,
 	},
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn: () => () => undefined,
 });
+
+/** Route admission proofs retain a real paused Worker without acquiring Pixi. */
+export const createLiveGameFn = async (): Promise<Game> => {
+	const game = createGame();
+	const scope = Effect.runSync(Scope.make());
+	const client = await Effect.runPromise(
+		Effect.gen(function* () {
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			const client = yield* createGameWorkerClientFx({
+				sessionId: crypto.randomUUID(),
+				createWorkerFn: transport.createWorkerFn,
+				open: {
+					contentKey: "route-game",
+					config: serializeGameConfigFn(game.config),
+					initial: {
+						kind: "new",
+						simpleMode: false,
+					},
+					simulation: {
+						mode: "automatic",
+						speedUpMultiplier: 25,
+						enableCheats: false,
+					},
+					persistence: {
+						kind: "none",
+					},
+				},
+			});
+			yield* Effect.promise(() =>
+				client.requestFn({
+					op: "session.activate",
+					payload: {},
+				}),
+			);
+			return client;
+		}).pipe(
+			Scope.provide(scope),
+			Effect.onError(() => Scope.close(scope, Exit.void)),
+		),
+	);
+	const disposeFx = Effect.promise(() => client.closeFn("discard")).pipe(
+		Effect.andThen(Scope.close(scope, Exit.void)),
+	);
+	return {
+		...game,
+		...client,
+		disposeFx,
+		disposeWithoutSaveFx: disposeFx,
+	};
+};
 
 export const createHarness = (
 	initialPath: string,

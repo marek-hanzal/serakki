@@ -14,7 +14,7 @@ import {
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -358,7 +358,7 @@ describe("Outcome settlement", () => {
 						] as const;
 					}),
 				);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				return {
@@ -480,7 +480,7 @@ describe("Outcome settlement", () => {
 				yield* enqueueDefaultLineFx({
 					ownerItemId: "owner-live",
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const transitions = yield* CommittedTransitionsFx;
@@ -523,7 +523,7 @@ describe("Outcome settlement", () => {
 					itemId: blocker.id,
 					revision: blocker.revision,
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				return yield* transitions.read;

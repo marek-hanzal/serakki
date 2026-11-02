@@ -1,6 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -208,40 +208,27 @@ const config = GameConfigSchema.parse({
 const transition = (
 	space: string,
 	spaceUidByInstance: Record<string, string> = {},
-): CommittedTransitionSchema.Type => ({
-	sequence: 0,
-	events: [],
-	previousRuntime: null,
-	runtime: {
-		cheats: {
-			enabled: false,
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
-		time: 720,
-		currentSpace: space,
-		defaultProductionByOwnerItemId: {},
-		items: [],
-		jobs: [],
-		jobQueue: [],
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-			...spaceUidByInstance,
-		},
+): GameViewSchema.Board => ({
+	boardEpoch: 0,
+	navigationNotice: null,
+	space,
+	spaceUid: spaceUidByInstance[space] ?? "home",
+	actors: [],
+	deliveries: [],
+	environment: {
+		atmosphereUid: null,
+		assignmentRevision: 0,
 	},
 });
+const initialBoard = transition(
+	readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+);
 
 const game = {
 	config: prepareGameConfigFn(config),
-	getTransitionSnapshotFn: () =>
-		transition(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		),
-} satisfies Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
+} satisfies Pick<GameEngine, "config">;
 
 const createApplication = () => {
 	const app = new Application();
@@ -268,27 +255,20 @@ const readTree = (root: Container): readonly Container[] => [
 	...root.children.flatMap((child) => (child instanceof Container ? readTree(child) : [])),
 ];
 
-const item = (
-	id: string,
-	location: TileActorItem["location"],
-	revision = `revision:${id}:1`,
-): TileActorItem => ({
+const item = (id: string, location: TileActorItem["location"]): TileActorItem => ({
 	id,
 	itemUid: id,
 
 	location,
 
-	primaryAction: {
-		kind: "none",
-	},
-	revision,
+	shortcutAvailable: false,
 	running: false,
 	artworkScale: 0.8,
 	material: createTestArtworkMaterial(`resource:${id}`),
 });
 
 describe("main surface", () => {
-	it("reads coherent target facts from canonical occupancy across revision and layout changes", () => {
+	it("reads coherent target facts from canonical occupancy across metadata, identity and layout changes", () => {
 		const actorStore = Effect.runSync(createMainActorStoreFx());
 		const boardFirst = item("runtime:board-first", {
 			scope: "board",
@@ -339,6 +319,7 @@ describe("main surface", () => {
 					renderFx: () => Effect.void,
 				},
 				game,
+				initialBoard,
 				palette,
 			}).pipe(Effect.provideService(MainActorStore, actorStore)),
 		);
@@ -356,7 +337,7 @@ describe("main surface", () => {
 				kind: "slot",
 				occupant: {
 					itemId: boardFirst.id,
-					revision: boardFirst.revision,
+					itemUid: boardFirst.itemUid,
 				},
 			},
 			occupant: boardFirst,
@@ -368,7 +349,7 @@ describe("main surface", () => {
 
 		const revisedFirst = {
 			...boardFirst,
-			revision: "revision:board-first:2",
+			badgeCount: 3,
 		};
 		Effect.runSync(
 			actorStore.replaceCanonicalItemsFx([
@@ -384,7 +365,32 @@ describe("main surface", () => {
 			),
 		);
 		expect(revisedFacts.occupant).toBe(revisedFirst);
-		expect(revisedFacts.stableKey).not.toBe(firstFacts.stableKey);
+		expect(revisedFacts.stableKey).toBe(firstFacts.stableKey);
+		expect(revisedFacts.commandTarget).toEqual(firstFacts.commandTarget);
+		const transformedFirst = {
+			...revisedFirst,
+			itemUid: "transformed",
+		};
+		Effect.runSync(
+			actorStore.replaceCanonicalItemsFx([
+				boardSecond,
+				boardFar,
+				transformedFirst,
+			]),
+		);
+		const transformedFacts = Effect.runSync(
+			surface.readTargetFactsFx(
+				firstPose.x + firstPose.size / 2,
+				firstPose.y + firstPose.size / 2,
+			),
+		);
+		expect(transformedFacts.stableKey).not.toBe(revisedFacts.stableKey);
+		expect(transformedFacts.commandTarget).toMatchObject({
+			occupant: {
+				itemId: boardFirst.id,
+				itemUid: "transformed",
+			},
+		});
 
 		screen.width = 900;
 		screen.height = 600;
@@ -397,8 +403,8 @@ describe("main surface", () => {
 				resizedPose.y + resizedPose.size / 2,
 			),
 		);
-		expect(resizedFacts.occupant).toBe(revisedFirst);
-		expect(resizedFacts.stableKey).not.toBe(revisedFacts.stableKey);
+		expect(resizedFacts.occupant).toBe(transformedFirst);
+		expect(resizedFacts.stableKey).not.toBe(transformedFacts.stableKey);
 
 		const nextSpaceItem = item("runtime:next-space", {
 			scope: "board",
@@ -411,7 +417,7 @@ describe("main surface", () => {
 			},
 		});
 		Effect.runSync(
-			surface.setTransitionFx(
+			surface.setBoardFx(
 				transition(
 					readSpaceInstanceIdFn({
 						spaceUid: "remote",
@@ -440,7 +446,7 @@ describe("main surface", () => {
 			).occupant,
 		).toBe(nextSpaceItem);
 		Effect.runSync(
-			surface.setTransitionFx(
+			surface.setBoardFx(
 				transition(
 					readSpaceInstanceIdFn({
 						spaceUid: "remote",
@@ -456,7 +462,7 @@ describe("main surface", () => {
 		Effect.runSync(surface.redrawFx);
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
 		Effect.runSync(
-			surface.setTransitionFx(
+			surface.setBoardFx(
 				transition(
 					readSpaceInstanceIdFn({
 						spaceUid: "remote",
@@ -470,9 +476,7 @@ describe("main surface", () => {
 			),
 		);
 		Effect.runSync(surface.redrawFx);
-		expect(Effect.runSync(surface.readTargetFactsFx(1, 1)).commandTarget.kind).toBe(
-			"unsupported",
-		);
+		expect(Effect.runSync(surface.readTargetFactsFx(1, 1)).commandTarget).toBeNull();
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 512 + 1)).target).toBeNull();
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
 		expect(
@@ -539,6 +543,7 @@ describe("main surface", () => {
 				application,
 				dropFeedback,
 				game,
+				initialBoard,
 				palette,
 			}).pipe(
 				Effect.provideService(MainActorStore, Effect.runSync(createMainActorStoreFx())),

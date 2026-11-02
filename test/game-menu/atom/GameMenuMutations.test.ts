@@ -1,23 +1,20 @@
 import { scheduleTask } from "@effect/atom-react";
-import { Cause, Deferred, Effect, Exit } from "effect";
+import { Cause, Deferred, Effect, Exit, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import type { Game } from "~/installed-game/type/Game";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
-import { testGameRead } from "~test/support/testGameRead";
-import { testGameRuntime } from "~test/support/testGameRuntime";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
+const releases: Deferred.Deferred<void>[] = [];
 const failStop = vi.fn<Game["failStopFn"]>();
 
 afterEach(() => {
+	for (const release of releases.splice(0)) Effect.runSync(Deferred.succeed(release, undefined));
 	for (const registry of registries.splice(0)) registry.dispose();
 	failStop.mockReset();
 	vi.restoreAllMocks();
@@ -32,36 +29,12 @@ const makeRegistry = () => {
 	return registry;
 };
 
-const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void): Game => ({
-	diagnosticSessionId: crypto.randomUUID(),
-	directory: {
-		packageId: "package:menu",
-		contentHash: "content:menu",
-		title: "Menu game",
-		version: "1.0",
-		serakki: "1.0",
-		projectRevision: 1,
-		source: "user",
-	},
-	config: prepareGameConfigFn(testGameDirectoryConfig),
-	saveKey: {
-		packageId: "package:menu",
-	},
-	manualSaveFx: explicitSaveFx,
-	listSavesFx: Effect.succeed([]),
-	prepareRestoreFx: () => Effect.succeed(Effect.void),
-	disposeFx: Effect.void,
-	disposeWithoutSaveFx: Effect.void,
-	flushSaveFx: Effect.die("Lifecycle flushSaveFx must not own an explicit UI save."),
-	resources: [],
-	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
-	failStopFn: failStop,
-	readFn: testGameRead,
-	runFn: () => Promise.reject(new Error("Not used by this test.")),
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn: () => () => undefined,
-});
+const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void): Game =>
+	createInstalledGameFixture({
+		manualSaveFx: explicitSaveFx,
+		flushSaveFx: Effect.die("Lifecycle flushSaveFx must not own an explicit UI save."),
+		failStopFn: failStop,
+	}).game;
 
 const runCommand = <Value, Error, Input>(
 	registry: AtomRegistry.AtomRegistry,
@@ -79,11 +52,15 @@ const runCommand = <Value, Error, Input>(
 describe("game menu command atoms", () => {
 	it("replaces one Game command owner without leaking its save into the next Game", async () => {
 		const entered = Effect.runSync(Deferred.make<void>());
-		const interrupted = Effect.runSync(Deferred.make<void>());
+		const release = Effect.runSync(Deferred.make<void>());
+		const settled = Effect.runSync(Deferred.make<void>());
+		const interruptedFn = vi.fn();
+		releases.push(release);
 		const firstGame = createGame(
 			Deferred.succeed(entered, undefined).pipe(
-				Effect.andThen(Effect.never),
-				Effect.onInterrupt(() => Deferred.succeed(interrupted, undefined)),
+				Effect.andThen(Deferred.await(release)),
+				Effect.tap(() => Deferred.succeed(settled, undefined)),
+				Effect.onInterrupt(() => Effect.sync(interruptedFn)),
 			),
 		);
 		const secondSave = vi.fn();
@@ -97,14 +74,17 @@ describe("game menu command atoms", () => {
 		const secondAtom = gameMenuCommandAtom(secondGame);
 		registry.mount(secondAtom);
 		unmountFirst();
-		await Effect.runPromise(Deferred.await(interrupted));
-		expect(registry.getNodes().has(firstAtom)).toBe(false);
+		await vi.waitFor(() => expect(registry.getNodes().has(firstAtom)).toBe(false));
+		expect(interruptedFn).not.toHaveBeenCalled();
 		expect(await runCommand(registry, secondAtom, "save")).toMatchObject(
 			Exit.succeed({
 				command: "save",
 				exit: Exit.succeed(undefined),
 			}),
 		);
+		Effect.runSync(Deferred.succeed(release, undefined));
+		await Effect.runPromise(Deferred.await(settled));
+		expect(interruptedFn).not.toHaveBeenCalled();
 		expect(secondSave).toHaveBeenCalledOnce();
 		expect(failStop).not.toHaveBeenCalled();
 	});
@@ -160,12 +140,12 @@ describe("game menu command atoms", () => {
 
 		expect(exit).toEqual(Exit.failCause(mixedCause));
 		expect(failStop).toHaveBeenCalledOnce();
-		expect(failStop).toHaveBeenCalledWith("ui", mixedCause);
+		expect(failStop).toHaveBeenCalledWith("presentation", mixedCause);
 	});
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(Layer.empty));
 	RendererRuntime.runSync(Effect.void);
 });
 

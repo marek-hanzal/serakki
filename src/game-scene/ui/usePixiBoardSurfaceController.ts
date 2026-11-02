@@ -65,8 +65,11 @@ export const usePixiBoardSurfaceController = ({
 		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {
 			activateItemFn({
 				kind: intent === "fill-default-line-queue" ? "fill" : "enqueue",
-				ownerItemId: item.id,
-				ownerRevision: item.revision,
+				item: {
+					itemId: item.id,
+					itemUid: item.itemUid,
+					location: item.location,
+				},
 				onOpenFx: openItemDetailFx({
 					itemId: item.id,
 					origin,

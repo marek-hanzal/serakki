@@ -1,5 +1,4 @@
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext } from "@effect/atom-react";
@@ -11,7 +10,7 @@ import {
 	Outlet,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Effect } from "effect";
 import {
 	act,
 	Component,
@@ -35,13 +34,8 @@ import * as GameMenuDialogModule from "~/game-menu/ui/GameMenuDialog";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { RoutedGameMenu as GameMenu } from "~/game-menu/ui/RoutedGameMenu";
 import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
-import type { GameSession } from "~/game-session/type/GameSession";
 import type { Game } from "~/installed-game/type/Game";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
-import { testGameRead } from "~test/support/testGameRead";
-import { testGameRuntime } from "~test/support/testGameRuntime";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { motionTestRuntime } from "~test/ui/support/motionReactMock";
 
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
@@ -66,7 +60,7 @@ const deferred = () => {
 };
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const sessions: GameSession[] = [];
+const sessions: Game[] = [];
 const viewTransitionStartPhases: Array<string | null> = [];
 
 class MenuFailureBoundary extends Component<
@@ -105,56 +99,36 @@ const gameSnapshots = {
 	},
 } as const;
 
-const createGame = (
-	flushSaveFx: Game["flushSaveFx"] = Effect.void,
-	cheatEnabled = false,
-): Game => ({
-	diagnosticSessionId: crypto.randomUUID(),
-	directory: {
-		packageId: "package:menu",
-		contentHash: "content:menu",
-		title: "Menu game",
-		version: "1.0",
-		serakki: "1.0",
-		projectRevision: 1,
-		source: "user",
-	},
-	config: prepareGameConfigFn(testGameDirectoryConfig),
-	saveKey: {
-		packageId: "package:menu",
-	},
-	manualSaveFx: flushSaveFx,
-	listSavesFx: Effect.succeed([]),
-	prepareRestoreFx: () => Effect.succeed(Effect.void),
-	disposeFx: Effect.void,
-	disposeWithoutSaveFx: Effect.void,
-	flushSaveFx,
-	resources: [],
-	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(
-		makeTestGameTransitionFieldsFx({
-			...testGameRuntime,
-			cheats: cheatEnabled ? gameSnapshots.enabled.cheats : gameSnapshots.disabled.cheats,
-		}),
-	),
-	readFn: testGameRead,
-	runFn: () => Promise.reject(new Error("Not used by this test.")),
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn: () => () => undefined,
-});
-
-const createLiveGameFn = async (listSavesFx: Game["listSavesFx"]): Promise<Game> => {
-	const game = createGame();
-	const session = await createTestGameSession({
-		config: game.config,
-		tickIntervalMs: 60_000,
+const createGame = (flushSaveFx: Game["flushSaveFx"] = Effect.void, cheatEnabled = false): Game => {
+	const fixture = createInstalledGameFixture({
+		manualSaveFx: flushSaveFx,
+		flushSaveFx,
+		directory: {
+			packageId: "package:menu",
+			contentHash: "content:menu",
+			title: "Menu game",
+			version: "1.0",
+			serakki: "1.0",
+			projectRevision: 1,
+			source: "user",
+		},
+		saveKey: {
+			packageId: "package:menu",
+		},
 	});
-	sessions.push(session);
-	return {
-		...game,
-		...session,
+	fixture.publishStatusFn({
+		...fixture.game.getStatusFn(),
+		cheats: cheatEnabled ? gameSnapshots.enabled.cheats : gameSnapshots.disabled.cheats,
+	});
+	return fixture.game;
+};
+const createLiveGameFn = async (listSavesFx: Game["listSavesFx"]): Promise<Game> => {
+	const game = {
+		...createGame(),
 		listSavesFx,
 	};
+	sessions.push(game);
+	return game;
 };
 
 beforeEach(() => {
@@ -628,9 +602,8 @@ describe("GameMenu", () => {
 			await act(async () => buttonByText(container, "Main Menu").click());
 			expect(caughtFn).toHaveBeenCalledOnce();
 			expect(caughtFn.mock.calls[0][0]).toBe(cause);
-			if (fatal) expect(failStopFn).toHaveBeenCalledExactlyOnceWith("ui", cause);
+			if (fatal) expect(failStopFn).toHaveBeenCalledExactlyOnceWith("presentation", cause);
 			else expect(failStopFn).not.toHaveBeenCalled();
-			expect(game.getFatalErrorFn()?.cause ?? null).toBe(fatal ? cause : null);
 			expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
 		},
 	);
@@ -733,14 +706,11 @@ describe("GameMenu", () => {
 					}),
 				),
 			);
-			expect(failStopFn).toHaveBeenCalledExactlyOnceWith("ui", cause);
-			expect(game.getFatalErrorFn()?.cause).toBe(cause);
+			expect(failStopFn).toHaveBeenCalledExactlyOnceWith("presentation", cause);
 			expect(caughtFn).toHaveBeenCalledOnce();
 			expect(caughtFn.mock.calls[0][0]).toBe(cause);
 			expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
 			expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
-			const exit = await Effect.runPromiseExit(game.runFx(Effect.succeed("running")));
-			expect(Exit.isFailure(exit)).toBe(true);
 		},
 	);
 
@@ -821,7 +791,7 @@ describe("GameMenu", () => {
 		expect(loadFn).toHaveBeenCalledExactlyOnceWith("manual");
 		expect(caughtFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
-		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+		expect(game.getStatusFn().lifecycle).toBe("active");
 		await act(async () => buttonByText(container, "Back to menu").click());
 		expect(container.querySelector('[data-ui="GameSaveMenu"]')).toBeNull();
 		const menuStatus = container.querySelector('[data-ui="GameMenuStatus"]');
@@ -854,11 +824,7 @@ describe("GameMenu", () => {
 			expect(caughtFn.mock.calls[0][0]).toBe(cause);
 			expect(document.querySelector('[data-ui="GameSaveMenu"]')).toBeNull();
 			if (fatal) {
-				expect(failStopFn).toHaveBeenCalledExactlyOnceWith("ui", cause);
-				expect(game.getFatalErrorFn()?.cause).toBe(cause);
-				expect(Exit.isFailure(await Effect.runPromiseExit(game.runFx(Effect.void)))).toBe(
-					true,
-				);
+				expect(failStopFn).toHaveBeenCalledExactlyOnceWith("presentation", cause);
 			} else {
 				expect(failStopFn).not.toHaveBeenCalled();
 				expect(game.getFatalErrorFn()).toBeNull();

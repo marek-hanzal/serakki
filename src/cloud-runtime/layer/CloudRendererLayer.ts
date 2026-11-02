@@ -11,8 +11,7 @@ import { Clipboard } from "~/clipboard/service/Clipboard";
 import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardFx";
 import { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
-import { TickClockFx } from "~/game-tick/context/TickClockFx";
-import { createMyViewportTickClockFx } from "~/my/fx/createMyViewportTickClockFx";
+import { MyViewportMinimumWidth } from "~/my/constant/MyViewportMinimumWidth";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -29,9 +28,8 @@ const BrowserHostLayer = Layer.mergeAll(
 		writeFx: () => Effect.void,
 	}),
 	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
-	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx),
+	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx(MyViewportMinimumWidth)),
 	Layer.effect(Clipboard, createBrowserClipboardFx),
-	Layer.effect(TickClockFx, createMyViewportTickClockFx()),
 );
 /** The cloud document installs shared Game and Studio capabilities once; routes borrow child sessions. */
 export const CloudRendererLayer = (

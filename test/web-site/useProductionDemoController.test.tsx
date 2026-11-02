@@ -6,16 +6,10 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useProductionDemoController } from "~/production-demo/ui/useProductionDemoController";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { startFx } from "~/game-start/fx/startFx";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
+import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {
@@ -110,156 +104,197 @@ it("interrupts retired startup and records a disposal defect without updating un
 	);
 });
 
-it("confirms the exact Production start once per committed batch, independently of its Line UID", async () => {
-	const base = createJobTestConfig();
-	const config = prepareGameConfigFn(
-		GameConfigSchema.parse({
-			...base,
-			items: {
-				...base.items,
-				forge: {
-					...base.items.forge,
-					lines: base.items.forge.lines.map((line) => ({
-						...line,
-						uid: "line-start",
-						input: [],
-					})),
-					production: {
-						maxQueueSize: 2,
-						lines: [
-							{
-								uid: "production:workshop",
-								lineUid: "line-start",
-								runtimeMs: 0,
-								show: "condition:always",
-								hide: "condition:never",
-								ui: "default",
-								default: false,
+it("responds once to the exact watched Production's cosmetic starts and never replays reset history", async () => {
+	const fixture = createGameEngineFixture();
+	const { game } = fixture;
+	fixture.requestFn
+		.mockResolvedValueOnce({
+			readSequence: 0,
+			value: {
+				kind: "ready",
+				claims: [],
+				board: {
+					boardEpoch: 1,
+					navigationNotice: null,
+					space: "home",
+					spaceUid: "home",
+					actors: [
+						{
+							id: "owner",
+							itemUid: "forge",
+							position: {
+								x: 0,
+								y: 0,
 							},
-						],
+							materialUid: "asset-water",
+							running: false,
+							shortcutAvailable: false,
+						},
+					],
+					deliveries: [],
+					environment: {
+						atmosphereUid: null,
+						assignmentRevision: 0,
 					},
 				},
 			},
-			spaces: base.spaces.map((space) =>
-				space.uid === "home"
-					? {
-							...space,
-							board: [
-								{
-									itemUid: "forge",
-									x: 0,
-									y: 0,
-								},
-								{
-									itemUid: "forge",
-									x: 1,
-									y: 0,
-								},
-							],
-						}
-					: space,
-			),
-		}),
-	);
-	const session = await createTestGameSession({
-		config,
-		tickIntervalMs: 60_000,
-		startPaused: true,
-	});
-	const { game } = Effect.runSync(
-		createGameEngineResourceFx({
-			...session,
-			config,
-			resources: [],
-			getResourceUrlFn: (uid) => uid,
-		}),
-	);
-	await session.runFn(startFx());
-	const [owner, other] = game.getSnapshotFn().items.filter((item) => item.item.uid === "forge");
-	if (owner === undefined || other === undefined)
-		throw new Error("Expected both workshop owners.");
+		} satisfies GameWorkerProtocolSchema.Value<"board.read">)
+		.mockResolvedValueOnce({
+			statusRevision: 0,
+			lifecycle: "active",
+			playback: game.getStatusFn().playback,
+			persistence: game.getStatusFn().persistence,
+		});
 	const closedFn = vi.fn();
 	operationFx = Effect.succeed({
 		game,
-		closeFx: game.disposeWithoutSaveFx.pipe(
-			Effect.orDie,
-			Effect.ensuring(Effect.sync(closedFn)),
-		),
+		closeFx: Effect.sync(closedFn),
 	});
 	const onStartFn = vi.fn();
+	let output: useProductionDemoController.Output | undefined;
 	const Probe = () => {
-		useProductionDemoController({
+		output = useProductionDemoController({
 			onStartFn,
 		});
 		return null;
 	};
 	const root = createRoot(document.createElement("div"));
-	const executionUid = readItemLineUseUidFn({
-		type: "production",
-		uid: "production:workshop",
-	});
+	const line: GameViewSchema.DetailLine = {
+		executionUid: "opaque:workshop",
+		productionUid: "production:workshop",
+		lineUid: "line-start",
+		enabled: true,
+		runtimeMs: 0,
+		selectedDefault: false,
+		materialVisualAvailable: true,
+		queueReady: true,
+		playReady: true,
+		controls: {
+			canSelectDefault: true,
+			canCancel: false,
+			canClear: false,
+			canRemoveLast: false,
+		},
+		work: {
+			status: "idle",
+			queuedCount: 0,
+		},
+		inputs: [],
+	};
+	const detail = {
+		...createDetailProjectionFn("forge", "owner"),
+		lines: [
+			line,
+		],
+	};
+	const start: GameViewSchema.Hint = {
+		kind: "production-started",
+		sequence: 1,
+		space: "home",
+		ownerItemId: "owner",
+		executionUid: line.executionUid,
+	};
 	try {
 		await act(async () => root.render(<Probe />));
-		const rejected = await Effect.runPromiseExit(
-			game.runFx(
-				startLineFx({
-					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line-start",
-					}),
-				}),
+		expect(output?.target).toMatchObject({
+			itemId: "owner",
+			watchId: 1,
+		});
+		expect(fixture.requestFn.mock.calls.map(([request]) => request.op)).toEqual([
+			"board.read",
+			"session.activate",
+		]);
+		expect(game.setPauseReasonFn).toHaveBeenLastCalledWith("board", false);
+		await act(async () =>
+			fixture.publishViewFn({
+				...game.getViewFn().view,
+				detail,
+				hints: [
+					{
+						...start,
+						ownerItemId: "other",
+					},
+					{
+						...start,
+						executionUid: "unrelated",
+					},
+				],
+			}),
+		);
+		expect(onStartFn).not.toHaveBeenCalled();
+		// Completed zero-duration Jobs are absent; the bounded hint is the only transient receipt.
+		await act(async () =>
+			fixture.publishViewFn({
+				...game.getViewFn().view,
+				detail,
+				hints: [
+					start,
+					{
+						...start,
+						sequence: 2,
+					},
+				],
+			}),
+		);
+		expect(onStartFn).toHaveBeenCalledTimes(1);
+		await act(async () =>
+			fixture.publishViewFn(
+				{
+					...game.getViewFn().view,
+					hints: [
+						start,
+					],
+				},
+				"reset",
 			),
 		);
-		expect(rejected._tag).toBe("Failure");
-		expect(onStartFn).not.toHaveBeenCalled();
-		await game.runFn(
-			enqueueLineFx({
-				ownerItemId: other.id,
-				executionUid,
-			}),
-		);
-		await game.runFn(
-			advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			}),
-		);
-		expect(onStartFn).not.toHaveBeenCalled();
-		await game.runFn(
-			enqueueLineFx({
-				ownerItemId: owner.id,
-				executionUid,
-			}),
-		);
-		await game.runFn(
-			enqueueLineFx({
-				ownerItemId: owner.id,
-				executionUid,
-			}),
-		);
-		expect(onStartFn).not.toHaveBeenCalled();
-		await game.runFn(
-			advanceRuntimeElapsedFx({
-				elapsedMs: 200,
-			}),
-		);
-		expect(game.getSnapshotFn().jobs).toEqual([]);
-		expect(game.getSnapshotFn().jobQueue).toEqual([]);
 		expect(onStartFn).toHaveBeenCalledTimes(1);
-		await game.runFn(
-			enqueueLineFx({
-				ownerItemId: owner.id,
-				executionUid,
-			}),
-		);
-		await game.runFn(
-			advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+		await act(async () =>
+			fixture.publishViewFn({
+				...game.getViewFn().view,
+				hints: [
+					{
+						...start,
+						sequence: 3,
+					},
+				],
 			}),
 		);
 		expect(onStartFn).toHaveBeenCalledTimes(2);
+		const retainedCanSubmitFn = output?.canSubmitFn;
+		expect(
+			retainedCanSubmitFn?.({
+				ownerItemId: "owner",
+				executionUid: line.executionUid,
+			}),
+		).toBe(true);
+		await act(async () =>
+			fixture.publishDetailFn({
+				...detail,
+				lines: [
+					{
+						...line,
+						enabled: false,
+					},
+				],
+			}),
+		);
+		expect(
+			retainedCanSubmitFn?.({
+				ownerItemId: "owner",
+				executionUid: line.executionUid,
+			}),
+		).toBe(false);
+		await act(async () => root.unmount());
+		expect(
+			retainedCanSubmitFn?.({
+				ownerItemId: "owner",
+				executionUid: line.executionUid,
+			}),
+		).toBe(false);
 	} finally {
 		await act(async () => root.unmount());
 	}
+	expect(game.setPauseReasonFn).toHaveBeenLastCalledWith("board", true);
 	expect(closedFn).toHaveBeenCalledOnce();
 });

@@ -119,7 +119,11 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 			replaceResourceFn,
 		},
 		lifecycle: {
-			readTickTimeFn: async () => performance.now(),
+			readSimulationPauseFn: async () => ({
+				revision: 0,
+				paused: false,
+			}),
+			onSimulationPauseFn: () => () => undefined,
 			onCloseFailedFn: () => () => undefined,
 		},
 	});

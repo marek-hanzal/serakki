@@ -7,8 +7,6 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
-import { TickClockFx } from "~/game-tick/context/TickClockFx";
-import { createElectronTickClockFx } from "~/game-tick/fx/createElectronTickClockFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
@@ -63,10 +61,6 @@ const NativeHostLayer = Layer.mergeAll(
 		createElectronPlatformIdentityFx(() => window.serakki.platform),
 	),
 	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
-	Layer.effect(
-		TickClockFx,
-		createElectronTickClockFx(() => window.serakki.lifecycle),
-	),
 	Layer.effect(
 		RendererLifecycle,
 		createRendererLifecycleFx(() => window.serakki.lifecycle),

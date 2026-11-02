@@ -8,6 +8,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
 import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
@@ -33,8 +34,7 @@ const boardState = vi.hoisted(
 			typeof vi.fn<
 				(command: {
 					kind: string;
-					ownerItemId: string;
-					ownerRevision: string;
+					item: GameWorkerProtocolSchema.BoardItem;
 					onOpenFx: Effect.Effect<void>;
 				}) => void
 			>
@@ -267,10 +267,7 @@ describe("PixiBoardSurface", () => {
 					y: 0,
 				},
 			},
-			primaryAction: {
-				kind: "none",
-			},
-			revision: "revision:producer:running",
+			shortcutAvailable: false,
 			running: true,
 			artworkScale: 0.8,
 			material: createTestArtworkMaterial("resource:producer"),
@@ -288,8 +285,11 @@ describe("PixiBoardSurface", () => {
 			const command = boardState.enqueueLine.mock.calls[index]?.[0];
 			expect(command).toMatchObject({
 				kind,
-				ownerItemId: producer.id,
-				ownerRevision: producer.revision,
+				item: {
+					itemId: producer.id,
+					itemUid: producer.itemUid,
+					location: producer.location,
+				},
 			});
 			await Effect.runPromise(command.onOpenFx);
 		}

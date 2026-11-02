@@ -1,3 +1,8 @@
+import { afterEach, vi } from "vitest";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+afterEach(() => vi.unstubAllGlobals());
 import { Cause, Effect, Exit, Layer, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -8,6 +13,7 @@ import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineR
 import { failedCreationProject as project } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
 
 const HostLayer = Layer.mergeAll(
+	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,
@@ -71,6 +77,8 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 		"joins retained game disposal after a fatal replacement failure before creating any successor",
 		() =>
 			Effect.gen(function* () {
+				const transport = yield* createGameWorkerTransportFixtureFx();
+				vi.stubGlobal("Worker", transport.Worker);
 				const cause = Cause.combine(
 					Cause.fail(new Error("Disposal rejected")),
 					Cause.die(new Error("Disposal defect")),
@@ -122,7 +130,7 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 				expect(yield* SubscriptionRef.get(owner.state)).toEqual({
 					type: "idle",
 				});
-			}),
+			}).pipe(Effect.scoped),
 	);
 
 	it.effect("propagates pure acquisition interruption without publishing a retryable error", () =>
@@ -143,6 +151,8 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 
 	it.effect("keeps shutdown best effort only for an isolated typed disposal rejection", () =>
 		Effect.gen(function* () {
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
 			for (const cause of [
 				Cause.fail(new Error("Disposal rejected")),
 				Cause.combine(
@@ -186,6 +196,6 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 					type: "idle",
 				});
 			}
-		}),
+		}).pipe(Effect.scoped),
 	);
 });

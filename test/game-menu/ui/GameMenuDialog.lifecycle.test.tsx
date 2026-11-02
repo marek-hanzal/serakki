@@ -5,18 +5,16 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
 
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
-import type { GameSession } from "~/game-session/type/GameSession";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import type { PlayableGame } from "~/playable-game/type/PlayableGame";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const sessions: GameSession[] = [];
+const sessions: PlayableGame[] = [];
 afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
@@ -26,10 +24,7 @@ afterEach(async () => {
 });
 
 const createGameFn = async () => {
-	const game = await createTestGameSession({
-		config: prepareGameConfigFn(testGameDirectoryConfig),
-		tickIntervalMs: 60_000,
-	});
+	const { game } = createGameEngineFixture();
 	sessions.push(game);
 	return game;
 };
@@ -43,7 +38,7 @@ const renderDialogFn = async () => {
 		game,
 	}: {
 		readonly phase: Exclude<GameMenuControl.Phase, "closed">;
-		readonly game: GameSession;
+		readonly game: PlayableGame;
 	}) => {
 		const controller = useGameMenuDialogController({
 			phase,
@@ -56,7 +51,7 @@ const renderDialogFn = async () => {
 			</div>
 		);
 	};
-	const Shell = ({ game }: { readonly game: GameSession }) => {
+	const Shell = ({ game }: { readonly game: PlayableGame }) => {
 		menu = useGameMenuControl();
 		return (
 			<main

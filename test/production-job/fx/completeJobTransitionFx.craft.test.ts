@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import {
 	runCraft,
@@ -51,7 +51,7 @@ describe("craft job completion transition", () => {
 						uid: "line:craft:reserve",
 					}),
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return yield* readRuntimeFx();
@@ -114,7 +114,7 @@ describe("craft job completion transition", () => {
 						uid: "line:craft:ordered-outcome",
 					}),
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return yield* readRuntimeFx();

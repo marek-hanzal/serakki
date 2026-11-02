@@ -1,6 +1,7 @@
-import { Clock, Context, type Effect } from "effect";
+import { Clock, Context, Effect } from "effect";
 
-/** Session-only elapsed time; desktop hosts exclude system sleep and screen lock. */
+/** Local monotonic pacing only; elapsed real time never becomes simulation debt. */
 export const TickClockFx = Context.Reference<Effect.Effect<number>>("TickClockFx", {
-	defaultValue: () => Clock.currentTimeMillis,
+	defaultValue: () =>
+		Clock.monotonicTimeNanos.pipe(Effect.map((nanos) => Number(nanos) / 1_000_000)),
 });

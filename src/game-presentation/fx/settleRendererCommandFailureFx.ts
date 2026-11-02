@@ -27,7 +27,7 @@ export const settleRendererCommandFailureFx = Effect.fn("settleRendererCommandFa
 		if (Option.isSome(failure)) {
 			return yield* onFailureFx(failure.value);
 		}
-		game.failStopFn("ui", cause);
+		game.failStopFn("presentation", cause);
 		yield* setFatalCauseFx(cause);
 		return yield* Effect.failCause(cause);
 	},

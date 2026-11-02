@@ -1,7 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { Exit } from "effect";
+import { Effect, Exit } from "effect";
 import { RegistryContext } from "@effect/atom-react";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
@@ -13,6 +13,7 @@ import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContex
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 const errorMessageFn = (error: unknown) =>
@@ -69,7 +70,9 @@ export const useCheatItemSpotlightController = ({
 	const spawn = use(CheatItemSpawnContext);
 	if (spawn === null) throw new Error("CheatItemSpawnProvider is not mounted.");
 	const items = useMemo(() => {
-		const exit = game.readFn(readCheatItemCatalogFx());
+		const exit = Effect.runSyncExit(
+			readCheatItemCatalogFx().pipe(Effect.provideService(GameConfigFx, game.config)),
+		);
 		if (Exit.isFailure(exit)) throw exit.cause;
 		return exit.value.map(({ itemUid, sourceResourceUid, title }) => ({
 			itemUid,
@@ -91,7 +94,7 @@ export const useCheatItemSpotlightController = ({
 			phase: AtomRef.make<"closed" | "closed-pending" | "open">("closed"),
 		}),
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 		],
 	);
 	useLayoutEffect(() => {
@@ -135,7 +138,7 @@ export const useCheatItemSpotlightController = ({
 			owner.active &&
 			!game.presentation.isRetiredFn() &&
 			(alwaysAvailable || registry.get(CheatAvailabilityAtom)) &&
-			game.getSnapshotFn().cheats.enabled,
+			game.getStatusFn().cheats.enabled,
 		[
 			owner,
 			alwaysAvailable,
@@ -204,7 +207,7 @@ export const useCheatItemSpotlightController = ({
 		const unsubscribeMenuFn = subscribeMenuFn(preemptFn);
 		const unsubscribeDetailFn = subscribeDetailFn(preemptFn);
 		const unsubscribeAvailabilityFn = registry.subscribe(CheatAvailabilityAtom, preemptFn);
-		const unsubscribeGameFn = game.subscribeFn(preemptFn);
+		const unsubscribeGameFn = game.subscribeStatusFn(preemptFn);
 		const unsubscribePresentationFn = game.presentation.subscribeFn(preemptFn);
 		preemptFn();
 		return () => {

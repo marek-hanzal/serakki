@@ -27,6 +27,8 @@ export namespace RuntimeStoreFx {
 				Error,
 				Requirements
 			>,
+			/** Optional admission under the write lock; accepted draft and assignment settle atomically. */
+			onCommitFn?: () => boolean,
 		) => Effect.Effect<Result, Error, Requirements>;
 	}
 }

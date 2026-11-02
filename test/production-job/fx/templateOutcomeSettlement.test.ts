@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
@@ -57,7 +57,7 @@ it("commits a production template reset without resurrecting captured reserved m
 			expect(
 				(yield* readRuntimeFx()).items.some((item) => item.location.scope === "reserved"),
 			).toBe(true);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 5000,
 			});
 			const runtime = yield* readRuntimeFx();

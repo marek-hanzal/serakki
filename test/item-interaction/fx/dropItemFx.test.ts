@@ -18,9 +18,12 @@ describe("readDropItemPreviewFx / preview", () => {
 					location: sourceLocation,
 				});
 				return yield* readDropItemPreviewFx({
-					sourceItemId: source.id,
-					sourceRevision: "revision:stale",
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: "revision:stale",
+						location: sourceLocation,
+					},
 					target: {
 						kind: "slot",
 						location: emptyLocation,

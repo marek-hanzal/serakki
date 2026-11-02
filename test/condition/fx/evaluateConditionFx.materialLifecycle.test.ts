@@ -13,7 +13,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
 	inputRuntimeTestConfig,
 	sourceLocation,
@@ -181,7 +181,7 @@ it.each([
 						.scope,
 				).toBe("delivery");
 				yield* checkPresenceFx(true);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,
 				});
 				expect(
@@ -190,7 +190,7 @@ it.each([
 				).toBe("input");
 				yield* checkPresenceFx(true);
 				yield* enqueueLineFx(target);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const running = yield* readRuntimeFx();
@@ -199,7 +199,7 @@ it.each([
 					mode === "consume" ? "job" : "reserved",
 				);
 				yield* checkPresenceFx(true);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,
 				});
 				const completed = yield* readRuntimeFx();

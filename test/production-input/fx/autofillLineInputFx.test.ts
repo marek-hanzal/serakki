@@ -11,7 +11,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
 	inputRuntimeTestConfig,
 	workshopLocation,
@@ -119,7 +119,7 @@ it("targets only the clicked reserve slot, accounts for incoming stock and settl
 			const beforeRetry = yield* readRuntimeFx();
 			expect(yield* autofillLineInputFx(target)).toBe(0);
 			expect(yield* readRuntimeFx()).toEqual(beforeRetry);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 2000,
 			});
 			const settled = yield* readRuntimeFx();
@@ -153,7 +153,7 @@ it("tops up a partly buffered slot without overfilling or claiming its sibling",
 					inputIndex: 0,
 				}),
 			).toBe(1);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 2000,
 			});
 			for (const x of [
@@ -187,7 +187,7 @@ it("tops up a partly buffered slot without overfilling or claiming its sibling",
 					inputIndex: 0,
 				}),
 			).toBe(0);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 2000,
 			});
 			const settled = yield* readRuntimeFx();
@@ -221,11 +221,11 @@ it("rejects a fill click once its line has started, preserving committed materia
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx(7);
 			yield* autofillLineInputsFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 2000,
 			});
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const before = yield* readRuntimeFx();

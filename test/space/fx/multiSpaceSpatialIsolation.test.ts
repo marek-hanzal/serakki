@@ -67,9 +67,12 @@ describe("multi-space spatial isolation", () => {
 
 				const before = yield* readRuntimeFx();
 				const swapped = yield* dropItemFx({
-					sourceItemId: movable.id,
-					sourceRevision: movable.revision,
-					sourceLocation: movable.location,
+					kind: "exact",
+					source: {
+						itemId: movable.id,
+						revision: movable.revision,
+						location: movable.location,
+					},
 					target: {
 						kind: "slot",
 						location: remote.location,

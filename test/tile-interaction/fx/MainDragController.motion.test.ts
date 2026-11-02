@@ -166,7 +166,7 @@ describe("main drag controller: motion", () => {
 		);
 		const completedInstantRun = {
 			...item,
-			revision: "revision:log:instant-complete",
+			badgeCount: 1,
 			running: false,
 		} satisfies TileActorItem;
 

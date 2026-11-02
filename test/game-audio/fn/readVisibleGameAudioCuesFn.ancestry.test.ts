@@ -167,8 +167,11 @@ it("captures nested input ancestry before removal without requiring that identit
 			const initial = yield* readFx;
 			const payload = initial.runtime.items.find(({ id }) => id === "payload-live")!;
 			yield* removeCheatItemFx({
-				itemId: payload.id,
-				revision: payload.revision,
+				kind: "exact",
+				item: {
+					itemId: payload.id,
+					revision: payload.revision,
+				},
 			});
 			return {
 				transition: yield* readFx,

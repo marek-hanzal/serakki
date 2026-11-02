@@ -8,7 +8,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
@@ -147,7 +147,7 @@ describe("clearItemJobQueueFx", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const prepared = yield* prepareBlockedReserveQueueFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 400,
 				});
 				const buffered = yield* readRuntimeFx();
@@ -189,7 +189,7 @@ describe("clearItemJobQueueFx", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const prepared = yield* prepareBlockedReserveQueueFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const outbound = yield* readRuntimeFx();
@@ -197,7 +197,7 @@ describe("clearItemJobQueueFx", () => {
 					ownerItemId: prepared.owner.id,
 				});
 				const returning = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 300,
 				});
 				return {
@@ -277,7 +277,7 @@ it("keeps shared line material until its final queued request is cancelled", () 
 					uid: "line:forge:run",
 				}),
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const before = yield* readRuntimeFx();

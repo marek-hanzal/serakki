@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Clock, Deferred, Effect, SubscriptionRef } from "effect";
+import { Deferred, Effect, SubscriptionRef } from "effect";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -18,10 +18,7 @@ it.each([
 	"rejects MCP Board admission during %s replacement without running an already-open Board",
 	async (phase) => {
 		const gate = Deferred.makeUnsafe<void>();
-		const fixture = await createFixtureFn(
-			Clock.currentTimeMillis,
-			phase === "open" ? undefined : gate,
-		);
+		const fixture = await createFixtureFn(phase === "open" ? undefined : gate);
 		try {
 			if (phase === "open") fixture.blockFn();
 			fixture.requestFn({
@@ -96,7 +93,7 @@ it.each([
 			isServer: false,
 		});
 		await router.load();
-		const fixture = await createFixtureFn(Clock.currentTimeMillis, gate, router);
+		const fixture = await createFixtureFn(gate, router);
 		try {
 			const first = SubscriptionRef.getUnsafe(fixture.owner.state);
 			if (first.type !== "ready") throw Error("Missing first Board.");

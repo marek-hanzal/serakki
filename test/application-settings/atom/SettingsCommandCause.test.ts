@@ -36,6 +36,7 @@ beforeAll(() =>
 			Layer.succeed(RendererLifecycle, {
 				requestCloseFx: Effect.suspend(() => requestCloseFx),
 				waitUntilVisibleFx: Effect.succeed(0),
+				subscribeSimulationPauseFx: () => Effect.void,
 				subscribeSystemPauseFx: () => Effect.void,
 				subscribeCloseFailuresFx: () => Effect.void,
 			}),

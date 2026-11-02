@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { Effect, Fiber, SubscriptionRef } from "effect";
+import { Deferred, Effect, Fiber, SubscriptionRef } from "effect";
 import { expect, it } from "@effect/vitest";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -13,12 +13,23 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 
+import { afterEach, vi } from "vitest";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+
+afterEach(() => vi.unstubAllGlobals());
+
 it.effect(
 	"records the interrupted native step without a false completion and isolates progress observer defects",
 	() =>
 		Effect.gen(function* () {
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
+			const captureEntered = yield* Deferred.make<void>();
 			const records: DiagnosticRecordSchema.Type[] = [];
 			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					yield* createHttpProjectResourceUrlsFx({
@@ -56,7 +67,10 @@ it.effect(
 			yield* owner.syncFx(project);
 			const state = yield* SubscriptionRef.get(owner.state);
 			if (state.type !== "ready") throw new Error("Board unavailable");
-			const unregisterFn = owner.registerSceneCaptureFn(state.resource.game, Effect.never);
+			const unregisterFn = owner.registerSceneCaptureFn(
+				state.resource.game,
+				Deferred.succeed(captureEntered, undefined).pipe(Effect.andThen(Effect.never)),
+			);
 			const fiber = yield* Effect.forkChild(
 				owner.runCommandsFx(
 					project,
@@ -80,7 +94,7 @@ it.effect(
 					"native-request",
 				),
 			);
-			yield* Effect.yieldNow;
+			yield* Deferred.await(captureEntered);
 			expect(
 				records
 					.filter((record) => record.event === "board-command-step")

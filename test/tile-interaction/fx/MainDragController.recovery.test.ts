@@ -13,13 +13,13 @@ describe("main drag controller: recovery", () => {
 	it("freezes the exact command target at release", async () => {
 		const first = mountController();
 		const releaseTarget = {
-			kind: "unsupported" as const,
+			kind: "slot" as const,
+			location: first.actor.item.location,
+			occupant: null,
 		};
 		first.setCommandTarget(releaseTarget);
 		releaseOrdinaryDrag(first);
-		first.setCommandTarget({
-			kind: "unsupported",
-		});
+		first.setCommandTarget(null);
 		await flushMicrotasks();
 
 		expect(first.onDrop.mock.calls[0]?.[0].target).toBe(releaseTarget);

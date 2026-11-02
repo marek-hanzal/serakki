@@ -5,7 +5,7 @@ import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { GameSession } from "~/game-session/type/GameSession";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { BoardCommandBatchResultSchema } from "~/studio-board/schema/BoardCommandBatchResultSchema";
 
 export namespace StudioBoardGameResource {
@@ -54,7 +54,7 @@ export interface StudioBoardGameResource {
 	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 	/** Registers the mounted Pixi scene for its exact game; teardown removes only that registration. */
 	readonly registerSceneCaptureFn: (
-		game: GameSession,
+		game: Pick<GameWorkerClient, "sessionId">,
 		captureFx: Effect.Effect<string, unknown, never>,
 	) => () => void;
 	/** Restarts only the exact routed game; stale or repeated requests cannot replace its successor. */

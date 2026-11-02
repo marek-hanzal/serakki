@@ -44,9 +44,12 @@ it("returns a blocked public Apply/Receive drop when no Order target accepts, wi
 			});
 			const before = yield* readRuntimeFx();
 			const command = {
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				sourceLocation: locationFn(0),
+				kind: "exact",
+				source: {
+					itemId: source.id,
+					revision: source.revision,
+					location: locationFn(0),
+				},
 				target: {
 					kind: "slot",
 					location: locationFn(1),

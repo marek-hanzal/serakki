@@ -13,14 +13,13 @@ import { createGameInteractionControlFx } from "~/tile-interaction/fx/createGame
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useBoardRuntime } from "~/game-scene/ui/useBoardRuntime";
-import type { GameSession } from "~/game-session/type/GameSession";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -59,7 +58,7 @@ vi.mock("~/game-scene/ui/usePixiGameRuntime", () => ({
 }));
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const sessions: GameSession[] = [];
+const games: GameEngine[] = [];
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 afterEach(async () => {
@@ -67,26 +66,27 @@ afterEach(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 		await RendererRuntime.runPromise(Effect.yieldNow);
 	});
-	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
+	for (const game of games.splice(0)) await Effect.runPromiseExit(game.disposeWithoutSaveFx);
 	observers.callbacks.length = 0;
 	document.body.replaceChildren();
 });
 
 export const createGameFn = async () => {
 	const config = prepareGameConfigFn(testGameDirectoryConfig);
-	const session = await createTestGameSession({
-		config,
-		tickIntervalMs: 60_000,
-	});
-	sessions.push(session);
-	return Effect.runSync(
+	const { client } = createGameWorkerClientFixture();
+	const game = Effect.runSync(
 		createGameEngineResourceFx({
-			...session,
+			...client,
 			config,
 			resources: [],
 			getResourceUrlFn: (uid) => uid,
+			disposeFx: Effect.promise(() => client.closeFn("flush")),
+			disposeWithoutSaveFx: Effect.promise(() => client.closeFn("discard")),
+			flushSaveFx: Effect.void,
 		}),
 	).game;
+	games.push(game);
+	return game;
 };
 
 export const renderBoardFn = async ({

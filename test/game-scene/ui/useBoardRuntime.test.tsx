@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Cause, Deferred, Effect, Exit, Option } from "effect";
+import { Cause, Deferred, Effect, Exit } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 
@@ -11,7 +11,7 @@ it("keeps overlapping Menu and Detail admission blocked until both owners finish
 	const runtime = runtimes[0];
 	if (runtime === undefined) throw new Error("Missing scene.");
 	await act(async () => {
-		Effect.runSync(
+		await Effect.runPromise(
 			readDetailFn().openItemDefinitionDetailFx({
 				itemUid: "water",
 			}),
@@ -144,8 +144,7 @@ it.each([
 		}
 		expect(reportFn).toHaveBeenCalledOnce();
 		const reportedCause: unknown = reportFn.mock.calls[0]?.[1];
-		expect(successor.getFatalErrorFn()?.source).toBe("presentation");
-		expect(successor.getFatalErrorFn()?.cause).toBe(reportedCause);
+		expect(successor.failStopFn).toHaveBeenCalledWith("presentation", reportedCause);
 		expect(Cause.isCause(reportedCause)).toBe(true);
 		if (Cause.isCause(reportedCause)) {
 			expect(
@@ -161,16 +160,6 @@ it.each([
 		}
 		expect(releaseTexturesFn).toHaveBeenCalledOnce();
 		expect(successor.presentation.isRetirementCompleteFn()).toBe(true);
-		const canonicalRead = successor.readFn(Effect.void);
-		expect(Exit.isFailure(canonicalRead)).toBe(true);
-		if (Exit.isFailure(canonicalRead))
-			expect(Cause.findErrorOption(canonicalRead.cause)).toEqual(
-				Option.some(
-					expect.objectContaining({
-						state: "disposed",
-					}),
-				),
-			);
 		expect(old.blocks).toEqual(oldBlocks);
 		expect(current.blocks).toEqual(currentBlocks);
 		expect(current.closeFn).toHaveBeenCalledOnce();
@@ -209,8 +198,8 @@ it("retires saved notifications when runtime-ready failure rolls back a still-mo
 		observers.callbacks.forEach((notifyFn) => notifyFn());
 	});
 	expect(runtime.blocks).toEqual(blocks);
-	await vi.waitFor(() => expect(game.getFatalErrorFn()?.source).toBe("presentation"));
-	const cause = game.getFatalErrorFn()?.cause;
+	await vi.waitFor(() => expect(game.failStopFn).toHaveBeenCalled());
+	const cause: unknown = vi.mocked(game.failStopFn).mock.calls[0]?.[1];
 	expect(Cause.isCause(cause)).toBe(true);
 	if (Cause.isCause(cause))
 		expect(cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect)).toEqual([

@@ -24,7 +24,7 @@ import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
-import { makeResource } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 
@@ -32,10 +32,8 @@ vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 import type { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 
 const gameIdentity = {
-	...makeResource({
-		packageId: "exact.package",
-	}).game,
-	runFx: vi.fn(() => Effect.die("Navigation must not change Simple mode.")),
+	...createInstalledGameFixture().game,
+	requestFn: vi.fn(() => Promise.reject(new Error("Navigation must not change Simple mode."))),
 };
 let model: useSettingsModel.Output | undefined;
 vi.mock("~/application-settings/ui/ModelProvider", async (importOriginalFn) => {
@@ -65,6 +63,8 @@ beforeAll(() =>
 					writeFx: () => Effect.void,
 				}),
 				Layer.succeed(GameOnboardingPreferences, {
+					readWriteRevisionFn: () => 0,
+					acknowledgeIfUnchangedFx: () => Effect.void,
 					readFx: Effect.succeed(true),
 					writeFx: () => Effect.void,
 				}),
@@ -274,7 +274,7 @@ it("writes browser preferences without native services and rejects retained inpu
 			retained.setGameLanguageFn("cs");
 		});
 		expect(cheatWriteFn).not.toHaveBeenCalled();
-		expect(gameIdentity.runFx).not.toHaveBeenCalled();
+		expect(gameIdentity.requestFn).not.toHaveBeenCalled();
 		expect(soundWriteFn).not.toHaveBeenCalled();
 		expect(languageWriteFn).not.toHaveBeenCalled();
 		expect(f.registry.get(GameLanguageAtom)).toBe(languageBefore);

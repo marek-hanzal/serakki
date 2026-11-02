@@ -12,7 +12,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
@@ -125,13 +125,16 @@ describe("temporary item lifetime", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const spawned = yield* spawnTemporaryFx({});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: spawned.id,
-					sourceLocation: spawned.location,
-					sourceRevision: spawned.revision,
+					kind: "exact",
+					source: {
+						itemId: spawned.id,
+						revision: spawned.revision,
+						location: spawned.location,
+					},
 					target: {
 						kind: "slot",
 						location: {
@@ -178,7 +181,7 @@ describe("temporary item lifetime", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const spawned = yield* spawnTemporaryFx({});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				const runtime = yield* readRuntimeFx();
@@ -289,7 +292,7 @@ describe("temporary item lifetime", () => {
 						uid: "line:producer:temporary",
 					}),
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return yield* readRuntimeFx();

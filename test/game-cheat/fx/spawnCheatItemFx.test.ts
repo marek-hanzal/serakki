@@ -208,8 +208,11 @@ describe("Cheat item spawning", () => {
 				});
 				const disabled = yield* Effect.result(
 					removeCheatItemFx({
-						itemId: spawned.id,
-						revision: spawned.revision,
+						kind: "exact",
+						item: {
+							itemId: spawned.id,
+							revision: spawned.revision,
+						},
 					}),
 				);
 				const afterDisabled = yield* readRuntimeFx();
@@ -217,8 +220,11 @@ describe("Cheat item spawning", () => {
 					enabled: true,
 				});
 				yield* removeCheatItemFx({
-					itemId: spawned.id,
-					revision: spawned.revision,
+					kind: "exact",
+					item: {
+						itemId: spawned.id,
+						revision: spawned.revision,
+					},
 				});
 				const afterRemoved = yield* readRuntimeFx();
 				return {

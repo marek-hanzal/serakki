@@ -7,9 +7,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { GameSession } from "~/game-session/type/GameSession";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -18,25 +16,13 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-vi.mock("~/item-detail-read/fn/resolveItemDetailTargetFn", () => ({
-	resolveItemDetailTargetFn: ({ itemId }: { readonly itemId: string }) =>
-		itemId === "runtime:missing"
-			? {
-					kind: "unavailable",
-				}
-			: {
-					itemId,
-					kind: "available",
-				},
-}));
-
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const sessions: GameSession[] = [];
+const games: GameEngine[] = [];
 
 export const openItemDetail = (
 	control: ItemDetailControl,
 	props: Parameters<ItemDetailControl["openItemDetailFx"]>[0],
-) => Effect.runSync(control.openItemDetailFx(props));
+) => Effect.runPromise(control.openItemDetailFx(props));
 
 export const completeEnter = (control: ItemDetailControl, generation: number) =>
 	Effect.runSync(control.completeEnterFx(generation));
@@ -53,7 +39,7 @@ afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
-	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
+	for (const game of games.splice(0)) await Effect.runPromise(game.disposeWithoutSaveFx);
 	document.body.replaceChildren();
 });
 
@@ -69,27 +55,20 @@ const Probe = ({ onControl }: { readonly onControl: (control: ItemDetailControl)
 	return null;
 };
 
-const createGameFn = async (config = prepareGameConfigFn(testGameDirectoryConfig)) => {
-	const session = await createTestGameSession({
-		config,
-		tickIntervalMs: 60_000,
-	});
-	sessions.push(session);
-	return Effect.runSync(
-		createGameEngineResourceFx({
-			...session,
-			config,
-			resources: [],
-			getResourceUrlFn: (id: string) => id,
-		}),
-	).game;
+const createFixtureFn = (config = prepareGameConfigFn(testGameDirectoryConfig)) => {
+	const fixture = createGameEngineFixture(config);
+	games.push(fixture.game);
+	return fixture;
 };
+const createGameFn = async (config = prepareGameConfigFn(testGameDirectoryConfig)) =>
+	createFixtureFn(config).game;
 
 export const renderProvider = async (
 	initialGame: Partial<GameEngine> = {},
 	children?: ReactNode,
 ) => {
-	const providerGame = await createGameFn(initialGame.config);
+	const fixture = createFixtureFn(initialGame.config);
+	const providerGame = fixture.game;
 	let control: ItemDetailControl | undefined;
 	const playSfxEventFn = vi.fn();
 	const requestDetailMusicFn = vi.fn();
@@ -126,6 +105,7 @@ export const renderProvider = async (
 		);
 	await act(async () => render(initialGame));
 	return {
+		...fixture,
 		readControl: () => {
 			if (control === undefined) throw new Error("Missing Item Detail control.");
 			return control;

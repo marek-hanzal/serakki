@@ -1,15 +1,28 @@
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readRuntimeOwnershipClosureFn } from "~/game-runtime/fn/readRuntimeOwnershipClosureFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import { isMatching, match, P } from "ts-pattern";
 
+const readItemFn = ({ item, ...value }: RuntimeItemSchema.Type) => ({
+	...value,
+	itemUid: item.uid,
+});
+
 /** Projects canonical runtime data without truncation; an item focus follows its live ownership tree. */
 export const readRuntimeSnapshotFn = (
 	runtime: RuntimeSchema.Type,
 	itemId?: string,
 ): RuntimeSnapshotSchema.Type | undefined => {
-	if (itemId === undefined) return runtime;
+	if (itemId === undefined)
+		return {
+			...fromRuntimeFn({
+				runtime,
+			}),
+			items: runtime.items.map(readItemFn),
+		};
 	const item = runtime.items.find((entry) => entry.id === itemId);
 	if (item === undefined) return undefined;
 
@@ -110,5 +123,16 @@ export const readRuntimeSnapshotFn = (
 			),
 		),
 	};
-	return snapshot;
+	return {
+		...snapshot,
+		selectedItem: readItemFn(snapshot.selectedItem),
+		containingInputOwner:
+			snapshot.containingInputOwner === null
+				? null
+				: readItemFn(snapshot.containingInputOwner),
+		inventoryRootItems: snapshot.inventoryRootItems.map(readItemFn),
+		inputItems: snapshot.inputItems.map(readItemFn),
+		jobItems: snapshot.jobItems.map(readItemFn),
+		inboundDeliveries: snapshot.inboundDeliveries.map(readItemFn),
+	};
 };

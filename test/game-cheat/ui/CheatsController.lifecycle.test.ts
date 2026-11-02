@@ -1,4 +1,3 @@
-import { startFx } from "~/game-start/fx/startFx";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -8,7 +7,7 @@ import {
 	createRouter,
 	RouterContextProvider,
 } from "@tanstack/react-router";
-import { Deferred, Effect } from "effect";
+import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -20,7 +19,7 @@ import { useCheatsController } from "~/game-cheat/ui/useCheatsController";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -33,17 +32,12 @@ afterEach(async () => {
 
 const createGameFn = async () => {
 	const config = prepareGameConfigFn(createJobTestConfig());
-	const session = await createTestGameSession({
-		config,
-		tickIntervalMs: 60_000,
+	const { game, requestFn } = createGameEngineFixture(config);
+	requestFn.mockResolvedValue({
+		enabled: true,
+		everEnabled: true,
+		speedUpGameplay: false,
 	});
-	await session.runFn(startFx());
-	const game = {
-		...session,
-		config,
-		resources: [],
-		getResourceUrlFn: () => "blob:test",
-	} satisfies PlayableGame;
 	cleanups.push(() => Effect.runPromise(game.disposeWithoutSaveFx));
 	return game;
 };
@@ -118,7 +112,7 @@ const renderControllerFn = async (game: PlayableGame) => {
 
 it("retires retained Cheat callbacks on departure even while the exact Game Atom remains mounted", async () => {
 	const game = await createGameFn();
-	const writingFn = vi.spyOn(game, "runFx");
+	const writingFn = vi.spyOn(game, "requestFn");
 	const probe = await renderControllerFn(game);
 	const unmountAtomFn = probe.registry.mount(updateGameCheatsAtom(game));
 	cleanups.push(unmountAtomFn);
@@ -176,8 +170,8 @@ it("rechecks a deferred revocation when the Router becomes idle without retiring
 it("does not revive old Cheat callbacks when Game A is replaced by B and later returns", async () => {
 	const gameA = await createGameFn();
 	const gameB = await createGameFn();
-	const writingAFn = vi.spyOn(gameA, "runFx"),
-		writingBFn = vi.spyOn(gameB, "runFx");
+	const writingAFn = vi.spyOn(gameA, "requestFn"),
+		writingBFn = vi.spyOn(gameB, "requestFn");
 	const probe = await renderControllerFn(gameA);
 	cleanups.push(probe.registry.mount(updateGameCheatsAtom(gameA)));
 	cleanups.push(probe.registry.mount(updateGameCheatsAtom(gameB)));
@@ -211,11 +205,9 @@ it("does not revive old Cheat callbacks when Game A is replaced by B and later r
 
 it("settles a mutation accepted before revocation without admitting same-tick Back", async () => {
 	const base = await createGameFn();
-	const release = Deferred.makeUnsafe<void>();
-	const game: PlayableGame = {
-		...base,
-		runFx: (effect) => base.runFx(effect).pipe(Effect.tap(() => Deferred.await(release))),
-	};
+	const release = Promise.withResolvers<ReturnType<PlayableGame["getStatusFn"]>["cheats"]>();
+	const requestFn = vi.spyOn(base, "requestFn").mockImplementation(() => release.promise);
+	const game = base;
 	const probe = await renderControllerFn(game);
 	try {
 		probe.setBeforeEffectsFn(() => {
@@ -224,7 +216,7 @@ it("settles a mutation accepted before revocation without admitting same-tick Ba
 			probe.readControllerFn().onBackFn();
 		});
 		await probe.renderFn(game);
-		expect(base.getSnapshotFn().cheats.enabled).toBe(true);
+		expect(requestFn).toHaveBeenCalledOnce();
 		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
 		expect(probe.closeFn).not.toHaveBeenCalled();
 		expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
@@ -233,7 +225,11 @@ it("settles a mutation accepted before revocation without admitting same-tick Ba
 		});
 	} finally {
 		await act(async () => {
-			Effect.runSync(Deferred.succeed(release, undefined));
+			release.resolve({
+				enabled: true,
+				everEnabled: true,
+				speedUpGameplay: false,
+			});
 		});
 	}
 	await vi.waitFor(() => expect(probe.closeFn).toHaveBeenCalledOnce());

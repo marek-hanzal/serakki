@@ -1,4 +1,4 @@
-import { Cause, Clock, Deferred, Effect, Layer } from "effect";
+import { Cause, Deferred, Effect, Exit, Layer, Scope } from "effect";
 import { vi } from "vitest";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
@@ -6,17 +6,23 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createClientStudioMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx";
 import type { StudioMcpRequestTransport } from "~/authoring-mcp/service/StudioMcpRequestTransport";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
-import { TickClockFx } from "~/game-tick/context/TickClockFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 export const createFixtureFn = async (
-	tickClockFx = Clock.currentTimeMillis,
 	readGate?: Deferred.Deferred<void>,
 	router?: createClientStudioMcpRequestBridgeFx.Props["router"],
 ) => {
+	const scope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
 	let blocked = false;
 	const registry = AtomRegistry.make();
 	const readProjectFx = vi.fn(() =>
@@ -48,7 +54,7 @@ export const createFixtureFn = async (
 							readUrlFn: () => "test:board",
 						}),
 					}),
-					Layer.succeed(TickClockFx, tickClockFx),
+					Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 				),
 			),
 		),
@@ -127,6 +133,9 @@ export const createFixtureFn = async (
 			await Effect.runPromise(bridge.shutdownFx);
 			await Effect.runPromise(owner.shutdownFx);
 			registry.dispose();
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+			vi.restoreAllMocks();
+			vi.unstubAllGlobals();
 		},
 	};
 };

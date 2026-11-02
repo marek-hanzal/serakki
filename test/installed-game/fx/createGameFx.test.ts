@@ -1,14 +1,17 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 
-import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
@@ -20,17 +23,9 @@ import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrap
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
-import {
-	createJobTestConfig,
-	jobTestResources,
-	prepareJobLineFx,
-} from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
@@ -41,11 +36,18 @@ const createGameFx = ({
 		readFx: Effect.succeed(false),
 		writeFx: () => Effect.void,
 	},
+	onboardingPreferences = {
+		readFx: Effect.succeed(false),
+		writeFx: () => Effect.void,
+		readWriteRevisionFn: () => 0,
+		acknowledgeIfUnchangedFx: () => Effect.void,
+	},
 	...props
 }: Omit<createGameFromPackageFx.Props, "runRendererEffectFn"> & {
 	readonly directoryStorage: GameDirectoryStorage;
 	readonly saveStorage: GameSaveStorage;
 	readonly simpleModePreferences?: SimpleModePreferences;
+	readonly onboardingPreferences?: GameOnboardingPreferences;
 }) =>
 	createGameFromPackageFx({
 		...props,
@@ -77,7 +79,37 @@ const createGameFx = ({
 			Effect.provideService(GameDirectoryStorage, directoryStorage),
 			Effect.provideService(SimpleModePreferences, simpleModePreferences),
 			Effect.provideService(GameSaveStorage, saveStorage),
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
+			Effect.provideService(GameOnboardingPreferences, onboardingPreferences),
 		);
+
+const createActiveGameFx = (...args: Parameters<typeof createGameFx>) =>
+	createGameFx(...args).pipe(
+		Effect.tap((game) =>
+			requestGameWorkerFx({
+				game,
+				request: {
+					op: "session.activate",
+					payload: {},
+				},
+			}),
+		),
+	);
+
+const spawnWaterFn = async (game: Effect.Success<ReturnType<typeof createGameFx>>) => {
+	await game.requestFn({
+		op: "cheat.setEnabled",
+		payload: {
+			enabled: true,
+		},
+	});
+	return game.requestFn({
+		op: "cheat.spawnItem",
+		payload: {
+			itemUid: "water",
+		},
+	});
+};
 
 const createStorages = async (version = "1.0", introduction?: string) => {
 	const releaseResourcesFx = vi.fn(() => Effect.void);
@@ -164,66 +196,106 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 };
 
 describe("createGameFx", () => {
-	it.effect("keeps new and restored sessions paused until gameplay explicitly resumes", () =>
-		Effect.gen(function* () {
-			const storages = yield* Effect.promise(() => createStorages());
-			const config = createJobTestConfig();
-			const loadFx = createGameFx({
-				packageId: config.meta.id,
-				directoryStorage: {
-					...storages.directoryStorage,
-					readFx: () =>
-						Effect.succeed([
-							{
-								...storages.descriptor,
-								packageId: config.meta.id,
-								config,
-								resources: jobTestResources.map(({ uid, type }) => ({
-									uid,
-									type,
-									url: `serakki://test/${uid}`,
-								})),
-							},
-						]),
+	it("joins accepted Entry through preference reset and durable save before installed disposal", async () => {
+		const storages = await createStorages();
+		const preferences = Effect.runSync(
+			createPreferencesFx({
+				readFx: Effect.succeed(null),
+				writeFx: () => Effect.void,
+			}).pipe(Scope.provide(transportScope)),
+		).gameOnboardingPreferences;
+		const entered = Deferred.makeUnsafe<void>();
+		const release = Deferred.makeUnsafe<void>();
+		const game = await Effect.runPromise(
+			createActiveGameFx({
+				packageId: storages.packageId,
+				directoryStorage: storages.directoryStorage,
+				saveStorage: storages.saveStorage,
+				onboardingPreferences: {
+					...preferences,
+					acknowledgeIfUnchangedFx: (revision) =>
+						Deferred.succeed(entered, undefined).pipe(
+							Effect.andThen(Deferred.await(release)),
+							Effect.andThen(preferences.acknowledgeIfUnchangedFx(revision)),
+						),
 				},
+			}),
+		);
+		const acknowledgement = Effect.runFork(game.acknowledgeEntryFx);
+		await Effect.runPromise(Deferred.await(entered));
+		const closing = Effect.runFork(game.disposeFx);
+		try {
+			expect(game.getStatusFn().entrySeen).toBe(true);
+			expect(closing.pollUnsafe()).toBeUndefined();
+			expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
+			await Effect.runPromise(preferences.writeFx(false));
+			Effect.runSync(Deferred.succeed(release, undefined));
+			expect(await Effect.runPromise(Fiber.join(acknowledgement))).toBe(true);
+			await Effect.runPromise(Fiber.join(closing));
+			expect(Effect.runSync(preferences.readFx)).toBe(false);
+			const saved = storages.readSaved();
+			if (saved === null) throw new Error("Expected durable Entry acknowledgement.");
+			expect(Effect.runSync(decodeSerakkiSaveFx(saved)).state.entrySeen).toBe(true);
+			expect(game.getStatusFn().lifecycle).toBe("closed");
+			expect(storages.releaseResourcesFx).toHaveBeenCalledOnce();
+		} finally {
+			Effect.runSync(Deferred.succeed(release, undefined));
+			await Effect.runPromise(Fiber.await(acknowledgement));
+			await Effect.runPromise(Fiber.await(closing));
+			await Effect.runPromise(game.disposeWithoutSaveFx);
+		}
+	});
+
+	it.effect("keeps new and restored sessions prepared until presentation activation", () =>
+		Effect.gen(function* () {
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
+			const storages = yield* Effect.promise(() => createStorages());
+			const loadFx = createGameFx({
+				packageId: storages.packageId,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			});
-			const game = yield* loadFx;
-			yield* Effect.gen(function* () {
-				yield* game.runFx(
-					Effect.gen(function* () {
-						yield* prepareJobLineFx();
-						yield* startLineFx({
-							ownerItemId: "runtime:forge",
-							executionUid: readItemLineUseUidFn({
-								type: "production",
-								uid: "line:forge:run",
-							}),
-						});
-					}),
-				);
-				yield* TestClock.adjust(3_600_000);
-				expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(1000);
-				yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));
-				yield* TestClock.adjust(100);
-				expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
-			}).pipe(Effect.ensuring(game.disposeFx.pipe(Effect.orDie)));
-
-			const restored = yield* loadFx;
-			yield* Effect.gen(function* () {
-				yield* TestClock.adjust(3_600_000);
-				expect(restored.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
-				yield* restored.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));
-				yield* TestClock.adjust(100);
-				expect(restored.getSnapshotFn().jobs[0]?.remainingMs).toBe(800);
-			}).pipe(Effect.ensuring(restored.disposeWithoutSaveFx.pipe(Effect.orDie)));
+			for (const restoring of [
+				false,
+				true,
+			]) {
+				const game = yield* loadFx;
+				yield* Effect.gen(function* () {
+					expect(game.getStatusFn()).toMatchObject({
+						lifecycle: "prepared",
+						playback: {
+							running: false,
+						},
+					});
+					const time = game.getStatusFn().worldTime;
+					yield* TestClock.adjust("1 hour");
+					expect(game.getStatusFn().worldTime).toBe(time);
+					if (!restoring) expect(storages.readSaved()).toBeNull();
+					yield* requestGameWorkerFx({
+						game,
+						request: {
+							op: "session.activate",
+							payload: {},
+						},
+					});
+					expect(game.getStatusFn()).toMatchObject({
+						lifecycle: "active",
+						playback: {
+							running: false,
+						},
+					});
+					yield* Effect.promise(() => game.setPauseReasonFn("board", false));
+					expect(game.getStatusFn().playback.running).toBe(true);
+				}).pipe(Effect.ensuring(game.disposeFx.pipe(Effect.orDie)));
+			}
 		}),
 	);
 
 	it("pins validated restore bytes and rejects missing, incompatible or invalid snapshots", async () => {
 		const storages = await createStorages();
 		const game = await Effect.runPromise(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
@@ -268,8 +340,7 @@ describe("createGameFx", () => {
 					expect(
 						await Effect.runPromise(Effect.flip(game.prepareRestoreFx("manual"))),
 					).toMatchObject({
-						_tag: "ItemNotFoundError",
-						itemUid: "missing",
+						code: "admission-rejected",
 					});
 				} else {
 					await expect(
@@ -284,11 +355,18 @@ describe("createGameFx", () => {
 		}
 	});
 
-	beforeEach(() => {
+	let transportScope: Scope.Closeable;
+	beforeEach(async () => {
 		installTestPngDecoder();
+		transportScope = Effect.runSync(Scope.make());
+		const transport = await Effect.runPromise(
+			createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+		);
+		vi.stubGlobal("Worker", transport.Worker);
 	});
 
-	afterEach(() => {
+	afterEach(async () => {
+		await Effect.runPromise(Scope.close(transportScope, Exit.void));
 		vi.restoreAllMocks();
 		vi.unstubAllGlobals();
 	});
@@ -299,7 +377,7 @@ describe("createGameFx", () => {
 		let defaultSimpleMode = true;
 		const loadFn = () =>
 			Effect.runPromise(
-				createGameFx({
+				createActiveGameFx({
 					packageId: storages.packageId,
 					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,
@@ -310,25 +388,25 @@ describe("createGameFx", () => {
 				}),
 			);
 		const game = await loadFn();
+		let spawnedId: string | undefined;
 		try {
-			expect(game.getSnapshotFn().items).toHaveLength(1);
-			await game.runFn(
-				spawnItemFx({
-					id: "runtime:admitted-game",
-					itemUid: "water",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				}),
-			);
-			expect(game.getSnapshotFn().simpleMode).toBe(true);
+			expect(
+				(
+					await game.requestFn({
+						op: "board.read",
+						payload: {},
+					})
+				).value,
+			).toMatchObject({
+				kind: "ready",
+				board: {
+					actors: [
+						expect.any(Object),
+					],
+				},
+			});
+			spawnedId = (await spawnWaterFn(game)).itemId;
+			expect(game.getStatusFn().simpleMode).toBe(true);
 			await Effect.runPromise(game.flushSaveFx);
 			expect(storages.readSaved()).not.toBeNull();
 		} finally {
@@ -337,12 +415,20 @@ describe("createGameFx", () => {
 		defaultSimpleMode = false;
 		const restored = await loadFn();
 		try {
-			expect(restored.getSnapshotFn().simpleMode).toBe(true);
-			await restored.runFn(setSimpleModeFx(false));
-			expect(restored.getSnapshotFn().items).toHaveLength(2);
-			expect(restored.getSnapshotFn().items.map(({ id }) => id)).toContain(
-				"runtime:admitted-game",
-			);
+			expect(restored.getStatusFn().simpleMode).toBe(true);
+			await restored.requestFn({
+				op: "game.setSimpleMode",
+				payload: {
+					enabled: false,
+				},
+			});
+			const board = await restored.requestFn({
+				op: "board.read",
+				payload: {},
+			});
+			if (board.value.kind !== "ready") throw new Error("Expected restored Board.");
+			expect(board.value.board.actors).toHaveLength(2);
+			expect(board.value.board.actors.map(({ id }) => id)).toContain(spawnedId);
 		} finally {
 			await Effect.runPromise(restored.disposeFx);
 		}
@@ -351,7 +437,7 @@ describe("createGameFx", () => {
 	it("restores an older compatible minor save and stamps the current directory version", async () => {
 		const storages = await createStorages("1.1");
 		const first = await Effect.runPromise(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
@@ -369,7 +455,7 @@ describe("createGameFx", () => {
 		);
 
 		const restored = await Effect.runPromise(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
@@ -384,28 +470,13 @@ describe("createGameFx", () => {
 	it("rejects a different gameplay major without changing its save", async () => {
 		const storages = await createStorages();
 		const first = await Effect.runPromise(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
-		await first.runFn(
-			spawnItemFx({
-				id: "runtime:old-major",
-				itemUid: "water",
-				location: {
-					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-			}),
-		);
+		await spawnWaterFn(first);
 		await Effect.runPromise(first.disposeFx);
 		const bytes = storages.readSaved();
 		if (bytes === null) throw new Error("Expected a save.");
@@ -418,7 +489,7 @@ describe("createGameFx", () => {
 
 		await expect(
 			Effect.runPromise(
-				createGameFx({
+				createActiveGameFx({
 					packageId: storages.packageId,
 					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,
@@ -455,54 +526,35 @@ describe("createGameFx", () => {
 		};
 		const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL");
 		const game = await Effect.runPromise(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage,
 			}),
 		);
 		const resourceUrl = game.getResourceUrlFn("artwork:water");
-		await game.runFn(
-			spawnItemFx({
-				id: "runtime:public-disposal-retry",
-				itemUid: "water",
-				location: {
-					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-			}),
-		);
+		const spawned = await spawnWaterFn(game);
 
-		await expect(Effect.runPromise(game.disposeFx)).rejects.toThrow("disk full");
+		await expect(Effect.runPromise(game.disposeFx)).rejects.toMatchObject({
+			cause: {
+				code: "save-failed",
+			},
+		});
 		expect(writes).toBe(1);
 		expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
 		expect(diagnosticWrites.some(({ event }) => event === "session-ended")).toBe(false);
 		expect(game.getResourceUrlFn("artwork:water")).toBe(resourceUrl);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		await expect(
-			game.runFn(
-				spawnItemFx({
-					id: "runtime:must-remain-frozen",
+			game.requestFn({
+				op: "cheat.spawnItem",
+				payload: {
 					itemUid: "water",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
-						position: {
-							x: 1,
-							y: 0,
-						},
-					},
-				}),
-			),
-		).rejects.toThrow("Game session is shutting down.");
+				},
+			}),
+		).rejects.toMatchObject({
+			code: "closing",
+		});
 
 		await expect(Effect.runPromise(game.disposeFx)).resolves.toBeUndefined();
 		expect(writes).toBe(2);
@@ -524,7 +576,7 @@ describe("createGameFx", () => {
 		expect(saved).not.toBeNull();
 		if (saved === null) throw new Error("Expected the retried save bytes.");
 		const decoded = await Effect.runPromise(decodeSerakkiSaveFx(saved));
-		expect(decoded.state.items.map(({ id }) => id)).toContain("runtime:public-disposal-retry");
+		expect(decoded.state.items.map(({ id }) => id)).toContain(spawned.itemId);
 	});
 
 	it("releases public game resources after explicit discard of a failed save", async () => {
@@ -545,13 +597,17 @@ describe("createGameFx", () => {
 		};
 		const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL");
 		const game = await Effect.runPromise(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage,
 			}),
 		);
-		await expect(Effect.runPromise(game.disposeFx)).rejects.toThrow("disk still full");
+		await expect(Effect.runPromise(game.disposeFx)).rejects.toMatchObject({
+			cause: {
+				code: "save-failed",
+			},
+		});
 		expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		await expect(Effect.runPromise(game.disposeWithoutSaveFx)).resolves.toBeUndefined();
@@ -576,7 +632,7 @@ describe("createGameFx", () => {
 		const createObjectUrl = vi.spyOn(URL, "createObjectURL");
 
 		const exit = await Effect.runPromiseExit(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
@@ -603,7 +659,7 @@ describe("createGameFx", () => {
 		const storages = await createStorages();
 		let readingSave = false;
 		const fiber = Effect.runFork(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: {
@@ -632,7 +688,7 @@ describe("createGameFx", () => {
 				const startEntered = yield* Deferred.make<void>();
 				const releaseStart = yield* Deferred.make<void>();
 				const writeFx = vi.fn(storages.saveStorage.writeFx);
-				const loadFx = createGameFx({
+				const loadFx = createActiveGameFx({
 					packageId: storages.packageId,
 					directoryStorage: storages.directoryStorage,
 					saveStorage: {
@@ -640,24 +696,25 @@ describe("createGameFx", () => {
 						writeFx,
 					},
 				});
-				const fiber = yield* Effect.forkChild(
-					loadFx.pipe(
-						Effect.provideService(
-							RuntimeIdentityFx,
-							Deferred.succeed(startEntered, undefined).pipe(
-								Effect.andThen(Deferred.await(releaseStart)),
-								Effect.andThen(identityFx),
-							),
+				const transport = yield* createGameWorkerTransportFixtureFx().pipe(
+					Effect.provideService(
+						RuntimeIdentityFx,
+						Deferred.succeed(startEntered, undefined).pipe(
+							Effect.andThen(Deferred.await(releaseStart)),
+							Effect.andThen(identityFx),
 						),
 					),
 				);
+				vi.stubGlobal("Worker", transport.Worker);
+				const fiber = yield* Effect.forkChild(loadFx);
 				yield* Effect.gen(function* () {
 					yield* Deferred.await(startEntered);
 					// Cross two production autosave windows while identity acquisition remains suspended.
 					yield* TestClock.adjust("10 minutes");
 					expect(writeFx).not.toHaveBeenCalled();
 					expect(storages.readSaved()).toBeNull();
-				}).pipe(Effect.ensuring(Fiber.interrupt(fiber)));
+				});
+				yield* Fiber.interrupt(fiber);
 				const exit = yield* Fiber.await(fiber);
 				expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 				expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
@@ -666,13 +723,24 @@ describe("createGameFx", () => {
 				expect(writeFx).not.toHaveBeenCalled();
 				expect(storages.readSaved()).toBeNull();
 
+				const reopenedTransport = yield* createGameWorkerTransportFixtureFx();
+				vi.stubGlobal("Worker", reopenedTransport.Worker);
 				const reopened = yield* loadFx;
 				yield* Effect.gen(function* () {
-					expect(reopened.getSnapshotFn().items).toHaveLength(1);
-					expect(reopened.getSnapshotFn().spaceUidByInstance).toEqual({
-						[readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						})]: "initial",
+					const board = yield* requestGameWorkerFx({
+						game: reopened,
+						request: {
+							op: "board.read",
+							payload: {},
+						},
+					});
+					expect(board.value).toMatchObject({
+						kind: "ready",
+						board: {
+							actors: [
+								expect.any(Object),
+							],
+						},
 					});
 					yield* TestClock.adjust("5 minutes");
 					const bytes = storages.readSaved();
@@ -703,7 +771,7 @@ describe("createGameFx", () => {
 				]),
 		};
 		const exit = await Effect.runPromiseExit(
-			createGameFx({
+			createActiveGameFx({
 				packageId: storages.packageId,
 				directoryStorage: corruptStorage,
 				saveStorage: storages.saveStorage,

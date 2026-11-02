@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
-import { createTestGameSession } from "~test/support/createTestGameSession";
 import {
 	createGame,
+	createLiveGameFn,
 	createGameFxMock,
 	createHarness,
 	packageId,
@@ -50,15 +50,7 @@ afterEach(tearDownGameLoadRouteTest);
 describe("game load action lifecycle", () => {
 	it("repairs direct Board entry and rejects retained welcome actions after Browser Back", async () => {
 		vi.useRealTimers();
-		const raw = createGame();
-		const session = await createTestGameSession({
-			config: raw.config,
-			startPaused: true,
-		});
-		const game = {
-			...raw,
-			...session,
-		};
+		const game = await createLiveGameFn();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
 		const { rendererRuntime, router } = createHarness(`/desktop/game/${packageId}/board`);
 		router.update({
@@ -187,7 +179,7 @@ describe("game load action lifecycle", () => {
 			desktopRoute.options.component = original.desktopComponent;
 			sceneRoute.options.component = original.sceneComponent;
 			boardRoute.options.component = original.boardComponent;
-			await Effect.runPromise(session.disposeWithoutSaveFx);
+			await Effect.runPromise(game.disposeWithoutSaveFx);
 		}
 	});
 

@@ -11,7 +11,7 @@ import {
 } from "~test/production-input/support/inputRuntimeTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
@@ -193,7 +193,7 @@ it("keeps far autofill on the producer board even when only remote stock exists"
 					inputIndex: 0,
 				}),
 			).toBe(0);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 1000,
 			});
 			const runtime = yield* readRuntimeFx();

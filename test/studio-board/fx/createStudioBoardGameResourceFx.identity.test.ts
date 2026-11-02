@@ -1,3 +1,8 @@
+import { afterEach, vi } from "vitest";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+afterEach(() => vi.unstubAllGlobals());
 import { expect, it } from "@effect/vitest";
 import { Effect, SubscriptionRef } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -9,7 +14,10 @@ it.effect(
 	"rejects a UI mode and Tick retained for a replaced Board even when project revision is unchanged",
 	() =>
 		Effect.gen(function* () {
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
 			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(ApplicationDiagnostics, {
 					writeApplicationLogFx: () => Effect.void,
 					writeDiagnosticRecordFx: () => Effect.void,
@@ -30,7 +38,7 @@ it.effect(
 				expect(next.resource.game).not.toBe(first.resource.game);
 				yield* owner.setModeFx("manual", first.resource.game);
 				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(false);
-				const snapshot = next.resource.game.getSnapshotFn();
+				const snapshot = next.resource.game.getViewFn();
 				const result = yield* owner
 					.runCommandsFx(
 						project,
@@ -48,11 +56,11 @@ it.effect(
 					)
 					.pipe(Effect.exit);
 				expect(result._tag).toBe("Failure");
-				expect(next.resource.game.getSnapshotFn()).toBe(snapshot);
+				expect(next.resource.game.getViewFn()).toBe(snapshot);
 				yield* owner.setModeFx("manual", next.resource.game);
 				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 			} finally {
 				yield* owner.shutdownFx;
 			}
-		}),
+		}).pipe(Effect.scoped),
 );

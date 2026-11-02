@@ -3,6 +3,8 @@ import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -108,6 +110,7 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 					StudioBoardGameResource,
 					Effect.runSync(
 						createStudioBoardGameResourceFx().pipe(
+							Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 							Effect.provideService(
 								ProjectResourceUrls,
 								Effect.runSync(
@@ -187,6 +190,7 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 						StudioBoardGameResource,
 						Effect.runSync(
 							createStudioBoardGameResourceFx().pipe(
+								Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 								Effect.provideService(
 									ProjectResourceUrls,
 									Effect.runSync(

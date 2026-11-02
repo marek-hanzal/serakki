@@ -1,9 +1,11 @@
-import { Effect, Layer, SubscriptionRef } from "effect";
+import { Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import { createMemoryStudioLayerFx } from "~/studio-entry/fx/createMemoryStudioLayerFx";
@@ -14,6 +16,11 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 it("wires real memory creation and authoring publication into the same routed Board, then releases its binary URLs with the host", async () => {
+	const scope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
 	const createObjectUrlFn = vi.fn(() => "blob:memory-artwork");
 	const revokeObjectUrlFn = vi.fn();
 	const layer = await Effect.runPromise(
@@ -27,10 +34,24 @@ it("wires real memory creation and authoring publication into the same routed Bo
 		RendererRuntime.installFx(
 			layer.pipe(
 				Layer.provideMerge(
-					Layer.succeed(ApplicationDiagnostics, {
-						writeApplicationLogFx: () => Effect.void,
-						writeDiagnosticRecordFx: () => Effect.void,
-					}),
+					Layer.mergeAll(
+						Layer.succeed(RendererLifecycle, {
+							waitUntilVisibleFx: Effect.succeed(0),
+							subscribeSimulationPauseFx: (listenerFn) =>
+								Effect.sync(() =>
+									listenerFn({
+										system: false,
+										viewport: false,
+									}),
+								),
+							subscribeSystemPauseFx: () => Effect.void,
+							subscribeCloseFailuresFx: () => Effect.void,
+						}),
+						Layer.succeed(ApplicationDiagnostics, {
+							writeApplicationLogFx: () => Effect.void,
+							writeDiagnosticRecordFx: () => Effect.void,
+						}),
+					),
 				),
 			),
 		),
@@ -64,7 +85,22 @@ it("wires real memory creation and authoring publication into the same routed Bo
 				yield* board.setModeFx("manual");
 				const before = yield* SubscriptionRef.get(board.state);
 				if (before.type !== "ready") throw new Error("Memory Board did not start");
-				expect(before.resource.game.getSnapshotFn().items[0]?.item.title).toBe("Water");
+				yield* Effect.promise(() =>
+					before.resource.game.requestFn({
+						op: "session.activate",
+						payload: {},
+					}),
+				);
+				const initialBoard = yield* Effect.promise(() =>
+					before.resource.game.requestFn({
+						op: "board.read",
+						payload: {},
+					}),
+				);
+				if (initialBoard.value.kind !== "ready")
+					throw new Error("Initial Board unavailable.");
+				expect(initialBoard.value.board.actors[0]?.itemUid).toBe("water");
+				expect(before.resource.game.config.itemById.get("water")?.title).toBe("Water");
 				expect(before.resource.game.getResourceUrlFn("item-water")).toBe(
 					"blob:memory-artwork",
 				);
@@ -86,7 +122,22 @@ it("wires real memory creation and authoring publication into the same routed Bo
 					throw new Error("Saved Board is missing");
 				expect(published?.revision).toBe(saved.revision);
 				expect(after.resource.game.projectRevision).toBe(saved.revision);
-				expect(after.resource.game.getSnapshotFn().items[0]?.item.title).toBe(
+				yield* Effect.promise(() =>
+					after.resource.game.requestFn({
+						op: "session.activate",
+						payload: {},
+					}),
+				);
+				const updatedBoard = yield* Effect.promise(() =>
+					after.resource.game.requestFn({
+						op: "board.read",
+						payload: {},
+					}),
+				);
+				if (updatedBoard.value.kind !== "ready")
+					throw new Error("Updated Board unavailable.");
+				expect(updatedBoard.value.board.actors[0]?.itemUid).toBe("water");
+				expect(after.resource.game.config.itemById.get("water")?.title).toBe(
 					"A tiny ocean",
 				);
 				expect(saved.config.itemById.get("water")?.title).toBe("A tiny ocean");
@@ -101,6 +152,8 @@ it("wires real memory creation and authoring publication into the same routed Bo
 		await RendererRuntime.dispose();
 		unmountFn?.();
 		RendererAtomRegistry.dispose();
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		vi.unstubAllGlobals();
 	}
 	expect(createObjectUrlFn).toHaveBeenCalledTimes(2);
 	expect(revokeObjectUrlFn).toHaveBeenCalledTimes(2);

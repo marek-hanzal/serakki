@@ -1,4 +1,3 @@
-import { startFx } from "~/game-start/fx/startFx";
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -8,24 +7,19 @@ import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 const games: PlayableGame[] = [];
 const createProbeFn = async () => {
 	const config = prepareGameConfigFn(createJobTestConfig());
-	const session = await createTestGameSession({
-		config,
-		tickIntervalMs: 60_000,
+	const { game, requestFn } = createGameEngineFixture(config);
+	requestFn.mockResolvedValue({
+		enabled: true,
+		everEnabled: true,
+		speedUpGameplay: false,
 	});
-	await session.runFn(startFx());
-	const game = {
-		...session,
-		config,
-		resources: [],
-		getResourceUrlFn: () => "blob:test",
-	} satisfies PlayableGame;
 	games.push(game);
 	const failStopFn = vi.spyOn(game, "failStopFn");
 	const registry = AtomRegistry.make({
@@ -49,9 +43,47 @@ afterEach(async () => {
 });
 
 describe("exact-Game Cheat command result", () => {
+	it("keeps an accepted flag request alive when the screen and registry retire", async () => {
+		const { registry, atom, game, unmountFn } = await createProbeFn();
+		const pending = Promise.withResolvers<{
+			enabled: boolean;
+			everEnabled: boolean;
+			speedUpGameplay: boolean;
+		}>();
+		const requestFn = vi.spyOn(game, "requestFn").mockReturnValueOnce(pending.promise);
+		try {
+			registry.set(CheatAvailabilityAtom, true);
+			registry.set(atom, {
+				action: "cheat-mode",
+				enabled: true,
+			});
+			await vi.waitFor(() => expect(requestFn).toHaveBeenCalledOnce());
+			const signal = requestFn.mock.calls[0]?.[1];
+			if (signal === undefined)
+				throw new Error("Expected the real Effect adapter's AbortSignal.");
+			unmountFn();
+			registry.dispose();
+			await Promise.resolve();
+			expect(signal.aborted).toBe(false);
+			pending.resolve({
+				enabled: true,
+				everEnabled: true,
+				speedUpGameplay: false,
+			});
+			await pending.promise;
+			expect(signal.aborted).toBe(false);
+		} finally {
+			pending.resolve({
+				enabled: true,
+				everEnabled: true,
+				speedUpGameplay: false,
+			});
+		}
+	});
+
 	it("refuses new revoked mutations without marking the save and still admits Studio control commands", async () => {
 		const { registry, atom, game } = await createProbeFn();
-		const admittedFn = vi.spyOn(game, "runFx");
+		const admittedFn = vi.spyOn(game, "requestFn");
 		registry.set(CheatAvailabilityAtom, false);
 		registry.set(atom, {
 			action: "cheat-mode",
@@ -62,7 +94,7 @@ describe("exact-Game Cheat command result", () => {
 			enabled: true,
 		});
 		expect(admittedFn).not.toHaveBeenCalled();
-		expect(game.getSnapshotFn().cheats.everEnabled).toBe(false);
+		expect(game.getStatusFn().cheats.everEnabled).toBe(false);
 		expect(registry.get(atom)).toEqual({
 			kind: "idle",
 		});
@@ -78,7 +110,12 @@ describe("exact-Game Cheat command result", () => {
 			}),
 		);
 		expect(admittedFn).toHaveBeenCalledOnce();
-		expect(game.getSnapshotFn().cheats.everEnabled).toBe(true);
+		expect(admittedFn.mock.calls[0]?.[0]).toEqual({
+			op: "cheat.setEnabled",
+			payload: {
+				enabled: true,
+			},
+		});
 		registry.set(CheatAvailabilityAtom, false);
 		const controlFn = vi.fn();
 		registry.set(atom, {
@@ -132,7 +169,9 @@ describe("exact-Game Cheat command result", () => {
 		} catch (error) {
 			expect(error).toBe(cause);
 		}
-		await vi.waitFor(() => expect(failStopFn).toHaveBeenCalledExactlyOnceWith("ui", cause));
+		await vi.waitFor(() =>
+			expect(failStopFn).toHaveBeenCalledExactlyOnceWith("presentation", cause),
+		);
 		let thrown: unknown;
 		try {
 			registry.get(atom);

@@ -1,4 +1,5 @@
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { NoPlatformOverlayLayer } from "~/platform-overlay/layer/NoPlatformOverlayLayer";
@@ -11,10 +12,11 @@ import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsF
 import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
 import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
-import { TickClockFx } from "~/game-tick/context/TickClockFx";
-import { createElectronTickClockFx } from "~/game-tick/fx/createElectronTickClockFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect, Layer } from "effect";
+import { vi } from "vitest";
+import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
@@ -69,6 +71,25 @@ import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCom
 import { createElectronShellCompletionInstallationFx } from "~/cli-installation/fx/createElectronShellCompletionInstallationFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
+
+// Refresh acquires a real new Board session. Keep that lifecycle on the actual client/server
+// while the test host supplies its scoped MessageChannel instead of a browser Worker global.
+vi.mock("~/game-worker/fx/createGameWorkerClientFx", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("~/game-worker/fx/createGameWorkerClientFx")>();
+	return {
+		createGameWorkerClientFx: (props: GameWorkerClientFactory.Props) =>
+			props.createWorkerFn === undefined
+				? Effect.gen(function* () {
+						const transport = yield* createGameWorkerTransportFixtureFx();
+						return yield* original.createGameWorkerClientFx({
+							...props,
+							createWorkerFn: transport.createWorkerFn,
+						});
+					})
+				: original.createGameWorkerClientFx(props),
+	};
+});
 
 const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry);
 
@@ -145,10 +166,6 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 		createElectronStudioProjectDirectoryHostFx(() => readTestRendererApiFn().studio),
 	),
 	Layer.effect(
-		TickClockFx,
-		createElectronTickClockFx(() => readTestRendererApiFn().lifecycle),
-	),
-	Layer.effect(
 		ApplicationDiagnostics,
 		createTestApplicationDiagnosticsFx(() =>
 			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.diagnostics,
@@ -190,20 +207,9 @@ const GamePreferencesLayer = Layer.unwrap(
 		Effect.map((preferences) =>
 			Layer.mergeAll(
 				Layer.succeed(SimpleModePreferences, preferences.simpleModePreferences),
+				Layer.succeed(GameOnboardingPreferences, preferences.gameOnboardingPreferences),
 				Layer.succeed(GraphicsPreferences, preferences.graphicsPreferences),
 			),
-		),
-	),
-);
-
-const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
-	RendererRuntime.runSync(effect),
-).pipe(
-	Layer.provideMerge(
-		Layer.mergeAll(
-			InstalledStorageLayer,
-			RendererPlatformCapabilitiesLayer,
-			GamePreferencesLayer,
 		),
 	),
 );
@@ -215,6 +221,19 @@ const RendererProcessCapabilitiesLayer = Layer.mergeAll(
 		createRendererLifecycleFx(() => readTestRendererApiFn().lifecycle),
 	),
 ).pipe(Layer.provideMerge(InstalledStorageLayer));
+
+const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
+	RendererRuntime.runSync(effect),
+).pipe(
+	Layer.provideMerge(
+		Layer.mergeAll(
+			InstalledStorageLayer,
+			RendererPlatformCapabilitiesLayer,
+			GamePreferencesLayer,
+			RendererProcessCapabilitiesLayer,
+		),
+	),
+);
 
 const PreferencesLayer = Layer.mergeAll(
 	Layer.effect(
@@ -237,6 +256,7 @@ const PreferencesLayer = Layer.mergeAll(
 
 const StudioDesktopLayer = StudioCapabilitiesLayer.pipe(
 	Layer.provideMerge(StudioLayer),
+	Layer.provideMerge(RendererProcessCapabilitiesLayer),
 	Layer.provideMerge(RendererPlatformCapabilitiesLayer),
 	Layer.provideMerge(
 		Layer.effect(

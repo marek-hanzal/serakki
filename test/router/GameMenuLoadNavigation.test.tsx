@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import {
-	createGame,
+	createLiveGameFn,
 	createGameFxMock,
 	createHarness,
 	packageId,
@@ -16,7 +16,6 @@ import {
 	setUpGameLoadRouteTest,
 	tearDownGameLoadRouteTest,
 } from "~test/router/GameLoadRouteLifecycle.test/fixture";
-import { createTestGameSession } from "~test/support/createTestGameSession";
 import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
 
 vi.mock("~/game-shell/ui/PlayableGameResources", () => ({
@@ -50,16 +49,11 @@ it("keeps Browser Back when a retained Board's earlier quick-load lookup complet
 	const listGate = Deferred.makeUnsafe<void>();
 	const leaveStarted = Deferred.makeUnsafe<void>();
 	const leaveGate = Deferred.makeUnsafe<void>();
-	const raw = createGame();
-	const session = await createTestGameSession({
-		config: raw.config,
-		startPaused: true,
-	});
+	const raw = await createLiveGameFn();
 	const prepareRestoreFn = vi.fn(raw.prepareRestoreFx);
 	createGameFxMock.mockReturnValue(
 		Effect.succeed({
 			...raw,
-			...session,
 			listSavesFx: Deferred.succeed(listStarted, undefined).pipe(
 				Effect.andThen(Deferred.await(listGate)),
 				Effect.as([
@@ -72,7 +66,7 @@ it("keeps Browser Back when a retained Board's earlier quick-load lookup complet
 			prepareRestoreFx: prepareRestoreFn,
 			disposeFx: Deferred.succeed(leaveStarted, undefined).pipe(
 				Effect.andThen(Deferred.await(leaveGate)),
-				Effect.andThen(session.disposeFx),
+				Effect.andThen(raw.disposeFx),
 			),
 		}),
 	);
@@ -118,6 +112,6 @@ it("keeps Browser Back when a retained Board's earlier quick-load lookup complet
 	} finally {
 		Effect.runSync(Deferred.succeed(listGate, undefined));
 		Effect.runSync(Deferred.succeed(leaveGate, undefined));
-		await Effect.runPromise(session.disposeWithoutSaveFx);
+		await Effect.runPromise(raw.disposeWithoutSaveFx);
 	}
 });

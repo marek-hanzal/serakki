@@ -6,11 +6,11 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
-import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
+import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
+import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
@@ -99,29 +99,28 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 							unsubscribeFn();
 						}),
 				);
-				// The replay selects saved music before unlock; event-free commits can change it later.
+				const applyPlaylistFn = () => {
+					if (!active) return;
+					runSyncFn(
+						audio
+							.setPlaylistFx(game.getStatusFn().currentPlaylistUid ?? undefined)
+							.pipe(
+								Effect.catchCause((cause) =>
+									Cause.hasInterruptsOnly(cause)
+										? Effect.void
+										: logGameAudioFailureFx(
+												"Serakki playlist update failed; gameplay continues.",
+												cause,
+											),
+								),
+							),
+					);
+				};
 				yield* Effect.acquireRelease(
-					Effect.sync(() =>
-						game.subscribeTransitionsFn((transition) => {
-							if (!active) return;
-							runSyncFn(
-								audio
-									.setPlaylistFx(transition.runtime.currentPlaylistUid)
-									.pipe(
-										Effect.catchCause((cause) =>
-											Cause.hasInterruptsOnly(cause)
-												? Effect.void
-												: logGameAudioFailureFx(
-														"Serakki playlist update failed; gameplay continues.",
-														cause,
-													),
-										),
-									),
-							);
-						}),
-					),
+					Effect.sync(() => game.subscribeStatusFn(applyPlaylistFn)),
 					(unsubscribeFn) => Effect.sync(unsubscribeFn),
 				);
+				applyPlaylistFn();
 				// Observe before reading the latest mix; acquisition may have outlived several changes.
 				applySoundFn();
 				return audio;
@@ -162,10 +161,9 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 			},
 		).pipe(Atom.setIdleTTL(0));
 		const playBatchAtom = RendererCommandRuntime.fn(
-			(transition: CommittedTransitionSchema.Type, get) =>
+			(cues: readonly GameAudioCue[], get) =>
 				get.result(audioAtom).pipe(
 					Effect.flatMap((audio) => {
-						const cues = readVisibleGameAudioCuesFn(transition);
 						return cues.length === 0 ? Effect.void : audio.playFx(cues);
 					}),
 					Effect.catchCause((cause) =>
@@ -246,7 +244,7 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	const game = useMemo(
 		() => currentGame,
 		[
-			currentGame.committedTransitionAtom,
+			currentGame.sessionId,
 		],
 	);
 	const audioAtoms = useGameAudioAtoms(game, installed?.directory);
@@ -296,19 +294,37 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	]);
 
 	useEffect(() => {
-		let replay = true;
-		return game.subscribeTransitionsFn((transition) => {
-			// Transition subscriptions replay the current snapshot; its events are not live audio.
-			if (replay) {
-				replay = false;
+		let publicationId = game.getViewFn().publicationId;
+		return game.subscribeViewFn(() => {
+			const frame = game.getViewFn();
+			if (frame.publicationId <= publicationId) return;
+			publicationId = frame.publicationId;
+			if (game.presentation.isRetiredFn() || activeAudioAtomsRef.current !== audioAtoms)
 				return;
-			}
+			const cues: GameAudioCue[] =
+				frame.presentation === "reset"
+					? []
+					: frame.view.hints.flatMap((hint) =>
+							hint.kind === "audio"
+								? [
+										{
+											event: hint.event,
+											strength: hint.strength,
+										},
+									]
+								: [],
+						);
+			const observationRevision = game.getBoardObservationRevisionFn();
 			if (
-				!game.presentation.isRetiredFn() &&
-				transition.events.length > 0 &&
-				activeAudioAtomsRef.current === audioAtoms
+				frame.liveCurrentSpaceChanged !== null &&
+				observationRevision !== null &&
+				frame.viewRevision >= observationRevision
 			)
-				playBatchFn(transition);
+				cues.push({
+					event: GameEventEnumSchema.enum.CurrentSpaceChanged,
+					strength: 1,
+				});
+			if (cues.length > 0) playBatchFn(cues);
 		});
 	}, [
 		game,

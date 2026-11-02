@@ -5,7 +5,10 @@ import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 interface RuntimeSaveFxService {
 	/** Writes an explicit snapshot under the autosave lock, even when unchanged. */
 	readonly saveSnapshotFx: (
-		writeFx: (state: StateSchema.Type) => Effect.Effect<void, unknown>,
+		writeFx: (
+			state: StateSchema.Type,
+			metadata: RuntimeSaveFx.Metadata,
+		) => Effect.Effect<void, unknown>,
 	) => Effect.Effect<void, unknown>;
 	/** Stops autosave work and prevents final session disposal from writing state. */
 	readonly discard: Effect.Effect<void, never, never>;
@@ -18,4 +21,11 @@ export class RuntimeSaveFx extends Context.Service<RuntimeSaveFx, RuntimeSaveFxS
 	"RuntimeSaveFx",
 ) {
 	//
+}
+
+export namespace RuntimeSaveFx {
+	export interface Metadata {
+		/** Sequence captured atomically with this exact persisted Runtime snapshot. */
+		readonly sequence: number;
+	}
 }
