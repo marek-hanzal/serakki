@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { match } from "ts-pattern";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
@@ -34,25 +35,51 @@ export const useItemLineInputs = ({
 				candidate.executionUid === line.uid && candidate.lineUid === line.lineUid,
 		);
 	if (projected === undefined) return [];
-	return projected.inputs.map((input): readItemLineInputsFx.Input => {
-		const authored = line.input[input.inputIndex];
-		if (input.type === "materials" && authored?.type === "materials")
-			return {
-				...input,
-				selector: authored.query.selector,
-				distance: authored.query.distance,
-				quantity: authored.quantity,
-			};
-		if (input.type === "counter" && authored?.type === "counter")
-			return {
-				...input,
-				counterOwnerItemUid:
-					authored.target.type === "self"
-						? ownerItemUid
-						: authored.target.query.selector.itemUid,
-				counterUid: authored.counterUid,
-				cost: authored.cost,
-			};
-		throw new Error("Detail slot projection does not match its immutable Line definition.");
-	});
+	return projected.inputs.map((input) =>
+		match({
+			input,
+			authored: line.input[input.inputIndex],
+		})
+			.returnType<readItemLineInputsFx.Input>()
+			.with(
+				{
+					input: {
+						type: "materials",
+					},
+					authored: {
+						type: "materials",
+					},
+				},
+				({ input, authored }) => ({
+					...input,
+					selector: authored.query.selector,
+					distance: authored.query.distance,
+					quantity: authored.quantity,
+				}),
+			)
+			.with(
+				{
+					input: {
+						type: "counter",
+					},
+					authored: {
+						type: "counter",
+					},
+				},
+				({ input, authored }) => ({
+					...input,
+					counterOwnerItemUid:
+						authored.target.type === "self"
+							? ownerItemUid
+							: authored.target.query.selector.itemUid,
+					counterUid: authored.counterUid,
+					cost: authored.cost,
+				}),
+			)
+			.otherwise(() => {
+				throw new Error(
+					"Detail slot projection does not match its immutable Line definition.",
+				);
+			}),
+	);
 };

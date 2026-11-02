@@ -72,29 +72,34 @@ export namespace useItemDetailSceneController {
 }
 
 /** Joins immutable authored text with opaque execution identities supplied by the Worker. */
-const readLineFn = (
+const readLineFx = (
 	item: ItemSchema.Type,
 	projected: GameViewSchema.DetailLine,
-): Extract<
-	ItemLineUse,
-	{
-		type: "production";
-	}
-> => {
-	const line = item.lines.find(({ uid }) => uid === projected.lineUid);
-	const production = item.production?.lines.find(({ uid }) => uid === projected.productionUid);
-	if (line === undefined || production === undefined)
-		throw new Error("Detail projection references an unavailable Production definition.");
-	return {
-		...line,
-		...production,
-		uid: projected.executionUid,
-		lineUid: projected.lineUid,
-		sourceUid: production.uid,
-		type: "production",
-		trigger: "manual",
-	};
-};
+): Effect.Effect<
+	Extract<
+		ItemLineUse,
+		{
+			type: "production";
+		}
+	>
+> =>
+	Effect.sync(() => {
+		const line = item.lines.find(({ uid }) => uid === projected.lineUid);
+		const production = item.production?.lines.find(
+			({ uid }) => uid === projected.productionUid,
+		);
+		if (line === undefined || production === undefined)
+			throw new Error("Detail projection references an unavailable Production definition.");
+		return {
+			...line,
+			...production,
+			uid: projected.executionUid,
+			lineUid: projected.lineUid,
+			sourceUid: production.uid,
+			type: "production",
+			trigger: "manual",
+		};
+	});
 
 /** Gameplay facts are already settled; the host adds only static text and media capabilities. */
 export const useItemDetailSceneController = ({
@@ -146,7 +151,7 @@ export const useItemDetailSceneController = ({
 				...counter,
 				title: item.counters?.find(({ uid }) => uid === counter.uid)?.title ?? counter.uid,
 			})),
-			lines: projection.lines.map((line) => readLineFn(item, line)),
+			lines: projection.lines.map((line) => Effect.runSync(readLineFx(item, line))),
 			detachedJobs: projection.detachedJobs.map((job) => {
 				const line = item.lines.find(({ uid }) => uid === job.lineUid);
 				if (line === undefined)
@@ -220,7 +225,8 @@ export const useItemDetailSceneController = ({
 			playReadyLineUids: projection.lines
 				.filter((line) => line.playReady)
 				.map((line) => line.executionUid),
-			defaultLine: defaultLine === null ? undefined : readLineFn(item, defaultLine),
+			defaultLine:
+				defaultLine === null ? undefined : Effect.runSync(readLineFx(item, defaultLine)),
 			defaultLineDisabled: defaultLine === null || !defaultLine.enabled,
 			defaultLineBlockingHint: defaultLine?.blockingHint,
 			defaultLinePlayReady: defaultLine?.playReady ?? false,

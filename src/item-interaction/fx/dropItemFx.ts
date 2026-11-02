@@ -1,4 +1,5 @@
 import { Effect, Result } from "effect";
+import { match } from "ts-pattern";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
@@ -58,136 +59,168 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* (command: DropItemCo
 				command,
 				runtime,
 			});
-			if (plan.kind === "reject")
-				return [
-					rejectedFn(plan.reason),
-					currentRuntime,
-				] as const;
-			if (plan.kind === "ignored")
-				return [
+			return yield* match(plan)
+				.with(
+					{
+						kind: "reject",
+					},
+					(plan) => rejectedFx(rejectedFn(plan.reason)),
+				)
+				.with(
 					{
 						kind: "ignored",
-						reason: plan.reason,
-						itemId: sourceItemId,
-						location: command.source.location,
-					} satisfies DropItemResult,
-					currentRuntime,
-				] as const;
-			if (plan.kind === "move") {
-				const moved = yield* reviseRuntimeItemFx({
-					item: {
-						...plan.source,
-						location: plan.location,
 					},
-				});
-				return [
+					(plan) =>
+						Effect.succeed([
+							{
+								kind: "ignored",
+								reason: plan.reason,
+								itemId: sourceItemId,
+								location: command.source.location,
+							} satisfies DropItemResult,
+							currentRuntime,
+						] as const),
+				)
+				.with(
 					{
 						kind: "move",
-						itemId: moved.id,
-						revision: moved.revision,
-						previousLocation: plan.source.location,
-						location: moved.location,
-					} satisfies DropItemResult,
-					{
-						...runtime,
-						items: runtime.items.map((item) => (item.id === moved.id ? moved : item)),
 					},
-					[
-						{
-							type: "item:placed",
-							itemId: moved.id,
-							itemUid: moved.item.uid,
-							originItemId: moved.id,
-							previousLocation: plan.source.location,
-							location: moved.location,
-						} satisfies GameEventSchema.Type,
-					],
-				] as const;
-			}
-			if (plan.kind === "swap") {
-				const source = yield* reviseRuntimeItemFx({
-					item: {
-						...plan.source,
-						location: plan.target.location,
-					},
-				});
-				const target = yield* reviseRuntimeItemFx({
-					item: {
-						...plan.target,
-						location: plan.source.location,
-					},
-				});
-				return [
+					(plan) =>
+						Effect.gen(function* () {
+							const moved = yield* reviseRuntimeItemFx({
+								item: {
+									...plan.source,
+									location: plan.location,
+								},
+							});
+							return [
+								{
+									kind: "move",
+									itemId: moved.id,
+									revision: moved.revision,
+									previousLocation: plan.source.location,
+									location: moved.location,
+								} satisfies DropItemResult,
+								{
+									...runtime,
+									items: runtime.items.map((item) =>
+										item.id === moved.id ? moved : item,
+									),
+								},
+								[
+									{
+										type: "item:placed",
+										itemId: moved.id,
+										itemUid: moved.item.uid,
+										originItemId: moved.id,
+										previousLocation: plan.source.location,
+										location: moved.location,
+									} satisfies GameEventSchema.Type,
+								],
+							] as const;
+						}),
+				)
+				.with(
 					{
 						kind: "swap",
-						source: {
-							itemId: source.id,
-							revision: source.revision,
-							previousLocation: plan.source.location,
-							location: source.location,
-						},
-						target: {
-							itemId: target.id,
-							revision: target.revision,
-							previousLocation: plan.target.location,
-							location: target.location,
-						},
-					} satisfies DropItemResult,
-					{
-						...runtime,
-						items: runtime.items.map((item) => {
-							if (item.id === source.id) return source;
-							return item.id === target.id ? target : item;
+					},
+					(plan) =>
+						Effect.gen(function* () {
+							const source = yield* reviseRuntimeItemFx({
+								item: {
+									...plan.source,
+									location: plan.target.location,
+								},
+							});
+							const target = yield* reviseRuntimeItemFx({
+								item: {
+									...plan.target,
+									location: plan.source.location,
+								},
+							});
+							return [
+								{
+									kind: "swap",
+									source: {
+										itemId: source.id,
+										revision: source.revision,
+										previousLocation: plan.source.location,
+										location: source.location,
+									},
+									target: {
+										itemId: target.id,
+										revision: target.revision,
+										previousLocation: plan.target.location,
+										location: target.location,
+									},
+								} satisfies DropItemResult,
+								{
+									...runtime,
+									items: runtime.items.map((item) => {
+										if (item.id === source.id) return source;
+										return item.id === target.id ? target : item;
+									}),
+								},
+								[
+									{
+										type: "item:swapped",
+										sourceItemId: source.id,
+										sourceItemUid: source.item.uid,
+										targetItemId: target.id,
+										targetItemUid: target.item.uid,
+										sourceLocation: plan.source.location,
+										targetLocation: plan.target.location,
+									} satisfies GameEventSchema.Type,
+								],
+							] as const;
 						}),
+				)
+				.with(
+					{
+						kind: "interaction",
 					},
-					[
-						{
-							type: "item:swapped",
-							sourceItemId: source.id,
-							sourceItemUid: source.item.uid,
-							targetItemId: target.id,
-							targetItemUid: target.item.uid,
-							sourceLocation: plan.source.location,
-							targetLocation: plan.target.location,
-						} satisfies GameEventSchema.Type,
-					],
-				] as const;
-			}
-			const [attempt, nextRuntime, facts] = yield* applyReceiveItemsRuntimeFx({
-				runtime,
-				rollbackRuntime: currentRuntime,
-				source: plan.source,
-				target: plan.target,
-			});
-			if (Result.isFailure(attempt))
-				return [
-					rejectedFn("blocked"),
-					nextRuntime,
-					facts,
-				] as const;
-			const interaction = attempt.success;
-			return [
-				{
-					kind: "interaction",
-					interactionUid: interaction.event.interactionUid,
-					on: interaction.event.on,
-					source: {
-						itemId: interaction.sourceBefore.id,
-						previousRevision: interaction.sourceBefore.revision,
-						previousLocation: interaction.sourceBefore.location,
-						current: currentActorFn(interaction.sourceAfter),
-					},
-					target: {
-						itemId: interaction.targetBefore.id,
-						itemUid: interaction.targetBefore.item.uid,
-						previousRevision: interaction.targetBefore.revision,
-						previousLocation: interaction.targetBefore.location,
-						current: currentActorFn(interaction.targetAfter),
-					},
-				} satisfies DropItemResult,
-				nextRuntime,
-				facts,
-			] as const;
+					(plan) =>
+						Effect.gen(function* () {
+							const [attempt, nextRuntime, facts] = yield* applyReceiveItemsRuntimeFx(
+								{
+									runtime,
+									rollbackRuntime: currentRuntime,
+									source: plan.source,
+									target: plan.target,
+								},
+							);
+							if (Result.isFailure(attempt))
+								return [
+									rejectedFn("blocked"),
+									nextRuntime,
+									facts,
+								] as const;
+							const interaction = attempt.success;
+							return [
+								{
+									kind: "interaction",
+									interactionUid: interaction.event.interactionUid,
+									on: interaction.event.on,
+									source: {
+										itemId: interaction.sourceBefore.id,
+										previousRevision: interaction.sourceBefore.revision,
+										previousLocation: interaction.sourceBefore.location,
+										current: currentActorFn(interaction.sourceAfter),
+									},
+									target: {
+										itemId: interaction.targetBefore.id,
+										itemUid: interaction.targetBefore.item.uid,
+										previousRevision: interaction.targetBefore.revision,
+										previousLocation: interaction.targetBefore.location,
+										current: currentActorFn(interaction.targetAfter),
+									},
+								} satisfies DropItemResult,
+								nextRuntime,
+								facts,
+							] as const;
+						}),
+				)
+				.exhaustive();
 		}).pipe(
 			Effect.catchTags({
 				ItemMovementHoldConflictError: () => rejectedFx(rejectedFn("stale-source")),
