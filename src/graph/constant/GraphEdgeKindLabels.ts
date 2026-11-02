@@ -13,7 +13,6 @@ export const GraphEdgeKindLabels = {
 	"outcome-condition": "Outcome condition",
 	"move-outcome": "Move outcome",
 	"item-move": "Move profile",
-	"move-condition": "Move condition",
 	"move-target": "Move target",
 	"move-reference": "Named Move",
 	"replace-outcome": "Replace Self",

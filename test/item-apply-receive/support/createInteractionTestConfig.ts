@@ -1,7 +1,6 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import {
 	constantConditions,
-	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -51,7 +50,6 @@ const simpleItem = ({
 						uid: "wander",
 						title: "Wander",
 						weight: 1,
-						...constantLineConditions,
 					},
 				],
 			}

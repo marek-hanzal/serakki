@@ -118,7 +118,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"influence-condition",
 				"item-counter",
 				"item-move",
-				"move-condition",
 				"move-target",
 				"counter-influence",
 				"rule-counter",

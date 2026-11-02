@@ -319,8 +319,6 @@ const items = {
 				uid: "puppy-wander-profile",
 				title: "Wander",
 				weight: 1,
-				enable: ConditionUid.always,
-				disable: ConditionUid.never,
 			},
 		],
 		interval: {

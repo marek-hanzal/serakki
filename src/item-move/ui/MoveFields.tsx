@@ -1,5 +1,4 @@
 import { match } from "ts-pattern";
-import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { MoveSchema } from "~/item-move/schema/MoveSchema";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
@@ -9,7 +8,7 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
-/** A profile shares its Item's draft and ordinary local Condition and selector controls. */
+/** A profile shares its Item's draft; its calling Line and Outcome own Conditions. */
 export const MoveFields = ({
 	value,
 	validationIssues,
@@ -38,32 +37,6 @@ export const MoveFields = ({
 					})
 				}
 			/>
-			<div className="grid grid-cols-2 items-start gap-4">
-				<ConditionControl
-					label="Enable"
-					value={value.enable}
-					description="Required whenever this profile is invoked."
-					error={readStudioFormValidationErrorFn(validationIssues, "enable")}
-					onChangeFn={(enable) =>
-						onChangeFn({
-							...value,
-							enable,
-						})
-					}
-				/>
-				<ConditionControl
-					label="Disable"
-					value={value.disable}
-					description="A true Condition prevents this profile from being used."
-					error={readStudioFormValidationErrorFn(validationIssues, "disable")}
-					onChangeFn={(disable) =>
-						onChangeFn({
-							...value,
-							disable,
-						})
-					}
-				/>
-			</div>
 			<StudioNumberControl
 				label="Weight"
 				clearLabel="Clear"
@@ -71,7 +44,7 @@ export const MoveFields = ({
 				min={1}
 				max={999}
 				value={value.weight}
-				description="Relative chance when an automatic Move needs a new profile. It keeps that choice until its Conditions fail or Move Reroll clears it. An unreachable target does not change the profile."
+				description="Relative chance when an automatic Move needs a new profile. It keeps that choice until Move Reroll clears it. An unreachable target does not change the profile."
 				error={readStudioFormValidationErrorFn(validationIssues, "weight")}
 				onChangeFn={(weight) =>
 					onChangeFn({

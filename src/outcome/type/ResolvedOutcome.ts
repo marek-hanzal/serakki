@@ -4,7 +4,6 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
@@ -101,10 +100,8 @@ export namespace ResolvedOutcome {
 		readonly type: "move";
 		readonly ownerItemId: IdSchema.Type;
 		readonly moveUid?: IdSchema.Type;
-		/** Gates retain captured Self and origin; routing reads the live draft. */
+		/** Exact identity and profile catalogue are pinned; routing reads the live draft. */
 		readonly subject: RuntimeItemSchema.Type;
-		readonly origin: BoardLocationSchema.Type;
-		readonly contextRuntime: RuntimeSchema.Type;
 	}
 	export interface MoveReroll {
 		readonly type: "move-reroll";

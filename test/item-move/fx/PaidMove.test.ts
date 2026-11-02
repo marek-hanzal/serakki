@@ -45,7 +45,6 @@ it("keeps paid work and its profile through blocked retries and hydration, then 
 		uid,
 		title: uid,
 		weight: 1,
-		...constantLineConditions,
 	}));
 	config.items.source.lines = [
 		LineSchema.parse({

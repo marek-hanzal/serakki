@@ -152,8 +152,6 @@ export const applyMoveOutcomeFx: (props: {
 		};
 	const choice = yield* selectMoveProfileFx({
 		subject: outcome.subject,
-		origin: outcome.origin,
-		contextRuntime: outcome.contextRuntime,
 		selectedMoveUid: source.selectedMoveUid,
 		moveUid: outcome.moveUid,
 	});

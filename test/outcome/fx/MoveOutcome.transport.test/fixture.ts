@@ -55,7 +55,6 @@ export const createConfigFn = (
 						uid: "wander",
 						title: "Wander",
 						weight: 1,
-						...constantOutcomeConditions,
 					},
 				],
 				...constantConditions,
@@ -242,8 +241,6 @@ export const applyFx = modifyRuntimeFx((runtime) =>
 				type: "move",
 				ownerItemId: subject.id,
 				subject,
-				origin: subject.location,
-				contextRuntime: runtime,
 			},
 		});
 		return [

@@ -63,7 +63,7 @@ Edges reference reified operation records. Full operation data preserves pure Li
 | `line-material` | Selected material → line owner. Input data keeps consume/reserve, quantity and query distance. |
 | `counter-input` | Owner-qualified Counter → line owner. One candidate pays the exact cost when the Line starts; the occurrence is excluded from acquisition-flow sources. |
 | `line-item-outcome` | Line owner → outcome item; Interval-selected and manual lines share this kind and preserve their flags. |
-| `item-move`, `move-condition`, `move-target` | Item → passive owner-qualified profile, profile → its own Enable/Disable Conditions, and profile → selector-expanded Item definitions. Exact local identity, field and source paths remain; no operation, eligibility or reachability is invented. |
+| `item-move`, `move-target` | Item → passive owner-qualified profile and profile → selector-expanded Item definitions. Exact local identity and source paths remain; no operation or reachability is invented. |
 | `move-reference` | Line author → each actual Self’s owner-qualified profile for explicit `moveUid`; Automatic has no named reference. A reference participant, never an acquisition output. |
 | `move-outcome` | Line author → statically known actual Self definitions; at most one neighboring step/contact by a named or automatic profile, possibly through a source-owned Apply/Receive or receiver-owned Space transport. Source-owned matching takes precedence. This is not production. |
 | `interaction-selector` | Apply author → selected target; Receive selected source → author. Original Item/Group/Any selector and exact source/target role are retained. Never a claim of production. |

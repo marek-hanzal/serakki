@@ -10,7 +10,7 @@ import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
-/** Capture Self for profile gates without selecting a profile or planning an uninvoked step. */
+/** Capture exact Self; profile selection and routing wait for ordered application. */
 export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	definitions,
@@ -61,7 +61,5 @@ export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 		ownerItemId: self.id,
 		moveUid: outcome.moveUid,
 		subject: self,
-		origin,
-		contextRuntime: contextRuntime ?? runtime,
 	} satisfies ResolvedOutcome.Move;
 });

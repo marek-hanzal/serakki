@@ -66,7 +66,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Name weighted movement profiles here, then invoke them from an ordinary Move Outcome. Enable must pass and Disable must fail on the actual Self. Without a target, Self wanders; a target selector approaches the nearest reachable match in the same Space. Each invocation makes at most one neighboring step, or one ordinary Apply/Receive contact. Both side cells must be free for a diagonal.\n\nAutomatic Move keeps its eligible profile even when the path is blocked. An explicit profile is a one-off choice and leaves the automatic lock alone. Move Reroll clears that lock without moving. The calling Line owns timing and costs. A blocked paid Job waits without charging again; a held Item blocks the whole attempt."
+					"Name weighted movement profiles here, then invoke them from an ordinary Move Outcome. Movement requirements belong to the calling Line, Outcome set and Move Outcome; profiles have no Enable/Disable. Without a target, Self wanders; a target selector approaches the nearest reachable match in the same Space. Each invocation makes at most one neighboring step, or one ordinary Apply/Receive contact. Both side cells must be free for a diagonal.\n\nAutomatic Move keeps its weighted profile until Move Reroll clears it, including when the path is blocked. An explicit profile is a one-off choice and leaves the automatic lock alone. Move Reroll clears that lock without moving. The calling Line owns timing and costs. A blocked paid Job waits without charging again; a held Item blocks the whole attempt."
 				}
 			</Markdown>
 		),

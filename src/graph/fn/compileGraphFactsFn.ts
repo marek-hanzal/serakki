@@ -1892,25 +1892,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...source,
 				"uid",
 			]);
-			for (const field of [
-				"enable",
-				"disable",
-			] as const) {
-				const reference = [
-					...source,
-					field,
-				];
-				edgeFn(
-					profile,
-					logicNodeFn("condition", item.uid, move[field], reference),
-					"move-condition",
-					reference,
-					undefined,
-					{
-						conditionField: field,
-					},
-				);
-			}
 			if (move.target !== undefined) {
 				const reference = selectorSourceFn(move.target, [
 					...source,

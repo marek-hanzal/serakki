@@ -30,8 +30,6 @@ export const moveFx = (itemId: string) =>
 					type: "move",
 					ownerItemId: itemId,
 					subject,
-					origin: subject.location,
-					contextRuntime: runtime,
 				},
 			});
 			return [

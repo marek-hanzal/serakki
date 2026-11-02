@@ -235,7 +235,6 @@ const edgeDetailsFn = (
 			() => "Order: one ordinary queue intent; nearest accepting candidate",
 		)
 		.with("item-move", () => "passive Move profile; no execution")
-		.with("move-condition", () => "Move eligibility reference; not evaluated")
 		.with("move-target", () => "authored target selector; no route evaluation")
 		.with("move-reference", () => "named profile in actual Self namespace")
 		.with(

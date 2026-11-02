@@ -5,8 +5,8 @@
 ## Make a creature wander
 
 1. Open the creature’s **Move** section and add a named profile, such as **Wander**.
-2. Select an always-true **Enable**, an always-false **Disable**, and leave **Destination → Wander**. Weight controls its chance when Automatic needs a new profile.
-3. Add an input-free Line with **Outcomes → Guaranteed → Move → Automatic**.
+2. Leave **Destination → Wander**. Weight controls its chance when Automatic needs a new profile.
+3. Add an input-free Line with **Outcomes → Guaranteed → Move → Automatic**. Set movement requirements on the Line or Move Outcome.
 4. Assign the Line to **Interval**, choose the time between attempts, and Save.
 
 Each invocation chooses one legal neighboring cell, including diagonals only when both side cells are free. Disabled cells, holes, occupants and delivery-origin claims block the route. An occupied neighbor can be chosen when it has a matching ordinary [Apply / Receive](interactions.md). Movement preserves exact identity and state.
@@ -19,13 +19,13 @@ Each invocation searches again from Self’s current cell. No path or concrete t
 
 ## Automatic and explicit profiles
 
-Automatic keeps its selected profile while its Conditions permit it. It chooses by weight only when no eligible choice remains. A blocked route does not reroll the profile. An explicit profile applies once, respects its Conditions, has no fallback and leaves the automatic choice alone. The picker uses actual Self, including a counterparty in an Apply/Receive branch.
+Automatic chooses among all profiles by weight when no profile is selected, then keeps that choice until Move Reroll clears it. A blocked route does not reroll the profile. An explicit profile applies once, has no fallback and leaves the automatic choice alone. Profiles have no Enable / Disable; the calling Line, Outcome set and Move Outcome own those Conditions. The picker uses actual Self, including a counterparty in an Apply/Receive branch.
 
 **Move Reroll** clears Self’s automatic choice in Outcome order without moving. A later Automatic Move chooses again and may choose the same profile. Save/load keeps the automatic choice; Replace creates a fresh unselected identity.
 
 ## Blocked attempts
 
-No eligible profile, no legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
+No configured profile, no legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
 
 If Move itself blocks, its new automatic profile choice alone may remain. If Move succeeds but a later sibling Outcome fails, that new choice rolls back with the whole operation. Earlier attempted payments and world changes never leak through the blocked attempt.
 

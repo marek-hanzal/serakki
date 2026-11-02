@@ -30,7 +30,6 @@ export const readItemConnectionQueryFn = (
 			"order-outcome",
 			"drop-target",
 			"item-move",
-			"move-condition",
 			"move-target",
 			"move-reference",
 			"rule-counter",

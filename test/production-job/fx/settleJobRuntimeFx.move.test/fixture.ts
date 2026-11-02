@@ -41,7 +41,6 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 				uid: "wander",
 				title: "Wander",
 				weight: 1,
-				...constantLineConditions,
 			},
 		],
 		...fields,

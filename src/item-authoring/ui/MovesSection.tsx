@@ -1,7 +1,6 @@
 import { useStore } from "@tanstack/react-form";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { MoveFields } from "~/item-move/ui/MoveFields";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
@@ -14,8 +13,7 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 /** Profiles belong to the shared Item draft; their calling Lines own execution. */
 export const MovesSection = () => {
 	const { form, moveUid } = useFormSession();
-	const ownerItem = useStore(form.store, ({ values }) => values);
-	const values = ownerItem.moves;
+	const values = useStore(form.store, ({ values }) => values.moves);
 	const issues = useFormValidationIssues(values);
 	const focusRequest = useFormValidationFocus(values);
 	const freshUidFn = () =>
@@ -44,20 +42,13 @@ export const MovesSection = () => {
 						return [
 							move.uid,
 							move.title,
-							move.enable,
-							move.disable,
 							JSON.stringify(move.target ?? "Wander"),
-							...ownerItem.conditions
-								.filter(({ uid }) => uid === move.enable || uid === move.disable)
-								.map(({ title }) => title),
 						];
 					}}
 					onAddFn={() =>
 						field.pushValue({
 							uid: freshUidFn(),
 							title: "",
-							enable: readConstantConditionUidFn(true, ownerItem) ?? "",
-							disable: readConstantConditionUidFn(false, ownerItem) ?? "",
 							weight: 1,
 						})
 					}

@@ -1,9 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { configFn, itemFn, lineFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
@@ -17,7 +14,6 @@ it("keeps named Move references on actual counterparty Self through admission, G
 		uid: "m",
 		title: "Counterparty profile",
 		weight: 1,
-		...constantLineConditions,
 		target: {
 			type: "group",
 			group: "Goals",
@@ -127,7 +123,6 @@ it("keeps named Move references on actual counterparty Self through admission, G
 	expect(
 		facts.edges.filter(({ kind, from }) => kind === "move-target" && from === actual),
 	).toHaveLength(2);
-	expect(facts.edges.filter(({ kind }) => kind === "move-condition")).toHaveLength(6);
 	expect(
 		compileGraphOperationIndexFn(facts).operations.every(({ outputs }) => outputs.length === 0),
 	).toBe(true);

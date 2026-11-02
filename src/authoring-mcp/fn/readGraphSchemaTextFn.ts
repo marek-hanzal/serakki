@@ -36,14 +36,12 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Line author → a leaf Outcome's enable/disable Condition. Each occurrence preserves outcomeConditionField, set/roll/outcome indices, operation and exact source path, including repeated targets and chance-zero rolls. This is a reference, never consumption or production.",
 	"item-move":
 		"Item → passive owner-qualified Move profile. No execution, scheduler or producer is implied.",
-	"move-condition":
-		"Move profile → its own enable/disable Condition; exact field and source remain authored references, with no eligibility evaluation.",
 	"move-target":
 		"Move profile → Item definitions expanded from its target selector. No route, reachability or concrete runtime target is inferred.",
 	"move-reference":
 		"Line author → the exact owner-qualified Move profile on every statically known actual Self definition for an explicit moveUid. Automatic Move has no named reference.",
 	"move-outcome":
-		"Line author → each statically known exact Self definition; advances its eligible named or automatic profile by at most one neighboring step/contact, possibly through an Apply or Receive rule. First matching Apply precedes first matching Receive. Counterparty Self expands the actual selector without inventing a namespace. This is not an Item producer.",
+		"Line author → each statically known exact Self definition; advances its named or automatic profile by at most one neighboring step/contact, possibly through an Apply or Receive rule. First matching Apply precedes first matching Receive. Counterparty Self expands the actual selector without inventing a namespace. This is not an Item producer.",
 	"replace-outcome":
 		"Retire exact Self and create a fresh independent identity at its released cell.",
 	"self-drop-outcome": "Relocate exact Self without creating an Item.",

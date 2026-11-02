@@ -4209,17 +4209,9 @@
 				"title": {
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
-				"enable": {
-					"description": "The local Condition required to use this Move.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"disable": {
-					"description": "The local Condition that vetoes this Move.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
 				"weight": {
 					"default": 1,
-					"description": "Relative chance when an automatic Move selects a new eligible profile.",
+					"description": "Relative chance when an automatic Move selects a new profile.",
 					"type": "integer",
 					"minimum": 1,
 					"maximum": 999
@@ -4231,12 +4223,10 @@
 			},
 			"required": [
 				"uid",
-				"title",
-				"enable",
-				"disable"
+				"title"
 			],
 			"additionalProperties": false,
-			"description": "An Item-local named movement profile with Conditions, automatic selection weight and an optional target selector. It owns no timer, inputs or Outcomes."
+			"description": "An Item-local named movement profile with automatic selection weight and an optional target selector. Its calling Line and Outcome own Conditions; it owns no timer, inputs or Outcomes."
 		},
 		"InteractionSchema": {
 			"type": "object",

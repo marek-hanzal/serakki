@@ -8,15 +8,13 @@ export const MoveSchema = z
 	.strictObject({
 		uid: IdSchema,
 		title: TitleSchema,
-		enable: IdSchema.describe("The local Condition required to use this Move."),
-		disable: IdSchema.describe("The local Condition that vetoes this Move."),
 		weight: z
 			.number()
 			.int()
 			.min(1)
 			.max(999)
 			.default(1)
-			.describe("Relative chance when an automatic Move selects a new eligible profile."),
+			.describe("Relative chance when an automatic Move selects a new profile."),
 		target: SelectorSchema.optional().describe(
 			"Find the nearest reachable matching Board Item in Self's exact Space. Omission wanders to one legal neighbor.",
 		),
@@ -24,7 +22,7 @@ export const MoveSchema = z
 	.meta({
 		id: "MoveSchema",
 		description:
-			"An Item-local named movement profile with Conditions, automatic selection weight and an optional target selector. It owns no timer, inputs or Outcomes.",
+			"An Item-local named movement profile with automatic selection weight and an optional target selector. Its calling Line and Outcome own Conditions; it owns no timer, inputs or Outcomes.",
 	});
 
 export type MoveSchema = typeof MoveSchema;

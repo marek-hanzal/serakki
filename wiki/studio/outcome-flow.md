@@ -32,7 +32,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Situation | Result |
 | --- | --- |
 | Chance misses, a result is disabled, or no set is eligible | Accepted with no result from that selection. |
-| Move has no eligible profile, no legal step/contact, or Self is held | Blocks the attempt. |
+| Move has no configured profile, no legal step/contact, or Self is held | Blocks the attempt. |
 | Self was retired by an earlier Remove or Replace | Later Self results do nothing; they do not affect the replacement. |
 | Previous Space navigation has no history | Accepted without travel. |
 | Transport to Previous Space has no history | Blocks the attempt. |

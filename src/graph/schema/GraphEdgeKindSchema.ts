@@ -14,7 +14,6 @@ export const GraphEdgeKindSchema = z.enum([
 	"outcome-condition",
 	"move-outcome",
 	"item-move",
-	"move-condition",
 	"move-target",
 	"move-reference",
 	"replace-outcome",

@@ -744,15 +744,6 @@ const validateItemLogicReferencesFn = ({
 			"moves",
 			index,
 		];
-		diagnostics.push(
-			...validateConditionReferencesFn({
-				item,
-				gates: move,
-				path,
-				source,
-				label: `Move ${move.title}`,
-			}),
-		);
 		if (move.target !== undefined)
 			diagnostics.push(
 				...validateSelectorReferenceFn({

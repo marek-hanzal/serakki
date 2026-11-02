@@ -149,7 +149,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 			uid: "wander",
 			title: "Wander",
 			weight: 1,
-			...constantOutcomeConditions,
 		},
 	];
 	for (const uid of [

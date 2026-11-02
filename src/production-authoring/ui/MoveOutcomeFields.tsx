@@ -22,7 +22,7 @@ export const MoveOutcomeFields = ({
 		<StudioSearchCombobox
 			label="Move profile"
 			value={value.moveUid ?? ""}
-			description="Automatic keeps an eligible weighted profile on Self. An explicit profile runs once, respects its Conditions and leaves the automatic choice unchanged. Each invocation makes at most one neighboring step or ordinary Apply/Receive contact."
+			description="Automatic keeps a weighted profile on Self until Move Reroll clears it. An explicit profile runs once and leaves the automatic choice unchanged. Each invocation makes at most one neighboring step or ordinary Apply/Receive contact."
 			error={readStudioFormValidationErrorFn(issues, "moveUid")}
 			options={[
 				{

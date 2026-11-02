@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 import { describe, expect, it } from "vitest";
 import {
 	constantLineConditions,
@@ -19,7 +18,6 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
-import { RuleSchema } from "~/rule/schema/RuleSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const locationFn = (x: number) => ({
@@ -64,19 +62,11 @@ const configFn = (width: number) => {
 		uid,
 		title: uid,
 		weight: 1,
-		...constantLineConditions,
 		target: {
 			type: "item" as const,
 			itemUid: "target",
 		},
 	}));
-	config.items.source.moves.push({
-		uid: "disabled",
-		title: "Disabled",
-		weight: 1,
-		...constantLineConditions,
-		enable: "condition:never",
-	});
 	return config;
 };
 const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =>
@@ -280,106 +270,7 @@ describe("Move profile ownership and atomic selection", () => {
 		);
 	});
 
-	it("reselects on eligibility loss while profile gates retain the pre-operation Counter snapshot", () => {
-		const config = configFn(6);
-		const source = config.items.source;
-		source.counters = [
-			{
-				uid: "mode",
-				title: "Mode",
-				initial: 0,
-				min: 0,
-				max: 1,
-			},
-		];
-		source.ruleSets.push({
-			uid: "mode-zero",
-			title: "Mode zero",
-			rules: [
-				RuleSchema.parse({
-					type: "counter",
-					target: {
-						type: "self",
-					},
-					counterUid: "mode",
-					min: 0,
-					max: 0,
-				}),
-			],
-		});
-		source.conditions.push({
-			uid: "mode-zero",
-			title: "Mode zero",
-			ruleSets: [
-				{
-					ruleSetUid: "mode-zero",
-					not: false,
-				},
-			],
-		});
-		source.moves = source.moves?.map((profile) =>
-			match(profile.uid)
-				.with("a", () => ({
-					...profile,
-					enable: "mode-zero",
-				}))
-				.with("b", () => ({
-					...profile,
-					disable: "mode-zero",
-				}))
-				.otherwise(() => profile),
-		);
-		const counter = {
-			type: "counter" as const,
-			target: {
-				type: "self" as const,
-			},
-			counterUid: "mode",
-			amount: 1,
-			...constantOutcomeConditions,
-		};
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnFx(5);
-				yield* attemptFx([
-					move,
-					{
-						...counter,
-						operation: "add",
-					},
-				]);
-				expect(
-					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")
-						?.selectedMoveUid,
-				).toBe("a");
-				// The earlier Counter subtraction changes the draft, but this Move still observes mode=1.
-				yield* attemptFx([
-					{
-						...counter,
-						operation: "subtract",
-					},
-					move,
-				]);
-				const changed = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
-				expect(changed.counters?.mode.value).toBe(0);
-				expect(changed.selectedMoveUid).toBe("b");
-				expect(changed.location).toEqual(locationFn(2));
-				yield* attemptFx([
-					move,
-				]);
-				expect(
-					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")
-						?.selectedMoveUid,
-				).toBe("a");
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-	});
-
-	it("retains an eligible choice, isolates an explicit invocation, rejects a disabled profile and rerolls without a step", () =>
+	it("retains its automatic choice, isolates an explicit invocation and rerolls without a step", () =>
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnFx(5);
@@ -410,17 +301,6 @@ describe("Move profile ownership and atomic selection", () => {
 				const explicit = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
 				expect(explicit.location).toEqual(locationFn(3));
 				expect(explicit.selectedMoveUid).toBe(first.selectedMoveUid);
-				expect(
-					(yield* attemptFx([
-						{
-							...move,
-							moveUid: "disabled",
-						},
-					])).type,
-				).toBe("block");
-				expect((yield* readRuntimeFx()).items.find(({ id }) => id === "mover")).toBe(
-					explicit,
-				);
 				yield* attemptFx([
 					reroll,
 				]);

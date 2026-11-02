@@ -1,7 +1,6 @@
 import { Route } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
-import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { Fact } from "~/ui/ui/Fact";
@@ -39,8 +38,6 @@ export const MovesDetail = ({
 			itemSearchTermsFn={(index) => [
 				moves[index].uid,
 				moves[index].title,
-				moves[index].enable,
-				moves[index].disable,
 				JSON.stringify(moves[index].target ?? "Wander"),
 			]}
 		>
@@ -60,34 +57,6 @@ export const MovesDetail = ({
 								/>
 							</FactList>
 						</StudioFormCard>
-						{(
-							[
-								"enable",
-								"disable",
-							] as const
-						).map((field) => {
-							const condition = item.conditions.find(
-								({ uid }) => uid === move[field],
-							);
-							return (
-								<StudioFormCard key={field}>
-									<FactList>
-										<Fact
-											label={field === "enable" ? "Enable" : "Disable"}
-											value={condition?.title ?? "Condition not found"}
-										/>
-									</FactList>
-									{condition === undefined ? null : (
-										<RuleSummary
-											ownerItem={item}
-											condition={condition}
-											ruleSets={item.ruleSets}
-											wrap
-										/>
-									)}
-								</StudioFormCard>
-							);
-						})}
 						<StudioFormCard>
 							{move.target === undefined ? (
 								<p>Wander among legal neighboring cells.</p>
