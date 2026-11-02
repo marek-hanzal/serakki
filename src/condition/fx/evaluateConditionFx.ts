@@ -6,6 +6,7 @@ import { match, NonExhaustiveError, P } from "ts-pattern";
 import { z } from "zod";
 import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -348,15 +349,32 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 	context: RuleContext,
 	rule: CounterRuleSchema.Type,
 ) {
+	const subjectItemId = context.subjectItemId;
+	const runtimeItemIndex =
+		rule.target.type === "self" && context.subject === undefined && subjectItemId !== undefined
+			? Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx))
+			: undefined;
 	const subject = match(rule.target)
 		.with(
 			{
 				type: "self",
 			},
-			() =>
-				context.subject ??
-				context.runtime.items.find((item) => item.id === context.subjectItemId) ??
-				context.contextRuntime?.items.find((item) => item.id === context.subjectItemId),
+			() => {
+				if (context.subject !== undefined) return context.subject;
+				if (runtimeItemIndex === undefined || subjectItemId === undefined)
+					return (
+						context.runtime.items.find((item) => item.id === subjectItemId) ??
+						context.contextRuntime?.items.find((item) => item.id === subjectItemId)
+					);
+				const pinned =
+					context.runtime.items[
+						runtimeItemIndex.findSlotFn(context.runtime.items, subjectItemId)
+					];
+				if (pinned !== undefined || context.contextRuntime === undefined) return pinned;
+				return context.contextRuntime.items[
+					runtimeItemIndex.findSlotFn(context.contextRuntime.items, subjectItemId)
+				];
+			},
 		)
 		.with(
 			{

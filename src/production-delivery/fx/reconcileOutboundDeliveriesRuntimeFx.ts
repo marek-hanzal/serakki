@@ -43,14 +43,28 @@ const countStoredSlotRootsFn = (
 		0,
 	);
 
-const readReconciliationLookupsFn = (runtime: RuntimeSchema.Type) => {
+const isOutboundDeliveryFn = (
+	item: RuntimeItemSchema.Type,
+): item is DeliveryRuntimeItemSchema.Type =>
+	item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
+	item.location.phase === "outbound";
+
+const readReconciliationLookupsFn = (
+	runtime: RuntimeSchema.Type,
+	population?: RuntimeItemIndexFx.Population,
+) => {
 	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	const storedQuantityBySlot = new Map<string, number>();
 	const closedExecutionUidsByOwnerItemId = new Map<IdSchema.Type, Set<IdSchema.Type>>();
-	let duplicateItemIds = false;
-	for (const item of runtime.items) {
-		if (itemsById.has(item.id)) duplicateItemIds = true;
-		else itemsById.set(item.id, item);
+	let duplicateItemIds = population?.hasDuplicateIds ?? false;
+	const length = population === undefined ? runtime.items.length : population.held.length;
+	// Input capacity is current value data: Input -> Reserved keeps held topology.
+	for (let index = 0; index < length; index += 1) {
+		const item = runtime.items[population === undefined ? index : population.held[index]];
+		if (population === undefined) {
+			if (itemsById.has(item.id)) duplicateItemIds = true;
+			else itemsById.set(item.id, item);
+		}
 		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
 		const key = JSON.stringify([
 			item.location.ownerItemId,
@@ -86,14 +100,19 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 	returnExecutionUidsByOwnerItemId,
 	runtime,
 }: reconcileOutboundDeliveriesRuntimeFx.Props) {
-	const outbound = runtime.items.filter(
-		(item): item is DeliveryRuntimeItemSchema.Type =>
-			item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
-			item.location.phase === "outbound",
-	);
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
+	const outbound = population === undefined ? runtime.items.filter(isOutboundDeliveryFn) : [];
+	if (population !== undefined) {
+		for (const ordinal of population.deliveries) {
+			const item = runtime.items[ordinal];
+			if (isOutboundDeliveryFn(item)) outbound.push(item);
+		}
+	}
 	if (outbound.length === 0) return runtime;
 	// One delivery keeps ordinary reads; repeated work shares only this call's structural facts.
-	const lookups = outbound.length > 1 ? readReconciliationLookupsFn(runtime) : undefined;
+	const lookups =
+		outbound.length > 1 ? readReconciliationLookupsFn(runtime, population) : undefined;
 	// With unique IDs, returns change no Board owners, Input roots or Jobs in these lookups.
 	const indexed = lookups !== undefined && !lookups.duplicateItemIds ? lookups : undefined;
 	const remainingTargetBySlot = new Map<string, number>();
@@ -104,10 +123,12 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 		if (current.location.phase !== "outbound") continue;
 
 		const { target } = current.location;
-		const owner =
-			indexed === undefined
-				? nextRuntime.items.find((candidate) => candidate.id === target.ownerItemId)
-				: indexed.itemsById.get(target.ownerItemId);
+		let owner: RuntimeItemSchema.Type | undefined;
+		if (indexed === undefined)
+			owner = nextRuntime.items.find((candidate) => candidate.id === target.ownerItemId);
+		else if (population !== undefined && runtimeItemIndex !== undefined)
+			owner = runtime.items[runtimeItemIndex.findSlotFn(runtime.items, target.ownerItemId)];
+		else owner = indexed.itemsById.get(target.ownerItemId);
 		const line =
 			owner === undefined
 				? undefined
@@ -119,9 +140,11 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 		const returnRequested =
 			returnExecutionUidsByOwnerItemId?.get(target.ownerItemId)?.has(target.executionUid) ===
 			true;
-		const ownerAcceptsInput = owner?.location.scope === LocationScopeEnumSchema.enum.Board;
-
-		if (!returnRequested && ownerAcceptsInput && line?.type === "production") {
+		if (
+			!returnRequested &&
+			owner?.location.scope === LocationScopeEnumSchema.enum.Board &&
+			line?.type === "production"
+		) {
 			const input = line.input[target.inputIndex];
 			if (
 				input !== undefined &&
@@ -201,7 +224,6 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 
 	if (returningByItemId.size === 0) return nextRuntime;
 	const items = nextRuntime.items.map((item) => returningByItemId.get(item.id) ?? item);
-	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	// Only the unique-ID indexed path fills returningByItemId; duplicate fallback may change topology.
 	runtimeItemIndex?.shareTopologyFn(nextRuntime.items, items);
 	return {

@@ -3,6 +3,8 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { sourceLocation } from "~test/production-input/support/inputRuntimeTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
@@ -31,11 +33,14 @@ it("keeps runtime-order claim winners while expired stored roots still occupy ph
 		expired,
 		third,
 	]);
+	const itemIndex = Effect.runSync(createRuntimeItemIndexFx());
+	itemIndex.readPopulationFn(runtime.items);
 	let revision = 0;
 	const reconciled = Effect.runSync(
 		reconcileOutboundDeliveriesRuntimeFx({
 			runtime,
 		}).pipe(
+			Effect.provideService(RuntimeItemIndexFx, itemIndex),
 			Effect.provideService(
 				RuntimeIdentityFx,
 				Effect.sync(() => `return:${++revision}`),
@@ -72,7 +77,7 @@ it("keeps runtime-order claim winners while expired stored roots still occupy ph
 		Effect.runSync(
 			reconcileOutboundDeliveriesRuntimeFx({
 				runtime: reconciled,
-			}),
+			}).pipe(Effect.provideService(RuntimeItemIndexFx, itemIndex)),
 		),
 	).toBe(reconciled);
 });
@@ -97,11 +102,13 @@ it("rebuilds capacity and exact owner-line job closure for each call despite an 
 			jobFn(otherOwner.id, lineUid),
 		],
 	} satisfies RuntimeSchema.Type;
+	const itemIndex = Effect.runSync(createRuntimeItemIndexFx());
+	itemIndex.readPopulationFn(runtime.items);
 	expect(
 		Effect.runSync(
 			reconcileOutboundDeliveriesRuntimeFx({
 				runtime,
-			}),
+			}).pipe(Effect.provideService(RuntimeItemIndexFx, itemIndex)),
 		),
 	).toBe(runtime);
 	const filled = {
@@ -112,10 +119,11 @@ it("rebuilds capacity and exact owner-line job closure for each call despite an 
 			storedFn("expired", true),
 		],
 	};
+	itemIndex.readPopulationFn(filled.items);
 	const withPhysicalInput = Effect.runSync(
 		reconcileOutboundDeliveriesRuntimeFx({
 			runtime: filled,
-		}),
+		}).pipe(Effect.provideService(RuntimeItemIndexFx, itemIndex)),
 	);
 	expect(withPhysicalInput.items[0]).toBe(producer);
 	expect(withPhysicalInput.items[1]).toBe(first);
@@ -132,7 +140,7 @@ it("rebuilds capacity and exact owner-line job closure for each call despite an 
 	const withActiveJob = Effect.runSync(
 		reconcileOutboundDeliveriesRuntimeFx({
 			runtime: closed,
-		}),
+		}).pipe(Effect.provideService(RuntimeItemIndexFx, itemIndex)),
 	);
 	expect(withActiveJob.items[0]).toBe(producer);
 	expect(withActiveJob.items[2]).toBe(otherOwner);
@@ -148,7 +156,7 @@ it("rebuilds capacity and exact owner-line job closure for each call despite an 
 		Effect.runSync(
 			reconcileOutboundDeliveriesRuntimeFx({
 				runtime,
-			}),
+			}).pipe(Effect.provideService(RuntimeItemIndexFx, itemIndex)),
 		),
 	).toBe(runtime);
 });

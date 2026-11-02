@@ -26,6 +26,14 @@ const away = readSpaceInstanceIdFn({
 });
 const litWater = ItemSchema.parse({
 	...water,
+	counters: [
+		{
+			uid: "charge",
+			title: "Charge",
+			min: 0,
+			initial: 1,
+		},
+	],
 	lighting: {
 		shadow: false,
 		shadowOffset: {
@@ -113,7 +121,15 @@ const config = GameConfigSchema.parse({
 // These exact synthetic snapshots exercise read semantics, not engine admission or publication.
 export const snapshot = {
 	...runtimeFn([
-		itemFn("visible", origin, litWater),
+		{
+			...itemFn("visible", origin, litWater),
+			counters: {
+				charge: {
+					min: 0,
+					value: 1,
+				},
+			},
+		},
 		itemFn("top", boardFn(1), ownerDefinition),
 	]),
 	time: 0,
@@ -229,6 +245,14 @@ const ruleSets = RuleSetSchema.array().parse([
 				type: "time-fact",
 				atmosphereUid: "clock",
 				fact: "midnight",
+			},
+			{
+				type: "counter",
+				target: {
+					type: "self",
+				},
+				counterUid: "charge",
+				min: 1,
 			},
 		],
 	},

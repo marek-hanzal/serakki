@@ -1,5 +1,7 @@
 import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
@@ -125,6 +127,8 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 });
 
 it("combines every primitive against one captured Runtime and keeps inclusive overnight and exact fractional clock semantics", () => {
+	const index = Effect.runSync(createRuntimeItemIndexFx());
+	index.readPopulationFn(snapshot.items);
 	const readFn = vi
 		.fn(() => snapshot)
 		.mockReturnValueOnce(snapshot)
@@ -140,10 +144,27 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 				conditionUid: "world",
 				origin,
 				subjectItemId: "visible",
+				contextRuntime: {
+					...snapshot,
+					items: snapshot.items.map((item) =>
+						item.id === "visible"
+							? {
+									...item,
+									counters: {
+										charge: {
+											min: 0,
+											value: 0,
+										},
+									},
+								}
+							: item,
+					),
+				},
 			},
 			logicConfig,
 			Effect.sync(readFn),
 		).pipe(
+			Effect.provideService(RuntimeItemIndexFx, index),
 			Effect.provideService(
 				LightingSourcesFx,
 				Effect.runSync(createLightingSourcesFx(snapshot)),
