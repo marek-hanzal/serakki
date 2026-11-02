@@ -295,7 +295,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity_min,coalesce(i.counter_owner_item_uid,l.item_uid) AS counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
+				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity,coalesce(i.counter_owner_item_uid,l.item_uid) AS counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
 				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid ORDER BY i.input_index`,
 			}),
 		);
@@ -305,7 +305,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "A",
 				type: "counter",
 				item_uid: null,
-				quantity_min: null,
+				quantity: null,
 				counter_owner_item_uid: "A",
 				title: "Energy A",
 				counter_cost: 0.1,
@@ -317,7 +317,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "A",
 				type: "counter",
 				item_uid: null,
-				quantity_min: null,
+				quantity: null,
 				counter_owner_item_uid: "B",
 				title: "Energy B",
 				counter_cost: 0.25,

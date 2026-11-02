@@ -9,10 +9,10 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
 1. Edit **Hammer → Logic → Lines**. Add **Build house**.
 2. Under **Inputs**, add two **Materials — Consume** entries:
 
-   | Required item | Minimum | Maximum | Search area |
-   | --- | --- | --- | --- |
-   | Wood | 2 | 2 | Close |
-   | Stone | 1 | 1 | Close |
+   | Required item | Quantity | Search area |
+   | --- | --- | --- |
+   | Wood | 2 | Close |
+   | Stone | 1 | Close |
 
 3. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Choose **Item → House**.
 4. Open **Behavior → Apply**, click **+**, and use these settings:

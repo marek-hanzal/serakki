@@ -41,10 +41,7 @@ const materialInput = (itemId: string) => ({
 			itemUid: itemId,
 		},
 	},
-	quantity: {
-		min: 1,
-		max: 1,
-	},
+	quantity: 1,
 	mode: "consume" as const,
 });
 

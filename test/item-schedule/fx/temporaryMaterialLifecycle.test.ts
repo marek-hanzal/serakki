@@ -131,7 +131,7 @@ describe("temporary material lifecycle", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createTemporaryMaterialLifecycleTestConfig(),
+					config: createTemporaryMaterialLifecycleTestConfig(1_000, 2),
 				}),
 			),
 		);

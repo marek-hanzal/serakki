@@ -4,7 +4,6 @@ import type { CounterInputSchema } from "~/production-input/schema/CounterInputS
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
-import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { Gauge, PackageOpen } from "lucide-react";
 import { match } from "ts-pattern";
@@ -29,7 +28,7 @@ const MaterialInput = ({ input }: { readonly input: MaterialSchema.Type }) => {
 				eyebrow={eyebrow}
 			/>
 			<p className="shrink-0 text-right text-lg font-bold tabular-nums text-foreground">
-				×<QuantityValue quantity={input.quantity} /> Required
+				×{input.quantity} Required
 			</p>
 		</div>
 	);

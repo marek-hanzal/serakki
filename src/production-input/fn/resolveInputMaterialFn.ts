@@ -9,24 +9,16 @@ export namespace resolveInputMaterialFn {
 	}
 }
 
-/** Resolves the stored material cohort and its remaining capacity. */
+/** Resolves whether the stored material cohort exactly satisfies one input. */
 export const resolveInputMaterialFn = ({ input, storedQuantity }: resolveInputMaterialFn.Props) => {
 	const required = input.quantity;
-	const ready = storedQuantity >= required.min;
-	const maxStoredQuantity = required.max;
 
 	return {
 		type: input.type,
 		mode: input.mode,
 		required,
 		storedQuantity,
-		maxStoredQuantity,
-		runQuantity: ready ? Math.min(storedQuantity, required.max ?? storedQuantity) : 0,
-		missingQuantity: Math.max(0, required.min - storedQuantity),
-		availableCapacity:
-			maxStoredQuantity === undefined
-				? undefined
-				: Math.max(0, maxStoredQuantity - storedQuantity),
-		ready,
+		missingQuantity: Math.max(0, required - storedQuantity),
+		ready: storedQuantity === required,
 	} satisfies InputRun.MaterialResolution;
 };

@@ -85,10 +85,7 @@ const craftItem = ({
 						: [
 								{
 									mode: "reserve",
-									quantity: {
-										max: 1,
-										min: 1,
-									},
+									quantity: 1,
 									query: {
 										distance: "far" as const,
 										selector: {

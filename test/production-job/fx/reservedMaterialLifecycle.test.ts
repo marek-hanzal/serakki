@@ -41,10 +41,7 @@ const reserveInput = (itemId: string) => ({
 			itemUid: itemId,
 		},
 	},
-	quantity: {
-		min: 1,
-		max: 1,
-	},
+	quantity: 1,
 	mode: "reserve" as const,
 });
 

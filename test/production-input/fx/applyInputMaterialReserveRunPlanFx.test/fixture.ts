@@ -78,10 +78,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 											itemUid: "material",
 										},
 									},
-									quantity: {
-										min: quantity,
-										max: quantity,
-									},
+									quantity: quantity,
 								},
 							],
 						},
@@ -241,7 +238,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	const plan = {
 		type: "materials",
 		mode: "reserve",
-		quantity,
 		item: [
 			{
 				itemId: first.id,

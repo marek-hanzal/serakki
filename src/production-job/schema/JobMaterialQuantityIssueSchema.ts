@@ -3,9 +3,9 @@ import { z } from "zod";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
+import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 
-/** A committed Job's material cohort falls outside one input's required bounds. */
+/** A committed Job's material cohort does not equal one input's exact requirement. */
 export const JobMaterialQuantityIssueSchema = z
 	.object({
 		type: RuntimeCheckIssueEnumSchema.extract([
@@ -15,7 +15,7 @@ export const JobMaterialQuantityIssueSchema = z
 		ownerItemId: IdSchema,
 		inputIndex: NonNegativeIntegerSchema,
 		quantity: NonNegativeIntegerSchema,
-		required: MaterialQuantitySchema,
+		required: PositiveIntegerSchema,
 	})
 	.strict()
 	.meta({

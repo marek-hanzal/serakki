@@ -39,10 +39,7 @@ const materialInput = (itemId: string) => ({
 			itemUid: itemId,
 		},
 	},
-	quantity: {
-		min: 1,
-		max: 1,
-	},
+	quantity: 3,
 	mode: "reserve" as const,
 });
 
@@ -101,10 +98,7 @@ const config = GameConfigSchema.parse({
 						materialInput("worker"),
 						{
 							...materialInput("material"),
-							quantity: {
-								min: 3,
-								max: 3,
-							},
+							quantity: 3,
 						},
 					],
 				},

@@ -19,7 +19,7 @@ Two Production bindings using the same Line are still different choices. Groups 
 Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a normal Production binding named **Make plank** with its own inputs and results.
 
 1. In **Workshop → Lines**, add **Dispatch ticket**.
-2. Add **Materials — Consume → Ticket**, Minimum **1**, Maximum **1**, Search area **Any**.
+2. Add **Materials — Consume → Ticket**, Quantity **1**, Search area **Any**.
 3. Add an **Order** Outcome: **Selected Item → Machine**, Search area **Any**, Production **Make plank**.
 4. In Workshop’s **Interval**, enable a one-second interval and add Dispatch ticket. Save and test with a Ticket and Machine on its Board.
 

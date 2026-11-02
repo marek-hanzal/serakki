@@ -73,10 +73,7 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 						},
 						distance: "far",
 					},
-					quantity: {
-						min: 1,
-						max: 1,
-					},
+					quantity: 1,
 				},
 			];
 			state.items[2]!.location = {

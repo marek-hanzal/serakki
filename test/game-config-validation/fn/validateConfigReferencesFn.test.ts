@@ -38,10 +38,7 @@ const compileItems = (
 const materialInput = (itemUid: string) => ({
 	type: "materials" as const,
 	mode: "consume" as const,
-	quantity: {
-		min: 1,
-		max: 1,
-	},
+	quantity: 1,
 	query: {
 		distance: "close" as const,
 		selector: {
@@ -150,10 +147,7 @@ describe("completed config reference validation", () => {
 								itemUid: "item:missing-input",
 							},
 						},
-						quantity: {
-							min: 1,
-							max: 1,
-						},
+						quantity: 1,
 						mode: "consume" as const,
 					},
 				],

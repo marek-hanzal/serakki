@@ -36,10 +36,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 							itemUid: "warehouse",
 						},
 					},
-					quantity: {
-						min: 1,
-						max: 1,
-					},
+					quantity: 1,
 				},
 				{
 					type: "materials",
@@ -51,10 +48,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 							itemUid: "upgrade",
 						},
 					},
-					quantity: {
-						min: 1,
-						max: 1,
-					},
+					quantity: 1,
 				},
 			],
 			outcome: [
@@ -244,10 +238,7 @@ it("removing a container releases its passive input but destroys the room after 
 							itemUid: "token",
 						},
 					},
-					quantity: {
-						min: 1,
-						max: 1,
-					},
+					quantity: 1,
 				},
 			],
 		}),

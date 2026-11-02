@@ -59,7 +59,7 @@ describe("input-buffer snapshot grouping", () => {
 		const capacityIssues = groups.map((group) => ({
 			...group,
 			storedQuantity: 2,
-			maxStoredQuantity: 1,
+			requiredQuantity: 1,
 			type: RuntimeCheckIssueEnumSchema.enum.InputCapacityExceeded,
 		}));
 		expect(

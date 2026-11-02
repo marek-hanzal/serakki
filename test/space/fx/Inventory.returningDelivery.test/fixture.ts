@@ -33,10 +33,7 @@ const materialLineFn = (uid: string, itemUid: string) =>
 						itemUid,
 					},
 				},
-				quantity: {
-					min: 1,
-					max: 1,
-				},
+				quantity: 1,
 			},
 		],
 	});

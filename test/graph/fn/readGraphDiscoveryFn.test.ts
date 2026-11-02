@@ -85,10 +85,7 @@ const factsFn = (count: number) =>
 										type: "materials",
 										query: queryFn("B"),
 										mode: "reserve",
-										quantity: {
-											min: 1,
-											max: 2,
-										},
+										quantity: 2,
 									},
 								],
 								outcome: [
@@ -375,8 +372,7 @@ it("retains relationship meaning while leaving outcome bookkeeping to hydration"
 		inputType: "materials",
 		mode: "reserve",
 		distance: "close",
-		quantityMin: 1,
-		quantityMax: 1,
+		quantity: 1,
 		inputIndex: 1,
 		boardLocal: true,
 	});
@@ -453,8 +449,7 @@ it("retains material quantity and selection distance on exact input occurrences"
 	expect(result.matches?.find((entry) => entry.edgeKind === "line-material")).toMatchObject({
 		nodeId: "item:B",
 		metadata: {
-			quantityMin: 1,
-			quantityMax: 2,
+			quantity: 2,
 			mode: "reserve",
 			distance: "far",
 		},

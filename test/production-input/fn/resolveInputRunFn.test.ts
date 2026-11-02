@@ -81,10 +81,6 @@ describe("resolveInputRunFn", () => {
 					id: "runtime:water:d",
 					inputIndex: 0,
 				}),
-				bufferedItem({
-					id: "runtime:water:b",
-					inputIndex: 0,
-				}),
 			],
 			jobs: [],
 
@@ -104,12 +100,11 @@ describe("resolveInputRunFn", () => {
 		});
 
 		expect(result.resolution).toMatchObject({
-			storedQuantity: 4,
-			runQuantity: 3,
+			storedQuantity: 3,
+			required: 3,
 			ready: true,
 		});
 		expect(result.plan).toMatchObject({
-			quantity: 3,
 			item: [
 				{
 					itemId: "runtime:water:a",

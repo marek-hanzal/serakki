@@ -2302,8 +2302,8 @@
 					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
 				},
 				"quantity": {
-					"description": "Total material for one run. Minimum may be zero; omitted maximum takes every available match.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialQuantitySchema"
+					"description": "Exact positive number of matching material items required for one run and accepted by its input slot.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				}
 			},
 			"required": [
@@ -2339,25 +2339,6 @@
 				"reserve"
 			],
 			"description": "How an input item participates in a product line."
-		},
-		"input.MaterialQuantitySchema": {
-			"type": "object",
-			"properties": {
-				"min": {
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				},
-				"max": {
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				}
-			},
-			"required": [
-				"min"
-			],
-			"additionalProperties": false,
-			"description": "Inclusive material bounds. Zero minimum is optional; omitted maximum is unlimited. Canonical validation requires max >= min when max is present.",
-			"x-serakki-canonical-validation": [
-				"quantity-bound-ordering"
-			]
 		},
 		"input.CounterSchema": {
 			"type": "object",
@@ -2978,7 +2959,7 @@
 				"max"
 			],
 			"additionalProperties": false,
-			"description": "The inclusive positive bounds resolved by one quantity contract. Canonical validation requires max >= min.",
+			"description": "The inclusive positive bounds resolved by one Item outcome drop. Canonical validation requires max >= min.",
 			"x-serakki-canonical-validation": [
 				"quantity-bound-ordering"
 			]

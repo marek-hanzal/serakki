@@ -41,10 +41,7 @@ const twoInputTestConfig = GameConfigSchema.parse({
 								itemUid: "stone",
 							},
 						},
-						quantity: {
-							min: 2,
-							max: 2,
-						},
+						quantity: 2,
 					},
 					...line.input.slice(1),
 				],
@@ -67,7 +64,7 @@ const blockedPlacementTestConfig = GameConfigSchema.parse({
 		},
 	},
 });
-const competingRangeInputTestConfig = GameConfigSchema.parse({
+const competingInputTestConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
 	items: {
 		...inputRuntimeTestConfig.items,
@@ -86,10 +83,7 @@ const competingRangeInputTestConfig = GameConfigSchema.parse({
 								itemUid: "water",
 							},
 						},
-						quantity: {
-							min: 1,
-							max: 4,
-						},
+						quantity: 2,
 					},
 					{
 						type: "materials",
@@ -100,10 +94,7 @@ const competingRangeInputTestConfig = GameConfigSchema.parse({
 								itemUid: "water",
 							},
 						},
-						quantity: {
-							min: 2,
-							max: 2,
-						},
+						quantity: 2,
 					},
 					...line.input.slice(1),
 				],
@@ -148,7 +139,7 @@ const spawnFourWaterFx = () =>
 	);
 
 describe("Item Detail line input actions", () => {
-	it("satisfies every compatible minimum before topping a range input toward max", () => {
+	it("allocates distinct identities to competing exact inputs", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -167,7 +158,7 @@ describe("Item Detail line input actions", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: competingRangeInputTestConfig,
+					config: competingInputTestConfig,
 				}),
 			),
 		);

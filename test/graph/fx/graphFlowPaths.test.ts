@@ -117,10 +117,7 @@ it("reports authored paths even when a later operation names an earlier consumed
 								type: "materials",
 								mode: "consume",
 								query: queryFn("A"),
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 							},
 						],
 						outcome: outputFn("D"),

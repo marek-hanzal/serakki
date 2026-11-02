@@ -3,9 +3,8 @@ export namespace allocateMaterialSourcesFn {
 		readonly inputIndex: number;
 		/** Eligible runtime identities in the caller's deterministic source order. */
 		readonly itemIds: readonly string[];
-		/** Additional quantities after fixed stored/in-flight claims. */
-		readonly min: number;
-		readonly max: number;
+		/** Exact additional quantity after fixed stored/in-flight claims. */
+		readonly quantity: number;
 	}
 
 	export interface Entry {
@@ -65,14 +64,14 @@ export const allocateMaterialSourcesFn = (
 		}
 		return false;
 	};
-	// Preserve existing narrow-first choices; reroute an earlier claim only to rescue a minimum.
-	const requiredSlots = [
+	// Preserve narrow-first choices; reroute an earlier claim to satisfy another input.
+	const orderedSlots = [
 		...slots,
 	].sort((a, b) => a.itemIds.length - b.itemIds.length);
-	for (const slot of requiredSlots) {
-		while (slot.selected.size < Math.min(slot.min, slot.max)) if (!allocateOneFn(slot)) break;
+	for (const slot of orderedSlots) {
+		while (slot.selected.size < slot.quantity) if (!allocateOneFn(slot)) break;
 	}
-	const entries = requiredSlots.flatMap((slot) =>
+	return orderedSlots.flatMap((slot) =>
 		slot.itemIds
 			.filter((id) => slot.selected.has(id))
 			.map((sourceItemId) => ({
@@ -80,18 +79,4 @@ export const allocateMaterialSourcesFn = (
 				sourceItemId,
 			})),
 	);
-	// Optional supply never competes with an unmet minimum or changes a required allocation.
-	for (const slot of slots) {
-		for (const itemId of slot.itemIds) {
-			if (slot.selected.size >= slot.max) break;
-			if (ownerByItemId.has(itemId)) continue;
-			slot.selected.add(itemId);
-			ownerByItemId.set(itemId, slot);
-			entries.push({
-				inputIndex: slot.inputIndex,
-				sourceItemId: itemId,
-			});
-		}
-	}
-	return entries;
 };

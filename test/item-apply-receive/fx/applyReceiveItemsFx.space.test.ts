@@ -839,10 +839,7 @@ describe("receiver-owned Space interaction", () => {
 								itemUid: "blocker",
 							},
 						},
-						quantity: {
-							min: 1,
-							max: 1,
-						},
+						quantity: 1,
 						mode: "reserve",
 					},
 				],

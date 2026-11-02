@@ -59,10 +59,7 @@ export const costs: InputSchema.Type[] = [
 			},
 			distance: "any",
 		},
-		quantity: {
-			min: 1,
-			max: 1,
-		},
+		quantity: 1,
 	},
 	{
 		type: "counter",

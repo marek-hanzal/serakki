@@ -26,10 +26,7 @@ it("captures nested input ancestry before removal without requiring that identit
 				itemUid,
 			},
 		},
-		quantity: {
-			min: 1,
-			max: 1,
-		},
+		quantity: 1,
 	});
 	const config = GameConfigSchema.parse({
 		...base,

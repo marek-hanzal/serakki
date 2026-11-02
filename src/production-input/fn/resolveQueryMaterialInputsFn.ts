@@ -60,8 +60,7 @@ export const resolveQueryMaterialInputsFn = ({
 		slots.map(({ index, input, candidates }) => ({
 			inputIndex: index,
 			itemIds: candidates.map(({ id }) => id),
-			min: input.quantity.min,
-			max: input.quantity.max ?? Infinity,
+			quantity: input.quantity,
 		})),
 	);
 	return new Map(
@@ -81,7 +80,6 @@ export const resolveQueryMaterialInputsFn = ({
 						? {
 								type: "materials",
 								mode: input.mode,
-								quantity: resolution.runQuantity,
 								item: selected.map((itemId) => ({
 									itemId,
 								})),

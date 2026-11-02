@@ -44,7 +44,7 @@ const guaranteedOutput = (itemId: string) => [
 	},
 ];
 
-export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
+export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, quantity = 1) =>
 	GameConfigSchema.parse({
 		materials: [
 			"owner",
@@ -92,7 +92,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 						...constantLineConditions,
 						uid: "line:owner",
 						title: "Temporary material",
-						description: "Consumes one or two temporary materials.",
+						description: "Consumes the required temporary materials.",
 						input: [
 							{
 								type: "materials",
@@ -103,10 +103,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 										itemUid: "temporary",
 									},
 								},
-								quantity: {
-									min: 1,
-									max: 2,
-								},
+								quantity: quantity,
 								mode: "consume",
 							},
 						],

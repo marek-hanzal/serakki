@@ -69,10 +69,7 @@ const blueprintItem = ({
 									},
 								},
 								mode: "reserve" as const,
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 							},
 						]
 					: [],

@@ -58,8 +58,8 @@ const compareCandidatesFn = (owner: BoardRuntimeItemSchema.Type) => {
  * Plans deterministic automatic material delivery for one exact line.
  *
  * Each input applies its query. Sources in the owner's Board space sort by distance and stable slot order.
- * Required minima are allocated across every slot before compatible range inputs receive optional
- * top-ups toward their maximum. The planner does not mutate runtime truth itself.
+ * Every slot requests only its missing exact quantity, accounting for admitted delivery claims.
+ * The planner does not mutate runtime truth itself.
  */
 export const planLineInputAutofillFx = Effect.fnUntraced(function* ({
 	includeIncomingDeliveries = true,
@@ -77,13 +77,11 @@ export const planLineInputAutofillFx = Effect.fnUntraced(function* ({
 	const candidatesById = new Map<string, BoardRuntimeItemSchema.Type>();
 	const materialByInputIndex = new Map<number, planLineInputAutofillFx.MaterialCounts>();
 	const slots: {
-		readonly closed: boolean;
 		readonly inputIndex: number;
 		readonly matchingRuntimeItemIds: ReadonlySet<IdSchema.Type>;
-		readonly maxQuantity: number;
-		readonly minQuantity: number;
+		readonly requiredQuantity: number;
+		readonly quantity: number;
 		plannedQuantity: number;
-		occupiedQuantity: number;
 	}[] = [];
 
 	for (const [inputIndex, input] of line.input.entries()) {
@@ -132,17 +130,15 @@ export const planLineInputAutofillFx = Effect.fnUntraced(function* ({
 				candidatesById.set(candidate.id, candidate);
 
 		slots.push({
-			closed,
 			inputIndex,
 			matchingRuntimeItemIds: new Set(
 				matchingItems
 					.filter((item) => !excludedSourceItemIds?.has(item.id))
 					.map((item) => item.id),
 			),
-			maxQuantity: input.quantity.max ?? Infinity,
-			minQuantity: input.quantity.min,
+			requiredQuantity: input.quantity,
+			quantity: closed ? 0 : Math.max(0, input.quantity - occupiedQuantity),
 			plannedQuantity: storedQuantity + incomingQuantity,
-			occupiedQuantity,
 		});
 	}
 
@@ -155,8 +151,7 @@ export const planLineInputAutofillFx = Effect.fnUntraced(function* ({
 			itemIds: candidates
 				.filter(({ id }) => slot.matchingRuntimeItemIds.has(id))
 				.map(({ id }) => id),
-			min: slot.closed ? 0 : Math.max(0, slot.minQuantity - slot.plannedQuantity),
-			max: slot.closed ? 0 : Math.max(0, slot.maxQuantity - slot.occupiedQuantity),
+			quantity: slot.quantity,
 		})),
 	);
 	for (const slot of slots)
@@ -164,7 +159,7 @@ export const planLineInputAutofillFx = Effect.fnUntraced(function* ({
 			({ inputIndex }) => inputIndex === slot.inputIndex,
 		).length;
 	const remainingMissingQuantity = slots.reduce(
-		(total, slot) => total + Math.max(0, slot.minQuantity - slot.plannedQuantity),
+		(total, slot) => total + Math.max(0, slot.requiredQuantity - slot.plannedQuantity),
 		0,
 	);
 

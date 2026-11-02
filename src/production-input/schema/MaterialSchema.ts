@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MaterialQuantitySchema } from "./MaterialQuantitySchema";
+import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { QuerySchema } from "~/item-query/schema/QuerySchema";
 
 import { TypeSchema } from "./TypeSchema";
@@ -36,20 +36,18 @@ export const MaterialSchema = z
 		 * A reserved input retains the same live instance in reserved scope and uses
 		 * canonical existing-item placement when work completes. A consumed input
 		 * discards passive owned state when the job starts and its committed root when
-		 * the job completes. Expired material may abort an active job whose
-		 * remaining committed quantity no longer satisfies this input's minimum.
+		 * the job completes. Removing committed material aborts its active job.
 		 */
 		mode: ModeSchema.default(ModeSchema.enum.Consume).describe(
 			"Consume spends the selected items. Production reserves retain and return them after work; an immediate Reaction reserve checks presence and leaves them in place. Defaults to consume.",
 		),
 		/**
-		 * Exact or bounded total amount accepted by this input.
+		 * Exact positive total amount required by this input.
 		 *
-		 * The amount aggregates every material item that matches this selector. A
-		 * range quantity expresses the optional amount above the required minimum.
+		 * The amount aggregates every material item that matches this selector.
 		 */
-		quantity: MaterialQuantitySchema.describe(
-			"Total material for one run. Minimum may be zero; omitted maximum takes every available match.",
+		quantity: PositiveIntegerSchema.describe(
+			"Exact positive number of matching material items required for one run and accepted by its input slot.",
 		),
 	})
 	.strict()

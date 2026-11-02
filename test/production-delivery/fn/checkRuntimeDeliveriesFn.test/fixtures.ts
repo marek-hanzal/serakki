@@ -25,7 +25,7 @@ export const targetFn = (
 	inputIndex,
 });
 
-export const ownerFn = (id = "owner", lineUid = "line", max = 2): RuntimeItemSchema.Type => {
+export const ownerFn = (id = "owner", lineUid = "line", quantity = 2): RuntimeItemSchema.Type => {
 	const base = inputRuntimeTestConfig.items.workshop!;
 	const line = base.lines[0]!;
 	const material = MaterialSchema.parse(line.input[0]);
@@ -42,17 +42,11 @@ export const ownerFn = (id = "owner", lineUid = "line", max = 2): RuntimeItemSch
 					input: [
 						{
 							...material,
-							quantity: {
-								min: 1,
-								max,
-							},
+							quantity: quantity,
 						},
 						{
 							...material,
-							quantity: {
-								min: 1,
-								max,
-							},
+							quantity: quantity,
 						},
 					],
 				},

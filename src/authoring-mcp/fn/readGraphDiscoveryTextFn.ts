@@ -262,14 +262,20 @@ const edgeDetailsFn = (
 };
 
 const quantityFn = (min: number | undefined, max: number | undefined): string => {
-	if (min === undefined) return "";
+	if (min === undefined || max === undefined) return "";
 	if (min === max) return ` ×${min}`;
-	return ` ×${min}–${max ?? "∞"}`;
+	return ` ×${min}–${max}`;
 };
 
 const matchRowFn = (evidence: GraphDiscoveryMatch, labelFn: NodeLabelFn): string => {
-	const { quantityMin, quantityMax, ...metadata } = evidence.metadata ?? {};
-	const quantity = quantityFn(quantityMin, quantityMax);
+	const {
+		quantity: exactQuantity,
+		quantityMin,
+		quantityMax,
+		...metadata
+	} = evidence.metadata ?? {};
+	const quantity =
+		exactQuantity === undefined ? quantityFn(quantityMin, quantityMax) : ` ×${exactQuantity}`;
 	const details = [
 		...(evidence.edgeKind === undefined
 			? []

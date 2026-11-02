@@ -13,10 +13,7 @@ const input = MaterialSchema.parse({
 			itemUid: "item:water",
 		},
 	},
-	quantity: {
-		min: 3,
-		max: 3,
-	},
+	quantity: 3,
 });
 
 describe("planInputMaterialStoreFn", () => {

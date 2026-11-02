@@ -84,10 +84,7 @@ it.each([
 										...query,
 										distance: "far",
 									},
-									quantity: {
-										min: 1,
-										max: 1,
-									},
+									quantity: 1,
 								},
 							],
 							enable: "condition:material-present",

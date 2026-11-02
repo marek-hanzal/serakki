@@ -7,7 +7,7 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 
 /**
- * One material input stores more quantity than its configured maximum.
+ * One material input stores more than its exact required quantity.
  */
 export const InputCapacityExceededIssueSchema = z
 	.object({
@@ -16,8 +16,8 @@ export const InputCapacityExceededIssueSchema = z
 		inputIndex: NonNegativeIntegerSchema.describe("The zero-based input position."),
 		itemIds: z.array(IdSchema).min(1).describe("The runtime items stored in this input."),
 		storedQuantity: PositiveIntegerSchema.describe("The total stored material quantity."),
-		maxStoredQuantity: NonNegativeIntegerSchema.describe(
-			"The largest quantity allowed by this input.",
+		requiredQuantity: PositiveIntegerSchema.describe(
+			"The exact quantity required and accepted by this input.",
 		),
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"InputCapacityExceeded",
@@ -26,7 +26,7 @@ export const InputCapacityExceededIssueSchema = z
 	.strict()
 	.meta({
 		id: "InputCapacityExceededIssueSchema",
-		description: "One material input exceeds its configured maximum.",
+		description: "One material input exceeds its exact required quantity.",
 	});
 
 export type InputCapacityExceededIssueSchema = typeof InputCapacityExceededIssueSchema;

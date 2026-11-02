@@ -108,10 +108,7 @@ const config = GameConfigSchema.parse({
 									itemUid: fuelItemId,
 								},
 							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 						},
 					],
 				},
@@ -159,10 +156,7 @@ const config = GameConfigSchema.parse({
 									itemUid: workerItemId,
 								},
 							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 						},
 					],
 				},

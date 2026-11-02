@@ -38,10 +38,7 @@ export const searchProjectFn = () => {
 						type: "materials",
 						query: queryFn("B"),
 						mode: "reserve",
-						quantity: {
-							min: 1,
-							max: 2,
-						},
+						quantity: 1,
 					},
 				],
 			}),

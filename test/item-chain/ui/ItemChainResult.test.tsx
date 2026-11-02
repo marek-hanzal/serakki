@@ -457,10 +457,7 @@ it("keeps Space Line, set and Order conditions in their exact namespace and show
 				type: "materials",
 				query,
 				mode: "consume",
-				quantity: {
-					min: 1,
-					max: 1,
-				},
+				quantity: 1,
 			},
 			{
 				type: "counter",

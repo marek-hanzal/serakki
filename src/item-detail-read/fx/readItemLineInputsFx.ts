@@ -311,8 +311,7 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 			filled,
 			committed,
 			canAutofill:
-				(input.quantity.max === undefined ||
-					filled + incomingQuantity < input.quantity.max) &&
+				filled + incomingQuantity < input.quantity &&
 				!runtime.jobQueue.some(
 					(request) =>
 						request.ownerItemId === ownerItemId &&

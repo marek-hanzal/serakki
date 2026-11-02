@@ -143,13 +143,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 			});
 		}).pipe(
 			useGameFx({
-				config: createConfigFn(
-					{
-						min: 0,
-					},
-					"consume",
-					1,
-				),
+				config: createConfigFn(1, "consume", 1),
 			}),
 		),
 	);
@@ -159,9 +153,10 @@ it("reports accepted Jobs after their owner's entire Production capability is re
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
+			yield* spawnWaterFx("material");
 			yield* enqueueLineFx(target);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 800,
 			});
 			const before = yield* readRuntimeFx();
 			const job = before.jobs[0];
@@ -205,7 +200,7 @@ it("reports accepted Jobs after their owner's entire Production capability is re
 						canContinue: true,
 						blockers: [],
 						materials: {
-							consumed: 0,
+							consumed: 1,
 							reserved: 0,
 						},
 					},
@@ -218,13 +213,7 @@ it("reports accepted Jobs after their owner's entire Production capability is re
 			expect(text).not.toContain("Queue: ");
 		}).pipe(
 			useGameFx({
-				config: createConfigFn(
-					{
-						min: 0,
-					},
-					"consume",
-					1,
-				),
+				config: createConfigFn(1, "consume", 1),
 			}),
 		),
 	);

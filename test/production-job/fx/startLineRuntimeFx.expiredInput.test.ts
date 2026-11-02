@@ -38,10 +38,7 @@ it.each([
 								{
 									...owner.lines[0].input[0],
 									mode,
-									quantity: {
-										min: 1,
-										max: 2,
-									},
+									quantity: 2,
 								},
 							],
 						},
@@ -83,9 +80,7 @@ it.each([
 				expect(resolution.ready).toBe(true);
 				expect(resolution.run.input[0].resolution).toMatchObject({
 					storedQuantity: 2,
-					runQuantity: 2,
 					missingQuantity: 0,
-					availableCapacity: 0,
 				});
 				yield* enqueueLineFx({
 					ownerItemId: "owner",

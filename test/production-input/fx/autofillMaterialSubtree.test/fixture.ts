@@ -61,10 +61,7 @@ export const configFn = (mode: "reserve" | "consume") => {
 										itemUid: "workshop",
 									},
 								},
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 							},
 						],
 					},

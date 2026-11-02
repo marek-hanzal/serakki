@@ -26,10 +26,7 @@ it.each([
 						itemUid,
 					},
 				},
-				quantity: {
-					min: 1,
-					max: 1,
-				},
+				quantity: 1,
 			},
 		];
 		const items = Object.fromEntries(

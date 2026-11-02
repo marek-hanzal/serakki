@@ -1265,10 +1265,7 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 						{
 							type: "materials",
 							query: queryFn("B"),
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 						},
 					],
 					outcome: outputFn("B"),

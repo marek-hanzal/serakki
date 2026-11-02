@@ -120,10 +120,7 @@ export const configFn = (material = false) => {
 							{
 								type: "materials",
 								mode: "consume",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 								query: {
 									selector: {
 										type: "item",

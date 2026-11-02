@@ -111,10 +111,7 @@ export const config = GameConfigSchema.parse({
 									itemUid: "food",
 								},
 							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 						},
 					],
 				},

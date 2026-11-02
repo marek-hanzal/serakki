@@ -80,10 +80,7 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 									itemUid: "water",
 								},
 							},
-							quantity: {
-								min: 3,
-								max: 3,
-							},
+							quantity: 3,
 						},
 					],
 				},

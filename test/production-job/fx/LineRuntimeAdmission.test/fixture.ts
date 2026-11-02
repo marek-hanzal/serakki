@@ -36,10 +36,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									itemUid: "water",
 								},
 							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 						},
 					],
 				},

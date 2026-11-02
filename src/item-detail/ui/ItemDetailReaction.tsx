@@ -74,12 +74,7 @@ const ReactionInputs = ({
 											input.mode === "consume" ? "Consume" : "Reserve",
 										)}{" "}
 									</span>
-									<strong>
-										{input.quantity.min}
-										{input.quantity.max === input.quantity.min
-											? ""
-											: `–${input.quantity.max ?? "∞"}`}
-									</strong>
+									<strong>{input.quantity}</strong>
 									{" · "}
 									{match(input.query.selector)
 										.with(

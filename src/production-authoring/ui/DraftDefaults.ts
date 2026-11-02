@@ -47,10 +47,7 @@ export const DraftDefaults = {
 			type: "materials",
 			query,
 			mode: "consume",
-			quantity: {
-				min: 1,
-				max: 1,
-			},
+			quantity: 1,
 		},
 		counter: {
 			type: "counter",

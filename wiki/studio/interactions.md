@@ -31,7 +31,7 @@ Open **Item → Behavior → Apply** to select a target with **Apply to**, or **
 
 ## Materials and atomic results
 
-Both branches must have a complete input plan. They cannot share the same material identity, even when one only Reserves it. Counter costs share the available balances. The first branch’s optional material quantity can leave too little for the second; the engine does not backtrack or reduce it automatically.
+Both branches must have a complete input plan for their exact material quantities. They cannot share the same material identity, even when one only Reserves it. Counter costs share the available balances. The second branch must use what remains after the first branch’s claims; the engine does not backtrack to choose different material identities.
 
 **The whole interaction commits together:** both input plans, payments, branch Outcomes, nested interactions, and any queued [Orders](orders.md). If a later result cannot fit, earlier changes are undone too.
 

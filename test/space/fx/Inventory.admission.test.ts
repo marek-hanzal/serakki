@@ -29,10 +29,7 @@ it("room destruction during first material admission discards later allocations 
 							itemUid: "upgrade",
 						},
 					},
-					quantity: {
-						min: 2,
-						max: 2,
-					},
+					quantity: 2,
 				},
 			],
 		}),
@@ -68,10 +65,7 @@ it("room destruction during first material admission discards later allocations 
 							itemUid: "warehouse",
 						},
 					},
-					quantity: {
-						min: 1,
-						max: 1,
-					},
+					quantity: 1,
 				},
 			],
 		}),

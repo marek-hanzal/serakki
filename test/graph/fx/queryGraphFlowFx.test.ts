@@ -24,10 +24,7 @@ const materialFn = (itemUid: string) => ({
 	type: "materials",
 	query: queryFn(itemUid),
 	mode: "consume",
-	quantity: {
-		min: 1,
-		max: 1,
-	},
+	quantity: 1,
 });
 const readFn = (
 	index: GraphOperationIndex,

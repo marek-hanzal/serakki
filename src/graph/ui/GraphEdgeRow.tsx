@@ -17,6 +17,7 @@ import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
+import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 
 const GraphOperationDetails = ({
 	operation,
@@ -324,7 +325,7 @@ export const GraphEdgeRow = ({
 					subject: "item",
 				},
 			},
-			({ outcome }) => outcome.quantity,
+			({ outcome }) => <QuantityValue quantity={outcome.quantity} />,
 		)
 		.with(
 			{
@@ -383,14 +384,7 @@ export const GraphEdgeRow = ({
 							.otherwise(() => null)}
 					</span>
 				)}
-				{quantity === undefined ? null : (
-					<span>
-						×
-						{quantity.min === quantity.max
-							? quantity.min
-							: `${quantity.min}–${quantity.max ?? "∞"}`}
-					</span>
-				)}
+				{quantity === undefined ? null : <span>×{quantity}</span>}
 				{annotations.counterRule?.min === undefined ? null : (
 					<span>
 						{annotations.counterRule.minInclusive ? "≥" : ">"}{" "}

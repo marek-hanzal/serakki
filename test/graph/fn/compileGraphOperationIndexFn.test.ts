@@ -20,10 +20,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									{
 										type: "materials",
 										query: queryFn("provider"),
-										quantity: {
-											min: 1,
-											max: 1,
-										},
+										quantity: 1,
 									},
 								],
 								outcome: [
@@ -258,10 +255,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 		type: "materials",
 		query: queryFn("provider"),
 		mode: "consume",
-		quantity: {
-			min: 1,
-			max: 1,
-		},
+		quantity: 1,
 	};
 	const index = compileGraphOperationIndexFn(
 		compileGraphFactsFn(

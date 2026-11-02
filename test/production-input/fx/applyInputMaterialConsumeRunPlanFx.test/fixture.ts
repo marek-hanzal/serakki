@@ -120,7 +120,6 @@ export const createConsumeFixtureFn = () => {
 	const plan = {
 		type: "materials",
 		mode: "consume",
-		quantity: 3,
 		item: [
 			{
 				itemId: "material:2",

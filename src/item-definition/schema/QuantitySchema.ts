@@ -3,7 +3,7 @@ import { z } from "zod";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 
 /**
- * Inclusive positive bounds resolved by one input or outcome drop.
+ * Inclusive positive bounds resolved by one Item outcome drop.
  */
 export const QuantitySchema = z
 	.object({
@@ -17,7 +17,7 @@ export const QuantitySchema = z
 	.meta({
 		id: "QuantitySchema",
 		description:
-			"The inclusive positive bounds resolved by one quantity contract. Canonical validation requires max >= min.",
+			"The inclusive positive bounds resolved by one Item outcome drop. Canonical validation requires max >= min.",
 		"x-serakki-canonical-validation": [
 			"quantity-bound-ordering",
 		],

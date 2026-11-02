@@ -102,10 +102,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 										itemUid: "water",
 									},
 								},
-								quantity: {
-									min: 3,
-									max: 3,
-								},
+								quantity: 3,
 								mode: "consume",
 							},
 							{
@@ -117,10 +114,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 										itemUid: "tool",
 									},
 								},
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 								mode: "reserve",
 							},
 						],

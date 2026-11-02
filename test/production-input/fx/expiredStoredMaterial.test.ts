@@ -73,7 +73,7 @@ it("keeps a fired Lifetime root usable and occupying its exact input capacity", 
 	);
 });
 
-it("fills only genuinely free range capacity and counts delivery claims even for coverage probes", () => {
+it("fills only genuinely free input capacity and counts delivery claims even for coverage probes", () => {
 	const variant = GameConfigSchema.parse({
 		...config,
 		items: {
@@ -87,10 +87,7 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 						input: [
 							{
 								...config.items.producer.lines[0].input[0],
-								quantity: {
-									min: 2,
-									max: 2,
-								},
+								quantity: 2,
 							},
 						],
 					},

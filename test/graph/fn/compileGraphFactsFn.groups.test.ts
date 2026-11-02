@@ -17,10 +17,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			selector,
 			distance: "close",
 		},
-		quantity: {
-			min: 1,
-			max: 2,
-		},
+		quantity: 1,
 	};
 	const config = configFn({
 		A: itemFn("A", {

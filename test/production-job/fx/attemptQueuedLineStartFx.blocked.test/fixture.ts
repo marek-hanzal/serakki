@@ -24,10 +24,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 				itemUid: "water",
 			},
 		},
-		quantity: {
-			min: 2,
-			max: 2,
-		},
+		quantity: 2,
 		mode: "consume",
 	};
 	const localLogic = {

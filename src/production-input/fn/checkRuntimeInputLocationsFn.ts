@@ -1,5 +1,4 @@
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
-import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { InputCapacityExceededIssueSchema } from "~/production-input/schema/InputCapacityExceededIssueSchema";
 import type { InputLineMissingIssueSchema } from "~/production-input/schema/InputLineMissingIssueSchema";
@@ -149,21 +148,14 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 				type: RuntimeCheckIssueEnumSchema.enum.LineInputClosed,
 			});
 		}
-		const resolution = resolveInputMaterialFn({
-			input: current.input,
-			storedQuantity,
-		});
-		if (
-			resolution.maxStoredQuantity !== undefined &&
-			storedQuantity > resolution.maxStoredQuantity
-		) {
+		if (storedQuantity > current.input.quantity) {
 			capacityIssues.push({
 				ownerItemId: current.location.ownerItemId,
 				executionUid: current.location.executionUid,
 				inputIndex: current.location.inputIndex,
 				itemIds: items.map((candidate) => candidate.item.id),
 				storedQuantity,
-				maxStoredQuantity: resolution.maxStoredQuantity,
+				requiredQuantity: current.input.quantity,
 				type: RuntimeCheckIssueEnumSchema.enum.InputCapacityExceeded,
 			});
 		}

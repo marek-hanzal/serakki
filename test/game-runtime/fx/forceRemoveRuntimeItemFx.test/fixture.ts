@@ -54,10 +54,7 @@ export const fixtureFn = (width = 2) => {
 										itemUid: "holder",
 									},
 								},
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 								mode: "consume",
 							},
 						],
@@ -76,10 +73,7 @@ export const fixtureFn = (width = 2) => {
 										itemUid: "water",
 									},
 								},
-								quantity: {
-									min: 1,
-									max: 5,
-								},
+								quantity: 5,
 								mode: "consume",
 							},
 						],

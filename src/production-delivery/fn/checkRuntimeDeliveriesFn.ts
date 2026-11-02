@@ -2,7 +2,6 @@ import { Option } from "effect";
 
 import type { DeliveryTargetIssueSchema } from "~/production-delivery/schema/DeliveryTargetIssueSchema";
 import { DeliveryTargetIssueReasonEnumSchema } from "~/production-delivery/schema/DeliveryTargetIssueReasonEnumSchema";
-import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
@@ -38,7 +37,7 @@ const readInputSlotKeyFn = (
 		target.inputIndex,
 	]);
 
-/** Reports invalid targets and claims beyond one slot's authored required maximum. */
+/** Reports invalid targets and claims beyond one slot's exact required quantity. */
 export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.Props) => {
 	const issues: DeliveryTargetIssueSchema.Type[] = [];
 	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
@@ -130,15 +129,8 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 	// Map insertion order retains the first valid claim's target and diagnostic position.
 	for (const [key, claims] of claimsBySlot) {
 		const storedQuantity = storedQuantityBySlot.get(key) ?? 0;
-		const resolution = resolveInputMaterialFn({
-			input: claims.input,
-			storedQuantity,
-		});
 		const claimedQuantity = claims.itemIds.length;
-		const remainingTargetQuantity = Math.max(
-			0,
-			(resolution.required.max ?? Infinity) - storedQuantity,
-		);
+		const remainingTargetQuantity = Math.max(0, claims.input.quantity - storedQuantity);
 		if (claimedQuantity > remainingTargetQuantity) {
 			issues.push({
 				itemIds: claims.itemIds,

@@ -46,10 +46,7 @@ const makeLine = (lineUid: string) => ({
 					itemUid: "material",
 				},
 			},
-			quantity: {
-				min: 2,
-				max: 2,
-			},
+			quantity: 2,
 		},
 	],
 });

@@ -44,10 +44,7 @@ const config = GameConfigSchema.parse({
 					input.type === "materials"
 						? {
 								...input,
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 							}
 						: input,
 				),

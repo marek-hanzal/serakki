@@ -6,13 +6,13 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphFlowStep } from "~/graph/type/GraphFlowStep";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
-import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
+import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { LineConditionFields } from "~/production-line/constant/LineConditionFields";
 import { OutcomeConditionFields } from "~/outcome/constant/OutcomeConditionFields";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
-const quantityFn = ({ min, max }: MaterialQuantitySchema.Type): string =>
-	min === max ? `×${min}` : `×${min}–${max ?? "∞"}`;
+const quantityFn = ({ min, max }: QuantitySchema.Type): string =>
+	min === max ? `×${min}` : `×${min}–${max}`;
 const textFn = (value: string): string => JSON.stringify(value).slice(1, -1);
 const labelFn = (nodes: ReadonlyMap<string, GraphNode>, id: string): string => {
 	const node = nodes.get(id);
@@ -172,7 +172,7 @@ export const readGraphFlowEvidenceFn = (
 								type: "materials",
 							},
 							(input) =>
-								`Input ${index + 1}: ${queryFn(input.query, nodes)}; ${quantityFn(input.quantity)}; mode=${input.mode}`,
+								`Input ${index + 1}: ${queryFn(input.query, nodes)}; ×${input.quantity}; mode=${input.mode}`,
 						)
 						.with(
 							{

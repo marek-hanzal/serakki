@@ -80,10 +80,7 @@ export const queueConfig = prepareGameConfigFn(
 						input: [
 							{
 								type: "materials",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 								query: {
 									distance: "far",
 									selector: {

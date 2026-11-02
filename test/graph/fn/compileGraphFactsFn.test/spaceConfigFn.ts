@@ -92,10 +92,7 @@ export const spaceConfigFn = () =>
 									type: "materials",
 									query: queryFn("B", "any"),
 									mode: "consume",
-									quantity: {
-										min: 1,
-										max: 1,
-									},
+									quantity: 1,
 								},
 								{
 									type: "counter",

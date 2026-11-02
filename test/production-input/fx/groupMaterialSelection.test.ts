@@ -35,10 +35,7 @@ const config = GameConfigSchema.parse({
 				].map((group) => ({
 					type: "materials",
 					mode: "consume",
-					quantity: {
-						min: 1,
-						max: 1,
-					},
+					quantity: 1,
 					query: {
 						distance: "any",
 						selector: {
@@ -106,7 +103,7 @@ const target = {
 	}),
 };
 
-it("rescues overlapping group minima with disjoint identities through world selection, delivery and stored readiness", () => {
+it("satisfies overlapping group requirements with disjoint identities through world selection, delivery and stored readiness", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({

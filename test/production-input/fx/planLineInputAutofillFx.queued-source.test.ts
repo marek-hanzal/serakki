@@ -40,10 +40,7 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 										itemUid: "workshop",
 									},
 								},
-								quantity: {
-									min: 2,
-									max: 2,
-								},
+								quantity: 2,
 							},
 						],
 					},

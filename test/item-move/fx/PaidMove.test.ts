@@ -47,10 +47,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 				{
 					type: "materials",
 					mode: "consume",
-					quantity: {
-						min: 1,
-						max: 1,
-					},
+					quantity: 1,
 					query: {
 						selector: {
 							type: "item",

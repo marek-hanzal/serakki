@@ -67,10 +67,7 @@ export const auditProjectFn = () => ({
 									type: "materials",
 									mode: "consume",
 									query: queryFn("material"),
-									quantity: {
-										min: 1,
-										max: 1,
-									},
+									quantity: 1,
 								},
 							],
 							outcome: outputFn("product"),
@@ -200,10 +197,7 @@ export const factualAuditProjectFn = () => ({
 									{
 										type: "materials",
 										query: queryFn("missing"),
-										quantity: {
-											min: 1,
-											max: 1,
-										},
+										quantity: 1,
 									},
 								],
 								outcome: [

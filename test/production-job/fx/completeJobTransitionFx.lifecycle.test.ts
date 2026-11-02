@@ -127,10 +127,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 									itemUid: "item:material",
 								},
 							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 						},
 					],
 					outcome: removingOutcome,
@@ -150,10 +147,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 									itemUid: "item:material",
 								},
 							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 						},
 					],
 				},

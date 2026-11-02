@@ -2,7 +2,6 @@ import { constantConditions } from "~test/condition/support/constantConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -16,7 +15,7 @@ export const target = {
 };
 
 export const createConfigFn = (
-	quantity: MaterialQuantitySchema.Type,
+	quantity: number,
 	mode: "consume" | "reserve" = "consume",
 	maxQueueSize = 3,
 ) => {

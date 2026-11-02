@@ -156,24 +156,18 @@ const ItemLineInputBadge = ({
 	readonly disabled: boolean;
 }) => {
 	if (disabled) return null;
-	const total = input.quantity.max;
-	const unavailable =
-		input.quantity.min > 0 &&
-		input.filled === 0 &&
-		input.availableQuantity === 0 &&
-		!input.committed;
+	const total = input.quantity;
+	const unavailable = input.filled === 0 && input.availableQuantity === 0 && !input.committed;
 	const amount = (
 		<span className="inline-flex h-4 items-baseline justify-center tabular-nums">
 			{input.filled === 0 ? (
 				<span className="text-[0.6875rem] text-secondary-foreground/75">×</span>
 			) : null}
 			<span className="text-sm leading-4 font-bold">
-				{input.filled === 0 ? (total ?? "∞") : input.filled}
+				{input.filled === 0 ? total : input.filled}
 			</span>
 			{input.filled === 0 ? null : (
-				<span className="text-[0.6875rem] text-secondary-foreground/75">
-					/{total ?? "∞"}
-				</span>
+				<span className="text-[0.6875rem] text-secondary-foreground/75">/{total}</span>
 			)}
 		</span>
 	);
@@ -269,14 +263,11 @@ const ItemLineInputTooltip = ({
 			}),
 		)
 		.when(
-			({ filled, quantity }) => filled >= quantity.min,
+			({ filled, quantity }) => filled === quantity,
 			() => ({
 				kind: "ready",
 				icon: CircleCheck,
-				label:
-					input.quantity.min === 0 && input.filled === 0
-						? translate("This ingredient is optional.")
-						: translate("Ready for this recipe."),
+				label: translate("Ready for this recipe."),
 			}),
 		)
 		.with(
@@ -307,25 +298,6 @@ const ItemLineInputTooltip = ({
 			label: translate("You still need this ingredient."),
 		}));
 	const StatusIcon = status.icon;
-	const { max } = input.quantity;
-	const required = match(input.quantity)
-		.when(
-			({ min, max }) => min === max,
-			({ min }) => `${min}`,
-		)
-		.with(
-			{
-				max: P.number,
-			},
-			({ min, max }) => `${min}–${max}`,
-		)
-		.with(
-			{
-				min: 0,
-			},
-			() => translate("Optional"),
-		)
-		.otherwise(({ min }) => `${min}+`);
 	const canAutofill = input.canAutofill && !disabled;
 	const canWithdraw = input.canWithdraw && !disabled;
 	const withdrawHint = match({
@@ -379,7 +351,7 @@ const ItemLineInputTooltip = ({
 						{translate("Required")}
 					</span>
 					<strong className="text-base leading-6 font-semibold text-foreground">
-						{required}
+						{input.quantity}
 					</strong>
 				</div>
 				<div className="grid content-start gap-0.5">
@@ -427,7 +399,7 @@ const ItemLineInputTooltip = ({
 							available={canAutofill}
 							icon={<MousePointer2 className="size-3.5 shrink-0" />}
 						>
-							{max !== undefined && input.filled >= max
+							{input.filled === input.quantity
 								? translate("Prepared")
 								: translate("Bring it here")}
 						</ItemLineInputTooltipHint>
@@ -643,8 +615,7 @@ export const ItemLineInputs = ({
 								)
 								.exhaustive();
 
-							const total = input.quantity.max;
-							const full = total !== undefined && input.filled >= total;
+							const full = input.filled === input.quantity;
 							const actionDisabled =
 								disabled ||
 								controller.pending ||

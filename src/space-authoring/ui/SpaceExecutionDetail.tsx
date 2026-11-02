@@ -60,7 +60,7 @@ export const SpaceExecutionDetail = ({
 											`${input.mode} · ${readSelectorLabelFn({
 												selector: input.query.selector,
 												items: config.itemById,
-											})} · ${input.quantity.min}–${input.quantity.max ?? "∞"} · ${input.query.distance}`,
+											})} · ${input.quantity} · ${input.query.distance}`,
 									)
 									.with(
 										{

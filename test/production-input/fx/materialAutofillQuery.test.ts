@@ -47,10 +47,7 @@ const configFn = (queries: ReadonlyArray<QuerySchema.Type>) =>
 						input: queries.map((query) => ({
 							type: "materials",
 							mode: "consume",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 							query,
 						})),
 					},
@@ -332,10 +329,7 @@ it.each([
 	const line = config.items.workshop.lines[0]!;
 	const input = line.input[0]!;
 	if (input.type !== "materials") throw new Error("Expected material");
-	input.quantity = {
-		min: 1,
-		max: 20,
-	};
+	input.quantity = 20;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx;
@@ -472,7 +466,7 @@ it("excludes an in-flight identity from sibling input availability", () => {
 		),
 	);
 });
-it("fills a narrow minimum before a broad earlier slot can steal its only source", () => {
+it("fills a narrow requirement before a broad earlier slot can steal its only source", () => {
 	const config = configFn([
 		{
 			distance: "far" as const,

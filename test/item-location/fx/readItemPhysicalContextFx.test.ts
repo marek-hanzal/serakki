@@ -63,10 +63,7 @@ describe("readItemPhysicalContextFx", () => {
 											itemUid: "residue",
 										},
 									},
-									quantity: {
-										min: 1,
-										max: 1,
-									},
+									quantity: 1,
 									mode: "consume",
 								},
 							],

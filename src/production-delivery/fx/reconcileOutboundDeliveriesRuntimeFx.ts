@@ -3,7 +3,6 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readDeliveryTravelDurationMsFn } from "~/production-delivery/fn/readDeliveryTravelDurationMsFn";
-import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
@@ -173,14 +172,7 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* 
 						indexed === undefined
 							? countStoredSlotRootsFn(nextRuntime, target)
 							: (indexed.storedQuantityBySlot.get(key) ?? 0);
-					const resolution = resolveInputMaterialFn({
-						input,
-						storedQuantity,
-					});
-					remainingTarget = Math.max(
-						0,
-						(resolution.required.max ?? Infinity) - storedQuantity,
-					);
+					remainingTarget = Math.max(0, input.quantity - storedQuantity);
 				}
 				if (remainingTarget > 0) {
 					remainingTargetBySlot.set(key, remainingTarget - 1);

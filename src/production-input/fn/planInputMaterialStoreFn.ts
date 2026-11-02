@@ -2,7 +2,6 @@ import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIn
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
-import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 
 export namespace planInputMaterialStoreFn {
 	export interface Props {
@@ -34,11 +33,7 @@ export const planInputMaterialStoreFn = ({
 		return undefined;
 	}
 
-	const resolution = resolveInputMaterialFn({
-		input,
-		storedQuantity,
-	});
-	if (resolution.availableCapacity === 0) {
+	if (storedQuantity >= input.quantity) {
 		return undefined;
 	}
 

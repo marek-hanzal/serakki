@@ -192,28 +192,23 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							{
 								type: "materials",
 							},
-							(material) => {
-								const { min, max } = material.quantity;
-								return (
-									<StudioCollectionOption
-										label={label}
-										details={
-											<span className="text-xs text-subtle">
-												{min === max ? `×${min}` : `×${min}–${max ?? "∞"}`}
-												{" · "}
-												{material.mode === "consume"
-													? "Consume"
-													: "Reserve"}
-											</span>
-										}
-									>
-										<StudioSelectorThumbnail
-											selector={material.query.selector}
-											items={project.config.itemById}
-										/>
-									</StudioCollectionOption>
-								);
-							},
+							(material) => (
+								<StudioCollectionOption
+									label={label}
+									details={
+										<span className="text-xs text-subtle">
+											×{material.quantity}
+											{" · "}
+											{material.mode === "consume" ? "Consume" : "Reserve"}
+										</span>
+									}
+								>
+									<StudioSelectorThumbnail
+										selector={material.query.selector}
+										items={project.config.itemById}
+									/>
+								</StudioCollectionOption>
+							),
 						)
 						.with(
 							{

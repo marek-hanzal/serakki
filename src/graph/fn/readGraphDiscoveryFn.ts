@@ -13,7 +13,7 @@ import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 	const annotations = edge.annotations;
 	const input = annotations.input;
-	const quantity = match({
+	const quantityMetadata = match({
 		kind: edge.kind,
 		input,
 		outcome: annotations.outcome,
@@ -25,7 +25,9 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					type: "materials",
 				},
 			},
-			({ input }) => input.quantity,
+			({ input }) => ({
+				quantity: input.quantity,
+			}),
 		)
 		.with(
 			{
@@ -35,9 +37,12 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					subject: "item",
 				},
 			},
-			({ outcome }) => outcome.quantity,
+			({ outcome }) => ({
+				quantityMin: outcome.quantity.min,
+				quantityMax: outcome.quantity.max,
+			}),
 		)
-		.otherwise(() => undefined);
+		.otherwise(() => ({}));
 	// Enclosing outcome guards are not outputs.
 	const distance = match({
 		kind: edge.kind,
@@ -266,12 +271,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				: {
 						distance,
 					}),
-			...(quantity === undefined
-				? {}
-				: {
-						quantityMin: quantity.min,
-						quantityMax: quantity.max,
-					}),
+			...quantityMetadata,
 			...(annotations.alternative === undefined
 				? {}
 				: {

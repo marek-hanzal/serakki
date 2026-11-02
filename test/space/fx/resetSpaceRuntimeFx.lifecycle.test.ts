@@ -59,10 +59,7 @@ it("replaces one space and its full ownership tree while retaining another space
 										itemUid: "tool",
 									},
 								},
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 								mode: "consume",
 							},
 						],

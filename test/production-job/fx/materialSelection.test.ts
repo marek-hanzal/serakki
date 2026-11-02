@@ -21,22 +21,11 @@ import {
 } from "./materialSelection.test/fixture";
 
 it.each([
-	{
-		quantity: {
-			min: 0,
-		},
-		mode: "consume" as const,
-	},
-	{
-		quantity: {
-			min: 1,
-			max: 3,
-		},
-		mode: "reserve" as const,
-	},
-])(
-	"keeps late supply out of one selected $mode cohort, including after save hydration",
-	({ quantity, mode }) => {
+	"consume",
+	"reserve",
+] as const)(
+	"keeps late supply out of one selected %s cohort, including after save hydration",
+	(mode) => {
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -111,20 +100,17 @@ it.each([
 				expect(
 					(yield* readRuntimeFx()).items.find((item) => item.id === "late")?.location
 						.scope,
-				).toBe("delivery");
+				).toBe(mode === "consume" ? "delivery" : "board");
 			}).pipe(
 				useGameFx({
-					config: createConfigFn(quantity, mode),
+					config: createConfigFn(1, mode),
 				}),
 			),
 		);
 	},
 );
 
-it.each([
-	0,
-	1,
-])("seals already incoming targeted material with minimum %i before late supply", (min) => {
+it("seals already incoming targeted material before late supply", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -144,15 +130,13 @@ it.each([
 			expect(runtime.items.find((item) => item.id === "late")?.location.scope).toBe("board");
 		}).pipe(
 			useGameFx({
-				config: createConfigFn({
-					min,
-				}),
+				config: createConfigFn(1),
 			}),
 		),
 	);
 });
 
-it("preserves partial staging until the first complete minimum, then excludes late supply", () => {
+it("preserves partial staging until the complete exact quantity, then excludes late supply", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -188,15 +172,13 @@ it("preserves partial staging until the first complete minimum, then excludes la
 			expect(running.items.find((item) => item.id === "late")?.location.scope).toBe("board");
 		}).pipe(
 			useGameFx({
-				config: createConfigFn({
-					min: 2,
-				}),
+				config: createConfigFn(2),
 			}),
 		),
 	);
 });
 
-it("keeps a lost selected minimum blocked and prevents a later same-line request from replacing it", () => {
+it("keeps a lost selected material blocked and prevents a later same-line request from replacing it", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -232,9 +214,7 @@ it("keeps a lost selected minimum blocked and prevents a later same-line request
 			expect((yield* readRuntimeFx()).jobs).toHaveLength(1);
 		}).pipe(
 			useGameFx({
-				config: createConfigFn({
-					min: 1,
-				}),
+				config: createConfigFn(1),
 			}),
 		),
 	);

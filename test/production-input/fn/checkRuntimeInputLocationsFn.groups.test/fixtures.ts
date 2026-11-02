@@ -33,10 +33,7 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 	const baseLine = base.lines[0]!;
 	const material = {
 		...baseLine.input[0]!,
-		quantity: {
-			min: 1,
-			max: 1,
-		},
+		quantity: 1,
 	};
 	const firstOwner: RuntimeItemSchema.Type = {
 		id: "a|b",

@@ -27,10 +27,7 @@ it("retains authored group selectors separately from expanded definition members
 										selector,
 										distance: "close",
 									},
-									quantity: {
-										min: 1,
-										max: 2,
-									},
+									quantity: 1,
 								},
 							],
 							outcome: outputFn("D"),

@@ -2032,10 +2032,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							},
 							{
 								"type": "counter",
@@ -2575,10 +2572,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							},
 							{
 								"type": "materials",
@@ -2590,10 +2584,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -2640,10 +2631,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							},
 							{
 								"type": "materials",
@@ -2655,10 +2643,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -4783,10 +4768,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							},
 							{
 								"type": "materials",
@@ -4798,10 +4780,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -4860,10 +4839,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -7480,10 +7456,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -7768,10 +7741,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -7938,10 +7908,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							},
 							{
 								"type": "materials",
@@ -7953,10 +7920,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -8003,10 +7967,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							},
 							{
 								"type": "materials",
@@ -8018,10 +7979,7 @@
 									"distance": "far"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [
@@ -10174,10 +10132,7 @@
 									"distance": "any"
 								},
 								"mode": "consume",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								}
+								"quantity": 1
 							}
 						],
 						"outcome": [

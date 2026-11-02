@@ -423,10 +423,7 @@ describe("Outcome settlement", () => {
 			{
 				type: "materials",
 				mode: "reserve",
-				quantity: {
-					min: 2,
-					max: 2,
-				},
+				quantity: 2,
 				query: {
 					distance: "far",
 					selector: {

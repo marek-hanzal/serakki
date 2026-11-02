@@ -117,10 +117,7 @@ it("rejects invalid Space creation before publication", async () => {
 							},
 							distance: "any",
 						},
-						quantity: {
-							min: 1,
-							max: 1,
-						},
+						quantity: 1,
 					},
 				],
 				outcome: [

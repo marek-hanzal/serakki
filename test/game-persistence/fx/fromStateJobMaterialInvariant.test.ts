@@ -117,10 +117,7 @@ describe("fromStateFx job material invariants", () => {
 					ownerItemId: owner.id,
 					inputIndex: 0,
 					quantity: 0,
-					required: {
-						min: 3,
-						max: 3,
-					},
+					required: 3,
 				},
 			},
 			{
@@ -139,10 +136,7 @@ describe("fromStateFx job material invariants", () => {
 					ownerItemId: owner.id,
 					inputIndex: 0,
 					quantity: 4,
-					required: {
-						min: 3,
-						max: 3,
-					},
+					required: 3,
 				},
 			},
 			{

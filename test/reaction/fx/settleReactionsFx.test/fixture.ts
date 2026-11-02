@@ -457,10 +457,7 @@ export const createReactionInputsConfigFn = () => {
 						{
 							type: "materials",
 							mode: "consume",
-							quantity: {
-								min: 1,
-								max: 2,
-							},
+							quantity: 1,
 							query: {
 								selector: {
 									type: "item",
@@ -472,10 +469,7 @@ export const createReactionInputsConfigFn = () => {
 						{
 							type: "materials",
 							mode: "reserve",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 							query: {
 								selector: {
 									type: "item",
@@ -577,10 +571,7 @@ export const createReactionBlockedConfigFn = () => {
 						{
 							type: "materials",
 							mode: "consume",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 							query: {
 								selector: {
 									type: "item",

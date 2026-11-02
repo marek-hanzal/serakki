@@ -40,8 +40,7 @@ export const resolveInputRunFn = ({
 			? {
 					type: input.type,
 					mode: input.mode,
-					quantity: resolution.runQuantity,
-					item: items.slice(0, resolution.runQuantity).map(({ id }) => ({
+					item: items.map(({ id }) => ({
 						itemId: id,
 					})),
 				}

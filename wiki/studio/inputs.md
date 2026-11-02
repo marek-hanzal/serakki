@@ -12,17 +12,17 @@ Open **Item → Logic → Lines → your Line → Inputs → +**.
 | **Materials — Reserve** | Require matching copies without spending them. Production holds them for the job and returns them afterward. | Keep a hammer available while crafting. |
 | **Counter cost** | One Item pays a fixed amount from its Counter. | Spend energy or one durability point. |
 
-For materials, set **Required item** to a specific Item, Group or explicit Any, then choose **Minimum**, **Maximum**, and **Search area**. Set Minimum and Maximum to the same number for an exact quantity.
+For materials, set **Required item** to a specific Item, Group or explicit Any, then choose **Quantity** and **Search area**. Quantity is the exact positive number of matching Items needed for one run.
 
-**Minimum 0** makes a material optional. An empty Maximum can collect every available match, so use an explicit cap when you want a small recipe.
+A material slot accepts only its configured quantity. Production can collect a partial batch while waiting for the rest; an immediate attempt needs the complete batch.
 
 ## Cook fish with a reusable pan
 
 Create **Raw fish**, **Cooked fish**, **Pan**, and **Stove**. On Stove:
 
 1. Add a **Cook fish** Line.
-2. Add **Materials — Consume → Raw fish**, Minimum **1**, Maximum **1**.
-3. Add **Materials — Reserve → Pan**, Minimum **1**, Maximum **1**.
+2. Add **Materials — Consume → Raw fish**, Quantity **1**.
+3. Add **Materials — Reserve → Pan**, Quantity **1**.
 4. Set both Search areas to **Close** and add a Guaranteed **Drop - Local → Cooked fish** result, quantity **1**.
 5. Bind Cook fish under **Behavior → Production**, select **Default**, set its duration, and Save.
 

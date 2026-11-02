@@ -279,19 +279,13 @@ export const adversarialConfigFn = () => {
 									type: "materials",
 									query: queryFn("B"),
 									mode: "consume",
-									quantity: {
-										min: 1,
-										max: 3,
-									},
+									quantity: 1,
 								},
 								{
 									type: "materials",
 									query: queryFn("B", "close"),
 									mode: "reserve",
-									quantity: {
-										min: 1,
-										max: 1,
-									},
+									quantity: 1,
 								},
 							],
 							outcome: mixedOutcome,
@@ -503,10 +497,7 @@ export const adversarialConfigFn = () => {
 							{
 								type: "materials",
 								query: queryFn("C"),
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 							},
 						],
 					}),
@@ -519,10 +510,7 @@ export const adversarialConfigFn = () => {
 							{
 								type: "materials",
 								query: queryFn("A"),
-								quantity: {
-									min: 1,
-									max: 1,
-								},
+								quantity: 1,
 							},
 						],
 					}),

@@ -38,10 +38,7 @@ export const queueConfig = GameConfigSchema.parse({
 									itemUid: "tool",
 								},
 							},
-							quantity: {
-								min: 2,
-								max: 2,
-							},
+							quantity: 2,
 							mode: "consume",
 						},
 					],
@@ -68,10 +65,7 @@ export const queueConfig = GameConfigSchema.parse({
 									itemUid: "water",
 								},
 							},
-							quantity: {
-								min: 1,
-								max: 1,
-							},
+							quantity: 1,
 							mode: "consume",
 						},
 					],

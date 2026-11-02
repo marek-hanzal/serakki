@@ -175,10 +175,7 @@ export const setup = async ({
 										},
 										distance: "any",
 									},
-									quantity: {
-										min: 1,
-										max: 2,
-									},
+									quantity: 1,
 								},
 								{
 									type: "counter",

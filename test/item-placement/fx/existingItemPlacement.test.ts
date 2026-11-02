@@ -31,7 +31,7 @@ const boardFn = (
 		y,
 	},
 });
-const materialLineFn = (uid: string, itemUid: string, max: number) => ({
+const materialLineFn = (uid: string, itemUid: string, quantity: number) => ({
 	...constantLineConditions,
 	uid,
 	title: uid,
@@ -46,10 +46,7 @@ const materialLineFn = (uid: string, itemUid: string, max: number) => ({
 					itemUid,
 				},
 			},
-			quantity: {
-				min: 1,
-				max,
-			},
+			quantity: quantity,
 		},
 	],
 });
