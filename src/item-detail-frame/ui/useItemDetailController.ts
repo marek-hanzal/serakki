@@ -15,6 +15,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { useItemDetailMusic } from "~/item-detail-frame/ui/useItemDetailMusic";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
+import { isMatching, match, P } from "ts-pattern";
 
 // Keep the closing Detail above the Board handoff before fading its overlay.
 const boardChangeDetailExitDelayMs = 360;
@@ -84,12 +85,17 @@ export const useItemDetailController = ({
 		(target: ItemDetailControl.Target, generation: number) => {
 			if (!canOpenFn()) return false;
 			const current = controller.getSnapshotFn();
-			return (
-				(current.phase === "entering" || current.phase === "open") &&
-				current.generation === generation &&
-				current.target === target &&
-				owner.watch?.watchId === target.watchId
-			);
+			return match(current)
+				.with(
+					{
+						phase: P.union("entering", "open"),
+					},
+					(current) =>
+						current.generation === generation &&
+						current.target === target &&
+						owner.watch?.watchId === target.watchId,
+				)
+				.otherwise(() => false);
 		},
 		[
 			canOpenFn,
@@ -202,31 +208,66 @@ export const useItemDetailController = ({
 				return;
 			}
 			if (current.phase === "exiting" || detail?.watchId !== current.target.watchId) return;
-			if (detail.target.kind === "unavailable") {
-				closeFn({
-					restoreFocus: false,
-				});
-				return;
-			}
-			if (current.target.kind !== "runtime" || detail.target.kind === "definition") return;
-			const removedAtSequence =
-				detail.target.kind === "removed" ? detail.target.removedAtSequence : undefined;
-			if (
-				current.target.itemId === detail.target.itemId &&
-				current.target.itemUid === detail.target.itemUid &&
-				current.target.removedAtSequence === removedAtSequence
-			)
-				return;
-			// Worker follows every commit; this notification only replaces the modal's presentation identity.
-			RendererRuntime.runSync(
-				controller.openTargetFx({
-					...current.target,
-					itemId: detail.target.itemId,
-					itemUid: detail.target.itemUid,
-					removedAtSequence,
-					preserveScroll: true,
-				}),
-			);
+			match({
+				current: current.target,
+				projected: detail.target,
+			})
+				.with(
+					{
+						projected: {
+							kind: "unavailable",
+						},
+					},
+					() =>
+						closeFn({
+							restoreFocus: false,
+						}),
+				)
+				.with(
+					{
+						current: P.select("target", {
+							kind: "runtime",
+						}),
+						projected: P.select(
+							"projected",
+							P.union(
+								{
+									kind: "live",
+								},
+								{
+									kind: "removed",
+								},
+							),
+						),
+					},
+					({ target, projected }) => {
+						const removedAtSequence = match(projected)
+							.with(
+								{
+									kind: "removed",
+								},
+								({ removedAtSequence }) => removedAtSequence,
+							)
+							.otherwise(() => undefined);
+						if (
+							target.itemId === projected.itemId &&
+							target.itemUid === projected.itemUid &&
+							target.removedAtSequence === removedAtSequence
+						)
+							return;
+						// Worker follows every commit; this notification only replaces the modal's presentation identity.
+						RendererRuntime.runSync(
+							controller.openTargetFx({
+								...target,
+								itemId: projected.itemId,
+								itemUid: projected.itemUid,
+								removedAtSequence,
+								preserveScroll: true,
+							}),
+						);
+					},
+				)
+				.otherwise(() => undefined);
 		};
 		const unsubscribeFn = game.subscribeViewFn(projectFn);
 		projectFn();
@@ -289,7 +330,14 @@ export const useItemDetailController = ({
 					}
 					return false;
 				}
-				if (detail.target.kind === "unavailable") {
+				if (
+					isMatching(
+						{
+							kind: "unavailable",
+						},
+						detail.target,
+					)
+				) {
 					watch.closeFn();
 					owner.watch = undefined;
 					closeFn({
@@ -298,25 +346,42 @@ export const useItemDetailController = ({
 					return false;
 				}
 				return yield* openTargetFx(
-					detail.target.kind === "definition"
-						? {
+					match(detail.target)
+						.returnType<ItemDetailControl.Target>()
+						.with(
+							{
 								kind: "definition",
-								itemUid: detail.target.itemUid,
-								watchId: watch.watchId,
-								origin: retainedOrigin,
-							}
-						: {
-								kind: "runtime",
-								itemId: detail.target.itemId,
-								itemUid: detail.target.itemUid,
-								watchId: watch.watchId,
-								origin: retainedOrigin,
-								...(detail.target.kind === "removed"
-									? {
-											removedAtSequence: detail.target.removedAtSequence,
-										}
-									: {}),
 							},
+							({ itemUid }) => ({
+								kind: "definition",
+								itemUid,
+								watchId: watch.watchId,
+								origin: retainedOrigin,
+							}),
+						)
+						.with(
+							{
+								kind: P.union("live", "removed"),
+							},
+							(target) => ({
+								kind: "runtime",
+								itemId: target.itemId,
+								itemUid: target.itemUid,
+								watchId: watch.watchId,
+								origin: retainedOrigin,
+								...match(target)
+									.with(
+										{
+											kind: "removed",
+										},
+										({ removedAtSequence }) => ({
+											removedAtSequence,
+										}),
+									)
+									.otherwise(() => ({})),
+							}),
+						)
+						.exhaustive(),
 				);
 			}),
 		[

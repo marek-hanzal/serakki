@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { z } from "zod";
 
 import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -34,24 +34,64 @@ export const readItemSchemaIssuesFn = (
 			];
 		// Admission already failed. Reuse its exact schemas to report only the
 		// represented variant's fields, not requirements from unrelated branches.
-		const schema = match(Reflect.get(value, "type"))
-			.with("item", () =>
-				ItemOutcomeSchema.options.find(
-					(option) =>
-						option.shape.subject.value === Reflect.get(value, "subject") &&
-						option.shape.target.isOptional() ===
-							(Reflect.get(value, "target") === undefined) &&
-						option.shape.position.isOptional() ===
-							(Reflect.get(value, "position") === undefined),
-				),
+		const schema = match(value)
+			.with(
+				{
+					type: "item",
+					subject: P.optional(P.select("subject")),
+					target: P.optional(P.select("target")),
+					position: P.optional(P.select("position")),
+				},
+				({ subject, target, position }) =>
+					ItemOutcomeSchema.options.find(
+						(option) =>
+							option.shape.subject.value === subject &&
+							option.shape.target.isOptional() === (target === undefined) &&
+							option.shape.position.isOptional() === (position === undefined),
+					),
 			)
-			.with("move", () => MoveOutcomeSchema)
-			.with("replace", () => ReplaceOutcomeSchema)
-			.with("remove", () => RemoveOutcomeSchema)
-			.with("counter", () => CounterOutcomeSchema)
-			.with("space", () => SpaceOutcomeSchema)
-			.with("space-reset", () => SpaceResetOutcomeSchema)
-			.with("time", () => TimeOutcomeSchema)
+			.with(
+				{
+					type: "move",
+				},
+				() => MoveOutcomeSchema,
+			)
+			.with(
+				{
+					type: "replace",
+				},
+				() => ReplaceOutcomeSchema,
+			)
+			.with(
+				{
+					type: "remove",
+				},
+				() => RemoveOutcomeSchema,
+			)
+			.with(
+				{
+					type: "counter",
+				},
+				() => CounterOutcomeSchema,
+			)
+			.with(
+				{
+					type: "space",
+				},
+				() => SpaceOutcomeSchema,
+			)
+			.with(
+				{
+					type: "space-reset",
+				},
+				() => SpaceResetOutcomeSchema,
+			)
+			.with(
+				{
+					type: "time",
+				},
+				() => TimeOutcomeSchema,
+			)
 			.otherwise(() => undefined);
 		const diagnosed = schema?.safeParse(value);
 		if (diagnosed === undefined || diagnosed.success)
