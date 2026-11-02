@@ -111,57 +111,11 @@ export const GraphOriginLink = ({
 	const annotations = edge.annotations;
 	const className =
 		"min-h-0 min-w-0 justify-start border-0 bg-transparent p-0 text-left text-xs text-muted shadow-none hover:bg-transparent hover:text-accent";
-	const moveOrigin = match(edge.source)
-		.with(
-			[
-				"items",
-				P.string,
-				"moves",
-				P.number,
-				...P.array(),
-			],
-			(source) => {
-				const owner = project.config.itemById.get(source[1]);
-				const move = owner?.moves?.[source[3]];
-				return owner === undefined || move === undefined
-					? undefined
-					: {
-							owner,
-							move,
-						};
-			},
-		)
-		.otherwise(() => undefined);
 	return match({
-		moveOrigin,
 		operation,
 		edge,
 	})
-		.with(
-			{
-				moveOrigin: P.nonNullable,
-			},
-			({ moveOrigin: { owner, move } }) => (
-				<ButtonLink
-					data-action={`edit move ${move.uid}`}
-					from={studioEntry}
-					className={className}
-					data-ui="StudioGraphOriginLink"
-					to="./items/$itemUid/form/$sectionId"
-					params={{
-						projectId: project.projectId,
-						itemUid: owner.uid,
-						sectionId: "moves",
-					}}
-					search={{
-						moveUid: move.uid,
-					}}
-				>
-					<span>{label ?? `${owner.title} › Move › ${move.title}`}</span>
-					<ArrowUpRight className="size-3 shrink-0" />
-				</ButtonLink>
-			),
-		)
+
 		.with(
 			{
 				operation: {

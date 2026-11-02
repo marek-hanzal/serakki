@@ -29,7 +29,7 @@ export const moveFx = (itemId: string) =>
 				outcome: {
 					type: "move",
 					ownerItemId: itemId,
-					subject,
+					ownerItemUid: subject.item.uid,
 				},
 			});
 			return [
@@ -41,7 +41,6 @@ export const moveFx = (itemId: string) =>
 	);
 export const configFn = () =>
 	createInteractionTestConfig({
-		withMoves: true,
 		lines: [
 			{
 				uid: "interaction-line:64cfe5d0e36554fe9044258f:target",

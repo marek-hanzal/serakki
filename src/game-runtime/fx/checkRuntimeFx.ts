@@ -1,9 +1,9 @@
+import { checkMoveStatesFn } from "~/item-move/fn/checkMoveStatesFn";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionStatesFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
 import { checkReactionStatesFn } from "~/reaction/fn/checkReactionStatesFn";
-import { checkMoveStatesFn } from "~/item-move/fn/checkMoveStatesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -179,7 +179,10 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRun
 		issues: [
 			...checkCounterStatesFn(runtime),
 			...checkReactionStatesFn(runtime),
-			...checkMoveStatesFn(runtime),
+			...checkMoveStatesFn({
+				runtime,
+				config,
+			}),
 			...checkSpaceExecutionStatesFn({
 				runtime,
 				config,

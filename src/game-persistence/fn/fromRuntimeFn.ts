@@ -16,10 +16,10 @@ const fromRuntimeItemFn = ({ item }: { readonly item: RuntimeItemSchema.Type }) 
 		: {
 				reactionSequence: item.reactionSequence,
 			}),
-	...(item.selectedMoveUid === undefined
+	...(item.selectedMoveDestination === undefined
 		? {}
 		: {
-				selectedMoveUid: item.selectedMoveUid,
+				selectedMoveDestination: item.selectedMoveDestination,
 			}),
 	...(item.counters === undefined
 		? {}

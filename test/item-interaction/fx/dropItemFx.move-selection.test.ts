@@ -31,7 +31,6 @@ it.each([
 	"semantic",
 ])("retains only a blocked Move's selection through the %s interaction boundary", (boundary) => {
 	const config = createInteractionTestConfig({
-		withMoves: true,
 		board: {
 			width: 3,
 			height: 1,
@@ -179,7 +178,7 @@ it.each([
 						? {
 								...item,
 								revision: retained.revision,
-								selectedMoveUid: "wander",
+								selectedMoveDestination: "wander",
 							}
 						: item,
 				),

@@ -181,8 +181,9 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					{
 						type: "move",
 					},
-					({ moveUid }) => ({
-						moveUid,
+					({ target }) => ({
+						selectorType: target?.type,
+						group: target?.type === "group" ? target.group : undefined,
 					}),
 				)
 				.with(

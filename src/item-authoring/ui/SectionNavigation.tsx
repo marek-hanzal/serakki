@@ -50,7 +50,6 @@ const SectionGroups = [
 			"conditions",
 			"influences",
 			"counters",
-			"moves",
 			"lines",
 		],
 	},

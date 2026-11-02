@@ -20,8 +20,8 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
-it("keeps paid work and its profile through blocked retries and hydration, then completes one step without charging again", async () => {
-	// The blocked output must preserve only selection while the already paid Job remains intact.
+it("keeps paid work through blocked retries and hydration, then completes one step without charging again", async () => {
+	// The blocked output must preserve paid work while the already paid Job remains intact.
 	const config = createInteractionTestConfig({
 		board: {
 			width: 3,
@@ -38,14 +38,6 @@ it("keeps paid work and its profile through blocked retries and hydration, then 
 		},
 	});
 	delete config.items.source.interactions;
-	config.items.source.moves = [
-		"wander-a",
-		"wander-b",
-	].map((uid) => ({
-		uid,
-		title: uid,
-		weight: 1,
-	}));
 	config.items.source.lines = [
 		LineSchema.parse({
 			uid: "burn",
@@ -134,7 +126,8 @@ it("keeps paid work and its profile through blocked retries and hydration, then 
 			});
 			const first = yield* readRuntimeFx();
 			const firstMover = first.items.find(({ id }) => id === mover.id);
-			assert.ok(firstMover?.selectedMoveUid);
+			assert.ok(firstMover);
+			expect(firstMover.selectedMoveDestination).toBe("wander");
 			assert.equal(
 				first.jobs.find(({ ownerItemId }) => ownerItemId === mover.id)?.remainingMs,
 				0,
@@ -150,17 +143,13 @@ it("keeps paid work and its profile through blocked retries and hydration, then 
 				elapsedMs: 500,
 			});
 			const retried = yield* readRuntimeFx();
-			assert.equal(
-				retried.items.find(({ id }) => id === mover.id)?.selectedMoveUid,
-				firstMover.selectedMoveUid,
-			);
+
 			assert.equal(
 				retried.jobs.find(({ ownerItemId }) => ownerItemId === mover.id)?.remainingMs,
 				0,
 			);
 			return {
 				moverId: mover.id,
-				selectedMoveUid: firstMover.selectedMoveUid,
 				state: StateSchema.parse(
 					fromRuntimeFn({
 						runtime: retried,
@@ -171,17 +160,19 @@ it("keeps paid work and its profile through blocked retries and hydration, then 
 			useGameFx({
 				config,
 			}),
-			Random.withSeed("paid-blocked-profile"),
+			Random.withSeed("paid-blocked-move"),
 		),
 	);
 
 	await Effect.runPromise(
 		Effect.gen(function* () {
 			const restored = yield* readRuntimeFx();
-			assert.equal(
-				restored.items.find(({ id }) => id === blocked.moverId)?.selectedMoveUid,
-				blocked.selectedMoveUid,
-			);
+			expect(
+				fromRuntimeFn({
+					runtime: restored,
+				}),
+			).toEqual(blocked.state);
+
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
 					const wall = runtime.items.find(({ item }) => item.uid === "blocker");
@@ -206,10 +197,7 @@ it("keeps paid work and its profile through blocked retries and hydration, then 
 				completed.items.some(({ item }) => item.uid === "output"),
 				false,
 			);
-			assert.equal(
-				completed.items.find(({ id }) => id === blocked.moverId)?.selectedMoveUid,
-				blocked.selectedMoveUid,
-			);
+
 			expect(
 				completed.items.find(({ id }) => id === blocked.moverId)?.location,
 			).toMatchObject({

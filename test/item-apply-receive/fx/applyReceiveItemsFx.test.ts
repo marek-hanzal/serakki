@@ -154,7 +154,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:dac2ad9b42c12522c5ab29ea:dragged",
@@ -263,9 +262,6 @@ describe("applyReceiveItemsFx", () => {
 				location: sourceLocation,
 			}),
 		);
-		expect(
-			result.after.items.find((item) => item.id === "runtime:source")?.selectedMoveUid,
-		).toBeUndefined();
 	});
 
 	it("reuses the tool's own cell when a use drop has no closer free cell on a full board", () => {
@@ -273,7 +269,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:6beca7a7b4476860b4d03b3b:dragged",
@@ -347,7 +342,6 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
-						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:2613b79e1b72d04c76f61410:target",
@@ -442,7 +436,6 @@ describe("applyReceiveItemsFx", () => {
 
 	it("lets first Apply Any shadow later Apply and Receive without synthesizing the reverse direction", () => {
 		const config = createInteractionTestConfig({
-			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:f6b0b7ee3ce8cfa29a1987f3:dragged",
@@ -625,7 +618,6 @@ describe("applyReceiveItemsFx", () => {
 
 	it("rejects same identity and stale source or target revisions without changing runtime", () => {
 		const config = createInteractionTestConfig({
-			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:51335f50d0255b2bc1c7294f:dragged",

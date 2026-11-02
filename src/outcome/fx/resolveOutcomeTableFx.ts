@@ -1,5 +1,4 @@
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
-import type { MoveReferenceError } from "~/item-move/error/MoveReferenceError";
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
@@ -85,7 +84,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					| CounterEvaluationError
 					| OutcomeContextError
 					| OrderReferenceError
-					| MoveReferenceError
 					| DropTargetReferenceError,
 					RuntimeFx | GameConfigFx
 				> =>

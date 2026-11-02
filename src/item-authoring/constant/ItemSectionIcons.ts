@@ -41,7 +41,6 @@ export const ItemSectionIcons = {
 	interval: Repeat2,
 	lifetime: Hourglass,
 	reactions: Radar,
-	moves: Route,
 	chain: Link2,
 	paths: Route,
 	connections: Network,

@@ -1,3 +1,4 @@
+import { MoveDestinationSchema } from "~/item-move/schema/MoveDestinationSchema";
 import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
@@ -16,9 +17,7 @@ export const StateItemSchema = z
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
 		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
 		reactionSequence: NonNegativeIntegerSchema.optional(),
-		selectedMoveUid: IdSchema.optional().describe(
-			"The automatically selected local Move profile retained by this exact Item identity.",
-		),
+		selectedMoveDestination: MoveDestinationSchema.optional(),
 		inventories: z
 			.record(IdSchema, IdSchema)
 			.optional()

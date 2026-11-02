@@ -20,19 +20,14 @@ export const retainBlockedMoveSelectionFx = Effect.fnUntraced(function* ({
 	if (
 		source === undefined ||
 		source.item.uid !== error.itemUid ||
-		source.selectedMoveUid !== selection.previousMoveUid ||
-		source.selectedMoveUid === selection.selectedMoveUid
+		source.selectedMoveDestination !== undefined
 	)
 		return runtime;
-	const { selectedMoveUid: _, ...unselected } = source;
 	const selected = yield* reviseRuntimeItemFx({
-		item:
-			selection.selectedMoveUid === undefined
-				? unselected
-				: {
-						...unselected,
-						selectedMoveUid: selection.selectedMoveUid,
-					},
+		item: {
+			...source,
+			selectedMoveDestination: selection.destination,
+		},
 	});
 	return {
 		...runtime,

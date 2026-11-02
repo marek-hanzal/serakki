@@ -1,3 +1,4 @@
+import { MoveDestinationSchema } from "~/item-move/schema/MoveDestinationSchema";
 import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
@@ -34,9 +35,7 @@ export const RuntimeItemSchema = z
 		reactionSequence: NonNegativeIntegerSchema.optional().describe(
 			"Identity-owned Reaction random cursor, retained only while this exact identity survives independently of local observations.",
 		),
-		selectedMoveUid: IdSchema.optional().describe(
-			"The automatically selected local Move profile on this exact identity. Explicit one-off Moves do not replace it; no target or path is retained.",
-		),
+		selectedMoveDestination: MoveDestinationSchema.optional(),
 		inventories: z
 			.record(IdSchema, IdSchema)
 			.optional()

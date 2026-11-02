@@ -3049,9 +3049,9 @@
 					"type": "string",
 					"const": "move"
 				},
-				"moveUid": {
-					"description": "Exact Move UID on actual Self, used only for this invocation. Omission uses or selects Self's automatic profile.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				"target": {
+					"description": "When Self has no locked destination, lock this target selector. Omission locks Wander. Each step searches Self's exact Space again.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				},
 				"enable": {
 					"description": "The Condition that must pass for this outcome or roll set to be available.",
@@ -3068,7 +3068,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. Explicit selection does not replace the automatic lock. A live blocked Move blocks its owning attempt; retired Self is a no-op."
+			"description": "Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. The first Move locks its optional target selector or Wander until Move Reroll; each step resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op."
 		},
 		"MoveRerollOutcomeSchema": {
 			"type": "object",
@@ -3092,7 +3092,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Clear exact Self's automatic Move profile in authored order without taking a step or changing other random streams. The next Move may select the same profile."
+			"description": "Clear exact Self's movement destination lock in authored order without taking a step or changing other random streams. The next Move locks its authored Target or Wander destination."
 		},
 		"SpaceOutcomeSchema": {
 			"type": "object",
@@ -3806,16 +3806,6 @@
 						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
 					}
 				},
-				"moves": {
-					"description": "Named movement profiles invoked only by Move Outcomes; this catalogue owns no clock.",
-					"x-serakki-canonical-validation": [
-						"unique-item-move-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/MoveSchema"
-					}
-				},
 				"interactions": {
 					"description": "Ordered Apply and Receive rules. First matching Apply on the source wins, then first matching Receive on the target. Apply Any shadows every Receive. A selected rejection never tries another rule or Swap.",
 					"type": "array",
@@ -3883,7 +3873,7 @@
 				"artwork"
 			],
 			"additionalProperties": false,
-			"description": "An ordinary Item with standalone Lines, optional Move profiles, Production, Lifetime, Interval and Reactions."
+			"description": "An ordinary Item with standalone Lines, Production, Lifetime, Interval and Reactions."
 		},
 		"ArtworkSchema": {
 			"type": "object",
@@ -4199,34 +4189,6 @@
 			],
 			"additionalProperties": false,
 			"description": "An Item-local named Influence with one local Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay."
-		},
-		"MoveSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative chance when an automatic Move selects a new profile.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
-				},
-				"target": {
-					"description": "Find the nearest reachable matching Board Item in Self's exact Space. Omission wanders to one legal neighbor.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				}
-			},
-			"required": [
-				"uid",
-				"title"
-			],
-			"additionalProperties": false,
-			"description": "An Item-local named movement profile with automatic selection weight and an optional target selector. Its calling Line and Outcome own Conditions; it owns no timer, inputs or Outcomes."
 		},
 		"InteractionSchema": {
 			"type": "object",

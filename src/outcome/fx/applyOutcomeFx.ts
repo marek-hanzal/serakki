@@ -244,8 +244,8 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 				({ ownerItemId }) =>
 					Effect.gen(function* () {
 						const owner = draft.items.find(({ id }) => id === ownerItemId);
-						if (owner?.selectedMoveUid === undefined) return;
-						const { selectedMoveUid: _, ...unselected } = owner;
+						if (owner?.selectedMoveDestination === undefined) return;
+						const { selectedMoveDestination: _, ...unselected } = owner;
 						const revised = yield* reviseRuntimeItemFx({
 							item: unselected,
 						});

@@ -1,3 +1,4 @@
+import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { match, P } from "ts-pattern";
@@ -11,7 +12,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 type ItemTitles = ReadonlyMap<
 	string,
-	Pick<ItemSchema.Type, "title" | "counters" | "production" | "lines" | "moves">
+	Pick<ItemSchema.Type, "title" | "counters" | "production" | "lines">
 >;
 
 const projectOutcomeFn = (
@@ -184,12 +185,14 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: "move",
-				moveUid: outcome.moveUid,
+				target: outcome.target,
 				title:
-					ownerItemUid === undefined
-						? undefined
-						: items.get(ownerItemUid)?.moves?.find(({ uid }) => uid === outcome.moveUid)
-								?.title,
+					outcome.target === undefined
+						? "Wander"
+						: readSelectorLabelFn({
+								selector: outcome.target,
+								items,
+							}),
 				enable: outcome.enable,
 				disable: outcome.disable,
 				activeRuleHints: [],

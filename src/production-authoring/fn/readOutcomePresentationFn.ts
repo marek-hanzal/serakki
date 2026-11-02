@@ -1,3 +1,4 @@
+import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -27,7 +28,7 @@ export namespace readOutcomePresentationFn {
 	export interface Props {
 		readonly outcome: OutcomeSchema.Type;
 		readonly selfItemUid?: string | null;
-		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters" | "production" | "moves"> & {
+		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters" | "production"> & {
 			readonly lines?: readonly Pick<LineSchema.Type, "uid" | "title">[];
 		};
 		readonly items?: GameConfig["itemById"];
@@ -276,7 +277,7 @@ export const readOutcomePresentationFn = ({
 					"move",
 					"reroll",
 				],
-				summary: "Clear automatic profile · No step",
+				summary: "Clear movement destination · No step",
 			}),
 		)
 		.with(
@@ -284,17 +285,20 @@ export const readOutcomePresentationFn = ({
 				type: "move",
 			},
 			(value) => {
-				const subject =
-					selfItemUid === ownerItem?.uid ? ownerItem : items?.get(selfItemUid ?? "");
-				const title = subject?.moves?.find(({ uid }) => uid === value.moveUid)?.title;
+				const target =
+					value.target === undefined
+						? "Wander"
+						: readSelectorLabelFn({
+								selector: value.target,
+								items: items ?? new Map(),
+							});
 				return {
 					label: "Move",
 					searchTerms: [
 						"move",
-						value.moveUid ?? "automatic",
-						title ?? "",
+						target,
 					],
-					summary: `Move · ${title ?? value.moveUid ?? "Automatic profile"} · One neighboring step/contact`,
+					summary: `Move · ${target} · One neighboring step/contact`,
 				};
 			},
 		)

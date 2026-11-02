@@ -24,7 +24,6 @@ export const ItemPatchSchema = z
 		influences: editableFields.influences.removeDefault().optional(),
 		counters: editableFields.counters.nullable(),
 		reactions: editableFields.reactions.nullable(),
-		moves: editableFields.moves.nullable(),
 		interactions: editableFields.interactions.nullable(),
 		lifetime: editableFields.lifetime.nullable(),
 		interval: editableFields.interval.nullable(),

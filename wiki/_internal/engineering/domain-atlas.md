@@ -77,7 +77,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`ExistsSchema`](../../../src/production-condition/schema/ExistsSchema.ts), [`CountSchema`](../../../src/production-condition/schema/CountSchema.ts), [`RangeSchema`](../../../src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](../../../src/production-condition/fn/formatConditionRangeFn.ts) |
-| `item-move` | Item-local profiles, weighted automatic selection, pure adjacent routing and blocked selection receipts; no scheduler or saved path | [`src/item-move/schema/MoveSchema.ts`](../../../src/item-move/schema/MoveSchema.ts), [`Runtime map`](../../../src/game-runtime/README.md) |
+| `item-move` | Destination value/state, pure adjacent routing and blocked selection receipts; no scheduler or saved path | [`readMovePathFn`](../../../src/item-move/fn/readMovePathFn.ts), [`MoveBlockedError`](../../../src/item-move/error/MoveBlockedError.ts) |
 | `outcome` | Typed Item/Move/Move Reroll/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fn/resolveInputRunFn.ts`](../../../src/production-input/fn/resolveInputRunFn.ts) |
 | `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](../../../src/production-line/README.md) |

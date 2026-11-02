@@ -70,7 +70,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 		]),
 	});
 	const base = createInteractionTestConfig({
-		withMoves: true,
 		board: {
 			width: 2,
 			height: 1,

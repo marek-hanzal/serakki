@@ -134,16 +134,6 @@ const editDefinitionsFn = (
 		.returnType<Result<ItemSchema.Type>>()
 		.with(
 			{
-				section: "moves",
-			},
-			(op) =>
-				updateFn(item.moves ?? [], op, readUidFn, (moves) => ({
-					...item,
-					moves,
-				})),
-		)
-		.with(
-			{
 				section: "counters",
 			},
 			(op) =>

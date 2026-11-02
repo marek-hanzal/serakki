@@ -314,13 +314,6 @@ const items = {
 			scale: 1,
 			materialUid: "puppy-art",
 		},
-		moves: [
-			{
-				uid: "puppy-wander-profile",
-				title: "Wander",
-				weight: 1,
-			},
-		],
 		interval: {
 			intervalMs: 2800,
 			lines: [

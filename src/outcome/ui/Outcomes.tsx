@@ -277,9 +277,9 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				{
 					type: "move",
 				},
-				({ moveUid, title }) => (
+				({ title }) => (
 					<>
-						{translate("Move")} · {title ?? moveUid ?? translate("Automatic")}
+						{translate("Move")} · {title ?? translate("Wander")}
 					</>
 				),
 			)

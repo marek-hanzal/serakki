@@ -8,7 +8,6 @@ export const ItemSectionSchema = z
 		"conditions",
 		"influences",
 		"reactions",
-		"moves",
 		"production.lines",
 		"interval.lines",
 		"lifetime.lines",

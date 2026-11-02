@@ -145,11 +145,11 @@ A one-time payment can turn an Item into a temporary producer. In Serakki, dragg
 
 ## Autonomous Behavior
 
-Hint: Interval, Move Profile, Move Outcome, Move Reroll, Directional Apply/Receive interaction, Target Selector
+Hint: Interval, Move Outcome, Directional Apply/Receive interaction, Target Selector
 
-Author an Item-local Move profile with a name, selection weight and optional target. Put enable/disable Conditions on its calling Line, Outcome set or Move Outcome. Leave its target absent to Wander, or select Sheep to approach the nearest reachable Sheep in the same exact Space. Invoke it through ordinary Move Outcomes in a weighted pool of local Lines in `interval.lines`. A wolf remains the same instance and takes one neighboring step/contact per invocation. Contact can trigger the Wolf’s matching Apply rule to produce bones or meat. Other Lines can react to nearby Items without contact.
+Author a Move Outcome directly on a local Line. Omit its target to Wander, or select Sheep to approach the nearest reachable Sheep in the same exact Space. Put enable/disable Conditions on the Line, Outcome set or Move Outcome and bind the Line through `interval.lines`. A wolf remains the same instance and takes one neighboring step/contact per invocation. Contact can trigger the Wolf’s matching Apply rule to produce bones or meat. Other Lines can react to nearby Items without contact.
 
-Tune encounters through Interval timing, candidate-reference weights, profile selection weights, target selectors and Board layout. Automatic Move keeps its weighted profile until Move Reroll clears it, including when a route is blocked; Move Reroll clears the choice without moving. A targeted profile uses a shortest reachable route, with diagonal corner checks and stable row/column ties. A blocked paid Job waits without charging again; Interval consumes that pulse. Check the scenario on a live Board, including unreachable targets and rejected contact.
+Tune encounters through Interval timing, candidate-reference weights, Outcome weights/chance, target selectors and Board layout. Self keeps its Destination/Target value until Move Reroll clears it. Every step searches again for a concrete matching Item from the current cell, with diagonal corner checks and stable row/column ties. A blocked paid Job waits without charging again; Interval consumes that pulse. Check the scenario on a live Board, including unreachable targets and rejected contact.
 
 ## Temporary Containment
 

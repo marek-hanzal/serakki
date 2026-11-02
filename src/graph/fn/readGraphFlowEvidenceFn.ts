@@ -330,14 +330,14 @@ export const readGraphFlowEvidenceFn = (
 					{
 						type: "move-reroll",
 					},
-					() => "Outcome: clear the automatic Move profile; no step",
+					() => "Outcome: clear Self's destination lock; no step",
 				)
 				.with(
 					{
 						type: "move",
 					},
 					(value) =>
-						`Outcome: at most one neighboring step/contact using ${value.moveUid ?? "the automatic Move profile"}`,
+						`Outcome: at most one neighboring step/contact; ${value.target === undefined ? "Wander" : "nearest reachable target"}`,
 				)
 				.with(
 					{

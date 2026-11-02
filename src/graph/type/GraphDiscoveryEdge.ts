@@ -36,7 +36,6 @@ export interface GraphDiscoveryEdge {
 		readonly counterAmount?: number;
 		readonly counterCost?: number;
 		readonly productionUid?: string;
-		readonly moveUid?: string;
 		readonly orderTarget?: "self" | "query";
 		readonly dropTarget?: "query" | "space";
 		readonly targetSpaceUid?: string;

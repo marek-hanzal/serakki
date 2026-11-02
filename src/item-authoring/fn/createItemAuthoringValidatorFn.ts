@@ -105,7 +105,6 @@ export const createItemAuthoringValidatorFn = (
 							"influences",
 							"counters",
 							"reactions",
-							"moves",
 							"lines",
 							"production",
 							"interval",
@@ -161,12 +160,7 @@ export const createItemAuthoringValidatorFn = (
 								},
 								() => "groups",
 							)
-							.with(
-								{
-									reference: "move",
-								},
-								() => "moves",
-							)
+
 							.with(
 								{
 									reference: "production",

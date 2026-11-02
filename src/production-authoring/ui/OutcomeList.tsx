@@ -151,7 +151,7 @@ const readOutcomeAddOptionsFn = (
 		{
 			id: "move",
 			label: "Move",
-			description: "Advance Self’s selected Move profile by one neighboring step or contact.",
+			description: "Wander or approach a target by one neighboring step or contact.",
 			icon: <Footprints className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
@@ -163,7 +163,7 @@ const readOutcomeAddOptionsFn = (
 			id: "move-reroll",
 			label: "Move Reroll",
 			description:
-				"Clear Self’s automatic profile. The next automatic Move chooses again; this action makes no step.",
+				"Clear Self’s destination lock. The next Move uses its authored Target or Wander; this action makes no step.",
 			icon: <Footprints className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({

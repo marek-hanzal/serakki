@@ -32,6 +32,10 @@ const locationFn = (x: number) => ({
 });
 const move = {
 	type: "move" as const,
+	target: {
+		type: "item" as const,
+		itemUid: "target",
+	},
 	...constantOutcomeConditions,
 };
 const reroll = {
@@ -55,18 +59,6 @@ const configFn = (width: number) => {
 		},
 	});
 	delete config.items.source.interactions;
-	config.items.source.moves = [
-		"a",
-		"b",
-	].map((uid) => ({
-		uid,
-		title: uid,
-		weight: 1,
-		target: {
-			type: "item" as const,
-			itemUid: "target",
-		},
-	}));
 	return config;
 };
 const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =>
@@ -126,16 +118,9 @@ const spawnFx = (targetX: number) =>
 		});
 	});
 
-describe("Move profile ownership and atomic selection", () => {
+describe("Move Outcome routing and atomic attempts", () => {
 	it("approaches another instance of its own definition only within its exact current Space", () => {
 		const config = configFn(6);
-		config.items.source.moves = config.items.source.moves?.map((profile) => ({
-			...profile,
-			target: {
-				type: "item" as const,
-				itemUid: "source",
-			},
-		}));
 		const remote = {
 			...locationFn(1),
 			space: readSpaceInstanceIdFn({
@@ -161,7 +146,13 @@ describe("Move profile ownership and atomic selection", () => {
 				});
 				expect(
 					(yield* attemptFx([
-						move,
+						{
+							...move,
+							target: {
+								type: "item",
+								itemUid: "source",
+							},
+						},
 					])).type,
 				).toBe("success");
 				const runtime = yield* readRuntimeFx();
@@ -244,10 +235,6 @@ describe("Move profile ownership and atomic selection", () => {
 					move,
 				]);
 				expect(blocked.type).toBe("block");
-				const chosen = blocked.runtime.items.find(
-					({ id }) => id === "mover",
-				)?.selectedMoveUid;
-				expect(chosen).toMatch(/^[ab]$/);
 				expect(blocked.runtime.items.find(({ id }) => id === "mover")?.location).toEqual(
 					locationFn(0),
 				);
@@ -261,7 +248,6 @@ describe("Move profile ownership and atomic selection", () => {
 				).toBe("success");
 				const moved = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover");
 				expect(moved?.location).toEqual(locationFn(1));
-				expect(moved?.selectedMoveUid).toBe(chosen);
 			}).pipe(
 				useGameFx({
 					config,
@@ -270,50 +256,47 @@ describe("Move profile ownership and atomic selection", () => {
 		);
 	});
 
-	it("retains its automatic choice, isolates an explicit invocation and rerolls without a step", () =>
+	it("keeps the chosen destination across invocations and clears it only with Reroll", () =>
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnFx(5);
-				expect(
-					(yield* attemptFx([
-						move,
-					])).type,
-				).toBe("success");
-				const first = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
-				expect(first.selectedMoveUid).toMatch(/^[ab]$/);
-				expect(first.location).toEqual(locationFn(1));
-				yield* attemptFx(
-					[
-						move,
-					],
-					"different attempt",
-				);
-				expect(
-					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")
-						?.selectedMoveUid,
-				).toBe(first.selectedMoveUid);
+				yield* attemptFx([
+					move,
+				]);
 				yield* attemptFx([
 					{
 						...move,
-						moveUid: first.selectedMoveUid === "a" ? "b" : "a",
+						target: {
+							type: "any",
+						},
 					},
 				]);
-				const explicit = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
-				expect(explicit.location).toEqual(locationFn(3));
-				expect(explicit.selectedMoveUid).toBe(first.selectedMoveUid);
+				const before = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
+				expect(before.location).toEqual(locationFn(2));
+				expect(before.selectedMoveDestination).toEqual({
+					type: "item",
+					itemUid: "target",
+				});
 				yield* attemptFx([
 					reroll,
 				]);
 				const cleared = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
-				expect(cleared.location).toEqual(explicit.location);
-				expect(cleared.selectedMoveUid).toBeUndefined();
+				expect(cleared.location).toEqual(before.location);
+				expect(cleared.selectedMoveDestination).toBeUndefined();
 				yield* attemptFx([
-					move,
+					{
+						...move,
+						target: {
+							type: "any",
+						},
+					},
 				]);
 				expect(
 					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")
-						?.selectedMoveUid,
-				).toMatch(/^[ab]$/);
+						?.selectedMoveDestination,
+				).toEqual({
+					type: "any",
+				});
 			}).pipe(
 				useGameFx({
 					config: configFn(6),
@@ -321,7 +304,7 @@ describe("Move profile ownership and atomic selection", () => {
 			),
 		));
 
-	it("retains only a directly blocked selection and rolls back successful sibling selection and Reroll barriers", () => {
+	it("rolls back the complete attempt when Move or a later sibling blocks", () => {
 		for (const scenario of [
 			{
 				targetX: 1,
@@ -368,7 +351,9 @@ describe("Move profile ownership and atomic selection", () => {
 					expect(result.facts).toEqual([]);
 					const mover = result.runtime.items.find(({ id }) => id === "mover")!;
 					expect(mover.location).toEqual(locationFn(0));
-					expect(mover.selectedMoveUid !== undefined).toBe(scenario.retain);
+					expect(mover.selectedMoveDestination).toEqual(
+						scenario.retain ? move.target : undefined,
+					);
 					expect(result.runtime.items.some(({ item }) => item.uid === "output")).toBe(
 						false,
 					);
@@ -380,7 +365,7 @@ describe("Move profile ownership and atomic selection", () => {
 			);
 	});
 
-	it("blocks a held Self before selection and prevents later sibling effects", () =>
+	it("blocks a held Self before movement and prevents later sibling effects", () =>
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnFx(2);
@@ -404,9 +389,6 @@ describe("Move profile ownership and atomic selection", () => {
 				expect(result.type).toBe("block");
 				expect(result.runtime).toBe(before);
 				expect(result.facts).toEqual([]);
-				expect(
-					result.runtime.items.find(({ id }) => id === "mover")?.selectedMoveUid,
-				).toBeUndefined();
 			}).pipe(
 				useGameFx({
 					config: configFn(3),

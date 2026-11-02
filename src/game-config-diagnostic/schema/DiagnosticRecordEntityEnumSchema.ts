@@ -15,7 +15,6 @@ export const DiagnosticRecordEntityEnumSchema = z
 		Condition: "condition",
 		Influence: "influence",
 		Counter: "counter",
-		Move: "move",
 	})
 	.meta({
 		id: "DiagnosticRecordEntityEnumSchema",

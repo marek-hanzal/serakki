@@ -36,13 +36,6 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 			scale: 1,
 			materialUid: uid,
 		},
-		moves: [
-			{
-				uid: "wander",
-				title: "Wander",
-				weight: 1,
-			},
-		],
 		...fields,
 	});
 const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>

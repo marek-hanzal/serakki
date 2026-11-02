@@ -7,6 +7,7 @@ import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
+import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 
 /** Selected results after chance, availability and quantities resolve; Inventory destinations bind on application. */
 export type ResolvedOutcome =
@@ -99,14 +100,14 @@ export namespace ResolvedOutcome {
 	export interface Move {
 		readonly type: "move";
 		readonly ownerItemId: IdSchema.Type;
-		readonly moveUid?: IdSchema.Type;
-		/** Exact identity and profile catalogue are pinned; routing reads the live draft. */
-		readonly subject: RuntimeItemSchema.Type;
+		readonly ownerItemUid: IdSchema.Type;
+		readonly target?: MoveOutcomeSchema.Type["target"];
 	}
 	export interface MoveReroll {
 		readonly type: "move-reroll";
 		readonly ownerItemId: IdSchema.Type;
 	}
+
 	export interface Inventory {
 		readonly type: "inventory";
 		readonly ownerItemId: IdSchema.Type;

@@ -1,13 +1,17 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { MoveDestinationSchema } from "~/item-move/schema/MoveDestinationSchema";
 
-/** A persisted automatic choice must still name a profile on its exact Item definition. */
+/** A saved destination must still reference an authored Item or Group. */
 export const MoveStateIssueSchema = z
 	.strictObject({
 		type: z.literal("item:move"),
 		itemId: IdSchema,
-		moveUid: IdSchema,
-		reason: z.literal("missing-profile"),
+		destination: MoveDestinationSchema,
+		reason: z.enum([
+			"missing-item",
+			"missing-group",
+		]),
 	})
 	.meta({
 		id: "MoveStateIssueSchema",

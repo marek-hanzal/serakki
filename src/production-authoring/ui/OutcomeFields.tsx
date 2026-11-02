@@ -951,8 +951,8 @@ export const OutcomeFields = ({
 					},
 					() => (
 						<Markdown>
-							Clear Self’s automatic Move profile without moving. The next automatic
-							Move chooses again.
+							Clear Self’s selected movement destination without moving. The next Move
+							uses its authored destination.
 						</Markdown>
 					),
 				)

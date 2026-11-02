@@ -1,35 +1,30 @@
-# Move profiles and placement
+# Movement and placement
 
-**A Move Outcome advances an existing Item by one neighboring step or contact.** Its profile chooses where to go; the calling Line owns timing and costs.
+**A Move Outcome advances an existing Item by one neighboring step or contact.** Set its destination directly on the Outcome; the calling Line owns timing and costs.
 
 ## Make a creature wander
 
-1. Open the creature’s **Move** section and add a named profile, such as **Wander**.
-2. Leave **Destination → Wander**. Weight controls its chance when Automatic needs a new profile.
-3. Add an input-free Line with **Outcomes → Guaranteed → Move → Automatic**. Set movement requirements on the Line or Move Outcome.
-4. Assign the Line to **Interval**, choose the time between attempts, and Save.
+1. Add an input-free Line with **Outcomes → Guaranteed → Move**.
+2. Leave **Destination → Wander** and set any movement requirements on the Line or Outcome.
+3. Assign the Line to **Interval**, choose the time between attempts, and Save.
 
 Each invocation chooses one legal neighboring cell, including diagonals only when both side cells are free. Disabled cells, holes, occupants and delivery-origin claims block the route. An occupied neighbor can be chosen when it has a matching ordinary [Apply / Receive](interactions.md). Movement preserves exact identity and state.
 
 ## Approach a target
 
-Choose **Destination → Target** on a profile and select an Item, Group or Any. Move searches all matching Board Items in Self’s exact Space and approaches the nearest reachable one. An unreachable nearer match does not hide a reachable farther match. Every neighboring step costs one, including diagonals; equal targets and first steps use row, then column order. Other occupants are obstacles and targets cannot be walked through.
+Choose **Destination → Target** on the Move Outcome and select an Item, Group or Any. Move searches all matching Board Items in Self’s exact Space and approaches the nearest reachable one. An unreachable nearer match does not hide a reachable farther match. Every neighboring step costs one, including diagonals; equal targets and first steps use row, then column order. Other occupants are obstacles and targets cannot be walked through. Only the exact Self instance is excluded; another instance of its definition may be a target.
 
 Each invocation searches again from Self’s current cell. No path or concrete target is saved. At contact, one ordinary Apply/Receive is attempted. Without a matching interaction, Self waits beside the target. This does not implicitly swap or consume either participant.
 
-## Automatic and explicit profiles
+## Conditions and probability
 
-Automatic chooses among all profiles by weight when no profile is selected, then keeps that choice until Move Reroll clears it. A blocked route does not reroll the profile. An explicit profile applies once, has no fallback and leaves the automatic choice alone. Profiles have no Enable / Disable; the calling Line, Outcome set and Move Outcome own those Conditions. The picker uses actual Self, including a counterparty in an Apply/Receive branch.
-
-**Move Reroll** clears Self’s automatic choice in Outcome order without moving. A later Automatic Move chooses again and may choose the same profile. Save/load keeps the automatic choice; Replace creates a fresh unselected identity.
+The calling Line, Outcome set and Move Outcome own their Enable / Disable Conditions. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. The first invoked Move locks that choice on Self; later Moves reuse it. **Move Reroll** clears the lock without moving, so the next Move uses its own authored destination. Apply/Receive uses its explicit actual Self, including a counterparty.
 
 ## Blocked attempts
 
-No configured profile, no legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
+No legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
 
-If Move itself blocks, its new automatic profile choice alone may remain. If Move succeeds but a later sibling Outcome fails, that new choice rolls back with the whole operation. Earlier attempted payments and world changes never leak through the blocked attempt.
-
-Holding Self blocks its whole Move attempt before profile selection. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
+A blocked attempt rolls back earlier sibling movement, payments and world changes together. Only the first choice made by a directly blocked Move may remain. A successful choice followed by later rejection rolls back; earlier Reroll and selection changes cannot leak through a later blocked result. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
 
 ## Drop placement is different
 

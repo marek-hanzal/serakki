@@ -14,7 +14,6 @@ const readFormValues = (item: ItemSchema.Type): FormValues => ({
 	...item,
 	counters: item.counters ?? [],
 	reactions: item.reactions ?? [],
-	moves: item.moves ?? [],
 	description: item.description ?? "",
 	keywords: item.keywords ?? "",
 });

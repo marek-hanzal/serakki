@@ -72,7 +72,6 @@ describe("held item drop", () => {
 
 	it("releases before a use-drop's nested Move runs", () => {
 		const config = createInteractionTestConfig({
-			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",

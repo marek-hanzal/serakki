@@ -126,13 +126,10 @@ describe("player movement hold", () => {
 					location: locationFn(1),
 				});
 				const hold = yield* acquireFx(target.id, 1);
-				const captured = yield* (yield* RuntimeFx).read;
 				const pending = {
 					type: "move" as const,
 					ownerItemId: target.id,
-					subject: captured.items.find(({ id }) => id === target.id)!,
-					origin: locationFn(1),
-					contextRuntime: captured,
+					ownerItemUid: target.item.uid,
 				};
 				yield* moveFx("incoming");
 				const transition = yield* (yield* CommittedTransitionsFx).read;
@@ -186,7 +183,6 @@ describe("player movement hold", () => {
 
 	it("does not protect a held target from interaction removal or resurrect it during cleanup", () => {
 		const config = createInteractionTestConfig({
-			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:a651187b1dc52798f0747d50:target",

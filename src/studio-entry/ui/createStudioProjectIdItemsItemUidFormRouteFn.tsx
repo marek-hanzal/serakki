@@ -23,7 +23,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
 		readonly reactionUid?: string;
-		readonly moveUid?: string;
 		readonly influenceUid?: string;
 		readonly productionUid?: string;
 		readonly input?: number;
@@ -51,7 +50,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			conditionUid: readTextFn(search.conditionUid),
 			counterUid: readTextFn(search.counterUid),
 			reactionUid: readTextFn(search.reactionUid),
-			moveUid: readTextFn(search.moveUid),
 			influenceUid: readTextFn(search.influenceUid),
 			productionUid: readTextFn(search.productionUid),
 			input: readIndexFn(search.input),

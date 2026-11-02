@@ -6675,14 +6675,7 @@
 						]
 					}
 				],
-				"influences": [],
-				"moves": [
-					{
-						"uid": "move:wander:q9p2cb9pczxujhrm7vmjan4o",
-						"title": "Wander",
-						"weight": 1
-					}
-				]
+				"influences": []
 			},
 			"qbv2klas87hu7auweh5evbf9": {
 				"uid": "qbv2klas87hu7auweh5evbf9",

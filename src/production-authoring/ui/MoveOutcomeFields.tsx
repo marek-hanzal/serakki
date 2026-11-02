@@ -1,11 +1,11 @@
-import { Route } from "lucide-react";
+import { match } from "ts-pattern";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
-import { useLineAuthoringItems } from "~/production-authoring/ui/useLineAuthoringItems";
+import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
-import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 
-/** Explicit local UIDs must exist on every actual Self definition of this Line. */
+/** Destination and selector belong directly to this Move Outcome. */
 export const MoveOutcomeFields = ({
 	value,
 	onChangeFn,
@@ -13,50 +13,57 @@ export const MoveOutcomeFields = ({
 	readonly value: MoveOutcomeSchema.Type;
 	readonly onChangeFn: (value: MoveOutcomeSchema.Type) => void;
 }) => {
-	const { selfSubjects } = useLineAuthoringItems();
 	const issues = useFormValidationIssues(value);
-	const profiles = (selfSubjects[0]?.moves ?? []).filter(({ uid }) =>
-		selfSubjects.every((subject) => subject.moves?.some((move) => move.uid === uid)),
-	);
 	return (
-		<StudioSearchCombobox
-			label="Move profile"
-			value={value.moveUid ?? ""}
-			description="Automatic keeps a weighted profile on Self until Move Reroll clears it. An explicit profile runs once and leaves the automatic choice unchanged. Each invocation makes at most one neighboring step or ordinary Apply/Receive contact."
-			error={readStudioFormValidationErrorFn(issues, "moveUid")}
-			options={[
-				{
-					id: "",
-					label: "Automatic",
-					terms: [
-						"automatic",
-						"weighted",
-						"selected",
-					],
-				},
-				...profiles.map((profile) => ({
-					id: profile.uid,
-					label: profile.title,
-					terms: [
-						profile.uid,
-						profile.title,
-					],
-					meta: `Self: ${selfSubjects.map(({ title }) => title).join(", ")}`,
-				})),
-			]}
-			displaySelectedLabel
-			emptyLabel="No shared Move profiles on the actual Self definitions."
-			renderPreviewFn={() => <Route className="size-4 shrink-0 text-accent" />}
-			onChangeFn={(moveUid) => {
-				if (moveUid === "") {
-					const { moveUid: _, ...automatic } = value;
-					onChangeFn(automatic);
-				} else
-					onChangeFn({
-						...value,
-						moveUid,
-					});
-			}}
-		/>
+		<div
+			className="grid min-w-0 gap-4"
+			data-ui="MoveOutcomeFields"
+		>
+			<StudioChoiceControl
+				label="Destination"
+				value={value.target === undefined ? "wander" : "target"}
+				options={[
+					{
+						value: "wander",
+						label: "Wander",
+					},
+					{
+						value: "target",
+						label: "Target",
+					},
+				]}
+				description="Self keeps its first destination until Move Reroll clears it. Each invocation makes at most one neighboring step; the calling Line owns timing and costs."
+				onChangeFn={(mode) =>
+					match(mode)
+						.with("wander", () => {
+							const { target: _, ...wandering } = value;
+							onChangeFn(wandering);
+						})
+						.with("target", () =>
+							onChangeFn({
+								...value,
+								target: value.target ?? {
+									type: "any",
+								},
+							}),
+						)
+						.exhaustive()
+				}
+			/>
+			{value.target === undefined ? null : (
+				<SelectorControl
+					label="Target"
+					value={value.target}
+					description="Approach the nearest reachable matching Item in this exact Space. Each Move searches again; contact uses ordinary Apply/Receive. Without a matching interaction, Self waits beside the target."
+					error={readStudioFormValidationErrorFn(issues, "target")}
+					onChangeFn={(target) =>
+						onChangeFn({
+							...value,
+							target,
+						})
+					}
+				/>
+			)}
+		</div>
 	);
 };

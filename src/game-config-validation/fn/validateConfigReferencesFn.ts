@@ -333,24 +333,20 @@ const validateOutcomeFn = ({
 		.with(
 			{
 				type: "move",
-				moveUid: P.string,
+				target: P.nonNullable,
 			},
-			(drop) => {
-				for (const owner of selfItems)
-					if (!owner.moves?.some(({ uid }) => uid === drop.moveUid))
-						diagnostics.push({
-							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-							severity: DiagnosticSeverityEnumSchema.enum.Error,
-							path: [
-								...path,
-								"moveUid",
-							],
-							source,
-							reference: DiagnosticRecordEntityEnumSchema.enum.Move,
-							referenceId: drop.moveUid,
-							message: `Move ${drop.moveUid} does not exist on actual Self Item ${owner.title}.`,
-						});
-			},
+			(drop) =>
+				diagnostics.push(
+					...validateSelectorReferenceFn({
+						config,
+						selector: drop.target,
+						path: [
+							...path,
+							"target",
+						],
+						source,
+					}),
+				),
 		)
 		.with(
 			{
@@ -736,26 +732,6 @@ const validateItemLogicReferencesFn = ({
 				referenceId: reference.ruleSetUid,
 			});
 		}
-	}
-	for (const [index, move] of (item.moves ?? []).entries()) {
-		const path: DiagnosticPathSchema.Type = [
-			"items",
-			itemUid,
-			"moves",
-			index,
-		];
-		if (move.target !== undefined)
-			diagnostics.push(
-				...validateSelectorReferenceFn({
-					config,
-					selector: move.target,
-					path: [
-						...path,
-						"target",
-					],
-					source,
-				}),
-			);
 	}
 	const conditionUids = new Set(item.conditions.map(({ uid }) => uid));
 	for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {

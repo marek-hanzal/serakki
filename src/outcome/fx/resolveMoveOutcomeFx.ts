@@ -5,12 +5,11 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { MoveReferenceError } from "~/item-move/error/MoveReferenceError";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
-/** Capture exact Self; profile selection and routing wait for ordered application. */
+/** Capture exact Self and the authored selector; routing waits for ordered application. */
 export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	definitions,
@@ -48,18 +47,10 @@ export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 		return yield* new OutcomeContextError({
 			reason: "missing-self",
 		});
-	if (
-		outcome.moveUid !== undefined &&
-		!self.item.moves?.some(({ uid }) => uid === outcome.moveUid)
-	)
-		return yield* new MoveReferenceError({
-			itemUid: self.item.uid,
-			moveUid: outcome.moveUid,
-		});
 	return {
 		type: "move",
 		ownerItemId: self.id,
-		moveUid: outcome.moveUid,
-		subject: self,
+		ownerItemUid: self.item.uid,
+		target: outcome.target,
 	} satisfies ResolvedOutcome.Move;
 });

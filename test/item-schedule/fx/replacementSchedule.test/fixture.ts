@@ -33,13 +33,6 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 			scale: 0.8,
 			materialUid: `art:${uid}`,
 		},
-		moves: [
-			{
-				uid: "wander",
-				title: "Wander",
-				weight: 1,
-			},
-		],
 		...fields,
 	});
 

@@ -50,13 +50,6 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			owner: {
-				moves: [
-					{
-						uid: "wander",
-						title: "Wander",
-						weight: 1,
-					},
-				],
 				...constantConditions,
 				...base.items.owner,
 				lines: [
@@ -240,7 +233,7 @@ export const applyFx = modifyRuntimeFx((runtime) =>
 			outcome: {
 				type: "move",
 				ownerItemId: subject.id,
-				subject,
+				ownerItemUid: subject.item.uid,
 			},
 		});
 		return [

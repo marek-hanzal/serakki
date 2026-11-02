@@ -69,7 +69,7 @@ export namespace OutcomeProjection {
 	}
 	export interface Move {
 		readonly type: "move";
-		readonly moveUid?: MoveOutcomeSchema.Type["moveUid"];
+		readonly target?: MoveOutcomeSchema.Type["target"];
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly enable?: IdSchema.Type;
@@ -78,6 +78,7 @@ export namespace OutcomeProjection {
 	export interface MoveReroll extends Omit<Remove, "type"> {
 		readonly type: "move-reroll";
 	}
+
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;

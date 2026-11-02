@@ -52,7 +52,6 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
 	| MoveBlockedError
-	| MoveReferenceError
 	| AtmosphereTransitionError
 	| InteractionUnavailableError
 	| DropTargetReferenceError
@@ -83,8 +82,6 @@ type MoveOutcomeError =
 	| ItemOutcomeInteractionUnavailableError;
 
 import { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
-import type { MoveReferenceError } from "~/item-move/error/MoveReferenceError";
-import { selectMoveProfileFx } from "~/item-move/fx/selectMoveProfileFx";
 import { readMovePathFn } from "~/item-move/fn/readMovePathFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
@@ -94,7 +91,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 interface MoveOutcomeResult extends RuntimeFactResult {
 	readonly moveSelectionChanges?: readonly string[];
 }
-/** One invocation selects a profile, plans once, then admits one step or one captured interaction. */
+/** One invocation locks a destination, plans once, then admits one step or one captured interaction. */
 export const applyMoveOutcomeFx: (props: {
 	readonly outcome: ResolvedOutcome.Move;
 	readonly runtime: RuntimeSchema.Type;
@@ -117,7 +114,7 @@ export const applyMoveOutcomeFx: (props: {
 		runtimeItemIndex?.findSlotFn(runtime.items, outcome.ownerItemId) ??
 		runtime.items.findIndex(({ id }) => id === outcome.ownerItemId);
 	const owner = runtime.items[ownerIndex];
-	if (owner === undefined || owner.item.uid !== outcome.subject.item.uid)
+	if (owner === undefined || owner.item.uid !== outcome.ownerItemUid)
 		return {
 			runtime,
 			facts: [],
@@ -150,18 +147,25 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [],
 		};
-	const choice = yield* selectMoveProfileFx({
-		subject: outcome.subject,
-		selectedMoveUid: source.selectedMoveUid,
-		moveUid: outcome.moveUid,
-	});
+	const destination = source.selectedMoveDestination ?? outcome.target ?? "wander";
+	const targetSelector = destination === "wander" ? undefined : destination;
+	const ticket = yield* Random.next;
+	const choice = {
+		selection:
+			source.selectedMoveDestination === undefined
+				? {
+						destination,
+					}
+				: undefined,
+		stepSeed: `serakki:move-step:v1:${ticket}`,
+	};
 	const movedSource =
 		choice.selection === undefined
 			? source
 			: yield* reviseRuntimeItemFx({
 					item: {
 						...source,
-						selectedMoveUid: choice.profile.uid,
+						selectedMoveDestination: destination,
 					},
 				});
 	let draft = runtime;
@@ -208,11 +212,11 @@ export const applyMoveOutcomeFx: (props: {
 	const contacts: readMovePathFn.Target[] = [];
 	const targets: readMovePathFn.Target[] = [];
 	for (const target of local) {
-		if (choice.profile.target !== undefined) {
+		if (targetSelector !== undefined) {
 			if (
 				matchesItemSelectorFn({
 					item: target.item,
-					selector: choice.profile.target,
+					selector: targetSelector,
 				})
 			)
 				targets.push({
@@ -237,7 +241,7 @@ export const applyMoveOutcomeFx: (props: {
 		origin: source.location.position,
 		claims: claims.map(({ location }) => location.position),
 		goal:
-			choice.profile.target === undefined
+			targetSelector === undefined
 				? {
 						type: "wander",
 						contacts,
@@ -310,7 +314,7 @@ export const applyMoveOutcomeFx: (props: {
 				location,
 			},
 		});
-		// Profile selection and route reads preserve this exact draft's Item slots.
+		// Destination selection and route reads preserve this exact draft's Item slots.
 		const items = draft.items.slice();
 		items[ownerIndex] = moved;
 		runtimeItemIndex?.shareTopologyFn(draft.items, items);

@@ -125,10 +125,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	const edges: GraphEdge[] = [];
 	const nodeFn = (
-		kind: Exclude<
-			GraphNode["kind"],
-			"ruleset" | "condition" | "influence" | "counter" | "move"
-		>,
+		kind: Exclude<GraphNode["kind"], "ruleset" | "condition" | "influence" | "counter">,
 		key: string,
 		source: Source,
 	): string => {
@@ -332,7 +329,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 			.exhaustive();
 	const logicNodeFn = (
-		kind: "ruleset" | "condition" | "influence" | "counter" | "move",
+		kind: "ruleset" | "condition" | "influence" | "counter",
 		ownerUid: string,
 		uid: string,
 		source: Source,
@@ -357,7 +354,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			condition: "conditions",
 			influence: "influences",
 			counter: "counters",
-			move: "moves",
 		}[kind];
 		const item = ownerKind === "item" ? config.itemById.get(ownerUid) : undefined;
 		const definition = ownerKind === "space" ? spaces.get(ownerUid) : item;
@@ -366,7 +362,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			.with("condition", () => definition?.conditions)
 			.with("influence", () => item?.influences)
 			.with("counter", () => item?.counters)
-			.with("move", () => item?.moves)
 			.exhaustive();
 		const index = entries?.findIndex((entry) => entry.uid === uid) ?? -1;
 		const entry = entries?.[index];
@@ -596,7 +591,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		readonly rollAnnotations: GraphEdge["annotations"];
 		readonly outcomeIndex: number;
 	}) => {
-		// Clock and selection-only commands have no entity edge; their bodies stay on the operation.
+		// Clock and world-time assignments have no entity edge; their bodies stay on the operation.
 		if (outcome.type === "time" || outcome.type === "move-reroll") {
 			outcomeConditionsFn(owner, operationId, outcome, outcomePath, "outcome-condition", {
 				...rollAnnotations,
@@ -636,20 +631,24 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				)
 				.otherwise(() => false),
 		};
-		if (outcome.type === "move" && outcome.moveUid !== undefined) {
-			const ref = [
+		if (
+			isMatching(
+				{
+					type: "move",
+					target: P.nonNullable,
+				},
+				outcome,
+			)
+		) {
+			const ref = selectorSourceFn(outcome.target, [
 				...outcomePath,
-				"moveUid",
-			];
-			for (const subject of selfSubjects)
-				edgeFn(
-					owner,
-					logicNodeFn("move", subject.slice("item:".length), outcome.moveUid, ref),
-					"move-reference",
-					ref,
-					operationId,
-					annotations,
-				);
+				"target",
+			]);
+			for (const target of selectorNodesFn(outcome.target, ref))
+				edgeFn(owner, target, "move-target", ref, operationId, {
+					...annotations,
+					selector: outcome.target,
+				});
 		}
 		const target = match(outcome)
 			.with(
@@ -1881,28 +1880,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			},
 			base,
 		);
-		for (const [index, move] of (item.moves ?? []).entries()) {
-			const source = [
-				...base,
-				"moves",
-				index,
-			];
-			const profile = logicNodeFn("move", item.uid, move.uid, source);
-			edgeFn(owner, profile, "item-move", [
-				...source,
-				"uid",
-			]);
-			if (move.target !== undefined) {
-				const reference = selectorSourceFn(move.target, [
-					...source,
-					"target",
-				]);
-				for (const target of selectorNodesFn(move.target, reference))
-					edgeFn(profile, target, "move-target", reference, undefined, {
-						selector: move.target,
-					});
-			}
-		}
 		compileItemLineFactsFn(item, owner, base);
 		compileItemInteractionFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);
