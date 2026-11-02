@@ -17,6 +17,8 @@ Open an Item’s **Logic → Counters**, use **+**, and set:
 - **Initial value:** the value of a new copy.
 - **Minimum / Maximum:** its limits. Set at least one; use Minimum **0** when negatives make no sense.
 
+To change a limit conditionally, use this Counter’s **Influences → +** and choose a change for its configured Minimum or Maximum. Set its Condition and values here; see [conditional Counter limits](influences.md#change-a-counters-capacity).
+
 Save, then inspect an instance on the Board to see its value and limits.
 
 ## Change a value or charge for an action

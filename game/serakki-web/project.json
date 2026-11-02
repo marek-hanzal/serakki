@@ -1335,8 +1335,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"ash": {
 				"uid": "ash",
@@ -1351,8 +1350,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"bkfdzuejije3s3w2zebli81g": {
 				"uid": "bkfdzuejije3s3w2zebli81g",
@@ -1368,8 +1366,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"bristles": {
 				"uid": "bristles",
@@ -1505,8 +1502,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"brush": {
 				"uid": "brush",
@@ -1521,8 +1517,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"burning-campfire": {
 				"uid": "burning-campfire",
@@ -1653,8 +1648,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"burning-paper": {
 				"uid": "burning-paper",
@@ -1766,8 +1760,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"campfire": {
 				"uid": "campfire",
@@ -1782,8 +1775,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"cfznq7k62gylkkvmiwt66jt3": {
 				"uid": "cfznq7k62gylkkvmiwt66jt3",
@@ -1896,8 +1888,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"cghr4y1g4r9wu4o3bothgcmj": {
 				"uid": "cghr4y1g4r9wu4o3bothgcmj",
@@ -2034,8 +2025,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"cmuyqd2cceboajekqutu9t2c": {
 				"uid": "cmuyqd2cceboajekqutu9t2c",
@@ -2051,8 +2041,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"cotton-fabric": {
 				"uid": "cotton-fabric",
@@ -2066,8 +2055,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"cxr5908p5glxohe514ftoloo": {
 				"uid": "cxr5908p5glxohe514ftoloo",
@@ -2350,28 +2338,6 @@
 						]
 					}
 				],
-				"influences": [
-					{
-						"uid": "e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
-						"title": "Weariness",
-						"conditionUid": "fba2bf3c-9d0d-527d-89b2-73bc40999666",
-						"modifier": {
-							"type": "counter-multiplier",
-							"bound": "max",
-							"multiplier": 0.6
-						}
-					},
-					{
-						"uid": "7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4",
-						"title": "Campfire comfort",
-						"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
-						"modifier": {
-							"type": "counter-adjustment",
-							"bound": "min",
-							"adjust": 2
-						}
-					}
-				],
 				"counters": [
 					{
 						"uid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
@@ -2380,8 +2346,26 @@
 						"min": 0,
 						"max": 10,
 						"influences": [
-							"e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
-							"7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4"
+							{
+								"uid": "e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
+								"title": "Weariness",
+								"conditionUid": "fba2bf3c-9d0d-527d-89b2-73bc40999666",
+								"modifier": {
+									"type": "counter-multiplier",
+									"bound": "max",
+									"multiplier": 0.6
+								}
+							},
+							{
+								"uid": "7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4",
+								"title": "Campfire comfort",
+								"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
+								"modifier": {
+									"type": "counter-adjustment",
+									"bound": "min",
+									"adjust": 2
+								}
+							}
 						]
 					},
 					{
@@ -2541,8 +2525,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"dirty-brush": {
 				"uid": "dirty-brush",
@@ -2557,8 +2540,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"dirty-scissors": {
 				"uid": "dirty-scissors",
@@ -2572,8 +2554,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"discovery-grow": {
 				"uid": "discovery-grow",
@@ -2588,8 +2569,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"discovery-magic": {
 				"uid": "discovery-magic",
@@ -2604,8 +2584,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"discovery-meal": {
 				"uid": "discovery-meal",
@@ -2620,8 +2599,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"discovery-trade": {
 				"uid": "discovery-trade",
@@ -2636,8 +2614,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"e16c9tz8ts5v9ccz5gwwzx77": {
 				"uid": "e16c9tz8ts5v9ccz5gwwzx77",
@@ -2653,8 +2630,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"studio-workshop": {
 				"uid": "studio-workshop",
@@ -2869,8 +2845,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"embers": {
 				"uid": "embers",
@@ -2885,8 +2860,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"empty-bucket": {
 				"uid": "empty-bucket",
@@ -2901,8 +2875,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"empty-well": {
 				"uid": "empty-well",
@@ -2917,8 +2890,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"emr4t30fqrib8lmjcwuuuind": {
 				"uid": "emr4t30fqrib8lmjcwuuuind",
@@ -3057,8 +3029,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"f1rloiyod1fsbztwu7bbcslr": {
 				"uid": "f1rloiyod1fsbztwu7bbcslr",
@@ -3235,8 +3206,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"fawn": {
 				"uid": "fawn",
@@ -3251,8 +3221,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"firewood": {
 				"uid": "firewood",
@@ -3405,8 +3374,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"flint-and-steel": {
 				"uid": "flint-and-steel",
@@ -3421,8 +3389,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"ft14zypl6q6f7j8knx9hdwel": {
 				"uid": "ft14zypl6q6f7j8knx9hdwel",
@@ -3438,8 +3405,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"fwb895oqulkvjbycykgfyfmi": {
 				"uid": "fwb895oqulkvjbycykgfyfmi",
@@ -3455,8 +3421,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"g3gsuf9jvzrnqjclhydy4buv": {
 				"uid": "g3gsuf9jvzrnqjclhydy4buv",
@@ -3611,8 +3576,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"h2w7v58h7se2hpylq9k8jfm3": {
 				"uid": "h2w7v58h7se2hpylq9k8jfm3",
@@ -3628,8 +3592,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"healing-complete": {
 				"uid": "healing-complete",
@@ -3643,8 +3606,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"healing-kit": {
 				"uid": "healing-kit",
@@ -3658,8 +3620,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"healing-unlocked": {
 				"uid": "healing-unlocked",
@@ -3673,8 +3634,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"house-plan": {
 				"uid": "house-plan",
@@ -3689,8 +3649,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"house": {
 				"uid": "house",
@@ -3799,8 +3758,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"if1zsw3gjjyoow6ke163gtm9": {
 				"uid": "if1zsw3gjjyoow6ke163gtm9",
@@ -3937,8 +3895,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"itpbnm1c824tgpx452j5stoo": {
 				"uid": "itpbnm1c824tgpx452j5stoo",
@@ -4077,8 +4034,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"iz7ee22yfrvuv7r4eaay4p6r": {
 				"uid": "iz7ee22yfrvuv7r4eaay4p6r",
@@ -4215,8 +4171,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"j0f291au5ov99xaaxuytng9s": {
 				"uid": "j0f291au5ov99xaaxuytng9s",
@@ -4371,8 +4326,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"jgnr3oehp7p82cgl1c6xu6s0": {
 				"uid": "jgnr3oehp7p82cgl1c6xu6s0",
@@ -4526,8 +4480,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"ke9qh1rhgt7s87vu5t6d6w7h": {
 				"uid": "ke9qh1rhgt7s87vu5t6d6w7h",
@@ -4666,8 +4619,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"kmptk68shmkkgcm0f05jblls": {
 				"uid": "kmptk68shmkkgcm0f05jblls",
@@ -4683,8 +4635,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"ld9hkys2vkv0ahyqm32t1ytt": {
 				"uid": "ld9hkys2vkv0ahyqm32t1ytt",
@@ -4875,8 +4826,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"ldepd31bi8694p7z05oawntb": {
 				"uid": "ldepd31bi8694p7z05oawntb",
@@ -5013,8 +4963,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"line": {
 				"uid": "line",
@@ -5168,7 +5117,15 @@
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
 							"hide": "be21a4ae-2d75-5839-a62e-25641609e40b",
 							"influences": [
-								"5f43cd90-324c-43f4-bee0-7bf80ee6fb34"
+								{
+									"uid": "5f43cd90-324c-43f4-bee0-7bf80ee6fb34",
+									"title": "Warmth",
+									"conditionUid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
+									"modifier": {
+										"type": "duration-multiplier",
+										"multiplier": 0.8
+									}
+								}
 							],
 							"artwork": "healing-kit"
 						},
@@ -5369,17 +5326,6 @@
 							}
 						]
 					}
-				],
-				"influences": [
-					{
-						"uid": "5f43cd90-324c-43f4-bee0-7bf80ee6fb34",
-						"title": "Warmth",
-						"conditionUid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
-						"modifier": {
-							"type": "duration-multiplier",
-							"multiplier": 0.8
-						}
-					}
 				]
 			},
 			"lsmmu2z0mjxy0fennzfk2p27": {
@@ -5517,8 +5463,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"lumber-camp": {
 				"uid": "lumber-camp",
@@ -5627,8 +5572,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"lumber-plan": {
 				"uid": "lumber-plan",
@@ -5643,8 +5587,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"lypnthu2englrpiffxrq97zw": {
 				"uid": "lypnthu2englrpiffxrq97zw",
@@ -5660,8 +5603,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"m1giwc789m5v627nmzvkpbiu": {
 				"uid": "m1giwc789m5v627nmzvkpbiu",
@@ -5799,8 +5741,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"m2vyde4ms688cb0nht5fse6p": {
 				"uid": "m2vyde4ms688cb0nht5fse6p",
@@ -5816,8 +5757,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"medicine-jar": {
 				"uid": "medicine-jar",
@@ -5831,8 +5771,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"n31j5lvwmiwct63x5ce2c54n": {
 				"uid": "n31j5lvwmiwct63x5ce2c54n",
@@ -5848,8 +5787,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"nmti3cz4jf1q6p25qg5tjmt6": {
 				"uid": "nmti3cz4jf1q6p25qg5tjmt6",
@@ -5986,8 +5924,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"ow8akld4d75sswi5wgkbcl25": {
 				"uid": "ow8akld4d75sswi5wgkbcl25",
@@ -6003,8 +5940,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"paper": {
 				"uid": "paper",
@@ -6146,8 +6082,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"prcez577by3m5hi6u4v7pe4m": {
 				"uid": "prcez577by3m5hi6u4v7pe4m",
@@ -6285,8 +6220,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"puppy-with-fawn": {
 				"uid": "puppy-with-fawn",
@@ -6300,8 +6234,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"puppy": {
 				"uid": "puppy",
@@ -6436,8 +6369,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"q9p2cb9pczxujhrm7vmjan4o": {
 				"uid": "q9p2cb9pczxujhrm7vmjan4o",
@@ -6674,8 +6606,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"qbv2klas87hu7auweh5evbf9": {
 				"uid": "qbv2klas87hu7auweh5evbf9",
@@ -6691,8 +6622,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"qnq9ozf02kcos7yx12kuue6z": {
 				"uid": "qnq9ozf02kcos7yx12kuue6z",
@@ -6708,8 +6638,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"qo5hsoqmfmud38gjgqnproro": {
 				"uid": "qo5hsoqmfmud38gjgqnproro",
@@ -6846,8 +6775,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"r71h9hunog2bxw9yh1frfmcd": {
 				"uid": "r71h9hunog2bxw9yh1frfmcd",
@@ -6990,8 +6918,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"ryajbc1rounp4t93arnnljo3": {
 				"uid": "ryajbc1rounp4t93arnnljo3",
@@ -7116,8 +7043,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"s7lrf44cltn5d438vsoa7vt6": {
 				"uid": "s7lrf44cltn5d438vsoa7vt6",
@@ -7260,8 +7186,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"scissors": {
 				"uid": "scissors",
@@ -7414,8 +7339,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"sn4ym5arwf19ujn6vm2bv842": {
 				"uid": "sn4ym5arwf19ujn6vm2bv842",
@@ -7431,8 +7355,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"stone-plan": {
 				"uid": "stone-plan",
@@ -7447,8 +7370,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"stone": {
 				"uid": "stone",
@@ -7463,8 +7385,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"stonemason-camp": {
 				"uid": "stonemason-camp",
@@ -7573,8 +7494,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"tep897ki7dxw393zs4ad55f2": {
 				"uid": "tep897ki7dxw393zs4ad55f2",
@@ -7712,8 +7632,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"toe7sz9rc0eetf2gn2x196zc": {
 				"uid": "toe7sz9rc0eetf2gn2x196zc",
@@ -7729,8 +7648,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"trimmed-dirty-brush": {
 				"uid": "trimmed-dirty-brush",
@@ -7744,8 +7662,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"u5ahvw3eiii0svsotol76vlm": {
 				"uid": "u5ahvw3eiii0svsotol76vlm",
@@ -7761,8 +7678,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"ud0z5g5c8cda6wsl9tk9o9mk": {
 				"uid": "ud0z5g5c8cda6wsl9tk9o9mk",
@@ -7778,8 +7694,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"ur4yte8at9kw8gvn6mnl7yvw": {
 				"uid": "ur4yte8at9kw8gvn6mnl7yvw",
@@ -7918,8 +7833,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"vn0zx5ux88l44xfrn0wab4zj": {
 				"uid": "vn0zx5ux88l44xfrn0wab4zj",
@@ -8073,8 +7987,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"water-bucket": {
 				"uid": "water-bucket",
@@ -8227,8 +8140,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"wcvyartk4ovnb7jnle6mr76h": {
 				"uid": "wcvyartk4ovnb7jnle6mr76h",
@@ -8382,8 +8294,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"well-with-water-bucket": {
 				"uid": "well-with-water-bucket",
@@ -8397,8 +8308,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"wood": {
 				"uid": "wood",
@@ -8413,8 +8323,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"workshop": {
 				"uid": "workshop",
@@ -8629,8 +8538,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"x6eunzy161cvuvpfgzlyigku": {
 				"uid": "x6eunzy161cvuvpfgzlyigku",
@@ -8646,8 +8554,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"x6imb22ns8s9hz6w0j15ffjp": {
 				"uid": "x6imb22ns8s9hz6w0j15ffjp",
@@ -8663,8 +8570,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"xsble6k1kybumex6ffmtmowu": {
 				"uid": "xsble6k1kybumex6ffmtmowu",
@@ -8866,8 +8772,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"yeiapq3xzvi13mid2c1tl0ce": {
 				"uid": "yeiapq3xzvi13mid2c1tl0ce",
@@ -9022,8 +8927,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"ywkzczx3u03bbd0epskakt1n": {
 				"uid": "ywkzczx3u03bbd0epskakt1n",
@@ -9039,8 +8943,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"zbbqibkd1lwabrdebjlfl194": {
 				"uid": "zbbqibkd1lwabrdebjlfl194",
@@ -9179,8 +9082,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"zdiftp3pubszy1653s4uw15u": {
 				"uid": "zdiftp3pubszy1653s4uw15u",
@@ -9317,8 +9219,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"zoc0wtgn18a9cvfeky41caz0": {
 				"uid": "zoc0wtgn18a9cvfeky41caz0",
@@ -9334,8 +9235,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"zqo0xkeplk09t3q0d9t9wy2p": {
 				"uid": "zqo0xkeplk09t3q0d9t9wy2p",
@@ -9351,8 +9251,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"evspala2zraae3pkvcxyxg49": {
 				"uid": "evspala2zraae3pkvcxyxg49",
@@ -9501,8 +9400,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"vx30zo9tn3xq258f2ota02m2": {
 				"uid": "vx30zo9tn3xq258f2ota02m2",
@@ -9686,8 +9584,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"kjtc423gk7luxgj3vj19n25j": {
 				"uid": "kjtc423gk7luxgj3vj19n25j",
@@ -9836,8 +9733,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"hw8np1ssdcbeotg4d2adm06a": {
 				"uid": "hw8np1ssdcbeotg4d2adm06a",
@@ -9973,8 +9869,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"rhgop3z9we0xkflhclq9jmig": {
 				"uid": "rhgop3z9we0xkflhclq9jmig",
@@ -10135,8 +10030,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"bicib6p7s0zeovwyp5ogmqtb": {
 				"uid": "bicib6p7s0zeovwyp5ogmqtb",
@@ -10151,8 +10045,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"hj6quq65z4hqngyciqowyt7g": {
 				"uid": "hj6quq65z4hqngyciqowyt7g",
@@ -10288,8 +10181,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"sr2x2xttp2e9wbxkodwsn957": {
 				"uid": "sr2x2xttp2e9wbxkodwsn957",
@@ -10450,8 +10342,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"vuwo8nhlf0z53nofbd8usxmi": {
 				"uid": "vuwo8nhlf0z53nofbd8usxmi",
@@ -10587,8 +10478,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"dsxhi03t9worja0cneczpf29": {
 				"uid": "dsxhi03t9worja0cneczpf29",
@@ -10603,8 +10493,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"inid28dy9jvxhabt910clc03": {
 				"uid": "inid28dy9jvxhabt910clc03",
@@ -10774,8 +10663,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"tmh5e9x414mts48wb9xbt29u": {
 				"uid": "tmh5e9x414mts48wb9xbt29u",
@@ -10790,8 +10678,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"aegjbjttr0h2gylp6l52lowu": {
 				"uid": "aegjbjttr0h2gylp6l52lowu",
@@ -10806,8 +10693,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"ycl5tl7hroo0nqmyy5owevsz": {
 				"uid": "ycl5tl7hroo0nqmyy5owevsz",
@@ -11037,8 +10923,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"b3jjfitl405m7l1wtwoxju4t": {
 				"uid": "b3jjfitl405m7l1wtwoxju4t",
@@ -11174,8 +11059,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"tqpznayz7wxhikc5ktn3woj8": {
 				"uid": "tqpznayz7wxhikc5ktn3woj8",
@@ -11190,8 +11074,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"vv8x88ahiux2uq0mvkhd1chz": {
 				"uid": "vv8x88ahiux2uq0mvkhd1chz",
@@ -11206,8 +11089,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"g18kbci7lcixpzoe42rmczxf": {
 				"uid": "g18kbci7lcixpzoe42rmczxf",
@@ -11222,8 +11104,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"y7ewsb47rx0i4xjqd826oocw": {
 				"uid": "y7ewsb47rx0i4xjqd826oocw",
@@ -11359,8 +11240,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"hcv9m0kr675npgyrtoi71yl0": {
 				"uid": "hcv9m0kr675npgyrtoi71yl0",
@@ -11375,8 +11255,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"d0r61m5nhqt4g4zgna2xww18": {
 				"uid": "d0r61m5nhqt4g4zgna2xww18",
@@ -11536,8 +11415,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"mdknfes2en5a2ajatbfs8atz": {
 				"uid": "mdknfes2en5a2ajatbfs8atz",
@@ -11552,8 +11430,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"p33k2uyh7x18nnc9z876ofys": {
 				"uid": "p33k2uyh7x18nnc9z876ofys",
@@ -11568,8 +11445,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"qvshp0ar5y9jfqw6rgosvftb": {
 				"uid": "qvshp0ar5y9jfqw6rgosvftb",
@@ -11706,8 +11582,7 @@
 							}
 						]
 					}
-				],
-				"influences": []
+				]
 			},
 			"lteeqsxh4ner37d6wu10hj1g": {
 				"uid": "lteeqsxh4ner37d6wu10hj1g",
@@ -11722,8 +11597,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"pau2i4qsecpourc1e1n01j6k": {
 				"uid": "pau2i4qsecpourc1e1n01j6k",
@@ -11738,8 +11612,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"kt68v6q4t3a8ovu0esges43f": {
 				"uid": "kt68v6q4t3a8ovu0esges43f",
@@ -11754,8 +11627,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"g88enaubut44rnb5tjg0pikw": {
 				"uid": "g88enaubut44rnb5tjg0pikw",
@@ -11770,8 +11642,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			},
 			"fumg6x0z163qut7oi67n8f0n": {
 				"uid": "fumg6x0z163qut7oi67n8f0n",
@@ -11786,8 +11657,7 @@
 				},
 				"lines": [],
 				"ruleSets": [],
-				"conditions": [],
-				"influences": []
+				"conditions": []
 			}
 		},
 		"translations": {

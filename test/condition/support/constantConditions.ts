@@ -51,8 +51,7 @@ export const constantConditions = {
 			],
 		},
 	],
-	influences: [],
-} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions" | "influences">;
+} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
 
 export const constantLineConditions = {
 	enable: "condition:always",

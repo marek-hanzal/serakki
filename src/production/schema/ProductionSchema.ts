@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 
@@ -31,15 +32,15 @@ export const ProductionSchema = z
 		show: IdSchema.describe("The Condition required to show this Production."),
 		hide: IdSchema.describe("The Condition that hides this Production when it passes."),
 		influences: z
-			.array(IdSchema)
-			.refine((uids) => new Set(uids).size === uids.length, {
-				message: "Choose each Influence only once.",
+			.array(InfluenceSchema)
+			.refine((values) => new Set(values.map(({ uid }) => uid)).size === values.length, {
+				message: "Influence UIDs must be unique within this Production.",
 			})
 			.meta({
 				uniqueItems: true,
 			})
 			.optional()
-			.describe("Ordered unique duration Influences evaluated when this Production starts."),
+			.describe("Ordered inline duration Influences evaluated when this Production starts."),
 	})
 	.strict()
 	.meta({

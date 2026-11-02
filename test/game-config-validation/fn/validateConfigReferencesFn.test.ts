@@ -462,8 +462,25 @@ describe("completed config reference validation", () => {
 						show: "condition:missing",
 						hide: "condition:never",
 						influences: [
-							"influence:first-missing",
-							"influence:second-missing",
+							{
+								uid: "influence:first",
+								title: "First",
+								conditionUid: "condition:always",
+								modifier: {
+									type: "counter-adjustment",
+									bound: "min",
+									adjust: 1,
+								},
+							},
+							{
+								uid: "influence:second",
+								title: "Second",
+								conditionUid: "condition:second-missing",
+								modifier: {
+									type: "duration-multiplier",
+									multiplier: 1,
+								},
+							},
 						],
 					},
 				],
@@ -518,8 +535,8 @@ describe("completed config reference validation", () => {
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
-				referenceId: "influence:second-missing",
+				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+				referenceId: "condition:second-missing",
 				source: "/game/project.json",
 				path: [
 					"items",
@@ -529,6 +546,22 @@ describe("completed config reference validation", () => {
 					1,
 					"influences",
 					1,
+					"conditionUid",
+				],
+			}),
+		);
+		expect(result.diagnostics).toContainEqual(
+			expect.objectContaining({
+				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
+				referenceId: "influence:first",
+				path: [
+					"items",
+					producer.uid,
+					"production",
+					"lines",
+					1,
+					"influences",
+					0,
 				],
 			}),
 		);

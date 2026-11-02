@@ -11,7 +11,6 @@ import type { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluatio
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
-import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 
@@ -51,7 +50,6 @@ export namespace advanceRuntimeElapsedFx {
 		| CounterEvaluationError
 		| ItemOutcomeInteractionUnavailableError
 		| ConditionEvaluationError
-		| InfluenceNotFoundError
 		| SpaceNotFoundError
 		| RuntimeInvalidError
 		| ItemNotFoundError

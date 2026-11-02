@@ -86,7 +86,8 @@ export const readGraphSchemaTextFn = () =>
 			atmosphere: "atmosphere:<exact atmosphere UID>",
 			ruleset: "ruleset:[owner Item UID,local RuleSet UID] (JSON tuple)",
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
-			influence: "influence:[owner Item UID,local Influence UID] (JSON tuple)",
+			influence:
+				"influence:[owner Item UID,consumer type,consumer UID,local Influence UID] (JSON tuple)",
 			counter: "counter:[owner Item UID,local Counter UID] (JSON tuple)",
 			destination:
 				"destination:previous or destination:inventory:<exact Space UID>; authored recipes, never exact runtime instances",

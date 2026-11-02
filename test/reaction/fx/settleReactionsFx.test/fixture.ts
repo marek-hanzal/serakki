@@ -849,7 +849,16 @@ export const createTickReactionConfigFn = () => {
 							...counter,
 							initial: 5,
 							influences: [
-								"cap",
+								{
+									uid: "cap",
+									title: "Cap",
+									conditionUid: "condition:always",
+									modifier: {
+										type: "counter-adjustment",
+										bound: "max",
+										adjust: -10,
+									},
+								},
 							],
 						},
 			),
@@ -860,18 +869,6 @@ export const createTickReactionConfigFn = () => {
 			conditions: [
 				...constantConditions.conditions,
 				empty.condition,
-			],
-			influences: [
-				{
-					uid: "cap",
-					title: "Cap",
-					conditionUid: "condition:always",
-					modifier: {
-						type: "counter-adjustment",
-						bound: "max",
-						adjust: -10,
-					},
-				},
 			],
 		},
 	});
@@ -966,22 +963,19 @@ export const createInvalidReactionCounterConfigFn = () => {
 					: {
 							...counter,
 							influences: [
-								"invalid",
+								{
+									uid: "invalid",
+									title: "Invalid",
+									conditionUid: "condition:always",
+									modifier: {
+										type: "counter-adjustment",
+										bound: "min",
+										adjust: 20,
+									},
+								},
 							],
 						},
 			),
-			influences: [
-				{
-					uid: "invalid",
-					title: "Invalid",
-					conditionUid: "condition:always",
-					modifier: {
-						type: "counter-adjustment",
-						bound: "min",
-						adjust: 20,
-					},
-				},
-			],
 		},
 	});
 };

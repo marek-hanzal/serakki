@@ -133,21 +133,18 @@ export const createInfluencedDetailFixtureFn = () => {
 			lines: producer.production?.lines.map((line) => ({
 				...line,
 				influences: [
-					"overflow",
+					{
+						uid: "overflow",
+						title: "Flag duration",
+						conditionUid: "condition:fixture:fixture:0:disable",
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: Number.MAX_VALUE,
+						},
+					},
 				],
 			})),
 		},
-		influences: [
-			{
-				uid: "overflow",
-				title: "Flag duration",
-				conditionUid: "condition:fixture:fixture:0:disable",
-				modifier: {
-					type: "duration-multiplier",
-					multiplier: Number.MAX_VALUE,
-				},
-			},
-		],
 	});
 	const executionUid = readItemLineUseUidFn({
 		type: "production",

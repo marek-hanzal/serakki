@@ -31,27 +31,12 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 		if (counters.length === 0) continue;
 		const states = new Map(Object.entries(item.counters ?? {}));
 		const facts: EngineFact[] = [];
-		const evaluated = new Map<string, evaluateInfluenceFx.Result>();
-		const influenceUids = new Set(counters.flatMap((counter) => counter.influences ?? []));
-		const physical =
-			influenceUids.size === 0
-				? undefined
-				: yield* readItemPhysicalContextFx({
-						item,
-						runtime,
-					});
-		for (const influenceUid of influenceUids) {
-			evaluated.set(
-				influenceUid,
-				yield* evaluateInfluenceFx({
-					influenceUid,
-					definitions: item.item,
-					subjectItemId: item.id,
-					subject: item,
-					origin: physical?.origin,
-				}),
-			);
-		}
+		const physical = counters.every((counter) => (counter.influences?.length ?? 0) === 0)
+			? undefined
+			: yield* readItemPhysicalContextFx({
+					item,
+					runtime,
+				});
 		for (const counter of counters) {
 			const previous = item.counters?.[counter.uid];
 			if (previous === undefined)
@@ -60,14 +45,15 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 					counterUid: counter.uid,
 					reason: "missing-counter",
 				});
-			const influences = (counter.influences ?? []).flatMap((uid) => {
-				const value = evaluated.get(uid);
-				return value === undefined
-					? []
-					: [
-							value,
-						];
-			});
+			const influences = yield* Effect.forEach(counter.influences ?? [], (influence) =>
+				evaluateInfluenceFx({
+					influence,
+					definitions: item.item,
+					subjectItemId: item.id,
+					subject: item,
+					origin: physical?.origin,
+				}),
+			);
 			const bounds = resolveCounterBoundsFn(counter, influences);
 			if (bounds === undefined)
 				return yield* new CounterEvaluationError({

@@ -121,13 +121,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 							selectedUid={search.conditionUid}
 						/>
 					))
-					.with("influences", () => (
-						<ItemLogicDetail
-							item={item}
-							section="influences"
-							selectedUid={search.influenceUid}
-						/>
-					))
 					.with("lines", () => <LinesDetail item={item} />)
 					.with("counters", () => (
 						<CountersDetail
@@ -142,7 +135,12 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 						/>
 					))
 					.with("production", () => {
-						return <ProductionDetail item={item} />;
+						return (
+							<ProductionDetail
+								item={item}
+								selectedUid={search.productionUid}
+							/>
+						);
 					})
 					.with("apply", "receive", (direction) => (
 						<InteractionsCollectionDetail

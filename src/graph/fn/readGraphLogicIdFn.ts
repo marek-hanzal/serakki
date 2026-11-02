@@ -6,7 +6,7 @@ export const readGraphLogicIdFn = ({
 	uid,
 	...owner
 }: {
-	readonly kind: "ruleset" | "condition" | "influence" | "counter";
+	readonly kind: "ruleset" | "condition" | "counter";
 	readonly uid: string;
 } & (
 	| {

@@ -39,20 +39,17 @@ it("returns only the shared text report without mutation, pins pages and refresh
 								max: 10,
 								initial: 0,
 								influences: [
-									"bad",
+									{
+										uid: "bad",
+										title: "Raise minimum",
+										conditionUid: "condition:always",
+										modifier: {
+											type: "counter-adjustment",
+											bound: "min",
+											adjust: 11,
+										},
+									},
 								],
-							},
-						],
-						influences: [
-							{
-								uid: "bad",
-								title: "Raise minimum",
-								conditionUid: "condition:always",
-								modifier: {
-									type: "counter-adjustment",
-									bound: "min",
-									adjust: 11,
-								},
 							},
 						],
 					},
@@ -114,7 +111,6 @@ it("returns only the shared text report without mutation, pins pages and refresh
 				ui: "production",
 				trigger: "open",
 				counters: [],
-				influences: [],
 			},
 		}),
 	});

@@ -115,7 +115,15 @@ const config = GameConfigSchema.parse({
 						show: "condition:visibility",
 						hide: "condition:never",
 						influences: [
-							"influence:duration",
+							{
+								uid: "influence:duration",
+								title: "Conditional duration",
+								conditionUid: "condition:visibility",
+								modifier: {
+									type: "duration-multiplier",
+									multiplier: 0.5,
+								},
+							},
 						],
 					},
 				],
@@ -140,17 +148,6 @@ const config = GameConfigSchema.parse({
 							not: false,
 						},
 					],
-				},
-			],
-			influences: [
-				{
-					uid: "influence:duration",
-					title: "Conditional duration",
-					conditionUid: "condition:visibility",
-					modifier: {
-						type: "duration-multiplier",
-						multiplier: 0.5,
-					},
 				},
 			],
 		},

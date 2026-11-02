@@ -771,43 +771,37 @@ const validateItemLogicReferencesFn = ({
 			referenceId: reaction.conditionUid,
 		});
 	}
-	for (const [index, influence] of item.influences.entries()) {
-		if (conditionUids.has(influence.conditionUid)) continue;
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				"items",
-				itemUid,
-				"influences",
-				index,
-				"conditionUid",
-			],
-			source,
-			message: `Influence ${influence.title} references missing Item-local Condition ${influence.conditionUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-			referenceId: influence.conditionUid,
-		});
-	}
 	for (const [counterIndex, counter] of (item.counters ?? []).entries()) {
-		for (const [index, uid] of (counter.influences ?? []).entries()) {
-			const influence = item.influences.find((influence) => influence.uid === uid);
-			const compatible =
-				influence !== undefined &&
-				match(influence.modifier)
-					.with(
-						{
-							type: P.union("counter-multiplier", "counter-adjustment"),
-						},
-						(modifier) => counter[modifier.bound] !== undefined,
-					)
-					.otherwise(() => false);
+		for (const [index, influence] of (counter.influences ?? []).entries()) {
+			if (!conditionUids.has(influence.conditionUid))
+				diagnostics.push({
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					severity: DiagnosticSeverityEnumSchema.enum.Error,
+					path: [
+						"items",
+						itemUid,
+						"counters",
+						counterIndex,
+						"influences",
+						index,
+						"conditionUid",
+					],
+					source,
+					message: `Influence ${influence.title} references missing Item-local Condition ${influence.conditionUid}.`,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+					referenceId: influence.conditionUid,
+				});
+			const compatible = match(influence.modifier)
+				.with(
+					{
+						type: P.union("counter-multiplier", "counter-adjustment"),
+					},
+					(modifier) => counter[modifier.bound] !== undefined,
+				)
+				.otherwise(() => false);
 			if (compatible) continue;
 			diagnostics.push({
-				code:
-					influence === undefined
-						? DiagnosticCodeEnumSchema.enum.ConfigMissingReference
-						: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
+				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				source,
 				path: [
@@ -819,11 +813,8 @@ const validateItemLogicReferencesFn = ({
 					index,
 				],
 				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
-				referenceId: uid,
-				message:
-					influence === undefined
-						? `Counter ${counter.title} references missing Influence ${uid}.`
-						: `Influence ${influence.title} must change an existing bound of Counter ${counter.title}.`,
+				referenceId: influence.uid,
+				message: `Influence ${influence.title} must change an existing bound of Counter ${counter.title}.`,
 			});
 		}
 	}
@@ -939,10 +930,30 @@ const validateItemLineUsesFn = ({
 				referenceId: production[field],
 			});
 		}
-		for (const [influenceIndex, influenceUid] of (production.influences ?? []).entries()) {
-			const influence = item.influences.find(({ uid }) => uid === influenceUid);
+		for (const [influenceIndex, influence] of (production.influences ?? []).entries()) {
+			const influencePath = [
+				"items",
+				itemUid,
+				"production",
+				"lines",
+				index,
+				"influences",
+				influenceIndex,
+			];
+			if (!item.conditions.some(({ uid }) => uid === influence.conditionUid))
+				diagnostics.push({
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					severity: DiagnosticSeverityEnumSchema.enum.Error,
+					path: [
+						...influencePath,
+						"conditionUid",
+					],
+					source,
+					message: `Influence ${influence.title} references missing Item-local Condition ${influence.conditionUid}.`,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+					referenceId: influence.conditionUid,
+				});
 			if (
-				influence !== undefined &&
 				isMatching(
 					{
 						modifier: {
@@ -953,42 +964,14 @@ const validateItemLineUsesFn = ({
 				)
 			)
 				continue;
-			if (influence !== undefined) {
-				diagnostics.push({
-					code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
-					severity: DiagnosticSeverityEnumSchema.enum.Error,
-					source,
-					path: [
-						"items",
-						itemUid,
-						"production",
-						"lines",
-						index,
-						"influences",
-						influenceIndex,
-					],
-					reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
-					referenceId: influenceUid,
-					message: `Production ${production.uid} requires a duration Influence; ${influence.title} changes a Counter bound.`,
-				});
-				continue;
-			}
 			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				code: DiagnosticCodeEnumSchema.enum.InfluenceIncompatible,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				path: [
-					"items",
-					itemUid,
-					"production",
-					"lines",
-					index,
-					"influences",
-					influenceIndex,
-				],
 				source,
-				message: `Production ${production.uid} references missing Influence ${influenceUid}.`,
+				path: influencePath,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Influence,
-				referenceId: influenceUid,
+				referenceId: influence.uid,
+				message: `Production ${production.uid} requires a duration Influence; ${influence.title} changes a Counter bound.`,
 			});
 		}
 	}

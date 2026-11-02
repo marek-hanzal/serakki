@@ -164,16 +164,6 @@ const editDefinitionsFn = (
 		)
 		.with(
 			{
-				section: "influences",
-			},
-			(op) =>
-				updateFn(item.influences, op, readUidFn, (influences) => ({
-					...item,
-					influences,
-				})),
-		)
-		.with(
-			{
 				section: "reactions",
 			},
 			(op) =>

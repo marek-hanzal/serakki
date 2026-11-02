@@ -6,7 +6,6 @@ export const ItemSectionSchema = z
 		"counters",
 		"ruleSets",
 		"conditions",
-		"influences",
 		"reactions",
 		"production.lines",
 		"interval.lines",

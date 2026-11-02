@@ -1,3 +1,4 @@
+import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
@@ -89,30 +90,27 @@ const GraphOperationDetails = ({
 											label="Influences"
 											value={
 												<span className="flex flex-wrap gap-2">
-													{production.influences?.map((uid) => (
-														<GraphNodeReference
-															key={uid}
-															id={readGraphLogicIdFn({
-																kind: "influence",
-																ownerItemUid: operation.owner.slice(
-																	"item:".length,
-																),
-																uid,
-															})}
-															node={nodes.find(
-																({ id }) =>
-																	id ===
-																	readGraphLogicIdFn({
-																		kind: "influence",
-																		ownerItemUid:
-																			operation.owner.slice(
-																				"item:".length,
-																			),
-																		uid,
-																	}),
-															)}
-														/>
-													))}
+													{production.influences?.map((influence) => {
+														const id = readGraphInfluenceIdFn({
+															ownerItemUid: operation.owner.slice(
+																"item:".length,
+															),
+															consumer: {
+																type: "production",
+																uid: production.sourceUid,
+															},
+															uid: influence.uid,
+														});
+														return (
+															<GraphNodeReference
+																key={id}
+																id={id}
+																node={nodes.find(
+																	(node) => node.id === id,
+																)}
+															/>
+														);
+													})}
 												</span>
 											}
 										/>

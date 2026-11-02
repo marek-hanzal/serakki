@@ -86,6 +86,7 @@ export const FormSession = ({
 		counterUid,
 		reactionUid,
 		influenceUid,
+		productionUid,
 		defaultTitle,
 		create,
 		resourceUid,

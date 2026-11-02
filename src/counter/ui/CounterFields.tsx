@@ -1,5 +1,5 @@
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
-import { InfluenceBindingsControl } from "~/influence/ui/InfluenceBindingsControl";
+import { InfluenceCollectionControl } from "~/influence/ui/InfluenceCollectionControl";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -88,7 +88,7 @@ export const CounterFields = ({
 		</StudioFormCard>
 		<StudioFormCard>
 			<StudioFormSectionDivider title="Influences" />
-			<InfluenceBindingsControl
+			<InfluenceCollectionControl
 				consumer={{
 					type: "counter",
 					min: value.min,

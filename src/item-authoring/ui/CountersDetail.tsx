@@ -1,6 +1,6 @@
 import { Gauge } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
+import { InfluenceSummary } from "~/influence/ui/InfluenceSummary";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { Fact } from "~/ui/ui/Fact";
@@ -69,20 +69,13 @@ export const CountersDetail = ({
 								}
 							/>
 						</FactList>
-						{(counter.influences ?? []).map((uid) => {
-							const influence = item.influences.find((value) => value.uid === uid);
-							return (
-								<Fact
-									key={uid}
-									label={influence?.title ?? "Influence not found"}
-									value={
-										influence === undefined
-											? uid
-											: readInfluenceChangeLabelFn(influence.modifier)
-									}
-								/>
-							);
-						})}
+						{(counter.influences ?? []).map((influence) => (
+							<InfluenceSummary
+								key={influence.uid}
+								item={item}
+								influence={influence}
+							/>
+						))}
 					</StudioFormCard>
 				);
 			}}

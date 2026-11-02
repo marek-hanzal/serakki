@@ -1,3 +1,4 @@
+import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
@@ -49,7 +50,15 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 							show: "has-water",
 							hide: "has-water",
 							influences: [
-								"water-speed",
+								{
+									uid: "water-speed",
+									title: "Water speed",
+									conditionUid: "has-water",
+									modifier: {
+										type: "duration-multiplier",
+										multiplier: 0.5,
+									},
+								},
 							],
 						},
 					],
@@ -197,17 +206,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						],
 					})),
 				],
-				influences: [
-					{
-						uid: "water-speed",
-						title: "Water speed",
-						conditionUid: "has-water",
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: 0.5,
-						},
-					},
-				],
 			},
 		},
 	});
@@ -267,7 +265,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		lines: [],
 		production: undefined,
 		interactions: undefined,
-		influences: [],
 	};
 	const creation = {
 		...studioTestPayload,
@@ -300,7 +297,9 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	const saved = serializeGameConfigFn(created.config);
 	expect(saved.items.water.ruleSets).toEqual(config.items.water.ruleSets);
 	expect(saved.items.water.conditions).toEqual(config.items.water.conditions);
-	expect(saved.items.water.influences).toEqual(config.items.water.influences);
+	expect(saved.items.water.production?.lines[0].influences).toEqual(
+		config.items.water.production?.lines[0].influences,
+	);
 
 	for (const patch of [
 		{
@@ -320,12 +319,8 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			conditions: config.items.water.conditions.filter(({ uid }) => uid !== conditionUid),
 		})),
 		{
-			influences: [],
-		},
-		{
 			ruleSets: [],
 			conditions: [],
-			influences: [],
 		},
 	]) {
 		await expect(
@@ -429,11 +424,19 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		{
 			productionPatch: {
 				influences: [
-					"water-speed",
-					"missing-influence",
+					...config.items.water.production!.lines[0].influences!,
+					{
+						uid: "missing-condition",
+						title: "Missing Condition",
+						conditionUid: "missing-condition",
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: 1,
+						},
+					} satisfies InfluenceSchema.Type,
 				],
 			},
-			path: "influences.1",
+			path: "influences.1.conditionUid",
 		},
 	]) {
 		await expect(

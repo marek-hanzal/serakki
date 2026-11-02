@@ -7,7 +7,11 @@ import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { resolveInfluencedDurationFx } from "~/influence/fx/resolveInfluencedDurationFx";
-import { lineRunRuntime, lineRunTestConfig } from "~test/production-job/support/lineRunTestRuntime";
+import {
+	lineRunInfluences,
+	lineRunRuntime,
+	lineRunTestConfig,
+} from "~test/production-job/support/lineRunTestRuntime";
 
 const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 	return resolveLineRunFx({
@@ -59,7 +63,7 @@ describe("resolveLineRunFx", () => {
 			resolveInfluencedDurationFx({
 				definitions: lineRunTestConfig.items.workshop,
 				durationMs,
-				influenceUids,
+				influences: lineRunInfluences.filter(({ uid }) => influenceUids.includes(uid)),
 				runtime,
 			}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)));
 		// Valid instant work stays instant even when a separate product of factors would overflow.

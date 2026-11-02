@@ -10,7 +10,6 @@ import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestin
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
-import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Context, type Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -62,7 +61,6 @@ export type InteractionRuntimeError =
 	| DropDestinationUnavailableError
 	| CounterEvaluationError
 	| ConditionEvaluationError
-	| InfluenceNotFoundError
 	| ItemJobScopedError
 	| ItemNotFoundError
 	| ItemNotOnBoardError

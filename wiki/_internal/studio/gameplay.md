@@ -146,7 +146,7 @@ Time fact is `{ type: "time-fact", atmosphereUid: selectedAtmosphereUid, fact: "
 
 For an ordinary recipe, put an authored true constant Condition on the Line's Enable and a false constant Condition on its Disable. Put true on the Production binding's Show and false on Hide. Read exact UIDs and definitions from the owning Item JSON. A name such as Always is not a runtime keyword. Saving a Condition changes its uses on that Item; a matching UID on another Item remains independent.
 
-Optional Production `influences` assigns ordered unique Influence UIDs from that same Item. Active duration multipliers combine first, then signed adjustments apply to that use’s base duration. The result rounds up and clamps at zero; an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts; live Line availability still controls current progress.
+Optional Production `influences` embeds ordered `{ uid, title, conditionUid, modifier }` objects. UIDs are unique within that Production; each Condition resolves on its Item. Counters separately embed compatible bound changes. There is no root Influence catalogue. Active duration multipliers combine first, then signed adjustments apply to that use’s base duration. The result rounds up and clamps at zero; an unrepresentable result admits no new Job. Accepted work captures duration at start. Later Influence changes affect future starts; live Line availability still controls current progress.
 
 To allow a Line when a bright **or** dim lamp exists, author two named RuleSets, one for each lamp, and one Condition that offers those RuleSets as alternatives. Bind the UIDs and queries to the current project:
 

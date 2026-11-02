@@ -1,3 +1,4 @@
+import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -123,8 +124,11 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		title: "Recipe",
 		input: [],
 	});
-	const influenceId = readGraphLogicIdFn({
-		kind: "influence",
+	const influenceId = readGraphInfluenceIdFn({
+		consumer: {
+			type: "production",
+			uid: "production:recipe",
+		},
 		ownerItemUid: "A",
 		uid: "warmth",
 	});
@@ -252,10 +256,17 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 				title: "Warmth",
 				ownerItemUid: "A",
 				localUid: "warmth",
+				influenceConsumer: {
+					type: "production",
+					uid: "production:recipe",
+				},
 				missing: false,
 				source: [
 					"items",
 					"A",
+					"production",
+					"lines",
+					0,
 					"influences",
 					0,
 				],
@@ -304,7 +315,15 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					show: constantLineConditions.enable,
 					hide: constantLineConditions.disable,
 					influences: [
-						"warmth",
+						{
+							uid: "warmth",
+							title: "Warmth",
+							conditionUid: constantLineConditions.enable,
+							modifier: {
+								type: "duration-multiplier",
+								multiplier: 0.5,
+							},
+						},
 					],
 				},
 			},

@@ -21,7 +21,6 @@ export const readSectionForPathFn = (
 		.with("interval", () => "interval")
 		.with("ruleSets", () => "rulesets")
 		.with("conditions", () => "conditions")
-		.with("influences", () => "influences")
 		.with("counters", () => "counters")
 		.with("lines", () => "lines")
 		.with("production", () => "production")

@@ -11,7 +11,6 @@ import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
-import type { InfluenceNotFoundError } from "~/influence/error/InfluenceNotFoundError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Option, Random } from "effect";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
@@ -62,7 +61,6 @@ type MoveOutcomeError =
 	| CounterEvaluationError
 	| ItemLineUseNotFoundError
 	| ConditionEvaluationError
-	| InfluenceNotFoundError
 	| ItemJobScopedError
 	| ItemNotFoundError
 	| ItemNotOnBoardError

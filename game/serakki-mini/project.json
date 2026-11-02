@@ -43200,7 +43200,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bde438145915c47ceaacaf9a",
@@ -43353,7 +43352,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -43466,7 +43464,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8b84a7e2a917b52ec1098873",
@@ -44187,7 +44184,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"a5pemll0gcik11sixcqtegs2": {
@@ -44221,7 +44217,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"a7971cye81omc3u9dz3oxui3": {
@@ -44308,7 +44303,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -44507,7 +44501,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "4f46c5bd7b955119a01ced4c",
@@ -44679,7 +44672,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"a9lee4plac7ngc41nusz1u1g": {
@@ -44696,7 +44688,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ac8vdqdycvqrh429oez74bbh": {
@@ -44756,7 +44747,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 900000,
 					"lines": [
@@ -44852,7 +44842,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"adl1gsqvtyvbiz2a7751ipxk": {
@@ -44868,7 +44857,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"adn0xqd6xibh0xnk6h10opvk": {
@@ -45000,7 +44988,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "9664a8e753a8a39990626a0b",
@@ -45400,7 +45387,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"aez20jwcugfcfxzg6e95llja": {
@@ -45461,7 +45447,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "72cf3eee660248ba0b8f84da",
@@ -45597,7 +45582,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "79aaeb95a619d4cc47c37b81",
@@ -45707,7 +45691,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ahe3vu2dg5d4ukupknd12xth": {
@@ -45724,7 +45707,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ahgr0gxwqpqvad2ro87k4mnl": {
@@ -45741,7 +45723,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ahvh9qd5bldz0netn2qsdtd6": {
@@ -45801,7 +45782,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "476f48160d1f7e6e78ab6cfe",
@@ -45955,7 +45935,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "3d01fd29132a012737dfc72d",
@@ -46055,7 +46034,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ajzb7ihve9l95rel2mtnkpsa": {
@@ -46071,7 +46049,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"am94qd89s6t40uvvbafeqq5a": {
@@ -46185,7 +46162,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "7bc8dc1cb9afd976ca7cc845",
@@ -47192,7 +47168,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "97cda8c74bedf251f3c91a08",
@@ -47329,7 +47304,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "7efa12c2b903cb21ee4bac09",
@@ -47601,7 +47575,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"atnsimb4lfgfj5jx1buf3i1t": {
@@ -47661,7 +47634,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d2bcc20fd871f580166b558d",
@@ -47867,7 +47839,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -47980,7 +47951,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "2d5923f404d283b59d23fc6c",
@@ -48090,7 +48060,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"b0kpun4d0dan9tps8la2rxlk": {
@@ -48106,7 +48075,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"b2o6d6tqwi717z6zcuhf246f": {
@@ -48194,7 +48162,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "eca53573d941b954ab77c7a0",
@@ -48502,7 +48469,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"b6hbnsr7xodr1h8gw2j242dp": {
@@ -48518,7 +48484,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"b727s08iawlxyf4jkak0gg1w": {
@@ -48578,7 +48543,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "800ca3b119950988d9ffc79b",
@@ -48690,7 +48654,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"b88woxvg58br51516vpv29mr": {
@@ -48751,7 +48714,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -48832,7 +48794,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"b9yanojmg5u9yz84ud0ewwkg": {
@@ -48893,7 +48854,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "670246195238787795cfbc40",
@@ -48986,7 +48946,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"bbb3193vsc6zlxjqu7ogjimf": {
@@ -49003,7 +48962,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"beh1djgefnl50oojlp42wanx": {
@@ -49063,7 +49021,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -49133,7 +49090,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"biyrnwhqgqo0f3wbk57tbg0y": {
@@ -49149,7 +49105,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"bjfesdy9uvuv30y0bheer0l4": {
@@ -49227,7 +49182,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -49352,7 +49306,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "db92a81e14739bc745be3cbb",
@@ -49704,7 +49657,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"bm083dzykqy4ybf53sasm6dr": {
@@ -49720,7 +49672,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"bm58jst70kkbs7zjs5h0e784": {
@@ -49780,7 +49731,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "58801f7ddef09786782e55d3",
@@ -49987,7 +49937,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "12b48b26a64d97b5df5fa279",
@@ -50080,7 +50029,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"bqb5syi8ylfswa145wkt95vb": {
@@ -50141,7 +50089,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "7d4f579a8604cdc33216a42c",
@@ -50325,7 +50272,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5948c5d2d2d7892112116370",
@@ -50390,7 +50336,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"bsic4vwrfzhab97bthhsq13m": {
@@ -50424,7 +50369,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"buent2xuisf0oggapj8ovbqi": {
@@ -50441,7 +50385,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"bv3u53bvqn41d9idttjtjl6a": {
@@ -50501,7 +50444,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8666480f2c41301f737e85da",
@@ -50611,7 +50553,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"c0wtfkd3pxuiyx7j26v3nm09": {
@@ -50671,7 +50612,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -50784,7 +50724,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "a5bba6933ca3ff63e97d13fc",
@@ -50927,7 +50866,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "7990c1745bc17926a70b24fa",
@@ -51078,7 +51016,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -51138,7 +51075,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ca4v4son9l383twkq1uurr6k": {
@@ -51154,7 +51090,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cavwrnmj54hz5rrveri3vgxh": {
@@ -51171,7 +51106,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cfzcz6f359r8rmm8gom4ue9d": {
@@ -51188,7 +51122,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cgmj1aeeufe4l2a4o7zsm40z": {
@@ -51275,7 +51208,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "2730b25e5a546b89c3b5f9e8",
@@ -51748,7 +51680,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cigmpwl6grwu2rcu1gmij9o3": {
@@ -51808,7 +51739,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interval": {
 					"intervalMs": 5000,
 					"lines": [
@@ -51872,7 +51802,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cktu8puzq2jlz9ozbakw5z0c": {
@@ -51888,7 +51817,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"clbgw2l30pu62mysfvfu1qud": {
@@ -51966,7 +51894,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "99c4c250416fa6eddfadee84",
@@ -52077,7 +52004,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cp9ljb89klnl27ycgni4gnxi": {
@@ -52093,7 +52019,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cqnuwgyk9atslkm34h107es7": {
@@ -52153,7 +52078,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -52356,7 +52280,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"cvvrhmlb921bo6oglyru8eis": {
@@ -52416,7 +52339,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "9682069c56a66c49ed50c57c",
@@ -52570,7 +52492,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d13dafb65cae74518d9a5b7f",
@@ -53886,7 +53807,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"d2cu5s5y5wdzsnijp7dsxhii": {
@@ -53911,7 +53831,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"d44w2ftadsxe1sfmb88q7bnw": {
@@ -53972,7 +53891,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interval": {
 					"intervalMs": 15000,
 					"lines": [
@@ -54006,7 +53924,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"d5t3k0nb7h2kuurk2wrd8lzd": {
@@ -54085,7 +54002,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 300000,
 					"lines": [
@@ -54154,7 +54070,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"d7jnpycc88yhphy5zx9flr6l": {
@@ -54171,7 +54086,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"d82w2l15gb9w024p49n6rjj5": {
@@ -54187,7 +54101,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"d95ia1wikdp4qcrv34rnktr8": {
@@ -54203,7 +54116,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"df5ollb363jh3o392jpk1qo4": {
@@ -54281,7 +54193,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 300000,
 					"lines": [
@@ -54394,7 +54305,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ba44d0437b8a4595df45aaa4",
@@ -54532,7 +54442,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5e4428128e7910f56ef21388",
@@ -54712,7 +54621,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -54837,7 +54745,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "16e114d76566268e75cdc8c6",
@@ -54947,7 +54854,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dl4o22gwdx9x8w1p272zk262": {
@@ -54963,7 +54869,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dmcih85xbzz8gud40578j71k": {
@@ -54979,7 +54884,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"do8tu8yjitxnrvb7qdf54wmm": {
@@ -54996,7 +54900,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dpf6cciszzd8gv78hz6csc3r": {
@@ -55013,7 +54916,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dpq5rydlb6b7npjsrrfm1x6o": {
@@ -55029,7 +54931,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dqtrtx2cbjqub56fwnxwx4uw": {
@@ -55089,7 +54990,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ee0e478f828dddc49985233d",
@@ -55198,7 +55098,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dscba86ss8hlpkivn075kooq": {
@@ -55215,7 +55114,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dspiuvpnx0r6oxr7tnm3h4dl": {
@@ -55276,7 +55174,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5c4de7623effa928ea748e63",
@@ -55413,7 +55310,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ad5bee72959320f15b8ae54a",
@@ -55512,7 +55408,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dt7kko1tqq73z1iow2jiur61": {
@@ -55529,7 +55424,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"dww7h9jvdwn95z95zdqo8kqa": {
@@ -55545,7 +55439,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"e0eym9rijh5cdmmpmx4ww0ib": {
@@ -55605,7 +55498,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -55736,7 +55628,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "42752833868e69d57e5c3680",
@@ -56018,7 +55909,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c9e5e83ece3743d41c115b6c",
@@ -56163,7 +56053,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"e4cmll2a8hb91nl3sq6hhk2e": {
@@ -56250,7 +56139,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8e6718725412d8e972dd85be",
@@ -56722,7 +56610,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"e561ojnt8g2abwxplurhnjxb": {
@@ -56738,7 +56625,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"e5afztsgvyzvhcip936ckoc0": {
@@ -56754,7 +56640,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"e5q441m1zarxzufguenz2tzk": {
@@ -56832,7 +56717,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "901b9bdafb1a6c67cdb8d5a7",
@@ -56942,7 +56826,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"e939tnwywclatzu3vxykwynp": {
@@ -57020,7 +56903,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -57101,7 +56983,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ea5q4tflq5cg70jioodog140": {
@@ -57118,7 +56999,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"eanju3y84trvnrqagssocy0x": {
@@ -57135,7 +57015,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ecn6b6o0oce8silbdw8gy5qg": {
@@ -57151,7 +57030,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"edzf8zgordxgppdmncort9ah": {
@@ -57167,7 +57045,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"eec8h1a1xdzxoqwlsa0yw2yi": {
@@ -57299,7 +57176,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bb34e7543a9309ad073ba6e8",
@@ -57699,7 +57575,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"egkacr5s5f41ltojhj2bojwr": {
@@ -57715,7 +57590,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"eh8yucuunc4175bhh4sd04oe": {
@@ -57775,7 +57649,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1835d39424bde4b3ee99f7df",
@@ -57929,7 +57802,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "b46c2de82f8dacf4e9704402",
@@ -58039,7 +57911,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ekz3t89fqtln86ib1q6rwxxr": {
@@ -58055,7 +57926,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"eom6cje8pbgp9y7ted1qdwcs": {
@@ -58115,7 +57985,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -58184,7 +58053,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"eqpo9l6c8ggn99o5tjtqnv2u": {
@@ -58200,7 +58068,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"er2vs33ra4fg4o6sqhuc9sae": {
@@ -58217,7 +58084,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"eraa14uoa0pcs5pah63v1ztg": {
@@ -58233,7 +58099,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"erehv7bxygfoplzjwgt6n1vk": {
@@ -58249,7 +58114,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"erouwd1yj3bmwr8kvj40rxdb": {
@@ -58327,7 +58191,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "9105ccb0a90c2243851133b6",
@@ -58578,7 +58441,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "03424435fe3cd50cb2687bb0",
@@ -58732,7 +58594,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "11d8fce58659f998db0e0ca8",
@@ -58869,7 +58730,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 6000,
 					"lines": [
@@ -59019,7 +58879,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"exyk9xs0hcqelhd60anp9oad": {
@@ -59035,7 +58894,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"f4xutflp0c97l40h3vnr057e": {
@@ -59051,7 +58909,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"f5vcdwjgfirmw0kwrbh7rjey": {
@@ -59067,7 +58924,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"f5w2n7a8dtdui2vbl4otj4gi": {
@@ -59127,7 +58983,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bf907915c3e2609d9fe03237",
@@ -59563,7 +59418,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"f892h6exd9w87ueu180rakvi": {
@@ -59579,7 +59433,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"f8bln0pp0x2so9c2hc8f3v3w": {
@@ -59595,7 +59448,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"f8smsq1o77zum6vsc7irqwao": {
@@ -59611,7 +59463,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"f9hcssm2sn2sm70mv6sagmff": {
@@ -59671,7 +59522,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e9ef11e94b481670e6e13582",
@@ -59954,7 +59804,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fc55fgiljkszes9orf2yvqin": {
@@ -60014,7 +59863,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "6d0b2cdca03ee8c56e49ebde",
@@ -60189,7 +60037,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fdrkk4mp7gvdh2zvj3f5v2ha": {
@@ -60205,7 +60052,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fdx46uqme18vj6o3ivq61kkq": {
@@ -60265,7 +60111,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -60394,7 +60239,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "73eea3c57e1ea5086a2c9e64",
@@ -60531,7 +60375,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ae5d38b96d3dfc014233d53b",
@@ -61250,7 +61093,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -61376,7 +61218,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "21c573feb8280151f6ecfb15",
@@ -61481,7 +61322,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fkdaw9q5dmyr9abgskvdzj65": {
@@ -61616,7 +61456,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -61817,7 +61656,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "36c810f9782b4d0cd2a1031c",
@@ -61960,7 +61798,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "977fd4a2b5a5062578a3e4a0",
@@ -62341,7 +62178,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "640b08c1fa10bcb30936e4de",
@@ -62452,7 +62288,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fup1oqmfflprj459j7djxplb": {
@@ -62469,7 +62304,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"futmqfyc3283m9u0bxmg4zx3": {
@@ -62601,7 +62435,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "01b85a5af08914c798cd3e5e",
@@ -63066,7 +62899,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fw0iu1qu0lh9y5optbnj8ozg": {
@@ -63082,7 +62914,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fw28k52h7m3bgkl2zg011yej": {
@@ -63098,7 +62929,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fxl9jkn4ubi0qkhtgrksmei5": {
@@ -63114,7 +62944,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"fztvv9nkizetj4yp0kfukusz": {
@@ -63130,7 +62959,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"g34fblkvx5clezq0dpisumnv": {
@@ -63146,7 +62974,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"g3cwpstoirgyjm2rp8nxldsw": {
@@ -63162,7 +62989,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"g3uab16p1vf8fuutq1xgbo3k": {
@@ -63222,7 +63048,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "a8d13864d8b38aaf90c95f2e",
@@ -63657,7 +63482,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"g885xjq181qpq68d68tjb5yr": {
@@ -63673,7 +63497,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gb6g8sbn4syufd9okn17lsso": {
@@ -63689,7 +63512,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ge02h7mzip91xnzppw6bjuoi": {
@@ -63705,7 +63527,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ggxqeb9wujvmbkmw7zkddq1h": {
@@ -63765,7 +63586,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -63878,7 +63698,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -63964,7 +63783,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gkblgoz7p443n3tocm8j8fl9": {
@@ -64024,7 +63842,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e35a6f0d115266c44089c0a1",
@@ -64459,7 +64276,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"glpewnsqqy0osxts2j75quvu": {
@@ -64493,7 +64309,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gmycqv72ss5ye3fq8rpas5t7": {
@@ -64509,7 +64324,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"go9y6hm6q609p16726fayw3s": {
@@ -64544,7 +64358,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gohic2b8s1kdbu7axhmh7m7d": {
@@ -64561,7 +64374,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gqu8cyej88q8co02ty04unlc": {
@@ -64577,7 +64389,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gtr1cuyqedwcslyu0oxptbuw": {
@@ -64638,7 +64449,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "139c6eb67ed5861a5bf39686",
@@ -64778,7 +64588,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gw5laxb4icfde62f9gaqeafe": {
@@ -64794,7 +64603,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gxaf335geev4vbkvou1tlkge": {
@@ -64811,7 +64619,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"gz4obmew60a01b7jtrndqvme": {
@@ -64871,7 +64678,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "f99c925a68b25bf32285dd7d",
@@ -65919,7 +65725,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h2ah3zogepoazd3snjagmprf": {
@@ -65979,7 +65784,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "dea89175a5e7e84896bf4126",
@@ -66089,7 +65893,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h36n27lsheo8bqqr3cbwiw1w": {
@@ -66105,7 +65908,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h3ku2q96wve07chjuvsemak4": {
@@ -66165,7 +65967,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -66235,7 +66036,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h4l5smwktzfwqo5kkytlx7d3": {
@@ -66251,7 +66051,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h4po6mra8eairpng5bqj2wan": {
@@ -66329,7 +66128,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bd5027a15e0a6178f0d10faf",
@@ -66483,7 +66281,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 3,
 					"lines": [
@@ -66608,7 +66405,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 5000,
 					"lines": [
@@ -66689,7 +66485,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h9g2bxck1gotxxckh4c0dwmw": {
@@ -66749,7 +66544,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "3499ffcbb9339398e84a6730",
@@ -66842,7 +66636,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h9uwyzu7qrlpwg0wr63dl0gh": {
@@ -66858,7 +66651,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"h9xkj58xrf07v1khvupw720x": {
@@ -66874,7 +66666,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"hasrssd49ip74w13a6ee20q9": {
@@ -66934,7 +66725,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "79824b862ddb765a8c56154d",
@@ -67363,7 +67153,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"hchh565wla14yssiw20kzji6": {
@@ -67379,7 +67168,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"hhmbprkof27g0iffvy83vvnj": {
@@ -67395,7 +67183,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"hitl8jhxmbvb7b7qrndppqp3": {
@@ -67455,7 +67242,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -67568,7 +67354,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "cafdccfa6aaa837ca251da2b",
@@ -68211,7 +67996,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bd808e2a088135fd7266fd99",
@@ -68347,7 +68131,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "6d138e7d8bc7e5450f434d3f",
@@ -68501,7 +68284,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "41900ddd5a32ebba8036a5fa",
@@ -68655,7 +68437,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -68784,7 +68565,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8fac3109bd43b16509821906",
@@ -69156,7 +68936,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"i9r8e3ithirhn2zcraipnopz": {
@@ -69216,7 +68995,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "257ce1959cef7ed2078653e2",
@@ -69315,7 +69093,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ibo334vkdpjrmh3rq7kltx8x": {
@@ -69403,7 +69180,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c7e6df1edbe5c786eade68a1",
@@ -69755,7 +69531,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -69824,7 +69599,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"idud93r77vipv3p9azr5j7kw": {
@@ -69840,7 +69614,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"if8kl5l9twa2hxs40afxeqb9": {
@@ -69908,7 +69681,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "f935dd5a4d74a5b96e31ce02",
@@ -70018,7 +69790,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ih03wlgatvo6427ulnzcqi28": {
@@ -70035,7 +69806,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ii9451a6g4kj6t3r9khm2s5u": {
@@ -70051,7 +69821,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"iiacv1huyst9ru4tf9k81p1p": {
@@ -70068,7 +69837,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ij5brdu61npdgux8z8zfyyj3": {
@@ -70128,7 +69896,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1659c1e1bc2a72b820ff1d06",
@@ -70238,7 +70005,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ilk3rbmkcgsjnvslf9wgoca1": {
@@ -70298,7 +70064,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d31e64266f92e4a1c297ea22",
@@ -70582,7 +70347,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"iq490bhoz6oerrffx9cdlmot": {
@@ -70642,7 +70406,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8a80fc983bfe3adfa410b386",
@@ -71398,7 +71161,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "6b8583d1de418f319102d6aa",
@@ -71901,7 +71663,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5bbc459980baaeed2f8c0b15",
@@ -72047,7 +71808,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"is63qzchcn8omglljs6uqsyy": {
@@ -72063,7 +71823,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"isfhs8frd5oz99rye7fqmo8p": {
@@ -72079,7 +71838,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"iszcq1scsd7lpzco87gjf7sz": {
@@ -72096,7 +71854,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"iszn1fip4o7hp3555zedw80g": {
@@ -72861,7 +72618,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -73610,7 +73366,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "34a8ab63eb1fab7bd020cf5c",
@@ -73766,7 +73521,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "a2a3f9f6f2a5421d748fd547",
@@ -73990,7 +73744,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ix1h0ckjzdkkxl7zzltm9mdw": {
@@ -74050,7 +73803,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8ec2291795c6c33db12563e2",
@@ -74188,7 +73940,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "9b93931b6947c77497dae51f",
@@ -74326,7 +74077,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5024cef0259c0baedc9710f3",
@@ -74437,7 +74187,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"j1r3ltqp4hpq3gbazgrydnks": {
@@ -74453,7 +74202,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"j2s3ybtzeu7i52ol04odok5r": {
@@ -74487,7 +74235,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"j6x8r7cushrnahda471lqx8t": {
@@ -74547,7 +74294,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "53cab4349fc911c32276235a",
@@ -74723,7 +74469,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jb9xm1tkpjn6epu3nyxlzaoe": {
@@ -74740,7 +74485,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jbd5j5fhmmjdrerue74ypko7": {
@@ -74756,7 +74500,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jbzza2z56exma9ab7uibvcps": {
@@ -74824,7 +74567,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 12000,
 					"lines": [
@@ -74937,7 +74679,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "0fbd000aa2d017161f1afe1f",
@@ -75002,7 +74743,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jgcar2wreo17bnnkdw8yfbao": {
@@ -75063,7 +74803,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "08f383c6f724438b1d384738",
@@ -75155,7 +74894,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jhjyhjp683mdjneoih9yvxme": {
@@ -75171,7 +74909,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jitv527kiwjyym0f8tzsnka1": {
@@ -75231,7 +74968,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d1843827b36729889444a5c6",
@@ -75350,7 +75086,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jnjauk72j5il64i7xq9njn8a": {
@@ -75428,7 +75163,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -75553,7 +75287,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -75666,7 +75399,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "f688aac31c5003e73b152b92",
@@ -75759,7 +75491,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jsjwqefwfjsetaa6piylglyc": {
@@ -75820,7 +75551,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "93881ec5fc65fd33ec333fa9",
@@ -76332,7 +76062,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"judstktjxv01b1qwipsfb2qh": {
@@ -76348,7 +76077,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jur30w8ejctbp2189rwosumw": {
@@ -76365,7 +76093,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jv6c9i3dfm30m6cqn3ebggkh": {
@@ -76381,7 +76108,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jwl19i92w6i1ze3m42pa42x9": {
@@ -76398,7 +76124,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"jx2j6iag91lwq10itbbr5h75": {
@@ -76459,7 +76184,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c7824903512e9c4001a270da",
@@ -76980,7 +76704,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"k1ho83wcewultmg8qczb7fc2": {
@@ -76996,7 +76719,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"k1kjvos7i75u1l8c22ttmb0b": {
@@ -77013,7 +76735,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"k31wgkpm1guzse29urhogut4": {
@@ -77030,7 +76751,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"k3ngzpzawn3grdm7zc627gof": {
@@ -77091,7 +76811,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 180000,
 					"lines": [
@@ -77143,7 +76862,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"k4pfrsd53n7ahm70ksyeyjrk": {
@@ -77159,7 +76877,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"k55bangjscx7y142v9tq8ij6": {
@@ -77219,7 +76936,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "afaea452a9ecc3b91d84239b",
@@ -77394,7 +77110,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"k7050ut2eo9jwh23folqxc68": {
@@ -77455,7 +77170,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c9ca6fcd17a2fb3920603144",
@@ -77548,7 +77262,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ka491yi5c4otaz0noio8sg9g": {
@@ -77565,7 +77278,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kbk1quratx065an13a72320a": {
@@ -77581,7 +77293,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kc7fnovnspe3jgu30ah18bit": {
@@ -77642,7 +77353,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "eddf553642ea96b7694c1f0d",
@@ -78040,7 +77750,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kdjz6x9arzmmd0dkqdj53m3v": {
@@ -78056,7 +77765,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ket3odseo61526bvgdctv0ho": {
@@ -78116,7 +77824,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -78229,7 +77936,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "01f064fe88523b06b2d133b9",
@@ -78294,7 +78000,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kh57dkzdwp8ma946b3xjcz47": {
@@ -78310,7 +78015,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kki2cz35xj14ldsehr8v2p78": {
@@ -78327,7 +78031,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kldbbkixuxi7xjifc95kpzg8": {
@@ -78414,7 +78117,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -78546,7 +78248,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kqvmlurf1rvr5s476uwa1jma": {
@@ -78606,7 +78307,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "643928f9b49a7a07ad06644f",
@@ -78759,7 +78459,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "a39781be579886ddf58d540a",
@@ -78948,7 +78647,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "007ef0460c9da35d3aaf27d8",
@@ -79123,7 +78821,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kwng6su7wna5ey3ku8ucil1m": {
@@ -79139,7 +78836,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kwypsvio9l16ziz45pt77qn6": {
@@ -79155,7 +78851,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ky84mfoh84r6m0xp23hu6shu": {
@@ -79172,7 +78867,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kyp9usamqq2rmwqboium41je": {
@@ -79188,7 +78882,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kyrawbzqhluy2mmwq1s3wsbs": {
@@ -79204,7 +78897,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"kyzzcr48eoouxuhx2785j5qc": {
@@ -79264,7 +78956,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c2aa67c893c721f569011e42",
@@ -80158,7 +79849,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"l31vckd67yxxcnk8wtks1ffc": {
@@ -80219,7 +79909,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bf4599cc548f17cb59bfa810",
@@ -80491,7 +80180,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"l4v5r63nu240njmzn21rqf97": {
@@ -80507,7 +80195,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"l59667dtrn6g4ri3trl6neuk": {
@@ -80523,7 +80210,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"l6ucylo9kcu9rk4qc1a71c9x": {
@@ -80540,7 +80226,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"l7f000xtspxnpk1803cr2sux": {
@@ -80557,7 +80242,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"l7f2h5j7paaq5e2fv1wp1hu6": {
@@ -80617,7 +80301,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1b454b020c30514426793158",
@@ -81373,7 +81056,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -81469,7 +81151,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "93800ac163982b289f476faf",
@@ -81651,7 +81332,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ba585f99f36f75e08ab2b4b4",
@@ -81744,7 +81424,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ldx2konnq24dppoa4ky20nyv": {
@@ -81804,7 +81483,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "a4d96325f993bb7d4babfcc3",
@@ -81913,7 +81591,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ljeucm08dlskef1igmetkzmi": {
@@ -81930,7 +81607,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"lk88j58zk31n8pyty3k9rpv8": {
@@ -81990,7 +81666,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "66e350d743ec4adbc730df23",
@@ -82100,7 +81775,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"lmqhjqasfkennt7lk2kgb1og": {
@@ -82178,7 +81852,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "b981fc22ee369f9c0c8bcf99",
@@ -82364,7 +82037,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "08b110518a89f59b8355d95e",
@@ -82680,7 +82352,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "3f8174174f21cc6f3b621bcd",
@@ -82834,7 +82505,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "789e018f95b2023f49cc27eb",
@@ -83000,7 +82670,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "139cbd297873fa61bd0ec6e9",
@@ -83154,7 +82823,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8ec2d3aaa1ba848bc200194b",
@@ -83264,7 +82932,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"lxqgg6zxdh1whnwsf3bx85t1": {
@@ -83280,7 +82947,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"lydngcvceycqyhrgpc0q7adm": {
@@ -83296,7 +82962,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"lypbj3szcmh0sthhpeusisx6": {
@@ -83356,7 +83021,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -83425,7 +83089,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"m0l3k3tdic8j119dd8a39x9i": {
@@ -83441,7 +83104,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"m20yqi22dqyr64qwc6pu5dmd": {
@@ -83458,7 +83120,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"m4ul2bjti1duj228jse2s8n7": {
@@ -83475,7 +83136,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"m6f56wseybyspabohn8tqad1": {
@@ -83491,7 +83151,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"m7ccjrzzacuh74y15hxir5v9": {
@@ -83507,7 +83166,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"m8attx9asr9go4dbujw30d0k": {
@@ -83567,7 +83225,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -83637,7 +83294,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"mc4kwaldcaollk0n6umye390": {
@@ -83653,7 +83309,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"md12ddpjrc89jtf6vkqmbbkc": {
@@ -83714,7 +83369,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interval": {
 					"intervalMs": 18000,
 					"lines": [
@@ -83791,7 +83445,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "15704d0772233e860fdc49c9",
@@ -83952,7 +83605,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -84021,7 +83673,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"mh457jyo36vsdtfckao95cis": {
@@ -84037,7 +83688,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"mm5kiirlkuc01639fd69ihy1": {
@@ -84115,7 +83765,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "4497fc99f478d37e93f80516",
@@ -84328,7 +83977,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1d136fb9725aaee4d4e45072",
@@ -84699,7 +84347,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "231e9db2b5fe71e3b146329b",
@@ -84836,7 +84483,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "721a2d6bb32b443daafe2b7d",
@@ -84991,7 +84637,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 6000,
 					"lines": [
@@ -85072,7 +84717,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"mpzmqpy6i3qvt9jnx1af2vry": {
@@ -85088,7 +84732,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"mr2ddfia0yyadmbgmdfmil5o": {
@@ -85148,7 +84791,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -85217,7 +84859,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"msfiuc1nb4o4slk88b618yxt": {
@@ -85277,7 +84918,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "798b4b8c8e7964d7821a65dc",
@@ -85594,7 +85234,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "762820b0f17bbe244c133962",
@@ -85687,7 +85326,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"mtyuq85i17t0shg3p933mt63": {
@@ -85747,7 +85385,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "b36592df572c3e9645dba412",
@@ -85857,7 +85494,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"my0wlzwwkva8v7gpqraeho0e": {
@@ -85917,7 +85553,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1b03e3be3f75e4041b0e4999",
@@ -86026,7 +85661,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"mz0ejzbqrdbjrerlgd7l63ia": {
@@ -86043,7 +85677,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"n0e8pyna7d5t6weve4gd8ces": {
@@ -86103,7 +85736,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "79fb505cc83a008bc199e09e",
@@ -86256,7 +85888,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "f0b543c6e1546890f5907792",
@@ -86542,7 +86173,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"n6ipdpcoz3wsze9ksjjgr9im": {
@@ -86602,7 +86232,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d784d32f891a2900bb0e3261",
@@ -86756,7 +86385,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "82e212a4fe5e7ea9c72056ac",
@@ -86868,7 +86496,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"nd5otcl5eix5knznicuq48fg": {
@@ -86946,7 +86573,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interval": {
 					"intervalMs": 1200,
 					"lines": [
@@ -87023,7 +86649,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "95cf01afb768878d3a56cf96",
@@ -87470,7 +87095,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"nejfl15nwxrx58pv4s4hsum8": {
@@ -87487,7 +87111,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ng0hb9mpfq6xc25htos47fri": {
@@ -87547,7 +87170,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "4fdc16582338a01184a2ea0b",
@@ -88375,7 +87997,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "6f6e0326c93960259f4a89f2",
@@ -88776,7 +88397,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ni2oyc2a72i18nhhd29py24j": {
@@ -88854,7 +88474,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -88979,7 +88598,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "66eed94d9b884027845faa2e",
@@ -89116,7 +88734,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "92e47bc283168b2c37b00b78",
@@ -89271,7 +88888,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interval": {
 					"intervalMs": 5000,
 					"lines": [
@@ -89348,7 +88964,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c40e7cebd7e05dd792b98d34",
@@ -89510,7 +89125,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"interval": {
 					"intervalMs": 1000,
 					"lines": []
@@ -89531,7 +89145,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"nmmog6sedrrbe3xdkuuxh5uk": {
@@ -89592,7 +89205,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e94705a18360ea0e9919effe",
@@ -89710,7 +89322,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"np2t7p9gytmwfdw0hn4kow2u": {
@@ -89770,7 +89381,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1339cd77ef92183e19f7b7b8",
@@ -89880,7 +89490,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"nqcwf0nybbzyemk6tntv9khe": {
@@ -89897,7 +89506,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ns81fbze4lebi0ngvfyaoyao": {
@@ -89913,7 +89521,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"nsf4zflixhrl7e5sdegn4p8e": {
@@ -89973,7 +89580,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -90042,7 +89648,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"nswcli4s6zkosqnel2pb842e": {
@@ -90120,7 +89725,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "84a257549db24f00a6748303",
@@ -92496,7 +92100,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "6224017981f88159ec5d9284",
@@ -92606,7 +92209,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ny4pcki0ul2d2jy2gr6icue8": {
@@ -92622,7 +92224,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"o4h1xf61d1h3f6e5j5yhnl5r": {
@@ -92639,7 +92240,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"o5v7gev4pfiyd5xdg305a3fq": {
@@ -92655,7 +92255,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"o7qc2irph2ul1lzci9vz5wt0": {
@@ -92672,7 +92271,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"oa1vn9blgk4v8nobiv291jbr": {
@@ -92697,7 +92295,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ob5zobfjgwm9tzytcqa02hoi": {
@@ -92786,17 +92383,6 @@
 						]
 					}
 				],
-				"influences": [
-					{
-						"uid": "68c9b221-9ab4-4cc5-8ac2-8377edfff71d",
-						"title": "Lamplight",
-						"conditionUid": "bc236bd8-6dd3-4ae5-9773-ccea250717b0",
-						"modifier": {
-							"type": "duration-multiplier",
-							"multiplier": 0.8
-						}
-					}
-				],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -92810,7 +92396,15 @@
 							"show": "25087924-443a-4c8d-9144-d67404a945e6",
 							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 							"influences": [
-								"68c9b221-9ab4-4cc5-8ac2-8377edfff71d"
+								{
+									"uid": "68c9b221-9ab4-4cc5-8ac2-8377edfff71d",
+									"title": "Lamplight",
+									"conditionUid": "bc236bd8-6dd3-4ae5-9773-ccea250717b0",
+									"modifier": {
+										"type": "duration-multiplier",
+										"multiplier": 0.8
+									}
+								}
 							]
 						}
 					]
@@ -92966,7 +92560,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 1000,
 					"lines": [
@@ -93062,7 +92655,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "95cf7563e7307267b7575360",
@@ -93158,7 +92750,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"oj10glk5i4kas4ifdgafshqy": {
@@ -93174,7 +92765,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"oju5flryf8acnzh1kla3b99r": {
@@ -93234,7 +92824,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "3af2e6cd2a22b47d88936501",
@@ -93327,7 +92916,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ol0z54c4gc9mbbyznh5x5i7t": {
@@ -93343,7 +92931,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"oli70x83yd4f4t7c5abu1m9v": {
@@ -93403,7 +92990,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "05b211a5f4e167468b15d8de",
@@ -93609,7 +93195,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "821d8fc842fe21653c26582c",
@@ -93764,7 +93349,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "9b58a3b4f6e8b317b1813ee7",
@@ -94327,7 +93911,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ont7kv5pa9sso7fiaj9gccgb": {
@@ -94362,7 +93945,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"oolclv5gy2f9i70mpvvs7jsd": {
@@ -94378,7 +93960,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"oqr5aym8iww0eod05msorkuo": {
@@ -94395,7 +93976,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"orto7czpt3qzrgkd67396ibs": {
@@ -94411,7 +93991,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"osv82tutlknkkx1xa3hcs840": {
@@ -94445,7 +94024,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"otjpdkdjtej8seuwp74npy7b": {
@@ -94505,7 +94083,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "b93370cece6edafb1f392baf",
@@ -94623,7 +94200,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ox81qt6a5m1mru0nibvi40qq": {
@@ -94658,7 +94234,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ox92zpksrjdk81jcrv6za16n": {
@@ -94674,7 +94249,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"oy0det9rwp39vxjcaozyvtkr": {
@@ -94735,7 +94309,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -94848,7 +94421,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "12068b83c0c93d2cbc51dec9",
@@ -95122,7 +94694,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"p2d7yb1zlrfkih60lm3dfugd": {
@@ -95138,7 +94709,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"p3g5kh9rzoo7bdr826gcb54c": {
@@ -95198,7 +94768,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8378791b0e4df91e13cda461",
@@ -95452,7 +95021,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"p579j88mkmg0an0nij1qhlsn": {
@@ -95468,7 +95036,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"p6q15wrnq6xhioq021b0sy9t": {
@@ -95528,7 +95095,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8a849a49a0d9ac4a753a3faa",
@@ -95854,7 +95420,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -96070,7 +95635,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "dc06e51498a54f2ccdee32e9",
@@ -96208,7 +95772,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"paf737c79tf2v48u5mvgghys": {
@@ -96269,7 +95832,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "902091dc0b0ebaeeacd6081a",
@@ -96405,7 +95967,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e341fd92eddc7548383aa739",
@@ -96559,7 +96120,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5678b0c7237197ad348a9c69",
@@ -96668,7 +96228,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"pd6f6wfsd9z4zw0g1ozfxmp2": {
@@ -96728,7 +96287,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "b5a75229c8b5ee6b6126eff2",
@@ -96882,7 +96440,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "f539ccf655205c58125df2e9",
@@ -97151,7 +96708,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d74091f0f6b8441d1fa7455b",
@@ -97593,7 +97149,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "11adfcfa4288579eff4d7e78",
@@ -97727,7 +97282,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"phvzdonb66zcwrezn4glzstl": {
@@ -97743,7 +97297,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"pi9xf35a21mgjmaxf3jeqjjk": {
@@ -97760,7 +97313,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"plgjni83gnqer2cq08obhj0k": {
@@ -97820,7 +97372,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bec5792f71092d7b8cce711e",
@@ -97974,7 +97525,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e1b1db301ea55b1b1131bde9",
@@ -98136,7 +97686,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "b49833fde86b0ed835703920",
@@ -98290,7 +97839,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d5dc75f7fc1c4833fb03bcde",
@@ -98504,7 +98052,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "fba57eb1ed469902770c3f70",
@@ -98615,7 +98162,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"pwfn1z80bid8q4ubji165c7d": {
@@ -98631,7 +98177,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"pxthajgs1nny8aa8uh41ryaf": {
@@ -98709,7 +98254,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -98834,7 +98378,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c585f8f3522dc142c42ca62e",
@@ -98952,7 +98495,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"q0lku9x86y32q801n8cm8mwj": {
@@ -99012,7 +98554,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "6401feef6427b420d012d491",
@@ -99126,7 +98667,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"q5qdsrauryuf65vb38boyzzr": {
@@ -99186,7 +98726,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "61b70c9f2eb42da9ddc31cad",
@@ -100173,7 +99712,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qcdt1cun8ln2cee96kykeuz3": {
@@ -100189,7 +99727,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qd5ha5zxl5twv94yaphc27sp": {
@@ -100206,7 +99743,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qhqx6g47v3ctwrusxtcwbd2f": {
@@ -100222,7 +99758,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qka1xsfaua3zyg9rmqffkhy5": {
@@ -100239,7 +99774,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qmg3duw8mmpf7ntpxo4uh376": {
@@ -100255,7 +99789,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qogec6jkw8tqci1380wcfxgm": {
@@ -100342,7 +99875,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -100455,7 +99987,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qonsh6mo74civmxos5pum145": {
@@ -100489,7 +100020,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qpr41wffbarfjsawz58wvmge": {
@@ -100505,7 +100035,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qpysttcsliwb5h9rc7bhmvae": {
@@ -100522,7 +100051,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qu5pt2aqgx8aulbk4yrkagqx": {
@@ -100705,7 +100233,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -100937,7 +100464,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qy7yfnntv6qx7b9va531zm9f": {
@@ -100954,7 +100480,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qz42ssigxw8zdiuwvwmr7ba5": {
@@ -100970,7 +100495,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"qzs98lpm02u8cez3t0j4kz37": {
@@ -100986,7 +100510,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"r0azf66fs8hihvqh40zwsyh1": {
@@ -101003,7 +100526,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"r0kr1gkb79j844cx9em8006l": {
@@ -101019,7 +100541,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"r345x4lg0ywm3pomho2wtoqb": {
@@ -101036,7 +100557,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"r4dbe9xqa3m2jzh2n235d0ys": {
@@ -101096,7 +100616,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "4e9ae2ad9d02ac0d0279e9ce",
@@ -101491,7 +101010,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "81db4d173db756f0423aeb16",
@@ -101590,7 +101108,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"r76zy44r766ak30wn1jpj96a": {
@@ -101607,7 +101124,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"r7bb579ke87hv7l6z5nb0kny": {
@@ -101667,7 +101183,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "9d64f285920583d0606c65d2",
@@ -101833,7 +101348,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"interval": {
 					"intervalMs": 1000,
 					"lines": []
@@ -101854,7 +101368,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"r9609jsyw8j43flki9s6tig1": {
@@ -101914,7 +101427,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ff351a565ebb8ccb2db729f5",
@@ -102078,7 +101590,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c045821d73d0eb76559baac4",
@@ -102763,7 +102274,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "610dda93601071502052b2b4",
@@ -102873,7 +102383,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rbwapj9vkrvzlywrr6lw6bo3": {
@@ -102889,7 +102398,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rcn2dr9bpbmqtut9mo6u3cdf": {
@@ -102905,7 +102413,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rdk5d34iivopm4mrbn2ixbz0": {
@@ -102965,7 +102472,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -103034,7 +102540,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rhcy9t6o4drqmo11qwf7q9vp": {
@@ -103051,7 +102556,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rl33mllo3lzgmbu70qkpuzgr": {
@@ -103111,7 +102615,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -103181,7 +102684,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rpt5v5x0id9eiafcpk9b6iht": {
@@ -103197,7 +102699,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rqusx3k88yb2z1ta63fjsu6v": {
@@ -103258,7 +102759,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "eda6de149401a0626790309f",
@@ -103399,7 +102899,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rvbl9iyskluwif6mea5iwaai": {
@@ -103415,7 +102914,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rx4fkx38pr5ic2ynezjemjgi": {
@@ -103475,7 +102973,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -103606,7 +103103,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d0dc88c78d444777a0f63adb",
@@ -103717,7 +103213,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"rxy73azhl5r8fsw2tdtndc06": {
@@ -103777,7 +103272,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "cbe8df22accb28676f164259",
@@ -103983,7 +103477,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "cd958c85a9b2dd8aeffd4513",
@@ -104082,7 +103575,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"s4myiux27ml80w2ervf2l4g2": {
@@ -104098,7 +103590,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"s4n4tboxtt4bjm5auph1geyl": {
@@ -104114,7 +103605,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"s5o637svnunfledxtfm6he38": {
@@ -104130,7 +103620,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"s6ma6qpv8ro14svlq9giun6k": {
@@ -104146,7 +103635,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"s6u1jukw513u6xkdtb243y2e": {
@@ -104224,7 +103712,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "7ee963daf600b15b39cadc3d",
@@ -104335,7 +103822,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"saa0hmaif7v8sptzi3tarn4c": {
@@ -104351,7 +103837,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"sc0f9fm5en15zseu0792vx4r": {
@@ -104367,7 +103852,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"semtzk6j8s5rb8w8tczu85xe": {
@@ -104383,7 +103867,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"setbrvbon1or2va5on3fnbzq": {
@@ -104443,7 +103926,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "2ff16b17e5b246bb97be221d",
@@ -104624,7 +104106,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1a2a33cd444a1905b07250d8",
@@ -105098,7 +104579,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"skwpehi4k7jod4ep3yykq2fz": {
@@ -105233,7 +104713,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -105434,7 +104913,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -105547,7 +105025,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "55ef80f4f0e20bbf872395af",
@@ -105655,7 +105132,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"sp4rvp83k4sv1pdb7tpcg40q": {
@@ -105715,7 +105191,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "008ba826a6c80476dbed91bc",
@@ -106046,7 +105521,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -106284,8 +105758,26 @@
 						"title": "Focus",
 						"initial": 8,
 						"influences": [
-							"7b70c878-5018-5cee-92bd-ad00c488ce1c",
-							"4c2d3b9d-81c4-593b-b3fc-e03f4894c33a"
+							{
+								"uid": "7b70c878-5018-5cee-92bd-ad00c488ce1c",
+								"title": "Weariness",
+								"conditionUid": "bd18fc5d-eac6-5571-9460-9bee0c68a691",
+								"modifier": {
+									"type": "counter-multiplier",
+									"bound": "max",
+									"multiplier": 0.6
+								}
+							},
+							{
+								"uid": "4c2d3b9d-81c4-593b-b3fc-e03f4894c33a",
+								"title": "Campfire comfort",
+								"conditionUid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
+								"modifier": {
+									"type": "counter-adjustment",
+									"bound": "min",
+									"adjust": 2
+								}
+							}
 						]
 					},
 					{
@@ -106396,28 +105888,6 @@
 								"not": false
 							}
 						]
-					}
-				],
-				"influences": [
-					{
-						"uid": "7b70c878-5018-5cee-92bd-ad00c488ce1c",
-						"title": "Weariness",
-						"conditionUid": "bd18fc5d-eac6-5571-9460-9bee0c68a691",
-						"modifier": {
-							"type": "counter-multiplier",
-							"bound": "max",
-							"multiplier": 0.6
-						}
-					},
-					{
-						"uid": "4c2d3b9d-81c4-593b-b3fc-e03f4894c33a",
-						"title": "Campfire comfort",
-						"conditionUid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
-						"modifier": {
-							"type": "counter-adjustment",
-							"bound": "min",
-							"adjust": 2
-						}
 					}
 				],
 				"reactions": [
@@ -106600,7 +106070,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"szo6ndm4nwb2ma8mqmkxj6pq": {
@@ -106617,7 +106086,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"szxjdogefbgi4hv6ittycdq8": {
@@ -106633,7 +106101,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"t4krrz704nb282u0fr079agy": {
@@ -106649,7 +106116,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"t4o0zuhrp9fttwxrhhewie6m": {
@@ -106665,7 +106131,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"t6nhtruneeejfr29vtossni8": {
@@ -106725,7 +106190,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "b8e24a98f66b3c4df1d09675",
@@ -106893,7 +106357,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5d4bc430bae9f9d18883b8cc",
@@ -107003,7 +106466,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tcj25tb9uu09zquv3ynd8hql": {
@@ -107019,7 +106481,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tevxy1z9cmdzh39xg27v14ke": {
@@ -107079,7 +106540,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "154f6c4ae35ee1847cee6927",
@@ -107178,7 +106638,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"th8e4dadhylsq9b8irs4j6rv": {
@@ -107194,7 +106653,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"thlgqh7no0kpt0g1bhlzsqy1": {
@@ -107254,7 +106712,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "f4bd9b8c418b7759941fd6ea",
@@ -107967,7 +107424,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tjsqz3dmqgxladdbavy25wa2": {
@@ -108028,7 +107484,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "177c5c9d4179b58d577cee76",
@@ -108656,7 +108111,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "36a83a4fade5961607fac543",
@@ -109056,7 +108510,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"interval": {
 					"intervalMs": 1000,
 					"lines": []
@@ -109148,7 +108601,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c5317ebf59057c0219a0546c",
@@ -109518,7 +108970,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 600000,
 					"lines": [
@@ -109587,7 +109038,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tq07vy6zkci0f62jifltrg9b": {
@@ -109647,7 +109097,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c442c1ab5dd664110117483d",
@@ -109870,7 +109319,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tqfud39hqf3715rjfw7ihmch": {
@@ -109886,7 +109334,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tr3ktu6z71j1qnjsmubkw3dc": {
@@ -109902,7 +109349,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"trvw5lpizj3ohjpqy8w3acwo": {
@@ -109962,7 +109408,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "96f069e25f780d7552deb0e3",
@@ -110828,7 +110273,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tspbgtxixv4e9v6xmafgkifw": {
@@ -110844,7 +110288,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tt0k526mdtdww0v9hebp5hed": {
@@ -110860,7 +110303,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tu68qvx9ubxgirocrrrjdue6": {
@@ -110877,7 +110319,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tupeamrrarz8fdvy3c230bru": {
@@ -110937,7 +110378,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -111007,7 +110447,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"tx35xndd2lzxk5f1p3l4a5r6": {
@@ -111094,7 +110533,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e82e15cc50ec951f4f0d8d74",
@@ -112321,7 +111759,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u1had6m7teq0p7ihszbrgo3p": {
@@ -112337,7 +111774,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u2bk8zw1d96wkmp9x9nusao7": {
@@ -112354,7 +111790,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u2s8wjop7sy5md8imn14d3ws": {
@@ -112370,7 +111805,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u396cnpqxs1xe01j2mbmbkuk": {
@@ -112430,7 +111864,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d1be13a6315a18cb84cdd9ad",
@@ -112556,7 +111989,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u3m5n0fo0s8cs0jintsn1t34": {
@@ -112616,7 +112048,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "29b646dc977ecd19ac730761",
@@ -112745,7 +112176,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u4gcqmxkqlzteew40jyq1xcr": {
@@ -112761,7 +112191,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u5pp9894b8k2iu0hka5xu4ff": {
@@ -112777,7 +112206,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"interval": {
 					"intervalMs": 3000,
 					"lines": []
@@ -112797,7 +112225,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"u6f8nfxlr421w4oltuqcwak1": {
@@ -112858,7 +112285,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -112984,7 +112410,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1a09ce7dd38b493d40d3dff4",
@@ -113383,7 +112808,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ua2cxrewvf6ac80l94c2r1gp": {
@@ -113417,7 +112841,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"uhybtj1y0oy07iviwse3z6g8": {
@@ -113434,7 +112857,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ukt6m6vzfeqs7yc975ehr43r": {
@@ -113450,7 +112872,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ukvstecdnvrrxank4nzpm8gu": {
@@ -113474,7 +112895,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"um6md40p75sf1vq8owdf44s0": {
@@ -113490,7 +112910,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"umz6u56az3xyx4lhjt6doks1": {
@@ -113506,7 +112925,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"un47oknax3ax7w1s8w55wt8a": {
@@ -113566,7 +112984,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -113636,7 +113053,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"urnuqbnsf8mvhrmfkmk2j1wr": {
@@ -113652,7 +113068,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ut86h1zui7vfga8seugbdq9l": {
@@ -113668,7 +113083,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"uurlpe15tbpnz9so8x7sa04q": {
@@ -113729,7 +113143,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interval": {
 					"intervalMs": 12000,
 					"lines": [
@@ -113763,7 +113176,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"uvop7uk4l0waavpvsdn4sq4s": {
@@ -113780,7 +113192,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ux1w053dc1rqf1no8ki97t6y": {
@@ -113796,7 +113207,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"uzqahduourocjtce4y1r7151": {
@@ -113874,7 +113284,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 180000,
 					"lines": [
@@ -113987,7 +113396,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -114100,7 +113508,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "061d70c4c239694dd6f3d9f0",
@@ -114211,7 +113618,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"v2j3igkvypluldcg68tt9r6n": {
@@ -114271,7 +113677,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ecfeee40d32dea41c848dd01",
@@ -114433,7 +113838,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5617ed4f660f37ec59c60121",
@@ -115099,7 +114503,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"v47d89qazawx42lx2guuf4mi": {
@@ -115115,7 +114518,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"v5sxeahq65o819ksdm1hojpc": {
@@ -115131,7 +114533,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"v6ojyhhtmnsyfrm3sgfaqt4s": {
@@ -115148,7 +114549,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"v7itehpyrxop89t4hhpyz2z7": {
@@ -115235,7 +114635,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "19056590ce424028b681172d",
@@ -115917,7 +115316,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"v8nxhcswbkvei686ey3wfhcn": {
@@ -115933,7 +115331,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"v8s3nywgagskeef7i8bk14df": {
@@ -115949,7 +115346,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vc3wqh1psoi8q7qp3dngghgw": {
@@ -115966,7 +115362,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vcivubq9aqitet35qge1dje4": {
@@ -116026,7 +115421,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -116093,7 +115487,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vf9g88jjf78j8qip4625nzda": {
@@ -116109,7 +115502,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vhue4sj67wlczds0zze5x4mu": {
@@ -116143,7 +115535,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vj1wvy1x3rj5qawcfrgfbx8f": {
@@ -116159,7 +115550,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vjqeyewbljsxrjutdia90lor": {
@@ -116219,7 +115609,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "24f71ba3727d3720ae06b7cc",
@@ -116329,7 +115718,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vkcp4rovni6z09xnvzu17o5s": {
@@ -116345,7 +115733,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vkosa1yhqugr324q1q7fprqp": {
@@ -116361,7 +115748,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vksw9p7erelocgby14908eug": {
@@ -116421,7 +115807,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "96de2d8c208ca8ef6e25ddca",
@@ -116773,7 +116158,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vlqq4wwdsichj8pxxx4qlmm4": {
@@ -116833,7 +116217,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -117005,7 +116388,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"voy4jjx8yl1hvnmkcz84u2qc": {
@@ -117021,7 +116403,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vpn1a25j3wjc2rukkpoxohdl": {
@@ -117037,7 +116418,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vqf0in2ddckjmascje0twrid": {
@@ -117097,7 +116477,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5a375734428fed331db0e572",
@@ -117424,7 +116803,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bb45fb76c55268b4b615f5b5",
@@ -117565,7 +116943,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vw49h29jljsmh7cdl6n0um76": {
@@ -117582,7 +116959,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vwdxddcg2jguxo972y5sacft": {
@@ -117598,7 +116974,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"vz06xrqozq0pcvrgqooomns1": {
@@ -117614,7 +116989,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"w0isv214zpxid59666675odm": {
@@ -117674,7 +117048,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "a974fcf2a9018ac5e7cdf656",
@@ -118003,7 +117376,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"w4mzyjy195fve425a0oni17m": {
@@ -118081,7 +117453,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interval": {
 					"intervalMs": 800,
 					"lines": [
@@ -118114,7 +117485,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"w7qhnt71tos4x2htyuearpr5": {
@@ -118131,7 +117501,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"w991x2bd6yo20vbgmndlsl80": {
@@ -118146,7 +117515,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wb99wrgjc6hsndhkx62sch1t": {
@@ -118162,7 +117530,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wbuoo7yq4bqr54aep287hq6i": {
@@ -118240,7 +117607,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -118321,7 +117687,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wfoy08fyl6wsz3j4rjm7as6f": {
@@ -118337,7 +117702,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"whpqqn5mfazvpk8g43wpg1gl": {
@@ -118354,7 +117718,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wl5s2jkr5jf009rl3rglra5d": {
@@ -118370,7 +117733,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"woce6nyexj9cbwtnlyk78sfi": {
@@ -118448,7 +117810,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1ef992ca9df701eac1643980",
@@ -118637,7 +117998,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wrpozk2wucwi7kge6hx78p5u": {
@@ -118653,7 +118013,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wsp3d2z3qxz26y9val4t9a3n": {
@@ -118713,7 +118072,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "2d10b48aec53114a7701145c",
@@ -118806,7 +118164,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wts7lwt9v9bjyghnnc2jdgxk": {
@@ -118841,7 +118198,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wu0nj7vgpb0yaqkrpx1awdal": {
@@ -118857,7 +118213,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wybd7krdpbkl7jymdczotkmx": {
@@ -118873,7 +118228,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"wyhrb29r7pxsu51zeowewzwk": {
@@ -118933,7 +118287,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8427b48b65dfc38d1437d0cd",
@@ -119095,7 +118448,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "3a50bbadbebafb857b50d61e",
@@ -119447,7 +118799,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"x275aan79uwga3rdknvyo044": {
@@ -119507,7 +118858,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "557c21ee95f2ab5ba17c352a",
@@ -119617,7 +118967,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"x4em0v6um9xrztov4nx0xlu1": {
@@ -119633,7 +118982,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"x4zj5bimv72806z1w0fq1gcq": {
@@ -119649,7 +118997,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"x701lt7z3ms5tu79k5sd5ekz": {
@@ -119709,7 +119056,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d0bbda82b359fb0f45d623ca",
@@ -119853,7 +119199,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "7db4bc1b2a34440e2971cf91",
@@ -120077,7 +119422,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xc6qyeq7wv25uwr48qw6i0sl": {
@@ -120093,7 +119437,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xcjqxgxq5tx57pm1odhpwgm5": {
@@ -120110,7 +119453,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xdkwo6h8jngckdjface2ut3p": {
@@ -120126,7 +119468,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xdsuk2mnaddflbvksl59i2y3": {
@@ -120142,7 +119483,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xeieoo73rw6oqih0fokxg7bu": {
@@ -120202,7 +119542,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "0b87d52e0cf080b5920f56c9",
@@ -120339,7 +119678,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c65b5667ff18aa60b90904cb",
@@ -120432,7 +119770,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xlrs1ydj0c01xmg3a1ikzmjc": {
@@ -120519,7 +119856,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "d0a3aa93137a6bbab4fd7dcb",
@@ -120991,7 +120327,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xn96zqtiiywcsc17bztbfuim": {
@@ -121007,7 +120342,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xow69g9ib4v9wcnerelh746o": {
@@ -121024,7 +120358,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xpyhxvuzl9qydi2aebpnldw8": {
@@ -121084,7 +120417,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "c63b23a4a4c69104a9726ffe",
@@ -121238,7 +120570,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -121308,7 +120639,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xt0kdq8l14ychslboxgxwtvf": {
@@ -121386,7 +120716,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "ee9d2627c10afe5669541c0a",
@@ -121496,7 +120825,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xuk9jz3eaztl3ys1gqgv39bk": {
@@ -121513,7 +120841,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xw8n2tooyjtyys72m7ffo7jn": {
@@ -121529,7 +120856,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"xyz7dxp07e9f6buhwohp8r0s": {
@@ -121545,7 +120871,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"y04hfzfal292fmp1bmx2qg0m": {
@@ -121605,7 +120930,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "0c90592d3ec70833cf9299af",
@@ -121742,7 +121066,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "475fac8af3ced897b883a5a1",
@@ -121904,7 +121227,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "dfe3285ca94c3032c578f3e3",
@@ -122041,7 +121363,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bdc32906985c2471d22ca3ea",
@@ -122811,7 +122132,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ya63qhksbrj71vsq2u8i0rmz": {
@@ -122889,7 +122209,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "cd2fd078ef598c055ec6d732",
@@ -123028,7 +122347,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -123141,7 +122459,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "50a29ec7773f70122c0540ab",
@@ -123250,7 +122567,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yd6g5yarb418u1mmc22k0f8p": {
@@ -123310,7 +122626,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -123423,7 +122738,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "9b3faa913255390315d20ca2",
@@ -123740,7 +123054,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e828f201a4f6a5cfb85d3265",
@@ -123893,7 +123206,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -123962,7 +123274,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yjldbs3rmls7dm0zc22qg0tl": {
@@ -124022,7 +123333,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "428e7bef5e235e0fc87237a6",
@@ -124132,7 +123442,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yk17gfs0jqhvoe0qxsfvzwy6": {
@@ -124149,7 +123458,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yk2ajrlwcavbbnmw7mpvzub4": {
@@ -124209,7 +123517,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -124278,7 +123585,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ymd99j787n9gxlrtenymmcxv": {
@@ -124339,7 +123645,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "705520735a4dddb0dd7a5432",
@@ -124432,7 +123737,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ymow8emor1k0x0ch1pknoaz8": {
@@ -124510,7 +123814,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "741f01e27ceed468d2e3692d",
@@ -124664,7 +123967,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -124733,7 +124035,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ypngfgjz8lvirbv5zlnjg7ir": {
@@ -124793,7 +124094,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "90c210c1682d9b0c98954948",
@@ -124900,7 +124200,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yuqtle8xoe0a6vy11th5943w": {
@@ -124960,7 +124259,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "fa1e4015756ef804d55d0667",
@@ -125179,7 +124477,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "517afa2429cf2567f0b37962",
@@ -125273,7 +124570,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ywshgfkz8xiracc42eaq63s6": {
@@ -125290,7 +124586,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"ywziiy4sh7ip9z6mili7phqt": {
@@ -125350,7 +124645,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "bebec019a11fbb3c2291df45",
@@ -125459,7 +124753,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yylqmu1svqglue4atu420qm4": {
@@ -125476,7 +124769,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yysfssairwqs76mbrzi6ytf1": {
@@ -125492,7 +124784,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yyslxpmdcwfd7y9kx36tqets": {
@@ -125508,7 +124799,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yz8c97uf48eeqx3z9g0htfrb": {
@@ -125524,7 +124814,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"yzpqaz5h9k6ccp9gctkc1u7k": {
@@ -125540,7 +124829,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z067jnpufdf5whedbjjkwabb": {
@@ -125556,7 +124844,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z08fso8q9z1bcipm8yrsib57": {
@@ -125572,7 +124859,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z2l5q951tyv2b1gu442mgfnk": {
@@ -125589,7 +124875,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z32zc06591i25knzz2yz0he0": {
@@ -125606,7 +124891,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z5folgv59db1c220hyeu7tse": {
@@ -125622,7 +124906,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z5fw7l9ux2t5jjoutaziqrau": {
@@ -125682,7 +124965,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "1cc7ff4a41dc7004b063d97e",
@@ -125848,7 +125130,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z7vsmrpdfhhgppmm48tpftva": {
@@ -125864,7 +125145,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"z7zxei0oj4bfh3tpyynav04g": {
@@ -125924,7 +125204,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "0179a3f48f84814151895fa5",
@@ -126127,7 +125406,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "8189dec366511cfefef7ab6a",
@@ -126264,7 +125542,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "140cc7ff38972624c3501ec3",
@@ -126475,7 +125752,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"za8pcgp6nzizyb2dkdgxcvxb": {
@@ -126535,7 +125811,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -126961,7 +126236,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "e271e2a1c75927fff47c1746",
@@ -127673,7 +126947,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zha0cnqeh5pdjiug7bccmzw7": {
@@ -127689,7 +126962,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zhg9sl74arw89bpnhnr4rr52": {
@@ -127723,7 +126995,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zi197fywjmcxdlaa5chjgc19": {
@@ -127739,7 +127010,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zjf60j7mqd143q3qac2n4wrh": {
@@ -127755,7 +127025,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zkapql59vainsj257x47is5h": {
@@ -127779,7 +127048,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zkhok3eyg205ggu9kaz22loo": {
@@ -127796,7 +127064,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zl72r4e42l6ksj4ii10lo5eh": {
@@ -127928,7 +127195,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "dbb0ed68aa77dddfada33750",
@@ -128329,7 +127595,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zo3lsvdn9wam6cbk49x77h86": {
@@ -128345,7 +127610,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zojl8egm3z7vx5k01ufugjft": {
@@ -128360,7 +127624,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zpmziyw0887aj9l108ckmxod": {
@@ -128377,7 +127640,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zs2avlkede0oa77jd6mou7rd": {
@@ -128437,7 +127699,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "58085924e050a6f6bce2fdae",
@@ -128591,7 +127852,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -128660,7 +127920,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zsphlpeasn7zdjijechhq66l": {
@@ -128720,7 +127979,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "009ac3c421c1b0f7a8ca6af8",
@@ -128873,7 +128131,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 3000,
 					"lines": [
@@ -128986,7 +128243,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "5cb8941ac8b9302d7b6f6f98",
@@ -129127,7 +128383,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zvw7q6ohwlqbcp9j4uwuusb2": {
@@ -129259,7 +128514,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"interactions": [
 					{
 						"uid": "90171fd3a472076114081aec",
@@ -129703,7 +128957,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lifetime": {
 					"durationMs": 100,
 					"lines": [
@@ -129772,7 +129025,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zyu9rr1dxslparosgfuhp5lb": {
@@ -129788,7 +129040,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"zzvo8pwotvbs7ii0rw0e3keg": {
@@ -129804,7 +129055,6 @@
 				},
 				"ruleSets": [],
 				"conditions": [],
-				"influences": [],
 				"lines": []
 			},
 			"9cd73b85-494b-43af-9cf0-9e52f821f88a": {
@@ -129891,7 +129141,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"reactions": [
 					{
 						"uid": "0cacc36d-8432-447b-b6f9-c638d0302100",
@@ -130075,7 +129324,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lines": []
 			},
 			"2ae0b255-bbc3-4705-a321-6418b8e731be": {
@@ -130180,7 +129428,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -130314,7 +129561,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lines": []
 			},
 			"e0d092e6-7c58-4716-a1e1-9445cb5b6505": {
@@ -130374,7 +129620,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lines": []
 			},
 			"f759145e-dadd-4ddc-9d16-cd6701f4f428": {
@@ -130434,7 +129679,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"lines": []
 			},
 			"f668678f-613d-4178-a8f6-e4a4af5ad4e2": {
@@ -130494,7 +129738,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 4,
 					"lines": [
@@ -130603,7 +129846,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -130708,7 +129950,6 @@
 						]
 					}
 				],
-				"influences": [],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [

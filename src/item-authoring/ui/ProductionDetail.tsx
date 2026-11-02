@@ -11,7 +11,13 @@ import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 
 /** Only the optional capability creates manual work; unused local definitions remain independent. */
-export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
+export const ProductionDetail = ({
+	item,
+	selectedUid,
+}: {
+	readonly item: ItemSchema.Type;
+	readonly selectedUid?: string;
+}) => {
 	const project = useStudioProject();
 	const production = item.production;
 	if (production === undefined)
@@ -42,6 +48,11 @@ export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) =
 			</StudioRootCard>
 			<StudioCollectionSelector
 				dataUi="StudioProductionBindingsDetail"
+				key={`${item.uid}:${selectedUid ?? ""}`}
+				initialSelectedIndex={Math.max(
+					0,
+					production.lines.findIndex(({ uid }) => uid === selectedUid),
+				)}
 				label="Production"
 				navigationCard
 				count={production.lines.length}

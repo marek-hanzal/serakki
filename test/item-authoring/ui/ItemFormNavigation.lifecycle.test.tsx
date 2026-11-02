@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
-import { useParams } from "@tanstack/react-router";
+import { useParams, useSearch } from "@tanstack/react-router";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -12,6 +12,9 @@ import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 let current: useItemFormNavigation.Output;
 const Probe = () => {
 	const p = useStudioProject();
+	const search = useSearch({
+		strict: false,
+	});
 	const { itemUid, sectionId } = useParams({
 		strict: false,
 	});
@@ -22,6 +25,8 @@ const Probe = () => {
 		item: initialItem,
 		isNew: false,
 		sectionId: sectionId === "production" ? "production" : "identity",
+		productionUid: search.productionUid,
+		influenceUid: search.influenceUid,
 	});
 	return null;
 };
@@ -43,7 +48,9 @@ const useItemFn = () => {
 };
 it("preserves an own-publication Saved return and rejects held history return after replacement", async () => {
 	fixture = await createFixtureFn({
-		initialPath: pathFn(),
+		initialPath:
+			pathFn().replace("/identity", "/production") +
+			"?productionUid=second&influenceUid=shared",
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;
@@ -62,8 +69,20 @@ it("preserves an own-publication Saved return and rejects held history return af
 	);
 	await act(async () => old.onSavedFn(item));
 	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/view-a/items/water/detail/identity",
+		"/desktop/studio/view-a/items/water/detail/production",
 	);
+	expect(f.router.state.location.search).toMatchObject({
+		productionUid: "second",
+		influenceUid: "shared",
+	});
+	await f.navigateFn(
+		pathFn().replace("/identity", "/production") + "?productionUid=second&influenceUid=shared",
+	);
+	await act(async () => current.discardFn());
+	expect(f.router.state.location.search).toMatchObject({
+		productionUid: "second",
+		influenceUid: "shared",
+	});
 	await f.navigateFn(pathFn());
 	const gate = Promise.withResolvers<boolean>();
 	const heldFn = vi.fn();

@@ -42,20 +42,17 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						min: 0,
 						max: 10,
 						influences: [
-							"wind",
+							{
+								uid: "wind",
+								title: "Wind",
+								conditionUid: "condition:always",
+								modifier: {
+									type: "counter-adjustment",
+									bound: "max",
+									adjust: 1,
+								},
+							},
 						],
-					},
-				],
-				influences: [
-					{
-						uid: "wind",
-						title: "Wind",
-						conditionUid: "condition:always",
-						modifier: {
-							type: "counter-adjustment",
-							bound: "max",
-							adjust: 1,
-						},
 					},
 				],
 				ruleSets: constantConditions.ruleSets.map((set) =>
@@ -123,7 +120,18 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					lines: [
 						{
 							...constantProductionConditions,
-							uid: "first",
+							uid: "energy",
+							influences: [
+								{
+									uid: "wind",
+									title: "Wind duration",
+									conditionUid: "condition:always",
+									modifier: {
+										type: "duration-multiplier",
+										multiplier: 0.5,
+									},
+								},
+							],
 							lineUid: "shared",
 							runtimeMs: 100,
 						},
@@ -314,7 +322,10 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				params: [],
 				query: `SELECT r.owner_item_uid,r.counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
-			(SELECT count(*) FROM counter_influences ci JOIN influences i ON i.owner_item_uid=ci.owner_item_uid AND i.uid=ci.influence_uid) AS bound_influences
+			(SELECT count(*) FROM counters ci JOIN influences i ON i.consumer_type='counter' AND i.owner_item_uid=ci.owner_item_uid AND i.consumer_uid=ci.uid) AS bound_influences,
+			(SELECT count(*) FROM influences WHERE owner_item_uid='A' AND consumer_uid='energy' AND uid='wind') AS inline_occurrences,
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind') AS bound_source,
+			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind') AS duration_source
 			FROM counter_rules r JOIN counters c ON c.owner_item_uid=r.counter_owner_item_uid AND c.uid=r.counter_uid`,
 			}),
 		);
@@ -327,6 +338,24 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			maximum: 5,
 			minimum_inclusive: 0,
 			bound_influences: 1,
+			inline_occurrences: 2,
+			bound_source: JSON.stringify([
+				"items",
+				"A",
+				"counters",
+				0,
+				"influences",
+				0,
+			]),
+			duration_source: JSON.stringify([
+				"items",
+				"A",
+				"production",
+				"lines",
+				0,
+				"influences",
+				0,
+			]),
 		});
 		const reactions = await Effect.runPromise(
 			owner.handleFx({

@@ -131,14 +131,6 @@ export const ItemDiagnostics = ({ itemUid }: { readonly itemUid: string }) => {
 																counterUid: definitionUid,
 															}),
 														)
-														.with(
-															{
-																section: "influences",
-															},
-															({ definitionUid }) => ({
-																influenceUid: definitionUid,
-															}),
-														)
 														.otherwise(() => ({})),
 												}}
 												className="justify-self-start text-left"

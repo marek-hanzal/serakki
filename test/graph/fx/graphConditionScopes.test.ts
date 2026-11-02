@@ -1,3 +1,4 @@
+import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
@@ -18,17 +19,6 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const config = configFn(
 		{
 			owner: itemFn("owner", {
-				influences: [
-					{
-						uid: "wind",
-						title: "Wind",
-						conditionUid: "global",
-						modifier: {
-							type: "duration-adjustment",
-							adjustMs: 500,
-						},
-					},
-				],
 				ruleSets: [
 					...constantConditions.ruleSets,
 					{
@@ -78,7 +68,15 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 							runtimeMs: 30000,
 							show: "local",
 							influences: [
-								"wind",
+								{
+									uid: "wind",
+									title: "Wind",
+									conditionUid: "global",
+									modifier: {
+										type: "duration-adjustment",
+										adjustMs: 500,
+									},
+								},
 							],
 						},
 					],
@@ -250,8 +248,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
 		"Influence 1: Wind [" +
 			JSON.stringify(
-				readGraphLogicIdFn({
-					kind: "influence",
+				readGraphInfluenceIdFn({
+					consumer: {
+						type: "production",
+						uid: "production:produce",
+					},
 					ownerItemUid: "owner",
 					uid: "wind",
 				}),
@@ -262,8 +263,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const bound = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "operations",
-			participant: readGraphLogicIdFn({
-				kind: "influence",
+			participant: readGraphInfluenceIdFn({
+				consumer: {
+					type: "production",
+					uid: "production:produce",
+				},
 				ownerItemUid: "owner",
 				uid: "wind",
 			}),
@@ -279,8 +283,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	]);
 	expect(bound.matches).toMatchObject([
 		{
-			nodeId: readGraphLogicIdFn({
-				kind: "influence",
+			nodeId: readGraphInfluenceIdFn({
+				consumer: {
+					type: "production",
+					uid: "production:produce",
+				},
 				ownerItemUid: "owner",
 				uid: "wind",
 			}),
@@ -294,8 +301,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const influenceFlow = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "flow",
-			from: readGraphLogicIdFn({
-				kind: "influence",
+			from: readGraphInfluenceIdFn({
+				consumer: {
+					type: "production",
+					uid: "production:produce",
+				},
 				ownerItemUid: "owner",
 				uid: "wind",
 			}),

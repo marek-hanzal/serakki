@@ -108,8 +108,7 @@ const logic = {
 			],
 		},
 	],
-	influences: [],
-} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions" | "influences">;
+} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
 
 const items = {
 	[ItemUid.axe]: {

@@ -31,8 +31,7 @@ export namespace readItemDiagnosticsFn {
 			| "lines"
 			| "conditions"
 			| "rulesets"
-			| "counters"
-			| "influences";
+			| "counters";
 		readonly definitionUid?: string;
 		readonly label: string;
 		/** RFC 6901 pointer into the canonical project configuration. */
@@ -316,17 +315,10 @@ const readPaymentFindingsFn = (
 const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Finding[] => {
 	const findings: readItemDiagnosticsFn.Finding[] = [];
 	for (const [counterIndex, counter] of (item.counters ?? []).entries()) {
-		const influences = (counter.influences ?? []).flatMap((uid) => {
-			const index = item.influences.findIndex((influence) => influence.uid === uid);
-			return index < 0
-				? []
-				: [
-						{
-							influence: item.influences[index],
-							index,
-						},
-					];
-		});
+		const influences = (counter.influences ?? []).map((influence, index) => ({
+			influence,
+			index,
+		}));
 		const conditionUids = [
 			...new Set(influences.map(({ influence }) => influence.conditionUid)),
 		].sort();
@@ -398,13 +390,15 @@ const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Find
 					...selected.map(({ influence, index }) =>
 						readSourceFn(
 							item,
-							"influences",
+							"counters",
 							`Influence ${influence.title} (${influence.uid}): ${readInfluenceChangeLabelFn(influence.modifier)}`,
 							[
+								"counters",
+								counterIndex,
 								"influences",
 								index,
 							],
-							influence.uid,
+							counter.uid,
 						),
 					),
 					...conditionSources,

@@ -80,17 +80,6 @@ it("transfers a Line between Items against the final candidate with one commit, 
 				],
 			},
 		],
-		influences: [
-			{
-				uid: "local-speed",
-				title: "Local speed",
-				conditionUid: "local-ready",
-				modifier: {
-					type: "duration-multiplier",
-					multiplier: 0.5,
-				},
-			},
-		],
 	};
 	const lines = config.items.forge.lines.map((line) => ({
 		...line,
@@ -103,7 +92,15 @@ it("transfers a Line between Items against the final candidate with one commit, 
 		lines: originalProduction.lines.map((line) => ({
 			...line,
 			influences: [
-				"local-speed",
+				{
+					uid: "local-speed",
+					title: "Local speed",
+					conditionUid: "local-ready",
+					modifier: {
+						type: "duration-multiplier",
+						multiplier: 0.5,
+					},
+				},
 			],
 		})),
 	};

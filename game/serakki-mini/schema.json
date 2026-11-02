@@ -3795,17 +3795,6 @@
 						"$ref": "urn:serakki:schema:project#/$defs/ConditionSchema"
 					}
 				},
-				"influences": {
-					"default": [],
-					"description": "This Item's changes gated by its own Conditions.",
-					"x-serakki-canonical-validation": [
-						"unique-item-influence-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
-					}
-				},
 				"interactions": {
 					"description": "Ordered Apply and Receive rules. First matching Apply on the source wins, then first matching Receive on the target. Apply Any shadows every Receive. A selected rejection never tries another rule or Swap.",
 					"type": "array",
@@ -4042,10 +4031,10 @@
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
 				"influences": {
-					"description": "Ordered Item-local Influences changing this Counter's existing minimum or maximum.",
+					"description": "Ordered inline Influences changing this Counter's existing minimum or maximum.",
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
 					}
 				}
 			},
@@ -4077,7 +4066,7 @@
 			"type": "object",
 			"properties": {
 				"uid": {
-					"description": "Immutable Influence UID, unique within its owning Item.",
+					"description": "Immutable Influence UID, unique within its owning Production or Counter.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"title": {
@@ -4188,7 +4177,7 @@
 				"modifier"
 			],
 			"additionalProperties": false,
-			"description": "An Item-local named Influence with one local Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay."
+			"description": "A conditional change embedded in one Production or Counter. Its Condition belongs to the containing Item; its consumer accepts compatible change types and supplies the required context."
 		},
 		"InteractionSchema": {
 			"type": "object",
@@ -4276,10 +4265,10 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"influences": {
-					"description": "Ordered unique duration Influences evaluated when this Production starts.",
+					"description": "Ordered inline duration Influences evaluated when this Production starts.",
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
 					},
 					"uniqueItems": true
 				}

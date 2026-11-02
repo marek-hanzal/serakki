@@ -6,7 +6,7 @@ import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { ProductionBadges } from "~/production-authoring/ui/ProductionBadges";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
-import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
+import { InfluenceSummary } from "~/influence/ui/InfluenceSummary";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { FactList } from "~/ui/ui/FactList";
 import { Fact } from "~/ui/ui/Fact";
@@ -68,29 +68,13 @@ export const ProductionBindingDetail = ({
 						}
 					/>
 				</FactList>
-				{(production.influences?.length ?? 0) === 0 ? null : (
-					<FactList columns={1}>
-						<Fact
-							label="Influences"
-							value={
-								<div className="grid gap-2">
-									{production.influences?.map((influenceUid) => {
-										const influence = item.influences.find(
-											({ uid }) => uid === influenceUid,
-										);
-										return (
-											<span key={influenceUid}>
-												{influence === undefined
-													? "Influence not found."
-													: `${influence.title} — ${readInfluenceChangeLabelFn(influence.modifier)}`}
-											</span>
-										);
-									})}
-								</div>
-							}
-						/>
-					</FactList>
-				)}
+				{production.influences?.map((influence) => (
+					<InfluenceSummary
+						key={influence.uid}
+						item={item}
+						influence={influence}
+					/>
+				))}
 			</StudioRootCard>
 			{line === undefined ? null : (
 				<ProductionLineDetail

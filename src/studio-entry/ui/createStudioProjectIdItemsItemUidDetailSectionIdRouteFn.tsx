@@ -14,6 +14,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 		readonly counterUid?: string;
 		readonly reactionUid?: string;
 		readonly influenceUid?: string;
+		readonly productionUid?: string;
 		readonly interaction?: number;
 		readonly filter?: ItemConnectionFilterSchema.Type;
 	}
@@ -30,6 +31,10 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 			influenceUid:
 				typeof search.influenceUid === "string" && search.influenceUid.length > 0
 					? search.influenceUid
+					: undefined,
+			productionUid:
+				typeof search.productionUid === "string" && search.productionUid.length > 0
+					? search.productionUid
 					: undefined,
 			counterUid:
 				typeof search.counterUid === "string" && search.counterUid.length > 0

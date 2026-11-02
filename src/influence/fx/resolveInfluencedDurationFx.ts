@@ -5,6 +5,7 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
+import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { evaluateInfluenceFx } from "~/influence/fx/evaluateInfluenceFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
@@ -12,7 +13,7 @@ export namespace resolveInfluencedDurationFx {
 	export interface Props {
 		readonly durationMs: TimeSchema.Type;
 		readonly definitions: evaluateInfluenceFx.Props["definitions"];
-		readonly influenceUids: readonly IdSchema.Type[];
+		readonly influences: readonly InfluenceSchema.Type[];
 		readonly runtime: RuntimeSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly origin?: BoardLocationSchema.Type;
@@ -73,17 +74,17 @@ const resolveDurationFn = (
 export const resolveInfluencedDurationFx = Effect.fnUntraced(function* ({
 	durationMs,
 	definitions,
-	influenceUids,
+	influences,
 	runtime,
 	contextRuntime,
 	origin,
 	subjectItemId,
 	subject,
 }: resolveInfluencedDurationFx.Props) {
-	if (influenceUids.length === 0) return durationMs;
-	const influences = yield* Effect.forEach(influenceUids, (influenceUid) =>
+	if (influences.length === 0) return durationMs;
+	const evaluated = yield* Effect.forEach(influences, (influence) =>
 		evaluateInfluenceFx({
-			influenceUid,
+			influence,
 			contextRuntime,
 			subject,
 			definitions,
@@ -95,5 +96,5 @@ export const resolveInfluencedDurationFx = Effect.fnUntraced(function* ({
 			read: Effect.succeed(runtime),
 		}),
 	);
-	return resolveDurationFn(durationMs, influences);
+	return resolveDurationFn(durationMs, evaluated);
 });

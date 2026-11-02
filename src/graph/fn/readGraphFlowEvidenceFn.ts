@@ -1,3 +1,4 @@
+import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
@@ -148,17 +149,22 @@ export const readGraphFlowEvidenceFn = (
 							}),
 						)}`,
 				),
-				...(execution?.influences ?? []).map(
-					(uid, index) =>
-						`Influence ${index + 1}: ${labelFn(
-							nodes,
-							readGraphLogicIdFn({
-								kind: "influence",
-								ownerItemUid: operation.owner.slice("item:".length),
-								uid,
-							}),
-						)}`,
-				),
+				...(execution === undefined
+					? []
+					: (execution.influences ?? []).map(
+							(influence, index) =>
+								`Influence ${index + 1}: ${labelFn(
+									nodes,
+									readGraphInfluenceIdFn({
+										ownerItemUid: operation.owner.slice("item:".length),
+										consumer: {
+											type: "production",
+											uid: execution.sourceUid,
+										},
+										uid: influence.uid,
+									}),
+								)}`,
+						)),
 				...data.input.map((input, index) =>
 					match(input)
 						.with(

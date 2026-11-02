@@ -1,3 +1,5 @@
+import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
+import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { constantProductionConditions } from "~test/condition/support/constantConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -62,15 +64,24 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						],
 					},
 				],
-				influences: [
+				counters: [
 					{
-						uid: "warmth",
-						title: "Warmth",
-						conditionUid: "available",
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: 0.5,
-						},
+						uid: "capacity",
+						title: "Capacity",
+						initial: 0,
+						max: 10,
+						influences: [
+							{
+								uid: "warmth",
+								title: "Warmth",
+								conditionUid: "available",
+								modifier: {
+									type: "counter-multiplier",
+									bound: "max",
+									multiplier: 0.5,
+								},
+							},
+						],
 					},
 				],
 			}),
@@ -99,15 +110,24 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						],
 					},
 				],
-				influences: [
+				counters: [
 					{
-						uid: "warmth",
-						title: "B warmth",
-						conditionUid: "available",
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: 2,
-						},
+						uid: "capacity",
+						title: "Capacity",
+						initial: 0,
+						max: 10,
+						influences: [
+							{
+								uid: "warmth",
+								title: "B warmth",
+								conditionUid: "available",
+								modifier: {
+									type: "counter-multiplier",
+									bound: "max",
+									multiplier: 2,
+								},
+							},
+						],
 					},
 				],
 			}),
@@ -118,10 +138,10 @@ it("keeps reusable logic as structural occurrences with independent negation and
 	const logic = facts.edges.filter(
 		(edge) =>
 			[
-				"ruleSets",
-				"conditions",
-				"influences",
-			].includes(String(edge.source[2])) &&
+				"rule-reference",
+				"condition-ruleset",
+				"influence-condition",
+			].includes(edge.kind) &&
 			edge.source[0] === "items" &&
 			edge.source[1] === "A",
 	);
@@ -203,8 +223,11 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				not: true,
 			},
 			{
-				from: readGraphLogicIdFn({
-					kind: "influence",
+				from: readGraphInfluenceIdFn({
+					consumer: {
+						type: "counter",
+						uid: "capacity",
+					},
 					ownerItemUid: "A",
 					uid: "warmth",
 				}),
@@ -217,6 +240,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				source: [
 					"items",
 					"A",
+					"counters",
+					0,
 					"influences",
 					0,
 					"conditionUid",
@@ -246,8 +271,11 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				title: "Available",
 			}),
 			expect.objectContaining({
-				id: readGraphLogicIdFn({
-					kind: "influence",
+				id: readGraphInfluenceIdFn({
+					consumer: {
+						type: "counter",
+						uid: "capacity",
+					},
 					ownerItemUid: "A",
 					uid: "warmth",
 				}),
@@ -795,30 +823,29 @@ it("retains unresolved authoring references and self output without importing ru
 it("scopes punctuation-containing identities and keeps line relation identity across reorder", () => {
 	const a = 'A:line:["L"]';
 	const l = "L:outcome:[0]";
+	const influences: InfluenceSchema.Type[] = [
+		{
+			uid: "wind",
+			title: "Wind",
+			conditionUid: "condition:always",
+			modifier: {
+				type: "duration-multiplier",
+				multiplier: 0.5,
+			},
+		},
+		{
+			uid: "rain",
+			title: "Rain",
+			conditionUid: "condition:always",
+			modifier: {
+				type: "duration-adjustment",
+				adjustMs: 500,
+			},
+		},
+	];
 	const config = configFn(
 		{
 			[a]: itemFn(a, {
-				influences: [
-					{
-						uid: "wind",
-						title: "Wind",
-						conditionUid: "condition:always",
-						modifier: {
-							type: "duration-multiplier",
-							multiplier: 0.5,
-						},
-					},
-					{
-						uid: "rain",
-						title: "Rain",
-						conditionUid: "condition:always",
-						modifier: {
-							type: "duration-adjustment",
-							adjustMs: 500,
-						},
-					},
-				],
-
 				lines: [
 					lineFn(l, {
 						outcome: outputFn("B"),
@@ -898,10 +925,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				runtimeMs: 1000,
 				default: true,
 				ui: "default",
-				influences: [
-					"wind",
-					"rain",
-				],
+				influences,
 			},
 			{
 				...constantProductionConditions,
@@ -910,6 +934,15 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				runtimeMs: 2000,
 				default: false,
 				ui: "default",
+				influences: [
+					{
+						...influences[0],
+						modifier: {
+							type: "duration-multiplier",
+							multiplier: 2,
+						},
+					},
+				],
 			},
 		],
 	};
@@ -922,14 +955,17 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	]);
 
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
+	expect(
+		before.nodes.filter(
+			(node) =>
+				node.ownerItemUid === a && node.kind === "influence" && node.localUid === "wind",
+		),
+	).toHaveLength(2);
 	const reordered = configFn(
 		{
 			...config.items,
 			[a]: {
 				...config.items[a],
-				influences: [
-					...config.items[a]!.influences,
-				].reverse(),
 				reactions: [
 					...config.items[a]!.reactions!,
 				]
@@ -947,7 +983,17 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 					...config.items[a]!.production!,
 					lines: [
 						...config.items[a]!.production!.lines,
-					].reverse(),
+					]
+						.reverse()
+						.map((production) => ({
+							...production,
+							influences:
+								production.influences === undefined
+									? undefined
+									: [
+											...production.influences,
+										].reverse(),
+						})),
 				},
 			},
 		},
@@ -1064,8 +1110,11 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		after.nodes.find(
 			({ id }) =>
 				id ===
-				readGraphLogicIdFn({
-					kind: "influence",
+				readGraphInfluenceIdFn({
+					consumer: {
+						type: "production",
+						uid: boundUid,
+					},
 					ownerItemUid: a,
 					uid: "wind",
 				}),
@@ -1073,6 +1122,9 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	).toEqual([
 		"items",
 		a,
+		"production",
+		"lines",
+		1,
 		"influences",
 		1,
 	]);
@@ -1133,8 +1185,11 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	);
 	expect(influence).toMatchObject({
 		from: `item:${a}`,
-		to: readGraphLogicIdFn({
-			kind: "influence",
+		to: readGraphInfluenceIdFn({
+			consumer: {
+				type: "production",
+				uid: boundUid,
+			},
 			ownerItemUid: a,
 			uid: "rain",
 		}),
@@ -1148,7 +1203,14 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			1,
 		],
 	});
-	expect(after.edges.find((edge) => edge.id === influence?.id)).toMatchObject({
+	expect(
+		after.edges.find(
+			(edge) =>
+				edge.kind === "line-influence" &&
+				edge.to === influence?.to &&
+				edge.operationId === influence?.operationId,
+		),
+	).toMatchObject({
 		source: [
 			"items",
 			a,
@@ -1156,7 +1218,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			"lines",
 			1,
 			"influences",
-			1,
+			0,
 		],
 	});
 	expect(
@@ -1165,8 +1227,11 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		),
 	).toMatchObject([
 		{
-			nodeId: readGraphLogicIdFn({
-				kind: "influence",
+			nodeId: readGraphInfluenceIdFn({
+				consumer: {
+					type: "production",
+					uid: boundUid,
+				},
 				ownerItemUid: a,
 				uid: "rain",
 			}),

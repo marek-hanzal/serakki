@@ -20,7 +20,6 @@ export const createDraftFn = ({
 			: materials.find(({ artworkUid }) => artworkUid === sourceArtworkUid);
 	return {
 		...createConstantConditionDefinitionsFn(),
-		influences: [],
 		uid,
 		title: "",
 		ui: "simple-production",

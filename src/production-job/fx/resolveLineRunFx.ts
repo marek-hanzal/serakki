@@ -84,7 +84,7 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	const runtimeMs = yield* resolveInfluencedDurationFx({
 		definitions: owner.item,
 		durationMs: line.runtimeMs,
-		influenceUids: line.influences ?? [],
+		influences: line.influences ?? [],
 		contextRuntime: runtime,
 		runtime: conditionRuntime ?? runtime,
 		origin: conditionOrigin ?? owner.location,

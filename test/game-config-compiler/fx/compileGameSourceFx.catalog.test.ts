@@ -69,17 +69,40 @@ describe("compiled Item catalog admission", () => {
 					],
 				},
 			],
-			influences: [
+			lines: [
 				{
-					uid: "water-assistance",
-					title: "Water assistance",
-					conditionUid: "water-ready",
-					modifier: {
-						type: "duration-adjustment",
-						adjustMs: -500,
-					},
+					uid: "assist",
+					title: "Assist",
+					input: [],
+					enable: "water-ready",
+					disable: "water-ready",
 				},
 			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "assist",
+						lineUid: "assist",
+						runtimeMs: 1000,
+						default: false,
+						ui: "default",
+						show: "water-ready",
+						hide: "water-ready",
+						influences: [
+							{
+								uid: "water-assistance",
+								title: "Water assistance",
+								conditionUid: "water-ready",
+								modifier: {
+									type: "duration-adjustment",
+									adjustMs: -500,
+								},
+							},
+						],
+					},
+				],
+			},
 		};
 		const source = createRootSource({
 			items: {
@@ -91,7 +114,9 @@ describe("compiled Item catalog admission", () => {
 		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
 		expect(config.items.owner.ruleSets).toEqual(owner.ruleSets);
 		expect(config.items.owner.conditions).toEqual(owner.conditions);
-		expect(config.items.owner.influences).toEqual(owner.influences);
+		expect(config.items.owner.production?.lines[0].influences).toEqual(
+			owner.production.lines[0].influences,
+		);
 		expect(compilation.provenance).toMatchObject({
 			items: {
 				owner: source.path,

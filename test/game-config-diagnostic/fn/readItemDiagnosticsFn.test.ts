@@ -1,3 +1,4 @@
+import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -308,7 +309,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 
 it("uses canonical bounds for linked-Condition and combined witnesses without claiming activation reachability or warning on valid bound changes", () => {
 	const base = createJobTestConfig();
-	const counterFn = (uid: string, influences: string[]) => ({
+	const counterFn = (uid: string, influences: InfluenceSchema.Type[]) => ({
 		uid,
 		title: uid,
 		initial: 0,
@@ -321,7 +322,7 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 		conditionUid: string,
 		bound: "min" | "max",
 		adjust: number,
-	) => ({
+	): InfluenceSchema.Type => ({
 		uid,
 		title: uid,
 		conditionUid,
@@ -371,26 +372,19 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 		],
 		counters: [
 			counterFn("hazard", [
-				"bad",
+				influenceFn("bad", "night", "min", 11),
 			]),
 			counterFn("control", [
-				"safe",
+				influenceFn("safe", "night", "min", 2),
 			]),
 			counterFn("combined", [
-				"first",
-				"second",
+				influenceFn("first", "night", "min", 6),
+				influenceFn("second", "day", "min", 6),
 			]),
 			counterFn("linked", [
-				"bad",
-				"protect",
+				influenceFn("bad", "night", "min", 11),
+				influenceFn("protect", "night", "max", 11),
 			]),
-		],
-		influences: [
-			influenceFn("bad", "night", "min", 11),
-			influenceFn("safe", "night", "min", 2),
-			influenceFn("first", "night", "min", 6),
-			influenceFn("second", "day", "min", 6),
-			influenceFn("protect", "night", "max", 11),
 		],
 	});
 	const config = prepareGameConfigFn({
@@ -414,8 +408,19 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 		report?.findings.every(({ evidence }) => evidence.includes("assignment impossible")),
 	).toBe(true);
 	expect(
-		report?.findings[0]?.sources.filter(({ section }) => section === "influences"),
-	).toHaveLength(2);
+		report?.findings[0]?.sources.filter(({ path }) => path.includes("/influences/")),
+	).toEqual([
+		expect.objectContaining({
+			section: "counters",
+			definitionUid: "combined",
+			path: "/items/forge/counters/2/influences/0",
+		}),
+		expect.objectContaining({
+			section: "counters",
+			definitionUid: "combined",
+			path: "/items/forge/counters/2/influences/1",
+		}),
+	]);
 	expect(report?.coverage.join(" ")).toContain("Other activation combinations");
 	const changed = prepareGameConfigFn({
 		...base,

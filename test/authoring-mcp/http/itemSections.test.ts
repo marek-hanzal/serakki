@@ -138,6 +138,15 @@ it("admits forward local references and removes bindings plus definitions in one
 	const original = before.config.itemById.get("forge");
 	const production = original?.production?.lines[0];
 	if (production === undefined) throw new Error("Missing Production.");
+	const speed = {
+		uid: "speed",
+		title: "Speed",
+		conditionUid: "ready",
+		modifier: {
+			type: "duration-multiplier",
+			multiplier: 0.5,
+		},
+	};
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
 		{
@@ -152,21 +161,8 @@ it("admits forward local references and removes bindings plus definitions in one
 				...production,
 				default: true,
 				influences: [
-					"speed",
+					speed,
 				],
-			},
-		},
-		{
-			operation: "create",
-			section: "influences",
-			value: {
-				uid: "speed",
-				title: "Speed",
-				conditionUid: "ready",
-				modifier: {
-					type: "duration-multiplier",
-					multiplier: 0.5,
-				},
 			},
 		},
 		{
@@ -239,7 +235,7 @@ it("admits forward local references and removes bindings plus definitions in one
 					...production,
 					default: true,
 					influences: [
-						"speed",
+						speed,
 					],
 				},
 			],
@@ -287,7 +283,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			...production,
 			default: true,
 			influences: [
-				"speed",
+				speed,
 			],
 		},
 	});
@@ -302,11 +298,6 @@ it("admits forward local references and removes bindings plus definitions in one
 				operation: "delete",
 				section: "conditions",
 				uid: "ready",
-			},
-			{
-				operation: "delete",
-				section: "influences",
-				uid: "speed",
 			},
 			{
 				operation: "delete",
@@ -369,6 +360,16 @@ it("admits forward local references and removes bindings plus definitions in one
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {
 	const { before, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	const bounds = {
+		uid: "bounds",
+		title: "Bounds",
+		conditionUid: "condition:always",
+		modifier: {
+			type: "counter-adjustment",
+			bound: "max",
+			adjust: 1,
+		},
+	};
 	const invalidBatches = [
 		[
 			{
@@ -449,26 +450,12 @@ it("rejects invalid final references, capability violations, bounds, identity an
 		],
 		[
 			{
-				operation: "create",
-				section: "influences",
-				value: {
-					uid: "bounds",
-					title: "Bounds",
-					conditionUid: "condition:always",
-					modifier: {
-						type: "counter-adjustment",
-						bound: "max",
-						adjust: 1,
-					},
-				},
-			},
-			{
 				operation: "replace",
 				section: "counters",
 				value: {
 					...counter,
 					influences: [
-						"bounds",
+						bounds,
 					],
 				},
 			},
@@ -478,7 +465,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				value: {
 					...before.config.itemById.get("forge")?.production?.lines[0],
 					influences: [
-						"bounds",
+						bounds,
 					],
 				},
 			},

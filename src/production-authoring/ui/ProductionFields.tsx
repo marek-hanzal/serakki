@@ -5,7 +5,7 @@ import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
-import { InfluenceBindingsControl } from "~/influence/ui/InfluenceBindingsControl";
+import { InfluenceCollectionControl } from "~/influence/ui/InfluenceCollectionControl";
 import { LineReferenceControl } from "~/production-authoring/ui/LineReferenceControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
@@ -179,14 +179,14 @@ export const ProductionFields = StudioForm.withFieldGroup({
 					description={
 						<Markdown>
 							{
-								"Use **+** to assign a shared Influence. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts. Removing an assignment keeps its shared definition.\n\nCreate and edit definitions in this Item’s **Influences** section."
+								"Use **+** to add a duration change to this Production. Its Condition comes from this Item. Active multipliers combine first, followed by fixed time changes. The result is captured when a job starts."
 							}
 						</Markdown>
 					}
 				/>
 				<group.AppField name="influences">
 					{(field) => (
-						<InfluenceBindingsControl
+						<InfluenceCollectionControl
 							consumer={{
 								type: "duration",
 							}}

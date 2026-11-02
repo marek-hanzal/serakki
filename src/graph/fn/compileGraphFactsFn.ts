@@ -1,3 +1,5 @@
+import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
+import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
@@ -329,7 +331,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 			.exhaustive();
 	const logicNodeFn = (
-		kind: "ruleset" | "condition" | "influence" | "counter",
+		kind: "ruleset" | "condition" | "counter",
 		ownerUid: string,
 		uid: string,
 		source: Source,
@@ -352,7 +354,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const field = {
 			ruleset: "ruleSets",
 			condition: "conditions",
-			influence: "influences",
 			counter: "counters",
 		}[kind];
 		const item = ownerKind === "item" ? config.itemById.get(ownerUid) : undefined;
@@ -360,7 +361,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const entries = match(kind)
 			.with("ruleset", () => definition?.ruleSets)
 			.with("condition", () => definition?.conditions)
-			.with("influence", () => item?.influences)
 			.with("counter", () => item?.counters)
 			.exhaustive();
 		const index = entries?.findIndex((entry) => entry.uid === uid) ?? -1;
@@ -432,6 +432,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...source.slice(executionRoot.length),
 			];
 
+		// Embedded changes retain identity when either the consumer or its Influence list moves.
+		if (kind === "influence-condition")
+			localSource = [
+				from,
+				"conditionUid",
+			];
+		if (kind === "line-influence" || kind === "counter-influence")
+			localSource = [
+				to,
+			];
+
 		edges.push({
 			id: JSON.stringify([
 				operationId ?? "config",
@@ -463,6 +474,40 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			operationId,
 			annotations,
 		});
+	};
+
+	const influenceNodeFn = (
+		ownerItemUid: string,
+		consumer: NonNullable<GraphNode["influenceConsumer"]>,
+		influence: InfluenceSchema.Type,
+		source: Source,
+	): string => {
+		const id = readGraphInfluenceIdFn({
+			ownerItemUid,
+			consumer,
+			uid: influence.uid,
+		});
+		nodes.set(id, {
+			id,
+			kind: "influence",
+			title: influence.title,
+			ownerItemUid,
+			localUid: influence.uid,
+			influenceConsumer: consumer,
+			missing: false,
+			source,
+		});
+		const conditionSource = [
+			...source,
+			"conditionUid",
+		];
+		edgeFn(
+			id,
+			logicNodeFn("condition", ownerItemUid, influence.conditionUid, conditionSource),
+			"influence-condition",
+			conditionSource,
+		);
+		return id;
 	};
 
 	const destinationNodeFn = (destination: SpaceDestinationSchema.Type) => {
@@ -1385,7 +1430,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				);
 			}
 
-		for (const [influenceIndex, influenceUid] of (execution?.influences ?? []).entries()) {
+		for (const [influenceIndex, influence] of (execution?.influences ?? []).entries()) {
+			if (execution === undefined) continue;
 			const influenceSource = [
 				...(executionSource ?? source),
 				"influences",
@@ -1393,7 +1439,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			edgeFn(
 				owner,
-				logicNodeFn("influence", definition.uid, influenceUid, influenceSource),
+				influenceNodeFn(
+					definition.uid,
+					{
+						type: "production",
+						uid: execution.sourceUid,
+					},
+					influence,
+					influenceSource,
+				),
 				"line-influence",
 				influenceSource,
 				id,
@@ -1539,7 +1593,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			const counterNode = logicNodeFn("counter", definition.uid, counter.uid, source);
 			edgeFn(`item:${definition.uid}`, counterNode, "item-counter", source);
-			for (const [influenceIndex, influenceUid] of (counter.influences ?? []).entries()) {
+			for (const [influenceIndex, influence] of (counter.influences ?? []).entries()) {
 				const referenceSource = [
 					...source,
 					"influences",
@@ -1547,7 +1601,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				];
 				edgeFn(
 					counterNode,
-					logicNodeFn("influence", definition.uid, influenceUid, referenceSource),
+					influenceNodeFn(
+						definition.uid,
+						{
+							type: "counter",
+							uid: counter.uid,
+						},
+						influence,
+						referenceSource,
+					),
 					"counter-influence",
 					referenceSource,
 					undefined,
@@ -1812,25 +1874,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					},
 				);
 			}
-		}
-		for (const [index, influence] of (authoredItem?.influences ?? []).entries()) {
-			const owner = logicNodeFn("influence", definition.uid, influence.uid, [
-				...base,
-				"influences",
-				index,
-			]);
-			const source = [
-				...base,
-				"influences",
-				index,
-				"conditionUid",
-			];
-			edgeFn(
-				owner,
-				logicNodeFn("condition", definition.uid, influence.conditionUid, source),
-				"influence-condition",
-				source,
-			);
 		}
 	};
 	for (const key of Array.from(config.itemById.keys()).sort())

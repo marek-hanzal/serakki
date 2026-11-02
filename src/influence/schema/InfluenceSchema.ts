@@ -7,7 +7,9 @@ import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 /** A named Condition-gated change; each consumer owns compatible types and application. */
 export const InfluenceSchema = z
 	.object({
-		uid: IdSchema.describe("Immutable Influence UID, unique within its owning Item."),
+		uid: IdSchema.describe(
+			"Immutable Influence UID, unique within its owning Production or Counter.",
+		),
 		title: TitleSchema,
 		conditionUid: IdSchema,
 		modifier: z.discriminatedUnion(
@@ -63,7 +65,7 @@ export const InfluenceSchema = z
 	.meta({
 		id: "InfluenceSchema",
 		description:
-			"An Item-local named Influence with one local Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay.",
+			"A conditional change embedded in one Production or Counter. Its Condition belongs to the containing Item; its consumer accepts compatible change types and supplies the required context.",
 	});
 
 export type InfluenceSchema = typeof InfluenceSchema;

@@ -21,7 +21,35 @@ const influencedItemFn = (
 			max: 10,
 			initial,
 			influences: [
-				"pressure",
+				{
+					uid: "pressure",
+					title: "Pressure",
+					conditionUid: "pressure",
+					modifier: {
+						type: "counter-adjustment",
+						bound: "max",
+						adjust: maximum - 10,
+					},
+				},
+			],
+		},
+		{
+			uid: "capacity",
+			title: "Capacity",
+			min: 0,
+			max: 20,
+			initial: 20,
+			influences: [
+				{
+					uid: "pressure",
+					title: "Independent pressure",
+					conditionUid: "condition:always",
+					modifier: {
+						type: "counter-adjustment",
+						bound: "max",
+						adjust: -1,
+					},
+				},
 			],
 		},
 	],
@@ -69,18 +97,6 @@ const influencedItemFn = (
 					not: false,
 				},
 			],
-		},
-	],
-	influences: [
-		{
-			uid: "pressure",
-			title: "Pressure",
-			conditionUid: "pressure",
-			modifier: {
-				type: "counter-adjustment",
-				bound: "max",
-				adjust: maximum - 10,
-			},
 		},
 	],
 });

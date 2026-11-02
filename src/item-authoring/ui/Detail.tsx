@@ -124,6 +124,7 @@ export const Detail = ({
 								counterUid: search.counterUid,
 								reactionUid: search.reactionUid,
 								influenceUid: search.influenceUid,
+								productionUid: search.productionUid,
 								interaction: search.interaction,
 							}}
 							params={{

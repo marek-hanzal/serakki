@@ -63,10 +63,38 @@ export const GraphNodeReference = ({
 		: undefined;
 	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
+	if (
+		node?.kind === "influence" &&
+		node.ownerItemUid !== undefined &&
+		node.influenceConsumer !== undefined
+	) {
+		const consumer = node.influenceConsumer;
+		return (
+			<ButtonLink
+				data-action={`open influence ${node.localUid}`}
+				from={studioEntry}
+				className={className}
+				to="./items/$itemUid/detail/$sectionId"
+				params={{
+					projectId: project.projectId,
+					itemUid: node.ownerItemUid,
+					sectionId: consumer.type === "production" ? "production" : "counters",
+				}}
+				search={{
+					influenceUid: node.localUid,
+					productionUid: consumer.type === "production" ? consumer.uid : undefined,
+					counterUid: consumer.type === "counter" ? consumer.uid : undefined,
+				}}
+			>
+				{node.title}
+			</ButtonLink>
+		);
+	}
+
 	const logic = match(node)
 		.with(
 			{
-				kind: P.union("ruleset", "condition", "influence", "counter"),
+				kind: P.union("ruleset", "condition", "counter"),
 				ownerItemUid: P.string,
 				localUid: P.string,
 			},
@@ -75,7 +103,6 @@ export const GraphNodeReference = ({
 				const entries = match(node.kind)
 					.with("ruleset", () => owner?.ruleSets)
 					.with("condition", () => owner?.conditions)
-					.with("influence", () => owner?.influences)
 					.with("counter", () => owner?.counters)
 					.exhaustive();
 				const entry = entries?.find(({ uid }) => uid === node.localUid);
@@ -93,7 +120,6 @@ export const GraphNodeReference = ({
 		const sectionId = {
 			ruleset: "rulesets",
 			condition: "conditions",
-			influence: "influences",
 			counter: "counters",
 		}[logic.node.kind];
 		const search = match(logic.node.kind)
@@ -102,9 +128,6 @@ export const GraphNodeReference = ({
 			}))
 			.with("condition", () => ({
 				conditionUid: logic.entry.uid,
-			}))
-			.with("influence", () => ({
-				influenceUid: logic.entry.uid,
 			}))
 			.with("counter", () => ({
 				counterUid: logic.entry.uid,

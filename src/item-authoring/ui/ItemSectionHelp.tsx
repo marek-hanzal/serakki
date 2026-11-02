@@ -1,7 +1,6 @@
 import { DropHelp } from "~/production-authoring/ui/DropHelp";
 import { RuleSetHelp } from "~/ruleset/ui/RuleSetHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
-import { InfluenceHelp } from "~/influence/ui/InfluenceHelp";
 import { CounterHelp } from "~/counter/ui/CounterHelp";
 import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
 import { OrderHelp } from "~/production-authoring/ui/OrderHelp";
@@ -48,7 +47,6 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		),
 	},
 	conditions: ConditionHelp.alternatives,
-	influences: InfluenceHelp.general,
 	counters: CounterHelp,
 	diagnostics: {
 		title: "Diagnostics",

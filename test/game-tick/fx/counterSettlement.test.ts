@@ -47,8 +47,15 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 					...seed.items,
 				].reverse(),
 			});
+			// Equal Influence UIDs belong to separate Counters, never to an Item-wide cache.
+			const capacity = {
+				min: 0,
+				max: 19,
+				value: 19,
+			};
 			const expected = {
 				source: {
+					capacity,
 					energy: {
 						min: 0,
 						max: 3,
@@ -56,6 +63,7 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 					},
 				},
 				target: {
+					capacity,
 					energy: {
 						min: 0,
 						max: 4,
@@ -115,6 +123,7 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 				),
 			).toEqual({
 				source: {
+					capacity,
 					energy: {
 						min: 0,
 						max: 10,
@@ -122,6 +131,7 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 					},
 				},
 				target: {
+					capacity,
 					energy: {
 						min: 0,
 						max: 10,

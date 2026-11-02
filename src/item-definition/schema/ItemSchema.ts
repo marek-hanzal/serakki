@@ -15,7 +15,6 @@ import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
@@ -124,19 +123,6 @@ export const ItemSchema = z
 			.meta({
 				"x-serakki-canonical-validation": [
 					"unique-item-condition-uids",
-				],
-			}),
-		influences: z
-			.array(InfluenceSchema)
-			.refine(
-				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
-				"Influence UIDs must be unique within this Item.",
-			)
-			.default([])
-			.describe("This Item's changes gated by its own Conditions.")
-			.meta({
-				"x-serakki-canonical-validation": [
-					"unique-item-influence-uids",
 				],
 			}),
 		interactions: z

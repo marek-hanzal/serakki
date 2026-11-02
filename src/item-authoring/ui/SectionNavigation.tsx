@@ -48,7 +48,6 @@ const SectionGroups = [
 		sections: [
 			"rulesets",
 			"conditions",
-			"influences",
 			"counters",
 			"lines",
 		],

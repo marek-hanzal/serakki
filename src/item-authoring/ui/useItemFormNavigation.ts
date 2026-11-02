@@ -17,6 +17,7 @@ export namespace useItemFormNavigation {
 		readonly counterUid?: string;
 		readonly reactionUid?: string;
 		readonly influenceUid?: string;
+		readonly productionUid?: string;
 		readonly defaultTitle?: string;
 		readonly create?: boolean;
 		readonly resourceUid?: string;
@@ -44,6 +45,7 @@ export const useItemFormNavigation = ({
 	counterUid,
 	reactionUid,
 	influenceUid,
+	productionUid,
 	defaultTitle,
 	create,
 	resourceUid,
@@ -121,6 +123,7 @@ export const useItemFormNavigation = ({
 						counterUid,
 						reactionUid,
 						influenceUid,
+						productionUid,
 						interaction: interactionIndex,
 					},
 				}),
@@ -138,6 +141,7 @@ export const useItemFormNavigation = ({
 			counterUid,
 			reactionUid,
 			influenceUid,
+			productionUid,
 		],
 	);
 	const discardFn = useCallback(
@@ -177,6 +181,7 @@ export const useItemFormNavigation = ({
 						counterUid,
 						reactionUid,
 						influenceUid,
+						productionUid,
 						interaction,
 					},
 				}),
@@ -196,6 +201,7 @@ export const useItemFormNavigation = ({
 			counterUid,
 			reactionUid,
 			influenceUid,
+			productionUid,
 		],
 	);
 	return {

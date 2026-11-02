@@ -46,7 +46,12 @@ export const readItemRuleSetSubjectsFn = ({
 				({ conditionUid }) => conditionUid === condition.uid,
 			) ||
 			(item.reactions ?? []).some(({ conditionUid }) => conditionUid === condition.uid) ||
-			item.influences.some(({ conditionUid }) => conditionUid === condition.uid) ||
+			[
+				...(item.production?.lines ?? []),
+				...(item.counters ?? []),
+			].some(({ influences }) =>
+				(influences ?? []).some(({ conditionUid }) => conditionUid === condition.uid),
+			) ||
 			(item.production?.lines ?? []).some(
 				({ show, hide }) => show === condition.uid || hide === condition.uid,
 			)

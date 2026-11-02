@@ -5,7 +5,6 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
@@ -44,11 +43,6 @@ const definitionWrite = z.discriminatedUnion("section", [
 		operation: writeOperation,
 		section: z.literal("conditions"),
 		value: ConditionSchema,
-	}),
-	z.strictObject({
-		operation: writeOperation,
-		section: z.literal("influences"),
-		value: InfluenceSchema,
 	}),
 	z.strictObject({
 		operation: writeOperation,

@@ -161,20 +161,17 @@ export const createCounterPaymentConfigFn = () => {
 						min: 5,
 						max: 10,
 						influences: [
-							"reserve",
+							{
+								uid: "reserve",
+								title: "Protected reserve",
+								conditionUid: "condition:always",
+								modifier: {
+									type: "counter-adjustment",
+									bound: "min",
+									adjust: 0.2,
+								},
+							},
 						],
-					},
-				],
-				influences: [
-					{
-						uid: "reserve",
-						title: "Protected reserve",
-						conditionUid: "condition:always",
-						modifier: {
-							type: "counter-adjustment",
-							bound: "min",
-							adjust: 0.2,
-						},
 					},
 				],
 			},
