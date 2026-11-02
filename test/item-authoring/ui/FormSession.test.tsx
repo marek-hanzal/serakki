@@ -514,6 +514,19 @@ describe("item section form session", () => {
 			if (button === null) throw new Error(`Missing interaction control: ${selector}`);
 			await act(async () => button.click());
 		};
+		const outer =
+			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"]';
+		await clickFn(`${outer} [data-ui="StudioCollectionMoveDown"]`);
+		expect(session?.form.state.values.interactions).toEqual([
+			configured.interactions![2],
+			configured.interactions![1],
+			configured.interactions![0],
+			configured.interactions![3],
+		]);
+		expect(selectIndexFn).toHaveBeenLastCalledWith(2);
+		await clickFn('[data-action="discard changes"]');
+		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
+		await renderSection(<Probe direction="apply" />, "apply", 0);
 		await clickFn(
 			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
 		);
@@ -568,13 +581,15 @@ describe("item section form session", () => {
 		await renderSection(<Probe direction="receive" />, "receive");
 		await clickFn('[data-action="disable receive"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(2));
+		await renderSection(<Probe direction="apply" />, "apply", 0);
+		await clickFn(`${outer} [data-ui="StudioCollectionMoveDown"]`);
+		const savedInteractions = configured.interactions?.slice(2).reverse();
+		expect(session?.form.state.values.interactions).toEqual(savedInteractions);
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledOnce();
-		expect(state.saveItem.mock.lastCall?.[0].item.interactions).toEqual(
-			configured.interactions?.slice(2),
-		);
+		expect(state.saveItem.mock.lastCall?.[0].item.interactions).toEqual(savedInteractions);
 		expect(state.saveItem.mock.lastCall?.[0].item.lines).toEqual(configured.lines);
 	});
 
@@ -606,7 +621,7 @@ describe("item section form session", () => {
 		)!;
 		await act(async () => add.click());
 		const option = document.querySelector<HTMLButtonElement>(
-			'[data-ui="ActionMenuOption"][data-ui-id="materials-consume"]',
+			'[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
 		)!;
 		expect(option).not.toBeNull();
 		expect(container.contains(option)).toBe(false);
@@ -955,10 +970,15 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		default: false,
 	});
 	const setDefault = container.querySelector<HTMLButtonElement>(
-		'button[data-action="toggle default"]',
+		'button[data-action="choose default"]',
 	);
 	if (setDefault === null) throw new Error("Missing Production Default control.");
 	await act(async () => setDefault.click());
+	const defaultYes = document.querySelector<HTMLButtonElement>(
+		'[data-action="select default yes"]',
+	);
+	if (defaultYes === null) throw new Error("Missing Default Yes option.");
+	await act(async () => defaultYes.click());
 	expect(
 		session?.form.state.values.production?.lines.map(({ default: selected }) => selected),
 	).toEqual([

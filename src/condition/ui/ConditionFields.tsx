@@ -1,6 +1,8 @@
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ArrowDown, ArrowUp, GitBranch, ListChecks } from "lucide-react";
-import { useMemo, useState } from "react";
+import { GitBranch, ListChecks } from "lucide-react";
+import { useMemo } from "react";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
@@ -10,10 +12,8 @@ import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
-import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
 import { Status } from "~/ui/ui/Status";
 import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 
@@ -32,10 +32,7 @@ export const ConditionFields = ({
 	readonly onChangeFn: (value: ConditionSchema.Type) => void;
 }) => {
 	const references = value.ruleSets;
-	const [focusRequest, setFocusRequestFn] =
-		useState<useStudioCollectionSelectorController.FocusRequest>();
-	const firstIssue = validationIssues[0];
-	const invalidIndex = firstIssue?.path[0] === "ruleSets" ? firstIssue.path[1] : undefined;
+	const focusRequest = useFormValidationFocus(value, "ruleSets");
 	const options = useMemo(
 		() =>
 			ruleSets.map((ruleSet) => ({
@@ -51,23 +48,7 @@ export const ConditionFields = ({
 			ruleSets,
 		],
 	);
-	const moveReferenceFn = (from: number, to: number) => {
-		if (to < 0 || to >= references.length) return;
-		const next = [
-			...references,
-		];
-		const [reference] = next.splice(from, 1);
-		if (reference === undefined) return;
-		next.splice(to, 0, reference);
-		onChangeFn({
-			...value,
-			ruleSets: next,
-		});
-		setFocusRequestFn((current) => ({
-			index: to,
-			attempt: (current?.attempt ?? 0) + 1,
-		}));
-	};
+
 	return (
 		<div
 			className="grid min-w-0 gap-4"
@@ -96,17 +77,20 @@ export const ConditionFields = ({
 			<StudioCollectionSelector
 				label="Rule groups"
 				dataUi="ConditionRuleSets"
+				onMoveFn={(from, to) =>
+					onChangeFn({
+						...value,
+						ruleSets: editStudioCollectionFn(references, {
+							type: "move",
+							from,
+							to,
+						}),
+					})
+				}
 				count={references.length}
 				navigationCard
 				error={readStudioFormValidationErrorFn(validationIssues, "ruleSets")}
-				focusRequest={
-					typeof invalidIndex === "number"
-						? {
-								index: invalidIndex,
-								attempt: 0,
-							}
-						: focusRequest
-				}
+				focusRequest={focusRequest}
 				itemLabelFn={(index) =>
 					`${index + 1}. ${references[index]?.not ? "NOT " : ""}${ruleSets.find(({ uid }) => uid === references[index]?.ruleSetUid)?.title || "Choose a RuleSet"}`
 				}
@@ -152,26 +136,6 @@ export const ConditionFields = ({
 								title={`Group ${index + 1}`}
 								icon={GitBranch}
 								variant="secondary"
-								action={
-									<div className="flex gap-1">
-										<StudioIconButton
-											data-action={`move group ${index + 1} up`}
-											title="Move up"
-											disabled={index === 0}
-											onClick={() => moveReferenceFn(index, index - 1)}
-										>
-											<ArrowUp className="size-4" />
-										</StudioIconButton>
-										<StudioIconButton
-											data-action={`move group ${index + 1} down`}
-											title="Move down"
-											disabled={index === references.length - 1}
-											onClick={() => moveReferenceFn(index, index + 1)}
-										>
-											<ArrowDown className="size-4" />
-										</StudioIconButton>
-									</div>
-								}
 							/>
 							<StudioSearchCombobox
 								label="RuleSet"

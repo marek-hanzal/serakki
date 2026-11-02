@@ -55,12 +55,6 @@ const ruleTypes = [
 		icon: Gauge,
 	},
 	{
-		value: "constant",
-		label: "Fixed result",
-		description: "Make this requirement always met or never met.",
-		icon: CircleCheck,
-	},
-	{
 		value: "exists",
 		label: "Item exists",
 		description: "Check whether the selected Item is in the search area.",
@@ -107,6 +101,12 @@ const ruleTypes = [
 		label: "Time of day range",
 		description: "Require a time window, including windows that cross midnight.",
 		icon: Clock,
+	},
+	{
+		value: "constant",
+		label: "Fixed result",
+		description: "Make this requirement always met or never met.",
+		icon: CircleCheck,
 	},
 ] as const;
 

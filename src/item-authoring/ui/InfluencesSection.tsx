@@ -54,6 +54,7 @@ export const InfluencesSection = () => {
 							uid: freshUidFn(),
 						})
 					}
+					onMoveFn={(from, to) => field.moveValue(from, to)}
 					onRemoveFn={(index) => field.removeValue(index)}
 				>
 					{(index) => (

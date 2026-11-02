@@ -1,3 +1,4 @@
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { Markdown } from "~/ui/ui/Markdown";
 import { Flame, Gauge, LockKeyhole } from "lucide-react";
 import { match } from "ts-pattern";
@@ -245,12 +246,22 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 						.exhaustive();
 				}}
 				addOptions={addOptions}
+				addChoiceTitle="Add an Input"
 				onDuplicateFn={(index) =>
 					onChangeFn([
 						...value.slice(0, index + 1),
 						structuredClone(value[index]),
 						...value.slice(index + 1),
 					])
+				}
+				onMoveFn={(from, to) =>
+					onChangeFn(
+						editStudioCollectionFn(value, {
+							type: "move",
+							from,
+							to,
+						}),
+					)
 				}
 				onRemoveFn={(index) =>
 					onChangeFn(value.filter((_current, currentIndex) => currentIndex !== index))

@@ -3,6 +3,11 @@ import { match } from "ts-pattern";
 export namespace editStudioCollectionFn {
 	export type Edit<Value> =
 		| {
+				readonly type: "move";
+				readonly from: number;
+				readonly to: number;
+		  }
+		| {
 				readonly type: "append";
 				readonly value: Value;
 		  }
@@ -33,6 +38,28 @@ export const editStudioCollectionFn = <Value>(
 ): Value[] =>
 	match(edit)
 		.returnType<Value[]>()
+		.with(
+			{
+				type: "move",
+			},
+			({ from, to }) => {
+				const next = [
+					...values,
+				];
+				if (
+					!Number.isInteger(from) ||
+					!Number.isInteger(to) ||
+					from < 0 ||
+					to < 0 ||
+					from >= values.length ||
+					to >= values.length
+				)
+					return next;
+				const [entry] = next.splice(from, 1);
+				next.splice(to, 0, entry);
+				return next;
+			},
+		)
 		.with(
 			{
 				type: "append",

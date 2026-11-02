@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 import { createFormHook } from "@tanstack/react-form";
-import type { LucideIcon } from "lucide-react";
-import { StudioBooleanToggleBadge } from "~/studio-control/ui/StudioBooleanToggleBadge";
 import { StudioFormContexts } from "~/studio-control/ui/StudioFormContexts";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import type { useStudioSelectController } from "~/studio-control/ui/useStudioSelectController";
@@ -200,38 +198,11 @@ const StudioChoiceField = ({ description, label, options }: StudioChoiceFieldPro
 	);
 };
 
-interface StudioBoolToggleProps {
-	readonly checkedIcon: LucideIcon;
-	readonly description: ReactNode;
-	readonly label: string;
-	readonly uncheckedIcon: LucideIcon;
-}
-
-const StudioBoolToggle = ({
-	checkedIcon,
-	description,
-	label,
-	uncheckedIcon,
-}: StudioBoolToggleProps) => {
-	const field = StudioFormContexts.useFieldContext<boolean>();
-	return (
-		<StudioBooleanToggleBadge
-			checked={field.state.value}
-			checkedIcon={checkedIcon}
-			description={description}
-			label={label}
-			onChangeFn={field.handleChange}
-			uncheckedIcon={uncheckedIcon}
-		/>
-	);
-};
-
 // Keep the configured form API inferred by TanStack Form. If consumers are extracted
 // later, use the library's withForm helper instead of mirroring its generic API by hand.
 export const StudioForm = createFormHook({
 	fieldComponents: {
 		ResourceField: ResourceAutocompleteField,
-		BoolToggle: StudioBoolToggle,
 		ChoiceField: StudioChoiceField,
 		ItemField: StudioItemAutocompleteField,
 		NumberField: StudioNumberField,

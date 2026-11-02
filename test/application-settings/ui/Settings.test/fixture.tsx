@@ -90,7 +90,7 @@ export const linkByText = (container: ParentNode, text: string) => {
 	return link;
 };
 
-export const settingsOptionByValue = (
+export const settingsOptionByValue = async (
 	container: ParentNode,
 	ownerDataUi: string,
 	value: string,
@@ -98,11 +98,14 @@ export const settingsOptionByValue = (
 	const owner = Array.from(container.querySelectorAll<HTMLElement>("[data-ui]")).find(
 		(candidate) => candidate.dataset.ui === ownerDataUi,
 	);
-	const option = Array.from(
-		owner?.querySelectorAll<HTMLButtonElement>('[data-ui="SettingsSegmentedChoiceOption"]') ??
-			[],
-	).find((candidate) => candidate.dataset.uiValue === value);
-	if (option === undefined) throw new Error(`Expected ${ownerDataUi} option ${value}.`);
+	const trigger = owner?.querySelector<HTMLButtonElement>('[data-ui="StudioSelectTrigger"]');
+	if (trigger === undefined || trigger === null)
+		throw new Error(`Expected ${ownerDataUi} selector.`);
+	await act(async () => trigger.click());
+	const option = document.querySelector<HTMLButtonElement>(
+		`[data-action="select window mode ${value}"]`,
+	);
+	if (option === null) throw new Error(`Expected ${ownerDataUi} option ${value}.`);
 	return option;
 };
 

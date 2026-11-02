@@ -20,6 +20,7 @@ export namespace useStudioCollectionSelectorController {
 		readonly addOptions?: readonly ActionMenuOption[];
 		readonly onDuplicateFn?: (activeIndex: number) => void;
 		readonly onRemoveFn?: (activeIndex: number) => void;
+		readonly onMoveFn?: (from: number, to: number) => void;
 		readonly onSelectedIndexChangeFn?: (index: number) => void;
 		readonly removeDisabled?: boolean;
 		readonly focusRequest?: FocusRequest;
@@ -27,6 +28,8 @@ export namespace useStudioCollectionSelectorController {
 
 	export interface Output {
 		readonly activeIndex: number | undefined;
+		readonly selectionKey: number;
+		readonly moveFn: (direction: -1 | 1) => void;
 		readonly navigationRef: RefObject<HTMLElement | null>;
 		readonly searchOptions: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
@@ -50,20 +53,38 @@ export const useStudioCollectionSelectorController = ({
 	addOptions,
 	onDuplicateFn,
 	onRemoveFn,
+	onMoveFn,
 	onSelectedIndexChangeFn,
 	removeDisabled = false,
 	focusRequest,
 }: useStudioCollectionSelectorController.Props): useStudioCollectionSelectorController.Output => {
-	const [internalSelectedIndex, setSelectedIndexFn] = useState(initialSelectedIndex);
+	const [selection, setSelectionFn] = useState({
+		index: selectedIndex ?? initialSelectedIndex,
+		key: 0,
+	});
+	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	const controlled = selectedIndex !== undefined;
 	const navigationRef = useRef<HTMLElement | null>(null);
 	const selectIndexFn = (index: number) => {
-		if (!controlled) setSelectedIndexFn(index);
+		setSelectionFn((current) => ({
+			index,
+			key: current.key + (index === current.index ? 0 : 1),
+		}));
 		onSelectedIndexChangeFn?.(index);
 	};
 	// Validation requests focus once; subsequent user selection still owns the edited entry.
 	useLayoutEffect(() => {
-		if (!controlled && focusRequest !== undefined) setSelectedIndexFn(focusRequest.index);
+		if (
+			controlled ||
+			focusRequest === undefined ||
+			lastFocusAttempt.current === focusRequest.attempt
+		)
+			return;
+		lastFocusAttempt.current = focusRequest.attempt;
+		setSelectionFn((current) => ({
+			index: focusRequest.index,
+			key: current.key + (current.index === focusRequest.index ? 0 : 1),
+		}));
 	}, [
 		controlled,
 		focusRequest?.index,
@@ -72,7 +93,24 @@ export const useStudioCollectionSelectorController = ({
 	const activeIndex =
 		count === 0
 			? undefined
-			: Math.max(0, Math.min(selectedIndex ?? internalSelectedIndex, count - 1));
+			: Math.max(0, Math.min(selectedIndex ?? selection.index, count - 1));
+	// A move keeps the edit visit mounted; other selection changes retire its nested editors.
+	if (selection.index !== (activeIndex ?? 0))
+		setSelectionFn({
+			index: activeIndex ?? 0,
+			key: selection.key + 1,
+		});
+	const moveFn = (direction: -1 | 1) => {
+		if (onMoveFn === undefined || activeIndex === undefined) return;
+		const to = activeIndex + direction;
+		if (to < 0 || to >= count) return;
+		onMoveFn(activeIndex, to);
+		setSelectionFn((current) => ({
+			index: to,
+			key: current.key,
+		}));
+		onSelectedIndexChangeFn?.(to);
+	};
 	const searchOptions = Array.from(
 		{
 			length: count,
@@ -137,6 +175,8 @@ export const useStudioCollectionSelectorController = ({
 	};
 	return {
 		activeIndex,
+		selectionKey: selection.key,
+		moveFn,
 		navigationRef,
 		searchOptions,
 		appendOptions,

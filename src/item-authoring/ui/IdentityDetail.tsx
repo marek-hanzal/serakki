@@ -6,19 +6,16 @@ import { CopyButton } from "~/ui/ui/CopyButton";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { ProductionSummaryDetail } from "~/item-authoring/ui/ProductionSummaryDetail";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
-import { InteractionsDetail } from "~/item-authoring/ui/InteractionsDetail";
 import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHeader";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
-import { ConnectionsSummaryDetail } from "~/item-authoring/ui/ConnectionsSummaryDetail";
 
 import { match } from "ts-pattern";
 
 /** Presents the authored identity and storage contract of one item. */
 export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	return (
-		<div className="grid gap-[var(--ak-viewport-gap)] min-[64rem]:grid-cols-2">
+		<div className="grid grid-cols-2 gap-[var(--ak-viewport-gap)]">
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
 				data-ui="StudioItemArtworkDetail"
@@ -93,22 +90,18 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 								}
 								value={item.production?.maxQueueSize ?? "No Production configured"}
 							/>
+							<Fact
+								label="Item UID"
+								mono
+								value={
+									<div className="flex items-center gap-2">
+										<span className="min-w-0">{item.uid}</span>
+										<CopyButton value={item.uid} />
+									</div>
+								}
+							/>
 						</FactList>
-						<div className="grid min-w-0 grid-cols-2 items-start gap-x-8">
-							<StudioMusicSelection resourceUid={item.music} />
-							<FactList columns={1}>
-								<Fact
-									label="Item UID"
-									mono
-									value={
-										<div className="flex items-center gap-2">
-											<span className="min-w-0">{item.uid}</span>
-											<CopyButton value={item.uid} />
-										</div>
-									}
-								/>
-							</FactList>
-						</div>
+						<StudioMusicSelection resourceUid={item.music} />
 						{item.description === undefined ? null : (
 							<FactList columns={1}>
 								<Fact
@@ -128,47 +121,6 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					</div>
 				</StudioRootCard>
 			</section>
-			{(
-				[
-					"apply",
-					"receive",
-				] as const
-			).map((direction) => (
-				<section
-					key={direction}
-					className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-					data-ui="StudioItemInteractionsDetail"
-				>
-					<ItemDetailSectionHeader
-						itemUid={item.uid}
-						sectionId={direction}
-						title={direction === "apply" ? "Apply" : "Receive"}
-					/>
-					<InteractionsDetail
-						item={item}
-						direction={direction}
-					/>
-				</section>
-			))}
-			<section
-				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-				data-ui="StudioItemProductionSummary"
-			>
-				<ItemDetailSectionHeader
-					itemUid={item.uid}
-					sectionId="production"
-					title="Production"
-					description={
-						<Markdown>
-							{
-								"Lines define shared requirements and Outcomes. Enable Production separately, then choose which Lines it offers. An enabled Production can have no assignments yet.\n\nEach assignment owns its duration and player controls. All assignments on this Item share one queue. A Line definition alone does not enable Production."
-							}
-						</Markdown>
-					}
-				/>
-				<ProductionSummaryDetail item={item} />
-			</section>
-			<ConnectionsSummaryDetail item={item} />
 		</div>
 	);
 };

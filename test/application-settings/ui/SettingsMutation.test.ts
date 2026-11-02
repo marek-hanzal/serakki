@@ -62,7 +62,7 @@ describe("Settings mutation authority", () => {
 				deferWindowMode: true,
 			},
 		);
-		const fullscreen = settingsOptionByValue(
+		const fullscreen = await settingsOptionByValue(
 			container,
 			"SettingsWindowModeOptions",
 			"fullscreen",
@@ -92,7 +92,7 @@ describe("Settings mutation authority", () => {
 				deferWindowMode: true,
 			},
 		);
-		const fullscreen = settingsOptionByValue(
+		const fullscreen = await settingsOptionByValue(
 			container,
 			"SettingsWindowModeOptions",
 			"fullscreen",
@@ -121,7 +121,7 @@ describe("Settings mutation authority", () => {
 				deferWindowMode: true,
 			},
 		);
-		const fullscreen = settingsOptionByValue(
+		const fullscreen = await settingsOptionByValue(
 			container,
 			"SettingsWindowModeOptions",
 			"fullscreen",

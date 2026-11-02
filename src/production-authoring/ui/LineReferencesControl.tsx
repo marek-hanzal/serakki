@@ -57,6 +57,15 @@ export const LineReferencesControl = ({
 					}),
 				)
 			}
+			onMoveFn={(from, to) =>
+				onChangeFn(
+					editStudioCollectionFn(value, {
+						type: "move",
+						from,
+						to,
+					}),
+				)
+			}
 			onRemoveFn={(index) =>
 				onChangeFn(
 					editStudioCollectionFn(value, {

@@ -1,6 +1,7 @@
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { MoveRight, CircleOff } from "lucide-react";
 
 /** Cycle bands share direction and irregularity; each phase owns its width in Timing. */
 export const AtmosphereSweepFields = ({
@@ -26,19 +27,28 @@ export const AtmosphereSweepFields = ({
 		className="grid gap-4"
 		data-ui="AtmosphereSweepFields"
 	>
-		<StudioBooleanToggleGroup
+		<StudioChoiceControl
+			label="Travel across the Board"
+			value={value.angle === null ? "disabled" : "enabled"}
+			onChangeFn={(choice) =>
+				onChangeFn({
+					...value,
+					angle: choice === "enabled" ? (value.angle ?? 18) : null,
+				})
+			}
 			options={[
 				{
-					value: "spatial transition",
-					label: "Travel across the Board",
-					selected: value.angle !== null,
+					value: "enabled",
+					label: "Enabled",
+					icon: MoveRight,
 					description:
-						"Changes each tile and its Items as a soft front passes. Disable for a simultaneous transition.",
-					onChangeFn: (enabled) =>
-						onChangeFn({
-							...value,
-							angle: enabled ? 18 : null,
-						}),
+						"Change tiles and Items gradually as a soft front travels across the Board.",
+				},
+				{
+					value: "disabled",
+					label: "Disabled",
+					icon: CircleOff,
+					description: "Change the whole Board simultaneously.",
 				},
 			]}
 		/>

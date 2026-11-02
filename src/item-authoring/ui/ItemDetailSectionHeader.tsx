@@ -1,5 +1,4 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { ArrowRight, Pencil } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -16,13 +15,11 @@ export const ItemDetailSectionHeader = ({
 	sectionId,
 	title,
 	description,
-	filter,
 }: {
 	readonly itemUid: string;
 	readonly sectionId?: SectionId;
 	readonly title: string;
 	readonly description?: ReactNode;
-	readonly filter?: ItemConnectionFilterSchema.Type;
 }) => {
 	const studioEntry = useStudioEntry();
 
@@ -50,13 +47,6 @@ export const ItemDetailSectionHeader = ({
 								sectionId === "identity"
 									? "./items/$itemUid/form/$sectionId"
 									: "./items/$itemUid/detail/$sectionId"
-							}
-							search={
-								filter === undefined
-									? undefined
-									: {
-											filter,
-										}
 							}
 							params={{
 								projectId: project.projectId,

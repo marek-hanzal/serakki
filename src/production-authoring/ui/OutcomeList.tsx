@@ -50,51 +50,26 @@ const readOutcomeAddOptionsFn = (
 	};
 	return [
 		{
-			id: "order",
-			label: "Order",
-			description:
-				"Queue one selected Production on the nearest matching Item that accepts it.",
-			icon: <ListOrdered className="size-5" />,
+			id: "drop-local",
+			label: "Drop - Local",
+			description: "Place items in nearby empty cells beside the producer.",
+			icon: <MapPin className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
-					type: "order",
-					target: {
-						type: "query",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "",
-							},
-							distance: "any",
-						},
-					},
-					productionUid: "",
+					...structuredClone(DraftDefaults.itemOutcome),
 					...conditions,
 				}),
 		},
 		{
-			id: "atmosphere",
-			label: "Atmosphere",
-			description: "Select the Atmosphere for the captured origin room instance.",
-			icon: <CloudSun className="size-5" />,
+			id: "drop-random",
+			label: "Drop - Random",
+			description: "Place items near random cells on the current Board.",
+			icon: <Shuffle className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
-					type: "atmosphere",
-					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
+					...structuredClone(DraftDefaults.itemOutcome),
 					...conditions,
-				}),
-		},
-		{
-			id: "time",
-			label: "Time",
-			description:
-				"Set the world clock to an exact time of day in every Space and Inventory.",
-			icon: <Clock className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					type: "time",
-					time: 720,
-					...conditions,
+					placement: "random",
 				}),
 		},
 		{
@@ -127,6 +102,17 @@ const readOutcomeAddOptionsFn = (
 				}),
 		},
 		{
+			id: "remove",
+			label: "Remove",
+			description: "Remove the exact Item that runs this outcome.",
+			icon: <Trash2 className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "remove",
+					...conditions,
+				}),
+		},
+		{
 			id: "replace",
 			label: "Replace",
 			description:
@@ -140,13 +126,25 @@ const readOutcomeAddOptionsFn = (
 				}),
 		},
 		{
-			id: "remove",
-			label: "Remove",
-			description: "Remove the exact Item that runs this outcome.",
-			icon: <Trash2 className="size-5" />,
+			id: "order",
+			label: "Order",
+			description:
+				"Queue one selected Production on the nearest matching Item that accepts it.",
+			icon: <ListOrdered className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
-					type: "remove",
+					type: "order",
+					target: {
+						type: "query",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "",
+							},
+							distance: "any",
+						},
+					},
+					productionUid: "",
 					...conditions,
 				}),
 		},
@@ -171,29 +169,6 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "move-reroll",
 					...conditions,
-				}),
-		},
-		{
-			id: "drop-local",
-			label: "Drop - Local",
-			description: "Place items in nearby empty cells beside the producer.",
-			icon: <MapPin className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					...structuredClone(DraftDefaults.itemOutcome),
-					...conditions,
-				}),
-		},
-		{
-			id: "drop-random",
-			label: "Drop - Random",
-			description: "Place items near random cells on the current Board.",
-			icon: <Shuffle className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					...structuredClone(DraftDefaults.itemOutcome),
-					...conditions,
-					placement: "random",
 				}),
 		},
 		{
@@ -250,6 +225,31 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "space-reset",
 					spaceUid: "",
+					...conditions,
+				}),
+		},
+		{
+			id: "atmosphere",
+			label: "Atmosphere",
+			description: "Select the Atmosphere for the captured origin room instance.",
+			icon: <CloudSun className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "atmosphere",
+					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
+					...conditions,
+				}),
+		},
+		{
+			id: "time",
+			label: "Time",
+			description:
+				"Set the world clock to an exact time of day in every Space and Inventory.",
+			icon: <Clock className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "time",
+					time: 720,
 					...conditions,
 				}),
 		},
@@ -347,7 +347,6 @@ export const OutcomeList = ({
 					"Add at least one outcome.",
 				)}
 				initialSelectedIndex={initialOutcomeIndex}
-				key={initialOutcomeIndex}
 				itemLabelFn={(index) => {
 					const { label } = presentations[index];
 					return `Outcome ${index + 1} — ${label}`;
@@ -387,11 +386,19 @@ export const OutcomeList = ({
 					/>
 				)}
 				addOptions={addOptions}
+				addChoiceTitle="Add an Outcome"
 				onDuplicateFn={(index) =>
 					onEditFn({
 						type: "duplicate",
 						index,
 						copyFn: structuredClone,
+					})
+				}
+				onMoveFn={(from, to) =>
+					onEditFn({
+						type: "move",
+						from,
+						to,
 					})
 				}
 				onRemoveFn={(index) =>

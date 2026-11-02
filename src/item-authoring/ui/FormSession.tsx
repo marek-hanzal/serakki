@@ -152,7 +152,7 @@ export const FormSession = ({
 	const sections = readSectionsFn("form");
 	const section = sections.find(({ id }) => id === sectionId);
 	const sectionTitle =
-		sectionId === "identity" ? "Item details" : (section?.label ?? "Item details");
+		sectionId === "identity" ? "Item detail" : (section?.label ?? "Item detail");
 	const help = ItemSectionHelp[sectionId];
 	const params = {
 		projectId: project.projectId,

@@ -60,6 +60,7 @@ export const RollList = ({
 	const {
 		selfItem: ownerItem,
 		definitions: { conditions },
+		selection: { outcomeIndex },
 	} = useLineAuthoring();
 
 	const validationIssues = useFormValidationIssues(value);
@@ -112,7 +113,6 @@ export const RollList = ({
 					"roll",
 				)}
 				initialSelectedIndex={initialRollIndex}
-				key={initialRollIndex}
 				itemLabelFn={(rollIndex) => {
 					const roll = value.roll[rollIndex];
 					const { label } = rollSummaries[rollIndex];
@@ -128,11 +128,19 @@ export const RollList = ({
 				)}
 				label={`Outcome set ${index + 1} rolls`}
 				addOptions={addOptions}
+				addChoiceTitle="Add a Roll"
 				onDuplicateFn={(rollIndex) =>
 					onEditFn({
 						type: "duplicate",
 						index: rollIndex,
 						copyFn: structuredClone,
+					})
+				}
+				onMoveFn={(from, to) =>
+					onEditFn({
+						type: "move",
+						from,
+						to,
 					})
 				}
 				onRemoveFn={(rollIndex) =>
@@ -145,6 +153,7 @@ export const RollList = ({
 			>
 				{(rollIndex) => (
 					<RollControl
+						key={outcomeIndex}
 						value={value.roll[rollIndex]}
 						initialOutcomeIndex={
 							rollIndex === initialRollIndex ? initialOutcomeIndex : undefined

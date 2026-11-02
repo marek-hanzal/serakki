@@ -1,14 +1,13 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RotateCcw, StepForward } from "lucide-react";
+import { RotateCcw, StepForward, Play, FastForward, Hand } from "lucide-react";
 
 import { LinkButton } from "~/ui/ui/LinkButton";
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
-import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 import { useStudioBoardGameplayControlsController } from "~/studio-board/ui/useStudioBoardGameplayControlsController";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { GameLanguageOptions } from "~/game-language/constant/GameLanguageOptions";
@@ -65,28 +64,38 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 				time={time}
 				onChangeFn={changeTimeFn}
 			/>
-			<SegmentedControl
-				dataUi="StudioBoardGameplayMode"
-				onChangeFn={changeModeFn}
-				optionDataUi="StudioBoardGameplayModeOption"
-				options={[
-					{
-						label: "Default",
-						value: "default",
-					},
-					{
-						label: "Speed up",
-						value: "speed_up",
-					},
-					{
-						label: "Manual",
-						value: "manual",
-					},
-				]}
-				pending={blocked}
-				size="compact"
-				value={selectedMode}
-			/>
+			<div
+				className="shrink-0"
+				data-ui="StudioBoardGameplayMode"
+			>
+				<StudioSelect
+					label="Simulation mode"
+					size="compact"
+					disabled={blocked}
+					value={selectedMode}
+					onChangeFn={changeModeFn}
+					options={[
+						{
+							label: "Default",
+							value: "default",
+							icon: Play,
+							description: "Run the Board at normal speed.",
+						},
+						{
+							label: "Speed up",
+							value: "speed_up",
+							icon: FastForward,
+							description: "Run the Board faster.",
+						},
+						{
+							label: "Manual",
+							value: "manual",
+							icon: Hand,
+							description: "Pause automatic updates and advance with Tick.",
+						},
+					]}
+				/>
+			</div>
 			{showManualTick ? (
 				<LinkButton
 					data-action="advance studio board tick"

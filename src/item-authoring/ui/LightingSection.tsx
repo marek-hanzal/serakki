@@ -1,5 +1,6 @@
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { Check, X, Lightbulb, LightbulbOff } from "lucide-react";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
@@ -24,19 +25,30 @@ export const LightingSection = () => {
 					>
 						<StudioFormCard>
 							<StudioFormSectionDivider title="Shadows" />
-							<StudioBooleanToggleGroup
+							<StudioChoiceControl
+								label="Cast shadows"
+								description="Nearby lights can cast this Item's shadow. The Item can receive and emit light with either setting."
+								value={lighting.shadow ? "yes" : "no"}
+								onChangeFn={(choice) =>
+									form.setFieldValue("lighting", {
+										...lighting,
+										shadow: choice === "yes",
+									})
+								}
 								options={[
 									{
-										value: "cast shadows",
-										label: "Cast shadows",
-										selected: lighting.shadow,
+										value: "yes",
+										label: "Yes",
+										icon: Check,
 										description:
-											"This Item casts shadows when nearby lights shine on it. Turn this off for flat decorations or to simplify a busy scene. It can still receive and emit light.",
-										onChangeFn: (shadow) =>
-											form.setFieldValue("lighting", {
-												...lighting,
-												shadow,
-											}),
+											"Cast shadows when nearby lights shine on this Item.",
+									},
+									{
+										value: "no",
+										label: "No",
+										icon: X,
+										description:
+											"Skip this Item's shadows for flat decorations or a simpler scene.",
 									},
 								]}
 							/>
@@ -112,30 +124,42 @@ export const LightingSection = () => {
 						</StudioFormCard>
 						<StudioFormCard>
 							<StudioFormSectionDivider title="Light source" />
-							<StudioBooleanToggleGroup
+							<StudioChoiceControl
+								label="Emit light"
+								description="Material emission and bloom are configured separately; they never provide this light."
+								value={source === undefined ? "disabled" : "enabled"}
+								onChangeFn={(choice) =>
+									form.setFieldValue("lighting", {
+										...lighting,
+										source:
+											choice === "enabled"
+												? (source ?? {
+														color: "#FFF0C8",
+														intensity: 0.7,
+														saturation: 1,
+														radius: 5,
+														itemTint: {
+															color: "#FFF0C8",
+															strength: 1.6,
+														},
+													})
+												: undefined,
+									})
+								}
 								options={[
 									{
-										value: "emit light",
-										label: "Emit light",
-										selected: lighting.source !== undefined,
+										value: "enabled",
+										label: "Enabled",
+										icon: Lightbulb,
 										description:
-											"Lights up the Board and Items around this Item. Material emission and bloom are configured separately; they never provide this light.",
-										onChangeFn: (enabled) =>
-											form.setFieldValue("lighting", {
-												...lighting,
-												source: enabled
-													? {
-															color: "#FFF0C8",
-															intensity: 0.7,
-															saturation: 1,
-															radius: 5,
-															itemTint: {
-																color: "#FFF0C8",
-																strength: 1.6,
-															},
-														}
-													: undefined,
-											}),
+											"Light up the Board and nearby Items using the manual settings below.",
+									},
+									{
+										value: "disabled",
+										label: "Disabled",
+										icon: LightbulbOff,
+										description:
+											"Emit no light onto the Board or nearby Items.",
 									},
 								]}
 							/>

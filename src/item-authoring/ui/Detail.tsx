@@ -80,9 +80,9 @@ export const Detail = ({
 	const help = ItemSectionHelp[sectionId];
 	const section = sections.find((candidate) => candidate.id === sectionId);
 	const sectionTitle = match(sectionId)
-		.with("identity", () => "Item details")
+		.with("identity", () => "Item detail")
 		.with("delete", () => "Delete item")
-		.otherwise(() => section?.label ?? "Item details");
+		.otherwise(() => section?.label ?? "Item detail");
 	const sectionHeading = !showSectionHeadingFn(sectionId) ? null : (
 		<StudioFormSectionDivider
 			title={sectionTitle}

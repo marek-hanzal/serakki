@@ -1,6 +1,7 @@
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { SegmentedControl } from "~/ui/ui/SegmentedControl";
+import { StudioSelect } from "~/studio-control/ui/StudioSelect";
+import { AppWindow, Maximize, Monitor, type LucideIcon } from "lucide-react";
 import { SettingsSimpleMode } from "~/application-settings/ui/SettingsSimpleMode";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
@@ -13,18 +14,26 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 const WindowModeOptions: ReadonlyArray<{
 	readonly value: WindowModeSchema.Type;
 	readonly label: string;
+	readonly description: string;
+	readonly icon: LucideIcon;
 }> = [
 	{
 		value: "default",
 		label: "Default",
+		description: "Use the standard window size and position.",
+		icon: Monitor,
 	},
 	{
 		value: "bordered",
 		label: "Bordered",
+		description: "Fill the work area with a title bar.",
+		icon: AppWindow,
 	},
 	{
 		value: "fullscreen",
 		label: "Fullscreen",
+		description: "Use native fullscreen.",
+		icon: Maximize,
 	},
 ];
 
@@ -48,19 +57,22 @@ export const SettingsGame = () => {
 					disabled={model.blocked}
 				>
 					<StudioFormSectionDivider title={translate("Window")} />
-					<SegmentedControl
-						options={WindowModeOptions.map((option) => ({
-							...option,
-							actionLabel: option.label,
-							label: translate(option.label),
-						}))}
-						value={model.windowMode}
-						pending={model.blocked}
-						fill
-						dataUi="SettingsWindowModeOptions"
-						optionDataUi="SettingsSegmentedChoiceOption"
-						onChangeFn={model.selectWindowModeFn}
-					/>
+					<div data-ui="SettingsWindowModeOptions">
+						<StudioSelect
+							label={translate("Window")}
+							actionLabel="window mode"
+							size="control"
+							fill
+							disabled={model.blocked}
+							value={model.windowMode}
+							onChangeFn={model.selectWindowModeFn}
+							options={WindowModeOptions.map((option) => ({
+								...option,
+								label: translate(option.label),
+								description: translate(option.description),
+							}))}
+						/>
+					</div>
 				</fieldset>
 			)}
 			<SettingsLanguage />

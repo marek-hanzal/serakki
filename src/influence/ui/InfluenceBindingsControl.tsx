@@ -124,6 +124,13 @@ export const InfluenceBindingsControl = ({
 						value: "",
 					})
 				}
+				onMoveFn={(from, to) =>
+					onEditFn({
+						type: "move",
+						from,
+						to,
+					})
+				}
 				onRemoveFn={(index) =>
 					onEditFn({
 						type: "remove",

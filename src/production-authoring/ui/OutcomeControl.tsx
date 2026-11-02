@@ -119,6 +119,13 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 						copyFn: structuredClone,
 					})
 				}
+				onMoveFn={(from, to) =>
+					onEditFn({
+						type: "move",
+						from,
+						to,
+					})
+				}
 				onRemoveFn={(index) =>
 					onEditFn({
 						type: "remove",
@@ -131,6 +138,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 					const set = sets[index];
 					return set === undefined ? null : (
 						<RollSetControl
+							key={outcomeRollIndex}
 							index={index}
 							showWeight={sets.length > 1}
 							initialRollIndex={

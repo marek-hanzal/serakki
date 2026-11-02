@@ -13,7 +13,7 @@ export const ArtworkDetail = ({
 	readonly layout?: "summary" | "detail";
 }) => (
 	<div
-		className="group/artwork flex min-w-0 flex-wrap items-start gap-5 data-[ui-layout=detail]:flex-col data-[ui-layout=detail]:items-center"
+		className="group/artwork grid min-w-0 gap-5 data-[ui-layout=detail]:justify-items-center"
 		{...readDataUiFn({
 			dataUi: "StudioArtworkDetail",
 			state: {
@@ -22,18 +22,18 @@ export const ArtworkDetail = ({
 		})}
 	>
 		<div
-			className="grid min-w-0 gap-4 group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
+			className="grid w-full min-w-0 gap-4 group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
 			data-ui="StudioSavedArtworkPreviews"
 		>
 			<ArtworkTilePreview
-				className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
+				className="aspect-square size-auto w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
 				materialUid={item.artwork.materialUid}
 				scale={item.artwork.scale}
 				lighting={item.lighting}
 			/>
 		</div>
 		<dl
-			className="grid min-w-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 text-left group-data-[ui-layout=detail]/artwork:order-first group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
+			className="grid w-full min-w-0 grid-cols-2 gap-5 text-left group-data-[ui-layout=detail]/artwork:order-first group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
 			data-ui="StudioArtworkFacts"
 		>
 			<div className="grid min-w-0 content-start gap-4">

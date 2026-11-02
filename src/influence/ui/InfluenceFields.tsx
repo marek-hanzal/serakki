@@ -12,7 +12,7 @@ import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
-import { ActionMenu } from "~/ui/ui/ActionMenu";
+import { StudioAddChoice } from "~/studio-control/ui/StudioAddChoice";
 import { Status } from "~/ui/ui/Status";
 
 /** One Item-owned definition; only the parent form saves its Condition and change. */
@@ -136,18 +136,10 @@ export const InfluenceFields = ({
 					title="Change"
 					action={
 						modifier === undefined ? (
-							<ActionMenu
+							<StudioAddChoice
+								title="Add a change"
+								data-action="add influence change"
 								options={addOptions}
-								renderTriggerFn={(menuProps) => (
-									<StudioIconButton
-										{...menuProps}
-										type="button"
-										data-action="add influence change"
-										title="Add a change"
-									>
-										<Plus className="size-5" />
-									</StudioIconButton>
-								)}
 							/>
 						) : (
 							<StudioIconButton

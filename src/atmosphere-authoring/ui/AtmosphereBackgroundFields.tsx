@@ -5,7 +5,8 @@ import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereB
 import { readAtmospherePreviewSamplesFn } from "~/atmosphere-authoring/fn/readAtmospherePreviewSamplesFn";
 import { AtmospherePreviews } from "~/atmosphere-authoring/ui/AtmospherePreviews";
 import { MaterialSelector } from "~/material-authoring/ui/MaterialSelector";
-import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { Eye, EyeOff } from "lucide-react";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
@@ -170,18 +171,28 @@ export const AtmosphereBackgroundFields = ({
 							/>
 						</StudioValueField>
 					) : null}
-					<StudioBooleanToggleGroup
+					<StudioChoiceControl
+						label="Background visibility"
+						description="Independent of Board and Item light."
+						value={background.visible ? "visible" : "hidden"}
+						onChangeFn={(choice) =>
+							editFn({
+								visible: choice === "visible",
+							})
+						}
 						options={[
 							{
-								value: "background visibility",
-								label: "Visible background",
+								value: "visible",
+								label: "Visible",
+								icon: Eye,
 								description:
-									"Independent of Board and Item light. Hidden blends the whole appearance, including stars and Glow, to black.",
-								selected: background.visible,
-								onChangeFn: (visible) =>
-									editFn({
-										visible,
-									}),
+									"Show the background appearance, including its stars and Glow.",
+							},
+							{
+								value: "hidden",
+								label: "Hidden",
+								icon: EyeOff,
+								description: "Blend the entire background appearance to black.",
 							},
 						]}
 					/>

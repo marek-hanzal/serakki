@@ -1,3 +1,4 @@
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { Effect } from "effect";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
@@ -77,6 +78,15 @@ const DefinitionsCollection = <
 				},
 				...values.slice(index + 1),
 			])
+		}
+		onMoveFn={(from, to) =>
+			onChangeFn(
+				editStudioCollectionFn(values, {
+					type: "move",
+					from,
+					to,
+				}),
+			)
 		}
 		onRemoveFn={(index) => onChangeFn(values.filter((_, position) => position !== index))}
 	>

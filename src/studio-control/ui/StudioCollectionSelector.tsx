@@ -1,10 +1,10 @@
-import { CopyPlus, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CopyPlus, Plus, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { ActionMenu } from "~/ui/ui/ActionMenu";
+import { StudioAddChoice } from "~/studio-control/ui/StudioAddChoice";
 import { useStudioCollectionSelectorController } from "./useStudioCollectionSelectorController";
 
 interface StudioCollectionSelectorProps extends useStudioCollectionSelectorController.Props {
@@ -14,6 +14,7 @@ interface StudioCollectionSelectorProps extends useStudioCollectionSelectorContr
 	readonly label: string;
 	readonly navigationCard?: boolean;
 	readonly navigationHeader?: ReactNode;
+	readonly addChoiceTitle?: string;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
 	readonly renderItemPreviewFn?: (index: number) => ReactNode;
 	readonly renderSelectedItemPreviewFn?: (index: number | undefined) => ReactNode;
@@ -36,8 +37,10 @@ export const StudioCollectionSelector = ({
 	navigationHeader,
 	onAddFn,
 	addOptions,
+	addChoiceTitle,
 	onDuplicateFn,
 	onRemoveFn,
+	onMoveFn,
 	onSelectedIndexChangeFn,
 	removeDisabled = false,
 	renderItemContentFn,
@@ -47,6 +50,8 @@ export const StudioCollectionSelector = ({
 }: StudioCollectionSelectorProps) => {
 	const {
 		activeIndex,
+		selectionKey,
+		moveFn,
 		navigationRef,
 		searchOptions,
 		selectIndexFn,
@@ -66,6 +71,7 @@ export const StudioCollectionSelector = ({
 		addOptions,
 		onDuplicateFn,
 		onRemoveFn,
+		onMoveFn,
 		onSelectedIndexChangeFn,
 		removeDisabled,
 		focusRequest,
@@ -107,22 +113,15 @@ export const StudioCollectionSelector = ({
 						onChangeFn={(index) => selectIndexFn(Number(index))}
 					/>
 				</div>
-				<div className="flex shrink-0 items-center">
-					{appendOptions !== undefined ? (
-						<ActionMenu
+				<div className="flex shrink-0 items-center empty:hidden">
+					{appendOptions === undefined ? null : (
+						<StudioAddChoice
+							data-action="open collection add options"
+							dataUi="StudioCollectionAdd"
+							title={addChoiceTitle ?? `Add to ${label}`}
 							options={appendOptions}
-							renderTriggerFn={(props) => (
-								<StudioIconButton
-									data-action="open collection add options"
-									{...props}
-									disabled={appendOptions.every((option) => option.disabled)}
-									data-ui="StudioCollectionAdd"
-								>
-									<Plus className="size-5" />
-								</StudioIconButton>
-							)}
 						/>
-					) : null}
+					)}
 					{appendOptions === undefined && onAddFn !== undefined ? (
 						<StudioIconButton
 							data-action="add collection entry"
@@ -154,6 +153,30 @@ export const StudioCollectionSelector = ({
 							<Trash2 className="size-4" />
 						</StudioIconButton>
 					)}
+					{onMoveFn === undefined ? null : (
+						<>
+							<StudioIconButton
+								data-action="move collection entry up"
+								data-ui="StudioCollectionMoveUp"
+								title="Move up"
+								tabIndex={-1}
+								disabled={activeIndex === undefined || activeIndex === 0}
+								onClick={() => moveFn(-1)}
+							>
+								<ArrowUp className="size-4" />
+							</StudioIconButton>
+							<StudioIconButton
+								data-action="move collection entry down"
+								data-ui="StudioCollectionMoveDown"
+								title="Move down"
+								tabIndex={-1}
+								disabled={activeIndex === undefined || activeIndex === count - 1}
+								onClick={() => moveFn(1)}
+							>
+								<ArrowDown className="size-4" />
+							</StudioIconButton>
+						</>
+					)}
 				</div>
 			</nav>
 		</>
@@ -165,7 +188,7 @@ export const StudioCollectionSelector = ({
 		>
 			{navigationCard ? <StudioFormCard>{navigation}</StudioFormCard> : navigation}
 			{activeIndex === undefined ? null : (
-				<div key={activeIndex}>{children(activeIndex)}</div>
+				<div key={selectionKey}>{children(activeIndex)}</div>
 			)}
 		</section>
 	);

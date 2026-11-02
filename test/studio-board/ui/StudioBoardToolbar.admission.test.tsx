@@ -24,11 +24,12 @@ vi.mock("~/studio-board/ui/StudioBoardTimeControl", () => ({
 		return null;
 	},
 }));
-vi.mock("~/ui/ui/SegmentedControl", () => ({
-	SegmentedControl: (props: {
+vi.mock("~/studio-control/ui/StudioSelect", () => ({
+	StudioSelect: (props: {
+		readonly label: string;
 		readonly onChangeFn: (mode: StudioBoardModeSchema.Type) => void;
 	}) => {
-		callbacks.modeFn = props.onChangeFn;
+		if (props.label === "Simulation mode") callbacks.modeFn = props.onChangeFn;
 		return null;
 	},
 }));

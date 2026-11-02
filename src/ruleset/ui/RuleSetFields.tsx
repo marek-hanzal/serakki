@@ -1,6 +1,7 @@
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ArrowDown, ArrowUp, ListChecks } from "lucide-react";
-import { useState } from "react";
+import { ListChecks } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import {
 	RuleFields,
@@ -17,9 +18,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
-import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
 import { Status } from "~/ui/ui/Status";
 
 /** Edits one inline AND group; its ancestor owns the draft and submitted feedback. */
@@ -36,28 +35,9 @@ export const RuleSetFields = ({
 }) => {
 	const project = useStudioProject();
 	const rules = value.rules;
-	const firstIssue = validationIssues[0];
-	const invalidIndex = firstIssue?.path[0] === "rules" ? firstIssue.path[1] : undefined;
 	const sentences = rules.map((rule) => readRuleSentenceFn(rule, project.config, ownerItem));
-	const [focusRequest, setFocusRequestFn] =
-		useState<useStudioCollectionSelectorController.FocusRequest>();
-	const moveRuleFn = (from: number, to: number) => {
-		if (to < 0 || to >= rules.length) return;
-		const next = [
-			...rules,
-		];
-		const [rule] = next.splice(from, 1);
-		if (rule === undefined) return;
-		next.splice(to, 0, rule);
-		onChangeFn({
-			...value,
-			rules: next,
-		});
-		setFocusRequestFn((current) => ({
-			index: to,
-			attempt: (current?.attempt ?? 0) + 1,
-		}));
-	};
+	const focusRequest = useFormValidationFocus(value, "rules");
+
 	return (
 		<div
 			className="grid min-w-0 gap-4"
@@ -80,7 +60,18 @@ export const RuleSetFields = ({
 			</StudioFormCard>
 			<StudioCollectionSelector
 				label="Rules"
+				addChoiceTitle="Add a Rule"
 				dataUi="RuleSetRules"
+				onMoveFn={(from, to) =>
+					onChangeFn({
+						...value,
+						rules: editStudioCollectionFn(rules, {
+							type: "move",
+							from,
+							to,
+						}),
+					})
+				}
 				count={rules.length}
 				navigationCard
 				navigationHeader={
@@ -92,14 +83,7 @@ export const RuleSetFields = ({
 					/>
 				}
 				error={readStudioFormValidationErrorFn(validationIssues, "rules")}
-				focusRequest={
-					typeof invalidIndex === "number"
-						? {
-								index: invalidIndex,
-								attempt: 0,
-							}
-						: focusRequest
-				}
+				focusRequest={focusRequest}
 				itemLabelFn={(index) => `Rule ${index + 1}`}
 				itemMetaFn={(index) => sentences[index]?.text}
 				itemSearchTermsFn={(index) => {
@@ -157,26 +141,6 @@ export const RuleSetFields = ({
 								title={`Rule ${index + 1} — ${readRuleLabelFn(rule)}`}
 								icon={readRuleIconFn(rule)}
 								variant="secondary"
-								action={
-									<div className="flex gap-1">
-										<StudioIconButton
-											data-action={`move rule ${index + 1} up`}
-											title="Move up"
-											disabled={index === 0}
-											onClick={() => moveRuleFn(index, index - 1)}
-										>
-											<ArrowUp className="size-4" />
-										</StudioIconButton>
-										<StudioIconButton
-											data-action={`move rule ${index + 1} down`}
-											title="Move down"
-											disabled={index === rules.length - 1}
-											onClick={() => moveRuleFn(index, index + 1)}
-										>
-											<ArrowDown className="size-4" />
-										</StudioIconButton>
-									</div>
-								}
 							/>
 							<RuleFields
 								ownerItem={ownerItem}

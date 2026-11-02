@@ -1,5 +1,5 @@
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
-import { Star } from "lucide-react";
+import { Star, StarOff } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
@@ -8,10 +8,9 @@ import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { InfluenceBindingsControl } from "~/influence/ui/InfluenceBindingsControl";
 import { LineReferenceControl } from "~/production-authoring/ui/LineReferenceControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
-import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 
 const defaultProduction: ProductionSchema.Type = {
 	uid: "",
@@ -114,24 +113,27 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				</div>
 				<group.Subscribe selector={(state) => state.values.default}>
 					{(isDefault) => (
-						<StudioValueField
-							as="div"
+						<StudioChoiceControl
 							label="Default"
-						>
-							<StudioBooleanToggleGroup
-								options={[
-									{
-										value: "default",
-										label: "Default",
-										icon: <Star className="size-4 shrink-0" />,
-										selected: isDefault,
-										onChangeFn: onDefaultChangeFn,
-										description:
-											"The main Production binding for this Item. Only one binding can be Default.",
-									},
-								]}
-							/>
-						</StudioValueField>
+							description="Only one Production binding on this Item can be Default."
+							value={isDefault ? "yes" : "no"}
+							onChangeFn={(choice) => onDefaultChangeFn(choice === "yes")}
+							options={[
+								{
+									value: "yes",
+									label: "Yes",
+									icon: Star,
+									description: "Use this as the Item's main Production.",
+								},
+								{
+									value: "no",
+									label: "No",
+									icon: StarOff,
+									description:
+										"Keep this Production available without making it the default.",
+								},
+							]}
+						/>
 					)}
 				</group.Subscribe>
 			</StudioFormCard>

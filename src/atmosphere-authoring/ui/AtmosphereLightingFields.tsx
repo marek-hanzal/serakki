@@ -1,5 +1,6 @@
 import { AtmosphereSweepFields } from "~/atmosphere-authoring/ui/AtmosphereSweepFields";
-import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { SunMoon, CircleOff } from "lucide-react";
 import { AtmosphereCycleTimingFields } from "~/atmosphere-authoring/ui/AtmosphereCycleTimingFields";
 import { match, P } from "ts-pattern";
 import { CloudOff } from "lucide-react";
@@ -174,24 +175,35 @@ const LightingFrameFields = ({
 				variant="secondary"
 				description="Global shadows combine with nearby Item shadows. In Day/Night mode, the Sun and Moon move across an arc and crossfade during dawn and dusk. Each global shadow removes only sky light; lamps fill it naturally. With this off, there is no global shadow for this phase."
 			>
-				<StudioBooleanToggleGroup
+				<StudioChoiceControl
+					label="Cast global shadows"
+					value={value.body === undefined ? "disabled" : "enabled"}
+					onChangeFn={(choice) =>
+						onChangeFn({
+							...value,
+							body:
+								choice === "enabled"
+									? (value.body ?? {
+											angle: 270,
+											strength: 0.28,
+										})
+									: undefined,
+						})
+					}
 					options={[
 						{
-							value: "global shadow",
-							label: "Cast global shadows",
+							value: "enabled",
+							label: "Enabled",
+							icon: SunMoon,
 							description:
-								"Adds the Sun, Moon or fixed directional shadow alongside local Item shadows.",
-							selected: value.body !== undefined,
-							onChangeFn: (enabled) =>
-								onChangeFn({
-									...value,
-									body: enabled
-										? {
-												angle: 270,
-												strength: 0.28,
-											}
-										: undefined,
-								}),
+								"Add Sun, Moon or fixed directional shadows alongside local Item shadows.",
+						},
+						{
+							value: "disabled",
+							label: "Disabled",
+							icon: CircleOff,
+							description:
+								"Skip global shadows for this phase; local Item shadows still apply.",
 						},
 					]}
 				/>
