@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { InputContextError } from "~/production-input/error/InputContextError";
 import { match } from "ts-pattern";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { resolveInputRunFn } from "~/production-input/fn/resolveInputRunFn";
@@ -16,6 +17,8 @@ export namespace resolveLineInputsFx {
 		readonly executionUid: string;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		/** Exact subject from this input Runtime, never from an older Condition snapshot. */
+		readonly subject?: RuntimeItemSchema.Type;
 		readonly materialSource?: "buffers" | "world";
 		readonly priorInput?: readonly InputRun.Plan[];
 	}
@@ -23,12 +26,13 @@ export namespace resolveLineInputsFx {
 }
 
 /** One input plan shares a temporary Counter budget; no funds or material move during reads. */
-export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
+export const resolveLineInputsFx = Effect.fnUntraced(function* ({
 	inputs,
 	ownerItemId,
 	executionUid,
 	origin,
 	runtime,
+	subject,
 	materialSource = "buffers",
 	priorInput = [],
 }: resolveLineInputsFx.Props) {
@@ -91,6 +95,7 @@ export const resolveLineInputsFx = Effect.fn("resolveLineInputsFx")(function* ({
 					resolveCounterInputFx({
 						input,
 						subjectItemId: ownerItemId,
+						subject,
 						origin,
 						runtime,
 						spent,

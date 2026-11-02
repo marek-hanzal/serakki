@@ -49,7 +49,7 @@ const unavailable = {
 	kind: "unavailable",
 } as const satisfies readItemDetailQueueFx.Result;
 
-const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(function* ({
+const readVisibleWorkLineUidsFx = Effect.fnUntraced(function* ({
 	lineOwner,
 	owner,
 	runtime,
@@ -85,7 +85,7 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 });
 
 /** Admitted queue intent still waits for its selected material and physical delivery settlement. */
-const readQueuedLineSupplyStatusFx = Effect.fn("readQueuedLineSupplyStatusFx")(function* ({
+const readQueuedLineSupplyStatusFx = Effect.fnUntraced(function* ({
 	request,
 	requests,
 	start,
@@ -116,7 +116,7 @@ const readQueuedLineSupplyStatusFx = Effect.fn("readQueuedLineSupplyStatusFx")(f
 });
 
 /** Projects active and queued line work for one exact line owner. */
-export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function* ({
+export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 	itemId,
 	runtime,
 }: readItemDetailQueueFx.Props) {

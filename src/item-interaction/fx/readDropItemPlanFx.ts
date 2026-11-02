@@ -41,7 +41,7 @@ const rejectedFn = (reason: DropItemRejectedReason) => ({
 });
 
 /** Resolves exact participants and current drop policy from one caller-owned immutable snapshot. */
-export const readDropItemPlanFx = Effect.fn("readDropItemPlanFx")(function* ({
+export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 	command,
 	runtime,
 }: {

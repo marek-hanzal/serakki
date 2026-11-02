@@ -26,7 +26,7 @@ export namespace removeItemRuntimeTransitionFx {
 }
 
 /** Computes the canonical validated item-removal transition inside one caller-owned mutation. */
-export const removeItemRuntimeTransitionFx = Effect.fn("removeItemRuntimeTransitionFx")(function* (
+export const removeItemRuntimeTransitionFx = Effect.fnUntraced(function* (
 	props: removeItemRuntimeTransitionFx.Props,
 ) {
 	const { runtime } = props;

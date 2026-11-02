@@ -17,7 +17,7 @@ interface RemoveRuntimeItemResult {
 }
 
 /** Removes one idle item and releases its buffered inputs through canonical placement. */
-export const removeRuntimeItemFx = Effect.fn("removeRuntimeItemFx")(function* ({
+export const removeRuntimeItemFx = Effect.fnUntraced(function* ({
 	item,
 	runtime,
 }: RemoveRuntimeItemProps) {

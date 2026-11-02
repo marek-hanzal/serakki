@@ -8,6 +8,7 @@ import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItem
 import { match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -53,7 +54,7 @@ interface Owner {
 	readonly states?: Readonly<Record<string, ReactionStateSchema.Type>>;
 	readonly sequence: number;
 	readonly subjectItemId?: string;
-	/** Observation-only Item from this wave's exact Runtime; activations retain only identity. */
+	/** Item from this owner's exact read snapshot; activations retain only identity. */
 	readonly subject?: RuntimeItemSchema.Type;
 }
 const activationKeyFn = (activation: Activation) =>
@@ -65,6 +66,7 @@ const activationKeyFn = (activation: Activation) =>
 
 /** An ephemeral observation carries an exact identity, never an Item-shaped Space or retained work. */
 const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: RuntimeSchema.Type) {
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	return yield* match(identity)
 		.with(
 			{
@@ -72,9 +74,17 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 			},
 			(identity) =>
 				Effect.gen(function* () {
-					const item = runtime.items.find(
-						(item) => item.id === identity.itemId && item.item.uid === identity.itemUid,
-					);
+					const index =
+						runtimeItemIndex?.findSlotFn(
+							runtime.items,
+							identity.itemId,
+							identity.itemUid,
+						) ??
+						runtime.items.findIndex(
+							(item) =>
+								item.id === identity.itemId && item.item.uid === identity.itemUid,
+						);
+					const item = runtime.items[index];
 					if (item === undefined) return undefined;
 					return {
 						identity,
@@ -86,6 +96,7 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 						states: item.reactions,
 						sequence: item.reactionSequence ?? 0,
 						subjectItemId: item.id,
+						subject: item,
 					} satisfies Owner;
 				}),
 		)
@@ -140,20 +151,23 @@ const markStatesFn = (
 	};
 };
 
-const markActivationFn = (
+const markActivationFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	activation: Activation,
 	status: "fired" | "faulted",
-): RuntimeSchema.Type =>
-	match(activation.owner)
+) {
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	return match(activation.owner)
 		.with(
 			{
 				type: "item",
 			},
 			({ itemId, itemUid }) => {
-				const index = runtime.items.findIndex(
-					(item) => item.id === itemId && item.item.uid === itemUid,
-				);
+				const index =
+					runtimeItemIndex?.findSlotFn(runtime.items, itemId, itemUid) ??
+					runtime.items.findIndex(
+						(item) => item.id === itemId && item.item.uid === itemUid,
+					);
 				const item = runtime.items[index];
 				if (item === undefined) return runtime;
 				const states = markStatesFn(item.reactions, activation, status);
@@ -166,6 +180,7 @@ const markActivationFn = (
 					reactions: states,
 					reactionSequence: item.reactionSequence ?? 0,
 				};
+				runtimeItemIndex?.shareTopologyFn(runtime.items, items);
 				return {
 					...runtime,
 					items,
@@ -195,6 +210,7 @@ const markActivationFn = (
 			},
 		)
 		.exhaustive();
+});
 
 /** Cohort assembly is separate from activation observation; both use the same pinned world. */
 const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
@@ -362,6 +378,25 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 				)
 				.exhaustive();
 	}
+	const items =
+		itemReplacements.size === 0
+			? runtime.items
+			: runtime.items.map((item) => {
+					const replacement = itemReplacements.get(item.id);
+					return replacement === undefined
+						? item
+						: {
+								...item,
+								reactions: replacement.states,
+								reactionSequence: replacement.sequence,
+							};
+				});
+	if (items !== runtime.items) {
+		const runtimeItemIndex = Option.getOrUndefined(
+			yield* Effect.serviceOption(RuntimeItemIndexFx),
+		);
+		runtimeItemIndex?.shareTopologyFn(runtime.items, items);
+	}
 	return {
 		evaluations,
 		activations,
@@ -370,19 +405,7 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 				? runtime
 				: {
 						...runtime,
-						items:
-							itemReplacements.size === 0
-								? runtime.items
-								: runtime.items.map((item) => {
-										const replacement = itemReplacements.get(item.id);
-										return replacement === undefined
-											? item
-											: {
-													...item,
-													reactions: replacement.states,
-													reactionSequence: replacement.sequence,
-												};
-									}),
+						items,
 						...(spaceReplacements.size === 0
 							? {}
 							: {
@@ -442,9 +465,7 @@ export namespace settleReactionsFx {
 }
 
 /** All Item/Space waves share the one Tick budget and unpublished draft before final Counter limits. */
-export const settleReactionsFx = Effect.fn("settleReactionsFx")(function* (
-	runtime: RuntimeSchema.Type,
-) {
+export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 	const attempted = new Set<string>();
 	let observed = yield* observeReactionsFx(runtime, attempted);
 	const baseline = observed.runtime;
@@ -459,7 +480,7 @@ export const settleReactionsFx = Effect.fn("settleReactionsFx")(function* (
 	while (observed.activations.length > 0) {
 		let changed = false;
 		for (const activation of observed.activations) {
-			const owner = yield* readOwnerFx(activation.owner, draft);
+			const owner: Owner | undefined = yield* readOwnerFx(activation.owner, draft);
 			const state = owner?.states?.[activation.reactionUid];
 			if (
 				owner === undefined ||
@@ -490,11 +511,11 @@ export const settleReactionsFx = Effect.fn("settleReactionsFx")(function* (
 					});
 				else yield* Effect.logWarning("Reaction cascade rejected", data);
 				// Reject the entire speculative mixed cascade and quarantine its entry windows until false.
+				let quarantined = baseline;
+				for (const entryActivation of entry)
+					quarantined = yield* markActivationFx(quarantined, entryActivation, "faulted");
 				return {
-					runtime: entry.reduce(
-						(state, activation) => markActivationFn(state, activation, "faulted"),
-						baseline,
-					),
+					runtime: quarantined,
 					facts: [],
 					evaluations,
 					attempts,
@@ -553,6 +574,7 @@ export const settleReactionsFx = Effect.fn("settleReactionsFx")(function* (
 						},
 						({ itemId }) => ({
 							subjectItemId: itemId,
+							subject: owner.subject,
 						}),
 					)
 					.with(
@@ -600,14 +622,14 @@ export const settleReactionsFx = Effect.fn("settleReactionsFx")(function* (
 					.exhaustive(),
 			});
 			changed ||= applied.runtime !== draft;
-			draft = match(applied)
+			draft = yield* match(applied)
 				.with(
 					{
 						type: P.union("success", "noop"),
 					},
-					({ runtime }) => markActivationFn(runtime, activation, "fired"),
+					({ runtime }) => markActivationFx(runtime, activation, "fired"),
 				)
-				.otherwise(({ runtime }) => runtime);
+				.otherwise(({ runtime }) => Effect.succeed(runtime));
 			facts.push(...applied.facts);
 		}
 		if (!changed) break;

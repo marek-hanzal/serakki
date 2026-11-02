@@ -14,7 +14,7 @@ export namespace resolveCounterInputFx {
 }
 
 /** One stable eligible payer must cover the whole cost above its already applied minimum. */
-export const resolveCounterInputFx = Effect.fn("resolveCounterInputFx")(function* ({
+export const resolveCounterInputFx = Effect.fnUntraced(function* ({
 	input,
 	spent,
 	...context

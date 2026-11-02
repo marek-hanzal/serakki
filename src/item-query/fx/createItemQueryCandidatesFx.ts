@@ -1,38 +1,11 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import type { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
-
-interface Population {
-	readonly bySpace: ReadonlyMap<IdSchema.Type, readonly number[]>;
-	readonly held: readonly number[];
-}
-
-const preparePopulationFn = (runtime: RuntimeSchema.Type): Population => {
-	const bySpace = new Map<IdSchema.Type, number[]>();
-	const held: number[] = [];
-	for (const [index, item] of runtime.items.entries()) {
-		const origin = readPhysicalRootOriginFn(item.location);
-		if (origin === undefined) {
-			// Resolve only after selector filtering; even remote selected held Items must validate ancestry.
-			held.push(index);
-			continue;
-		}
-		const local = bySpace.get(origin.space);
-		if (local === undefined)
-			bySpace.set(origin.space, [
-				index,
-			]);
-		else local.push(index);
-	}
-	return {
-		bySpace,
-		held,
-	};
-};
 
 const readCandidatesFn = (
 	runtime: RuntimeSchema.Type,
@@ -70,10 +43,12 @@ const prepareBoardCellsFn = (runtime: RuntimeSchema.Type, local: readonly number
 	return cells;
 };
 
-/** One immutable snapshot owns lazy Space populations; no revision key or cross-wave invalidation. */
+/** Candidate values and Pattern cells belong to this exact snapshot; only ordinal topology is shared. */
 export const createItemQueryCandidatesFx = (runtime: RuntimeSchema.Type) =>
-	Effect.sync((): ItemQueryCandidatesFx.Service => {
-		let population: Population | undefined;
+	Effect.gen(function* () {
+		const shared = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+		const index = shared ?? (yield* createRuntimeItemIndexFx());
+		let population: RuntimeItemIndexFx.Population | undefined;
 		const candidatesBySpace = new Map<IdSchema.Type, readonly RuntimeItemSchema.Type[]>();
 		const boardCellsBySpace = new Map<IdSchema.Type, ReadonlyMap<string, readonly number[]>>();
 		return {
@@ -82,7 +57,7 @@ export const createItemQueryCandidatesFx = (runtime: RuntimeSchema.Type) =>
 				Effect.sync(() => {
 					const cached = candidatesBySpace.get(space);
 					if (cached !== undefined) return cached;
-					population ??= preparePopulationFn(runtime);
+					population ??= index.readPopulationFn(runtime.items);
 					const candidates = readCandidatesFn(
 						runtime,
 						population.bySpace.get(space) ?? [],
@@ -95,7 +70,7 @@ export const createItemQueryCandidatesFx = (runtime: RuntimeSchema.Type) =>
 				Effect.sync(() => {
 					let cells = boardCellsBySpace.get(space);
 					if (cells === undefined) {
-						population ??= preparePopulationFn(runtime);
+						population ??= index.readPopulationFn(runtime.items);
 						cells = prepareBoardCellsFn(runtime, population.bySpace.get(space) ?? []);
 						boardCellsBySpace.set(space, cells);
 					}
@@ -111,5 +86,5 @@ export const createItemQueryCandidatesFx = (runtime: RuntimeSchema.Type) =>
 						.sort((left, right) => left - right)
 						.map((index) => runtime.items[index]);
 				}),
-		};
+		} satisfies ItemQueryCandidatesFx.Service;
 	});

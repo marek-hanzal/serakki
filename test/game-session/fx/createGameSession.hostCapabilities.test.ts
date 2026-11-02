@@ -2,7 +2,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { describe, expect, it } from "@effect/vitest";
-import { Clock, Deferred, Effect, Exit } from "effect";
+import { Clock, Deferred, Effect, Exit, Scheduler } from "effect";
 import { TestClock } from "effect/testing";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -49,58 +49,63 @@ const savedState = StateSchema.parse({
 });
 
 describe("Game session host capabilities", () => {
-	it.effect("retains host identity through hydration and later production commands", () =>
-		Effect.gen(function* () {
-			let sequence = 0;
-			const identityFx = Effect.sync(() => `host-${++sequence}`);
-			const clock = yield* Clock.Clock;
-			const tickClockFx = Effect.succeed(0);
-			const session = yield* createGameSessionFx({
-				config: prepareGameConfigFn(createTickFailureTestConfig()),
-				state: savedState,
-				startPaused: true,
-			}).pipe(
-				Effect.provideService(RuntimeIdentityFx, identityFx),
-				Effect.provideService(TickClockFx, tickClockFx),
-			);
-			yield* Effect.gen(function* () {
-				expect(session.getSnapshotFn().items[0]).toMatchObject({
-					id: "saved-forge",
-					revision: "revision:host-1",
-				});
-				const selectedTickClock = session.readFn(TickClockFx);
-				if (Exit.isFailure(selectedTickClock)) throw new Error("Tick clock is missing");
-				expect(selectedTickClock.value).toBe(tickClockFx);
-				const selectedClock = session.readFn(Clock.Clock);
-				const selectedIdentity = session.readFn(RuntimeIdentityFx);
-				expect(Exit.isSuccess(selectedClock)).toBe(true);
-				expect(Exit.isSuccess(selectedIdentity)).toBe(true);
-				if (Exit.isSuccess(selectedClock)) expect(selectedClock.value).toBe(clock);
-				if (Exit.isSuccess(selectedIdentity))
-					expect(selectedIdentity.value).toBe(identityFx);
-				yield* session.runFx(
-					spawnCheatItemFx({
-						itemUid: "water",
-					}),
+	it.effect(
+		"retains host identity and scheduler through hydration and later production commands",
+		() =>
+			Effect.gen(function* () {
+				let sequence = 0;
+				const identityFx = Effect.sync(() => `host-${++sequence}`);
+				const clock = yield* Clock.Clock;
+				const scheduler = new Scheduler.MixedScheduler();
+				const tickClockFx = Effect.succeed(0);
+				const session = yield* createGameSessionFx({
+					config: prepareGameConfigFn(createTickFailureTestConfig()),
+					state: savedState,
+					startPaused: true,
+				}).pipe(
+					Effect.provideService(Scheduler.Scheduler, scheduler),
+					Effect.provideService(RuntimeIdentityFx, identityFx),
+					Effect.provideService(TickClockFx, tickClockFx),
 				);
-				expect(
-					session.getSnapshotFn().items.find((item) => item.item.uid === "water"),
-				).toMatchObject({
-					id: "runtime:item:host-2",
-					revision: "revision:host-3",
-				});
-				const request = yield* session.runFx(
-					enqueueLineFx({
-						ownerItemId: "saved-forge",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
+				yield* Effect.gen(function* () {
+					expect(yield* session.runFx(Scheduler.Scheduler)).toBe(scheduler);
+					expect(session.getSnapshotFn().items[0]).toMatchObject({
+						id: "saved-forge",
+						revision: "revision:host-1",
+					});
+					const selectedTickClock = session.readFn(TickClockFx);
+					if (Exit.isFailure(selectedTickClock)) throw new Error("Tick clock is missing");
+					expect(selectedTickClock.value).toBe(tickClockFx);
+					const selectedClock = session.readFn(Clock.Clock);
+					const selectedIdentity = session.readFn(RuntimeIdentityFx);
+					expect(Exit.isSuccess(selectedClock)).toBe(true);
+					expect(Exit.isSuccess(selectedIdentity)).toBe(true);
+					if (Exit.isSuccess(selectedClock)) expect(selectedClock.value).toBe(clock);
+					if (Exit.isSuccess(selectedIdentity))
+						expect(selectedIdentity.value).toBe(identityFx);
+					yield* session.runFx(
+						spawnCheatItemFx({
+							itemUid: "water",
 						}),
-					}),
-				);
-				expect(request.id).toBe("job:host-4");
-			}).pipe(Effect.ensuring(session.disposeWithoutSaveFx.pipe(Effect.orDie)));
-		}),
+					);
+					expect(
+						session.getSnapshotFn().items.find((item) => item.item.uid === "water"),
+					).toMatchObject({
+						id: "runtime:item:host-2",
+						revision: "revision:host-3",
+					});
+					const request = yield* session.runFx(
+						enqueueLineFx({
+							ownerItemId: "saved-forge",
+							executionUid: readItemLineUseUidFn({
+								type: "production",
+								uid: "line:forge:run",
+							}),
+						}),
+					);
+					expect(request.id).toBe("job:host-4");
+				}).pipe(Effect.ensuring(session.disposeWithoutSaveFx.pipe(Effect.orDie)));
+			}),
 	);
 
 	it.effect("drives the child Tick and autosave with host time and stops both at disposal", () =>

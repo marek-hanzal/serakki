@@ -43,7 +43,7 @@ export namespace applyReceiveItemsRuntimeFx {
 }
 
 /** Applies one directional interaction to participants admitted in the caller's current atomic draft. */
-export const applyReceiveItemsRuntimeFx = Effect.fn("applyReceiveItemsRuntimeFx")(
+export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(
 	function* ({ runtime, source, target }: applyReceiveItemsRuntimeFx.Props) {
 		if (source.id === target.id)
 			return yield* Effect.fail(

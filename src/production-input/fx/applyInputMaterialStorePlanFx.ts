@@ -17,7 +17,7 @@ export namespace applyInputMaterialStorePlanFx {
 }
 
 /** Moves the admitted identity and its owned state into one material-input slot. */
-export const applyInputMaterialStorePlanFx = Effect.fn("applyInputMaterialStorePlanFx")(function* ({
+export const applyInputMaterialStorePlanFx = Effect.fnUntraced(function* ({
 	location,
 	runtime,
 	source,

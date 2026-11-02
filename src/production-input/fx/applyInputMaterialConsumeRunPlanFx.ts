@@ -28,83 +28,77 @@ export namespace applyInputMaterialConsumeRunPlanFx {
 }
 
 /** Commits exact consume allocations to one job. */
-export const applyInputMaterialConsumeRunPlanFx = Effect.fn("applyInputMaterialConsumeRunPlanFx")(
-	function* ({
-		jobId,
-		ownerItemId,
-		executionUid,
-		inputIndex,
-		plan,
-		runtime,
-	}: applyInputMaterialConsumeRunPlanFx.Props) {
-		return yield* Effect.reduce(
-			plan.item,
-			(): RuntimeEventResult => ({
-				events: [],
-				runtime,
-			}),
-			(state, allocation) =>
-				Effect.gen(function* () {
-					if (!state.runtime.jobs.some((job) => job.id === jobId)) return state;
-					const item = yield* readInputRunItemFx({
-						ownerItemId,
-						executionUid,
-						inputIndex,
-						itemId: allocation.itemId,
-						runtime: state.runtime,
-					});
-					const location = {
-						scope: LocationScopeEnumSchema.enum.Job,
-						jobId,
-						inputIndex,
-					} satisfies JobLocationSchema.Type;
+export const applyInputMaterialConsumeRunPlanFx = Effect.fnUntraced(function* ({
+	jobId,
+	ownerItemId,
+	executionUid,
+	inputIndex,
+	plan,
+	runtime,
+}: applyInputMaterialConsumeRunPlanFx.Props) {
+	return yield* Effect.reduce(
+		plan.item,
+		(): RuntimeEventResult => ({
+			events: [],
+			runtime,
+		}),
+		(state, allocation) =>
+			Effect.gen(function* () {
+				if (!state.runtime.jobs.some((job) => job.id === jobId)) return state;
+				const item = yield* readInputRunItemFx({
+					ownerItemId,
+					executionUid,
+					inputIndex,
+					itemId: allocation.itemId,
+					runtime: state.runtime,
+				});
+				const location = {
+					scope: LocationScopeEnumSchema.enum.Job,
+					jobId,
+					inputIndex,
+				} satisfies JobLocationSchema.Type;
 
-					const { origin } = yield* readItemPhysicalContextFx({
-						item,
-						runtime: state.runtime,
-					});
-					const discardedRuntime = yield* discardRuntimeItemOwnedStateFx({
-						ownerItemId: item.id,
-						runtime: state.runtime,
-					});
-					if (
-						!discardedRuntime.runtime.items.some(
-							(candidate) => candidate.id === item.id,
-						)
-					)
-						return {
-							events: [
-								...state.events,
-								...discardedRuntime.events,
-							],
-							runtime: discardedRuntime.runtime,
-						};
-					const consumedItem = yield* reviseRuntimeItemFx({
-						item: {
-							...item,
-							location,
-						} satisfies JobRuntimeItemSchema.Type,
-					});
+				const { origin } = yield* readItemPhysicalContextFx({
+					item,
+					runtime: state.runtime,
+				});
+				const discardedRuntime = yield* discardRuntimeItemOwnedStateFx({
+					ownerItemId: item.id,
+					runtime: state.runtime,
+				});
+				if (!discardedRuntime.runtime.items.some((candidate) => candidate.id === item.id))
 					return {
 						events: [
 							...state.events,
 							...discardedRuntime.events,
-							{
-								type: GameEventEnumSchema.enum.ItemConsumed,
-								space: origin.space,
-								sourceItemId: item.id,
-								itemUid: item.item.uid,
-								sourceLocation: item.location,
-							} satisfies GameEventSchema.Type,
 						],
-						runtime: {
-							...discardedRuntime.runtime,
-							items: discardedRuntime.runtime.items.map((candidate) =>
-								candidate.id === item.id ? consumedItem : candidate,
-							),
-						} satisfies RuntimeSchema.Type,
+						runtime: discardedRuntime.runtime,
 					};
-				}),
-		);
-	},
-);
+				const consumedItem = yield* reviseRuntimeItemFx({
+					item: {
+						...item,
+						location,
+					} satisfies JobRuntimeItemSchema.Type,
+				});
+				return {
+					events: [
+						...state.events,
+						...discardedRuntime.events,
+						{
+							type: GameEventEnumSchema.enum.ItemConsumed,
+							space: origin.space,
+							sourceItemId: item.id,
+							itemUid: item.item.uid,
+							sourceLocation: item.location,
+						} satisfies GameEventSchema.Type,
+					],
+					runtime: {
+						...discardedRuntime.runtime,
+						items: discardedRuntime.runtime.items.map((candidate) =>
+							candidate.id === item.id ? consumedItem : candidate,
+						),
+					} satisfies RuntimeSchema.Type,
+				};
+			}),
+	);
+});

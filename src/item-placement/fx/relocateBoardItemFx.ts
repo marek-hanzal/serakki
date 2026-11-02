@@ -11,7 +11,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 /** Moves an existing Board identity in the caller's candidate, preserving all owned state and delivery leases. */
-export const relocateBoardItemFx = Effect.fn("relocateBoardItemFx")(function* ({
+export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 	itemId,
 	origin,
 	originItemId,

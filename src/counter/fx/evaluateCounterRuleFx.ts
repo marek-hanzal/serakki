@@ -4,7 +4,7 @@ import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { resolveCounterTargetsFx } from "./resolveCounterTargetsFx";
 
 /** Validate every selected state before existential comparison; no missing value becomes zero. */
-export const evaluateCounterRuleFx = Effect.fn("evaluateCounterRuleFx")(function* ({
+export const evaluateCounterRuleFx = Effect.fnUntraced(function* ({
 	rule,
 	...context
 }: {

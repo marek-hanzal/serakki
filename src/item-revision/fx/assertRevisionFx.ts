@@ -15,7 +15,7 @@ export namespace assertRevisionFx {
 /**
  * Rejects one stale optimistic-concurrency token.
  */
-export const assertRevisionFx = Effect.fn("assertRevisionFx")(function* ({
+export const assertRevisionFx = Effect.fnUntraced(function* ({
 	actualRevision,
 	entityId,
 	expectedRevision,

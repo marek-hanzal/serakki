@@ -7,7 +7,7 @@ import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 
 /** Captured work depends on its recipe, not a still-assigned Production or timer source. */
-export const readBoardJobLineFx = Effect.fn("readBoardJobLineFx")(function* ({
+export const readBoardJobLineFx = Effect.fnUntraced(function* ({
 	job,
 	runtime,
 }: {

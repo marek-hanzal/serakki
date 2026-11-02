@@ -9,7 +9,7 @@ import { readGameBoardActorsFx } from "~/game-view/fx/readGameBoardActorsFx";
 import { readGameItemMaterialFx } from "~/game-view/fx/readGameItemMaterialFx";
 
 /** One pinned semantic Board read serves both the subscribed scene and explicit diagnostics. */
-export const readGameBoardViewFx = Effect.fn("readGameBoardViewFx")(function* ({
+export const readGameBoardViewFx = Effect.fnUntraced(function* ({
 	runtime,
 	space = runtime.currentSpace,
 	boardEpoch,

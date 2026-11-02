@@ -17,7 +17,7 @@ interface PlanDropPlacementProps {
 }
 
 /** Plans one complete all-or-nothing board drop. */
-export const planDropPlacementFx = Effect.fn("planDropPlacementFx")(function* ({
+export const planDropPlacementFx = Effect.fnUntraced(function* ({
 	drop,
 	origin,
 	runtime,

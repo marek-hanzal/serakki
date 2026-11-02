@@ -7,7 +7,7 @@ import { readJobRunnableSnapshotFn } from "~/production-job/fn/readJobRunnableSn
 import { resolveSnapshotJobRunnableFx } from "~/production-job/fx/resolveSnapshotJobRunnableFx";
 
 /** Shares snapshot lookups for one fixed-step batch; ready jobs earn no further time. */
-export const resolveJobsStepRunnableFx = Effect.fn("resolveJobsStepRunnableFx")(function* ({
+export const resolveJobsStepRunnableFx = Effect.fnUntraced(function* ({
 	jobs,
 	runtime,
 }: {

@@ -34,6 +34,7 @@ import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
@@ -86,8 +87,8 @@ import type { MoveReferenceError } from "~/item-move/error/MoveReferenceError";
 import { selectMoveProfileFx } from "~/item-move/fx/selectMoveProfileFx";
 import { readMovePathFn } from "~/item-move/fn/readMovePathFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
-import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 
 interface MoveOutcomeResult extends RuntimeFactResult {
@@ -102,7 +103,7 @@ export const applyMoveOutcomeFx: (props: {
 	MoveOutcomeResult,
 	MoveOutcomeError,
 	GameConfigFx | RuntimeFx | InteractionRuntimeFx
-> = Effect.fn("applyMoveOutcomeFx")(function* ({
+> = Effect.fnUntraced(function* ({
 	outcome,
 	runtime,
 	visitedInteractions = new Set<string>(),
@@ -111,7 +112,11 @@ export const applyMoveOutcomeFx: (props: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly visitedInteractions?: ReadonlySet<string>;
 }) {
-	const owner = runtime.items.find(({ id }) => id === outcome.ownerItemId);
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const ownerIndex =
+		runtimeItemIndex?.findSlotFn(runtime.items, outcome.ownerItemId) ??
+		runtime.items.findIndex(({ id }) => id === outcome.ownerItemId);
+	const owner = runtime.items[ownerIndex];
 	if (owner === undefined || owner.item.uid !== outcome.subject.item.uid)
 		return {
 			runtime,
@@ -161,22 +166,35 @@ export const applyMoveOutcomeFx: (props: {
 						selectedMoveUid: choice.profile.uid,
 					},
 				});
-	const draft =
-		movedSource === source
-			? runtime
-			: {
-					...runtime,
-					items: runtime.items.map((item) =>
-						item.id === source.id ? movedSource : item,
-					),
-				};
+	let draft = runtime;
+	if (movedSource !== source) {
+		const items = runtime.items.slice();
+		items[ownerIndex] = movedSource;
+		runtimeItemIndex?.shareTopologyFn(runtime.items, items);
+		draft = {
+			...runtime,
+			items,
+		};
+	}
 	const geometry = yield* readBoardGeometryFx({
 		runtime: draft,
 		space: source.location.space,
 	});
 	const shared = Option.getOrUndefined(yield* Effect.serviceOption(ItemQueryCandidatesFx));
-	const prepared = shared?.runtime === draft ? shared : yield* createItemQueryCandidatesFx(draft);
-	const population = yield* prepared.readFx(source.location.space);
+	// A standalone Move needs only its Space's direct roots.
+	// Held material is neither a route obstacle nor a contact target.
+	let population: Readonly<RuntimeSchema.Type["items"]>;
+	if (shared?.runtime === draft) {
+		population = yield* shared.readFx(source.location.space);
+	} else if (runtimeItemIndex === undefined) {
+		population = draft.items.filter(
+			(item) => readPhysicalRootOriginFn(item.location)?.space === source.location.space,
+		);
+	} else {
+		const ordinals =
+			runtimeItemIndex.readPopulationFn(draft.items).bySpace.get(source.location.space) ?? [];
+		population = ordinals.map((index) => draft.items[index]);
+	}
 	const local = population.filter(
 		(item): item is BoardRuntimeItemSchema.Type =>
 			item.location.scope === "board" &&
@@ -294,10 +312,14 @@ export const applyMoveOutcomeFx: (props: {
 				location,
 			},
 		});
+		// Profile selection and route reads preserve this exact draft's Item slots.
+		const items = draft.items.slice();
+		items[ownerIndex] = moved;
+		runtimeItemIndex?.shareTopologyFn(draft.items, items);
 		return {
 			runtime: {
 				...draft,
-				items: draft.items.map((item) => (item.id === source.id ? moved : item)),
+				items,
 			},
 			moveSelectionChanges: selectionChanges,
 			facts: [

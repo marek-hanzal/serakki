@@ -14,7 +14,7 @@ import type { LineRun } from "~/production-job/type/LineRun";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeEventResult } from "~/game-runtime/type/RuntimeEventResult";
 
-const assertLineStartReadyFx = Effect.fn("assertLineStartReadyFx")(function* ({
+const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 	resolution,
 }: {
 	readonly resolution: resolveLineStartFx.Result;
@@ -63,7 +63,7 @@ const assertLineStartReadyFx = Effect.fn("assertLineStartReadyFx")(function* ({
 	return plan satisfies LineRun.Plan;
 });
 
-const createJobFx = Effect.fn("createJobFx")(function* ({
+const createJobFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	lineUid,
@@ -84,7 +84,7 @@ const createJobFx = Effect.fn("createJobFx")(function* ({
 	} satisfies JobSchema.Type;
 });
 
-const applyLineRunPlanFx = Effect.fn("applyLineRunPlanFx")(function* ({
+const applyLineRunPlanFx = Effect.fnUntraced(function* ({
 	job,
 	plan,
 	runtime,
@@ -137,7 +137,7 @@ export namespace startLineRuntimeFx {
  * Job identity is created before inputs move because consumed and reserved
  * material locations refer to it. Input ownership and work commit together.
  */
-export const startLineRuntimeFx = Effect.fn("startLineRuntimeFx")(function* ({
+export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	runtime,

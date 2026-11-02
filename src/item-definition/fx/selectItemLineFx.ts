@@ -7,7 +7,7 @@ import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { selectLineFx } from "~/production-line/fx/selectLineFx";
 
 /** Resolves the chosen Item capability's definition references before the shared selection. */
-export const selectItemLineFx = Effect.fn("selectItemLineFx")(function* ({
+export const selectItemLineFx = Effect.fnUntraced(function* ({
 	item,
 	type,
 	origin,

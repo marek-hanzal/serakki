@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeEventResult } from "~/game-runtime/type/RuntimeEventResult";
@@ -6,7 +7,7 @@ import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanI
 import type { InputRun } from "~/production-input/type/InputRun";
 
 /** Exact payment is strict; unlike a saturating Outcome, it cannot skip or partially pay a cost. */
-export const applyCounterInputPlanFx = Effect.fn("applyCounterInputPlanFx")(function* ({
+export const applyCounterInputPlanFx = Effect.fnUntraced(function* ({
 	plan,
 	ownerItemId,
 	executionUid,
@@ -19,7 +20,11 @@ export const applyCounterInputPlanFx = Effect.fn("applyCounterInputPlanFx")(func
 	readonly inputIndex: number;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const item = runtime.items.find((item) => item.id === plan.itemId);
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const itemIndex =
+		runtimeItemIndex?.findSlotFn(runtime.items, plan.itemId) ??
+		runtime.items.findIndex((item) => item.id === plan.itemId);
+	const item = runtime.items[itemIndex];
 	const previous = item?.counters?.[plan.counterUid];
 	const value =
 		previous === undefined
@@ -51,10 +56,14 @@ export const applyCounterInputPlanFx = Effect.fn("applyCounterInputPlanFx")(func
 			},
 		},
 	});
+	// The exact live ID owns one slot; retain every other Item reference.
+	const items = runtime.items.slice();
+	items[itemIndex] = updated;
+	runtimeItemIndex?.shareTopologyFn(runtime.items, items);
 	return {
 		runtime: {
 			...runtime,
-			items: runtime.items.map((item) => (item.id === updated.id ? updated : item)),
+			items,
 		},
 		events: [
 			{

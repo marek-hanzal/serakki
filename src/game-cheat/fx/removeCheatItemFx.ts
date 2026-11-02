@@ -10,9 +10,7 @@ export namespace removeCheatItemFx {
 }
 
 /** Authorizes one cheat removal before delegating to the canonical item-removal command. */
-export const removeCheatItemFx = Effect.fn("removeCheatItemFx")(function* (
-	props: removeCheatItemFx.Props,
-) {
+export const removeCheatItemFx = Effect.fnUntraced(function* (props: removeCheatItemFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			if (!runtime.cheats.enabled) {

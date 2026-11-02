@@ -16,7 +16,7 @@ export namespace applyOutcomeRollFx {
 }
 
 /** A block abandons every earlier operation in this prepared roll. */
-export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
+export const applyOutcomeRollFx = Effect.fnUntraced(function* ({
 	roll,
 	runtime,
 	ownershipRuntime,

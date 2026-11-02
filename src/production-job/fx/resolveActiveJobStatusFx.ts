@@ -15,7 +15,7 @@ export namespace resolveActiveJobStatusFx {
 }
 
 /** Classifies one active job from canonical remaining-time and live-rule truth. */
-export const resolveActiveJobStatusFx = Effect.fn("resolveActiveJobStatusFx")(function* ({
+export const resolveActiveJobStatusFx = Effect.fnUntraced(function* ({
 	job,
 	runtime,
 	snapshot,

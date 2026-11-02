@@ -71,112 +71,110 @@ const selectMaterialClockFn = (
 	return current;
 };
 
-const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMaterialInputFx")(
-	function* ({
-		ownerItemId,
-		executionUid,
-		inputIndex,
-		job,
-		includeBuffered,
-		runtime,
-	}: {
-		readonly ownerItemId: IdSchema.Type | undefined;
-		readonly executionUid: IdSchema.Type;
-		readonly inputIndex: number;
-		readonly job: JobSchema.Type | undefined;
-		readonly includeBuffered: boolean;
-		readonly runtime: RuntimeSchema.Type;
-	}) {
-		let filled = 0;
-		let committed = false;
-		let buffered = 0;
-		let clock: readItemLineInputsFx.MaterialInput["clock"];
-		for (const item of runtime.items) {
-			const location = item.location;
+const readStoredMaterialInputFx = Effect.fnUntraced(function* ({
+	ownerItemId,
+	executionUid,
+	inputIndex,
+	job,
+	includeBuffered,
+	runtime,
+}: {
+	readonly ownerItemId: IdSchema.Type | undefined;
+	readonly executionUid: IdSchema.Type;
+	readonly inputIndex: number;
+	readonly job: JobSchema.Type | undefined;
+	readonly includeBuffered: boolean;
+	readonly runtime: RuntimeSchema.Type;
+}) {
+	let filled = 0;
+	let committed = false;
+	let buffered = 0;
+	let clock: readItemLineInputsFx.MaterialInput["clock"];
+	for (const item of runtime.items) {
+		const location = item.location;
+		if (
+			isMatching(
+				{
+					scope: "input",
+				},
+				location,
+			)
+		) {
 			if (
-				isMatching(
-					{
-						scope: "input",
+				!includeBuffered ||
+				location.ownerItemId !== ownerItemId ||
+				location.executionUid !== executionUid ||
+				location.inputIndex !== inputIndex
+			)
+				continue;
+			filled += 1;
+			buffered += 1;
+		} else if (
+			isMatching(
+				{
+					scope: P.union("job", "reserved"),
+				},
+				location,
+			)
+		) {
+			if (
+				job === undefined ||
+				location.jobId !== job.id ||
+				location.inputIndex !== inputIndex
+			)
+				continue;
+			filled += 1;
+			committed = true;
+		} else continue;
+		const candidate = match(item)
+			.returnType<InputClock | undefined>()
+			.with(
+				{
+					schedule: {
+						remainingDurationMs: P.number.gt(0),
 					},
-					location,
-				)
-			) {
-				if (
-					!includeBuffered ||
-					location.ownerItemId !== ownerItemId ||
-					location.executionUid !== executionUid ||
-					location.inputIndex !== inputIndex
-				)
-					continue;
-				filled += 1;
-				buffered += 1;
-			} else if (
-				isMatching(
-					{
-						scope: P.union("job", "reserved"),
-					},
-					location,
-				)
-			) {
-				if (
-					job === undefined ||
-					location.jobId !== job.id ||
-					location.inputIndex !== inputIndex
-				)
-					continue;
-				filled += 1;
-				committed = true;
-			} else continue;
-			const candidate = match(item)
-				.returnType<InputClock | undefined>()
-				.with(
-					{
-						schedule: {
-							remainingDurationMs: P.number.gt(0),
-						},
-						item: {
-							lifetime: {
-								durationMs: P.number,
-							},
+					item: {
+						lifetime: {
+							durationMs: P.number,
 						},
 					},
-					({ schedule, item }) => ({
-						kind: "expiry",
-						remainingMs: schedule.remainingDurationMs,
-						durationMs: item.lifetime.durationMs,
-					}),
-				)
-				.with(
-					{
-						schedule: {
-							remainingIntervalMs: P.number,
-						},
-						item: {
-							interval: {
-								intervalMs: P.number,
-							},
+				},
+				({ schedule, item }) => ({
+					kind: "expiry",
+					remainingMs: schedule.remainingDurationMs,
+					durationMs: item.lifetime.durationMs,
+				}),
+			)
+			.with(
+				{
+					schedule: {
+						remainingIntervalMs: P.number,
+					},
+					item: {
+						interval: {
+							intervalMs: P.number,
 						},
 					},
-					({ schedule, item }) => ({
-						kind: "cycle",
-						remainingMs: schedule.remainingIntervalMs,
-						durationMs: item.interval.intervalMs,
-					}),
-				)
-				.otherwise(() => undefined);
-			if (candidate !== undefined) clock = selectMaterialClockFn(clock, candidate);
-		}
-		return {
-			filled,
-			committed,
-			buffered,
-			clock,
-		};
-	},
-);
+				},
+				({ schedule, item }) => ({
+					kind: "cycle",
+					remainingMs: schedule.remainingIntervalMs,
+					durationMs: item.interval.intervalMs,
+				}),
+			)
+			.otherwise(() => undefined);
+		if (candidate !== undefined) clock = selectMaterialClockFn(clock, candidate);
+	}
+	return {
+		filled,
+		committed,
+		buffered,
+		clock,
+	};
+});
 
 /** Material owns delivery controls; Counter costs expose canonical start readiness or paid work. */
-export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* ({
+export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	ownerItemUid,
 	line,

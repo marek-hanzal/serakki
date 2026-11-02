@@ -16,9 +16,7 @@ export namespace autofillLineInputFx {
 }
 
 /** Tops up one material slot through ordinary delivery, without creating production intent. */
-export const autofillLineInputFx = Effect.fn("autofillLineInputFx")(function* (
-	props: autofillLineInputFx.Props,
-) {
+export const autofillLineInputFx = Effect.fnUntraced(function* (props: autofillLineInputFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const { owner } = yield* readBoardItemLineFx({

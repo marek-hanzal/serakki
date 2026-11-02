@@ -10,7 +10,7 @@ export namespace assertLineEnqueueConditionsFx {
 }
 
 /** Queue admission can wait for missing material, but never spends or reserves Counter payments. */
-export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditionsFx")(function* ({
+export const assertLineEnqueueConditionsFx = Effect.fnUntraced(function* ({
 	resolution,
 }: assertLineEnqueueConditionsFx.Props) {
 	const identity = {

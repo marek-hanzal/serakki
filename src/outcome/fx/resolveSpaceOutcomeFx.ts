@@ -12,7 +12,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
-export const resolveSpaceOutcomeFx = Effect.fn("resolveSpaceOutcomeFx")(function* ({
+export const resolveSpaceOutcomeFx = Effect.fnUntraced(function* ({
 	definitions,
 	outcome,
 	ownerItemId,

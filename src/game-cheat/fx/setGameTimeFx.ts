@@ -5,7 +5,7 @@ import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 
 /** Retimes this world without advancing production, schedules or playback mode. */
-export const setGameTimeFx = Effect.fn("setGameTimeFx")(function* (time: GameTimeSchema.Type) {
+export const setGameTimeFx = Effect.fnUntraced(function* (time: GameTimeSchema.Type) {
 	yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			if (!runtime.cheats.enabled)

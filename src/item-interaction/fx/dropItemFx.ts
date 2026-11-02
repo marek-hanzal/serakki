@@ -21,7 +21,7 @@ const currentActorFn = (item: BoardRuntimeItemSchema.Type | undefined) =>
 			};
 
 /** Resolves participants, chooses the operation and applies it under the one original Runtime write lock. */
-export const dropItemFx = Effect.fn("dropItemFx")(function* (command: DropItemCommand) {
+export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand) {
 	const sourceItemId = command.source.itemId;
 	const targetItemId =
 		command.target.kind === "slot" ? command.target.occupant?.itemId : undefined;

@@ -5,7 +5,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 
 /** Resolve exact instance geometry before admitting a playable destination. */
-export const readBoardGeometryFx = Effect.fn("readBoardGeometryFx")(function* ({
+export const readBoardGeometryFx = Effect.fnUntraced(function* ({
 	runtime,
 	space,
 }: {

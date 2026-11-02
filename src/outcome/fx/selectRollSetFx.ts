@@ -26,7 +26,7 @@ export namespace selectRollSetFx {
  *
  * Every canonical set has one explicit positive relative weight.
  */
-export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
+export const selectRollSetFx = Effect.fnUntraced(function* ({
 	definitions,
 	set,
 	origin,

@@ -1,5 +1,6 @@
 import { discardChangedMoveSelectionFx } from "~/item-move/fx/discardChangedMoveSelectionFx";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
@@ -26,7 +27,7 @@ interface PreparedBranch {
 }
 
 /** Both branches observe one pre-Apply/Receive world. Ordered claims deliberately do no backtracking. */
-export const applyInteractionRuntimeFx = Effect.fn("applyInteractionRuntimeFx")(function* ({
+export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 	rule,
 	runtime,
 	source,
@@ -127,26 +128,36 @@ export const applyInteractionRuntimeFx = Effect.fn("applyInteractionRuntimeFx")(
 		runtime,
 	});
 	let draft = paid.runtime;
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	const moveSelectionChanges: string[] = [];
 	const facts: EngineFact[] = [
 		...paid.facts,
 	];
 	// Advance before nested interactions; rejection discards this cursor along with the complete draft.
+	// A profiled contact updates one cursor without allocating an Effect for every untouched Item.
+	const interactionItems = draft.items.slice();
+	const interactionIndex =
+		runtimeItemIndex?.findSlotFn(draft.items, owner.id) ??
+		draft.items.findIndex((item) => item.id === owner.id);
+	if (interactionIndex !== -1) {
+		const item = interactionItems[interactionIndex];
+		interactionItems[interactionIndex] = yield* reviseRuntimeItemFx({
+			item: {
+				...item,
+				interactionSequence: (item.interactionSequence ?? 0) + 1,
+			},
+		});
+	}
+	runtimeItemIndex?.shareTopologyFn(draft.items, interactionItems);
 	draft = {
 		...draft,
-		items: yield* Effect.forEach(draft.items, (item) =>
-			item.id === owner.id
-				? reviseRuntimeItemFx({
-						item: {
-							...item,
-							interactionSequence: (item.interactionSequence ?? 0) + 1,
-						},
-					})
-				: Effect.succeed(item),
-		),
+		items: interactionItems,
 	};
 	for (const { branch, subject, outcome } of prepared) {
-		const live = draft.items.find(({ id }) => id === subject.id);
+		const liveIndex =
+			runtimeItemIndex?.findSlotFn(draft.items, subject.id) ??
+			draft.items.findIndex(({ id }) => id === subject.id);
+		const live = draft.items[liveIndex];
 		if (live?.location.scope !== "board" || live.item.uid !== subject.item.uid)
 			return yield* new InteractionUnavailableError({
 				interactionUid: rule.uid,

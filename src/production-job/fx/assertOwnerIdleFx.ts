@@ -12,7 +12,7 @@ export namespace assertOwnerIdleFx {
 }
 
 /** Rejects removal while one runtime item still owns active or queued work. */
-export const assertOwnerIdleFx = Effect.fn("assertOwnerIdleFx")(function* ({
+export const assertOwnerIdleFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	runtime,
 }: assertOwnerIdleFx.Props) {

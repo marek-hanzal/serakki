@@ -38,7 +38,7 @@ export namespace startQueuedLineRuntimeFx {
  * only inside the successful start transition. Grid autofill coverage is reported to the caller
  * but never applied here; material travels through Delivery before becoming startable.
  */
-export const startQueuedLineRuntimeFx = Effect.fn("startQueuedLineRuntimeFx")(function* ({
+export const startQueuedLineRuntimeFx = Effect.fnUntraced(function* ({
 	request,
 	runtime,
 }: startQueuedLineRuntimeFx.Props) {

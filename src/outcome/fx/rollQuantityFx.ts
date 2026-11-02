@@ -9,7 +9,7 @@ interface Props {
 /**
  * Selects one integer from the configured inclusive quantity bounds.
  */
-export const rollQuantityFx = Effect.fn("rollQuantityFx")(function* ({ quantity }: Props) {
+export const rollQuantityFx = Effect.fnUntraced(function* ({ quantity }: Props) {
 	if (quantity.min === quantity.max) return quantity.min;
 
 	return yield* Random.nextIntBetween(quantity.min, quantity.max);

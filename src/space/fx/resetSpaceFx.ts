@@ -4,7 +4,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Replaces an explicit Space, or the currently viewed board, in one serialized commit. */
-export const resetSpaceFx = Effect.fn("resetSpaceFx")(function* ({
+export const resetSpaceFx = Effect.fnUntraced(function* ({
 	spaceUid,
 	space,
 }: {

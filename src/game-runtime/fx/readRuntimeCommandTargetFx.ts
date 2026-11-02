@@ -13,7 +13,7 @@ import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnu
  * Reads one command target and validates its captured revision and mutable scope.
  * The existing trace label stays stable because Effect diagnostics are observable.
  */
-export const readRuntimeCommandTargetFx = Effect.fn("readValidatedRuntimeItemFx")(function* ({
+export const readRuntimeCommandTargetFx = Effect.fnUntraced(function* ({
 	itemId,
 	revision,
 	runtime,

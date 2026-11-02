@@ -26,7 +26,7 @@ export namespace resolveLineRunFx {
 }
 
 /** Production composes shared Line requirements with its own visibility and captured work time. */
-export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
+export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	executionUid,
 	ownerItemId,
 	runtime,
@@ -57,9 +57,12 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 				lineUid: line.lineUid,
 			}),
 		);
+	const evaluationSubject =
+		conditionSubject ??
+		(conditionRuntime === undefined || conditionRuntime === runtime ? owner : undefined);
 	const compiled = yield* evaluateLineFx({
 		conditionOrigin,
-		subject: conditionSubject,
+		subject: evaluationSubject,
 		conditionRuntime,
 		definitions: owner.item,
 		line: definition,
@@ -75,7 +78,7 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 		contextRuntime: runtime,
 		runtime: conditionRuntime ?? runtime,
 		origin: conditionOrigin ?? owner.location,
-		subject: conditionSubject,
+		subject: evaluationSubject,
 		subjectItemId: owner.id,
 	})).active;
 	const runtimeMs = yield* resolveInfluencedDurationFx({
@@ -85,7 +88,7 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 		contextRuntime: runtime,
 		runtime: conditionRuntime ?? runtime,
 		origin: conditionOrigin ?? owner.location,
-		subject: conditionSubject,
+		subject: evaluationSubject,
 		subjectItemId: owner.id,
 	});
 	const plan =

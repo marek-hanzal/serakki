@@ -25,7 +25,7 @@ export namespace destroyInventoriesFx {
 /** Permanently destroys rooms owned by removed identities, including nested rooms and work.
  * Interior contents are discarded without lifecycle settlement. Snapshot ancestry covers jobs
  * already detached by completion while their material roots are still being consumed. */
-export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* ({
+export const destroyInventoriesFx = Effect.fnUntraced(function* ({
 	removedItems,
 	runtime,
 	ownershipRuntime,

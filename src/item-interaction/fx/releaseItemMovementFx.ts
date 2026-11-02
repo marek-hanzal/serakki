@@ -5,9 +5,7 @@ import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseI
 import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
 
 /** Cancellation and late cleanup cannot release a successor interaction's hold. */
-export const releaseItemMovementFx = Effect.fn("releaseItemMovementFx")(function* (
-	hold: ItemMovementHold,
-) {
+export const releaseItemMovementFx = Effect.fnUntraced(function* (hold: ItemMovementHold) {
 	yield* modifyRuntimeFx((runtime) =>
 		releaseItemMovementHoldRuntimeFx({
 			runtime,

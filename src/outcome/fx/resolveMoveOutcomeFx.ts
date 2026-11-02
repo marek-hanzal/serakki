@@ -11,7 +11,7 @@ import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Capture Self for profile gates without selecting a profile or planning an uninvoked step. */
-export const resolveMoveOutcomeFx = Effect.fn("resolveMoveOutcomeFx")(function* ({
+export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	definitions,
 	subjectItemId,

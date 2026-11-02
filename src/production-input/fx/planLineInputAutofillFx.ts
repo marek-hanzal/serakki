@@ -61,7 +61,7 @@ const compareCandidatesFn = (owner: BoardRuntimeItemSchema.Type) => {
  * Required minima are allocated across every slot before compatible range inputs receive optional
  * top-ups toward their maximum. The planner does not mutate runtime truth itself.
  */
-export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(function* ({
+export const planLineInputAutofillFx = Effect.fnUntraced(function* ({
 	includeIncomingDeliveries = true,
 	inputIndex: targetInputIndex,
 	ownerItemId,

@@ -17,7 +17,7 @@ export namespace readInputRunItemFx {
 }
 
 /** Reads one exact buffered item allocation from a line-run plan. */
-export const readInputRunItemFx = Effect.fn("readInputRunItemFx")(function* ({
+export const readInputRunItemFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	inputIndex,

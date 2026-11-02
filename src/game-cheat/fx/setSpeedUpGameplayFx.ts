@@ -10,7 +10,7 @@ export namespace setSpeedUpGameplayFx {
 }
 
 /** Atomically changes the persisted Speed up option. */
-export const setSpeedUpGameplayFx = Effect.fn("setSpeedUpGameplayFx")(function* ({
+export const setSpeedUpGameplayFx = Effect.fnUntraced(function* ({
 	enabled,
 }: setSpeedUpGameplayFx.Props) {
 	const cheats = yield* modifyRuntimeFx((runtime) => {

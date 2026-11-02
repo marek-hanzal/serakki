@@ -15,7 +15,7 @@ export namespace activateRuntimeItemFx {
 }
 
 /** Board intent follows the live trigger; references open Detail without entering this operation. */
-export const activateRuntimeItemFx = Effect.fn("activateRuntimeItemFx")(function* ({
+export const activateRuntimeItemFx = Effect.fnUntraced(function* ({
 	item: reference,
 	kind,
 }: activateRuntimeItemFx.Props) {

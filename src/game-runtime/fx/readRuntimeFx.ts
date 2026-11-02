@@ -5,8 +5,4 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 /**
  * Reads the current immutable runtime snapshot.
  */
-export const readRuntimeFx = Effect.fn("readRuntimeFx")(function* () {
-	const runtime = yield* RuntimeFx;
-
-	return yield* runtime.read;
-});
+export const readRuntimeFx = () => Effect.flatMap(RuntimeFx, (runtime) => runtime.read);

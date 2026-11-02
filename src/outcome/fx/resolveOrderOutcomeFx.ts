@@ -16,7 +16,7 @@ import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Capture exact identities in the ordinary pinned query population, never a future successor. */
-export const resolveOrderOutcomeFx = Effect.fn("resolveOrderOutcomeFx")(function* ({
+export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	definitions,
 	origin,

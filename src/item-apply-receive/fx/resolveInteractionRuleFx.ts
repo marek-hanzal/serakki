@@ -4,7 +4,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
 
 /** First matching Apply owns the attempt before any Receive. Admission never retries selection. */
-export const resolveInteractionRuleFx = Effect.fn("resolveInteractionRuleFx")(function* ({
+export const resolveInteractionRuleFx = Effect.fnUntraced(function* ({
 	source,
 	target,
 }: {

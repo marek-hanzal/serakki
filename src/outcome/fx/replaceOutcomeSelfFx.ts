@@ -8,7 +8,7 @@ import { createRuntimeItemIdFx } from "~/game-runtime/fx/createRuntimeItemIdFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 
 /** Retires exact Board Self and initializes an independent identity at its released cell. */
-export const replaceOutcomeSelfFx = Effect.fn("replaceOutcomeSelfFx")(function* ({
+export const replaceOutcomeSelfFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	itemUid,
 	runtime,

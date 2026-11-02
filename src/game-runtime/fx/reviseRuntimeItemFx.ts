@@ -10,12 +10,13 @@ interface ReviseRuntimeItemProps<Item extends RuntimeItemSchema.Type> {
 /**
  * Assigns a fresh revision to one already mutated runtime item value.
  */
-export const reviseRuntimeItemFx = Effect.fn("reviseRuntimeItemFx")(function* <
-	Item extends RuntimeItemSchema.Type,
->({ item }: ReviseRuntimeItemProps<Item>) {
-	const revision = yield* createRevisionFx();
-	return {
-		...item,
-		revision,
-	};
-});
+export const reviseRuntimeItemFx = <Item extends RuntimeItemSchema.Type>(
+	props: ReviseRuntimeItemProps<Item>,
+) =>
+	Effect.suspend(() => {
+		const { item } = props;
+		return Effect.map(createRevisionFx(), (revision) => ({
+			...item,
+			revision,
+		}));
+	});

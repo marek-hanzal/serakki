@@ -70,7 +70,7 @@ const resolveDurationFn = (
 };
 
 /** One snapshot owns all requirements; an unrepresentable combination admits no new work. */
-export const resolveInfluencedDurationFx = Effect.fn("resolveInfluencedDurationFx")(function* ({
+export const resolveInfluencedDurationFx = Effect.fnUntraced(function* ({
 	durationMs,
 	definitions,
 	influenceUids,

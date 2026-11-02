@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -22,7 +23,7 @@ const indexItemsFn = (items: readonly RuntimeItemSchema.Type[]) => {
 };
 
 /** Advances and settles the step-start delivery identities in stable id order. */
-export const advanceDeliveriesRuntimeFx = Effect.fn("advanceDeliveriesFx")(function* (
+export const advanceDeliveriesRuntimeFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 ) {
 	const deliveryIds = runtime.items
@@ -54,6 +55,12 @@ export const advanceDeliveriesRuntimeFx = Effect.fn("advanceDeliveriesFx")(funct
 			},
 		};
 	});
+	if (timersAdvanced) {
+		const runtimeItemIndex = Option.getOrUndefined(
+			yield* Effect.serviceOption(RuntimeItemIndexFx),
+		);
+		runtimeItemIndex?.shareTopologyFn(runtime.items, items);
+	}
 	let draft = timersAdvanced
 		? {
 				...runtime,

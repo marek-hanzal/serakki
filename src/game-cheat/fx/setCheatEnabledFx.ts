@@ -10,7 +10,7 @@ export namespace setCheatEnabledFx {
 }
 
 /** Atomically changes persisted Cheat mode and permanently records first enablement. */
-export const setCheatEnabledFx = Effect.fn("setCheatEnabledFx")(function* ({
+export const setCheatEnabledFx = Effect.fnUntraced(function* ({
 	enabled,
 }: setCheatEnabledFx.Props) {
 	const cheats = yield* modifyRuntimeFx((runtime) => {

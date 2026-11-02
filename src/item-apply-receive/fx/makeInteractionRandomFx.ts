@@ -6,11 +6,7 @@ import { InteractionRandomSeedFx } from "~/item-apply-receive/context/Interactio
 /** Version of the deterministic Apply/Receive random stream. */
 const InteractionRandomVersion = 8;
 
-export const makeInteractionRandomFx = Effect.fn("makeInteractionRandomFx")(function* <
-	Result,
-	Error,
-	Requirements,
->({
+export const makeInteractionRandomFx = Effect.fnUntraced(function* <Result, Error, Requirements>({
 	program,
 	rule,
 	ruleIndex,

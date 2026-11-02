@@ -142,7 +142,7 @@ const projectReactionFn = (reaction: readItemReactionsFx.Reaction): GameViewSche
 });
 
 /** Projects one Line against the same snapshot; only a live Board owner supplies runtime admission. */
-const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
+const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	line,
 	runtime,
 	owner,
@@ -415,7 +415,7 @@ const readDetachedJobsFx = Effect.fnUntraced(function* ({
 });
 
 /** The publication boundary evaluates one complete Detail from one pinned canonical snapshot. */
-export const readGameDetailViewFx = Effect.fn("readGameDetailViewFx")(function* ({
+export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 	runtime,
 	watchId,
 	subject,

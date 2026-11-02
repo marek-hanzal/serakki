@@ -24,7 +24,7 @@ export namespace withdrawLineInputFx {
 }
 
 /** Returns buffered material and cancels pending work that would refill its line. */
-export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
+export const withdrawLineInputFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	inputIndex,

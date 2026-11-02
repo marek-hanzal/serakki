@@ -29,7 +29,7 @@ export namespace applyItemOutcomeFx {
 }
 
 /** Item settlement requires capacity for the complete authored quantity. */
-export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
+export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 	drop,
 	origin,
 	runtime,

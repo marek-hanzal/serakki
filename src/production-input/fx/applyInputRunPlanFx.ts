@@ -29,7 +29,7 @@ export namespace applyInputRunPlanFx {
 }
 
 /** Dispatches one exact line input operation and reports any committed consume identities. */
-export const applyInputRunPlanFx = Effect.fn("applyInputRunPlanFx")(function* ({
+export const applyInputRunPlanFx = Effect.fnUntraced(function* ({
 	jobId,
 	ownerItemId,
 	executionUid,

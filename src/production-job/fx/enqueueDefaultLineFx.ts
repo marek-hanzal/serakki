@@ -14,7 +14,7 @@ export namespace enqueueDefaultLineFx {
 }
 
 /** Appends one intent for the exact live owner's current effective default line. */
-export const enqueueDefaultLineFx = Effect.fn("enqueueDefaultLineFx")(function* ({
+export const enqueueDefaultLineFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	ownerIdentity,
 }: enqueueDefaultLineFx.Props) {

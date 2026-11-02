@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readDeliveryTravelDurationMsFn } from "~/production-delivery/fn/readDeliveryTravelDurationMsFn";
@@ -80,9 +81,7 @@ const readReconciliationLookupsFn = (runtime: RuntimeSchema.Type) => {
  * becomes a canonical return using the target owner's current board position as the persisted
  * return origin.
  */
-export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
-	"reconcileOutboundDeliveriesRuntimeFx",
-)(function* ({
+export const reconcileOutboundDeliveriesRuntimeFx = Effect.fnUntraced(function* ({
 	returnFromByOwnerItemId,
 	returnExecutionUidsByOwnerItemId,
 	runtime,
@@ -200,10 +199,13 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		} satisfies RuntimeSchema.Type;
 	}
 
-	return returningByItemId.size === 0
-		? nextRuntime
-		: {
-				...nextRuntime,
-				items: nextRuntime.items.map((item) => returningByItemId.get(item.id) ?? item),
-			};
+	if (returningByItemId.size === 0) return nextRuntime;
+	const items = nextRuntime.items.map((item) => returningByItemId.get(item.id) ?? item);
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	// Only the unique-ID indexed path fills returningByItemId; duplicate fallback may change topology.
+	runtimeItemIndex?.shareTopologyFn(nextRuntime.items, items);
+	return {
+		...nextRuntime,
+		items,
+	};
 });

@@ -28,7 +28,7 @@ export namespace abortJobRuntimeFx {
 }
 
 /** Aborts exact Production work without authored reactions; returns surviving reservations. */
-export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
+export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 	jobId,
 	reason,
 	runtime,

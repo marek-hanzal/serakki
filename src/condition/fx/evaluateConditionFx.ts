@@ -19,6 +19,7 @@ import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
+import type { ConditionResult } from "~/condition/type/ConditionResult";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -27,6 +28,7 @@ import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { evaluateCounterRuleFx } from "~/counter/fx/evaluateCounterRuleFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { matchesPatternFn } from "~/rule/fn/matchesPatternFn";
+import { readStaticConditionResultFn } from "~/condition/fn/readStaticConditionResultFn";
 
 export namespace evaluateConditionFx {
 	export interface Props {
@@ -41,13 +43,7 @@ export namespace evaluateConditionFx {
 
 	export type Error = ConditionEvaluationError | ItemNotFoundError | SpaceNotFoundError;
 
-	export interface Result {
-		readonly active: boolean;
-		readonly hint?: string;
-		readonly ruleSetUid: IdSchema.Type;
-		readonly ruleIndex: number;
-		readonly hintField: "hintTrue" | "hintFalse";
-	}
+	export type Result = ConditionResult;
 }
 
 interface RuleContext extends evaluateConditionFx.Props {
@@ -398,10 +394,11 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 			counterUid: rule.counterUid,
 			reason: definition === undefined ? "missing-subject" : "missing-counter",
 		});
+	return subject;
 });
 
 /** Preflight every alternative, then select one explanation from a single immutable Runtime. */
-export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
+export const evaluateConditionFx = Effect.fnUntraced(function* ({
 	conditionUid,
 	definitions,
 	origin,
@@ -423,6 +420,11 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			reason: "missing-condition",
 		});
 	const runtime = yield* readRuntimeFx();
+	const staticResult = readStaticConditionResultFn({
+		definitions,
+		conditionUid,
+	});
+	if (staticResult !== undefined) return staticResult;
 	const alternatives: {
 		readonly ruleSet: RuleSetSchema.Type;
 		readonly not: boolean;
@@ -584,7 +586,12 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 				yield* assertRuleOriginFx(context);
 				originValidated = true;
 			}
-			if (rule.type === "counter") yield* assertCounterContextFx(context, rule);
+			if (rule.type === "counter") {
+				const admittedSubject = yield* assertCounterContextFx(context, rule);
+				// Self admission and evaluation share this exact immutable snapshot.
+				// Keep its first resolved subject instead of searching the world again.
+				subject ??= admittedSubject;
+			}
 		}
 		alternatives.push({
 			ruleSet,

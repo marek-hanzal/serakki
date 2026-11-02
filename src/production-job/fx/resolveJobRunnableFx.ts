@@ -14,7 +14,7 @@ export namespace resolveJobRunnableFx {
 }
 
 /** Resolves only live rules that may pause an already-started job. */
-export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* ({
+export const resolveJobRunnableFx = Effect.fnUntraced(function* ({
 	job,
 	runtime,
 	snapshot,

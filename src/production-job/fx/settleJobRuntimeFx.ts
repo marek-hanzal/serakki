@@ -27,9 +27,7 @@ export namespace settleJobRuntimeFx {
 }
 
 /** Applies completed output, then returns still-owned reservations exactly once. */
-export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
-	context: settleJobRuntimeFx.Props,
-) {
+export const settleJobRuntimeFx = Effect.fnUntraced(function* (context: settleJobRuntimeFx.Props) {
 	const { origin } = yield* readItemPhysicalContextFx({
 		item: context.owner,
 		runtime: context.ownershipRuntime,
@@ -42,6 +40,7 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 			: yield* resolveOutcomeTableFx({
 					definitions: context.owner.item,
 					ownerItemId: context.owner.id,
+					subject: context.owner,
 					origin,
 					contextRuntime: context.ownershipRuntime,
 					outcome: context.lineOutcome,

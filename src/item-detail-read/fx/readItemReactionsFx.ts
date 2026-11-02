@@ -43,7 +43,7 @@ export namespace readItemReactionsFx {
 }
 
 /** Definition previews invent no live context; live reads share the engine's pinned world-input projection. */
-export const readItemReactionsFx = Effect.fn("readItemReactionsFx")(function* ({
+export const readItemReactionsFx = Effect.fnUntraced(function* ({
 	item,
 	owner,
 	runtime,

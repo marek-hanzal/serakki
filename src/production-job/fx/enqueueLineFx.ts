@@ -12,7 +12,7 @@ export namespace enqueueLineFx {
 }
 
 /** Appends one explicit queue intent without implicitly starting or filling the line. */
-export const enqueueLineFx = Effect.fn("enqueueLineFx")(function* ({
+export const enqueueLineFx = Effect.fnUntraced(function* ({
 	executionUid,
 	ownerItemId,
 }: enqueueLineFx.Props) {

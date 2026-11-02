@@ -20,7 +20,7 @@ export namespace readDefaultLineQueueTargetFx {
 }
 
 /** Resolves the current visible Default for a player queue action without changing its selection. */
-export const readDefaultLineQueueTargetFx = Effect.fn("readDefaultLineQueueTargetFx")(function* ({
+export const readDefaultLineQueueTargetFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	runtime,
 	ownerIdentity,

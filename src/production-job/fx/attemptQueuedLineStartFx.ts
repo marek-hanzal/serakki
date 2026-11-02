@@ -47,7 +47,7 @@ export namespace attemptQueuedLineStartFx {
  * The request is removed only from the immutable start candidate. Any rejected start returns the
  * original runtime with the exact row intact.
  */
-export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(function* ({
+export const attemptQueuedLineStartFx = Effect.fnUntraced(function* ({
 	requestId,
 	runtime,
 }: attemptQueuedLineStartFx.Props) {

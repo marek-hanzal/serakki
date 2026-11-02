@@ -14,7 +14,7 @@ import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 /** Context supplies Space geometry/environment; the pinned Runtime supplies clock and local sources. */
-export const readTileLightingFx = Effect.fn("readTileLightingFx")(function* (
+export const readTileLightingFx = Effect.fnUntraced(function* (
 	location: BoardLocationSchema.Type,
 	contextRuntime?: RuntimeSchema.Type,
 ) {

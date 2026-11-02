@@ -158,9 +158,7 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig
 };
 
 /** Runs every explicit invariant checker against one candidate runtime. */
-export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
-	runtime,
-}: CheckRuntimeProps) {
+export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRuntimeProps) {
 	const config = yield* GameConfigFx;
 	const itemIdIssues = checkRuntimeItemIdsFn(runtime);
 	const defaultLineIssues = checkRuntimeDefaultLinesFn({

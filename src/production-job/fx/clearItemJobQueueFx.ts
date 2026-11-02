@@ -22,7 +22,7 @@ export namespace clearItemJobQueueFx {
 }
 
 /** Removes one owner's pending work and returns its unused line-input material atomically. */
-export const clearItemJobQueueFx = Effect.fn("clearItemJobQueueFx")(function* ({
+export const clearItemJobQueueFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	requestId,

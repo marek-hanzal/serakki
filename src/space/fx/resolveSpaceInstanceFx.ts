@@ -22,7 +22,7 @@ export namespace resolveSpaceInstanceFx {
 }
 
 /** Admission initializes once in the caller's draft; a dead Inventory owner cannot create a room. */
-export const resolveSpaceInstanceFx = Effect.fn("resolveSpaceInstanceFx")(function* ({
+export const resolveSpaceInstanceFx = Effect.fnUntraced(function* ({
 	spaceUid,
 	ownerItemId,
 	runtime,

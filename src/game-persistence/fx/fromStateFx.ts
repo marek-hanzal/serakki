@@ -11,7 +11,7 @@ interface FromStateProps {
 	state: StateSchema.Type;
 }
 
-const fromStateItemFx = Effect.fn("fromStateItemFx")(function* (state: StateItemSchema.Type) {
+const fromStateItemFx = Effect.fnUntraced(function* (state: StateItemSchema.Type) {
 	const item = yield* resolveItemFx({
 		itemUid: state.itemUid,
 	});

@@ -18,7 +18,7 @@ interface ReplayRuntimeStepsResult {
 }
 
 /** Replays every fixed step over one locked runtime draft, retaining ordered facts. */
-export const replayRuntimeStepsFx = Effect.fn("replayRuntimeStepsFx")(function* ({
+export const replayRuntimeStepsFx = Effect.fnUntraced(function* ({
 	elapsedMs,
 	runtime,
 }: ReplayRuntimeStepsProps) {

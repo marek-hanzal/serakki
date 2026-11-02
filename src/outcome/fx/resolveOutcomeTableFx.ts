@@ -45,7 +45,7 @@ export namespace resolveOutcomeTableFx {
 }
 
 /** Resolves each complete roll against the caller's pinned snapshot without applying it. */
-export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function* ({
+export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	definitions,
 	spaceExecution,
 	origin,

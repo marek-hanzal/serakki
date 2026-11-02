@@ -18,7 +18,7 @@ export namespace applyOutcomeTableFx {
 }
 
 /** Applies resolved rolls in authored order without publishing a partial operation. */
-export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
+export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 	outcome,
 	runtime,
 	ownershipRuntime = runtime,

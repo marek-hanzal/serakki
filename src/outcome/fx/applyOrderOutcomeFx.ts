@@ -7,7 +7,7 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
 
 /** Each rejected candidate is read-only; only the first acceptance joins the caller's draft. */
-export const applyOrderOutcomeFx = Effect.fn("applyOrderOutcomeFx")(function* ({
+export const applyOrderOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	runtime,
 }: {

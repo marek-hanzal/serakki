@@ -12,7 +12,7 @@ export namespace resolveJobQueueFx {
 		readonly queueIndex?: readJobQueueIndexFn.Output;
 	}
 }
-export const resolveJobQueueFx = Effect.fn("resolveJobQueueFx")(function* ({
+export const resolveJobQueueFx = Effect.fnUntraced(function* ({
 	runtime,
 	owner,
 	queueIndex,

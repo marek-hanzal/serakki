@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { clampCounterFn } from "~/counter/fn/clampCounterFn";
 import { resolveCounterBoundsFn } from "~/counter/fn/resolveCounterBoundsFn";
@@ -46,6 +47,7 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 					influenceUid,
 					definitions: item.item,
 					subjectItemId: item.id,
+					subject: item,
 					origin: physical?.origin,
 				}),
 			);
@@ -105,19 +107,21 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 			facts: [],
 		};
 	const facts: EngineFact[] = [];
-	const items = yield* Effect.forEach(runtime.items, (item) =>
-		Effect.gen(function* () {
-			const changed = replacements.get(item.id);
-			if (changed === undefined) return item;
-			facts.push(...changed.facts);
-			return yield* reviseRuntimeItemFx({
-				item: {
-					...item,
-					counters: changed.states,
-				},
-			});
-		}),
-	);
+	const items = runtime.items.slice();
+	for (let index = 0; index < items.length; index++) {
+		const item = items[index];
+		const changed = replacements.get(item.id);
+		if (changed === undefined) continue;
+		facts.push(...changed.facts);
+		items[index] = yield* reviseRuntimeItemFx({
+			item: {
+				...item,
+				counters: changed.states,
+			},
+		});
+	}
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	runtimeItemIndex?.shareTopologyFn(runtime.items, items);
 	return {
 		runtime: {
 			...runtime,
@@ -128,9 +132,7 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 });
 
 /** Fresh preparations belong to this post-Reaction snapshot, not to the preceding wave or next Tick. */
-export const settleCountersFx = Effect.fn("settleCountersFx")(function* (
-	runtime: RuntimeSchema.Type,
-) {
+export const settleCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
 	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
 	const lightingSources = yield* createLightingSourcesFx(runtime);

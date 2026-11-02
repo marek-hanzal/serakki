@@ -19,7 +19,7 @@ export namespace resolveCounterTargetsFx {
 	}
 }
 /** Exact self may be newborn; physical queries retain the caller's pinned population. */
-export const resolveCounterTargetsFx = Effect.fn("resolveCounterTargetsFx")(function* ({
+export const resolveCounterTargetsFx = Effect.fnUntraced(function* ({
 	target,
 	runtime,
 	contextRuntime,

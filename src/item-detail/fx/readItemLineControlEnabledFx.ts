@@ -14,7 +14,7 @@ export namespace readItemLineControlEnabledFx {
 }
 
 /** Rechecks live Line enablement after the Detail content has admitted a command. */
-export const readItemLineControlEnabledFx = Effect.fn("readItemLineControlEnabledFx")(function* ({
+export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	jobId,

@@ -7,7 +7,7 @@ import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeIt
 import type { readJobRunnableSnapshotFn } from "~/production-job/fn/readJobRunnableSnapshotFn";
 import { resolveLiveJobRulesFx } from "~/production-job/fx/resolveLiveJobRulesFx";
 
-const readSnapshotBoardItemLineFx = Effect.fn("readSnapshotBoardItemLineFx")(function* ({
+const readSnapshotBoardItemLineFx = Effect.fnUntraced(function* ({
 	job,
 	snapshot,
 }: {
@@ -35,7 +35,7 @@ const readSnapshotBoardItemLineFx = Effect.fn("readSnapshotBoardItemLineFx")(fun
 	});
 });
 
-export const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnableFx")(function* ({
+export const resolveSnapshotJobRunnableFx = Effect.fnUntraced(function* ({
 	job,
 	snapshot,
 }: {

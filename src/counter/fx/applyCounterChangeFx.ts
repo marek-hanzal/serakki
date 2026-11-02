@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -8,27 +9,45 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Each ordered mutation reads the live draft. Retired or replaced targets are a no-op. */
-export const applyCounterChangeFx = Effect.fn("applyCounterChangeFx")(function* ({
+export const applyCounterChangeFx = Effect.fnUntraced(function* ({
 	outcome,
 	runtime,
 }: {
 	readonly outcome: ResolvedOutcome.Counter;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const selected = new Map(
-		outcome.targets.map((target) => [
-			target.itemId,
-			target.itemUid,
-		]),
-	);
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const single = outcome.targets.length === 1 ? outcome.targets[0] : undefined;
+	const selected =
+		single === undefined
+			? new Map(
+					outcome.targets.map((target) => [
+						target.itemId,
+						target.itemUid,
+					]),
+				)
+			: undefined;
 	const facts: EngineFact[] = [];
-	const items: RuntimeItemSchema.Type[] = [];
-	// A Counter change often targets one Item; do not allocate an Effect for every untouched Item.
-	for (const item of runtime.items) {
-		if (selected.get(item.id) !== item.item.uid) {
-			items.push(item);
+	let items: RuntimeItemSchema.Type[] | undefined;
+	// Preserve Runtime order for failures and facts; copy the array only when a
+	// value changes instead of rebuilding every untouched entry for each Outcome.
+	const firstIndex =
+		single === undefined || runtimeItemIndex === undefined
+			? 0
+			: runtimeItemIndex.findSlotFn(runtime.items, single.itemId, single.itemUid);
+	for (
+		let index = firstIndex < 0 ? runtime.items.length : firstIndex;
+		index < runtime.items.length;
+		index++
+	) {
+		const item = runtime.items[index];
+		// Exact Self is the common case; avoid a hashed lookup for every world Item.
+		if (
+			single === undefined
+				? selected?.get(item.id) !== item.item.uid
+				: item.id !== single.itemId || item.item.uid !== single.itemUid
+		)
 			continue;
-		}
 		const previous = item.counters?.[outcome.counterUid];
 		if (!Object.hasOwn(item.counters ?? {}, outcome.counterUid) || previous === undefined)
 			return yield* new CounterEvaluationError({
@@ -41,7 +60,7 @@ export const applyCounterChangeFx = Effect.fn("applyCounterChangeFx")(function* 
 			previous,
 		);
 		if (value === previous.value) {
-			items.push(item);
+			if (single !== undefined) break;
 			continue;
 		}
 		const state = {
@@ -56,21 +75,23 @@ export const applyCounterChangeFx = Effect.fn("applyCounterChangeFx")(function* 
 			previous,
 			state,
 		});
-		items.push(
-			yield* reviseRuntimeItemFx({
-				item: {
-					...item,
-					counters: {
-						...item.counters,
-						[outcome.counterUid]: state,
-					},
+		items ??= runtime.items.slice();
+		items[index] = yield* reviseRuntimeItemFx({
+			item: {
+				...item,
+				counters: {
+					...item.counters,
+					[outcome.counterUid]: state,
 				},
-			}),
-		);
+			},
+		});
+		// Live Runtime IDs are unique; an exact target cannot recur later.
+		if (single !== undefined) break;
 	}
+	if (items !== undefined) runtimeItemIndex?.shareTopologyFn(runtime.items, items);
 	return {
 		runtime:
-			facts.length === 0
+			items === undefined
 				? runtime
 				: {
 						...runtime,

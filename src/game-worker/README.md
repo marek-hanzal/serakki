@@ -19,6 +19,7 @@ with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
 | --- | --- |
 | Closed operations, results, frame and host-I/O vocabulary | [GameWorkerProtocolSchema](schema/GameWorkerProtocolSchema.ts) |
 | Native Worker entry and scoped execution root | [gameEngine.worker](worker/gameEngine.worker.ts) |
+| Cooperative fiber scheduling and scoped MessageChannel | [createGameWorkerSchedulerFx](fx/createGameWorkerSchedulerFx.ts) |
 | Admission, cancellation, lifecycle and host save receipts | [createGameWorkerServerFx](fx/createGameWorkerServerFx.ts) |
 | Finite domain dispatch and pinned queries | [runGameWorkerOperationFx](fx/runGameWorkerOperationFx.ts) |
 | Original Runtime lock and protected atomic commit boundary | [protectGameWorkerCommitFx](fx/protectGameWorkerCommitFx.ts) |
@@ -144,6 +145,15 @@ destinations are host cancellation, never an engine target category. The Worker 
 refreshes a caller's expected revision.
 
 ## Time and lifecycle
+
+The Worker entry acquires its scoped MessageChannel before providing the Effect
+scheduler to the server. The ordinary asynchronous `MixedScheduler` keeps its
+2048-operation yield budget; queued continuations use message turns rather than
+browser-clamped nested timers. Each turn owns one cancellable callback ID. The
+server drains before the channel closes, and channel release uses the enclosing
+scheduler. Session construction explicitly retains this host scheduler through
+cold bootstrap, commands, Tick and shutdown. No scheduler or channel crosses the
+wire, and simulation cadence remains owned by Tick.
 
 `prepared → active → closing → closed`; a fatal failure freezes the session. Prepared
 bootstrap is paused and cannot write a save. Real presentation readiness activates it;

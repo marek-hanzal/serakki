@@ -27,7 +27,7 @@ export namespace evaluateInfluenceFx {
 }
 
 /** Evaluate the shared requirement; the consumer still owns its target and application. */
-export const evaluateInfluenceFx = Effect.fn("evaluateInfluenceFx")(function* ({
+export const evaluateInfluenceFx = Effect.fnUntraced(function* ({
 	influenceUid,
 	definitions,
 	origin,

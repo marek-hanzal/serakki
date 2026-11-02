@@ -12,7 +12,7 @@ import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 
 /** Existing populations pin exact targets; only an absent remote Space defers selection to its first use. */
-export const resolveDropTargetFx = Effect.fn("resolveDropTargetFx")(function* ({
+export const resolveDropTargetFx = Effect.fnUntraced(function* ({
 	target,
 	origin,
 }: {

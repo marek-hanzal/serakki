@@ -4,7 +4,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 /** Explicit destinations start nearest-free placement at their actual geometry center. */
-export const resolveSpaceDropOriginFx = Effect.fn("resolveSpaceDropOriginFx")(function* ({
+export const resolveSpaceDropOriginFx = Effect.fnUntraced(function* ({
 	space,
 	runtime,
 }: {

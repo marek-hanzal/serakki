@@ -5,7 +5,7 @@ import { readBlockedMoveFn } from "~/item-move/fn/readBlockedMoveFn";
 import type { OutcomeBlock } from "~/outcome/type/OutcomeBlock";
 
 /** Retain only the blocked Move’s selection decision on the original Runtime, never the rejected candidate. */
-export const retainBlockedMoveSelectionFx = Effect.fn("retainBlockedMoveSelectionFx")(function* ({
+export const retainBlockedMoveSelectionFx = Effect.fnUntraced(function* ({
 	runtime,
 	error: failure,
 }: {

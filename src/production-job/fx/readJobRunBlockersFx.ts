@@ -16,7 +16,7 @@ export namespace readJobRunBlockersFx {
 }
 
 /** Explains continuation only: new-start material supplies are not charged again. */
-export const readJobRunBlockersFx = Effect.fn("readJobRunBlockersFx")(function* ({
+export const readJobRunBlockersFx = Effect.fnUntraced(function* ({
 	job,
 	runtime,
 }: readJobRunBlockersFx.Props) {

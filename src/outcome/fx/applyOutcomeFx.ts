@@ -44,7 +44,7 @@ export namespace applyOutcomeFx {
 }
 
 /** Applies one prepared operation; a block exposes no partially applied candidate. */
-export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
+export const applyOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	origin,
 	runtime,

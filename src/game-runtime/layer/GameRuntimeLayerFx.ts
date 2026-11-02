@@ -5,6 +5,8 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import { fromConfigFx } from "~/game-runtime/fx/fromConfigFx";
 import { makeRuntimeStoreFx } from "~/game-runtime/fx/makeRuntimeStoreFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
@@ -21,6 +23,7 @@ interface GameRuntimeLayerProps {
 /** Builds the one canonical runtime store and its read-only projections. */
 export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerProps) => {
 	const configLayer = Layer.succeed(GameConfigFx, config);
+	const itemIndexLayer = Layer.effect(RuntimeItemIndexFx, createRuntimeItemIndexFx());
 	const runtimeStoreLayer = Layer.effect(
 		RuntimeStoreFx,
 		(initialRuntime === undefined
@@ -67,6 +70,7 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 
 	return Layer.mergeAll(
 		configLayer,
+		itemIndexLayer,
 		interactionLayer,
 		runtimeStoreLayer,
 		runtimeReadLayer,

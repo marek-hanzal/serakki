@@ -9,7 +9,7 @@ import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLo
 import { orderGridLocationsFn } from "~/item-placement/fn/orderGridLocationsFn";
 
 /** Random chooses a usable origin, including occupied cells, then uses ordinary nearest-empty placement. */
-export const readBoardPlacementLocationsFx = Effect.fn("readBoardPlacementLocationsFx")(function* ({
+export const readBoardPlacementLocationsFx = Effect.fnUntraced(function* ({
 	origin,
 	placement,
 	quantity,

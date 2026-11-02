@@ -3,7 +3,7 @@ import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
 
 /** Each outermost interaction lends one bounded allowance to all nested siblings.
  * Rejection and interruption discard it together with the unpublished draft. */
-export const withOutcomeCascadeFx = Effect.fn("withOutcomeCascadeFx")(function* <A, E, R>(
+export const withOutcomeCascadeFx = Effect.fnUntraced(function* <A, E, R>(
 	program: Effect.Effect<A, E, R>,
 ) {
 	if ((yield* OutcomeCascadeFx) !== undefined) return yield* program;

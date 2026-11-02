@@ -27,7 +27,7 @@ export namespace releaseOwnerInputsFx {
  * Returns every direct buffered root from its explicit physical origin or Board owner through the
  * canonical existing-item placement path with exact visible placement facts.
  */
-export const releaseOwnerInputsFx = Effect.fn("releaseOwnerInputsFx")(function* ({
+export const releaseOwnerInputsFx = Effect.fnUntraced(function* ({
 	owner,
 	origin,
 	runtime,

@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
@@ -131,16 +134,61 @@ describe("physical query snapshot ownership", () => {
 			farRoot,
 			itemFn("replacement", boardFn(1), ownerDefinition),
 		]);
-		const prepared = Effect.runSync(createItemQueryCandidatesFx(near));
-		const physical = Effect.runSync(createItemPhysicalContextReaderFx(near));
-		expect(runQueryFn(near, "physical", "close", prepared, physical)).toEqual([
-			child,
-			direct,
-		]);
-		expect(runQueryFn(far, "physical", "close", prepared, physical)).toEqual([]);
-		expect(runQueryFn(redirected, "physical", "close", prepared, physical)).toEqual([
-			child,
-		]);
+		Effect.runSync(
+			Effect.gen(function* () {
+				const index = yield* createRuntimeItemIndexFx();
+				yield* Effect.gen(function* () {
+					const prepared = yield* createItemQueryCandidatesFx(near);
+					const physical = yield* createItemPhysicalContextReaderFx(near);
+					const readFx = (runtime: RuntimeSchema.Type, preparation = prepared) =>
+						queryFx({
+							origin: boardFn(),
+							candidates: "physical",
+							query: {
+								...query,
+								distance: "close",
+							},
+						}).pipe(
+							Effect.provideService(ItemQueryCandidatesFx, preparation),
+							Effect.provideService(ItemPhysicalContextFx, physical),
+							Effect.provideService(RuntimeFx, {
+								read: Effect.succeed(runtime),
+							}),
+						);
+					expect(yield* readFx(near)).toEqual([
+						child,
+						direct,
+					]);
+					const revisedDirect = {
+						...direct,
+						interactionSequence: 5,
+					};
+					const revised = runtimeFn([
+						child,
+						container,
+						nearRoot,
+						revisedDirect,
+					]);
+					index.shareTopologyFn(near.items, revised.items);
+					const revisedResult = yield* readFx(revised);
+					expect(revisedResult).toEqual([
+						child,
+						revisedDirect,
+					]);
+					expect(revisedResult[1]).toBe(revisedDirect);
+					expect(yield* readFx(far)).toEqual([]);
+					expect(yield* readFx(redirected)).toEqual([
+						child,
+					]);
+					// Re-read the old index, not the original preparation's cached Item values.
+					const freshNear = yield* createItemQueryCandidatesFx(near);
+					expect(yield* readFx(near, freshNear)).toEqual([
+						child,
+						direct,
+					]);
+				}).pipe(Effect.provideService(RuntimeItemIndexFx, index));
+			}),
+		);
 	});
 
 	it("filters nonmatching definitions and non-Board candidates before malformed ancestry", () => {

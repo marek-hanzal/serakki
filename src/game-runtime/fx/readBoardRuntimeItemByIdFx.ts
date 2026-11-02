@@ -6,7 +6,7 @@ import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 /** Reads one exact runtime item and asserts that it currently owns a board location. */
-export const readBoardRuntimeItemByIdFx = Effect.fn("readBoardRuntimeItemByIdFx")(function* ({
+export const readBoardRuntimeItemByIdFx = Effect.fnUntraced(function* ({
 	itemId,
 	runtime,
 }: {

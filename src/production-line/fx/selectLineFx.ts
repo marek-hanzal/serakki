@@ -14,7 +14,7 @@ export namespace selectLineFx {
 }
 
 /** Gates filter the authored pool before one weighted draw; inputs do not bias selection. */
-export const selectLineFx = Effect.fn("selectLineFx")(function* ({
+export const selectLineFx = Effect.fnUntraced(function* ({
 	definitions,
 	lines,
 	origin,

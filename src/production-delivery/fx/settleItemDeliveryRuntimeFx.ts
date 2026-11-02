@@ -42,7 +42,7 @@ export namespace settleItemDeliveryRuntimeFx {
 }
 
 /** Applies one guarded delivery settlement to an immutable runtime draft. */
-export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeFx")(function* ({
+export const settleItemDeliveryRuntimeFx = Effect.fnUntraced(function* ({
 	itemId,
 	generation,
 	runtime,

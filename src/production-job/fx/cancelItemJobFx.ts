@@ -12,7 +12,7 @@ export namespace cancelItemJobFx {
 }
 
 /** Cancels only the displayed job; completion or replacement before admission makes the click a no-op. Returns whether this exact job was cancelled in the committed transaction. */
-export const cancelItemJobFx = Effect.fn("cancelItemJobFx")(function* ({
+export const cancelItemJobFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	jobId,
 }: cancelItemJobFx.Props) {

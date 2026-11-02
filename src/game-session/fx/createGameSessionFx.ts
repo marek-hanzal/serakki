@@ -9,6 +9,7 @@ import {
 	Layer,
 	ManagedRuntime,
 	MutableRef,
+	Scheduler,
 	Scope,
 	Semaphore,
 } from "effect";
@@ -163,10 +164,12 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 		Effect.uninterruptibleMask((restoreFx) =>
 			Effect.gen(function* () {
 				const clock = yield* Clock.Clock;
+				const hostScheduler = yield* Scheduler.Scheduler;
 				const identityFx = yield* RuntimeIdentityFx;
 				const tickClockFx = yield* TickClockFx;
 				const hostLayer = Layer.mergeAll(
 					Layer.succeed(Clock.Clock, clock),
+					Layer.succeed(Scheduler.Scheduler, hostScheduler),
 					Layer.succeed(RuntimeIdentityFx, identityFx),
 					Layer.succeed(TickClockFx, tickClockFx),
 				);
@@ -221,7 +224,13 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						effect: Effect.Effect<Result, Error, GameSession.Services>,
 					) =>
 						Effect.uninterruptibleMask((restoreFx) =>
-							Effect.sync(() => managed.runFork(effect)).pipe(
+							// The first delegate also constructs the cold Layer before its
+							// retained Context can provide the host scheduler.
+							Effect.sync(() =>
+								managed.runFork(effect, {
+									scheduler: hostScheduler,
+								}),
+							).pipe(
 								Effect.flatMap((delegate) =>
 									// Attach caller cancellation before it can escape acquisition.
 									// Joining preserves Cause and settles accepted masked writes.
@@ -276,6 +285,9 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 								Effect.andThen(stopCommandsFx),
 								Effect.andThen(stopTransitionSubscriptionsFx),
 							),
+							{
+								scheduler: hostScheduler,
+							},
 						);
 					};
 					if (fatalSignal.getSnapshotFn() !== null) quiesceFatalSessionFn();

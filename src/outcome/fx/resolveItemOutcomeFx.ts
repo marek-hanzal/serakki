@@ -14,7 +14,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { resolveDropTargetFx } from "./resolveDropTargetFx";
 
 /** A rejected item consumes no quantity randomness and is never replaced. */
-export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* ({
+export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
 	definitions,
 	outcome,
 	origin,

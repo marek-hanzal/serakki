@@ -31,7 +31,7 @@ export namespace evaluateLineFx {
 }
 
 /** Compiles one snapshot's requirements; the caller owns time, mutation and lifecycle. */
-export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
+export const evaluateLineFx = Effect.fnUntraced(function* ({
 	definitions,
 	line,
 	ownerItemId,
@@ -54,6 +54,7 @@ export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
 		contextRuntime: runtime,
 		subject,
 	});
+	// A subject captured for older Conditions cannot supply current-draft Counter affordability.
 	const input = yield* resolveLineInputsFx({
 		inputs: line.input,
 		materialSource,
@@ -62,6 +63,8 @@ export const evaluateLineFx = Effect.fn("evaluateLineFx")(function* ({
 		executionUid,
 		origin,
 		runtime,
+		subject:
+			conditionRuntime === undefined || conditionRuntime === runtime ? subject : undefined,
 	});
 	const plans: InputRun.Plan[] = [];
 	for (const resolved of input) {

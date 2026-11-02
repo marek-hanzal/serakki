@@ -21,7 +21,7 @@ export namespace releaseJobReservationsFx {
 
 /** Returns exact reserved identities to the surviving owner. Destruction of the
  * captured home room wins over relocation: detached reservations cannot escape it. */
-export const releaseJobReservationsFx = Effect.fn("releaseJobReservationsFx")(function* ({
+export const releaseJobReservationsFx = Effect.fnUntraced(function* ({
 	origin,
 	ownershipRuntime,
 	originItemId,

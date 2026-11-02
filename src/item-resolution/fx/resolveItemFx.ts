@@ -14,9 +14,7 @@ export namespace resolveItemFx {
 /**
  * Resolves one item UID to its canonical object in the loaded game context.
  */
-export const resolveItemFx = Effect.fn("resolveItemFx")(function* ({
-	itemUid,
-}: resolveItemFx.Props) {
+export const resolveItemFx = Effect.fnUntraced(function* ({ itemUid }: resolveItemFx.Props) {
 	const config = yield* GameConfigFx;
 	const item = config.itemById.get(itemUid);
 

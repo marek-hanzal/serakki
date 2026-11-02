@@ -11,11 +11,13 @@ const JobCompletionRandomVersion = 3;
  * Retries, blocked delivery and state restore must replay the same random
  * choices. Wall-clock state is deliberately excluded.
  */
-export const makeJobSettlementRandomFx = Effect.fn("makeJobSettlementRandomFx")(function* <
-	Result,
-	Error,
-	Requirements,
->({ job, program }: { job: JobSchema.Type; program: Effect.Effect<Result, Error, Requirements> }) {
+export const makeJobSettlementRandomFx = Effect.fnUntraced(function* <Result, Error, Requirements>({
+	job,
+	program,
+}: {
+	job: JobSchema.Type;
+	program: Effect.Effect<Result, Error, Requirements>;
+}) {
 	return yield* program.pipe(
 		Random.withSeed(
 			`serakki:job-completion:v${JobCompletionRandomVersion}:${job.id}:${job.ownerItemId}:${job.lineUid}`,

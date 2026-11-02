@@ -27,7 +27,7 @@ export namespace attemptJobCompletionFx {
 }
 
 /** Resolves one live ready Job; expected output blocks retain its already paid work. */
-export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(function* ({
+export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 	jobId,
 	runtime,
 }: attemptJobCompletionFx.Props) {

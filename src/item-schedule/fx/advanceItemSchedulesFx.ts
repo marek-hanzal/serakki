@@ -1,5 +1,6 @@
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
@@ -8,13 +9,14 @@ import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineF
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
-export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(function* ({
+export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
 }: {
 	readonly stepStart: RuntimeSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	let draft = runtime;
 	let items = runtime.items;
 	// Positions are hints for this fixed cohort; removed IDs never return. Value-only
@@ -53,6 +55,7 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 			schedule,
 		};
 		if (lifetimeDue) {
+			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);
 			facts.push({
 				type: GameEventEnumSchema.enum.ItemExpired,
@@ -86,6 +89,7 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
 			if (current.item[type]?.lines.length === 0) continue;
+			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);
 			const { origin } = yield* readItemPhysicalContextFx({
 				item: current,
@@ -113,6 +117,7 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 			facts.push(...attempted.facts);
 		}
 	}
+	if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 	return {
 		runtime: withClockUpdatesFn(draft, items),
 		facts,

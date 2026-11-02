@@ -35,7 +35,7 @@ export namespace forceRemoveRuntimeItemFx {
 
 /** Cancels work, frees the exact identity, then returns reservations before buffers.
  * Returns require complete capacity. Nothing publishes here. */
-export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(function* ({
+export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 	item,
 	origin,
 	runtime,

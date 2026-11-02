@@ -116,7 +116,7 @@ const captureSourceFn = (
 		.exhaustive();
 
 /** Applies an admitted command to the caller's unpublished draft; it never initializes a room. */
-export const transitionAtmosphereRuntimeFx = Effect.fn("transitionAtmosphereRuntimeFx")(function* ({
+export const transitionAtmosphereRuntimeFx = Effect.fnUntraced(function* ({
 	runtime,
 	command,
 	retarget = false,

@@ -31,7 +31,7 @@ interface PlaceRuntimeItemResult {
 	readonly runtime: RuntimeSchema.Type;
 }
 
-const readRuntimeItemDropLocationFx = Effect.fn("readRuntimeItemDropLocationFx")(function* ({
+const readRuntimeItemDropLocationFx = Effect.fnUntraced(function* ({
 	item,
 	origin,
 	runtime,
@@ -79,7 +79,7 @@ const readRuntimeItemDropLocationFx = Effect.fn("readRuntimeItemDropLocationFx")
  * Returns one existing input-buffered or reserved item through the
  * canonical drop policy and reports the exact visible placement facts.
  */
-export const placeRuntimeItemFx = Effect.fn("placeRuntimeItemFx")(function* ({
+export const placeRuntimeItemFx = Effect.fnUntraced(function* ({
 	itemId,
 	origin,
 	originItemId,

@@ -9,7 +9,7 @@ import { DropDestinationUnavailableError } from "~/outcome/error/DropDestination
 import type { EngineFact } from "~/game-event/type/EngineFact";
 
 /** Destination admission is placement-only and never rewrites the Condition origin or navigation. */
-export const resolveDropPlacementFx = Effect.fn("resolveDropPlacementFx")(function* ({
+export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 	destination,
 	origin,
 	position,

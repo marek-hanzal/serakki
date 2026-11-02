@@ -5,7 +5,7 @@ import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOri
 import { readItemPhysicalAncestryFx } from "~/item-location/fx/readItemPhysicalAncestryFx";
 
 /** Follows semantic ownership until it reaches the grid location that physically contains an item. */
-export const readItemPhysicalContextFx = Effect.fn("readItemPhysicalContextFx")(function* (
+export const readItemPhysicalContextFx = Effect.fnUntraced(function* (
 	props: readItemPhysicalAncestryFx.Props,
 ) {
 	const origin = readPhysicalRootOriginFn(props.item.location);

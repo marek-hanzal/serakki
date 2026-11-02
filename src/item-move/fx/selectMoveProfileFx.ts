@@ -9,7 +9,7 @@ import { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import { MoveReferenceError } from "~/item-move/error/MoveReferenceError";
 
 /** One live invocation owns one outer ticket; optional profile draws cannot shift step draws. */
-export const selectMoveProfileFx = Effect.fn("selectMoveProfileFx")(function* ({
+export const selectMoveProfileFx = Effect.fnUntraced(function* ({
 	subject,
 	origin,
 	contextRuntime,

@@ -24,7 +24,7 @@ type CreateRuntimeItemResult<Location extends LocationSchema.Type> = Omit<
 /**
  * Creates one fully hydrated runtime item with its initial revision.
  */
-export const createRuntimeItemFx = Effect.fn("createRuntimeItemFx")(function* <
+export const createRuntimeItemFx = Effect.fnUntraced(function* <
 	Location extends LocationSchema.Type,
 >({ id, item, location }: CreateRuntimeItemProps<Location>) {
 	const revision = yield* createRevisionFx();

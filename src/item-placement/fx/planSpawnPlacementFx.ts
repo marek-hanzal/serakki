@@ -15,7 +15,7 @@ interface PlanSpawnPlacementProps {
 /**
  * Plans new runtime identities across ordered empty locations.
  */
-export const planSpawnPlacementFx = Effect.fn("planSpawnPlacementFx")(function* ({
+export const planSpawnPlacementFx = Effect.fnUntraced(function* ({
 	item,
 	locations,
 	quantity,

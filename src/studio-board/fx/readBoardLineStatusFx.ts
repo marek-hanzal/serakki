@@ -59,7 +59,7 @@ const readEnqueueRejectionBlockersFn = (
 		]);
 
 /** Projects admission and committed work from one immutable read, never by probing a mutation. */
-export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function* ({
+export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	runtime,
 }: {

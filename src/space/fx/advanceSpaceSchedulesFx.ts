@@ -12,7 +12,7 @@ import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLin
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
 
 /** Item timers precede this stable instance cohort; resets/new rooms first earn time next step. */
-export const advanceSpaceSchedulesFx = Effect.fn("advanceSpaceSchedulesFx")(function* ({
+export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
 }: {

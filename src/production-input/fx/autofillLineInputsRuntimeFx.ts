@@ -33,7 +33,7 @@ export namespace autofillLineInputsRuntimeFx {
 }
 
 /** Applies canonical delivery admission to an immutable runtime draft. */
-export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeFx")(function* ({
+export const autofillLineInputsRuntimeFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	inputIndex,

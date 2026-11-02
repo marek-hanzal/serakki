@@ -16,7 +16,7 @@ interface AssertPlacementPlanCompleteProps {
 /**
  * Rejects one partial placement plan that does not cover its requested quantity.
  */
-export const assertPlacementPlanCompleteFx = Effect.fn("assertPlacementPlanCompleteFx")(function* ({
+export const assertPlacementPlanCompleteFx = Effect.fnUntraced(function* ({
 	drop,
 	plan,
 	quantity,

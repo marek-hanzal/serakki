@@ -25,7 +25,7 @@ export namespace spawnCheatItemFx {
 }
 
 /** Authorizes and atomically places one ordinary item through canonical Board placement. */
-export const spawnCheatItemFx = Effect.fn("spawnCheatItemFx")(function* ({
+export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 	itemUid,
 	exactLocation,
 }: spawnCheatItemFx.Props) {

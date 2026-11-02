@@ -8,7 +8,7 @@ import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 /** Freeze identity and namespace, not a future value; ordered application owns accumulation. */
-export const resolveCounterOutcomeFx = Effect.fn("resolveCounterOutcomeFx")(function* ({
+export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	definitions,
 	...context

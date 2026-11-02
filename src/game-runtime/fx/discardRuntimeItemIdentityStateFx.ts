@@ -10,31 +10,32 @@ interface DiscardRuntimeItemIdentityStateProps {
 }
 
 /** Discards default-line intent only after proving that no pending work owns the identities. */
-export const discardRuntimeItemIdentityStateFx = Effect.fn("discardRuntimeItemIdentityStateFx")(
-	function* ({ ownerItemIds, runtime }: DiscardRuntimeItemIdentityStateProps) {
-		const queuedRequests = runtime.jobQueue.filter((request) =>
-			ownerItemIds.has(request.ownerItemId),
+export const discardRuntimeItemIdentityStateFx = Effect.fnUntraced(function* ({
+	ownerItemIds,
+	runtime,
+}: DiscardRuntimeItemIdentityStateProps) {
+	const queuedRequests = runtime.jobQueue.filter((request) =>
+		ownerItemIds.has(request.ownerItemId),
+	);
+	const queuedOwnerItemId = queuedRequests[0]?.ownerItemId;
+	if (queuedOwnerItemId !== undefined) {
+		return yield* Effect.fail(
+			new JobOwnerBusyError({
+				ownerItemId: queuedOwnerItemId,
+				jobIds: [],
+				requestIds: queuedRequests.map((request) => request.id),
+			}),
 		);
-		const queuedOwnerItemId = queuedRequests[0]?.ownerItemId;
-		if (queuedOwnerItemId !== undefined) {
-			return yield* Effect.fail(
-				new JobOwnerBusyError({
-					ownerItemId: queuedOwnerItemId,
-					jobIds: [],
-					requestIds: queuedRequests.map((request) => request.id),
-				}),
-			);
-		}
+	}
 
-		const defaultProductionByOwnerItemId = {
-			...runtime.defaultProductionByOwnerItemId,
-		};
-		for (const ownerItemId of ownerItemIds) {
-			delete defaultProductionByOwnerItemId[ownerItemId];
-		}
-		return {
-			...runtime,
-			defaultProductionByOwnerItemId,
-		} satisfies RuntimeSchema.Type;
-	},
-);
+	const defaultProductionByOwnerItemId = {
+		...runtime.defaultProductionByOwnerItemId,
+	};
+	for (const ownerItemId of ownerItemIds) {
+		delete defaultProductionByOwnerItemId[ownerItemId];
+	}
+	return {
+		...runtime,
+		defaultProductionByOwnerItemId,
+	} satisfies RuntimeSchema.Type;
+});

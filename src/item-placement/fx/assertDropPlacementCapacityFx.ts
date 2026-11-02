@@ -12,7 +12,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 
 /** Admits the complete quantity before placement consumes randomness or allocates identities. */
-export const assertDropPlacementCapacityFx = Effect.fn("assertDropPlacementCapacityFx")(function* ({
+export const assertDropPlacementCapacityFx = Effect.fnUntraced(function* ({
 	drop,
 	item,
 	origin,

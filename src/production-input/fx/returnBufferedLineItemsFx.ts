@@ -7,7 +7,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 /** Returns selected buffered roots through canonical placement and aggregates their result. */
-export const returnBufferedLineItemsFx = Effect.fn("returnBufferedLineItemsFx")(function* ({
+export const returnBufferedLineItemsFx = Effect.fnUntraced(function* ({
 	items,
 	owner,
 	runtime,

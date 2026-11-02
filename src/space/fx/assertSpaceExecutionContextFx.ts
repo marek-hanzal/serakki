@@ -4,7 +4,7 @@ import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecution
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Reject an invalid consumer before it can turn a context violation into ordinary unavailability. */
-export const assertSpaceExecutionContextFx = Effect.fn("assertSpaceExecutionContextFx")(function* ({
+export const assertSpaceExecutionContextFx = Effect.fnUntraced(function* ({
 	definition,
 	space,
 }: {

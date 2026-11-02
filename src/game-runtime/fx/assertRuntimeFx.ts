@@ -11,9 +11,7 @@ interface AssertRuntimeProps {
 /**
  * Fails when one candidate runtime violates any explicit runtime rule.
  */
-export const assertRuntimeFx = Effect.fn("assertRuntimeFx")(function* ({
-	runtime,
-}: AssertRuntimeProps) {
+export const assertRuntimeFx = Effect.fnUntraced(function* ({ runtime }: AssertRuntimeProps) {
 	const result = yield* checkRuntimeFx({
 		runtime,
 	});

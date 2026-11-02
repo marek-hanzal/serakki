@@ -2,6 +2,7 @@ import { retainBlockedMoveSelectionFx } from "~/item-move/fx/retainBlockedMoveSe
 import { Effect, Random } from "effect";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -28,6 +29,7 @@ export namespace attemptImmediateLineFx {
 		| {
 				readonly definitions: ConditionDefinitions;
 				readonly subjectItemId: string;
+				readonly subject?: RuntimeItemSchema.Type;
 				readonly spaceExecution?: never;
 		  }
 		| {
@@ -35,6 +37,7 @@ export namespace attemptImmediateLineFx {
 					readonly lines: readonly LineSchema.Type[];
 				};
 				readonly subjectItemId?: never;
+				readonly subject?: never;
 				readonly spaceExecution: SpaceExecutionIdentity;
 		  }
 	);
@@ -44,9 +47,10 @@ export namespace attemptImmediateLineFx {
 }
 
 /** One pinned attempt commits payments and Outcomes together; a blocked Move may retain only its selection. */
-export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(function* ({
+export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 	definitions,
 	subjectItemId,
+	subject,
 	spaceExecution,
 	candidates,
 	origin,
@@ -79,6 +83,7 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 			origin,
 			runtime,
 			randomSeed,
+			conditionSubject: subject,
 		});
 		if (selected === undefined) return unchangedFn("unavailable");
 		const { line, executionUid, input } = selected;
@@ -88,6 +93,7 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 				: yield* resolveOutcomeTableFx({
 						definitions,
 						ownerItemId: subjectItemId,
+						subject,
 						origin,
 						contextRuntime: runtime,
 						outcome: line.outcome,

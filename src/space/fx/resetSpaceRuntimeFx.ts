@@ -51,7 +51,7 @@ const readDiscardedIdsFn = (runtime: RuntimeSchema.Type, space: string) => {
 };
 
 /** Plans destructive replacement of one space. No refunds, completion outputs or expiry effects run. */
-export const resetSpaceRuntimeFx = Effect.fn("resetSpaceRuntimeFx")(function* ({
+export const resetSpaceRuntimeFx = Effect.fnUntraced(function* ({
 	runtime,
 	ownershipRuntime = runtime,
 	space,

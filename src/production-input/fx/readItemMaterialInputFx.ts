@@ -21,7 +21,7 @@ export namespace readItemMaterialInputFx {
 /**
  * Reads one configured material input from one canonical line-owning item.
  */
-export const readItemMaterialInputFx = Effect.fn("readItemMaterialInputFx")(function* ({
+export const readItemMaterialInputFx = Effect.fnUntraced(function* ({
 	inputIndex,
 	item,
 	executionUid,

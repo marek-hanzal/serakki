@@ -19,7 +19,7 @@ export namespace readItemLinePresentationFx {
 }
 
 /** New UI intent uses live presentation membership; accepted exact-Line commands do not. */
-export const readItemLinePresentationFx = Effect.fn("readItemLinePresentationFx")(function* ({
+export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	jobId,

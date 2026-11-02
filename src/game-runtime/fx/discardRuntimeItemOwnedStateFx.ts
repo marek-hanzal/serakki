@@ -21,65 +21,63 @@ interface DiscardRuntimeItemOwnedStateProps {
  * The root object survives for its caller's consume/remove transition. Active or queued work
  * anywhere in the complete ownership tree is a strict precondition failure.
  */
-export const discardRuntimeItemOwnedStateFx = Effect.fn("discardRuntimeItemOwnedStateFx")(
-	function* ({
+export const discardRuntimeItemOwnedStateFx = Effect.fnUntraced(function* ({
+	ownerItemId,
+	runtime,
+	ownershipRuntime = runtime,
+}: DiscardRuntimeItemOwnedStateProps) {
+	const owned = readRuntimeItemOwnedStateFn({
 		ownerItemId,
 		runtime,
-		ownershipRuntime = runtime,
-	}: DiscardRuntimeItemOwnedStateProps) {
-		const owned = readRuntimeItemOwnedStateFn({
-			ownerItemId,
-			runtime,
-		});
-		if (owned.jobs.length > 0 || owned.jobItems.length > 0 || owned.queue.length > 0) {
-			return yield* Effect.fail(
-				new JobOwnerBusyError({
-					ownerItemId,
-					jobIds: owned.jobs.map((job) => job.id),
-					requestIds: owned.queue.map((request) => request.id),
-				}),
-			);
-		}
+	});
+	if (owned.jobs.length > 0 || owned.jobItems.length > 0 || owned.queue.length > 0) {
+		return yield* Effect.fail(
+			new JobOwnerBusyError({
+				ownerItemId,
+				jobIds: owned.jobs.map((job) => job.id),
+				requestIds: owned.queue.map((request) => request.id),
+			}),
+		);
+	}
 
-		const discardedItems = owned.inputItems;
-		const discardedItemIds = new Set(discardedItems.map((item) => item.id));
-		const withoutOwnedItems =
-			discardedItemIds.size === 0
-				? runtime
-				: ({
-						...runtime,
-						items: runtime.items.filter((item) => !discardedItemIds.has(item.id)),
-					} satisfies RuntimeSchema.Type);
-		const withoutIdentityState = yield* discardRuntimeItemIdentityStateFx({
-			ownerItemIds: owned.ownerItemIds,
-			runtime: withoutOwnedItems,
-		});
-		const reconciledRuntime = yield* reconcileOutboundDeliveriesRuntimeFx({
-			runtime: withoutIdentityState,
-		});
-		const destroyed = yield* destroyInventoriesFx({
-			ownershipRuntime,
-			removedItems: discardedItems,
-			runtime: reconciledRuntime,
-		});
-		return {
-			runtime: destroyed.runtime,
-			events: [
-				...(destroyed.evacuation === undefined
-					? []
-					: [
-							destroyed.evacuation,
-						]),
-				...[
-					...discardedItems,
-					...destroyed.removed,
-				].map(
-					(snapshot): GameEventSchema.Type => ({
-						type: "item:removed",
-						snapshot,
-					}),
-				),
-			],
-		};
-	},
-);
+	const discardedItems = owned.inputItems;
+	const discardedItemIds = new Set(discardedItems.map((item) => item.id));
+	const withoutOwnedItems =
+		discardedItemIds.size === 0
+			? runtime
+			: ({
+					...runtime,
+					items: runtime.items.filter((item) => !discardedItemIds.has(item.id)),
+				} satisfies RuntimeSchema.Type);
+	const withoutIdentityState = yield* discardRuntimeItemIdentityStateFx({
+		ownerItemIds: owned.ownerItemIds,
+		runtime: withoutOwnedItems,
+	});
+	const reconciledRuntime = yield* reconcileOutboundDeliveriesRuntimeFx({
+		runtime: withoutIdentityState,
+	});
+	const destroyed = yield* destroyInventoriesFx({
+		ownershipRuntime,
+		removedItems: discardedItems,
+		runtime: reconciledRuntime,
+	});
+	return {
+		runtime: destroyed.runtime,
+		events: [
+			...(destroyed.evacuation === undefined
+				? []
+				: [
+						destroyed.evacuation,
+					]),
+			...[
+				...discardedItems,
+				...destroyed.removed,
+			].map(
+				(snapshot): GameEventSchema.Type => ({
+					type: "item:removed",
+					snapshot,
+				}),
+			),
+		],
+	};
+});

@@ -1,5 +1,6 @@
-import { Array, Effect, Option, pipe } from "effect";
+import { Effect, Option } from "effect";
 
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -13,15 +14,15 @@ interface ReadRuntimeItemByIdProps {
 /**
  * Reads one item from an explicit immutable runtime snapshot.
  */
-export const readRuntimeItemByIdFx = Effect.fn("readRuntimeItemByIdFx")(function* ({
+export const readRuntimeItemByIdFx = Effect.fnUntraced(function* ({
 	itemId,
 	runtime,
 }: ReadRuntimeItemByIdProps) {
-	const item = pipe(
-		runtime.items,
-		Array.findFirst((item) => item.id === itemId),
-		Option.getOrUndefined,
-	);
+	const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const item =
+		index === undefined
+			? runtime.items.find((item) => item.id === itemId)
+			: runtime.items[index.findSlotFn(runtime.items, itemId)];
 	if (item === undefined) {
 		return yield* Effect.fail(
 			new ItemNotFoundError({

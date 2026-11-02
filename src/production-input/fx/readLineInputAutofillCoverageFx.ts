@@ -31,29 +31,27 @@ export namespace readLineInputAutofillCoverageFx {
  * In-flight deliveries are intentionally excluded. They are concrete runtime items, but they are
  * not physically available to queued start admission until their canonical settlement.
  */
-export const readLineInputAutofillCoverageFx = Effect.fn("readLineInputAutofillCoverageFx")(
-	function* ({
+export const readLineInputAutofillCoverageFx = Effect.fnUntraced(function* ({
+	executionUid,
+	ownerItemId,
+	runtime,
+	excludedSourceItemIds,
+}: readLineInputAutofillCoverageFx.Props) {
+	const plan = yield* planLineInputAutofillFx({
+		includeIncomingDeliveries: false,
 		executionUid,
 		ownerItemId,
 		runtime,
 		excludedSourceItemIds,
-	}: readLineInputAutofillCoverageFx.Props) {
-		const plan = yield* planLineInputAutofillFx({
-			includeIncomingDeliveries: false,
-			executionUid,
-			ownerItemId,
-			runtime,
-			excludedSourceItemIds,
-		});
-		if (plan.remainingMissingQuantity > 0) {
-			return {
-				type: "incomplete",
-				plan,
-			} satisfies readLineInputAutofillCoverageFx.Result;
-		}
+	});
+	if (plan.remainingMissingQuantity > 0) {
 		return {
-			type: "complete",
+			type: "incomplete",
 			plan,
 		} satisfies readLineInputAutofillCoverageFx.Result;
-	},
-);
+	}
+	return {
+		type: "complete",
+		plan,
+	} satisfies readLineInputAutofillCoverageFx.Result;
+});

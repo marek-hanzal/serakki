@@ -16,7 +16,7 @@ interface RemoveRuntimeItemIdentityProps {
 }
 
 /** Removes one item identity only when it owns no active or queued work. */
-export const removeRuntimeItemIdentityFx = Effect.fn("removeRuntimeItemIdentityFx")(function* ({
+export const removeRuntimeItemIdentityFx = Effect.fnUntraced(function* ({
 	item,
 	runtime,
 	ownershipRuntime = runtime,

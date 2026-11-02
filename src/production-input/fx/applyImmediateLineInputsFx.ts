@@ -8,7 +8,7 @@ import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItem
 import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 
 /** Payments precede destructive material cleanup; Reserve is an instantaneous presence requirement. */
-export const applyImmediateLineInputsFx = Effect.fn("applyImmediateLineInputsFx")(function* ({
+export const applyImmediateLineInputsFx = Effect.fnUntraced(function* ({
 	lines,
 	runtime,
 }: {

@@ -18,7 +18,7 @@ export namespace setLineSelectionFx {
 }
 
 /** Changes the owner's manual default without touching already accepted work. */
-export const setLineSelectionFx = Effect.fn("setLineSelectionFx")(function* ({
+export const setLineSelectionFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	productionUid,
 	expectedProductionUid,

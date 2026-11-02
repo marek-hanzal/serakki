@@ -32,7 +32,7 @@ export namespace detachLineInputSourceFx {
  * would also occupy the origin cell which the source's delivery must keep leased.
  * The source's own incoming deliveries turn home as it leaves the Board.
  */
-export const detachLineInputSourceFx = Effect.fn("detachLineInputSourceFx")(function* ({
+export const detachLineInputSourceFx = Effect.fnUntraced(function* ({
 	runtime,
 	source,
 }: detachLineInputSourceFx.Props) {

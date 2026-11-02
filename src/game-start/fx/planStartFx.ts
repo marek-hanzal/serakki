@@ -7,7 +7,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
 
 /** Uses the same destructive definition operation as later gameplay, then validates one complete start. */
-export const planStartFx = Effect.fn("planStartFx")(function* ({
+export const planStartFx = Effect.fnUntraced(function* ({
 	runtime,
 	start,
 }: {

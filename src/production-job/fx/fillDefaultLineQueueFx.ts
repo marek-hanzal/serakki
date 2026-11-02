@@ -30,7 +30,7 @@ export namespace fillDefaultLineQueueFx {
  * Every accepted request is accumulated against the evolving candidate runtime. The maximal
  * admitted prefix and all of its events are then published as one runtime transition.
  */
-export const fillDefaultLineQueueFx = Effect.fn("fillDefaultLineQueueFx")(function* ({
+export const fillDefaultLineQueueFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	ownerIdentity,
 }: fillDefaultLineQueueFx.Props) {

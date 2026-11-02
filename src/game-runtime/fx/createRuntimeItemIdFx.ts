@@ -7,6 +7,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 /**
  * Creates one stable identity for a newly spawned runtime item.
  */
-export const createRuntimeItemIdFx = Effect.fn("createRuntimeItemIdFx")(function* () {
+export const createRuntimeItemIdFx = Effect.fnUntraced(function* () {
 	return `runtime:item:${yield* (yield* RuntimeIdentityFx)}` satisfies IdSchema.Type;
 });

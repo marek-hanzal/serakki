@@ -8,7 +8,7 @@ import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 import { planSpawnPlacementFx } from "./planSpawnPlacementFx";
 import { readBoardPlacementLocationsFx } from "./readBoardPlacementLocationsFx";
 
-export const planBoardPlacementFx = Effect.fn("planBoardPlacementFx")(function* (props: {
+export const planBoardPlacementFx = Effect.fnUntraced(function* (props: {
 	readonly item: ItemSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly placement: PlacementSchema.Type;

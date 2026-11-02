@@ -31,7 +31,7 @@ export namespace discardRuntimeItemTreeFx {
 }
 
 /** Discards aborted consumed inputs and their passive children, auditing each exact identity. */
-export const discardRuntimeItemTreeFx = Effect.fn("discardRuntimeItemTreeFx")(function* ({
+export const discardRuntimeItemTreeFx = Effect.fnUntraced(function* ({
 	item,
 	ownerItemId,
 	space,

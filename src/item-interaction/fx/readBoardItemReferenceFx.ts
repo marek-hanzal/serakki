@@ -6,7 +6,7 @@ import type { BoardItemReference } from "~/item-interaction/type/BoardItemRefere
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 
 /** Resolves a player reference against the caller's current transaction or publication snapshot. */
-export const readBoardItemReferenceFx = Effect.fn("readBoardItemReferenceFx")(function* ({
+export const readBoardItemReferenceFx = Effect.fnUntraced(function* ({
 	reference,
 	runtime,
 }: {

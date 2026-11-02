@@ -42,7 +42,7 @@ const indexJobsFn = (jobs: readonly JobSchema.Type[]) => {
 };
 
 /** Completion facts retain the physical origin before the Outcome can remove its owner. */
-const completeReadyJobFx = Effect.fn("completeReadyJobFx")(function* (
+const completeReadyJobFx = Effect.fnUntraced(function* (
 	job: JobSchema.Type,
 	runtime: RuntimeSchema.Type,
 ) {
@@ -79,7 +79,7 @@ const completeReadyJobFx = Effect.fn("completeReadyJobFx")(function* (
 	} satisfies RuntimeStepResult;
 });
 
-const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
+const dispatchQueueRequestFx = Effect.fnUntraced(function* (
 	requestId: IdSchema.Type,
 	runtime: RuntimeSchema.Type,
 ) {
@@ -122,9 +122,7 @@ const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 });
 
 /** One ordered pass per step; a start or useful delivery claims its owner for this boundary. */
-const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(function* (
-	runtime: RuntimeSchema.Type,
-) {
+const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 	const handledOwnerItemIds = new Set(runtime.jobs.map((job) => job.ownerItemId));
 	const queueSnapshot = runtime.jobQueue;
 

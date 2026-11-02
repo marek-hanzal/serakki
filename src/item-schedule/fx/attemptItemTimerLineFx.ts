@@ -8,7 +8,7 @@ import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLin
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 /** One pulse attempts once. Unavailable requirements or blocked settlement change nothing. */
-export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(function* ({
+export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	item,
 	line,
 	type,
@@ -26,6 +26,7 @@ export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(functi
 	const applied = yield* attemptImmediateLineFx({
 		definitions: item.item,
 		subjectItemId: item.id,
+		subject: item,
 		origin,
 		runtime,
 		candidates: [

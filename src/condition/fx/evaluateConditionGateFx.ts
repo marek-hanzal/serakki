@@ -5,6 +5,7 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { readStaticConditionResultFn } from "~/condition/fn/readStaticConditionResultFn";
 
 export namespace evaluateConditionGateFx {
 	export interface Props {
@@ -25,7 +26,7 @@ export namespace evaluateConditionGateFx {
 }
 
 /** Both sides use the same immutable snapshot; a positive veto wins over permission. */
-export const evaluateConditionGateFx = Effect.fn("evaluateConditionGateFx")(function* ({
+export const evaluateConditionGateFx = Effect.fnUntraced(function* ({
 	definitions,
 	allow,
 	veto,
@@ -35,6 +36,24 @@ export const evaluateConditionGateFx = Effect.fn("evaluateConditionGateFx")(func
 	origin,
 	subjectItemId,
 }: evaluateConditionGateFx.Props) {
+	// Constant permission and veto have no runtime dependencies. A mismatched
+	// supplied subject still goes through the allow evaluator's original error.
+	if (subject === undefined || subject.id === subjectItemId) {
+		const permission = readStaticConditionResultFn({
+			definitions,
+			conditionUid: allow,
+		});
+		const prohibition = readStaticConditionResultFn({
+			definitions,
+			conditionUid: veto,
+		});
+		if (permission !== undefined && prohibition !== undefined)
+			return {
+				active: permission.active && !prohibition.active,
+				allow: permission,
+				veto: prohibition,
+			};
+	}
 	const context = {
 		definitions,
 		origin,

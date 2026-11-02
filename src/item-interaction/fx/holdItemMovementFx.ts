@@ -7,7 +7,7 @@ import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemRef
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 
 /** Acquires movement control without relocating, revising or freezing the item. */
-export const holdItemMovementFx = Effect.fn("holdItemMovementFx")(function* ({
+export const holdItemMovementFx = Effect.fnUntraced(function* ({
 	itemId,
 	itemUid,
 	location,

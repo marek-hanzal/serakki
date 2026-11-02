@@ -36,7 +36,7 @@ export namespace resolveLineStartFx {
 }
 
 /** Resolves all current state required to decide whether one explicit line start is possible. */
-export const resolveLineStartFx = Effect.fn("resolveLineStartFx")(function* ({
+export const resolveLineStartFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
 	runtime,

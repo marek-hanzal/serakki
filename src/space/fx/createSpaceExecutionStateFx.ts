@@ -5,7 +5,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { createReactionStatesFn } from "~/reaction/fn/createReactionStatesFn";
 
 /** Only initialization/reset mints a generation; hydration restores the receipt unchanged. */
-export const createSpaceExecutionStateFx = Effect.fn("createSpaceExecutionStateFx")(function* (
+export const createSpaceExecutionStateFx = Effect.fnUntraced(function* (
 	definition: SpaceSchema.Type,
 ) {
 	if (

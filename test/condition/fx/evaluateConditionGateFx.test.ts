@@ -1,5 +1,5 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -7,6 +7,7 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { lineRunRuntime, lineRunTestConfig } from "~test/production-job/support/lineRunTestRuntime";
+import { logicConfig, logicDefinitions, snapshot } from "./evaluateConditionFx.test/fixture";
 
 const origin = {
 	scope: "board",
@@ -52,4 +53,71 @@ it("pins both permission and veto to the explicit runtime instead of reading amb
 		},
 	});
 	expect(readFn).not.toHaveBeenCalled();
+});
+
+it("keeps constant gate explanations and still rejects invalid subjects and a later invalid veto", () => {
+	const gate = {
+		definitions: logicDefinitions,
+		allow: "pass",
+		veto: "fail",
+		runtime: snapshot,
+	};
+	expect(
+		Effect.runSync(
+			evaluateConditionGateFx(gate).pipe(Effect.provideService(GameConfigFx, logicConfig)),
+		),
+	).toEqual({
+		active: true,
+		allow: {
+			active: true,
+			ruleSetUid: "pass",
+			ruleIndex: 0,
+			hintField: "hintFalse",
+			hint: "Observed false",
+		},
+		veto: {
+			active: false,
+			ruleSetUid: "fail",
+			ruleIndex: 1,
+			hintField: "hintTrue",
+			hint: "Observed true",
+		},
+	});
+	const subject = snapshot.items[0];
+	if (subject === undefined) throw new Error("Missing fixture subject");
+	const errors = [
+		{
+			...gate,
+			subject,
+			subjectItemId: "different-subject",
+		},
+		{
+			...gate,
+			allow: "fail",
+			veto: "preflight",
+		},
+	].map((props) => {
+		const result = Effect.runSync(
+			evaluateConditionGateFx(props).pipe(
+				Effect.provideService(GameConfigFx, logicConfig),
+				Effect.result,
+			),
+		);
+		if (Result.isSuccess(result)) throw new Error("Expected admission rejection");
+		return result.failure;
+	});
+	expect(errors).toMatchObject([
+		{
+			_tag: "ConditionEvaluationError",
+			definitionsUid: "owner",
+			conditionUid: "pass",
+			reason: "invalid-subject",
+		},
+		{
+			_tag: "ConditionEvaluationError",
+			definitionsUid: "owner",
+			conditionUid: "preflight",
+			reason: "missing-origin",
+		},
+	]);
 });
