@@ -102,7 +102,9 @@ authored Material or Engine state.
   pops. Only surviving committed identities animate; immediate placement interactions do not recreate
   consumed outputs. Canonical placement, interaction order and availability never wait for travel.
   A same-slot replacement without
-  that birth relationship also crossfades. Newly
+  that birth relationship also crossfades. A replacement or output admitted with a departure
+  survives later publications without cutting its flight or crossfade. A newly claimed former
+  slot still retires obsolete departure feedback. Newly
   admitted outbound deliveries pull their existing Board actor toward
   the live input owner, using the last displayed actors and current projected delivery identities. A changed canonical
   delivery generation replaces that same actor's flight from its visible pose, including a return
@@ -122,7 +124,10 @@ authored Material or Engine state.
   and retained actors therefore follow current Board identities and bounded pending contacts,
   rather than accumulating every historical commit. This is presentation ownership, never a
   reconstructed gameplay store or a delay in Engine work.
-- Resize, drop refresh and other same-Board rebases invalidate old contact receipts before
+- Settled drops release only their exact retained source's deferred pose from the applied Board,
+  without replaying a publication or rebasing active presentation. This preserves the other swap actor,
+  automatic contacts, deliveries and lifecycle feedback already admitted by that publication.
+- Resize and other same-Board rebases invalidate old contact receipts before
   cancelling their requests, destroy released actors and preserve the living actor instances.
   A new Board arrival also replaces those living actors. Late completion callbacks cannot claim
   a newer flight, revive a retired actor or leave a released source parked in the transient layer.

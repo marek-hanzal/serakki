@@ -20,7 +20,7 @@ import {
 } from "./createMainReconcilerFx.test/fixture";
 
 describe("main reconciliation / snapshot ownership", () => {
-	it("travels a Move interaction source into its target before the ordinary departure fades", () => {
+	it("travels a Move interaction source before crossfading its replaced target across later publications", () => {
 		const source = createItem("runtime:wolf", boardLocation);
 		const targetLocation = {
 			...boardLocation,
@@ -30,6 +30,12 @@ describe("main reconciliation / snapshot ownership", () => {
 			},
 		};
 		const target = createItem("runtime:sheep", targetLocation);
+		const replacement = createItem("runtime:eaten", targetLocation, {
+			itemUid: "eaten",
+		});
+		const output = createItem("runtime:key", boardLocation, {
+			itemUid: "key",
+		});
 		const sourceActor = createActor(source);
 		const targetActor = createActor(target);
 		const harness = createReconcilerHarness({
@@ -37,9 +43,8 @@ describe("main reconciliation / snapshot ownership", () => {
 		});
 		Effect.runSync(harness.store.setActorFx(targetActor));
 		projectionState.main = [
-			createItem(target.id, targetLocation, {
-				itemUid: "eaten",
-			}),
+			replacement,
+			output,
 		];
 		const runtimeItem = createRuntimeItem;
 		Effect.runSync(
@@ -60,6 +65,13 @@ describe("main reconciliation / snapshot ownership", () => {
 							on: "apply" as const,
 							interactionUid: "interaction:test",
 						},
+						{
+							type: "item:spawned",
+							itemId: output.id,
+							itemUid: output.itemUid,
+							originItemId: target.id,
+							location: output.location,
+						},
 					],
 					{
 						previousItems: [
@@ -67,7 +79,8 @@ describe("main reconciliation / snapshot ownership", () => {
 							runtimeItem(target),
 						],
 						items: [
-							runtimeItem(target),
+							runtimeItem(replacement),
+							runtimeItem(output),
 						],
 					},
 				),
@@ -79,9 +92,16 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(harness.disappears).toHaveLength(0);
 		expect(targetActor.item.itemUid).toBe(target.itemUid);
 		Effect.runSync(harness.reconciler.reconcileFx(transition(3)));
+		expect(sourceActor.container.destroyed).toBe(false);
 		expect(targetActor.item.itemUid).toBe(target.itemUid);
 		harness.travels[0]?.onCompleteFn?.();
-		expect(targetActor.item.itemUid).toBe("eaten");
+		expect(harness.crossfades).toHaveLength(1);
+		expect(harness.crossfades[0]?.outgoing).toBe(targetActor);
+		expect(harness.actors.get(replacement.id)?.item).toBe(replacement);
+		Effect.runSync(harness.reconciler.reconcileFx(transition(4)));
+		expect(targetActor.container.destroyed).toBe(false);
+		harness.crossfades[0]?.onCompleteFn?.();
+		expect(targetActor.container.destroyed).toBe(true);
 		expect(harness.disappears).toHaveLength(1);
 		harness.disappears[0]?.onCompleteFn?.();
 		expect(sourceActor.container.destroyed).toBe(true);
@@ -542,7 +562,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(harness.travels).toEqual([]);
 
 		actor.dragging = false;
-		Effect.runSync(harness.reconciler.hydrateFx(transition(2)));
+		Effect.runSync(harness.reconciler.settleDroppedActorFx(actor));
 		expect(harness.travels).toHaveLength(1);
 		expect(harness.hoverClears).toContain(actor);
 		expect(actor.container.position).toMatchObject({

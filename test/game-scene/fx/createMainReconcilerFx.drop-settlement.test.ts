@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import {
 	boardLocation,
@@ -15,6 +16,171 @@ import {
 } from "./createMainReconcilerFx.test/fixture";
 
 describe("main reconciliation / drop settlement", () => {
+	it.each([
+		"swap",
+		"interaction",
+	] as const)("settles %s without cancelling its already published feedback", async (kind) => {
+		const source = createItem("runtime:swap-source", boardLocation);
+		const destination = {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		};
+		const target = createItem("runtime:swap-target", destination);
+		const actor = createActor(source);
+		const targetActor = createActor(target);
+		const harness = createReconcilerHarness({
+			actor,
+		});
+		Effect.runSync(harness.store.setActorFx(targetActor));
+		projectionProbeState.main = [
+			source,
+			target,
+		];
+		let latest = transition(0);
+		Effect.runSync(harness.reconciler.hydrateFx(latest));
+		const reportCriticalFailureFn = vi.fn();
+		const presenter = Effect.runSync(
+			createBoardTransitionPresenterFx({
+				initialTransition: latest,
+				readLatestTransitionFn: () => latest,
+				applyTransitionFn: (frame, mode) =>
+					Effect.runSync(
+						mode === "present"
+							? harness.reconciler.reconcileFx(frame)
+							: harness.reconciler.hydrateFx(frame),
+					),
+				renderBoardFn: async () => undefined,
+				reportCriticalFailureFn,
+				setInteractionBlockedFn: () => undefined,
+			}),
+		);
+		let resolveDrop!: (result: DropItemResult) => void;
+		const receipt = new Promise<DropItemResult>((resolveFn) => {
+			resolveDrop = resolveFn;
+		});
+		const submission = Effect.runSync(
+			createDropSubmissionFx({
+				cursorGrab: {
+					startFx: () => Effect.void,
+					finishFx: () => Effect.void,
+					closeFx: Effect.void,
+				},
+				dropPresentation: harness.dropPresentation,
+				game: {
+					requestFn: vi.fn().mockReturnValue(receipt),
+					reportCriticalFailureFn,
+				},
+				onSettledDropFn: (actor) =>
+					Effect.runSync(harness.reconciler.settleDroppedActorFx(actor)),
+				surface: harness.surface,
+			}).pipe(
+				Effect.provideService(MainActorStore, harness.store),
+				Effect.provideService(ActorAnimator, harness.animator),
+			),
+		);
+		actor.dragging = true;
+		actor.container.position.set(240, 130);
+		Effect.runSync(
+			submission.submitFx({
+				actor,
+				sourceItem: source,
+				interactionId: 1,
+				commandTarget: {
+					kind: "slot",
+					location: destination,
+					occupant: {
+						itemId: target.id,
+						itemUid: target.itemUid,
+					},
+				},
+				onReturnSettledFn: vi.fn(),
+			}),
+		);
+		const replacement = createItem("runtime:interaction-result", destination);
+		projectionProbeState.main =
+			kind === "swap"
+				? [
+						createItem(source.id, destination),
+						createItem(target.id, boardLocation),
+					]
+				: [
+						replacement,
+					];
+		latest = transition(1);
+		presenter.presentFn(latest);
+		if (kind === "swap")
+			expect(harness.travels.map(({ actor }) => actor)).toEqual([
+				targetActor,
+			]);
+		else {
+			expect(harness.crossfades).toHaveLength(1);
+			expect(harness.crossfades[0]?.outgoing).toBe(targetActor);
+		}
+		resolveDrop(
+			kind === "swap"
+				? {
+						kind: "swap",
+						source: {
+							itemId: source.id,
+							revision: "swapped-source",
+							previousLocation: boardLocation,
+							location: destination,
+						},
+						target: {
+							itemId: target.id,
+							revision: "swapped-target",
+							previousLocation: destination,
+							location: boardLocation,
+						},
+					}
+				: {
+						kind: "interaction",
+						interactionUid: "interaction:replace",
+						on: "apply",
+						source: {
+							itemId: source.id,
+							previousRevision: "source:before",
+							previousLocation: boardLocation,
+							current: null,
+						},
+						target: {
+							itemId: target.id,
+							itemUid: target.itemUid,
+							previousRevision: "target:before",
+							previousLocation: destination,
+							current: null,
+						},
+					},
+		);
+		await vi.waitFor(() =>
+			expect(Effect.runSync(harness.dropPresentation.isPendingActorFx(source.id))).toBe(
+				false,
+			),
+		);
+		if (kind === "swap") {
+			expect(harness.travels.map(({ actor }) => actor)).toEqual([
+				targetActor,
+				actor,
+			]);
+			expect(Effect.runSync(harness.presentation.isTravelingFx(targetActor))).toBe(true);
+			expect(harness.canceledChannels).toEqual([]);
+		} else {
+			expect(harness.crossfades).toHaveLength(1);
+			expect(targetActor.container.destroyed).toBe(false);
+			presenter.presentFn(transition(2));
+			expect(targetActor.container.destroyed).toBe(false);
+			harness.crossfades[0]?.onCompleteFn?.();
+			expect(targetActor.container.destroyed).toBe(true);
+		}
+		expect(actor.dragging).toBe(false);
+		expect(reportCriticalFailureFn).not.toHaveBeenCalled();
+		Effect.runSync(submission.closeFx);
+		Effect.runSync(presenter.closeFx);
+		Effect.runSync(harness.reconciler.closeFx);
+	});
 	it.each([
 		[
 			"removed",

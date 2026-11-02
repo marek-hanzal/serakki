@@ -109,9 +109,6 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					latest = transition;
 					if (active === null) processFn("present");
 				},
-				refreshFn: () => {
-					if (!closed && active === null) applyTransitionFn(visible, "hydrate");
-				},
 				setInteractionBlockedFx: (blocked: boolean) =>
 					Effect.sync(() => {
 						if (closed) return;

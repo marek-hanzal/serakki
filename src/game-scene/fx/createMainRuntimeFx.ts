@@ -9,6 +9,7 @@ import { match } from "ts-pattern";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
 import { createDropFeedbackFx } from "~/game-scene/fx/createDropFeedbackFx";
@@ -317,13 +318,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					),
 			}),
 		);
-		let replayCurrentTransitionFn: () => void = () => undefined;
+		let settleDroppedActorFn: (actor: PixiTileActor) => void = () => undefined;
 		const dropSubmission = yield* acquireOwnerFx(
 			createDropSubmissionFx({
 				cursorGrab,
 				dropPresentation,
 				game,
-				onSettledDropFn: () => replayCurrentTransitionFn(),
+				onSettledDropFn: (actor) => settleDroppedActorFn(actor),
 				onRejectedDropFn,
 				surface,
 			}).pipe(Effect.provideContext(surfaceContext)),
@@ -372,6 +373,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				textures,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
+
+		settleDroppedActorFn = (actor) => runSyncFn(reconciler.settleDroppedActorFx(actor));
 
 		const applyTransitionFn = (
 			transition: GameSceneFrame,
@@ -471,7 +474,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				},
 			}),
 		);
-		replayCurrentTransitionFn = () => transitionPresenter.refreshFn();
 
 		const redrawFn = () => {
 			if (closed || !runSyncFn(transitionPresenter.isSettledFx)) return;

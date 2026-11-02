@@ -90,7 +90,6 @@ describe("native Board transition ownership", () => {
 				}),
 			),
 		);
-		scene.presenter.refreshFn();
 		expect(scene.applied).toEqual([
 			`1:${readSpaceInstanceIdFn({
 				spaceUid: "home",
@@ -193,7 +192,6 @@ describe("native Board transition ownership", () => {
 				}),
 			),
 		);
-		scene.presenter.refreshFn();
 		Effect.runSync(scene.presenter.setInteractionBlockedFx(false));
 		expect(scene.applied).toEqual([]);
 		expect(scene.renderFn).not.toHaveBeenCalled();

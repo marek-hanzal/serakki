@@ -21,7 +21,7 @@ interface Props {
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dropPresentation: DropPresentation;
 	readonly game: Pick<GameEngine, "reportCriticalFailureFn" | "requestFn">;
-	readonly onSettledDropFn: () => void;
+	readonly onSettledDropFn: (actor: PixiTileActor) => void;
 	readonly onRejectedDropFn?: () => void;
 	readonly surface: MainInteractionSurface;
 }
@@ -134,7 +134,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 									)
 								)
 							) {
-								onSettledDropFn();
+								onSettledDropFn(actor);
 								return;
 							}
 							if (
@@ -145,7 +145,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 							} else {
 								onReturnSettledFn();
 							}
-							onSettledDropFn();
+							onSettledDropFn(actor);
 						} catch (cause) {
 							game.reportCriticalFailureFn("game-presentation", cause);
 						}

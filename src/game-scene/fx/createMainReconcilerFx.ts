@@ -35,6 +35,7 @@ interface MainReconciler {
 	readonly hydrateFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
 	readonly reconcileFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
 	readonly boardArriveFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
+	readonly settleDroppedActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
@@ -593,6 +594,14 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			),
 		);
 		// A reused physical slot supersedes old departure choreography, not the live identity.
+		const previousOccupiedSlots = new Map(
+			[
+				...previousById.values(),
+			].map((item) => [
+				readSlotKeyFn(item),
+				item.id,
+			]),
+		);
 		const occupiedSlots = new Map(
 			nextItems.map((item) => [
 				readSlotKeyFn(item),
@@ -603,8 +612,12 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			...actorStore.exitingActors,
 		]) {
 			if (nextById.has(actor.item.id)) continue;
-			const occupant = occupiedSlots.get(readSlotKeyFn(actor.item));
+			const slot = readSlotKeyFn(actor.item);
+			const occupant = occupiedSlots.get(slot);
 			if (occupant === undefined || occupant === actor.item.id) continue;
+			// A replacement or output already shared this publication with the departure.
+			// Only a newly claimed slot supersedes its flight or outgoing crossfade.
+			if (previousOccupiedSlots.get(slot) === occupant) continue;
 			yield* retireMoveSourceFx(actor, false);
 			yield* destroyReleasedActorFx(actor);
 		}
@@ -1269,6 +1282,28 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				transition,
 			}),
 		boardArriveFx,
+		settleDroppedActorFx: Effect.fn("MainReconciler.settleDroppedActorFx")(function* (actor) {
+			if (
+				closed ||
+				actor.dragging ||
+				actorStore.actors.get(actor.item.id) !== actor ||
+				!pendingTravel.has(actor)
+			)
+				return;
+			const item = actorStore.canonicalItems.get(actor.item.id);
+			if (item === undefined) return;
+			const pose = yield* surface.readActorPoseFx(item);
+			if (pose === null) return;
+			// The Worker receipt follows projection. Only this held pose remains to settle;
+			// replaying the Board would retire already admitted lifecycle feedback.
+			yield* placeActorFx({
+				actor,
+				item,
+				pose,
+				present: true,
+				targetActor: undefined,
+			});
+		}),
 		refreshVisualsFx,
 		closeFx: Effect.gen(function* () {
 			closed = true;
