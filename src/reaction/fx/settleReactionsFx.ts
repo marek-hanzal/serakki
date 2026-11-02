@@ -3,6 +3,8 @@ import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCand
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { Effect, Option } from "effect";
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
+import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -412,12 +414,16 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	attempted: ReadonlySet<string>,
 ) {
-	const owners = yield* readOwnersFx(runtime);
+	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
 	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
 	const lightingSources = yield* createLightingSourcesFx(runtime);
 	// Bind once per observation wave, not per Condition. This scope ends before
 	// sequential Line attempts; their live drafts and later waves need fresh reads.
-	return yield* observeOwnersFx(runtime, attempted, owners).pipe(
+	return yield* Effect.gen(function* () {
+		const owners = yield* readOwnersFx(runtime);
+		return yield* observeOwnersFx(runtime, attempted, owners);
+	}).pipe(
+		Effect.provideService(ItemPhysicalContextFx, physicalContext),
 		Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
 		Effect.provideService(LightingSourcesFx, lightingSources),
 		Effect.provideService(RuntimeFx, {

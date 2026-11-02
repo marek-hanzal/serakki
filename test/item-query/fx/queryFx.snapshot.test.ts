@@ -1,6 +1,8 @@
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
+import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
@@ -80,9 +82,13 @@ describe("physical query snapshot ownership", () => {
 				jobFn("held-job", "root"),
 			],
 		);
-		const selected = runQueryFn(runtime, "physical", "close");
-		expect(selected).toHaveLength(expected.length);
-		expected.forEach((child, index) => expect(selected[index]).toBe(child));
+		const prepared = Effect.runSync(createItemQueryCandidatesFx(runtime));
+		const reader = Effect.runSync(createItemPhysicalContextReaderFx(runtime));
+		for (let repeat = 0; repeat < 4; repeat += 1) {
+			const selected = runQueryFn(runtime, "physical", "close", prepared, reader);
+			expect(selected).toHaveLength(expected.length);
+			expected.forEach((child, index) => expect(selected[index]).toBe(child));
+		}
 		expect(itemReads).toBeLessThanOrEqual(noiseItems.length * 3);
 		expect(jobReads).toBeLessThanOrEqual(noiseJobs.length * 3);
 	});
@@ -126,12 +132,13 @@ describe("physical query snapshot ownership", () => {
 			itemFn("replacement", boardFn(1), ownerDefinition),
 		]);
 		const prepared = Effect.runSync(createItemQueryCandidatesFx(near));
-		expect(runQueryFn(near, "physical", "close", prepared)).toEqual([
+		const physical = Effect.runSync(createItemPhysicalContextReaderFx(near));
+		expect(runQueryFn(near, "physical", "close", prepared, physical)).toEqual([
 			child,
 			direct,
 		]);
-		expect(runQueryFn(far, "physical", "close", prepared)).toEqual([]);
-		expect(runQueryFn(redirected, "physical", "close", prepared)).toEqual([
+		expect(runQueryFn(far, "physical", "close", prepared, physical)).toEqual([]);
+		expect(runQueryFn(redirected, "physical", "close", prepared, physical)).toEqual([
 			child,
 		]);
 	});
@@ -170,6 +177,7 @@ describe("physical query snapshot ownership", () => {
 	] as const)("still rejects late selected %s ancestry after a valid hit", (kind) => {
 		const { runtime, error } = malformedCaseFn(kind);
 		const prepared = Effect.runSync(createItemQueryCandidatesFx(runtime));
+		const physical = Effect.runSync(createItemPhysicalContextReaderFx(runtime));
 		const effects: readonly Effect.Effect<unknown, never, RuntimeFx>[] = [
 			queryFx({
 				origin: boardFn(),
@@ -189,6 +197,7 @@ describe("physical query snapshot ownership", () => {
 			const exit = Effect.runSync(
 				Effect.exit(effect).pipe(
 					Effect.provideService(ItemQueryCandidatesFx, prepared),
+					Effect.provideService(ItemPhysicalContextFx, physical),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtime),
 					}),
