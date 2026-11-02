@@ -234,7 +234,14 @@ const edgeDetailsFn = (
 			"order-outcome",
 			() => "Order: one ordinary queue intent; nearest accepting candidate",
 		)
-		.with("move-outcome", () => "moves existing instance; not production")
+		.with("item-move", () => "passive Move profile; no execution")
+		.with("move-condition", () => "Move eligibility reference; not evaluated")
+		.with("move-target", () => "authored target selector; no route evaluation")
+		.with("move-reference", () => "named profile in actual Self namespace")
+		.with(
+			"move-outcome",
+			() => "one neighboring step/contact on existing instance; not production",
+		)
 		.with("remove-outcome", () => "removes exact Self; not production")
 		.otherwise(() => undefined);
 	if (note !== undefined) metadata.push(note);

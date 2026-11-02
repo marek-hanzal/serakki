@@ -3,6 +3,7 @@ import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionState
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
 import { checkReactionStatesFn } from "~/reaction/fn/checkReactionStatesFn";
+import { checkMoveStatesFn } from "~/item-move/fn/checkMoveStatesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -180,6 +181,7 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 		issues: [
 			...checkCounterStatesFn(runtime),
 			...checkReactionStatesFn(runtime),
+			...checkMoveStatesFn(runtime),
 			...checkSpaceExecutionStatesFn({
 				runtime,
 				config,

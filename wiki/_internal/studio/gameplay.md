@@ -54,7 +54,7 @@ Hint: Space Reactions Interval Lifetime Origin Inputs
 
 A Space owns its own `lines`, `ruleSets`, `conditions`, `reactions`, `interval` and `lifetime`. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Lifetime is one countdown-to-attempt, never implicit room removal. Interval skips unavailable or blocked pulses; Reactions retain their normal waiting policy and share the Item/Space wave budget.
 
-Space material inputs select direct Board candidates and query Counter inputs pay one exact Item instance through ordinary immediate atomic planning. Space timers allow these inputs; Item timers remain input-free. Space has no Self Item, own Counters or implied Inventory owner. Use Item Drop with `subject: "item"`, queried Counter operations, global/Previous navigation, Space reset, Time and Playlist. Self Drop, Move, Remove, Replace, Counter Self and Inventory destinations reject canonical admission.
+Space material inputs select direct Board candidates and query Counter inputs pay one exact Item instance through ordinary immediate atomic planning. Space timers allow these inputs; Item timers remain input-free. Space has no Self Item, own Counters or implied Inventory owner. Use Item Drop with `subject: "item"`, queried Counter operations, global/Previous navigation, Space reset, Time and Playlist. Self Drop, Move, Move Reroll, Remove, Replace, Counter Self and Inventory destinations reject canonical admission.
 
 `origin: { x, y }` is one common spatial reference for this Space definition. Omission selects `floor(width/2), floor(height/2)` from the executing instance's active geometry. Active consumers require an enabled cell; a masked center needs an explicit enabled origin. Origin occupies nothing, selects no implicit Item and never falls back to another cell. Ordinary output placement keeps its own search policy.
 
@@ -110,7 +110,7 @@ Item Line Outcomes operate on exact Self. Space Lines have no Item Self. Item Dr
 
 Conditions retain the branch's own origin; Apply/Receive placement uses captured Target, while ordinary consumers use their own origin. Positioned Item Drop requires a global destination and `placement: "drop"`; first place the complete quantity, then check only the addressed cell for a source rule or receiver binding. No match retains placement; selected rejection rolls back. There is no Swap or neighbor search. Replace (`type: "replace", itemUid, enable, disable`) removes exact Board Self through ordinary cancellation and ownership cleanup, then creates a fresh independent identity at its released cell before unused materials return. Nothing transfers, including Counters, schedules, sequences, Default or Inventory rooms. Exact placement and every ordinary return must fit, otherwise the whole attempt rolls back. Later Self operations, including Self Order and Self-owned Inventory operations, keep the retired original ID and do nothing; Query and captured targets never follow the successor. Drop and other Outcomes continue from their captured origin.
 
-Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Apply/Receive or the receiver owns an incoming Apply/Receive binding; the source-owned match takes precedence. Landing there runs that Apply/Receive with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
+Move invokes a named profile from actual Self’s `moves` catalogue. Omitted `moveUid` retains an eligible weighted automatic profile; explicit UID is a one-off that leaves that lock unchanged. A missing target wanders among legal neighbors, while an Item/Group/Any target approaches the nearest reachable matching Board instance in the exact Space. Each invocation makes at most one neighboring step/contact; diagonal side cells must both be free. Occupancy, delivery leases, holes and masks apply. A contact uses one ordinary Apply/Receive with source-owned priority, without alternate retries. No eligible profile, route or accepted contact blocks the complete attempt. A held Self blocks before selection. Move Reroll clears the automatic lock without a step. See [movement](../../studio/movement.md).
 
 One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and Outcome Conditions may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
@@ -210,13 +210,13 @@ const weightedMove = [[70, 'close'], [25, 'near'], [5, 'far']].map(([weight, dis
 const oneOrTwoHops = [{
   weight: 1, enable: alwaysConditionUid, disable: neverConditionUid,
   roll: [
-    { type: 'guaranteed', outcome: [{ type: 'move', distance: 'close', enable: alwaysConditionUid, disable: neverConditionUid }] },
-    { type: 'chance', chance: 0.5, outcome: [{ type: 'move', distance: 'close', enable: alwaysConditionUid, disable: neverConditionUid }] }
+    { type: 'guaranteed', outcome: [{ type: 'move', enable: alwaysConditionUid, disable: neverConditionUid }] },
+    { type: 'chance', chance: 0.5, outcome: [{ type: 'move', enable: alwaysConditionUid, disable: neverConditionUid }] }
   ]
 }];
 ```
 
-**Pitfall:** weighted sets choose one alternative; ordered rolls coexist in that set. Close is one Chebyshev step, near exactly two, near-close one or two, and far any positive distance. A Move can invoke Apply/Receive or receiver transport; a Move with no eligible cell is a successful no-op. These values replace only the definition’s Outcome table. Retain its inputs and enable/disable pair; duration, Default and visibility remain on Production.
+**Pitfall:** weighted sets choose one alternative; ordered rolls coexist in that set. Configure at least one eligible named profile in the actual Self Item’s `moves` collection first. Each Move advances at most one neighboring step/contact. It can invoke Apply/Receive or receiver transport; no eligible profile or route blocks the complete attempt, keeping a paid Job ready and consuming an Interval pulse. A new automatic choice may survive only when Move itself blocks; later sibling rejection rolls back a successful Move’s choice too. These values replace only the definition’s Outcome table. Retain its inputs and enable/disable pair; duration, Default and visibility remain on Production.
 
 ## Wash a tool while replacing its receiver
 

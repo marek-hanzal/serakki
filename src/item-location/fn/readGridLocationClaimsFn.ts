@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -16,9 +17,16 @@ export namespace readGridLocationClaimsFn {
  * A delivery origin stays claimed until the same transition either commits the complete item
  * elsewhere or returns the item home. There are no placeholder runtime items.
  */
-export const readGridLocationClaimsFn = ({ runtime }: { readonly runtime: RuntimeSchema.Type }) => {
+export const readGridLocationClaimsFn = ({
+	runtime,
+	items = runtime.items,
+}: {
+	readonly runtime: RuntimeSchema.Type;
+	/** Optional complete physical population for the queried Space, including delivery roots. */
+	readonly items?: readonly RuntimeItemSchema.Type[];
+}) => {
 	const claims: readGridLocationClaimsFn.Claim[] = [];
-	for (const item of runtime.items) {
+	for (const item of items) {
 		if (item.location.scope === LocationScopeEnumSchema.enum.Board) {
 			claims.push({
 				itemId: item.id,

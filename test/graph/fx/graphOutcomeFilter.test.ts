@@ -35,7 +35,6 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 								outcome: [
 									{
 										type: "move",
-										distance: "near-close",
 										...constantOutcomeConditions,
 									},
 									{

@@ -11,7 +11,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 type ItemTitles = ReadonlyMap<
 	string,
-	Pick<ItemSchema.Type, "title" | "counters" | "production" | "lines">
+	Pick<ItemSchema.Type, "title" | "counters" | "production" | "lines" | "moves">
 >;
 
 const projectOutcomeFn = (
@@ -27,6 +27,7 @@ const projectOutcomeFn = (
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
+	| OutcomeProjection.MoveReroll
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Replace
@@ -41,6 +42,7 @@ const projectOutcomeFn = (
 		.returnType<
 			| OutcomeProjection.AuthoredItem
 			| OutcomeProjection.Move
+			| OutcomeProjection.MoveReroll
 			| OutcomeProjection.Space
 			| OutcomeProjection.SpaceReset
 			| OutcomeProjection.Replace
@@ -169,11 +171,25 @@ const projectOutcomeFn = (
 		)
 		.with(
 			{
+				type: "move-reroll",
+			},
+			(outcome) => ({
+				...outcome,
+				activeRuleHints: [],
+			}),
+		)
+		.with(
+			{
 				type: "move",
 			},
 			(outcome) => ({
 				type: "move",
-				distance: outcome.distance,
+				moveUid: outcome.moveUid,
+				title:
+					ownerItemUid === undefined
+						? undefined
+						: items.get(ownerItemUid)?.moves?.find(({ uid }) => uid === outcome.moveUid)
+								?.title,
 				enable: outcome.enable,
 				disable: outcome.disable,
 				activeRuleHints: [],

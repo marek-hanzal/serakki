@@ -105,15 +105,6 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		.with(
 			{
 				kind: "move-outcome",
-				outcome: {
-					type: "move",
-				},
-			},
-			({ outcome }) => outcome.distance,
-		)
-		.with(
-			{
-				kind: "move-outcome",
 			},
 			() => undefined,
 		)
@@ -186,6 +177,14 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						counterMaxInclusive: annotations.counterRule.maxInclusive,
 					}),
 			...match(annotations.outcome)
+				.with(
+					{
+						type: "move",
+					},
+					({ moveUid }) => ({
+						moveUid,
+					}),
+				)
 				.with(
 					{
 						type: "item",

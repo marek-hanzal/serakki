@@ -19,26 +19,31 @@ export const locationFn = (x: number) => ({
 });
 export const moveFx = (itemId: string) =>
 	modifyRuntimeFx((runtime) =>
-		applyMoveOutcomeFx({
-			runtime,
-			outcome: {
-				type: "move",
-				ownerItemId: itemId,
-				distance: "close",
-			},
-		}).pipe(
-			Effect.map(
-				(result) =>
-					[
-						undefined,
-						result.runtime,
-						result.facts,
-					] as const,
-			),
-		),
+		Effect.gen(function* () {
+			const subject = yield* readBoardRuntimeItemByIdFx({
+				itemId,
+				runtime,
+			});
+			const moved = yield* applyMoveOutcomeFx({
+				runtime,
+				outcome: {
+					type: "move",
+					ownerItemId: itemId,
+					subject,
+					origin: subject.location,
+					contextRuntime: runtime,
+				},
+			});
+			return [
+				undefined,
+				moved.runtime,
+				moved.facts,
+			] as const;
+		}),
 	);
 export const configFn = () =>
 	createInteractionTestConfig({
+		withMoves: true,
 		lines: [
 			{
 				uid: "interaction-line:64cfe5d0e36554fe9044258f:target",

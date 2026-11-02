@@ -328,9 +328,16 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
+						type: "move-reroll",
+					},
+					() => "Outcome: clear the automatic Move profile; no step",
+				)
+				.with(
+					{
 						type: "move",
 					},
-					(value) => `Outcome: move the existing item within ${value.distance} range`,
+					(value) =>
+						`Outcome: at most one neighboring step/contact using ${value.moveUid ?? "the automatic Move profile"}`,
 				)
 				.with(
 					{

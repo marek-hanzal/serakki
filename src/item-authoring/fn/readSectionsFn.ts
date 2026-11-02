@@ -41,6 +41,10 @@ const FormSections = [
 		shortcut: "v",
 	},
 	{
+		id: "moves",
+		label: "Move",
+	},
+	{
 		id: "lines",
 		label: "Lines",
 		shortcut: "l",

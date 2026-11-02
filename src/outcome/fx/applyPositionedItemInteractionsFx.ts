@@ -44,6 +44,7 @@ export const applyPositionedItemInteractionsFx = Effect.fn("applyPositionedItemI
 		)
 			return {
 				runtime,
+				moveSelectionChanges: [],
 				facts: [],
 			};
 		const admitFx = yield* OutcomeCascadeFx;
@@ -54,6 +55,7 @@ export const applyPositionedItemInteractionsFx = Effect.fn("applyPositionedItemI
 		if (resolved === undefined)
 			return {
 				runtime,
+				moveSelectionChanges: [],
 				facts: [],
 			};
 		const visit = readInteractionVisitKeyFn({
@@ -65,11 +67,13 @@ export const applyPositionedItemInteractionsFx = Effect.fn("applyPositionedItemI
 		if (visitedInteractions.has(visit))
 			return {
 				runtime,
+				moveSelectionChanges: [],
 				facts: [],
 			};
 		if (admitFx === undefined || !(yield* admitFx))
 			return {
 				runtime,
+				moveSelectionChanges: [],
 				facts: [],
 			};
 		const interacted = yield* makeInteractionRandomFx({
@@ -97,9 +101,11 @@ export const applyPositionedItemInteractionsFx = Effect.fn("applyPositionedItemI
 				DropDestinationUnavailableError: rejectInteractionFx,
 				JobOwnerBusyError: rejectInteractionFx,
 				SpaceNotFoundError: rejectInteractionFx,
+				MoveBlockedError: rejectInteractionFx,
 			}),
 		);
 		return {
+			moveSelectionChanges: interacted.moveSelectionChanges ?? [],
 			runtime: interacted.runtime,
 			facts: [
 				{

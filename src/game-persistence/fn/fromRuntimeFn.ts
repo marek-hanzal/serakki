@@ -16,6 +16,11 @@ const fromRuntimeItemFn = ({ item }: { readonly item: RuntimeItemSchema.Type }) 
 		: {
 				reactionSequence: item.reactionSequence,
 			}),
+	...(item.selectedMoveUid === undefined
+		? {}
+		: {
+				selectedMoveUid: item.selectedMoveUid,
+			}),
 	...(item.counters === undefined
 		? {}
 		: {

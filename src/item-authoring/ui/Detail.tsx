@@ -130,6 +130,7 @@ export const Detail = ({
 								conditionUid: search.conditionUid,
 								counterUid: search.counterUid,
 								reactionUid: search.reactionUid,
+								moveUid: search.moveUid,
 								influenceUid: search.influenceUid,
 							}}
 							params={{

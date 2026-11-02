@@ -15,6 +15,7 @@ type OutcomesVariant = "compact" | "studio-tree";
 type NonItemOutcome =
 	| OutcomeProjection.Order
 	| OutcomeProjection.Move
+	| OutcomeProjection.MoveReroll
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Atmosphere
@@ -32,13 +33,6 @@ const isItemOutcomeFn = <Item extends OutcomeProjection.Item>(
 	isMatching({
 		type: "item",
 	})(outcome);
-
-const moveDistanceLabels = {
-	close: "Close",
-	"near-close": "Near-Close",
-	near: "Near",
-	far: "Far",
-} satisfies Record<OutcomeProjection.Move["distance"], string>;
 
 const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	item,
@@ -275,11 +269,17 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 			)
 			.with(
 				{
+					type: "move-reroll",
+				},
+				() => <>{translate("Move Reroll")}</>,
+			)
+			.with(
+				{
 					type: "move",
 				},
-				({ distance }) => (
+				({ moveUid, title }) => (
 					<>
-						{translate("Move ·")} {translate(moveDistanceLabels[distance])}
+						{translate("Move")} · {title ?? moveUid ?? translate("Automatic")}
 					</>
 				),
 			)

@@ -13,6 +13,7 @@ const SectionIds = [
 	"interval",
 	"lifetime",
 	"reactions",
+	"moves",
 	"connections",
 	"diagnostics",
 	"chain",

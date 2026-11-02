@@ -4,7 +4,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
-import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
@@ -15,6 +15,7 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.SelfDrop
 	| ResolvedOutcome.Replace
 	| ResolvedOutcome.Move
+	| ResolvedOutcome.MoveReroll
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
 	| ResolvedOutcome.SpaceReset
@@ -99,7 +100,15 @@ export namespace ResolvedOutcome {
 	export interface Move {
 		readonly type: "move";
 		readonly ownerItemId: IdSchema.Type;
-		readonly distance: MoveOutcomeSchema.Type["distance"];
+		readonly moveUid?: IdSchema.Type;
+		/** Gates retain captured Self and origin; routing reads the live draft. */
+		readonly subject: RuntimeItemSchema.Type;
+		readonly origin: BoardLocationSchema.Type;
+		readonly contextRuntime: RuntimeSchema.Type;
+	}
+	export interface MoveReroll {
+		readonly type: "move-reroll";
+		readonly ownerItemId: IdSchema.Type;
 	}
 	export interface Inventory {
 		readonly type: "inventory";

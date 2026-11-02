@@ -96,7 +96,7 @@ const runInteractionFx = () =>
 	});
 
 describe("applyReceiveItemsFx", () => {
-	it("lets a manual interaction Move cascade to a different target without revisiting its first pair", () => {
+	it("skips a revisited Move contact while the admitted manual interaction tail still settles", () => {
 		const sourceLocation = {
 			scope: "board" as const,
 			space: readSpaceInstanceIdFn({
@@ -142,6 +142,10 @@ describe("applyReceiveItemsFx", () => {
 				2,
 			],
 			[
+				1,
+				2,
+			],
+			[
 				2,
 				2,
 			],
@@ -150,6 +154,7 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:dac2ad9b42c12522c5ab29ea:dragged",
@@ -168,7 +173,6 @@ describe("applyReceiveItemsFx", () => {
 													outcome: [
 														{
 															type: "move",
-															distance: "close",
 															...constantOutcomeConditions,
 														},
 													],
@@ -220,20 +224,6 @@ describe("applyReceiveItemsFx", () => {
 						...state,
 						items: [
 							...state.items,
-							{
-								id: "runtime:second-target",
-								itemUid: "target",
-								location: {
-									scope: "board",
-									space: readSpaceInstanceIdFn({
-										spaceUid: "home",
-									}),
-									position: {
-										x: 1,
-										y: 2,
-									},
-								},
-							},
 							...blockers.map(([x, y]) => ({
 								id: `blocker:${x}:${y}`,
 								itemUid: "blocker",
@@ -255,18 +245,27 @@ describe("applyReceiveItemsFx", () => {
 		);
 		expect(
 			result.after.items.find((item) => item.id === "runtime:source")?.interactionSequence,
-		).toBe(2);
+		).toBe(1);
 		expect(
 			result.transition.events.filter((event) => event.type === "item:interacted"),
-		).toHaveLength(2);
+		).toHaveLength(1);
 		expect(result.transition.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:interacted",
 				sourceItemId: "runtime:source",
-				targetItemId: "runtime:second-target",
-				via: "move",
+				targetItemId: "runtime:target",
 			}),
 		);
+		expect(result.transition.events).toContainEqual(
+			expect.objectContaining({
+				type: "item:placed",
+				itemId: "runtime:source",
+				location: sourceLocation,
+			}),
+		);
+		expect(
+			result.after.items.find((item) => item.id === "runtime:source")?.selectedMoveUid,
+		).toBeUndefined();
 	});
 
 	it("reuses the tool's own cell when a use drop has no closer free cell on a full board", () => {
@@ -274,6 +273,7 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:6beca7a7b4476860b4d03b3b:dragged",
@@ -347,6 +347,7 @@ describe("applyReceiveItemsFx", () => {
 			runInteractionFx().pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:2613b79e1b72d04c76f61410:target",
@@ -441,6 +442,7 @@ describe("applyReceiveItemsFx", () => {
 
 	it("lets first Apply Any shadow later Apply and Receive without synthesizing the reverse direction", () => {
 		const config = createInteractionTestConfig({
+			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:f6b0b7ee3ce8cfa29a1987f3:dragged",
@@ -623,6 +625,7 @@ describe("applyReceiveItemsFx", () => {
 
 	it("rejects same identity and stale source or target revisions without changing runtime", () => {
 		const config = createInteractionTestConfig({
+			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:51335f50d0255b2bc1c7294f:dragged",

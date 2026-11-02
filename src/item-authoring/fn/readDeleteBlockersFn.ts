@@ -69,6 +69,17 @@ export const readDeleteBlockersFn = ({
 				})
 					.with(
 						{
+							path: [
+								"items",
+								P.string,
+								"moves",
+								...P.array(),
+							],
+						},
+						() => false,
+					)
+					.with(
+						{
 							dropTarget: [
 								"target",
 								"selector",

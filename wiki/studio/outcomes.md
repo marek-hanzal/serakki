@@ -10,7 +10,8 @@
 | **Remove** | Remove the exact Item running this Outcome. | A consumed key or burned-out torch. |
 | **Drop - Local** | Create selected Items near the placement anchor. | Fruit beside a tree. |
 | **Drop - Random** | Create selected Items near random cells on this Board. | Scatter seeds. |
-| **Move** | Move Self to a random eligible cell in Move range; a matching occupant can trigger an Apply / Receive. No destination means no-op; it never swaps. | Wandering creatures. |
+| **Move Reroll** | Clear Self’s automatic profile without moving. The next Automatic Move chooses again. | Change a creature’s goal. |
+| **Move** | Advance Self’s eligible automatic or explicit profile by one neighboring step/contact. A blocked Move blocks the attempt. It preserves identity. | Wandering creatures. |
 
 For Drop, **Place → Self** relocates the existing Item instead of creating copies. **Destination** can select a global Space, an Inventory, or the Previous Space. Transporting an Item does not move the player’s view.
 
@@ -45,7 +46,7 @@ An Atmosphere selection survives leaving and saving; **Reset Space** restores th
 
 ## Outcomes on a Space
 
-Space Lines can **drop new Items**, change **Counters on selected Items**, **Order selected Items**, set **Time, Atmosphere, or Playlist**, travel, and reset a Space. Self changes, Move, Drop Self, and Inventory destinations need an Item and are unavailable here.
+Space Lines can **drop new Items**, change **Counters on selected Items**, **Order selected Items**, set **Time, Atmosphere, or Playlist**, travel, and reset a Space. Self changes, Move, Move Reroll, Drop Self, and Inventory destinations need an Item and are unavailable here.
 
 ## Control the result
 

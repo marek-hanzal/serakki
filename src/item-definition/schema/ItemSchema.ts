@@ -19,6 +19,7 @@ import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
+import { MoveSchema } from "~/item-move/schema/MoveSchema";
 
 /**
  * An Item's independent authored capabilities and reusable Line definitions.
@@ -144,6 +145,21 @@ export const ItemSchema = z
 					"unique-item-influence-uids",
 				],
 			}),
+		moves: z
+			.array(MoveSchema)
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Move UIDs must be unique within this Item.",
+			)
+			.optional()
+			.describe(
+				"Named movement profiles invoked only by Move Outcomes; this catalogue owns no clock.",
+			)
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-item-move-uids",
+				],
+			}),
 		interactions: z
 			.tuple(
 				[
@@ -221,7 +237,7 @@ export const ItemSchema = z
 	.meta({
 		id: "ItemSchema",
 		description:
-			"An ordinary Item with standalone Lines, optional Production, Lifetime, Interval and Reactions.",
+			"An ordinary Item with standalone Lines, optional Move profiles, Production, Lifetime, Interval and Reactions.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

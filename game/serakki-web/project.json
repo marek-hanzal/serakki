@@ -6522,7 +6522,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -6678,7 +6677,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:q9p2cb9pczxujhrm7vmjan4o",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"qbv2klas87hu7auweh5evbf9": {
 				"uid": "qbv2klas87hu7auweh5evbf9",

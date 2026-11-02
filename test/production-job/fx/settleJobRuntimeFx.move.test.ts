@@ -75,7 +75,6 @@ it("returns reservations across Spaces to a surviving owner while Item outcomes 
 	current.items.walker.lines[0].outcome = tableFn([
 		{
 			type: "move",
-			distance: "close",
 			...constantOutcomeConditions,
 		},
 		{

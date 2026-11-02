@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
@@ -153,11 +153,19 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* (command: DropItemCo
 					],
 				] as const;
 			}
-			const [interaction, nextRuntime, facts] = yield* applyReceiveItemsRuntimeFx({
+			const [attempt, nextRuntime, facts] = yield* applyReceiveItemsRuntimeFx({
 				runtime,
+				rollbackRuntime: currentRuntime,
 				source: plan.source,
 				target: plan.target,
 			});
+			if (Result.isFailure(attempt))
+				return [
+					rejectedFn("blocked"),
+					nextRuntime,
+					facts,
+				] as const;
+			const interaction = attempt.success;
 			return [
 				{
 					kind: "interaction",

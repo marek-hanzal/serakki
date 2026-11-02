@@ -131,7 +131,7 @@ it("autonomous transport uses the actual destination center independently of the
 	expect(result.runtime.previousSpace).toBeUndefined();
 });
 
-it("completes a queued Move as a no-op when its only receiver destination is full", () => {
+it("keeps a ready Job waiting when its only receiver destination is full", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
@@ -179,7 +179,12 @@ it("completes a queued Move as a no-op when its only receiver destination is ful
 		),
 	);
 	expect(result.before.runtime.jobQueue).toHaveLength(1);
-	expect(result.after.runtime.jobs).toEqual([]);
+	expect(result.after.runtime.jobs).toMatchObject([
+		{
+			ownerItemId: "moving",
+			remainingMs: 0,
+		},
+	]);
 	expect(result.after.runtime.jobQueue).toEqual([]);
 	expect(result.after.runtime.items).toEqual(result.before.runtime.items);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
@@ -192,14 +197,14 @@ it("completes a queued Move as a no-op when its only receiver destination is ful
 			y: 0,
 		},
 	});
-	expect(result.after.events.filter((event) => event.type === "job:completed")).toHaveLength(1);
+	expect(result.after.events.filter((event) => event.type === "job:completed")).toHaveLength(0);
 	expect(
 		result.after.events.some(
 			(event) => event.type === "item:moved" || event.type === "item:interacted",
 		),
 	).toBe(false);
 });
-it("tries an empty cell after drawing a receiver whose transport destination is full", () => {
+it("rejects the chosen full receiver without trying the neighboring empty cell", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
@@ -219,7 +224,13 @@ it("tries an empty cell after drawing a receiver whose transport destination is 
 					}),
 				);
 			const before = yield* readFx;
-			yield* applyFx;
+			const attempt = yield* Effect.result(applyFx);
+			expect(attempt).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "DropDestinationUnavailableError",
+				},
+			});
 			return {
 				before,
 				after: yield* readFx,
@@ -243,17 +254,14 @@ it("tries an empty cell after drawing a receiver whose transport destination is 
 			spaceUid: "initial",
 		}),
 		position: {
-			x: 2,
+			x: 1,
 			y: 0,
 		},
 	});
 	expect(result.after.runtime.items.find((item) => item.id === "receiver")).toBe(
 		result.before.runtime.items.find((item) => item.id === "receiver"),
 	);
-	expect(result.after.events.map((event) => event.type)).toEqual([
-		"item:moved",
-		"item:placed",
-	]);
+	expect(result.after.events).toEqual([]);
 });
 it("abandons provisional Inventory initialization when its template leaves no transport cell", () => {
 	const config = createConfigFn({
@@ -278,7 +286,13 @@ it("abandons provisional Inventory initialization when its template leaves no tr
 			yield* spawnFx("moving", "owner", 1);
 			yield* spawnFx("receiver", "portal", 0);
 			const before = yield* readFx;
-			yield* applyFx;
+			const attempt = yield* Effect.result(applyFx);
+			expect(attempt).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "DropDestinationUnavailableError",
+				},
+			});
 			return {
 				before,
 				after: yield* readFx,
@@ -311,12 +325,9 @@ it("abandons provisional Inventory initialization when its template leaves no tr
 			spaceUid: "initial",
 		}),
 		position: {
-			x: 2,
+			x: 1,
 			y: 0,
 		},
 	});
-	expect(result.after.events.map((event) => event.type)).toEqual([
-		"item:moved",
-		"item:placed",
-	]);
+	expect(result.after.events).toEqual([]);
 });

@@ -17,7 +17,7 @@ Rolls resolve before the first change. A targeted Drop into a global Space absen
 | Stays fixed for this attempt | Reads the changes made so far |
 | --- | --- |
 | Outcome Conditions, Order recipient requirements and duration Influence Conditions, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
-| Captured Condition origins and ordinary Drop anchors | Move’s current Self cell and Board |
+| Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board, route and automatic choice |
 
 The [first-use remote Drop](movement.md#first-use-of-a-remote-space) is the target-selection exception: it uses the real room after initialization, including earlier results there. Existing-room and local targets stay fixed.
 
@@ -32,7 +32,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Situation | Result |
 | --- | --- |
 | Chance misses, a result is disabled, or no set is eligible | Accepted with no result from that selection. |
-| Move has no legal cell | Accepted without movement. |
+| Move has no eligible profile, no legal step/contact, or Self is held | Blocks the attempt. |
 | Self was retired by an earlier Remove or Replace | Later Self results do nothing; they do not affect the replacement. |
 | Previous Space navigation has no history | Accepted without travel. |
 | Transport to Previous Space has no history | Blocks the attempt. |
@@ -53,6 +53,8 @@ Missing authored references are configuration errors, not an invitation to try a
 | **Production completion** | Undo the output attempt, keep the ready Job, and retry its output later. |
 
 Space timers and Reactions also roll back their immediate material and Counter payments. Consumed timer events and elapsed simulation time are not an input refund.
+
+A blocked Move may retain only its first automatic profile choice on the original Self. A successful Move followed by a later rejection rolls back its new choice too. Reroll and earlier profile changes cannot leak through a later blocked result. See [Move profiles](movement.md).
 
 ## Production already paid at start
 

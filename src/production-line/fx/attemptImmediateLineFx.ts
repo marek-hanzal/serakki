@@ -1,3 +1,4 @@
+import { retainBlockedMoveSelectionFx } from "~/item-move/fx/retainBlockedMoveSelectionFx";
 import { Effect, Random } from "effect";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -42,7 +43,7 @@ export namespace attemptImmediateLineFx {
 	}
 }
 
-/** One pinned attempt commits payments and all nested Outcomes together, or exposes no changes. */
+/** One pinned attempt commits payments and Outcomes together; a blocked Move may retain only its selection. */
 export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(function* ({
 	definitions,
 	subjectItemId,
@@ -111,7 +112,14 @@ export const attemptImmediateLineFx = Effect.fn("attemptImmediateLineFx")(functi
 			outcome: resolved,
 			runtime: paid.runtime,
 		});
-		if (applied.type === "block") return unchangedFn("block");
+		if (applied.type === "block")
+			return {
+				...unchangedFn("block"),
+				runtime: yield* retainBlockedMoveSelectionFx({
+					runtime,
+					error: applied.error,
+				}),
+			};
 		return {
 			type: applied.runtime === runtime ? "noop" : "success",
 			runtime: applied.runtime,

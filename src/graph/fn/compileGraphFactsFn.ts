@@ -12,6 +12,7 @@ import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphFacts } from "~/graph/type/GraphFacts";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeConditionsSchema } from "~/outcome/schema/OutcomeConditionsSchema";
 import type { GraphLineUse } from "~/graph/type/GraphLineUse";
@@ -124,7 +125,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	const edges: GraphEdge[] = [];
 	const nodeFn = (
-		kind: Exclude<GraphNode["kind"], "ruleset" | "condition" | "influence" | "counter">,
+		kind: Exclude<
+			GraphNode["kind"],
+			"ruleset" | "condition" | "influence" | "counter" | "move"
+		>,
 		key: string,
 		source: Source,
 	): string => {
@@ -328,7 +332,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 			.exhaustive();
 	const logicNodeFn = (
-		kind: "ruleset" | "condition" | "influence" | "counter",
+		kind: "ruleset" | "condition" | "influence" | "counter" | "move",
 		ownerUid: string,
 		uid: string,
 		source: Source,
@@ -353,6 +357,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			condition: "conditions",
 			influence: "influences",
 			counter: "counters",
+			move: "moves",
 		}[kind];
 		const item = ownerKind === "item" ? config.itemById.get(ownerUid) : undefined;
 		const definition = ownerKind === "space" ? spaces.get(ownerUid) : item;
@@ -361,6 +366,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			.with("condition", () => definition?.conditions)
 			.with("influence", () => item?.influences)
 			.with("counter", () => item?.counters)
+			.with("move", () => item?.moves)
 			.exhaustive();
 		const index = entries?.findIndex((entry) => entry.uid === uid) ?? -1;
 		const entry = entries?.[index];
@@ -570,6 +576,403 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			);
 		}
 	};
+	/** Projects one leaf; table/roll iteration owns its exact authored provenance. */
+	const compileOutcomeLeafFn = ({
+		owner,
+		operationId,
+		outcome,
+		outcomePath,
+		itemKind,
+		selfSubjects,
+		rollAnnotations,
+		outcomeIndex,
+	}: {
+		readonly owner: string;
+		readonly operationId: string;
+		readonly outcome: OutcomeSchema.Type;
+		readonly outcomePath: Source;
+		readonly itemKind: GraphEdge["kind"];
+		readonly selfSubjects: readonly string[];
+		readonly rollAnnotations: GraphEdge["annotations"];
+		readonly outcomeIndex: number;
+	}) => {
+		// Clock and selection-only commands have no entity edge; their bodies stay on the operation.
+		if (outcome.type === "time" || outcome.type === "move-reroll") {
+			outcomeConditionsFn(owner, operationId, outcome, outcomePath, "outcome-condition", {
+				...rollAnnotations,
+				outcomeIndex,
+			});
+			return;
+		}
+		const annotations = {
+			...rollAnnotations,
+			outcomeIndex,
+			outcome,
+			boardLocal: match(outcome)
+				.with(
+					{
+						type: P.union("atmosphere", "order", "move", "remove", "replace"),
+					},
+					() => true,
+				)
+				.with(
+					{
+						type: "counter",
+					},
+					() => true,
+				)
+				.with(
+					{
+						type: "item",
+					},
+					({ destination, target }) =>
+						destination === undefined && target?.type !== "space",
+				)
+				.with(
+					{
+						type: "space-reset",
+					},
+					({ targetSpaceUid }) => targetSpaceUid === undefined,
+				)
+				.otherwise(() => false),
+		};
+		if (outcome.type === "move" && outcome.moveUid !== undefined) {
+			const ref = [
+				...outcomePath,
+				"moveUid",
+			];
+			for (const subject of selfSubjects)
+				edgeFn(
+					owner,
+					logicNodeFn("move", subject.slice("item:".length), outcome.moveUid, ref),
+					"move-reference",
+					ref,
+					operationId,
+					annotations,
+				);
+		}
+		const target = match(outcome)
+			.with(
+				{
+					type: "item",
+					subject: "self",
+				},
+				() => ({
+					kind: "item" as const,
+					key: owner.slice("item:".length),
+					field: "subject",
+					edgeKind: "self-drop-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "order",
+				},
+				({ target }) => ({
+					kind: "item" as const,
+					key: match(target)
+						.with(
+							{
+								type: "self",
+							},
+							() => owner.slice("item:".length),
+						)
+						.with(
+							{
+								type: "query",
+								query: {
+									selector: {
+										itemUid: P.select(),
+									},
+								},
+							},
+							(itemUid) => itemUid,
+						)
+						.exhaustive(),
+					field: "productionUid",
+					edgeKind: "order-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "counter",
+				},
+				({ target, counterUid }) => ({
+					kind: "counter" as const,
+					ownerItemUid: match(target)
+						.with(
+							{
+								type: "self",
+							},
+							() => owner.slice("item:".length),
+						)
+						.with(
+							{
+								type: "query",
+							},
+							({ query }) => query.selector.itemUid,
+						)
+						.exhaustive(),
+					key: counterUid,
+					field: "counterUid",
+					edgeKind: "counter-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "replace",
+				},
+				({ itemUid }) => ({
+					kind: "item" as const,
+					key: itemUid,
+					field: "itemUid",
+					edgeKind: "replace-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "remove",
+				},
+				() => ({
+					kind: "item" as const,
+					key: owner.slice("item:".length),
+					field: "type",
+					edgeKind: "remove-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "atmosphere",
+				},
+				({ atmosphereUid }) => ({
+					kind: "atmosphere" as const,
+					key: atmosphereUid,
+					field: "atmosphereUid",
+					edgeKind: "atmosphere-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "playlist",
+				},
+				({ playlistUid }) => ({
+					kind: "playlist" as const,
+					key: playlistUid === undefined ? "global" : `named:${playlistUid}`,
+					field: "playlistUid",
+					edgeKind: "playlist-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "move",
+				},
+				() => ({
+					kind: "item" as const,
+					key: owner.slice("item:".length),
+					field: "type",
+					edgeKind: "move-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "item",
+					subject: "item",
+				},
+				({ itemUid }) => ({
+					kind: "item" as const,
+					key: itemUid,
+					field: "itemUid",
+					edgeKind: itemKind,
+				}),
+			)
+			.with(
+				{
+					type: "space",
+				},
+				({ space }) => ({
+					...destinationNodeFn(space),
+					field: "space",
+					edgeKind: "space-outcome" as const,
+				}),
+			)
+			.with(
+				{
+					type: "space-reset",
+				},
+				({ spaceUid }) => ({
+					kind: "space" as const,
+					key: spaceUid,
+					field: "spaceUid",
+					edgeKind: "space-reset-outcome" as const,
+				}),
+			)
+			.exhaustive();
+		const source = [
+			...outcomePath,
+			target.field,
+			...match(outcome)
+				.with(
+					{
+						type: "space",
+						space: {
+							spaceUid: P.string,
+						},
+					},
+					() => [
+						"spaceUid",
+					],
+				)
+				.otherwise(() => []),
+		];
+		const mutatesSelf =
+			isMatching(
+				{
+					type: P.union("move", "remove"),
+				},
+				outcome,
+			) ||
+			isMatching(
+				{
+					type: "item",
+					subject: "self",
+				},
+				outcome,
+			) ||
+			isMatching(
+				{
+					type: P.union("counter", "order"),
+					target: {
+						type: "self",
+					},
+				},
+				outcome,
+			);
+		const edgeTargets = mutatesSelf
+			? selfSubjects.map((subject) =>
+					target.kind === "counter"
+						? {
+								...target,
+								ownerItemUid: subject.slice("item:".length),
+							}
+						: {
+								...target,
+								key: subject.slice("item:".length),
+							},
+				)
+			: [
+					target,
+				];
+		for (const edgeTarget of edgeTargets)
+			edgeFn(
+				owner,
+				match(edgeTarget)
+					.with(
+						{
+							kind: "counter",
+						},
+						({ ownerItemUid, key }) =>
+							logicNodeFn("counter", ownerItemUid, key, source),
+					)
+					.otherwise(({ kind, key }) => nodeFn(kind, key, source)),
+				edgeTarget.edgeKind,
+				source,
+				operationId,
+				annotations,
+			);
+		if (
+			isMatching(
+				{
+					type: "space",
+					space: {
+						type: "inventory",
+					},
+				},
+				outcome,
+			)
+		)
+			inventorySpaceFn(outcome.space.spaceUid, source, operationId, annotations);
+		if (
+			isMatching(
+				{
+					type: "item",
+					destination: P.not(undefined),
+				},
+				outcome,
+			)
+		) {
+			const ref = [
+				...outcomePath,
+				"destination",
+				...match(outcome.destination)
+					.with(
+						{
+							spaceUid: P.string,
+						},
+						() => [
+							"spaceUid",
+						],
+					)
+					.otherwise(() => []),
+			];
+			edgeFn(
+				owner,
+				destinationFn(outcome.destination, ref),
+				"item-space",
+				ref,
+				operationId,
+				annotations,
+			);
+			if (
+				isMatching(
+					{
+						type: "inventory",
+					},
+					outcome.destination,
+				)
+			)
+				inventorySpaceFn(outcome.destination.spaceUid, ref, operationId, annotations);
+		}
+		if (
+			isMatching(
+				{
+					type: "item",
+					subject: "item",
+					target: P.nonNullable,
+				},
+				outcome,
+			)
+		) {
+			dropTargetFn(owner, operationId, outcome.target, outcomePath, annotations);
+		}
+		if (
+			isMatching(
+				{
+					type: "space-reset",
+					targetSpaceUid: P.not(undefined),
+				},
+				outcome,
+			)
+		)
+			edgeFn(
+				owner,
+				nodeFn("space", outcome.targetSpaceUid, [
+					...outcomePath,
+					"targetSpaceUid",
+				]),
+				"space-reset-target",
+				[
+					...outcomePath,
+					"targetSpaceUid",
+				],
+				operationId,
+				annotations,
+			);
+
+		outcomeConditionsFn(owner, operationId, outcome, outcomePath, "outcome-condition", {
+			...rollAnnotations,
+			outcomeIndex,
+		});
+	};
 	const outcomeFn = (
 		owner: string,
 		operationId: string,
@@ -622,399 +1025,21 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					rollType: roll.type,
 					chance: roll.type === "chance" ? roll.chance : undefined,
 				};
-				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
-					const outcomePath = [
-						...rollPath,
-						"outcome",
-						outcomeIndex,
-					];
-					// Clock assignments have no entity edge; their authored body stays on the operation.
-					if (outcome.type === "time") {
-						outcomeConditionsFn(
-							owner,
-							operationId,
-							outcome,
-							outcomePath,
-							"outcome-condition",
-							{
-								...rollAnnotations,
-								outcomeIndex,
-							},
-						);
-						continue;
-					}
-					const annotations = {
-						...rollAnnotations,
-						outcomeIndex,
-						outcome,
-						boardLocal: match(outcome)
-							.with(
-								{
-									type: P.union(
-										"atmosphere",
-										"order",
-										"move",
-										"remove",
-										"replace",
-									),
-								},
-								() => true,
-							)
-							.with(
-								{
-									type: "counter",
-								},
-								() => true,
-							)
-							.with(
-								{
-									type: "item",
-								},
-								({ destination, target }) =>
-									destination === undefined && target?.type !== "space",
-							)
-							.with(
-								{
-									type: "space-reset",
-								},
-								({ targetSpaceUid }) => targetSpaceUid === undefined,
-							)
-							.otherwise(() => false),
-					};
-					const target = match(outcome)
-						.with(
-							{
-								type: "item",
-								subject: "self",
-							},
-							() => ({
-								kind: "item" as const,
-								key: owner.slice("item:".length),
-								field: "subject",
-								edgeKind: "self-drop-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "order",
-							},
-							({ target }) => ({
-								kind: "item" as const,
-								key: match(target)
-									.with(
-										{
-											type: "self",
-										},
-										() => owner.slice("item:".length),
-									)
-									.with(
-										{
-											type: "query",
-											query: {
-												selector: {
-													itemUid: P.select(),
-												},
-											},
-										},
-										(itemUid) => itemUid,
-									)
-									.exhaustive(),
-								field: "productionUid",
-								edgeKind: "order-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "counter",
-							},
-							({ target, counterUid }) => ({
-								kind: "counter" as const,
-								ownerItemUid: match(target)
-									.with(
-										{
-											type: "self",
-										},
-										() => owner.slice("item:".length),
-									)
-									.with(
-										{
-											type: "query",
-										},
-										({ query }) => query.selector.itemUid,
-									)
-									.exhaustive(),
-								key: counterUid,
-								field: "counterUid",
-								edgeKind: "counter-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "replace",
-							},
-							({ itemUid }) => ({
-								kind: "item" as const,
-								key: itemUid,
-								field: "itemUid",
-								edgeKind: "replace-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "remove",
-							},
-							() => ({
-								kind: "item" as const,
-								key: owner.slice("item:".length),
-								field: "type",
-								edgeKind: "remove-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "atmosphere",
-							},
-							({ atmosphereUid }) => ({
-								kind: "atmosphere" as const,
-								key: atmosphereUid,
-								field: "atmosphereUid",
-								edgeKind: "atmosphere-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "playlist",
-							},
-							({ playlistUid }) => ({
-								kind: "playlist" as const,
-								key: playlistUid === undefined ? "global" : `named:${playlistUid}`,
-								field: "playlistUid",
-								edgeKind: "playlist-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "move",
-							},
-							() => ({
-								kind: "item" as const,
-								key: owner.slice("item:".length),
-								field: "distance",
-								edgeKind: "move-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "item",
-								subject: "item",
-							},
-							({ itemUid }) => ({
-								kind: "item" as const,
-								key: itemUid,
-								field: "itemUid",
-								edgeKind: itemKind,
-							}),
-						)
-						.with(
-							{
-								type: "space",
-							},
-							({ space }) => ({
-								...destinationNodeFn(space),
-								field: "space",
-								edgeKind: "space-outcome" as const,
-							}),
-						)
-						.with(
-							{
-								type: "space-reset",
-							},
-							({ spaceUid }) => ({
-								kind: "space" as const,
-								key: spaceUid,
-								field: "spaceUid",
-								edgeKind: "space-reset-outcome" as const,
-							}),
-						)
-						.exhaustive();
-					const source = [
-						...outcomePath,
-						target.field,
-						...match(outcome)
-							.with(
-								{
-									type: "space",
-									space: {
-										spaceUid: P.string,
-									},
-								},
-								() => [
-									"spaceUid",
-								],
-							)
-							.otherwise(() => []),
-					];
-					const mutatesSelf =
-						isMatching(
-							{
-								type: P.union("move", "remove"),
-							},
-							outcome,
-						) ||
-						isMatching(
-							{
-								type: "item",
-								subject: "self",
-							},
-							outcome,
-						) ||
-						isMatching(
-							{
-								type: P.union("counter", "order"),
-								target: {
-									type: "self",
-								},
-							},
-							outcome,
-						);
-					const edgeTargets = mutatesSelf
-						? selfSubjects.map((subject) =>
-								target.kind === "counter"
-									? {
-											...target,
-											ownerItemUid: subject.slice("item:".length),
-										}
-									: {
-											...target,
-											key: subject.slice("item:".length),
-										},
-							)
-						: [
-								target,
-							];
-					for (const edgeTarget of edgeTargets)
-						edgeFn(
-							owner,
-							match(edgeTarget)
-								.with(
-									{
-										kind: "counter",
-									},
-									({ ownerItemUid, key }) =>
-										logicNodeFn("counter", ownerItemUid, key, source),
-								)
-								.otherwise(({ kind, key }) => nodeFn(kind, key, source)),
-							edgeTarget.edgeKind,
-							source,
-							operationId,
-							annotations,
-						);
-					if (
-						isMatching(
-							{
-								type: "space",
-								space: {
-									type: "inventory",
-								},
-							},
-							outcome,
-						)
-					)
-						inventorySpaceFn(outcome.space.spaceUid, source, operationId, annotations);
-					if (
-						isMatching(
-							{
-								type: "item",
-								destination: P.not(undefined),
-							},
-							outcome,
-						)
-					) {
-						const ref = [
-							...outcomePath,
-							"destination",
-							...match(outcome.destination)
-								.with(
-									{
-										spaceUid: P.string,
-									},
-									() => [
-										"spaceUid",
-									],
-								)
-								.otherwise(() => []),
-						];
-						edgeFn(
-							owner,
-							destinationFn(outcome.destination, ref),
-							"item-space",
-							ref,
-							operationId,
-							annotations,
-						);
-						if (
-							isMatching(
-								{
-									type: "inventory",
-								},
-								outcome.destination,
-							)
-						)
-							inventorySpaceFn(
-								outcome.destination.spaceUid,
-								ref,
-								operationId,
-								annotations,
-							);
-					}
-					if (
-						isMatching(
-							{
-								type: "item",
-								subject: "item",
-								target: P.nonNullable,
-							},
-							outcome,
-						)
-					) {
-						dropTargetFn(owner, operationId, outcome.target, outcomePath, annotations);
-					}
-					if (
-						isMatching(
-							{
-								type: "space-reset",
-								targetSpaceUid: P.not(undefined),
-							},
-							outcome,
-						)
-					)
-						edgeFn(
-							owner,
-							nodeFn("space", outcome.targetSpaceUid, [
-								...outcomePath,
-								"targetSpaceUid",
-							]),
-							"space-reset-target",
-							[
-								...outcomePath,
-								"targetSpaceUid",
-							],
-							operationId,
-							annotations,
-						);
-
-					outcomeConditionsFn(
+				for (const [outcomeIndex, outcome] of roll.outcome.entries())
+					compileOutcomeLeafFn({
 						owner,
 						operationId,
 						outcome,
-						outcomePath,
-						"outcome-condition",
-						{
-							...rollAnnotations,
+						outcomePath: [
+							...rollPath,
+							"outcome",
 							outcomeIndex,
-						},
-					);
-				}
+						],
+						itemKind,
+						selfSubjects,
+						rollAnnotations,
+						outcomeIndex,
+					});
 			}
 		}
 	};
@@ -1856,6 +1881,47 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			},
 			base,
 		);
+		for (const [index, move] of (item.moves ?? []).entries()) {
+			const source = [
+				...base,
+				"moves",
+				index,
+			];
+			const profile = logicNodeFn("move", item.uid, move.uid, source);
+			edgeFn(owner, profile, "item-move", [
+				...source,
+				"uid",
+			]);
+			for (const field of [
+				"enable",
+				"disable",
+			] as const) {
+				const reference = [
+					...source,
+					field,
+				];
+				edgeFn(
+					profile,
+					logicNodeFn("condition", item.uid, move[field], reference),
+					"move-condition",
+					reference,
+					undefined,
+					{
+						conditionField: field,
+					},
+				);
+			}
+			if (move.target !== undefined) {
+				const reference = selectorSourceFn(move.target, [
+					...source,
+					"target",
+				]);
+				for (const target of selectorNodesFn(move.target, reference))
+					edgeFn(profile, target, "move-target", reference, undefined, {
+						selector: move.target,
+					});
+			}
+		}
 		compileItemLineFactsFn(item, owner, base);
 		compileItemInteractionFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);

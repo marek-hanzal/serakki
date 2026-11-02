@@ -219,7 +219,8 @@ const validateLineReferencesFn = ({
 	];
 };
 
-const validateOutcomeConditionsFn = ({
+const validateConditionReferencesFn = ({
+	label = "Outcome",
 	item,
 	gates,
 	path,
@@ -227,6 +228,7 @@ const validateOutcomeConditionsFn = ({
 }: {
 	item: Pick<ItemSchema.Type, "conditions">;
 	gates: OutcomeConditionsSchema.Type;
+	label?: string;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type =>
@@ -242,7 +244,7 @@ const validateOutcomeConditionsFn = ({
 							field,
 						],
 						source,
-						message: `Outcome ${field} references missing Condition ${gates[field]}.`,
+						message: `${label} ${field} references missing Condition ${gates[field]}.`,
 						reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
 						referenceId: gates[field],
 					} satisfies GameDiagnosticSchema.Type,
@@ -327,161 +329,147 @@ const validateOutcomeFn = ({
 	source?: string;
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	if (
-		isMatching(
+	match(drop)
+		.with(
 			{
-				type: "item",
-				subject: "item",
-				target: P.nonNullable,
+				type: "move",
+				moveUid: P.string,
 			},
-			drop,
+			(drop) => {
+				for (const owner of selfItems)
+					if (!owner.moves?.some(({ uid }) => uid === drop.moveUid))
+						diagnostics.push({
+							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [
+								...path,
+								"moveUid",
+							],
+							source,
+							reference: DiagnosticRecordEntityEnumSchema.enum.Move,
+							referenceId: drop.moveUid,
+							message: `Move ${drop.moveUid} does not exist on actual Self Item ${owner.title}.`,
+						});
+			},
 		)
-	) {
-		const target = drop.target;
-		diagnostics.push(
-			...validateSelectorReferenceFn({
-				config,
-				selector: target.type === "query" ? target.query.selector : target.selector,
-				path: [
-					...path,
-					"target",
-					...(target.type === "query"
-						? [
-								"query",
-							]
-						: []),
-					"selector",
-				],
-				source,
-			}),
-		);
-	}
-	if (
-		isMatching(
+		.with(
 			{
 				type: "counter",
 			},
-			drop,
+			(drop) => {
+				diagnostics.push(
+					...validateCounterReferenceFn({
+						config,
+						item,
+						target: drop.target,
+						selfItems,
+						counterUid: drop.counterUid,
+						path,
+						source,
+					}),
+				);
+			},
 		)
-	)
-		diagnostics.push(
-			...validateCounterReferenceFn({
-				config,
-				item,
-				target: drop.target,
-				selfItems,
-				counterUid: drop.counterUid,
-				path,
-				source,
-			}),
-		);
-	if (
-		isMatching(
+		.with(
 			{
 				type: "order",
 			},
-			drop,
+			(drop) => {
+				const query = match(drop.target)
+					.with(
+						{
+							type: "query",
+							query: P.select(),
+						},
+						(query) => query,
+					)
+					.with(
+						{
+							type: "self",
+						},
+						() => undefined,
+					)
+					.exhaustive();
+				if (query !== undefined)
+					diagnostics.push(
+						...validateSelectorReferenceFn({
+							config,
+							selector: query.selector,
+							path: [
+								...path,
+								"target",
+								"query",
+								"selector",
+							],
+							source,
+						}),
+					);
+				const owners =
+					query === undefined
+						? selfItems
+						: [
+								config.itemById.get(query.selector.itemUid),
+							];
+				for (const owner of owners)
+					if (
+						owner !== undefined &&
+						!owner.production?.lines.some(({ uid }) => uid === drop.productionUid)
+					)
+						diagnostics.push({
+							code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [
+								...path,
+								"productionUid",
+							],
+							source,
+							reference: DiagnosticRecordEntityEnumSchema.enum.Production,
+							referenceId: drop.productionUid,
+							message: `Order Production ${drop.productionUid} does not exist on Item ${owner.title}.`,
+						});
+			},
 		)
-	) {
-		const query = match(drop.target)
-			.with(
-				{
-					type: "query",
-					query: P.select(),
-				},
-				(query) => query,
-			)
-			.with(
-				{
-					type: "self",
-				},
-				() => undefined,
-			)
-			.exhaustive();
-		if (query !== undefined)
-			diagnostics.push(
-				...validateSelectorReferenceFn({
-					config,
-					selector: query.selector,
-					path: [
-						...path,
-						"target",
-						"query",
-						"selector",
-					],
-					source,
-				}),
-			);
-		const owners =
-			query === undefined
-				? selfItems
-				: [
-						config.itemById.get(query.selector.itemUid),
-					];
-		for (const owner of owners)
-			if (
-				owner !== undefined &&
-				!owner.production?.lines.some(({ uid }) => uid === drop.productionUid)
-			)
-				diagnostics.push({
-					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-					severity: DiagnosticSeverityEnumSchema.enum.Error,
-					path: [
-						...path,
-						"productionUid",
-					],
-					source,
-					reference: DiagnosticRecordEntityEnumSchema.enum.Production,
-					referenceId: drop.productionUid,
-					message: `Order Production ${drop.productionUid} does not exist on Item ${owner.title}.`,
-				});
-	}
-	if (
-		isMatching(
+		.with(
 			{
 				type: "playlist",
 				playlistUid: P.string,
 			},
-			drop,
-		) &&
-		!Object.hasOwn(config.music?.playlists ?? {}, drop.playlistUid)
-	) {
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				...path,
-				"playlistUid",
-			],
-			source,
-			message: `Playlist outcome references missing playlist ${drop.playlistUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
-			referenceId: drop.playlistUid,
-		});
-	}
-	if (
-		isMatching(
+			(drop) => {
+				if (!Object.hasOwn(config.music?.playlists ?? {}, drop.playlistUid))
+					diagnostics.push({
+						code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+						severity: DiagnosticSeverityEnumSchema.enum.Error,
+						path: [
+							...path,
+							"playlistUid",
+						],
+						source,
+						message: `Playlist outcome references missing playlist ${drop.playlistUid}.`,
+						reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
+						referenceId: drop.playlistUid,
+					});
+			},
+		)
+		.with(
 			{
 				type: "atmosphere",
 			},
-			drop,
-		) &&
-		!config.atmospheres.some(({ uid }) => uid === drop.atmosphereUid)
-	) {
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				...path,
-				"atmosphereUid",
-			],
-			source,
-			message: `Atmosphere outcome references missing Atmosphere ${drop.atmosphereUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
-			referenceId: drop.atmosphereUid,
-		});
-	}
-	match(drop)
+			(drop) => {
+				if (!config.atmospheres.some(({ uid }) => uid === drop.atmosphereUid))
+					diagnostics.push({
+						code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+						severity: DiagnosticSeverityEnumSchema.enum.Error,
+						path: [
+							...path,
+							"atmosphereUid",
+						],
+						source,
+						message: `Atmosphere outcome references missing Atmosphere ${drop.atmosphereUid}.`,
+						reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+						referenceId: drop.atmosphereUid,
+					});
+			},
+		)
 		.with(
 			{
 				type: "replace",
@@ -491,6 +479,27 @@ const validateOutcomeFn = ({
 				subject: "item",
 			},
 			(outcome) => {
+				if (outcome.type === "item" && outcome.target !== undefined) {
+					const target = outcome.target;
+					diagnostics.push(
+						...validateSelectorReferenceFn({
+							config,
+							selector:
+								target.type === "query" ? target.query.selector : target.selector,
+							path: [
+								...path,
+								"target",
+								...(target.type === "query"
+									? [
+											"query",
+										]
+									: []),
+								"selector",
+							],
+							source,
+						}),
+					);
+				}
 				if (config.itemById.has(outcome.itemUid)) return;
 				diagnostics.push({
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
@@ -510,7 +519,7 @@ const validateOutcomeFn = ({
 
 	return [
 		...diagnostics,
-		...validateOutcomeConditionsFn({
+		...validateConditionReferencesFn({
 			item,
 			gates: drop,
 			path,
@@ -538,7 +547,7 @@ const validateOutcomeReferencesFn = ({
 
 	for (const [setIndex, set] of outcome.entries()) {
 		diagnostics.push(
-			...validateOutcomeConditionsFn({
+			...validateConditionReferencesFn({
 				item,
 				gates: set,
 				path: [
@@ -727,6 +736,35 @@ const validateItemLogicReferencesFn = ({
 				referenceId: reference.ruleSetUid,
 			});
 		}
+	}
+	for (const [index, move] of (item.moves ?? []).entries()) {
+		const path: DiagnosticPathSchema.Type = [
+			"items",
+			itemUid,
+			"moves",
+			index,
+		];
+		diagnostics.push(
+			...validateConditionReferencesFn({
+				item,
+				gates: move,
+				path,
+				source,
+				label: `Move ${move.title}`,
+			}),
+		);
+		if (move.target !== undefined)
+			diagnostics.push(
+				...validateSelectorReferenceFn({
+					config,
+					selector: move.target,
+					path: [
+						...path,
+						"target",
+					],
+					source,
+				}),
+			);
 	}
 	const conditionUids = new Set(item.conditions.map(({ uid }) => uid));
 	for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {

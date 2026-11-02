@@ -1,6 +1,7 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import {
 	constantConditions,
+	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -20,7 +21,9 @@ const simpleItem = ({
 	id,
 	interactions,
 	lines = [],
+	withMoves = false,
 }: {
+	withMoves?: boolean;
 	id: string;
 	lines?: readonly LineSchema.Type[];
 	interactions?: readonly [
@@ -41,6 +44,18 @@ const simpleItem = ({
 		materialUid: `artwork:${id}`,
 	},
 	interactions,
+	...(withMoves
+		? {
+				moves: [
+					{
+						uid: "wander",
+						title: "Wander",
+						weight: 1,
+						...constantLineConditions,
+					},
+				],
+			}
+		: {}),
 });
 
 export const createInteractionTestConfig = ({
@@ -50,7 +65,9 @@ export const createInteractionTestConfig = ({
 	},
 	rule,
 	lines = [],
+	withMoves = false,
 }: {
+	withMoves?: boolean;
 	lines?: readonly LineSchema.Type[];
 	board?: {
 		width: number;
@@ -103,6 +120,7 @@ export const createInteractionTestConfig = ({
 		items: {
 			source: simpleItem({
 				id: "source",
+				withMoves,
 				lines,
 
 				interactions: isMatching(
@@ -120,21 +138,27 @@ export const createInteractionTestConfig = ({
 			}),
 			target: simpleItem({
 				id: "target",
+				withMoves,
 			}),
 			result: simpleItem({
 				id: "result",
+				withMoves,
 			}),
 			output: simpleItem({
 				id: "output",
+				withMoves,
 			}),
 			"output:a": simpleItem({
 				id: "output:a",
+				withMoves,
 			}),
 			"output:b": simpleItem({
 				id: "output:b",
+				withMoves,
 			}),
 			blocker: simpleItem({
 				id: "blocker",
+				withMoves,
 			}),
 		},
 		spaces: [

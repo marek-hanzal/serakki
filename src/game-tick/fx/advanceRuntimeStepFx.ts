@@ -52,7 +52,7 @@ const completeReadyJobFx = Effect.fn("completeReadyJobFx")(function* (
 	});
 	if (completion.type === "blocked")
 		return {
-			runtime,
+			runtime: completion.runtime,
 			facts: [],
 		} satisfies RuntimeStepResult;
 	const owner = yield* readRuntimeItemByIdFx({

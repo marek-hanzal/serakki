@@ -153,13 +153,23 @@ const readOutcomeAddOptionsFn = (
 		{
 			id: "move",
 			label: "Move",
-			description:
-				"Move this item to a random nearby cell, interacting with eligible occupants.",
+			description: "Advance Self’s selected Move profile by one neighboring step or contact.",
 			icon: <Footprints className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
 					type: "move",
-					distance: "near-close",
+					...conditions,
+				}),
+		},
+		{
+			id: "move-reroll",
+			label: "Move Reroll",
+			description:
+				"Clear Self’s automatic profile. The next automatic Move chooses again; this action makes no step.",
+			icon: <Footprints className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "move-reroll",
 					...conditions,
 				}),
 		},
@@ -261,6 +271,7 @@ const readOutcomeAddOptionsFn = (
 				"replace",
 				"remove",
 				"move",
+				"move-reroll",
 				"space-inventory",
 			].includes(id),
 	);

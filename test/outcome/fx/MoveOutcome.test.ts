@@ -25,7 +25,6 @@ const locationFn = (x: number, y: number) => ({
 });
 const move = {
 	type: "move" as const,
-	distance: "close" as const,
 	...constantOutcomeConditions,
 };
 const tableFn = (
@@ -142,6 +141,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:ff0dd005b78f3c92d0812611:target",
@@ -267,6 +267,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:771412ce39e58419fcf6ad0a:target",
@@ -376,6 +377,7 @@ describe("Move outcome", () => {
 
 	it("prefers the mover's explicit interaction over receiver-owned transport", () => {
 		const config = createInteractionTestConfig({
+			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
@@ -513,6 +515,7 @@ describe("Move outcome", () => {
 
 	it("leaves the mover intact when a receiver's Previous Space is unavailable", () => {
 		const config = createInteractionTestConfig({
+			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
@@ -621,7 +624,14 @@ describe("Move outcome", () => {
 					itemUid: "target",
 					location: locationFn(2, 1),
 				});
-				yield* runMoveFx();
+				const attempt = yield* Effect.result(runMoveFx());
+				expect(attempt).toMatchObject({
+					_tag: "Failure",
+					failure: {
+						_tag: "DropDestinationUnavailableError",
+						reason: "missing-previous",
+					},
+				});
 				return {
 					source,
 					transition: yield* (yield* CommittedTransitionsFx).read,
@@ -640,6 +650,7 @@ describe("Move outcome", () => {
 
 	it("can visit a replaced target's different receiver-owned rule in a nested Move", () => {
 		const config = createInteractionTestConfig({
+			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
@@ -814,6 +825,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:d411c50ad94ff03290516df8:target",
@@ -900,7 +912,7 @@ describe("Move outcome", () => {
 		expect(result.after).toBe(result.before);
 	});
 
-	it("leaves the item in place when no empty or interactionable cell exists", () => {
+	it("blocks without changing the item when no empty or interactionable cell exists", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
@@ -909,9 +921,14 @@ describe("Move outcome", () => {
 					location: locationFn(1, 1),
 				});
 				yield* surroundFx([]);
-				const applied = yield* runMoveFx();
-				expect(applied.type).toBe("noop");
-				expect(applied.effects).toEqual([]);
+				const applied = yield* Effect.result(runMoveFx());
+				expect(applied).toMatchObject({
+					_tag: "Failure",
+					failure: {
+						_tag: "MoveBlockedError",
+						reason: "no-route",
+					},
+				});
 				return {
 					source,
 					transition: yield* (yield* CommittedTransitionsFx).read,
@@ -919,6 +936,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:3e5259138379966f51bca538:dragged",
@@ -1003,6 +1021,7 @@ describe("Move outcome", () => {
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
+						withMoves: true,
 						lines: [
 							{
 								uid: "interaction-line:5c85757919787e1ac31f58a2:dragged",

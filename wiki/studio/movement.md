@@ -1,40 +1,35 @@
-# Automatic Move and placement
+# Move profiles and placement
 
-**Move wanders an existing Item. Drop creates or transports Items.** Neither operation finds a walking route.
+**A Move Outcome advances an existing Item by one neighboring step or contact.** Its profile chooses where to go; the calling Line owns timing and costs.
 
 ## Make a creature wander
 
-1. Add an input-free Line to the creature.
-2. Add **Outcomes → Guaranteed → Move** and choose **Move range**.
-3. Assign that Line to **Behavior → Interval**, set the time between attempts, and Save.
+1. Open the creature’s **Move** section and add a named profile, such as **Wander**.
+2. Select an always-true **Enable**, an always-false **Disable**, and leave **Destination → Wander**. Weight controls its chance when Automatic needs a new profile.
+3. Add an input-free Line with **Outcomes → Guaranteed → Move → Automatic**.
+4. Assign the Line to **Interval**, choose the time between attempts, and Save.
 
-| Move range | Destination cells |
-| --- | --- |
-| **Close** | Exactly one cell away, including diagonals. |
-| **Near-Close** | One or two cells away. |
-| **Near** | Exactly two cells away. |
-| **Far** | Every other cell in this Space, including nearby cells. |
+Each invocation chooses one legal neighboring cell, including diagonals only when both side cells are free. Disabled cells, holes, occupants and delivery-origin claims block the route. An occupied neighbor can be chosen when it has a matching ordinary [Apply / Receive](interactions.md). Movement preserves exact identity and state.
 
-Move selects randomly among legal cells on the Item’s current Board. Disabled or claimed cells are excluded. It preserves the same Item’s identity and state.
+## Approach a target
 
-## Occupied cells and failure
+Choose **Destination → Target** on a profile and select an Item, Group or Any. Move searches all matching Board Items in Self’s exact Space and approaches the nearest reachable one. An unreachable nearer match does not hide a reachable farther match. Every neighboring step costs one, including diagonals; equal targets and first steps use row, then column order. Other occupants are obstacles and targets cannot be walked through.
 
-An empty candidate receives the Item. An occupied candidate needs a matching [Apply / Receive](interactions.md); Move never swaps.
+Each invocation searches again from Self’s current cell. No path or concrete target is saved. At contact, one ordinary Apply/Receive is attempted. Without a matching interaction, Self waits beside the target. This does not implicitly swap or consume either participant.
 
-| Situation | What Move does |
-| --- | --- |
-| No legal destination | Succeeds without moving. |
-| Candidate is busy or stateful and cannot accept the interaction | Tries another candidate. |
-| Receiver transport cannot enter its full Inventory or unavailable destination | Tries another candidate; it leaves no newly initialized room behind. |
-| Selected Apply / Receive has no eligible Line, refuses an Order, or cannot place its authored output | Blocks the entire owning attempt. It does not search for an easier destination. |
+## Automatic and explicit profiles
 
-A dragged binding still wins over a receiver binding at the same cell, even when that dragged binding rejects. The fallback above does not try the receiver instead.
+Automatic keeps its selected profile while its Conditions permit it. It chooses by weight only when no eligible choice remains. A blocked route does not reroll the profile. An explicit profile applies once, respects its Conditions, has no fallback and leaves the automatic choice alone. The picker uses actual Self, including a counterparty in an Apply/Receive branch.
 
-## Move while the player is dragging
+**Move Reroll** clears Self’s automatic choice in Outcome order without moving. A later Automatic Move chooses again and may choose the same profile. Save/load keeps the automatic choice; Replace creates a fresh unselected identity.
 
-Holding an Item keeps its canonical position at the original cell. Queries and incoming interactions still see it there. Its own automatic Moves are skipped, while jobs, timers, and other Outcomes continue. Skipped Moves do not replay when released.
+## Blocked attempts
 
-Remove or Replace ends that exact drag. A replacement is a fresh copy and does not inherit the hold.
+No eligible profile, no legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
+
+If Move itself blocks, its new automatic profile choice alone may remain. If Move succeeds but a later sibling Outcome fails, that new choice rolls back with the whole operation. Earlier attempted payments and world changes never leak through the blocked attempt.
+
+Holding Self blocks its whole Move attempt before profile selection. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
 
 ## Drop placement is different
 

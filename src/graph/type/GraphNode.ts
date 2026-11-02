@@ -11,7 +11,8 @@ export interface GraphNode {
 		| "ruleset"
 		| "condition"
 		| "influence"
-		| "counter";
+		| "counter"
+		| "move";
 	readonly title: string;
 	/** Local logic identity qualified by its authored Item or Space; absent on non-logic nodes. */
 	readonly ownerItemUid?: string;
