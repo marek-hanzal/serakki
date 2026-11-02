@@ -140,7 +140,7 @@ authored Material or Engine state.
   consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition
   and owns release failures without reporting the acquisition again.
 
-Atmosphere retargeting finishes the currently running bounded 100 ms presentation tween, then blends its displayed field to one latest committed endpoint. Further commits coalesce while that fixed pair settles; this bounded transient handoff never delays or changes canonical Runtime selection.
+During an active Atmosphere handoff, ordinary committed updates coalesce to one latest endpoint. Ordinary interpolation uses 100 ms. An explicit clock assignment immediately retargets from the displayed appearance through a 300 ms handoff; later ordinary receipts do not restart it. These bounded presentation handoffs never delay or change canonical environment selection.
 
 The Board has a neutral checkerboard with 1.0/0.9 reflectance, black without illumination.
 The active Space's authored geometry owns its receiving surface. [`drawMaskFx`](fx/drawMaskFx.ts)
