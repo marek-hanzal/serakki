@@ -8,12 +8,10 @@ import {
 	tearDownStudioProjectRouteTest,
 } from "~test/router/StudioProjectRouteLifecycle.test/createStudioProjectRouteHarness";
 
-vi.mock("virtual:registration-artwork", () => ({
-	portal: "/portal.avif",
-	companion: "/companion.avif",
-	kit: "/kit.avif",
-	lantern: "/lantern.avif",
-}));
+vi.mock(
+	"virtual:registration-artwork",
+	() => import("~test/registration/support/registrationArtwork"),
+);
 
 beforeEach(setUpStudioProjectRouteTest);
 afterEach(tearDownStudioProjectRouteTest);
