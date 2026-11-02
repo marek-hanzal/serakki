@@ -353,7 +353,6 @@ export const useFormController = ({
 		form,
 	]);
 	const dirty = useStore(form.store, (state) => !state.isDefaultValue);
-	const itemUid = useStore(form.store, (state) => state.values.uid);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
 	const session = useStudioDraftSession({
 		identity,
@@ -495,7 +494,6 @@ export const useFormController = ({
 		() => ({
 			rootRef,
 			confirmation: session.confirmation,
-			canonicalItem: initialItem,
 			discardFn,
 			enableLifetimeFn,
 			enableIntervalFn,
@@ -505,8 +503,6 @@ export const useFormController = ({
 			isSaving: submitting,
 			missing,
 			form,
-			initialItem,
-			itemUid,
 			project,
 			saveFn,
 			validationIssues,
@@ -521,8 +517,6 @@ export const useFormController = ({
 			persistenceError,
 			session.error,
 			form,
-			initialItem,
-			itemUid,
 			project,
 			saveFn,
 			submitting,

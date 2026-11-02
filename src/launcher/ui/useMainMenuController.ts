@@ -43,7 +43,6 @@ export const useMainMenuController = ({
 		() => ({
 			active: false,
 			confirmation: AtomRef.make<{
-				readonly token: symbol;
 				readonly accepted: boolean;
 			} | null>(null),
 		}),
@@ -92,7 +91,6 @@ export const useMainMenuController = ({
 	const confirmNewGameFn = () => {
 		if (admitsFn() && hasSave && owner.confirmation.value === null)
 			owner.confirmation.set({
-				token: Symbol(),
 				accepted: false,
 			});
 	};
@@ -110,7 +108,6 @@ export const useMainMenuController = ({
 			return false;
 		// Consume synchronously before the Link admits navigation, including a second same-tick click.
 		owner.confirmation.set({
-			...confirmation,
 			accepted: true,
 		});
 		return true;
