@@ -9,6 +9,7 @@ import { match } from "ts-pattern";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
@@ -144,12 +145,16 @@ export const pointer = (x: number, y: number, button = 0): FakePointerEvent => (
 });
 
 export const mountController = ({
+	client,
+	item = testItem,
 	cheatsEnabled = false,
 	beginResult,
 	dropResultFx,
 	removeResultFx,
 	targetItems = [],
 }: {
+	readonly client?: GameWorkerClient;
+	readonly item?: TileActorItem;
 	readonly cheatsEnabled?: boolean;
 	readonly beginResult?: () => Promise<{
 		accepted: boolean;
@@ -446,7 +451,8 @@ export const mountController = ({
 			);
 		},
 		reportCriticalFailureFn,
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The test port implements only gesture and cheat operations, with explicit published projection values and no native session.
+		...client,
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The scene fixture supplies only exercised presentation ports; an optional real client retains authoritative request/projection ownership.
 	} as unknown as GameEngine;
 	const surface = {
 		readActorPoseFx: (actorItem: TileActorItem) =>

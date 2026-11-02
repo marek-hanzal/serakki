@@ -344,40 +344,44 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		signal?: AbortSignal,
 	): Promise<GameWorkerProtocolSchema.Value<Operation["op"]>> => {
 		const ordinary = !isControlFn(operation.op);
-		if (ordinary && ordinaryWaiters >= limits.maxPendingRequests)
-			throw {
-				code: "too-many-requests",
-				message: "The engine request limit is reached.",
-			} satisfies GameWorkerErrorSchema.Type;
-		if (ordinary) ordinaryWaiters += 1;
+		const completedInteractionId = match<GameWorkerProtocolSchema.Operation>(operation)
+			.with(
+				{
+					op: "interaction.execute",
+				},
+				({ payload }) =>
+					match(payload)
+						.with(
+							{
+								kind: "active",
+							},
+							({ interactionId }) => interactionId,
+						)
+						.otherwise(() => null),
+			)
+			.with(
+				{
+					op: "interaction.cancel",
+				},
+				({ payload }) => payload.interactionId,
+			)
+			.otherwise(() => null);
+		let admitted = false;
 		try {
-			const completedInteractionId = match<GameWorkerProtocolSchema.Operation>(operation)
-				.with(
-					{
-						op: "interaction.execute",
-					},
-					({ payload }) =>
-						match(payload)
-							.with(
-								{
-									kind: "active",
-								},
-								({ interactionId }) => interactionId,
-							)
-							.otherwise(() => null),
-				)
-				.with(
-					{
-						op: "interaction.cancel",
-					},
-					({ payload }) => payload.interactionId,
-				)
-				.otherwise(() => null);
 			if (
 				completedInteractionId !== null &&
 				pendingInteractionTarget?.interactionId === completedInteractionId
 			)
 				clearInteractionTargetFn();
+			if (ordinary && ordinaryWaiters >= limits.maxPendingRequests)
+				throw {
+					code: "too-many-requests",
+					message: "The engine request limit is reached.",
+				} satisfies GameWorkerErrorSchema.Type;
+			if (ordinary) {
+				ordinaryWaiters += 1;
+				admitted = true;
+			}
 			const reply = await rawRequestFn(operation, signal);
 			if (reply.result.op !== operation.op) {
 				const error: GameWorkerErrorSchema.Type = {
@@ -393,8 +397,20 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			if (needsObservationFn(operation.op)) await waitForSequenceFn(reply.sequence);
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: The strict result union was validated on receipt and its op matched this exact pending generic request above.
 			return reply.result.value as GameWorkerProtocolSchema.Value<Operation["op"]>;
+		} catch (cause) {
+			if (operation.op === "interaction.execute" && completedInteractionId !== null) {
+				// Terminal intent can fail before transport. Exact cleanup bypasses ordinary admission
+				// and cannot cancel a successor, undo a protected commit or replay the mutation.
+				await requestFn({
+					op: "interaction.cancel",
+					payload: {
+						interactionId: completedInteractionId,
+					},
+				}).catch(() => undefined);
+			}
+			throw cause;
 		} finally {
-			if (ordinary) ordinaryWaiters -= 1;
+			if (admitted) ordinaryWaiters -= 1;
 		}
 	};
 	const applyControlFn = (next: GameWorkerProtocolSchema.Control) => {
