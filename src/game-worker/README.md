@@ -1,7 +1,7 @@
 # Game Worker
 
 One dedicated Worker owns each playable Game's canonical Runtime, simulation, gameplay
-decisions, Detail subject, gesture hold and save snapshot. The renderer owns static media,
+decisions, Detail subject, interaction hold and save snapshot. The renderer owns static media,
 input pixels and presentation. This boundary applies to installed Game, Studio Board,
 tutorial and public Board demos on both browser and Electron hosts.
 
@@ -23,12 +23,12 @@ with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
 | Finite domain dispatch and pinned queries | [runGameWorkerOperationFx](fx/runGameWorkerOperationFx.ts) |
 | Original Runtime lock and protected atomic commit boundary | [protectGameWorkerCommitFx](fx/protectGameWorkerCommitFx.ts) |
 | Projection cadence, credit, Detail following and cosmetic budget | [createGameWorkerPublicationFx](fx/createGameWorkerPublicationFx.ts) |
-| Exact gesture source, movement hold, target validation and drop | [createGameWorkerDragFx](fx/createGameWorkerDragFx.ts) |
+| Exact interaction source, movement hold, target validation and drop | [createGameWorkerInteractionFx](fx/createGameWorkerInteractionFx.ts) |
 | Request settlement, applied cache, coalescing and accepted host I/O | [createGameWorkerClientFx](fx/createGameWorkerClientFx.ts) |
 | Semantic Board and Detail projection values | [GameViewSchema](../game-view/schema/GameViewSchema.ts) |
 | Host pause sources and retirement | [bindGameWorkerHostFx](../playable-game/fx/bindGameWorkerHostFx.ts) |
 
-This domain is a dense process boundary: admission, projection credit, gesture identity
+This domain is a dense process boundary: admission, projection credit, interaction identity
 and shutdown share one session lifetime. Domain operations remain in their existing
 owners. The server does not introduce a second Runtime store, generic RPC registry or
 command implementation hierarchy.
@@ -48,26 +48,26 @@ operation discriminator; no result is inferred from arrival order.
 | `request.cancel` | Cancel one pending request before its protected commit boundary |
 | `playback.set`, `simulation.advance` | Revisioned desired pause/mode; explicit bounded manual advancement |
 | `view.set` | Select the current Board and at most one exact Detail watch |
-| `item.activate`, `item.drop` | Domain activation or one explicit tool drop |
+| `item.activate` | Domain activation |
 | `production.enqueue`, `production.setDefault` | Exact Production intent and default choice |
 | `production.cancelJob`, `production.clearQueue`, `production.removeQueuedRequest` | Exact job/queue cancellation; whole-owner clear is tool-only |
 | `input.autofill`, `input.withdraw` | Engine-owned input selection and withdrawal |
 | `game.setSimpleMode`, `game.acknowledgeEntry` | Saved assistance choice and monotonic entry acknowledgement |
 | `cheat.setEnabled`, `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
-| `drag.begin`, `drag.drop`, `drag.cancel` | Exact gesture lifecycle; final drop includes its semantic target |
+| `interaction.start`, `interaction.execute`, `interaction.cancel` | Capture one source and movement hold, execute a pending or direct intent, or release it |
 | `board.read`, `studio.instances`, `studio.productionStatus`, `studio.inspectState`, `studio.boardText` | Explicit pinned tool reads, never a UI Runtime subscription |
 | `save.flush`, `save.manual`, `save.validate`, `diagnostics.capture` | Durable save request, restore admission or on-demand diagnostic snapshot |
 
 UI Board/Detail origin is checked once when the server admits the intent. Closing its
 watch or panel cannot revoke an already accepted mutation; its UI operation outlives
 component retirement. Explicit cancellation remains a separate protocol operation.
-Board activation, drag and Delete carry `{itemId, itemUid, location}`: the same live identity,
+Board activation, interaction start/direct semantic execution and Delete carry `{itemId, itemUid, location}`: the same live identity,
 definition and exact Board cell must still exist. Counter changes do not retire that reference.
-Drag target occupants carry ID and definition, with their cell in the enclosing target slot.
+Interaction target occupants carry ID and definition, with their cell in the enclosing target slot.
 The Worker rechecks these semantic references and gameplay rules under the original Runtime
 write lock. Same-ID transforms, relocation, removal and replacement invalidate the intent.
-`item.drop` and tool-origin `cheat.removeItem` retain exact revision checks; their references
+Exact `interaction.execute` and tool-origin `cheat.removeItem` retain revision checks; their references
 come from a pinned `studio.instances` query, never from the UI projection. Delete's wire
 payload explicitly distinguishes Board semantic intent from tool revision intent.
 UI does not evaluate Conditions, select
@@ -95,7 +95,7 @@ every discarded view. ACK follows application to the host cache, before display 
 and independently of React/Pixi/rAF. Missing display frames cannot stall the engine.
 
 The first frame is a snapshot. Continued frames carry actor-ID additions/updates/removals
-against the acknowledged publication, plus small replaced Detail/drag values. They are
+against the acknowledged publication, plus small replaced Detail/interaction values. They are
 semantic patches, not arbitrary JSON patches. Board identity has its own epoch. Current
 world time, cumulative simulation-step count and through-sequence come from one pinned
 commit. Control status has a separate revision so a delayed frame cannot undo pause,
@@ -104,7 +104,7 @@ failure or close. Scene time always comes from its frame, never a newer status m
 An invalid delta requests a fresh snapshot and retires that in-flight baseline without
 ACKing corrupt data. A late ACK cannot revive it. Cosmetic hints are capped at 128;
 overflow, reset or resync rebases presentation without replaying history. The canonical
-Board, exact terminal Detail, gesture invalidation and command result are not cosmetic.
+Board, exact terminal Detail, interaction invalidation and command result are not cosmetic.
 The Worker follows replacement/removal for the selected Detail across skipped frames.
 
 Board also carries one latest navigation notice with its commit sequence: current-room
@@ -118,12 +118,24 @@ always changes it, even if close/reopen coalesces. The shell admits a notice onl
 whose view revision covers the client's current observation; older valid frames still apply
 and ACK normally.
 
-Pointer pixels stay local. `drag-target` carries only a changed semantic target and
-target revision, coalesced by the client to the publication cadence. `drag.drop` includes
-the final target directly and clears any queued preview. The Worker owns the source and
-movement hold; neither preview nor animation grants authority to mutate gameplay.
-Drop selection and application share one canonical lock; no preflight decision survives
-an intervening simulation commit. The Worker never refreshes a caller's expected revision.
+An interaction captures one exact source and owns its transient movement hold, independently
+of the input method and displayed Board. `interaction.start` carries a UI/tool origin for
+one-time admission; the pending operation retains no view epoch. Navigation does not release
+its source. The host explicitly cancels the interaction when its input flow retires.
+
+`interaction-target` carries a changed semantic destination or null to clear it, with a
+monotonic target revision coalesced to the publication cadence. Projection identifies the
+source, preview and selector-based candidate Item IDs in the source Space; the host chooses
+how to present them. Preview grants no mutation authority.
+
+`interaction.execute` has three closed variants: `active` uses an interaction ID and its
+owned hold; `semantic` directly names source/target identities, definitions and cells;
+`exact` directly names pinned tool revisions. Both direct variants execute without an
+interaction session, hold acquisition, preview or observed Board. The active variant
+includes its final destination and clears any queued preview; no input event is implied.
+Selection, hold release and application share the original canonical lock. Missing input
+destinations are host cancellation, never an engine target category. The Worker never
+refreshes a caller's expected revision.
 
 ## Time and lifecycle
 
@@ -155,7 +167,7 @@ commit and are sent once before close acknowledgement. The host
 joins accepted save and archive promises before releasing media or allowing a successor
 to reuse the save slot, including after a Worker crash. Only then is the Worker terminated.
 Prepared bootstrap rollback discards without creating a save. Replacement invalidates
-the old session ID, subscriptions, Detail watches, gesture IDs and media capability.
+the old session ID, subscriptions, Detail watches, interaction IDs and media capability.
 
 ## Verification boundary
 

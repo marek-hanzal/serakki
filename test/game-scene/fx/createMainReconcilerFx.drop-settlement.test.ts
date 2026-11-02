@@ -75,7 +75,7 @@ describe("main reconciliation / drop settlement", () => {
 			Effect.runSync(
 				submission.submitFx({
 					actor,
-					gestureId: 1,
+					interactionId: 1,
 					commandTarget: {
 						kind: "slot",
 						location: destination,

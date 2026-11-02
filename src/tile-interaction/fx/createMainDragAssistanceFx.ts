@@ -8,22 +8,25 @@ import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistance
 /** Owns only drag assistance alpha; lifecycle fades and drop feedback multiply independently. */
 export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx")(function* ({
 	game,
-	readGestureIdFn,
+	readInteractionIdFn,
 }: {
 	readonly game: GameEngine;
-	readonly readGestureIdFn: () => number | null;
+	readonly readInteractionIdFn: () => number | null;
 }) {
 	const actors = yield* MainActorStore;
 	const animator = yield* ActorAnimator;
 	const targetAlphaByActor = new WeakMap<PixiTileActor, number>();
 	const readHintFx = Effect.sync((): ReadonlySet<string> | null => {
-		const gestureId = readGestureIdFn();
-		const drag = game.getViewFn().view.drag;
-		return gestureId !== null &&
-			drag?.gestureId === gestureId &&
-			drag.state === "active" &&
-			drag.assistance.enabled
-			? new Set(drag.assistance.clearItemIds)
+		const interactionId = readInteractionIdFn();
+		const interaction = game.getViewFn().view.interaction;
+		return interactionId !== null &&
+			interaction?.interactionId === interactionId &&
+			interaction.state === "active" &&
+			interaction.assistance.enabled
+			? new Set([
+					interaction.sourceItemId,
+					...interaction.assistance.candidateItemIds,
+				])
 			: null;
 	});
 	const applyFx = (actor: PixiTileActor, hint: ReadonlySet<string> | null, animated: boolean) =>

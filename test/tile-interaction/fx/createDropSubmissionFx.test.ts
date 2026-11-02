@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { flushMicrotasks, item, mountController } from "./MainDragController.test/fixture";
 
-const submitFx = (mounted: ReturnType<typeof mountController>, gestureId = 1) =>
+const submitFx = (mounted: ReturnType<typeof mountController>, interactionId = 1) =>
 	mounted.dropSubmission.submitFx({
 		actor: mounted.actor,
-		gestureId,
+		interactionId,
 		commandTarget: {
-			kind: "unsupported",
+			kind: "slot",
+			location: mounted.actor.item.location,
+			occupant: null,
 		},
 		onReturnSettledFn: mounted.settleOriginGhost,
 		sourceItem: mounted.actor.item,
@@ -23,9 +25,9 @@ describe("drop submission admission", () => {
 		expect(old.onDrop).not.toHaveBeenCalled();
 		expect(old.requests).toEqual([
 			{
-				op: "drag.cancel",
+				op: "interaction.cancel",
 				payload: {
-					gestureId: 1,
+					interactionId: 1,
 				},
 			},
 		]);

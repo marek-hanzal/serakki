@@ -24,7 +24,7 @@ export const holdItemMovementFx = Effect.fn("holdItemMovementFx")(function* ({
 			}).pipe(
 				Effect.catchTag("BoardItemReferenceConflictError", () => Effect.succeed(undefined)),
 			);
-			if (item === undefined || item.location.space !== runtime.currentSpace)
+			if (item === undefined)
 				return [
 					null,
 					runtime,

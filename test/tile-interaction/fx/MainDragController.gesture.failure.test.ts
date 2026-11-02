@@ -20,7 +20,7 @@ it("retires rejected begin presentation without letting its late reply touch a s
 	next.stage.emit("globalpointermove", pointer(30, 20));
 	next.flushFrame();
 	rejectBegin({
-		code: "gesture-retired",
+		code: "interaction-retired",
 		message: "Retired",
 	});
 	await flushMicrotasks();
@@ -43,9 +43,9 @@ it("cancels a live optimistic gesture when Worker rejects admission", async () =
 	expect(mounted.actor.dragging).toBe(false);
 	expect(mounted.onDrop).not.toHaveBeenCalled();
 	expect(mounted.requests.at(-1)).toEqual({
-		op: "drag.cancel",
+		op: "interaction.cancel",
 		payload: {
-			gestureId: 1,
+			interactionId: 1,
 		},
 	});
 	Effect.runSync(mounted.controller.closeFx);

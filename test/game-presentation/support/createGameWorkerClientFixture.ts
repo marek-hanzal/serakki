@@ -77,7 +77,7 @@ export const createGameWorkerClientFixture = ({
 		view: {
 			board: null,
 			detail: null,
-			drag: null,
+			interaction: null,
 			hints: [],
 		},
 	};
@@ -153,8 +153,8 @@ export const createGameWorkerClientFixture = ({
 				},
 			};
 		},
-		allocateGestureIdFn: () => 1,
-		setDragTargetFn: () => undefined,
+		allocateInteractionIdFn: () => 1,
+		setInteractionTargetFn: () => undefined,
 		setPauseReasonFn: vi.fn(() => Promise.resolve()),
 		setSimulationModeFn: vi.fn(() => Promise.resolve()),
 		waitForSequenceFn: () => Promise.resolve("applied"),

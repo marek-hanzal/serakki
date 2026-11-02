@@ -16,8 +16,8 @@ export namespace createMainDragPreviewFx {
 	export interface State {
 		readonly actor: PixiTileActor;
 		readonly sourceItem: TileActorItem;
-		previewKind: GameViewSchema.DragPreview["kind"] | null;
-		gestureId: number | null;
+		previewKind: GameViewSchema.InteractionPreview["kind"] | null;
+		interactionId: number | null;
 		targetRevision: number;
 		target: NonNullable<MainInteractionSurface.TargetFacts["target"]> | null;
 		targetKey: string;
@@ -42,7 +42,7 @@ interface Props {
 	readonly surface: MainInteractionSurface;
 }
 
-/** Keeps pixel feedback local and accepts semantics only for the current Worker gesture target. */
+/** Keeps pixel feedback local and accepts semantics only for the current item interaction target. */
 export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(function* ({
 	game,
 	surface,
@@ -118,8 +118,8 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		) {
 			return null;
 		}
-		const view = game.getViewFn().view.drag;
-		if (view?.gestureId === drag.gestureId && view.state === "invalidated") return null;
+		const view = game.getViewFn().view.interaction;
+		if (view?.interactionId === drag.interactionId && view.state === "invalidated") return null;
 		const canonical = actorStore.canonicalItems.get(drag.sourceItem.id);
 		if (
 			canonical === undefined ||
@@ -148,10 +148,10 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			return null;
 		}
 		const semanticKey = JSON.stringify(targetFacts.commandTarget);
-		if (drag.gestureId !== null && drag.targetKey !== semanticKey) {
+		if (drag.interactionId !== null && drag.targetKey !== semanticKey) {
 			drag.targetRevision += 1;
-			game.setDragTargetFn({
-				gestureId: drag.gestureId,
+			game.setInteractionTargetFn({
+				interactionId: drag.interactionId,
 				targetRevision: drag.targetRevision,
 				target: targetFacts.commandTarget,
 			});
@@ -159,10 +159,10 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		drag.target = targetFacts.target;
 		drag.targetKey = semanticKey;
 		drag.targetItem = targetFacts.occupant;
-		const view = game.getViewFn().view.drag;
+		const view = game.getViewFn().view.interaction;
 		const kind =
 			view?.state === "active" &&
-			view.gestureId === drag.gestureId &&
+			view.interactionId === drag.interactionId &&
 			view.targetRevision === drag.targetRevision
 				? (view.preview?.kind ?? null)
 				: null;

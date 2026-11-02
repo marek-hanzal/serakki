@@ -15,11 +15,11 @@ Item Detail, menu, audio and cheat bindings remain in their application owners.
 
 The scene owns one disposal Scope and an explicitly ordered cleanup list. An acquired owner is registered before interruption can escape; retained actors and their animator close before their parent surface even though they were acquired earlier. Every cleanup is attempted in dependency order, retaining its exact Cause together with any earlier acquisition or cleanup failure. Concurrent closes join one masked disposal, including cleanup after failed initialization. The native application separately owns its admitted frame and DOM resources, so partial initialization also retires them. Destruction before native initialization succeeds is best effort and cannot replace the original initialization failure. Late callbacks cannot restart a closed scene. TextureStore and gameplay interaction admission remain caller-owned across canvas remounts and are never closed by this scene Scope.
 
-Scene retirement closes drop admission before joining ordered cleanup. Each actual drag has one
-session-allocated gesture ID. The Worker owns its exact source and movement hold; the scene owns
+Scene retirement closes drop admission before joining ordered cleanup. A pointer drag maps to one
+input-independent interaction ID. The Worker owns its exact source and movement hold; the scene owns
 pointer pixels and optimistic choreography. Drop sends its final semantic target explicitly and
 settles after the client applies the command's publication barrier. Closing the scene retires UI
-settlement and cancels its current gesture; an already accepted command still finishes against
+settlement and cancels its current interaction; an already accepted command still finishes against
 its original session. Finite command failures and fatal session failures belong to the client,
 while renderer cleanup retains its complete local Effect Cause.
 
@@ -144,13 +144,15 @@ authored Material or Engine state.
   pending-drop generations keep their local owners during ordinary Item feedback. A travel
   request blocks grabbing its actor even while artwork loads. Dragged items keep their visible
   pose through canonical updates.
-  Threshold crossing sends `drag.begin`; only a changed semantic target sends `drag.target`,
-  throttled by the client to the publication cadence. The same gesture's matching target revision
-  supplies preview and assistance. Drop carries the final target without waiting for a preview;
-  cancellation and teardown send `drag.cancel`. The Worker retains the admitted source's ID,
-  definition UID and cell, then resolves its current private revision inside the canonical operation.
-  Replacement, removal, movement or a changed definition invalidates that gesture; Counter,
-  progress and material changes do not rewrite its captured intent.
+  Threshold crossing maps this UI gesture to `interaction.start`; changed semantic destinations
+  use the coalesced `interaction-target` control, with null clearing the current destination.
+  The matching interaction ID and target revision supply preview and candidate Item IDs.
+  Release at a destination sends active `interaction.execute` with the final target, without
+  waiting for preview. Release without a destination, cancellation and teardown send
+  `interaction.cancel`. Other input methods may use the same domain contract or direct execution.
+  The Worker captures source ID, definition UID and cell; it retains no gesture or Board epoch.
+  Replacement, removal, movement or a changed definition invalidates the pending operation;
+  Counter, progress and material changes do not rewrite its intent.
   No hold token, gameplay matcher, local preview evaluator or Runtime crosses into this owner.
 
 During an active Atmosphere handoff, ordinary committed updates coalesce to one latest endpoint. Ordinary interpolation uses 100 ms. An explicit clock assignment immediately retargets from the displayed appearance through a 300 ms handoff; later ordinary receipts do not restart it. These bounded presentation handoffs never delay or change canonical environment selection.
@@ -243,7 +245,7 @@ Zero energy retains ambient saturation. This keeps overlapping grades independen
 order without another target or pass. Application code never walks SDK caches.
 [DEVELOPMENT.md](../../wiki/_internal/engineering/development.md) records the version-bound patch boundary.
 
-Simple mode assistance arrives as the active gesture's `clearItemIds`. [`createMainDragAssistanceFx`](../tile-interaction/fx/createMainDragAssistanceFx.ts) keeps those actors clear and eases unrelated actors toward `lifecycleLayer.alpha = 0.5` through the independent 180 ms `assistance-opacity` channel. Updated projected assistance retargets from visible alpha; unchanged values do not restart the tween. Newborn actors receive their intended alpha before publication. Contact shadows use that same visible opacity; directional cast membership changes discretely at fade entry/restoration. The Worker alone evaluates Apply and Receive selectors and setting changes; pointer pixels never run matching.
+Simple mode assistance arrives as the active interaction's selector-based `candidateItemIds` and `sourceItemId`. [`createMainDragAssistanceFx`](../tile-interaction/fx/createMainDragAssistanceFx.ts) keeps the source and candidate actors clear and eases unrelated actors toward `lifecycleLayer.alpha = 0.5` through the independent 180 ms `assistance-opacity` channel. Updated projected assistance retargets from visible alpha; unchanged values do not restart the tween. Newborn actors receive their intended alpha before publication. Contact shadows use that same visible opacity; directional cast membership changes discretely at fade entry/restoration. The Worker alone evaluates Apply and Receive selectors and setting changes; pointer pixels never run matching.
 
 Before canvas acquisition, `useBoardRuntime` registers its exact scoped lifetime with `GameInteractionControl`. Parent retirement aborts and joins both pending acquisition rollback and complete scene teardown before the existing provider unloads shared textures. The registration remains live until that scope settles; a retired parent rejects new acquisition. React cleanup and renderer shutdown join the same boundary.
 

@@ -10,10 +10,13 @@ describe("main drag Worker gesture", () => {
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
 		expect(mounted.requests[0]).toEqual({
-			op: "drag.begin",
+			op: "interaction.start",
 			payload: {
-				gestureId: 1,
-				boardEpoch: 1,
+				interactionId: 1,
+				origin: {
+					kind: "board",
+					boardEpoch: 1,
+				},
 				source: {
 					itemId: item.id,
 					itemUid: item.itemUid,
@@ -24,11 +27,11 @@ describe("main drag Worker gesture", () => {
 		Effect.runSync(mounted.controller.closeFx);
 		Effect.runSync(mounted.controller.closeFx);
 		await flushMicrotasks();
-		expect(mounted.requests.filter(({ op }) => op === "drag.cancel")).toEqual([
+		expect(mounted.requests.filter(({ op }) => op === "interaction.cancel")).toEqual([
 			{
-				op: "drag.cancel",
+				op: "interaction.cancel",
 				payload: {
-					gestureId: 1,
+					interactionId: 1,
 				},
 			},
 		]);
@@ -59,16 +62,17 @@ describe("main drag Worker gesture", () => {
 		mounted.setCommandTarget(target);
 		mounted.stage.emit("pointerup", pointer(45, 20));
 		await flushMicrotasks();
-		expect(mounted.requests.filter(({ op }) => op === "drag.drop")).toEqual([
+		expect(mounted.requests.filter(({ op }) => op === "interaction.execute")).toEqual([
 			{
-				op: "drag.drop",
+				op: "interaction.execute",
 				payload: {
-					gestureId: 1,
+					kind: "active",
+					interactionId: 1,
 					target,
 				},
 			},
 		]);
-		expect(mounted.requests.filter(({ op }) => op === "drag.begin")).toHaveLength(1);
+		expect(mounted.requests.filter(({ op }) => op === "interaction.start")).toHaveLength(1);
 		Effect.runSync(mounted.controller.closeFx);
 	});
 });

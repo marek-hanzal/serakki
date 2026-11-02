@@ -452,32 +452,40 @@ it("freezes the actual Worker when acquiring a new projection fails", async () =
 	expect(client.getFatalErrorFn()?.message).toContain("Projection acquisition failed");
 });
 
-it("coalesces 1000 drag targets and clears pending preview before an explicit final drop", async () => {
+it("coalesces 1000 interaction targets and clears pending preview before an explicit final drop", async () => {
 	const { client, worker } = await fixtureFn();
 	for (let targetRevision = 1; targetRevision <= 1000; targetRevision++)
-		client.setDragTargetFn({
-			gestureId: 1,
+		client.setInteractionTargetFn({
+			interactionId: 1,
 			targetRevision,
-			target: {
-				kind: "unsupported",
-			},
+			target: null,
 		});
 	await expect(
 		client.requestFn({
-			op: "drag.drop",
+			op: "interaction.execute",
 			payload: {
-				gestureId: 1,
+				kind: "active",
+				interactionId: 1,
 				target: {
-					kind: "unsupported",
+					kind: "slot",
+					location: {
+						scope: "board",
+						space: client.getStatusFn().currentSpace,
+						position: {
+							x: 0,
+							y: 0,
+						},
+					},
+					occupant: null,
 				},
 			},
 		}),
 	).rejects.toMatchObject({
-		code: "gesture-retired",
+		code: "interaction-retired",
 	});
 	await new Promise((resolve) => setTimeout(resolve, 45));
 	const sent = worker.toWorker.map((message) => GameWorkerProtocolSchema.parse(message));
-	expect(sent.filter((message) => message.kind === "drag-target")).toHaveLength(1);
+	expect(sent.filter((message) => message.kind === "interaction-target")).toHaveLength(1);
 });
 
 it("delivers terminal evidence once and joins the archive write before closing", async () => {

@@ -18,133 +18,110 @@ import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreview
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
 
-interface Gesture {
+interface Interaction {
 	readonly id: number;
-	readonly boardEpoch: number;
 	readonly source: GameWorkerProtocolSchema.BoardItem;
 	hold: ItemMovementHold | null;
-	target: GameWorkerProtocolSchema.DropTarget | null;
+	target: GameWorkerProtocolSchema.InteractionDestination | null;
 	targetRevision: number;
-	invalidated: "source-unavailable" | "source-moved" | "board-retired" | null;
+	invalidated: "source-unavailable" | "source-moved" | null;
 }
 
-/** One backend gesture owns its exact hold; pointer movement only replaces a semantic target. */
-export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(function* ({
+/** One pending item operation owns its exact source and movement hold, independently of input and presentation. */
+export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteractionFx")(function* ({
 	session,
 	config,
-	readBoardEpochFn,
 	dirtyFn,
 	failFn,
 }: {
 	readonly session: GameSession;
 	readonly config: GameConfig;
-	readonly readBoardEpochFn: () => number;
 	readonly dirtyFn: () => void;
 	readonly failFn: (cause: unknown) => void;
 }) {
 	const releases = yield* FiberSet.make<void, never>();
 	const runReleaseFn = yield* FiberSet.runtime(releases)();
-	let gesture: Gesture | null = null;
+	let interaction: Interaction | null = null;
 	let retiredThrough = -1;
 
-	const releaseFx = (value: Gesture) =>
+	const releaseFx = (value: Interaction) =>
 		Effect.suspend(() => {
 			const hold = value.hold;
 			value.hold = null;
 			return hold === null ? Effect.void : session.runFx(releaseItemMovementFx(hold));
 		});
-	const releaseFn = (value: Gesture) =>
+	const releaseFn = (value: Interaction) =>
 		runReleaseFn(
 			releaseFx(value).pipe(Effect.catchCause((cause) => Effect.sync(() => failFn(cause)))),
 		);
-	const cancelFn = (gestureId: number) => {
-		retiredThrough = Math.max(retiredThrough, gestureId);
-		if (gesture?.id !== gestureId) return;
-		const previous = gesture;
-		gesture = null;
+	const cancelFn = (interactionId: number) => {
+		retiredThrough = Math.max(retiredThrough, interactionId);
+		if (interaction?.id !== interactionId) return;
+		const previous = interaction;
+		interaction = null;
 		releaseFn(previous);
 		dirtyFn();
 	};
-	const cancelFx = (gestureId: number) =>
-		Effect.sync(() => cancelFn(gestureId)).pipe(Effect.andThen(FiberSet.awaitEmpty(releases)));
+	const cancelFx = (interactionId: number) =>
+		Effect.sync(() => cancelFn(interactionId)).pipe(
+			Effect.andThen(FiberSet.awaitEmpty(releases)),
+		);
 	const followFn = (runtime: RuntimeSchema.Type) => {
-		if (gesture === null || gesture.invalidated !== null) return;
-		const selected = gesture;
+		if (interaction === null || interaction.invalidated !== null) return;
+		const selected = interaction;
 		const source = runtime.items.find(
 			({ id, item }) => id === selected.source.itemId && item.uid === selected.source.itemUid,
 		);
-		const reason = match({
-			epoch: selected.boardEpoch === readBoardEpochFn(),
-			source,
-		})
-			.returnType<Gesture["invalidated"]>()
+		const reason = match(source)
+			.returnType<Interaction["invalidated"]>()
 			.with(
 				{
-					epoch: false,
-				},
-				() => "board-retired",
-			)
-			.with(
-				{
-					source: {
-						location: {
-							scope: "board",
-						},
+					location: {
+						scope: "board",
 					},
 				},
-				({ source }) =>
-					isSameGridLocationFn({
-						left: source.location,
-						right: selected.source.location,
-					})
-						? null
-						: "source-moved",
-			)
-			.with(
-				{
-					source: P._,
+				(source) => {
+					if (
+						!isSameGridLocationFn({
+							left: source.location,
+							right: selected.source.location,
+						})
+					)
+						return "source-moved";
+					return selected.hold !== null && source.movementHoldId !== selected.hold.holdId
+						? "source-unavailable"
+						: null;
 				},
-				() => "source-unavailable",
 			)
-			.exhaustive();
+			.otherwise(() => "source-unavailable");
 		if (reason === null) return;
-		gesture.invalidated = reason;
-		releaseFn(gesture);
+		interaction.invalidated = reason;
+		releaseFn(interaction);
 		dirtyFn();
 	};
-	const beginFx = (
+	const startFx = (
 		payload: GameWorkerProtocolSchema.BoardItem & {
-			gestureId: number;
-			boardEpoch: number;
+			interactionId: number;
 		},
 		onCommitFn: () => boolean,
 	) =>
 		Effect.uninterruptibleMask((restoreFx) =>
 			Effect.gen(function* () {
-				if (payload.gestureId <= retiredThrough) return false;
-				if (gesture !== null)
+				if (payload.interactionId <= retiredThrough) return false;
+				if (interaction !== null)
 					return yield* Effect.fail({
-						code: "gesture-busy",
-						message: "Another gesture owns movement.",
+						code: "interaction-busy",
+						message: "Another interaction owns movement.",
 					} satisfies GameWorkerErrorSchema.Type);
-				if (
-					payload.boardEpoch !== readBoardEpochFn() ||
-					payload.location.space !== session.getSnapshotFn().currentSpace
-				)
-					return yield* Effect.fail({
-						code: "retired-view",
-						message: "The drag belongs to a retired Board.",
-					} satisfies GameWorkerErrorSchema.Type);
-				const value: Gesture = {
-					id: payload.gestureId,
-					boardEpoch: payload.boardEpoch,
+				const value: Interaction = {
+					id: payload.interactionId,
 					source: payload,
 					hold: null,
 					target: null,
 					targetRevision: 0,
 					invalidated: null,
 				};
-				gesture = value;
+				interaction = value;
 				const hold = yield* restoreFx(
 					session.runFx(
 						protectGameWorkerCommitFx(
@@ -160,11 +137,11 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 				value.hold = hold;
 				if (
 					hold === null ||
-					gesture !== value ||
+					interaction !== value ||
 					value.invalidated !== null ||
 					value.id <= retiredThrough
 				) {
-					if (gesture === value) gesture = null;
+					if (interaction === value) interaction = null;
 					yield* releaseFx(value);
 					dirtyFn();
 					return false;
@@ -173,47 +150,65 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 				return true;
 			}),
 		);
-	const setTargetFn = (payload: GameWorkerProtocolSchema.DragTarget) => {
-		if (gesture?.id !== payload.gestureId || gesture.invalidated !== null) return;
-		if (gesture.target !== null && payload.targetRevision <= gesture.targetRevision) return;
-		gesture.target = payload.target;
-		gesture.targetRevision = payload.targetRevision;
+	const setTargetFn = (payload: GameWorkerProtocolSchema.InteractionTarget) => {
+		if (interaction?.id !== payload.interactionId || interaction.invalidated !== null) return;
+		if (payload.targetRevision <= interaction.targetRevision) return;
+		interaction.target = payload.target;
+		interaction.targetRevision = payload.targetRevision;
 		dirtyFn();
 	};
-	const dropFx = (
-		gestureId: number,
-		target: GameWorkerProtocolSchema.DropTarget,
+	const executeFx = (
+		payload: GameWorkerProtocolSchema.InteractionExecution,
 		onCommitFn: () => boolean,
 	) =>
-		Effect.gen(function* () {
-			const value = gesture;
-			if (
-				value === null ||
-				value.id !== gestureId ||
-				value.invalidated !== null ||
-				value.hold === null
+		match(payload)
+			.with(
+				{
+					kind: P.union("semantic", "exact"),
+				},
+				(command) =>
+					session.runFx(protectGameWorkerCommitFx(dropItemFx(command), onCommitFn)),
 			)
-				return yield* Effect.fail({
-					code: "gesture-retired",
-					message: "The gesture no longer owns its source.",
-				} satisfies GameWorkerErrorSchema.Type);
-			const command = dropItemFx({
-				kind: "semantic",
-				source: value.source,
-				movementHoldId: value.hold.holdId,
-				target,
-			});
-			return yield* session.runFx(protectGameWorkerCommitFx(command, onCommitFn));
-		}).pipe(Effect.ensuring(cancelFx(gestureId)));
+			.with(
+				{
+					kind: "active",
+				},
+				({ interactionId, target }) =>
+					Effect.gen(function* () {
+						const value = interaction;
+						if (
+							value === null ||
+							value.id !== interactionId ||
+							value.invalidated !== null ||
+							value.hold === null
+						)
+							return yield* Effect.fail({
+								code: "interaction-retired",
+								message: "The interaction no longer owns its source.",
+							} satisfies GameWorkerErrorSchema.Type);
+						return yield* session.runFx(
+							protectGameWorkerCommitFx(
+								dropItemFx({
+									kind: "semantic",
+									source: value.source,
+									movementHoldId: value.hold.holdId,
+									target,
+								}),
+								onCommitFn,
+							),
+						);
+					}).pipe(Effect.ensuring(cancelFx(interactionId))),
+			)
+			.exhaustive();
 	const readAssistanceFn = (
 		runtime: RuntimeSchema.Type,
 		source: RuntimeSchema.Type["items"][number],
 	) => {
-		const clearItemIds: string[] = [];
-		if (runtime.simpleMode !== true)
+		const candidateItemIds: string[] = [];
+		if (runtime.simpleMode !== true || source.location.scope !== "board")
 			return {
 				enabled: false,
-				clearItemIds,
+				candidateItemIds,
 			};
 		const targets = new Set<string>();
 		for (const rule of source.item.interactions ?? []) {
@@ -227,7 +222,11 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 				targets.add(item.uid);
 		}
 		for (const item of runtime.items) {
-			if (item.location.scope !== "board" || item.location.space !== runtime.currentSpace)
+			if (
+				item.id === source.id ||
+				item.location.scope !== "board" ||
+				item.location.space !== source.location.space
+			)
 				continue;
 			const receivesTransport = item.item.interactions?.some(
 				(rule) =>
@@ -237,30 +236,29 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 						selector: rule.selector,
 					}),
 			);
-			if (item.id === source.id || targets.has(item.item.uid) || receivesTransport)
-				clearItemIds.push(item.id);
+			if (targets.has(item.item.uid) || receivesTransport) candidateItemIds.push(item.id);
 		}
 		return {
 			enabled: true,
-			clearItemIds,
+			candidateItemIds,
 		};
 	};
 	const readViewFx = (runtime: RuntimeSchema.Type) => {
 		// Capture the lease with the publication snapshot, before any projection can yield.
 		const value =
-			gesture === null
+			interaction === null
 				? null
 				: {
-						...gesture,
+						...interaction,
 					};
 		return Effect.gen(function* () {
 			if (value === null) return null;
 			if (value.invalidated !== null)
 				return {
-					gestureId: value.id,
+					interactionId: value.id,
 					state: "invalidated",
 					reason: value.invalidated,
-				} satisfies GameViewSchema.Drag;
+				} satisfies GameViewSchema.Interaction;
 			const source = runtime.items.find(
 				({ id, item }) => id === value.source.itemId && item.uid === value.source.itemUid,
 			);
@@ -279,22 +277,23 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 							Effect.provideService(GameConfigFx, config),
 						);
 			return {
-				gestureId: value.id,
+				interactionId: value.id,
 				state: "active",
+				sourceItemId: value.source.itemId,
 				targetRevision: value.targetRevision,
 				preview,
 				assistance: readAssistanceFn(runtime, source),
-			} satisfies GameViewSchema.Drag;
+			} satisfies GameViewSchema.Interaction;
 		});
 	};
 	const closeFx = Effect.sync(() => {
-		if (gesture !== null) cancelFn(gesture.id);
+		if (interaction !== null) cancelFn(interaction.id);
 	}).pipe(Effect.andThen(FiberSet.awaitEmpty(releases)));
 	return {
-		beginFx,
+		startFx,
 		cancelFn,
 		cancelFx,
-		dropFx,
+		executeFx,
 		setTargetFn,
 		followFn,
 		readViewFx,

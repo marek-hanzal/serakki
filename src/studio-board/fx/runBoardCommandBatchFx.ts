@@ -398,8 +398,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							location.position.y === y,
 					);
 					const result = yield* requestFx({
-						op: "item.drop",
+						op: "interaction.execute",
 						payload: {
+							kind: "exact",
 							source: {
 								itemId: source.itemId,
 								revision: source.revision,

@@ -43,7 +43,7 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 					},
 				},
 				detail: null,
-				drag: null,
+				interaction: null,
 				hints: [],
 			},
 			"reset",

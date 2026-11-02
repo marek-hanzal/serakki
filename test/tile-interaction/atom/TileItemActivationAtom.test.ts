@@ -64,7 +64,7 @@ const fixtureFn = () => {
 		fixture.publishViewFn({
 			board: value,
 			detail: null,
-			drag: null,
+			interaction: null,
 			hints: [],
 		});
 	publishFn(board());

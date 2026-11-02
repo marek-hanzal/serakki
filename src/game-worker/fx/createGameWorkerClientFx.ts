@@ -49,7 +49,7 @@ const isControlFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 			"request.cancel",
 			"playback.set",
 			"view.set",
-			"drag.cancel",
+			"interaction.cancel",
 			() => true,
 		)
 		.otherwise(() => false);
@@ -95,7 +95,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	let closing = false;
 	let ordinaryWaiters = 0;
 	let nextRequestId = 0;
-	let nextGestureId = 0;
+	let nextInteractionId = 0;
 	let nextWatchId = 0;
 	let viewRevision = 0;
 	let boardOwner = 0;
@@ -121,9 +121,9 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	let fatal: GameWorkerErrorSchema.Type | null = null;
 	let closeAttempt: Promise<void> | null = null;
 	let lastHostRequestId = -1;
-	let pendingDragTarget: GameWorkerProtocolSchema.DragTarget | null = null;
-	let dragTargetTimer: ReturnType<typeof setTimeout> | undefined;
-	let dragTargetSentAt = -Infinity;
+	let pendingInteractionTarget: GameWorkerProtocolSchema.InteractionTarget | null = null;
+	let interactionTargetTimer: ReturnType<typeof setTimeout> | undefined;
+	let interactionTargetSentAt = -Infinity;
 	const pending = new Map<number, PendingRequest>();
 	const viewListeners = new Set<() => void>();
 	const statusListeners = new Set<() => void>();
@@ -144,34 +144,34 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	const postFn = (message: GameWorkerProtocolSchema.Type) => {
 		if (active) transport.postMessage(message);
 	};
-	const clearDragTargetFn = () => {
-		if (dragTargetTimer !== undefined) clearTimeout(dragTargetTimer);
-		dragTargetTimer = undefined;
-		pendingDragTarget = null;
+	const clearInteractionTargetFn = () => {
+		if (interactionTargetTimer !== undefined) clearTimeout(interactionTargetTimer);
+		interactionTargetTimer = undefined;
+		pendingInteractionTarget = null;
 	};
-	const flushDragTargetFn = () => {
-		dragTargetTimer = undefined;
-		if (!active || pendingDragTarget === null) return;
-		const payload = pendingDragTarget;
-		pendingDragTarget = null;
-		dragTargetSentAt = performance.now();
+	const flushInteractionTargetFn = () => {
+		interactionTargetTimer = undefined;
+		if (!active || pendingInteractionTarget === null) return;
+		const payload = pendingInteractionTarget;
+		pendingInteractionTarget = null;
+		interactionTargetSentAt = performance.now();
 		postFn({
 			...header,
-			kind: "drag-target",
+			kind: "interaction-target",
 			payload,
 		});
 	};
-	const setDragTargetFn = (payload: GameWorkerProtocolSchema.DragTarget) => {
+	const setInteractionTargetFn = (payload: GameWorkerProtocolSchema.InteractionTarget) => {
 		if (!active || disposed) return;
 		if (
-			pendingDragTarget?.gestureId === payload.gestureId &&
-			pendingDragTarget.targetRevision >= payload.targetRevision
+			pendingInteractionTarget?.interactionId === payload.interactionId &&
+			pendingInteractionTarget.targetRevision >= payload.targetRevision
 		)
 			return;
-		pendingDragTarget = payload;
-		const remainingMs = 1000 / limits.maxViewHz - (performance.now() - dragTargetSentAt);
-		if (remainingMs <= 0) flushDragTargetFn();
-		else dragTargetTimer ??= setTimeout(flushDragTargetFn, remainingMs);
+		pendingInteractionTarget = payload;
+		const remainingMs = 1000 / limits.maxViewHz - (performance.now() - interactionTargetSentAt);
+		if (remainingMs <= 0) flushInteractionTargetFn();
+		else interactionTargetTimer ??= setTimeout(flushInteractionTargetFn, remainingMs);
 	};
 	const retireObserversFn = () => {
 		for (const observer of observers) observer.resolveFn("retired");
@@ -223,7 +223,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		if (!active) return;
 		active = false;
 		transport.terminate();
-		clearDragTargetFn();
+		clearInteractionTargetFn();
 		const error = normalizeGameWorkerErrorFn(cause, "outcome-unknown");
 		publishFatalFn(error);
 		const unresolved: GameWorkerErrorSchema.Type = {
@@ -351,11 +351,33 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			} satisfies GameWorkerErrorSchema.Type;
 		if (ordinary) ordinaryWaiters += 1;
 		try {
+			const completedInteractionId = match<GameWorkerProtocolSchema.Operation>(operation)
+				.with(
+					{
+						op: "interaction.execute",
+					},
+					({ payload }) =>
+						match(payload)
+							.with(
+								{
+									kind: "active",
+								},
+								({ interactionId }) => interactionId,
+							)
+							.otherwise(() => null),
+				)
+				.with(
+					{
+						op: "interaction.cancel",
+					},
+					({ payload }) => payload.interactionId,
+				)
+				.otherwise(() => null);
 			if (
-				(operation.op === "drag.drop" || operation.op === "drag.cancel") &&
-				pendingDragTarget?.gestureId === operation.payload.gestureId
+				completedInteractionId !== null &&
+				pendingInteractionTarget?.interactionId === completedInteractionId
 			)
-				clearDragTargetFn();
+				clearInteractionTargetFn();
 			const reply = await rawRequestFn(operation, signal);
 			if (reply.result.op !== operation.op) {
 				const error: GameWorkerErrorSchema.Type = {
@@ -412,7 +434,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			view: {
 				board: null,
 				detail: null,
-				drag: null,
+				interaction: null,
 				hints: [],
 			},
 		};
@@ -694,7 +716,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		if (disposed) return Promise.resolve();
 		if (closeAttempt !== null) return closeAttempt;
 		closing = true;
-		clearDragTargetFn();
+		clearInteractionTargetFn();
 		retireObserversFn();
 		closeAttempt = (async () => {
 			try {
@@ -774,7 +796,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		view: {
 			board: null,
 			detail: null,
-			drag: null,
+			interaction: null,
 			hints: [],
 		},
 	};
@@ -871,8 +893,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				},
 			};
 		},
-		allocateGestureIdFn: () => ++nextGestureId,
-		setDragTargetFn,
+		allocateInteractionIdFn: () => ++nextInteractionId,
+		setInteractionTargetFn,
 		setPauseReasonFn,
 		setSimulationModeFn: (nextMode) => {
 			if (mode === nextMode) return playbackPump ?? Promise.resolve();

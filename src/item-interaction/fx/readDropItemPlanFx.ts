@@ -49,7 +49,6 @@ export const readDropItemPlanFx = Effect.fn("readDropItemPlanFx")(function* ({
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	const { source: reference, target } = command;
-	if (target.kind === "unsupported") return rejectedFn(DropItemRejectedReason.UnsupportedTarget);
 	const sameLocation = isSameGridLocationFn({
 		left: reference.location,
 		right: target.location,
@@ -85,8 +84,7 @@ export const readDropItemPlanFx = Effect.fn("readDropItemPlanFx")(function* ({
 		!isSameGridLocationFn({
 			left: source.location,
 			right: reference.location,
-		}) ||
-		(command.kind === "semantic" && source.location.space !== runtime.currentSpace)
+		})
 	)
 		return rejectedFn(DropItemRejectedReason.StaleSource);
 	if (sameLocation)

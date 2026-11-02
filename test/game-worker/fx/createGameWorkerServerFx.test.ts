@@ -117,10 +117,13 @@ describe("createGameWorkerServerFx", () => {
 				throw new Error("Missing source.");
 			blocked = true;
 			const beginId = fixture.sendFn({
-				op: "drag.begin",
+				op: "interaction.start",
 				payload: {
-					gestureId: 1,
-					boardEpoch: board.value.value.board.boardEpoch,
+					interactionId: 1,
+					origin: {
+						kind: "board",
+						boardEpoch: board.value.value.board.boardEpoch,
+					},
 					source: {
 						itemId: spawn.value.itemId,
 						itemUid: spawn.value.itemUid,
@@ -141,9 +144,9 @@ describe("createGameWorkerServerFx", () => {
 				value: "too-late",
 			});
 			await fixture.requestFn({
-				op: "drag.cancel",
+				op: "interaction.cancel",
 				payload: {
-					gestureId: 1,
+					interactionId: 1,
 				},
 			});
 			blocked = false;
@@ -151,7 +154,7 @@ describe("createGameWorkerServerFx", () => {
 			expect((await fixture.replyFn(beginId)).outcome).toMatchObject({
 				kind: "ok",
 				result: {
-					op: "drag.begin",
+					op: "interaction.start",
 					value: {
 						accepted: false,
 					},

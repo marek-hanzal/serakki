@@ -23,28 +23,20 @@ export type DropItemCommand =
 	  };
 
 export namespace DropItemCommand {
-	export type SemanticTarget =
-		| {
-				readonly kind: "slot";
-				readonly location: BoardLocationSchema.Type;
-				readonly occupant: {
-					readonly itemId: IdSchema.Type;
-					readonly itemUid: IdSchema.Type;
-				} | null;
-		  }
-		| {
-				readonly kind: "unsupported";
-		  };
-	export type ExactTarget =
-		| {
-				readonly kind: "slot";
-				readonly location: BoardLocationSchema.Type;
-				readonly occupant: {
-					readonly itemId: IdSchema.Type;
-					readonly revision: RevisionSchema.Type;
-				} | null;
-		  }
-		| {
-				readonly kind: "unsupported";
-		  };
+	export type SemanticTarget = {
+		readonly kind: "slot";
+		readonly location: BoardLocationSchema.Type;
+		readonly occupant: {
+			readonly itemId: IdSchema.Type;
+			readonly itemUid: IdSchema.Type;
+		} | null;
+	};
+	export type ExactTarget = {
+		readonly kind: "slot";
+		readonly location: BoardLocationSchema.Type;
+		readonly occupant: {
+			readonly itemId: IdSchema.Type;
+			readonly revision: RevisionSchema.Type;
+		} | null;
+	};
 }

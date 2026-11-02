@@ -16,7 +16,7 @@ const sameActorFn = (left: GameViewSchema.Actor, right: GameViewSchema.Actor) =>
 // The admitted DTOs are acyclic finite data; nested Detail and environment have one deterministic projector.
 type Comparable =
 	| GameViewSchema.Detail
-	| GameViewSchema.Drag
+	| GameViewSchema.Interaction
 	| GameViewSchema.Environment
 	| GameViewSchema.NavigationNotice
 	| readonly GameViewSchema.Delivery[]
@@ -131,7 +131,7 @@ export const createGameViewFrameFn = ({
 			mode: "snapshot",
 			board: view.board,
 			detail: view.detail,
-			drag: view.drag,
+			interaction: view.interaction,
 		};
 	const board = boardChangeFn(previous.view.board, view.board);
 	return {
@@ -148,10 +148,10 @@ export const createGameViewFrameFn = ({
 			: {
 					detail: view.detail,
 				}),
-		...(sameValueFn(previous.view.drag, view.drag)
+		...(sameValueFn(previous.view.interaction, view.interaction)
 			? {}
 			: {
-					drag: view.drag,
+					interaction: view.interaction,
 				}),
 	};
 };

@@ -164,9 +164,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				Effect.gen(function* () {
 					if (target === null) {
 						return {
-							commandTarget: {
-								kind: "unsupported" as const,
-							},
+							commandTarget: null,
 							occupant: null,
 							stableKey: JSON.stringify([
 								"unsupported",
@@ -302,7 +300,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				renderDropFeedbackFx: Effect.fn("MainSurface.renderDropFeedbackFx")(
 					(
 						target: PixiSceneDropTarget | null,
-						kind: GameViewSchema.DragPreview["kind"] | null,
+						kind: GameViewSchema.InteractionPreview["kind"] | null,
 					) =>
 						Effect.gen(function* () {
 							const accepted =

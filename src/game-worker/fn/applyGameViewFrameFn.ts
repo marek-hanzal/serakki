@@ -44,7 +44,7 @@ export const applyGameViewFrameFn = ({
 					view: {
 						board: snapshot.board,
 						detail: snapshot.detail,
-						drag: snapshot.drag,
+						interaction: snapshot.interaction,
 						hints: snapshot.hints,
 					},
 				},
@@ -152,7 +152,10 @@ export const applyGameViewFrameFn = ({
 							board,
 							detail:
 								update.detail === undefined ? previous.view.detail : update.detail,
-							drag: update.drag === undefined ? previous.view.drag : update.drag,
+							interaction:
+								update.interaction === undefined
+									? previous.view.interaction
+									: update.interaction,
 							hints: update.hints,
 						},
 					},

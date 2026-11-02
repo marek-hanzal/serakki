@@ -407,7 +407,7 @@ const game = {
 				...snapshotControl.current.hints,
 			],
 			detail: null,
-			drag: null,
+			interaction: null,
 		},
 	}),
 	getFatalErrorFn: () => captureControl.fatalError,

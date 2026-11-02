@@ -55,13 +55,17 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 			if (Option.isSome(failure)) return;
 			game.reportCriticalFailureFn("game-runtime", cause);
 		});
-	const runDropFx = (gestureId: number, target: GameWorkerProtocolSchema.DropTarget) =>
+	const runDropFx = (
+		interactionId: number,
+		target: GameWorkerProtocolSchema.InteractionDestination,
+	) =>
 		requestGameWorkerFx({
 			game,
 			request: {
-				op: "drag.drop",
+				op: "interaction.execute",
 				payload: {
-					gestureId,
+					kind: "active",
+					interactionId,
 					target,
 				},
 			},
@@ -81,14 +85,14 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	return {
 		isPendingActorFx: dropPresentation.isPendingActorFx,
 		submitFx: Effect.fn("DropSubmission.submitFx")(
-			({ actor, commandTarget, gestureId, onReturnSettledFn, sourceItem }) =>
+			({ actor, commandTarget, interactionId, onReturnSettledFn, sourceItem }) =>
 				Effect.sync(() => {
 					if (closed) {
 						void game
 							.requestFn({
-								op: "drag.cancel",
+								op: "interaction.cancel",
 								payload: {
-									gestureId,
+									interactionId,
 								},
 							})
 							.catch(() => undefined);
@@ -164,7 +168,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 						}
 					};
 
-					const submissionFx = runDropFx(gestureId, commandTarget);
+					const submissionFx = runDropFx(interactionId, commandTarget);
 					void runPromiseFn(submissionFx.pipe(Effect.exit)).then((exit) => {
 						if (Exit.isFailure(exit)) retireFailedDropFn();
 						else finalizeResultFn(exit.value);

@@ -5,6 +5,7 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 export namespace readGameWorkerOriginErrorFn {
 	export interface Context {
 		readonly boardEpoch: number;
+		readonly currentSpace: string;
 		readonly detailWatchId: number | null;
 		readonly detailOwnerItemId: string | null;
 	}
@@ -27,7 +28,36 @@ export const readGameWorkerOriginErrorFn = ({
 			({ payload }) => ({
 				origin: payload.origin,
 				itemId: payload.item.itemId,
+				sourceSpace: null,
 			}),
+		)
+		.with(
+			{
+				op: "interaction.start",
+			},
+			({ payload }) => ({
+				origin: payload.origin,
+				itemId: payload.source.itemId,
+				sourceSpace: payload.source.location.space,
+			}),
+		)
+		.with(
+			{
+				op: "interaction.execute",
+			},
+			({ payload }) =>
+				match(payload)
+					.with(
+						{
+							kind: "semantic",
+						},
+						({ origin, source }) => ({
+							origin,
+							itemId: source.itemId,
+							sourceSpace: source.location.space,
+						}),
+					)
+					.otherwise(() => null),
 		)
 		.with(
 			{
@@ -44,6 +74,7 @@ export const readGameWorkerOriginErrorFn = ({
 			({ payload }) => ({
 				origin: payload.origin,
 				itemId: payload.ownerItemId,
+				sourceSpace: null,
 			}),
 		)
 		.otherwise(() => null);
@@ -53,7 +84,9 @@ export const readGameWorkerOriginErrorFn = ({
 			{
 				kind: "board",
 			},
-			({ boardEpoch }) => boardEpoch !== context.boardEpoch,
+			({ boardEpoch }) =>
+				boardEpoch !== context.boardEpoch ||
+				(action.sourceSpace !== null && action.sourceSpace !== context.currentSpace),
 		)
 		.with(
 			{

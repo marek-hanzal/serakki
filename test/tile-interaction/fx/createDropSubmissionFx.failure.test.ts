@@ -16,13 +16,13 @@ it("keeps overlapping drop settlements isolated when a later result precedes a r
 						Effect.as({
 							kind: "reject",
 							itemId: secondItem.id,
-							reason: "unsupported-target",
+							reason: "invalid-target",
 						}),
 					)
 				: Deferred.await(firstGate).pipe(
 						Effect.andThen(
 							Effect.fail({
-								code: "gesture-retired",
+								code: "interaction-retired",
 								message: "Retired",
 							}),
 						),
@@ -32,7 +32,7 @@ it("keeps overlapping drop settlements isolated when a later result precedes a r
 	if (secondActor === undefined) throw new Error("Missing second actor");
 	await mounted.beginGestureFn(1);
 	await mounted.beginGestureFn(2, secondItem);
-	for (const [gestureId, actor] of [
+	for (const [interactionId, actor] of [
 		[
 			1,
 			mounted.actor,
@@ -45,9 +45,11 @@ it("keeps overlapping drop settlements isolated when a later result precedes a r
 		Effect.runSync(
 			mounted.dropSubmission.submitFx({
 				actor,
-				gestureId,
+				interactionId,
 				commandTarget: {
-					kind: "unsupported",
+					kind: "slot",
+					location: actor.item.location,
+					occupant: null,
 				},
 				sourceItem: actor.item,
 				onReturnSettledFn: mounted.settleOriginGhost,

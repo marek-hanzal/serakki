@@ -8,7 +8,7 @@ import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorker
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 import { runGameWorkerOperationFx } from "~/game-worker/fx/runGameWorkerOperationFx";
 import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorkerPublicationFx";
-import { createGameWorkerDragFx } from "~/game-worker/fx/createGameWorkerDragFx";
+import { createGameWorkerInteractionFx } from "~/game-worker/fx/createGameWorkerInteractionFx";
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import type { GameSession } from "~/game-session/type/GameSession";
@@ -67,7 +67,7 @@ const controlFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 			"request.cancel",
 			"playback.set",
 			"view.set",
-			"drag.cancel",
+			"interaction.cancel",
 			() => true,
 		)
 		.otherwise(() => false);
@@ -144,7 +144,7 @@ const readLifecycleAdmissionFn = (
 					"session.close",
 					"session.fail",
 					"request.cancel",
-					"drag.cancel",
+					"interaction.cancel",
 					"save.flush",
 					() => true,
 				)
@@ -173,7 +173,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	let openReady = false;
 	let opening: PendingRequest | null = null;
 	let publication: Effect.Success<ReturnType<typeof createGameWorkerPublicationFx>> | null = null;
-	let drag: Effect.Success<ReturnType<typeof createGameWorkerDragFx>> | null = null;
+	let interaction: Effect.Success<ReturnType<typeof createGameWorkerInteractionFx>> | null = null;
 	let diagnostics: Effect.Success<ReturnType<typeof createGameWorkerDiagnosticsFx>> | null = null;
 	let lifecycle: GameWorkerProtocolSchema.Control["lifecycle"] = "prepared";
 	let activated = false;
@@ -491,7 +491,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						yield* Fiber.join(current.fiber);
 					}
 					if (fatalCaptureDone !== null) yield* Deferred.await(fatalCaptureDone);
-					yield* drag?.closeFx ?? Effect.void;
+					yield* interaction?.closeFx ?? Effect.void;
 					const previousWrite = lastCurrentWrite;
 					yield* activated && save === "flush"
 						? session.disposeFx
@@ -568,7 +568,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				session: created,
 				config,
 				readSessionFn,
-				readDragFx: (runtime) => drag?.readViewFx(runtime) ?? Effect.succeed(null),
+				readInteractionFx: (runtime) =>
+					interaction?.readViewFx(runtime) ?? Effect.succeed(null),
 				followFn: (transition) => {
 					const before = readControlFn().persistence.dirty;
 					if (transition.runtime !== transition.previousRuntime)
@@ -578,7 +579,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							...lastCurrentReceipt,
 							coveredSequence: transition.sequence,
 						};
-					drag?.followFn(transition.runtime);
+					interaction?.followFn(transition.runtime);
 					if (
 						before !== readControlFn().persistence.dirty ||
 						transition.runtime.cheats !== transition.previousRuntime?.cheats
@@ -600,10 +601,9 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						"projection-failed",
 					),
 			}).pipe(Scope.provide(ownerScope));
-			drag = yield* createGameWorkerDragFx({
+			interaction = yield* createGameWorkerInteractionFx({
 				session: created,
 				config,
-				readBoardEpochFn: publication.readBoardEpochFn,
 				dirtyFn: publication.dirtyFn,
 				failFn: (cause) => {
 					if (lifecycle !== "frozen") freezeFn(cause);
@@ -767,11 +767,11 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				)
 				.with(
 					{
-						op: "drag.cancel",
+						op: "interaction.cancel",
 					},
 					({ op, payload }) =>
 						Effect.gen(function* () {
-							yield* drag?.cancelFx(payload.gestureId) ?? Effect.void;
+							yield* interaction?.cancelFx(payload.interactionId) ?? Effect.void;
 							return {
 								op,
 								value: {},
@@ -780,7 +780,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				)
 				.with(
 					{
-						op: "drag.begin",
+						op: "interaction.start",
 					},
 					({ op, payload }) =>
 						Effect.gen(function* () {
@@ -788,13 +788,12 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 								op,
 								value: {
 									accepted:
-										drag === null
+										interaction === null
 											? false
-											: yield* drag.beginFx(
+											: yield* interaction.startFx(
 													{
 														...payload.source,
-														gestureId: payload.gestureId,
-														boardEpoch: payload.boardEpoch,
+														interactionId: payload.interactionId,
 													},
 													protectFn,
 												),
@@ -804,22 +803,18 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				)
 				.with(
 					{
-						op: "drag.drop",
+						op: "interaction.execute",
 					},
 					({ op, payload }) =>
 						Effect.gen(function* () {
-							if (drag === null)
+							if (interaction === null)
 								return yield* Effect.fail({
-									code: "gesture-retired",
-									message: "No gesture owns movement.",
+									code: "interaction-retired",
+									message: "The item interaction is unavailable.",
 								} satisfies GameWorkerErrorSchema.Type);
 							return {
 								op,
-								value: yield* drag.dropFx(
-									payload.gestureId,
-									payload.target,
-									protectFn,
-								),
+								value: yield* interaction.executeFx(payload, protectFn),
 							};
 						}),
 				)
@@ -1059,10 +1054,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			)
 			.with(
 				{
-					kind: "drag-target",
+					kind: "interaction-target",
 				},
 				({ payload }) => {
-					if (lifecycle === "active") drag?.setTargetFn(payload);
+					if (lifecycle === "active") interaction?.setTargetFn(payload);
 				},
 			)
 			.with(
@@ -1108,12 +1103,13 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						});
 						return;
 					}
-					if (publication !== null) {
+					if (publication !== null && session !== null) {
 						const detail = publication.readDetailFn();
 						const originError = readGameWorkerOriginErrorFn({
 							operation: message.operation,
 							context: {
 								boardEpoch: publication.readBoardEpochFn(),
+								currentSpace: session.getSnapshotFn().currentSpace,
 								detailWatchId: detail.watchId,
 								detailOwnerItemId: detail.ownerItemId,
 							},

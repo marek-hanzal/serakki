@@ -6,7 +6,7 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { createGameWorkerDragFx } from "~/game-worker/fx/createGameWorkerDragFx";
+import { createGameWorkerInteractionFx } from "~/game-worker/fx/createGameWorkerInteractionFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -39,11 +39,10 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 	);
 	const scope = Effect.runSync(Scope.make());
 	const failures: unknown[] = [];
-	const drag = await Effect.runPromise(
-		createGameWorkerDragFx({
+	const interaction = await Effect.runPromise(
+		createGameWorkerInteractionFx({
 			session,
 			config,
-			readBoardEpochFn: () => 4,
 			dirtyFn: () => undefined,
 			failFn: (cause) => failures.push(cause),
 		}).pipe(Scope.provide(scope)),
@@ -57,14 +56,13 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 			location: source.location,
 		};
 	};
-	const beginFn = (gestureId: number, itemUid = sourceFn().itemUid) =>
+	const beginFn = (interactionId: number, itemUid = sourceFn().itemUid) =>
 		Effect.runPromise(
-			drag.beginFx(
+			interaction.startFx(
 				{
 					...sourceFn(),
 					itemUid,
-					boardEpoch: 4,
-					gestureId,
+					interactionId,
 				},
 				() => true,
 			),
@@ -108,25 +106,34 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 		);
 	return {
 		session,
-		drag,
+		interaction,
 		failures,
 		sourceFn,
 		beginFn,
 		reviseFn,
 		disposeFn: async () => {
-			await Effect.runPromise(drag.closeFx);
+			await Effect.runPromise(interaction.closeFx);
 			await Effect.runPromise(Scope.close(scope, Exit.void));
 			await Effect.runPromise(session.disposeWithoutSaveFx);
 		},
 	};
 };
 
-describe("Worker gesture ownership", () => {
-	it("publishes Apply/Receive preview and assistance only for matching live participants", async () => {
+describe("Worker item interaction ownership", () => {
+	it("resolves candidates and direct intent in the source Space independently of the displayed Board", async () => {
 		const base = createJobTestConfig();
 		const fixture = await fixtureFn(
 			GameConfigSchema.parse({
 				...base,
+				start: {
+					...base.start,
+					currentSpaceUid: "remote",
+					initialSpaceUids: [
+						"home",
+						"remote",
+						"initial",
+					],
+				},
 				items: {
 					...base.items,
 					water: {
@@ -188,14 +195,44 @@ describe("Worker gesture ownership", () => {
 						location: locationFn(index + 1),
 					}),
 				);
+			await fixture.session.runFn(
+				spawnItemFx({
+					id: "offscreen-tool",
+					itemUid: "tool",
+					location: {
+						...locationFn(0),
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+					},
+				}),
+			);
 			await fixture.session.runFn(setSimpleModeFx(true));
 			expect(await fixture.beginFn(1)).toBe(true);
+			const held = fixture.session
+				.getSnapshotFn()
+				.items.find(({ id }) => id === "source")?.movementHoldId;
+			expect(held).toEqual(expect.any(String));
+			await fixture.session.runFn(
+				modifyRuntimeFx((runtime) =>
+					Effect.succeed([
+						undefined,
+						{
+							...runtime,
+							currentSpace: readSpaceInstanceIdFn({
+								spaceUid: "initial",
+							}),
+						},
+					] as const),
+				),
+			);
+			fixture.interaction.followFn(fixture.session.getSnapshotFn());
 			const target = fixture.session
 				.getSnapshotFn()
 				.items.find((item) => item.id === "forge");
 			if (target?.location.scope !== "board") throw new Error("Missing Receive target.");
-			fixture.drag.setTargetFn({
-				gestureId: 1,
+			fixture.interaction.setTargetFn({
+				interactionId: 1,
 				targetRevision: 1,
 				target: {
 					kind: "slot",
@@ -207,22 +244,53 @@ describe("Worker gesture ownership", () => {
 				},
 			});
 			const view = await Effect.runPromise(
-				fixture.drag.readViewFx(fixture.session.getSnapshotFn()),
+				fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
 			);
-			expect(GameViewSchema.shape.drag.parse(structuredClone(view))).toMatchObject({
+			expect(GameViewSchema.shape.interaction.parse(structuredClone(view))).toMatchObject({
 				state: "active",
 				preview: {
 					kind: "interaction",
 				},
 				assistance: {
 					enabled: true,
-					clearItemIds: [
-						"source",
+					candidateItemIds: [
 						"tool",
 						"forge",
 					],
 				},
 			});
+			await Effect.runPromise(fixture.interaction.cancelFx(1));
+			expect(
+				await Effect.runPromise(
+					fixture.interaction.executeFx(
+						{
+							kind: "semantic",
+							origin: {
+								kind: "tool",
+							},
+							source: fixture.sourceFn(),
+							target: {
+								kind: "slot",
+								location: locationFn(4),
+								occupant: null,
+							},
+						},
+						() => true,
+					),
+				),
+			).toMatchObject({
+				kind: "move",
+			});
+			expect(fixture.sourceFn().location).toEqual(locationFn(4));
+			expect(
+				fixture.session.getSnapshotFn().items.find(({ id }) => id === "source")
+					?.movementHoldId,
+			).toBeUndefined();
+			expect(
+				await Effect.runPromise(
+					fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
+				),
+			).toBeNull();
 		} finally {
 			await fixture.disposeFn();
 		}
@@ -237,16 +305,19 @@ describe("Worker gesture ownership", () => {
 			expect(held).toEqual(expect.any(String));
 			const oldRevision = fixture.session.getSnapshotFn().items[0].revision;
 			await fixture.reviseFn();
-			fixture.drag.followFn(fixture.session.getSnapshotFn());
+			fixture.interaction.followFn(fixture.session.getSnapshotFn());
 			expect(fixture.session.getSnapshotFn().items[0].revision).not.toBe(oldRevision);
 			expect(
 				await Effect.runPromise(
-					fixture.drag.dropFx(
-						2,
+					fixture.interaction.executeFx(
 						{
-							kind: "slot",
-							location: locationFn(1),
-							occupant: null,
+							kind: "active",
+							interactionId: 2,
+							target: {
+								kind: "slot",
+								location: locationFn(1),
+								occupant: null,
+							},
 						},
 						() => true,
 					),
@@ -257,22 +328,27 @@ describe("Worker gesture ownership", () => {
 			expect(fixture.sourceFn().location).toEqual(locationFn(1));
 			expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
 			const movedSequence = fixture.session.getTransitionSnapshotFn().sequence;
-			fixture.drag.cancelFn(2);
+			fixture.interaction.cancelFn(2);
 			expect(fixture.session.getTransitionSnapshotFn().sequence).toBe(movedSequence);
 			expect(await fixture.beginFn(3)).toBe(true);
 			expect(
 				await Effect.runPromise(
-					fixture.drag.dropFx(
-						3,
+					fixture.interaction.executeFx(
 						{
-							kind: "unsupported",
+							kind: "active",
+							interactionId: 3,
+							target: {
+								kind: "slot",
+								location: locationFn(100),
+								occupant: null,
+							},
 						},
 						() => true,
 					),
 				),
 			).toMatchObject({
 				kind: "reject",
-				reason: "unsupported-target",
+				reason: "invalid-target",
 			});
 			expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
 			expect(fixture.failures).toEqual([]);
@@ -299,23 +375,23 @@ describe("Worker gesture ownership", () => {
 			try {
 				expect(await fixture.beginFn(1)).toBe(true);
 				await fixture.reviseFn(x, itemUid);
-				fixture.drag.followFn(fixture.session.getSnapshotFn());
+				fixture.interaction.followFn(fixture.session.getSnapshotFn());
 				expect(
 					await Effect.runPromise(
-						fixture.drag.readViewFx(fixture.session.getSnapshotFn()),
+						fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
 					),
 				).toMatchObject({
-					gestureId: 1,
+					interactionId: 1,
 					state: "invalidated",
 					reason,
 				});
-				await Effect.runPromise(fixture.drag.closeFx);
+				await Effect.runPromise(fixture.interaction.closeFx);
 				expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
 				expect(await fixture.beginFn(2)).toBe(true);
 				const hold = fixture.session.getSnapshotFn().items[0].movementHoldId;
-				fixture.drag.cancelFn(1);
-				fixture.drag.setTargetFn({
-					gestureId: 2,
+				fixture.interaction.cancelFn(1);
+				fixture.interaction.setTargetFn({
+					interactionId: 2,
 					targetRevision: 3,
 					target: {
 						kind: "slot",
@@ -323,28 +399,48 @@ describe("Worker gesture ownership", () => {
 						occupant: null,
 					},
 				});
-				fixture.drag.setTargetFn({
-					gestureId: 2,
+				fixture.interaction.setTargetFn({
+					interactionId: 2,
 					targetRevision: 2,
-					target: {
-						kind: "unsupported",
-					},
+					target: null,
 				});
 				expect(
 					await Effect.runPromise(
-						fixture.drag.readViewFx(fixture.session.getSnapshotFn()),
+						fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
 					),
 				).toMatchObject({
-					gestureId: 2,
+					interactionId: 2,
 					targetRevision: 3,
 					preview: {
 						kind: "move",
 					},
 				});
+				fixture.interaction.setTargetFn({
+					interactionId: 2,
+					targetRevision: 4,
+					target: null,
+				});
+				fixture.interaction.setTargetFn({
+					interactionId: 2,
+					targetRevision: 3,
+					target: {
+						kind: "slot",
+						location: locationFn(3),
+						occupant: null,
+					},
+				});
+				expect(
+					await Effect.runPromise(
+						fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
+					),
+				).toMatchObject({
+					targetRevision: 4,
+					preview: null,
+				});
 				expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBe(hold);
 				const before = fixture.session.getTransitionSnapshotFn().sequence;
-				await Effect.runPromise(fixture.drag.closeFx);
-				await Effect.runPromise(fixture.drag.closeFx);
+				await Effect.runPromise(fixture.interaction.closeFx);
+				await Effect.runPromise(fixture.interaction.closeFx);
 				expect(fixture.session.getTransitionSnapshotFn().sequence).toBe(before + 1);
 				expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
 				expect(fixture.failures).toEqual([]);

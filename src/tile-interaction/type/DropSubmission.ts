@@ -7,8 +7,8 @@ export interface DropSubmission {
 	readonly isPendingActorFx: (actorId: string) => Effect.Effect<boolean, never, never>;
 	readonly submitFx: (request: {
 		readonly actor: PixiTileActor;
-		readonly gestureId: number;
-		readonly commandTarget: GameWorkerProtocolSchema.DropTarget;
+		readonly interactionId: number;
+		readonly commandTarget: GameWorkerProtocolSchema.InteractionDestination;
 		readonly onReturnSettledFn: () => void;
 		readonly sourceItem: TileActorItem;
 	}) => Effect.Effect<void, never, never>;

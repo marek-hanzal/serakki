@@ -45,7 +45,7 @@ const baseFn = (count = 1000): GameWorkerClient.View => ({
 	view: {
 		board: boardFn(count),
 		detail: createDetailProjectionFn("item", "actor:0"),
-		drag: null,
+		interaction: null,
 		hints: [],
 	},
 });
@@ -117,7 +117,7 @@ it("replaces a Board epoch and clears Detail explicitly without replaying cosmet
 			boardEpoch: 2,
 		},
 		detail: null,
-		drag: null,
+		interaction: null,
 		hints: [],
 	};
 	const frame = frameFn(previous, view, true);

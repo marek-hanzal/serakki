@@ -84,15 +84,16 @@ describe("main drag published previews", () => {
 		mounted.flushFrame();
 		expect(mounted.targets).toHaveLength(2);
 		mounted.publishDragFn({
-			gestureId: 1,
+			interactionId: 1,
 			state: "active",
+			sourceItemId: mounted.actor.item.id,
 			targetRevision: 1,
 			preview: {
 				kind: "interaction",
 			},
 			assistance: {
 				enabled: false,
-				clearItemIds: [],
+				candidateItemIds: [],
 			},
 		});
 		Effect.runSync(mounted.controller.requestRefreshFx);
@@ -105,7 +106,7 @@ describe("main drag published previews", () => {
 			}),
 		);
 		mounted.publishDragFn({
-			gestureId: 1,
+			interactionId: 1,
 			state: "invalidated",
 			reason: "source-moved",
 		});

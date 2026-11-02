@@ -40,8 +40,8 @@ export interface GameWorkerClient {
 	readonly observeDetailFn: (
 		target: GameWorkerProtocolSchema.DetailSelection,
 	) => GameWorkerClient.DetailWatch;
-	readonly allocateGestureIdFn: () => number;
-	readonly setDragTargetFn: (target: GameWorkerProtocolSchema.DragTarget) => void;
+	readonly allocateInteractionIdFn: () => number;
+	readonly setInteractionTargetFn: (target: GameWorkerProtocolSchema.InteractionTarget) => void;
 	readonly setPauseReasonFn: (
 		reason: GameWorkerClient.PauseReason,
 		paused: boolean,

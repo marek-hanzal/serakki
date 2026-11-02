@@ -14,7 +14,6 @@ import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineContr
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
@@ -42,7 +41,7 @@ export namespace runGameWorkerOperationFx {
 				| "request.cancel"
 				| "playback.set"
 				| "view.set"
-				| `drag.${string}`
+				| `interaction.${string}`
 				| `save.${string}`
 				| `diagnostics.${string}`;
 		}
@@ -704,22 +703,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 							domainTag: "SpaceNotFoundError",
 						} satisfies GameWorkerErrorSchema.Type),
 					),
-				),
-		)
-		.with(
-			{
-				op: "item.drop",
-			},
-			({ op, payload }) =>
-				dropItemFx({
-					kind: "exact",
-					source: payload.source,
-					target: payload.target,
-				}).pipe(
-					Effect.map((value) => ({
-						op,
-						value,
-					})),
 				),
 		)
 		.exhaustive();

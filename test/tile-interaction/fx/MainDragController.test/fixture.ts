@@ -27,7 +27,7 @@ import {
 
 interface DropRequest {
 	readonly source: GameWorkerProtocolSchema.BoardItem;
-	readonly target: GameWorkerProtocolSchema.DropTarget;
+	readonly target: GameWorkerProtocolSchema.InteractionDestination;
 }
 
 export const item: TileActorItem = testItem;
@@ -36,7 +36,7 @@ export const createItem = (id: string, x: number) => createTestItem(id, x);
 const previewState = vi.hoisted(
 	(): {
 		actorKinds: Map<string, "interaction" | "move" | "reject" | "swap">;
-		kind: GameViewSchema.DragPreview["kind"];
+		kind: GameViewSchema.InteractionPreview["kind"];
 		reads: number;
 		readsByActorId: Map<string, number>;
 	} => ({
@@ -206,8 +206,16 @@ export const mountController = ({
 		actors.set(targetItem.id, createDragActor(targetItem));
 		canonicalItems.set(targetItem.id, targetItem);
 	}
-	let currentCommandTarget: GameWorkerProtocolSchema.DropTarget = {
-		kind: "unsupported" as const,
+	let currentCommandTarget: GameWorkerProtocolSchema.InteractionDestination | null = {
+		kind: "slot",
+		location: {
+			...item.location,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		},
+		occupant: null,
 	};
 	let currentActorPose = {
 		layer: transientActorLayer,
@@ -234,21 +242,13 @@ export const mountController = ({
 			onPendingChangeFn: onPendingDropChange,
 		}),
 	);
-	const onDrop = vi.fn<(command: DropRequest) => Promise<DropItemResult>>(async (command) =>
-		command.target.kind === "slot"
-			? {
-					kind: "move",
-					itemId: command.source.itemId,
-					revision: "committed",
-					previousLocation: command.source.location,
-					location: command.target.location,
-				}
-			: {
-					kind: "reject",
-					itemId: command.source.itemId,
-					reason: "unsupported-target",
-				},
-	);
+	const onDrop = vi.fn<(command: DropRequest) => Promise<DropItemResult>>(async (command) => ({
+		kind: "move",
+		itemId: command.source.itemId,
+		revision: "committed",
+		previousLocation: command.source.location,
+		location: command.target.location,
+	}));
 	const runDropFx =
 		dropResultFx ?? ((command: DropRequest) => Effect.promise(() => onDrop(command)));
 	const keyboardTarget = new FakeKeyboardTarget();
@@ -331,22 +331,25 @@ export const mountController = ({
 		settleFx: (ghostActor) => Effect.sync(() => settleOriginGhost(ghostActor)),
 		clearFx: Effect.void,
 	} satisfies DragOriginGhosts;
-	let gestureId = 0;
-	let drag: GameViewSchema.Drag | null = null;
+	let interactionId = 0;
+	let drag: GameViewSchema.Interaction | null = null;
 	let sourceItemId = item.id;
 	const sourceByGesture = new Map<number, string>();
-	let assistance = {
+	let assistance: Extract<
+		GameViewSchema.Interaction,
+		{
+			state: "active";
+		}
+	>["assistance"] = {
 		enabled: false,
-		clearItemIds: [
-			item.id,
-		],
+		candidateItemIds: [],
 	};
 	const requests: GameWorkerProtocolSchema.Operation[] = [];
-	const targets: GameWorkerProtocolSchema.DragTarget[] = [];
+	const targets: GameWorkerProtocolSchema.InteractionTarget[] = [];
 	const publishPreviewFn = (kind = previewState.kind) => {
 		if (drag?.state !== "active") return;
 		drag.preview = match(kind)
-			.returnType<GameViewSchema.DragPreview>()
+			.returnType<GameViewSchema.InteractionPreview>()
 			.with("reject", (kind) => ({
 				kind,
 				reason: "occupied",
@@ -361,12 +364,13 @@ export const mountController = ({
 	};
 	const requestFn = (operation: GameWorkerProtocolSchema.Operation): Promise<unknown> => {
 		requests.push(operation);
-		if (operation.op === "drag.begin") {
+		if (operation.op === "interaction.start") {
 			sourceItemId = operation.payload.source.itemId;
-			sourceByGesture.set(operation.payload.gestureId, sourceItemId);
+			sourceByGesture.set(operation.payload.interactionId, sourceItemId);
 			drag = {
-				gestureId: operation.payload.gestureId,
+				interactionId: operation.payload.interactionId,
 				state: "active",
+				sourceItemId,
 				targetRevision: 0,
 				preview: null,
 				assistance,
@@ -379,8 +383,8 @@ export const mountController = ({
 				})
 			);
 		}
-		if (operation.op === "drag.cancel") {
-			if (drag?.gestureId === operation.payload.gestureId) {
+		if (operation.op === "interaction.cancel") {
+			if (drag?.interactionId === operation.payload.interactionId) {
 				drag = null;
 				gestureState.release(sourceItemId);
 			}
@@ -390,10 +394,11 @@ export const mountController = ({
 			removalState.remove(operation.payload);
 			return Effect.runPromise(removeResultFx ?? Effect.void);
 		}
-		if (operation.op === "drag.drop") {
+		if (operation.op === "interaction.execute" && operation.payload.kind === "active") {
 			const source =
-				canonicalItems.get(sourceByGesture.get(operation.payload.gestureId) ?? item.id) ??
-				item;
+				canonicalItems.get(
+					sourceByGesture.get(operation.payload.interactionId) ?? item.id,
+				) ?? item;
 			drag = null;
 			gestureState.release(sourceItemId);
 			return Effect.runPromise(
@@ -410,14 +415,14 @@ export const mountController = ({
 		return Promise.reject(new Error(`Unexpected request ${operation.op}`));
 	};
 	const game = {
-		allocateGestureIdFn: () => ++gestureId,
+		allocateInteractionIdFn: () => ++interactionId,
 		getViewFn: () => ({
 			view: {
 				board: {
 					boardEpoch: 1,
 					navigationNotice: null,
 				},
-				drag,
+				interaction: drag,
 			},
 		}),
 		getStatusFn: () => ({
@@ -426,12 +431,12 @@ export const mountController = ({
 			},
 		}),
 		requestFn,
-		setDragTargetFn: (target: GameWorkerProtocolSchema.DragTarget) => {
+		setInteractionTargetFn: (target: GameWorkerProtocolSchema.InteractionTarget) => {
 			targets.push(target);
-			if (drag?.state !== "active" || drag.gestureId !== target.gestureId) return;
+			if (drag?.state !== "active" || drag.interactionId !== target.interactionId) return;
 			drag.targetRevision = target.targetRevision;
 			previewState.reads += 1;
-			const id = target.target.kind === "slot" ? target.target.occupant?.itemId : undefined;
+			const id = target.target?.occupant?.itemId;
 			if (id !== undefined)
 				previewState.readsByActorId.set(id, (previewState.readsByActorId.get(id) ?? 0) + 1);
 			publishPreviewFn(
@@ -615,10 +620,13 @@ export const mountController = ({
 		requests,
 		beginGestureFn: (id: number, source = item) =>
 			requestFn({
-				op: "drag.begin",
+				op: "interaction.start",
 				payload: {
-					gestureId: id,
-					boardEpoch: 1,
+					interactionId: id,
+					origin: {
+						kind: "board",
+						boardEpoch: 1,
+					},
 					source: {
 						itemId: source.id,
 						itemUid: source.itemUid,
@@ -628,13 +636,13 @@ export const mountController = ({
 			}),
 		targets,
 		publishPreviewFn,
-		publishDragFn: (value: GameViewSchema.Drag | null) => {
+		publishDragFn: (value: GameViewSchema.Interaction | null) => {
 			drag = value;
 		},
-		setAssistance: (enabled: boolean, clearItemIds: string[]) => {
+		setAssistance: (enabled: boolean, candidateItemIds: string[]) => {
 			assistance = {
 				enabled,
-				clearItemIds,
+				candidateItemIds,
 			};
 			if (drag?.state === "active") drag.assistance = assistance;
 		},

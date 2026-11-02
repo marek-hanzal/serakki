@@ -476,9 +476,7 @@ describe("main surface", () => {
 			),
 		);
 		Effect.runSync(surface.redrawFx);
-		expect(Effect.runSync(surface.readTargetFactsFx(1, 1)).commandTarget.kind).toBe(
-			"unsupported",
-		);
+		expect(Effect.runSync(surface.readTargetFactsFx(1, 1)).commandTarget).toBeNull();
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 512 + 1)).target).toBeNull();
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
 		expect(

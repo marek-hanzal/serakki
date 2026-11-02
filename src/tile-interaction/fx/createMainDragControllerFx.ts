@@ -100,8 +100,8 @@ const readActivationIntentFn = (
 /**
  * Owns one main-scene pointer gesture from press through activation or drop release.
  *
- * Press-time identity anchors the gesture. The Worker owns exact movement holds, same-location
- * revision refresh and release validation; the scene retains only its gesture ID and pixel pose.
+ * Press-time identity anchors the gesture. The Worker owns the pending item interaction, movement hold and canonical validation;
+ * the scene retains its interaction ID and the local pointer/pixel state.
  * Geometry drives presentation only; the engine preview and command remain the authority for
  * every drop outcome. A submitted drop retains only its exact source actor and immediately
  * releases the scene-wide gesture slot.
@@ -125,7 +125,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	let activeDrag: ActiveDrag | null = null;
 	const assistance = yield* createMainDragAssistanceFx({
 		game,
-		readGestureIdFn: () => (activeDrag?.phase === "dragging" ? activeDrag.gestureId : null),
+		readInteractionIdFn: () =>
+			activeDrag?.phase === "dragging" ? activeDrag.interactionId : null,
 	});
 	const clearActiveDragFx = Effect.sync(() => {
 		const dragging = activeDrag?.phase === "dragging";
@@ -272,14 +273,14 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const cancelGestureFn = (drag: ActiveDrag) => {
-		if (drag.gestureId === null) return;
+		if (drag.interactionId === null) return;
 		// The Worker owns hold release even after this scene retires. Fatal transport failures
 		// are supervised by the session; a retired gesture is an ordinary cancellation result.
 		void game
 			.requestFn({
-				op: "drag.cancel",
+				op: "interaction.cancel",
 				payload: {
-					gestureId: drag.gestureId,
+					interactionId: drag.interactionId,
 				},
 			})
 			.catch(() => undefined);
@@ -397,13 +398,16 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				cancelDragFn(drag);
 				return;
 			}
-			drag.gestureId = game.allocateGestureIdFn();
+			drag.interactionId = game.allocateInteractionIdFn();
 			void game
 				.requestFn({
-					op: "drag.begin",
+					op: "interaction.start",
 					payload: {
-						gestureId: drag.gestureId,
-						boardEpoch: board.boardEpoch,
+						interactionId: drag.interactionId,
+						origin: {
+							kind: "board",
+							boardEpoch: board.boardEpoch,
+						},
 						source: {
 							itemId: sourceItem.id,
 							itemUid: sourceItem.itemUid,
@@ -438,9 +442,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		const facts = runSyncFn(surface.readTargetFactsFx(sample.x, sample.y));
 		const targetFacts: MainInteractionSurface.TargetFacts = isTargetMovingFn(facts)
 			? {
-					commandTarget: {
-						kind: "unsupported",
-					},
+					commandTarget: null,
 					occupant: null,
 					stableKey: `moving:${facts.stableKey}`,
 					target: null,
@@ -578,7 +580,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		}
 		try {
 			const targetFacts = runSyncFn(surface.readTargetFactsFx(point.x, point.y));
-			if (isTargetMovingFn(targetFacts)) {
+			if (isTargetMovingFn(targetFacts) || targetFacts.commandTarget === null) {
 				cancelDragFn(drag);
 				return;
 			}
@@ -590,7 +592,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					targetFacts,
 				}),
 			);
-			if (sourceItem === null || drag.gestureId === null) {
+			if (sourceItem === null || drag.interactionId === null) {
 				cancelDragFn(drag);
 				return;
 			}
@@ -599,7 +601,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			runSyncFn(
 				dropSubmission.submitFx({
 					actor: drag.actor,
-					gestureId: drag.gestureId,
+					interactionId: drag.interactionId,
 					commandTarget: targetFacts.commandTarget,
 					onReturnSettledFn: () => {
 						runSyncFn(dragOriginGhosts.settleFx(drag.actor));
@@ -786,7 +788,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						lastPointerX: point.x,
 						lastPointerY: point.y,
 						previewKind: null,
-						gestureId: null,
+						interactionId: null,
 						targetRevision: 0,
 						phase: "pressed",
 						sourceItem: actor.item,

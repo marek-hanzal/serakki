@@ -55,37 +55,47 @@ const originSchema = z.discriminatedUnion("kind", [
 		.strict(),
 	toolOriginSchema,
 ]);
-const strictTargetSchema = z.discriminatedUnion("kind", [
+const strictTargetSchema = z
+	.object({
+		kind: z.literal("slot"),
+		location: BoardLocationSchema,
+		occupant: itemRefSchema.nullable(),
+	})
+	.strict();
+const targetSchema = z
+	.object({
+		kind: z.literal("slot"),
+		location: BoardLocationSchema,
+		occupant: z
+			.object({
+				itemId: IdSchema,
+				itemUid: IdSchema,
+			})
+			.strict()
+			.nullable(),
+	})
+	.strict();
+const interactionExecutionSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
-			kind: z.literal("slot"),
-			location: BoardLocationSchema,
-			occupant: itemRefSchema.nullable(),
+			kind: z.literal("active"),
+			interactionId: counterSchema,
+			target: targetSchema,
 		})
 		.strict(),
 	z
 		.object({
-			kind: z.literal("unsupported"),
-		})
-		.strict(),
-]);
-const targetSchema = z.discriminatedUnion("kind", [
-	z
-		.object({
-			kind: z.literal("slot"),
-			location: BoardLocationSchema,
-			occupant: z
-				.object({
-					itemId: IdSchema,
-					itemUid: IdSchema,
-				})
-				.strict()
-				.nullable(),
+			kind: z.literal("semantic"),
+			origin: originSchema,
+			source: boardItemSchema,
+			target: targetSchema,
 		})
 		.strict(),
 	z
 		.object({
-			kind: z.literal("unsupported"),
+			kind: z.literal("exact"),
+			source: strictSourceSchema,
+			target: strictTargetSchema,
 		})
 		.strict(),
 ]);
@@ -512,11 +522,11 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("drag.begin"),
+			op: z.literal("interaction.start"),
 			payload: z
 				.object({
-					gestureId: counterSchema,
-					boardEpoch: counterSchema,
+					interactionId: counterSchema,
+					origin: originSchema,
 					source: boardItemSchema,
 				})
 				.strict(),
@@ -524,32 +534,16 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("drag.drop"),
-			payload: z
-				.object({
-					gestureId: counterSchema,
-					target: targetSchema,
-				})
-				.strict(),
+			op: z.literal("interaction.execute"),
+			payload: interactionExecutionSchema,
 		})
 		.strict(),
 	z
 		.object({
-			op: z.literal("drag.cancel"),
+			op: z.literal("interaction.cancel"),
 			payload: z
 				.object({
-					gestureId: counterSchema,
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("item.drop"),
-			payload: z
-				.object({
-					source: strictSourceSchema,
-					target: strictTargetSchema,
+					interactionId: counterSchema,
 				})
 				.strict(),
 		})
@@ -956,7 +950,7 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("drag.begin"),
+			op: z.literal("interaction.start"),
 			value: z
 				.object({
 					accepted: z.boolean(),
@@ -966,20 +960,14 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("drag.drop"),
+			op: z.literal("interaction.execute"),
 			value: DropItemResultSchema,
 		})
 		.strict(),
 	z
 		.object({
-			op: z.literal("drag.cancel"),
+			op: z.literal("interaction.cancel"),
 			value: emptySchema,
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("item.drop"),
-			value: DropItemResultSchema,
 		})
 		.strict(),
 	z
@@ -1110,7 +1098,7 @@ const frameSchema = z.discriminatedUnion("mode", [
 			mode: z.literal("snapshot"),
 			board: GameViewSchema.shape.board,
 			detail: GameViewSchema.shape.detail,
-			drag: GameViewSchema.shape.drag,
+			interaction: GameViewSchema.shape.interaction,
 		})
 		.strict(),
 	z
@@ -1120,15 +1108,15 @@ const frameSchema = z.discriminatedUnion("mode", [
 			basePublicationId: counterSchema,
 			board: boardPatchSchema.nullable().optional(),
 			detail: GameViewSchema.shape.detail.optional(),
-			drag: GameViewSchema.shape.drag.optional(),
+			interaction: GameViewSchema.shape.interaction.optional(),
 		})
 		.strict(),
 ]);
-const dragTargetSchema = z
+const interactionTargetSchema = z
 	.object({
-		gestureId: counterSchema,
+		interactionId: counterSchema,
 		targetRevision: counterSchema,
-		target: targetSchema,
+		target: targetSchema.nullable(),
 	})
 	.strict();
 const hostSaveSchema = z
@@ -1215,8 +1203,8 @@ export const GameWorkerProtocolSchema = z
 		z
 			.object({
 				...headerFields,
-				kind: z.literal("drag-target"),
-				payload: dragTargetSchema,
+				kind: z.literal("interaction-target"),
+				payload: interactionTargetSchema,
 			})
 			.strict(),
 		z
@@ -1281,9 +1269,10 @@ export namespace GameWorkerProtocolSchema {
 	export type ViewSelection = z.infer<typeof viewSelectionSchema>;
 	export type DetailSelection = z.infer<typeof detailSelectionSchema>;
 	export type Origin = z.infer<typeof originSchema>;
-	export type DropTarget = z.infer<typeof targetSchema>;
+	export type InteractionDestination = z.infer<typeof targetSchema>;
 	export type BoardItem = z.infer<typeof boardItemSchema>;
-	export type DragTarget = z.infer<typeof dragTargetSchema>;
+	export type InteractionTarget = z.infer<typeof interactionTargetSchema>;
+	export type InteractionExecution = z.infer<typeof interactionExecutionSchema>;
 	export type Frame = z.infer<typeof frameSchema>;
 	export type BoardPatch = z.infer<typeof boardPatchSchema>;
 	export type SaveReceipt = z.infer<typeof saveReceiptSchema>;

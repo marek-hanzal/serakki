@@ -193,8 +193,9 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		};
 		expect(
 			await client.requestFn({
-				op: "item.drop",
+				op: "interaction.execute",
 				payload: {
+					kind: "exact",
 					source: {
 						itemId: source.itemId,
 						revision: source.revision,
@@ -209,8 +210,9 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		});
 		expect(
 			await client.requestFn({
-				op: "item.drop",
+				op: "interaction.execute",
 				payload: {
+					kind: "exact",
 					source: {
 						itemId: liveSource.itemId,
 						revision: liveSource.revision,
@@ -254,10 +256,13 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		).toBe("accepted");
 		expect(
 			await client.requestFn({
-				op: "drag.begin",
+				op: "interaction.start",
 				payload: {
-					gestureId: 1,
-					boardEpoch: board.boardEpoch,
+					interactionId: 1,
+					origin: {
+						kind: "board",
+						boardEpoch: board.boardEpoch,
+					},
 					source: semanticFn(source),
 				},
 			}),
@@ -271,7 +276,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 			},
 		});
 		expect(client.getViewFn().view.detail?.counters[0].value).toBe(2);
-		const dropTarget: GameWorkerProtocolSchema.DropTarget = {
+		const dropTarget: GameWorkerProtocolSchema.InteractionDestination = {
 			kind: "slot",
 			location: target.location,
 			occupant: {
@@ -279,13 +284,13 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 				itemUid: target.itemUid,
 			},
 		};
-		client.setDragTargetFn({
-			gestureId: 1,
+		client.setInteractionTargetFn({
+			interactionId: 1,
 			targetRevision: 1,
 			target: dropTarget,
 		});
 		await vi.waitFor(() =>
-			expect(client.getViewFn().view.drag).toMatchObject({
+			expect(client.getViewFn().view.interaction).toMatchObject({
 				state: "active",
 				preview: {
 					kind: "swap",
@@ -294,9 +299,10 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		);
 		expect(
 			await client.requestFn({
-				op: "drag.drop",
+				op: "interaction.execute",
 				payload: {
-					gestureId: 1,
+					kind: "active",
+					interactionId: 1,
 					target: dropTarget,
 				},
 			}),
@@ -403,7 +409,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		expect(batchOperations.map(({ op }) => op)).toEqual([
 			"session.activate",
 			"studio.instances",
-			"item.drop",
+			"interaction.execute",
 		]);
 		const moved = await client.requestFn({
 			op: "studio.instances",
@@ -420,6 +426,46 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		expect(
 			moved.value.instances.find(({ itemId }) => itemId === target.itemId)?.location,
 		).toEqual(target.location);
+		closeBoardFn();
+		closeBoardFn = undefined;
+		await vi.waitFor(() => expect(client.getViewFn().view.board).toBeNull());
+		const destination = {
+			kind: "slot" as const,
+			location: {
+				...source.location,
+				position: {
+					x: 4,
+					y: 0,
+				},
+			},
+			occupant: null,
+		};
+		expect(
+			await client.requestFn({
+				op: "interaction.execute",
+				payload: {
+					kind: "semantic",
+					origin: {
+						kind: "tool",
+					},
+					source: semanticFn(source),
+					target: destination,
+				},
+			}),
+		).toMatchObject({
+			kind: "move",
+			location: destination.location,
+		});
+		expect(client.getViewFn().view.interaction).toBeNull();
+		const direct = await client.requestFn({
+			op: "studio.instances",
+			payload: {
+				itemIds: [
+					source.itemId,
+				],
+			},
+		});
+		expect(direct.value.instances[0]?.location).toEqual(destination.location);
 	} finally {
 		watch?.closeFn();
 		closeBoardFn?.();

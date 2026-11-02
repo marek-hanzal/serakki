@@ -15,7 +15,7 @@ export namespace MainInteractionSurface {
 	}
 
 	export interface TargetFacts {
-		readonly commandTarget: GameWorkerProtocolSchema.DropTarget;
+		readonly commandTarget: GameWorkerProtocolSchema.InteractionDestination | null;
 		readonly occupant: TileActorItem | null;
 		readonly stableKey: string;
 		readonly target: DropTarget | null;
@@ -40,6 +40,6 @@ export interface MainInteractionSurface {
 	) => Effect.Effect<MainInteractionSurface.TargetFacts, never, never>;
 	readonly renderDropFeedbackFx: (
 		target: MainInteractionSurface.DropTarget | null,
-		kind: GameViewSchema.DragPreview["kind"] | null,
+		kind: GameViewSchema.InteractionPreview["kind"] | null,
 	) => Effect.Effect<void, never, never>;
 }

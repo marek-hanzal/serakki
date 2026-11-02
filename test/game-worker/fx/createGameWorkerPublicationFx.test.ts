@@ -122,7 +122,7 @@ describe("Worker publication credit", () => {
 						entrySeen: false,
 						cheats: runtime.cheats,
 					}),
-					readDragFx: () => Effect.succeed(null),
+					readInteractionFx: () => Effect.succeed(null),
 					followFn: () => undefined,
 					postFrameFn: (frame) => frames.push(structuredClone(frame)),
 					failFn: (cause) => {

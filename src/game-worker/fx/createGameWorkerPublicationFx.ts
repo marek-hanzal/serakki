@@ -23,7 +23,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	session,
 	config,
 	readSessionFn,
-	readDragFx,
+	readInteractionFx,
 	followFn,
 	postFrameFn,
 	failFn,
@@ -31,9 +31,9 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	readonly session: GameSession;
 	readonly config: GameConfig;
 	readonly readSessionFn: (runtime: RuntimeSchema.Type) => GameWorkerProtocolSchema.Session;
-	readonly readDragFx: (
+	readonly readInteractionFx: (
 		runtime: RuntimeSchema.Type,
-	) => Effect.Effect<GameViewSchema.Drag | null, unknown>;
+	) => Effect.Effect<GameViewSchema.Interaction | null, unknown>;
 	readonly followFn: (transition: CommittedTransitionSchema.Type) => void;
 	readonly postFrameFn: (frame: GameWorkerProtocolSchema.Frame) => void;
 	readonly failFn: (cause: unknown) => void;
@@ -186,7 +186,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const capturedNavigationNotice = navigationNotice;
 			const shouldReset = reset;
 			const sessionView = readSessionFn(snapshot.runtime);
-			const dragFx = readDragFx(snapshot.runtime);
+			const interactionFx = readInteractionFx(snapshot.runtime);
 			facts = [];
 			reset = false;
 			dirty = false;
@@ -207,7 +207,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 							subject: selectedSubject,
 						})
 					: null;
-			const drag = yield* dragFx;
+			const interaction = yield* interactionFx;
 			if (stopped) break;
 			if (selection !== selected) {
 				dirty = true;
@@ -240,7 +240,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const view = {
 				board,
 				detail,
-				drag,
+				interaction,
 				hints,
 			};
 			const frame = createGameViewFrameFn({

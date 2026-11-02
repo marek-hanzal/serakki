@@ -328,11 +328,12 @@ const detailSchema = z
 	})
 	.strict();
 
-const dragSchema = z.discriminatedUnion("state", [
+const interactionSchema = z.discriminatedUnion("state", [
 	z
 		.object({
-			gestureId: NonNegativeIntegerSchema,
+			interactionId: NonNegativeIntegerSchema,
 			state: z.literal("active"),
+			sourceItemId: IdSchema,
 			targetRevision: NonNegativeIntegerSchema,
 			preview: z
 				.union([
@@ -355,7 +356,6 @@ const dragSchema = z.discriminatedUnion("state", [
 						.object({
 							kind: z.literal("reject"),
 							reason: z.enum([
-								"unsupported-target",
 								"occupied",
 								"blocked",
 								"stale-source",
@@ -370,19 +370,18 @@ const dragSchema = z.discriminatedUnion("state", [
 			assistance: z
 				.object({
 					enabled: z.boolean(),
-					clearItemIds: z.array(IdSchema),
+					candidateItemIds: z.array(IdSchema),
 				})
 				.strict(),
 		})
 		.strict(),
 	z
 		.object({
-			gestureId: NonNegativeIntegerSchema,
+			interactionId: NonNegativeIntegerSchema,
 			state: z.literal("invalidated"),
 			reason: z.enum([
 				"source-unavailable",
 				"source-moved",
-				"board-retired",
 			]),
 		})
 		.strict(),
@@ -512,7 +511,7 @@ export const GameViewSchema = z
 	.object({
 		board: boardSchema.nullable(),
 		detail: detailSchema.nullable(),
-		drag: dragSchema.nullable(),
+		interaction: interactionSchema.nullable(),
 		hints: z.array(hintSchema).max(128),
 	})
 	.strict()
@@ -535,10 +534,10 @@ export namespace GameViewSchema {
 	export type DetachedJob = z.infer<typeof detachedJobSchema>;
 	export type Reaction = z.infer<typeof reactionSchema>;
 	export type ReactionInput = z.infer<typeof reactionInputSchema>;
-	export type Drag = z.infer<typeof dragSchema>;
-	export type DragPreview = NonNullable<
+	export type Interaction = z.infer<typeof interactionSchema>;
+	export type InteractionPreview = NonNullable<
 		Extract<
-			Drag,
+			Interaction,
 			{
 				state: "active";
 			}

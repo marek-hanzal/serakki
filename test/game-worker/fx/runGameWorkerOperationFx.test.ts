@@ -30,6 +30,9 @@ const disabled = executionFn("production:disabled");
 type RequestContext = runGameWorkerOperationFx.Context & readGameWorkerOriginErrorFn.Context;
 const context: RequestContext = {
 	boardEpoch: 7,
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	detailWatchId: 9,
 	detailOwnerItemId: ownerItemId,
 	manual: true,
