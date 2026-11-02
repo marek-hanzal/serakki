@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Tags } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { GroupMembers } from "~/item-authoring/ui/GroupMembers";
+import { Status } from "~/ui/ui/Status";
 
 /** Explores the saved definition memberships without inventing runtime identities. */
 export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
@@ -13,12 +15,14 @@ export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 		selectedGroup !== undefined && groups.includes(selectedGroup) ? selectedGroup : groups[0];
 	if (group === undefined)
 		return (
-			<p
-				className="text-sm text-muted"
-				data-ui="ItemGroupsDetail"
-			>
-				This Item does not belong to a group. Choose Edit to assign memberships.
-			</p>
+			<Status
+				dataUi="ItemGroupsDetail"
+				icon={Tags}
+				size="large"
+				variant="flat"
+				title="No groups yet"
+				description="Choose Edit to add this Item to a group and explore its members."
+			/>
 		);
 	return (
 		<div

@@ -66,7 +66,7 @@ export const ProductionLineDetail = ({
 				</div>
 			</div>
 			<div className="grid min-w-0 grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] gap-x-4">
-				<section className="min-w-0">
+				<section className="flex min-w-0 flex-col">
 					<h4 className="flex items-center gap-1 border-b border-line pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
 						Inputs
 						<StudioInfoTooltip
@@ -79,7 +79,7 @@ export const ProductionLineDetail = ({
 							}
 						/>
 					</h4>
-					<div className="pt-3">
+					<div className="flex flex-1 flex-col pt-3">
 						<ProductionLineInputs
 							input={line.input}
 							ownerItem={item}

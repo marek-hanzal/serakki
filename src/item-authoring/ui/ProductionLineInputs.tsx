@@ -6,8 +6,9 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
-import { Gauge } from "lucide-react";
+import { Gauge, PackageOpen } from "lucide-react";
 import { match } from "ts-pattern";
+import { Status } from "~/ui/ui/Status";
 
 const InputRowClassName =
 	"flex min-w-0 items-center justify-between gap-4 border-l-2 border-accent text-sm";
@@ -94,23 +95,27 @@ const CounterInput = ({
 
 /** Presents material ownership and Counter payments as distinct authored requirements. */
 export const ProductionLineInputs = ({
-	emptyLabel,
 	input,
 	ownerItem,
 	selfItemUid,
 }: {
-	readonly emptyLabel?: string;
 	readonly input: readonly LineInputSchema.Type[];
 	readonly selfItemUid?: string | null;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 }) => {
 	return (
 		<section
-			className="min-w-0"
+			className="flex min-w-0 flex-1 flex-col"
 			data-ui="StudioProductionLineInputs"
 		>
 			{input.length === 0 ? (
-				<p className="py-3 text-sm text-muted">{emptyLabel ?? "No inputs"}</p>
+				<Status
+					icon={PackageOpen}
+					size="large"
+					variant="flat"
+					title="No inputs needed"
+					description="This Line doesn’t need any materials or Counter payments."
+				/>
 			) : (
 				<div className="flex flex-col gap-3">
 					{input.map((entry, index) =>
