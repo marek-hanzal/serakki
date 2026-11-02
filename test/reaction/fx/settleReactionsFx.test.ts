@@ -17,15 +17,106 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { constantConditions } from "~test/condition/support/constantConditions";
+import {
+	constantConditions,
+	constantLineConditions,
+	constantOutcomeConditions,
+} from "~test/condition/support/constantConditions";
 import {
 	addRuntimeItemFx,
 	conditionFn,
 	createReactionConfigFn,
 	locationFn,
+	outcomeTableFn,
 	setCounterFn,
 	valueFn,
 } from "./settleReactionsFx.test/fixture";
+
+// Later Outcomes must see earlier acknowledgements, including the terminal removal snapshot.
+it("acknowledges a no-op before the next Reaction removes its owner", () => {
+	const config = createReactionConfigFn({
+		source: {
+			lines: [
+				{
+					uid: "ack",
+					title: "Acknowledge",
+					...constantLineConditions,
+					input: [],
+				},
+				{
+					uid: "retire",
+					title: "Retire",
+					...constantLineConditions,
+					input: [],
+					outcome: outcomeTableFn([
+						{
+							type: "remove",
+							...constantOutcomeConditions,
+						},
+					]),
+				},
+			],
+			reactions: [
+				"ack",
+				"retire",
+			].map((uid) => ({
+				uid,
+				title: uid,
+				conditionUid: "condition:always",
+				lines: [
+					{
+						lineUid: uid,
+						weight: 1,
+					},
+				],
+			})),
+		},
+	});
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "owner",
+				itemUid: "source",
+				location: locationFn(0),
+			});
+			const seed = yield* readRuntimeFx();
+			const settled = yield* settleReactionsFx(seed);
+			expect(settled.attempts).toBe(2);
+			expect(settled.runtime.items).toEqual([]);
+			const removed = projectCommittedEngineFactsFn({
+				previousRuntime: seed,
+				runtime: settled.runtime,
+				facts: settled.facts,
+			}).find((event) => event.type === "item:removed");
+			expect(removed?.snapshot.reactions).toEqual({
+				ack: {
+					status: "fired",
+					sequence: 1,
+				},
+				retire: {
+					status: "waiting",
+					sequence: 2,
+				},
+			});
+			expect(removed?.snapshot.reactionSequence).toBe(2);
+			expect(seed.items[0]?.reactions).toEqual({
+				ack: {
+					status: "armed",
+					sequence: 0,
+				},
+				retire: {
+					status: "armed",
+					sequence: 0,
+				},
+			});
+			expect(seed.items[0]?.reactionSequence).toBeUndefined();
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
 
 // Protect exact instance edges and saved observation history; evaluator primitive semantics already have their own proofs.
 it("observes directional Pattern changes per instance, rearms on false and never replays saved active reactions", () => {

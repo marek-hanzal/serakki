@@ -121,69 +121,53 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 		.exhaustive();
 });
 
-const replaceOwnerStatesFn = (
-	runtime: RuntimeSchema.Type,
-	identity: Identity,
-	states: Record<string, ReactionStateSchema.Type>,
-	sequence: number,
-): RuntimeSchema.Type =>
-	match(identity)
-		.with(
-			{
-				type: "item",
-			},
-			({ itemId, itemUid }) => ({
-				...runtime,
-				items: runtime.items.map((item) =>
-					item.id !== itemId || item.item.uid !== itemUid
-						? item
-						: {
-								...item,
-								reactions: states,
-								reactionSequence: sequence,
-							},
-				),
-			}),
-		)
-		.with(
-			{
-				type: "space",
-			},
-			({ space, generation }) => {
-				const state = runtime.spaceExecutionByInstance?.[space];
-				return state?.generation !== generation
-					? runtime
-					: {
-							...runtime,
-							spaceExecutionByInstance: {
-								...runtime.spaceExecutionByInstance,
-								[space]: {
-									...state,
-									reactions: states,
-									reactionSequence: sequence,
-								},
-							},
-						};
-			},
-		)
-		.exhaustive();
+/** A reset/replaced form cannot receive the acknowledgement of its predecessor's attempt. */
+const markStatesFn = (
+	states: Readonly<Record<string, ReactionStateSchema.Type>> | undefined,
+	activation: Activation,
+	status: "fired" | "faulted",
+) => {
+	const state = states?.[activation.reactionUid];
+	if (state?.status !== "waiting" || state.sequence !== activation.sequence) return undefined;
+	return {
+		...states,
+		[activation.reactionUid]: {
+			...state,
+			status,
+		},
+	};
+};
 
-const readActivationStateFn = (runtime: RuntimeSchema.Type, activation: Activation) =>
+const markActivationFn = (
+	runtime: RuntimeSchema.Type,
+	activation: Activation,
+	status: "fired" | "faulted",
+): RuntimeSchema.Type =>
 	match(activation.owner)
 		.with(
 			{
 				type: "item",
 			},
 			({ itemId, itemUid }) => {
-				const item = runtime.items.find(
+				const index = runtime.items.findIndex(
 					(item) => item.id === itemId && item.item.uid === itemUid,
 				);
-				return item === undefined
-					? undefined
-					: {
-							states: item.reactions,
-							sequence: item.reactionSequence ?? 0,
-						};
+				const item = runtime.items[index];
+				if (item === undefined) return runtime;
+				const states = markStatesFn(item.reactions, activation, status);
+				if (states === undefined) return runtime;
+				// Keep acknowledgement visible to the next Outcome's terminal Item snapshot.
+				// A native copy avoids another predicate pass over the world for every acknowledgement.
+				const items = runtime.items.slice();
+				items[index] = {
+					...item,
+					reactions: states,
+					reactionSequence: item.reactionSequence ?? 0,
+				};
+				return {
+					...runtime,
+					items,
+				};
 			},
 		)
 		.with(
@@ -192,43 +176,23 @@ const readActivationStateFn = (runtime: RuntimeSchema.Type, activation: Activati
 			},
 			({ space, generation }) => {
 				const state = runtime.spaceExecutionByInstance?.[space];
-				return state?.generation !== generation
-					? undefined
-					: {
-							states: state.reactions,
-							sequence: state.reactionSequence ?? 0,
-						};
+				if (state?.generation !== generation) return runtime;
+				const states = markStatesFn(state.reactions, activation, status);
+				if (states === undefined) return runtime;
+				return {
+					...runtime,
+					spaceExecutionByInstance: {
+						...runtime.spaceExecutionByInstance,
+						[space]: {
+							...state,
+							reactions: states,
+							reactionSequence: state.reactionSequence ?? 0,
+						},
+					},
+				};
 			},
 		)
 		.exhaustive();
-
-/** A reset/replaced form cannot receive the acknowledgement of its predecessor's attempt. */
-const markActivationFn = (
-	runtime: RuntimeSchema.Type,
-	activation: Activation,
-	status: "fired" | "faulted",
-): RuntimeSchema.Type => {
-	const owner = readActivationStateFn(runtime, activation);
-	const state = owner?.states?.[activation.reactionUid];
-	if (
-		owner === undefined ||
-		state?.status !== "waiting" ||
-		state.sequence !== activation.sequence
-	)
-		return runtime;
-	return replaceOwnerStatesFn(
-		runtime,
-		activation.owner,
-		{
-			...owner.states,
-			[activation.reactionUid]: {
-				...state,
-				status,
-			},
-		},
-		owner.sequence,
-	);
-};
 
 /** Cohort assembly is separate from activation observation; both use the same pinned world. */
 const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
