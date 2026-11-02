@@ -24,25 +24,48 @@ const itemRefSchema = z
 		revision: RevisionSchema,
 	})
 	.strict();
-const sourceSchema = itemRefSchema.extend({
+const strictSourceSchema = itemRefSchema.extend({
 	location: BoardLocationSchema,
 });
+const boardItemSchema = z
+	.object({
+		itemId: IdSchema,
+		itemUid: IdSchema,
+		location: BoardLocationSchema,
+	})
+	.strict();
+const boardOriginSchema = z
+	.object({
+		kind: z.literal("board"),
+		boardEpoch: counterSchema,
+	})
+	.strict();
+const toolOriginSchema = z
+	.object({
+		kind: z.literal("tool"),
+	})
+	.strict();
 const originSchema = z.discriminatedUnion("kind", [
-	z
-		.object({
-			kind: z.literal("board"),
-			boardEpoch: counterSchema,
-		})
-		.strict(),
+	boardOriginSchema,
 	z
 		.object({
 			kind: z.literal("detail"),
 			watchId: counterSchema,
 		})
 		.strict(),
+	toolOriginSchema,
+]);
+const strictTargetSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
-			kind: z.literal("tool"),
+			kind: z.literal("slot"),
+			location: BoardLocationSchema,
+			occupant: itemRefSchema.nullable(),
+		})
+		.strict(),
+	z
+		.object({
+			kind: z.literal("unsupported"),
 		})
 		.strict(),
 ]);
@@ -51,7 +74,13 @@ const targetSchema = z.discriminatedUnion("kind", [
 		.object({
 			kind: z.literal("slot"),
 			location: BoardLocationSchema,
-			occupant: itemRefSchema.nullable(),
+			occupant: z
+				.object({
+					itemId: IdSchema,
+					itemUid: IdSchema,
+				})
+				.strict()
+				.nullable(),
 		})
 		.strict(),
 	z
@@ -310,7 +339,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			payload: z
 				.object({
 					origin: originSchema,
-					item: itemRefSchema,
+					item: boardItemSchema,
 					intent: z.enum([
 						"primary",
 						"fill-queue",
@@ -444,7 +473,20 @@ const operationSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("cheat.removeItem"),
-			payload: itemRefSchema,
+			payload: z.union([
+				z
+					.object({
+						origin: boardOriginSchema,
+						item: boardItemSchema,
+					})
+					.strict(),
+				z
+					.object({
+						origin: toolOriginSchema,
+						item: itemRefSchema,
+					})
+					.strict(),
+			]),
 		})
 		.strict(),
 	z
@@ -475,7 +517,7 @@ const operationSchema = z.discriminatedUnion("op", [
 				.object({
 					gestureId: counterSchema,
 					boardEpoch: counterSchema,
-					source: sourceSchema,
+					source: boardItemSchema,
 				})
 				.strict(),
 		})
@@ -506,8 +548,8 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("item.drop"),
 			payload: z
 				.object({
-					source: sourceSchema,
-					target: targetSchema,
+					source: strictSourceSchema,
+					target: strictTargetSchema,
 				})
 				.strict(),
 		})
@@ -876,7 +918,7 @@ const resultSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("cheat.spawnItem"),
-			value: sourceSchema.extend({
+			value: strictSourceSchema.extend({
 				itemUid: IdSchema,
 			}),
 		})
@@ -1240,7 +1282,7 @@ export namespace GameWorkerProtocolSchema {
 	export type DetailSelection = z.infer<typeof detailSelectionSchema>;
 	export type Origin = z.infer<typeof originSchema>;
 	export type DropTarget = z.infer<typeof targetSchema>;
-	export type Source = z.infer<typeof sourceSchema>;
+	export type BoardItem = z.infer<typeof boardItemSchema>;
 	export type DragTarget = z.infer<typeof dragTargetSchema>;
 	export type Frame = z.infer<typeof frameSchema>;
 	export type BoardPatch = z.infer<typeof boardPatchSchema>;

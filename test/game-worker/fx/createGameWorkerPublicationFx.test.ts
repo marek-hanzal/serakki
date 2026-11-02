@@ -284,8 +284,13 @@ describe("Worker publication credit", () => {
 			await fixture.requestFn({
 				op: "cheat.removeItem",
 				payload: {
-					itemId: spawned.value.itemId,
-					revision: spawned.value.revision,
+					origin: {
+						kind: "tool",
+					},
+					item: {
+						itemId: spawned.value.itemId,
+						revision: spawned.value.revision,
+					},
 				},
 			});
 			await fixture.requestFn({

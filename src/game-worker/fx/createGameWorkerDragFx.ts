@@ -21,7 +21,7 @@ import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold"
 interface Gesture {
 	readonly id: number;
 	readonly boardEpoch: number;
-	readonly source: GameWorkerProtocolSchema.Source;
+	readonly source: GameWorkerProtocolSchema.BoardItem;
 	hold: ItemMovementHold | null;
 	target: GameWorkerProtocolSchema.DropTarget | null;
 	targetRevision: number;
@@ -69,8 +69,10 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 		Effect.sync(() => cancelFn(gestureId)).pipe(Effect.andThen(FiberSet.awaitEmpty(releases)));
 	const followFn = (runtime: RuntimeSchema.Type) => {
 		if (gesture === null || gesture.invalidated !== null) return;
-		const source = runtime.items.find(({ id }) => id === gesture?.source.itemId);
 		const selected = gesture;
+		const source = runtime.items.find(
+			({ id, item }) => id === selected.source.itemId && item.uid === selected.source.itemUid,
+		);
 		const reason = match({
 			epoch: selected.boardEpoch === readBoardEpochFn(),
 			source,
@@ -111,7 +113,7 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 		dirtyFn();
 	};
 	const beginFx = (
-		payload: GameWorkerProtocolSchema.Source & {
+		payload: GameWorkerProtocolSchema.BoardItem & {
 			gestureId: number;
 			boardEpoch: number;
 		},
@@ -148,7 +150,7 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 						protectGameWorkerCommitFx(
 							holdItemMovementFx({
 								itemId: payload.itemId,
-								revision: payload.revision,
+								itemUid: payload.itemUid,
 								location: payload.location,
 							}),
 							onCommitFn,
@@ -195,13 +197,9 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 					code: "gesture-retired",
 					message: "The gesture no longer owns its source.",
 				} satisfies GameWorkerErrorSchema.Type);
-			const source = session
-				.getSnapshotFn()
-				.items.find(({ id }) => id === value.source.itemId);
 			const command = dropItemFx({
-				sourceItemId: value.source.itemId,
-				sourceLocation: value.source.location,
-				sourceRevision: source?.revision ?? value.source.revision,
+				kind: "semantic",
+				source: value.source,
 				movementHoldId: value.hold.holdId,
 				target,
 			});
@@ -263,15 +261,16 @@ export const createGameWorkerDragFx = Effect.fn("createGameWorkerDragFx")(functi
 					state: "invalidated",
 					reason: value.invalidated,
 				} satisfies GameViewSchema.Drag;
-			const source = runtime.items.find(({ id }) => id === value.source.itemId);
+			const source = runtime.items.find(
+				({ id, item }) => id === value.source.itemId && item.uid === value.source.itemUid,
+			);
 			if (source === undefined) return null;
 			const preview =
 				value.target === null
 					? null
 					: yield* readDropItemPreviewFx({
-							sourceItemId: source.id,
-							sourceRevision: source.revision,
-							sourceLocation: value.source.location,
+							kind: "semantic",
+							source: value.source,
 							target: value.target,
 						}).pipe(
 							Effect.provideService(RuntimeFx, {

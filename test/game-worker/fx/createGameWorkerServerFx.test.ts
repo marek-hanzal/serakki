@@ -123,7 +123,7 @@ describe("createGameWorkerServerFx", () => {
 					boardEpoch: board.value.value.board.boardEpoch,
 					source: {
 						itemId: spawn.value.itemId,
-						revision: spawn.value.revision,
+						itemUid: spawn.value.itemUid,
 						location: spawn.value.location,
 					},
 				},

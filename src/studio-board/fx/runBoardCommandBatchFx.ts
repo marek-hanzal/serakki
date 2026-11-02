@@ -209,8 +209,13 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					const result = yield* requestFx({
 						op: "cheat.removeItem",
 						payload: {
-							itemId: item.itemId,
-							revision: item.revision,
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: item.itemId,
+								revision: item.revision,
+							},
 						},
 					});
 					if (!result.removed)
@@ -373,21 +378,24 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				case "move": {
 					yield* requireManualFx;
 					const { itemId, space, x, y } = command.data;
-					const source = yield* readInstanceFx(itemId);
-					if (source.location.scope !== "board")
+					// One pinned tool read supplies both exact revisions; Board projections carry UI identity only.
+					const {
+						value: { instances },
+					} = yield* requestFx({
+						op: "studio.instances",
+						payload: {},
+					});
+					const source = instances.find((item) => item.itemId === itemId);
+					if (source?.location.scope !== "board")
 						return yield* Effect.fail(
 							new Error(`Board item instance ${itemId} does not exist.`),
 						);
-					const targetBoard = yield* requestFx({
-						op: "board.read",
-						payload: {
-							space,
-						},
-					});
-					if (targetBoard.value.kind !== "ready")
-						return yield* Effect.fail(new Error(`Space ${space} is unavailable.`));
-					const occupant = targetBoard.value.board.actors.find(
-						(item) => item.position.x === x && item.position.y === y,
+					const occupant = instances.find(
+						({ location }) =>
+							location.scope === "board" &&
+							location.space === space &&
+							location.position.x === x &&
+							location.position.y === y,
 					);
 					const result = yield* requestFx({
 						op: "item.drop",
@@ -411,7 +419,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 									occupant === undefined
 										? null
 										: {
-												itemId: occupant.id,
+												itemId: occupant.itemId,
 												revision: occupant.revision,
 											},
 							},

@@ -22,7 +22,7 @@ export const readGameWorkerOriginErrorFn = ({
 	const action = match(operation)
 		.with(
 			{
-				op: "item.activate",
+				op: P.union("item.activate", "cheat.removeItem"),
 			},
 			({ payload }) => ({
 				origin: payload.origin,

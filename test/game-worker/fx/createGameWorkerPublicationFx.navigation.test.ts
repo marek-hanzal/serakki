@@ -105,26 +105,33 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 			},
 		});
 		const homeRead = await fixture.requestFn({
-			op: "board.read",
+			op: "studio.instances",
 			payload: {
-				space: home,
+				itemIds: [
+					"first",
+				],
 			},
 		});
-		if (homeRead.op !== "board.read" || homeRead.value.value.kind !== "ready")
-			throw new Error("Missing home query.");
-		const first = homeRead.value.value.board.actors.find(({ id }) => id === "first");
+		if (homeRead.op !== "studio.instances") throw new Error("Missing home query.");
+		const first = homeRead.value.value.instances.find(({ itemId }) => itemId === "first");
 		if (first === undefined) throw new Error("Missing room owner.");
 		await fixture.requestFn({
 			op: "cheat.removeItem",
 			payload: {
-				itemId: first.id,
-				revision: first.revision,
+				origin: {
+					kind: "tool",
+				},
+				item: {
+					itemId: first.itemId,
+					revision: first.revision,
+				},
 			},
 		});
 		expect(fixture.messages.filter(({ kind }) => kind === "view")).toHaveLength(2);
 		acknowledgeFn();
 		const evacuated = await nextFrameFn();
 		const receipt = boardFn().navigationNotice;
+		expect(boardFn().space).toBe(home);
 		expect(evacuated.presentation).toBe("reset");
 		expect(evacuated.hints).toEqual([]);
 		expect(receipt).toMatchObject({

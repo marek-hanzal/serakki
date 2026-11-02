@@ -53,31 +53,40 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 		if (source?.location.scope !== "board") throw new Error("Missing source.");
 		return {
 			itemId: source.id,
-			revision: source.revision,
+			itemUid: source.item.uid,
 			location: source.location,
 		};
 	};
-	const beginFn = (gestureId: number, revision = sourceFn().revision) =>
+	const beginFn = (gestureId: number, itemUid = sourceFn().itemUid) =>
 		Effect.runPromise(
 			drag.beginFx(
 				{
 					...sourceFn(),
-					revision,
+					itemUid,
 					boardEpoch: 4,
 					gestureId,
 				},
 				() => true,
 			),
 		);
-	const reviseFn = (x?: number) =>
+	const reviseFn = (x?: number, itemUid?: string) =>
 		session.runFn(
 			modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
+					const replacement =
+						itemUid === undefined ? undefined : config.itemById.get(itemUid);
+					if (itemUid !== undefined && replacement === undefined)
+						throw new Error("Missing replacement definition.");
 					const items = yield* Effect.forEach(runtime.items, (item) =>
 						item.id === "source"
 							? reviseRuntimeItemFx({
 									item: {
 										...item,
+										...(replacement === undefined
+											? {}
+											: {
+													item: replacement,
+												}),
 										...(x === undefined
 											? {}
 											: {
@@ -193,7 +202,7 @@ describe("Worker gesture ownership", () => {
 					location: target.location,
 					occupant: {
 						itemId: target.id,
-						revision: target.revision,
+						itemUid: target.item.uid,
 					},
 				},
 			});
@@ -218,7 +227,7 @@ describe("Worker gesture ownership", () => {
 			await fixture.disposeFn();
 		}
 	});
-	it("requires an exact initial revision, refreshes a stationary source revision, and settles rejected and accepted drops", async () => {
+	it("requires the exact Item definition, tolerates stationary revision changes, and settles rejected and accepted drops", async () => {
 		const fixture = await fixtureFn();
 		try {
 			expect(await fixture.beginFn(1, "stale")).toBe(false);
@@ -226,10 +235,10 @@ describe("Worker gesture ownership", () => {
 			expect(await fixture.beginFn(2)).toBe(true);
 			const held = fixture.session.getSnapshotFn().items[0].movementHoldId;
 			expect(held).toEqual(expect.any(String));
-			const oldRevision = fixture.sourceFn().revision;
+			const oldRevision = fixture.session.getSnapshotFn().items[0].revision;
 			await fixture.reviseFn();
 			fixture.drag.followFn(fixture.session.getSnapshotFn());
-			expect(fixture.sourceFn().revision).not.toBe(oldRevision);
+			expect(fixture.session.getSnapshotFn().items[0].revision).not.toBe(oldRevision);
 			expect(
 				await Effect.runPromise(
 					fixture.drag.dropFx(
@@ -272,58 +281,76 @@ describe("Worker gesture ownership", () => {
 		}
 	});
 
-	it("invalidates same-ID relocation, ignores retired target/cancel messages, and closes the successor hold exactly once", async () => {
-		const fixture = await fixtureFn();
-		try {
-			expect(await fixture.beginFn(1)).toBe(true);
-			await fixture.reviseFn(2);
-			fixture.drag.followFn(fixture.session.getSnapshotFn());
-			expect(
-				await Effect.runPromise(fixture.drag.readViewFx(fixture.session.getSnapshotFn())),
-			).toMatchObject({
-				gestureId: 1,
-				state: "invalidated",
-				reason: "source-moved",
-			});
-			await Effect.runPromise(fixture.drag.closeFx);
-			expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
-			expect(await fixture.beginFn(2)).toBe(true);
-			const hold = fixture.session.getSnapshotFn().items[0].movementHoldId;
-			fixture.drag.cancelFn(1);
-			fixture.drag.setTargetFn({
-				gestureId: 2,
-				targetRevision: 3,
-				target: {
-					kind: "slot",
-					location: locationFn(3),
-					occupant: null,
-				},
-			});
-			fixture.drag.setTargetFn({
-				gestureId: 2,
-				targetRevision: 2,
-				target: {
-					kind: "unsupported",
-				},
-			});
-			expect(
-				await Effect.runPromise(fixture.drag.readViewFx(fixture.session.getSnapshotFn())),
-			).toMatchObject({
-				gestureId: 2,
-				targetRevision: 3,
-				preview: {
-					kind: "move",
-				},
-			});
-			expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBe(hold);
-			const before = fixture.session.getTransitionSnapshotFn().sequence;
-			await Effect.runPromise(fixture.drag.closeFx);
-			await Effect.runPromise(fixture.drag.closeFx);
-			expect(fixture.session.getTransitionSnapshotFn().sequence).toBe(before + 1);
-			expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
-			expect(fixture.failures).toEqual([]);
-		} finally {
-			await fixture.disposeFn();
-		}
-	});
+	it.each([
+		{
+			x: 2,
+			itemUid: undefined,
+			reason: "source-moved",
+		},
+		{
+			x: undefined,
+			itemUid: "tool",
+			reason: "source-unavailable",
+		},
+	])(
+		"invalidates same-ID change $reason, ignores retired messages, and closes the successor hold exactly once",
+		async ({ x, itemUid, reason }) => {
+			const fixture = await fixtureFn();
+			try {
+				expect(await fixture.beginFn(1)).toBe(true);
+				await fixture.reviseFn(x, itemUid);
+				fixture.drag.followFn(fixture.session.getSnapshotFn());
+				expect(
+					await Effect.runPromise(
+						fixture.drag.readViewFx(fixture.session.getSnapshotFn()),
+					),
+				).toMatchObject({
+					gestureId: 1,
+					state: "invalidated",
+					reason,
+				});
+				await Effect.runPromise(fixture.drag.closeFx);
+				expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
+				expect(await fixture.beginFn(2)).toBe(true);
+				const hold = fixture.session.getSnapshotFn().items[0].movementHoldId;
+				fixture.drag.cancelFn(1);
+				fixture.drag.setTargetFn({
+					gestureId: 2,
+					targetRevision: 3,
+					target: {
+						kind: "slot",
+						location: locationFn(3),
+						occupant: null,
+					},
+				});
+				fixture.drag.setTargetFn({
+					gestureId: 2,
+					targetRevision: 2,
+					target: {
+						kind: "unsupported",
+					},
+				});
+				expect(
+					await Effect.runPromise(
+						fixture.drag.readViewFx(fixture.session.getSnapshotFn()),
+					),
+				).toMatchObject({
+					gestureId: 2,
+					targetRevision: 3,
+					preview: {
+						kind: "move",
+					},
+				});
+				expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBe(hold);
+				const before = fixture.session.getTransitionSnapshotFn().sequence;
+				await Effect.runPromise(fixture.drag.closeFx);
+				await Effect.runPromise(fixture.drag.closeFx);
+				expect(fixture.session.getTransitionSnapshotFn().sequence).toBe(before + 1);
+				expect(fixture.session.getSnapshotFn().items[0].movementHoldId).toBeUndefined();
+				expect(fixture.failures).toEqual([]);
+			} finally {
+				await fixture.disposeFn();
+			}
+		},
+	);
 });

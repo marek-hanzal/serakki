@@ -62,8 +62,15 @@ operation discriminator; no result is inferred from arrival order.
 UI Board/Detail origin is checked once when the server admits the intent. Closing its
 watch or panel cannot revoke an already accepted mutation; its UI operation outlives
 component retirement. Explicit cancellation remains a separate protocol operation.
-Commands carry IDs and expected revisions where stale identity matters. The Worker
-rechecks gameplay validity against its actual Runtime. UI does not evaluate Conditions, select
+Board activation, drag and Delete carry `{itemId, itemUid, location}`: the same live identity,
+definition and exact Board cell must still exist. Counter changes do not retire that reference.
+Drag target occupants carry ID and definition, with their cell in the enclosing target slot.
+The Worker rechecks these semantic references and gameplay rules under the original Runtime
+write lock. Same-ID transforms, relocation, removal and replacement invalidate the intent.
+`item.drop` and tool-origin `cheat.removeItem` retain exact revision checks; their references
+come from a pinned `studio.instances` query, never from the UI projection. Delete's wire
+payload explicitly distinguishes Board semantic intent from tool revision intent.
+UI does not evaluate Conditions, select
 materials, plan production, validate a drop or reconstruct queue/job state.
 
 The ordinary client admission limit is 64 outstanding requests, including successful
@@ -115,6 +122,8 @@ Pointer pixels stay local. `drag-target` carries only a changed semantic target 
 target revision, coalesced by the client to the publication cadence. `drag.drop` includes
 the final target directly and clears any queued preview. The Worker owns the source and
 movement hold; neither preview nor animation grants authority to mutate gameplay.
+Drop selection and application share one canonical lock; no preflight decision survives
+an intervening simulation commit. The Worker never refreshes a caller's expected revision.
 
 ## Time and lifecycle
 

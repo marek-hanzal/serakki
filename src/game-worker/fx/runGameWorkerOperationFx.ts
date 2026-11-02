@@ -109,6 +109,18 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.returnType<GameWorkerErrorSchema.Type | undefined>()
 		.with(
 			{
+				_tag: "BoardItemReferenceConflictError",
+				itemId: P.string,
+			},
+			({ _tag, itemId }) => ({
+				code: "stale-reference",
+				message: "The Item no longer has the selected identity and location.",
+				itemId,
+				domainTag: _tag,
+			}),
+		)
+		.with(
+			{
 				_tag: "RevisionConflictError",
 				entityId: P.string,
 			},
@@ -291,8 +303,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			({ op, payload }) =>
 				Effect.gen(function* () {
 					const result = yield* activateRuntimeItemFx({
-						ownerItemId: payload.item.itemId,
-						ownerRevision: payload.item.revision,
+						item: payload.item,
 						kind: payload.intent === "primary" ? "enqueue" : "fill",
 					});
 					return {
@@ -605,14 +616,40 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 				op: "cheat.removeItem",
 			},
 			({ op, payload }) =>
-				removeCheatItemFx(payload).pipe(
-					Effect.as({
-						op,
-						value: {
-							removed: true,
+				match(payload)
+					.with(
+						{
+							origin: {
+								kind: "board",
+							},
 						},
-					}),
-				),
+						({ item }) =>
+							removeCheatItemFx({
+								kind: "semantic",
+								item,
+							}),
+					)
+					.with(
+						{
+							origin: {
+								kind: "tool",
+							},
+						},
+						({ item }) =>
+							removeCheatItemFx({
+								kind: "exact",
+								item,
+							}),
+					)
+					.exhaustive()
+					.pipe(
+						Effect.as({
+							op,
+							value: {
+								removed: true,
+							},
+						}),
+					),
 		)
 		.with(
 			{
@@ -675,9 +712,8 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				dropItemFx({
-					sourceItemId: payload.source.itemId,
-					sourceRevision: payload.source.revision,
-					sourceLocation: payload.source.location,
+					kind: "exact",
+					source: payload.source,
 					target: payload.target,
 				}).pipe(
 					Effect.map((value) => ({
