@@ -1,7 +1,16 @@
-import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { Effect, Exit, Scope } from "effect";
+import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+
+import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorkerPublicationFx";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { startFx } from "~/game-start/fx/startFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 type View = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -10,6 +19,196 @@ type View = Extract<
 	}
 >;
 describe("Worker publication credit", () => {
+	it("revises a retargeted frozen source even when one atomic cascade returns to the same Atmosphere", async () => {
+		const authored = createJobTestConfig();
+		const base = authored.atmospheres[0];
+		if (base === undefined) throw new Error("Missing fixture Atmosphere.");
+		const config = prepareGameConfigFn({
+			...authored,
+			atmospheres: [
+				...authored.atmospheres,
+				{
+					...base,
+					uid: "atmosphere:a",
+				},
+				{
+					...base,
+					uid: "atmosphere:b",
+				},
+			],
+		});
+		const session = await createTestGameSession({
+			config,
+			startPaused: true,
+		});
+		const scope = Effect.runSync(Scope.make());
+		const frames: GameWorkerProtocolSchema.Frame[] = [];
+		let publication:
+			| Effect.Success<ReturnType<typeof createGameWorkerPublicationFx>>
+			| undefined;
+		const failures: unknown[] = [];
+		const sweep = {
+			angle: null,
+			irregularity: 0,
+			softness: 1,
+		};
+		const environmentFn = (frame: GameWorkerProtocolSchema.Frame | undefined) => {
+			if (frame === undefined || frame.board === null || frame.board === undefined)
+				throw new Error("Missing Board publication.");
+			if (frame.mode === "snapshot") return frame.board.environment;
+			const environment =
+				frame.board.kind === "replace"
+					? frame.board.value.environment
+					: frame.board.environment;
+			if (environment === undefined) throw new Error("Missing changed environment.");
+			return environment;
+		};
+		try {
+			await session.runFn(startFx());
+			const space = session.getSnapshotFn().currentSpace;
+			await session.runFn(
+				modifyRuntimeFx((runtime) =>
+					Effect.succeed([
+						undefined,
+						{
+							...runtime,
+							atmosphereBySpace: {
+								[space]: {
+									atmosphereUid: "atmosphere:a",
+									transition: {
+										blend: {
+											atmospheres: [
+												{
+													atmosphereUid: base.uid,
+													weight: 1,
+												},
+											],
+										},
+										elapsed: 0.5,
+										duration: 1,
+										sweep,
+									},
+								},
+							},
+						},
+					] as const),
+				),
+			);
+			publication = await Effect.runPromise(
+				createGameWorkerPublicationFx({
+					session,
+					config,
+					readSessionFn: (runtime) => ({
+						statusRevision: 0,
+						lifecycle: "active",
+						playback: {
+							revision: 0,
+							mode: "manual",
+							paused: true,
+							running: false,
+							speedMultiplier: 1,
+						},
+						persistence: {
+							enabled: false,
+							dirty: false,
+							writePending: false,
+							durableThroughSequence: null,
+						},
+						worldTime: runtime.time,
+						currentSpace: runtime.currentSpace,
+						currentSpaceUid: runtime.spaceUidByInstance[runtime.currentSpace],
+						currentPlaylistUid: null,
+						simpleMode: false,
+						entrySeen: false,
+						cheats: runtime.cheats,
+					}),
+					readDragFx: () => Effect.succeed(null),
+					followFn: () => undefined,
+					postFrameFn: (frame) => frames.push(structuredClone(frame)),
+					failFn: (cause) => {
+						failures.push(cause);
+					},
+				}).pipe(Scope.provide(scope)),
+			);
+			publication.setSelectionFn({
+				viewRevision: 1,
+				board: true,
+				detail: null,
+			});
+			await vi.waitFor(() => {
+				expect(failures).toEqual([]);
+				expect(frames).toHaveLength(1);
+			});
+			const initial = environmentFn(frames[0]);
+			publication.acknowledgeFn(frames[0].publicationId);
+			await session.runFn(
+				modifyRuntimeFx((runtime) =>
+					Effect.gen(function* () {
+						let draft = runtime;
+						for (const atmosphereUid of [
+							"atmosphere:b",
+							"atmosphere:a",
+						])
+							draft = yield* transitionAtmosphereRuntimeFx({
+								runtime: draft,
+								command: {
+									space,
+									atmosphereUid,
+									duration: 1,
+									sweep,
+								},
+								retarget: true,
+							});
+						return [
+							undefined,
+							draft,
+						] as const;
+					}),
+				),
+			);
+			await vi.waitFor(() => {
+				expect(failures).toEqual([]);
+				expect(frames).toHaveLength(2);
+			});
+			const retargeted = environmentFn(frames[1]);
+			expect(retargeted.atmosphereUid).toBe(initial.atmosphereUid);
+			expect(retargeted.assignmentRevision).toBeGreaterThan(initial.assignmentRevision);
+			expect(retargeted.transition?.source).toEqual({
+				kind: "blend",
+				blend: {
+					atmospheres: [
+						{
+							atmosphereUid: base.uid,
+							weight: 0.5,
+						},
+						{
+							atmosphereUid: "atmosphere:a",
+							weight: 0.5,
+						},
+					],
+				},
+			});
+			publication.acknowledgeFn(frames[1].publicationId);
+			await session.runFn(
+				advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				}),
+			);
+			await vi.waitFor(() => {
+				expect(failures).toEqual([]);
+				expect(frames).toHaveLength(3);
+			});
+			const advanced = environmentFn(frames[2]);
+			expect(advanced.assignmentRevision).toBe(retargeted.assignmentRevision);
+			expect(advanced.transition?.source).toEqual(retargeted.transition?.source);
+			expect(advanced.transition?.progress).toBeGreaterThan(0);
+		} finally {
+			publication?.stopFn();
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+			await Effect.runPromise(session.disposeWithoutSaveFx);
+		}
+	});
+
 	it("coalesces simulation, preserves terminal Detail, and resync retires a bad frame without accepting its late ACK", async () => {
 		const fixture = await Effect.runPromise(
 			createGameWorkerServerFixtureFx({

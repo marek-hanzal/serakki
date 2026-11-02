@@ -81,10 +81,17 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			reset = true;
 			facts = [];
 		}
+		const oldAtmosphere = old.atmosphereBySpace?.[old.currentSpace];
+		const atmosphere = runtime.atmosphereBySpace?.[runtime.currentSpace];
+		const nextTransition = atmosphere?.transition;
+		// A cascade may retarget A → B → A in one commit. Elapsed Tick updates retain its frozen source.
 		if (
 			retired ||
-			old.atmosphereBySpace?.[old.currentSpace]?.atmosphereUid !==
-				runtime.atmosphereBySpace?.[runtime.currentSpace]?.atmosphereUid
+			oldAtmosphere?.atmosphereUid !== atmosphere?.atmosphereUid ||
+			(nextTransition !== undefined &&
+				(oldAtmosphere?.transition?.blend !== nextTransition.blend ||
+					oldAtmosphere?.transition?.fromAtmosphereUid !==
+						nextTransition.fromAtmosphereUid))
 		)
 			assignmentRevision = transition.sequence;
 		if (subject !== null)
