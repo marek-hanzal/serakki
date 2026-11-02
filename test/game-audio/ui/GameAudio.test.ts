@@ -1,107 +1,85 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Cause, Effect, Layer } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { type ReactNode, Suspense, act, createElement, startTransition, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
-import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { testGameRuntime } from "~test/support/testGameRuntime";
-
-const createSessionAtomFn = () =>
-	Atom.make<CommittedTransitionSchema.Type>({
-		sequence: 0,
-		previousRuntime: null,
-		runtime: testGameRuntime,
-		events: [],
-	});
 
 const eventState = (() => {
-	const listeners = new Set<
-		(transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>
-	>();
-	let snapshot: RuntimeSchema.Type = testGameRuntime;
-	const transitionFn = (events: GameEventBatchSchema.Type["events"]) => ({
-		sequence: 1,
-		previousRuntime: snapshot,
-		runtime: snapshot,
-		events,
-	});
+	const fixture = createGameWorkerClientFixture();
+	const listeners = new Set<() => void>();
+	const statusListeners = new Set<() => void>();
+	let view = fixture.client.getViewFn();
+	let status = fixture.client.getStatusFn();
 	const state = {
-		get listener(): ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null {
+		get listener() {
 			const captured = [
 				...listeners,
 			];
 			return captured.length === 0
 				? null
-				: (batch) => {
-						for (const listenerFn of captured) listenerFn(transitionFn(batch.events));
+				: (
+						hints: GameViewSchema.Hint[],
+						presentation: "continue" | "reset" = "continue",
+					) => {
+						view = {
+							...view,
+							publicationId: view.publicationId + 1,
+							presentation,
+							view: {
+								...view.view,
+								hints,
+							},
+						};
+						for (const listenerFn of captured) listenerFn();
 					};
 		},
 		resetFn: () => {
 			listeners.clear();
-			snapshot = testGameRuntime;
+			statusListeners.clear();
+			view = fixture.client.getViewFn();
+			status = fixture.client.getStatusFn();
 		},
-		publishFn: (runtime: RuntimeSchema.Type) => {
-			snapshot = runtime;
-			for (const listenerFn of listeners) listenerFn(transitionFn([]));
+		publishFn: (playlistUid: string) => {
+			status = {
+				...status,
+				currentPlaylistUid: playlistUid,
+			};
+			for (const listenerFn of statusListeners) listenerFn();
 		},
 		game: {
-			id: "game:first",
+			...fixture.client,
+			sessionId: "game:first",
 			presentation: Effect.runSync(createGamePresentationFx()),
-			committedTransitionAtom: createSessionAtomFn(),
 			config: {
 				itemById: new Map(),
 			},
-			subscribeTransitionsFn:
-				(
-					_listenerFn: (
-						transition: CommittedTransitionSchema.Type,
-					) => void | PromiseLike<void>,
-				): (() => void) =>
-				() =>
-					undefined,
+			getViewFn: () => view,
+			getStatusFn: () => status,
+			subscribeViewFn: (listenerFn: () => void) => {
+				listeners.add(listenerFn);
+				return () => {
+					listeners.delete(listenerFn);
+				};
+			},
+			subscribeStatusFn: (listenerFn: () => void) => {
+				statusListeners.add(listenerFn);
+				return () => {
+					statusListeners.delete(listenerFn);
+				};
+			},
 		},
-	};
-	state.game.subscribeTransitionsFn = (listenerFn) => {
-		listenerFn({
-			sequence: 0,
-			previousRuntime: null,
-			runtime: snapshot,
-			events: [
-				{
-					type: "job:started",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					itemUid: "producer",
-					jobId: "job:replayed",
-					ownerItemId: "runtime:producer",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:1",
-					}),
-				},
-			],
-		});
-		listeners.add(listenerFn);
-		return () => {
-			listeners.delete(listenerFn);
-		};
 	};
 	return state;
 })();
@@ -170,41 +148,24 @@ const createAudioHarness = ({
 	};
 };
 
-const jobStartedBatch = {
-	events: [
-		{
-			type: GameEventEnumSchema.enum.JobStarted,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			itemUid: "producer",
-			jobId: "job:1",
-			ownerItemId: "runtime:producer",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:1",
-			}),
-		},
-	],
-} satisfies GameEventBatchSchema.Type;
-
-const jobCompletedBatch = {
-	events: [
-		{
-			type: GameEventEnumSchema.enum.JobCompleted,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			itemUid: "producer",
-			jobId: "job:2",
-			ownerItemId: "runtime:producer",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:1",
-			}),
-		},
-	],
-} satisfies GameEventBatchSchema.Type;
+const jobStartedBatch: GameViewSchema.Hint[] = [
+	{
+		kind: "audio",
+		sequence: 1,
+		space: "home",
+		event: "job:started",
+		strength: 1,
+	},
+];
+const jobCompletedBatch: GameViewSchema.Hint[] = [
+	{
+		kind: "audio",
+		sequence: 2,
+		space: "home",
+		event: "job:completed",
+		strength: 1,
+	},
+];
 
 const makeRegistry = () => {
 	const registry = AtomRegistry.make({
@@ -267,7 +228,7 @@ afterEach(async () => {
 	for (const registry of registries.splice(0)) registry.dispose();
 	eventState.game = {
 		...eventState.game,
-		id: "game:first",
+		sessionId: "game:first",
 		config: {
 			itemById: new Map(),
 		},
@@ -338,133 +299,34 @@ describe("GameAudio", () => {
 		expect(harness.close).not.toHaveBeenCalled();
 	});
 
-	it("optimistically unlocks on mount, retries from local input, and plays transient event batches", async () => {
-		eventState.publishFn({
-			...testGameRuntime,
-			currentPlaylistUid: "forest",
-		});
+	it("selects live playlists and plays bounded audio hints once, excluding projection reset history", async () => {
+		eventState.publishFn("forest");
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
 		await renderAudio();
-		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
-		await vi.waitFor(() => expect(harness.prepare).toHaveBeenCalledOnce());
 		await vi.waitFor(() => expect(harness.unlock).toHaveBeenCalledOnce());
 		expect(harness.setPlaylist).toHaveBeenCalledWith("forest");
 		expect(harness.setPlaylist.mock.invocationCallOrder[0]!).toBeLessThan(
 			harness.unlock.mock.invocationCallOrder[0]!,
 		);
 		expect(harness.play).not.toHaveBeenCalled();
-		eventState.publishFn({
-			...testGameRuntime,
-			currentPlaylistUid: "cave",
-		});
+		eventState.publishFn("cave");
 		expect(harness.setPlaylist).toHaveBeenLastCalledWith("cave");
-		expect(harness.play).not.toHaveBeenCalled();
-
 		window.dispatchEvent(new Event("pointerdown"));
 		await vi.waitFor(() => expect(harness.unlock).toHaveBeenCalledTimes(2));
-
 		const listener = eventState.listener;
-		if (listener === null) throw new Error("Missing game audio event listener.");
-		const moved = {
-			type: GameEventEnumSchema.enum.ItemMoved,
-			itemId: "runtime:walker",
-			itemUid: "walker",
-			previousLocation: {
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
-			},
-			location: {
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 1,
-					y: 0,
-				},
-			},
-		} satisfies GameEventSchema.Type;
-		const placed = {
-			...moved,
-			type: GameEventEnumSchema.enum.ItemPlaced,
-			originItemId: moved.itemId,
-		} satisfies GameEventSchema.Type;
-		listener({
-			events: [
-				moved,
-				placed,
-			],
-		});
-		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledOnce());
-		expect(harness.play).toHaveBeenLastCalledWith([
-			{
-				event: GameEventEnumSchema.enum.ItemMoved,
-				strength: 1,
-			},
-		]);
-		listener({
-			events: [
-				moved,
-				placed,
+		if (listener === null) throw new Error("Missing audio subscription");
+		listener(jobStartedBatch, "reset");
+		expect(harness.play).not.toHaveBeenCalled();
+		listener(jobCompletedBatch);
+		await vi.waitFor(() =>
+			expect(harness.play).toHaveBeenCalledExactlyOnceWith([
 				{
-					...placed,
-					itemId: "runtime:independent",
+					event: GameEventEnumSchema.enum.JobCompleted,
+					strength: 1,
 				},
-			],
-		});
-		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(2));
-		expect(harness.play).toHaveBeenLastCalledWith([
-			{
-				event: GameEventEnumSchema.enum.ItemMoved,
-				strength: 1,
-			},
-			{
-				event: GameEventEnumSchema.enum.ItemPlaced,
-				strength: 1,
-			},
-		]);
-		listener({
-			events: [
-				moved,
-				{
-					type: GameEventEnumSchema.enum.ItemMerged,
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					sourceItemId: moved.itemId,
-					sourceItemUid: moved.itemUid,
-					targetItemId: "runtime:target",
-					targetItemUid: "target",
-					via: "move",
-					targetLocation: moved.location,
-					on: "dragged" as const,
-					mergeUid: "merge:test",
-				},
-				{
-					...placed,
-					originItemId: "runtime:target",
-					location: moved.previousLocation,
-				},
-			],
-		});
-		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(3));
-		expect(harness.play).toHaveBeenLastCalledWith([
-			{
-				event: GameEventEnumSchema.enum.ItemMoved,
-				strength: 1,
-			},
-			{
-				event: GameEventEnumSchema.enum.ItemMerged,
-				strength: 2,
-			},
-		]);
+			]),
+		);
 	});
 
 	it("rejects a retained detail-music control after unmount", async () => {
@@ -502,8 +364,7 @@ describe("GameAudio", () => {
 
 		eventState.game = {
 			...eventState.game,
-			id: "game:second",
-			committedTransitionAtom: createSessionAtomFn(),
+			sessionId: "game:second",
 			config: {
 				itemById: new Map(),
 			},
@@ -566,8 +427,7 @@ describe("GameAudio", () => {
 
 		eventState.game = {
 			...eventState.game,
-			id: "game:abandoned",
-			committedTransitionAtom: createSessionAtomFn(),
+			sessionId: "game:abandoned",
 			config: {
 				itemById: new Map(),
 			},

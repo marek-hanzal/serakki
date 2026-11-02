@@ -391,6 +391,14 @@ const hintSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
 			...hintFields,
+			kind: z.literal("production-started"),
+			ownerItemId: IdSchema,
+			executionUid: IdSchema,
+		})
+		.strict(),
+	z
+		.object({
+			...hintFields,
 			kind: z.literal("move-contact"),
 			source: z
 				.object({
@@ -510,5 +518,13 @@ export namespace GameViewSchema {
 	export type Reaction = z.infer<typeof reactionSchema>;
 	export type ReactionInput = z.infer<typeof reactionInputSchema>;
 	export type Drag = z.infer<typeof dragSchema>;
+	export type DragPreview = NonNullable<
+		Extract<
+			Drag,
+			{
+				state: "active";
+			}
+		>["preview"]
+	>;
 	export type Hint = z.infer<typeof hintSchema>;
 }

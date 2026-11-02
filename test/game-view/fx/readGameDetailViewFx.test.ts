@@ -12,7 +12,100 @@ import {
 	owner,
 	retiredExecutionUid,
 	runtime,
+	createInfluencedDetailFixtureFn,
 } from "./readGameDetailViewFx.test/fixture";
+
+it("keeps accepted Stop and Clear projected when a later Influence rejects new work duration", () => {
+	const fixture = createInfluencedDetailFixtureFn();
+	const projectFn = (runtime: typeof fixture.accepted) =>
+		Effect.runSync(
+			readGameDetailViewFx({
+				runtime,
+				watchId: 3,
+				subject: {
+					kind: "instance",
+					itemId: owner.id,
+				},
+			}).pipe(Effect.provideService(GameConfigFx, fixture.config)),
+		);
+	expect(projectFn(fixture.accepted).lines[0]?.runtimeMs).toBe(2000);
+	const detail = projectFn(fixture.overflowed);
+	expect(detail.lines[0]).toMatchObject({
+		runtimeMs: null,
+		queueReady: false,
+		playReady: false,
+		controls: {
+			canCancel: true,
+			canClear: true,
+			canRemoveLast: true,
+		},
+		work: {
+			jobId: "accepted-job",
+			durationMs: 5000,
+			remainingMs: 1200,
+			queuedCount: 1,
+		},
+		inputs: [
+			{
+				type: "materials",
+				committed: true,
+				filled: 1,
+			},
+			{
+				type: "counter",
+				paid: true,
+			},
+		],
+	});
+	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
+});
+
+it("keeps the watch on a same-identity transformation and projects its new definition and revision", () => {
+	const transformed = RuntimeItemSchema.parse({
+		...owner,
+		revision: "transformed",
+		item: config.itemById.get("supply"),
+		counters: undefined,
+		schedule: undefined,
+	});
+	const transition = CommittedTransitionSchema.parse({
+		sequence: 4,
+		previousRuntime: runtime,
+		runtime: {
+			...runtime,
+			items: [
+				transformed,
+			],
+			jobs: [],
+		},
+		events: [],
+	});
+	const subject = {
+		kind: "instance",
+		itemId: owner.id,
+	} as const;
+	expect(
+		followGameDetailSubjectFn({
+			subject,
+			transition,
+		}),
+	).toBe(subject);
+	const detail = Effect.runSync(
+		readGameDetailViewFx({
+			runtime: transition.runtime,
+			watchId: 4,
+			subject,
+		}).pipe(Effect.provideService(GameConfigFx, config)),
+	);
+	expect(detail.target).toEqual({
+		kind: "live",
+		itemId: owner.id,
+		itemUid: "supply",
+		revision: "transformed",
+	});
+	expect(detail.lines).toEqual([]);
+	expect(detail.counters).toEqual([]);
+});
 
 it("projects reusable bindings, a hidden Default and detached accepted material from one snapshot", () => {
 	const detail = Effect.runSync(

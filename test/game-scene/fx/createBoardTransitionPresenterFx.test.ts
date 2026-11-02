@@ -116,82 +116,30 @@ describe("native Board transition ownership", () => {
 		expect(scene.settledFn()).toBe(true);
 	});
 
-	it("hydrates coalesced same-Board commits without replaying hidden feedback or consuming undispatched resets", async () => {
+	it("hydrates hidden same-epoch changes and rebases a reset without replaying hints", async () => {
 		const scene = harness();
-		scene.presentFn(
-			transition(
-				1,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
+		const space = readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		});
+		scene.presentFn(transition(1, space));
 		await scene.requests[0]!.updateFn();
-		scene.presentFn(
-			transition(
-				2,
-				readSpaceInstanceIdFn({
-					spaceUid: "room-2",
-				}),
-			),
-		);
-		scene.presentFn(
-			transition(
-				3,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
-		scene.publishFn(
-			transition(
-				5,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-		);
+		scene.presentFn(transition(2, space));
 		scene.requests[0]!.finishFn();
 		await drainFn();
 		expect(scene.applied).toEqual([
-			`1:${readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			})}:board-arrive`,
-			`3:${readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			})}:hydrate`,
+			`1:${space}:board-arrive`,
+			`2:${space}:hydrate`,
 		]);
-		scene.presenter.refreshFn();
-		expect(scene.applied.at(-1)).toBe(
-			`3:${readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			})}:hydrate`,
-		);
-		scene.presenter.presentFn(
-			transition(
-				4,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-				true,
-			),
-		);
+		scene.presentFn({
+			...transition(3, space),
+			presentation: "reset",
+		});
+		expect(scene.applied.at(-1)).toBe(`3:${space}:hydrate`);
+		expect(scene.requests).toHaveLength(1);
+		scene.presentFn(transition(4, space, true));
 		expect(scene.requests).toHaveLength(2);
 		await scene.requests[1]!.updateFn();
-		scene.presenter.presentFn(
-			transition(
-				4,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-				true,
-			),
-		);
-		expect(scene.applied.at(-1)).toBe(
-			`5:${readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			})}:board-arrive`,
-		);
+		expect(scene.applied.at(-1)).toBe(`4:${space}:board-arrive`);
 	});
 
 	it("a router skip still runs the pending update and cannot release an external menu block", async () => {

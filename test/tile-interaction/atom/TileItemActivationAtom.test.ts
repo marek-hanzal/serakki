@@ -1,263 +1,185 @@
 import { scheduleTask } from "@effect/atom-react";
-import { Cause, Deferred, Effect } from "effect";
+import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import type { Game } from "~/installed-game/type/Game";
-import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
+import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { TileItemActivationAtom } from "~/tile-interaction/atom/TileItemActivationAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
-
-const engineCommands = vi.hoisted(() => ({
-	activate: vi.fn(),
-}));
-const failStop = vi.fn<Game["failStopFn"]>();
-
-vi.mock("~/item-interaction/fx/activateRuntimeItemFx", () => ({
-	activateRuntimeItemFx: (props: unknown) => engineCommands.activate(props),
-}));
-
+const registries: AtomRegistry.AtomRegistry[] = [];
+afterEach(() => {
+	for (const registry of registries.splice(0)) registry.dispose();
+});
 const command = {
 	kind: "enqueue",
-	ownerItemId: "runtime:producer",
-	ownerRevision: "revision:producer",
+	ownerItemId: "producer",
+	ownerRevision: "revision:1",
 	onOpenFx: Effect.void,
 } as const;
-
-const registries: AtomRegistry.AtomRegistry[] = [];
-
-const createRegistry = () => {
+const board = (revision: string = command.ownerRevision, boardEpoch = 1): GameViewSchema.Board => ({
+	boardEpoch,
+	space: "home",
+	spaceUid: "home",
+	actors: [
+		{
+			id: command.ownerItemId,
+			revision,
+			itemUid: "producer",
+			materialUid: "material",
+			position: {
+				x: 0,
+				y: 0,
+			},
+			running: false,
+			shortcutAvailable: true,
+		},
+	],
+	deliveries: [],
+	environment: {
+		atmosphereUid: null,
+		assignmentRevision: 0,
+	},
+});
+const fixtureFn = () => {
+	const fixture = createGameEngineFixture();
+	const publishFn = (value: GameViewSchema.Board) =>
+		fixture.publishViewFn({
+			board: value,
+			detail: null,
+			drag: null,
+			hints: [],
+		});
+	publishFn(board());
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
 	registries.push(registry);
-	return registry;
+	const atom = TileItemActivationAtom(fixture.game);
+	const unmount = registry.mount(atom);
+	return {
+		...fixture,
+		registry,
+		atom,
+		unmount,
+		publishFn,
+	};
+};
+const deferredFn = () => {
+	let resolveFn: (value: "open-detail" | "accepted") => void = () => undefined;
+	const promise = new Promise<"open-detail" | "accepted">((resolve) => {
+		resolveFn = resolve;
+	});
+	return {
+		promise,
+		resolveFn,
+	};
 };
 
-const game = {
-	failStopFn: failStop,
-	runFx: (effect: Effect.Effect<unknown, unknown>) => effect,
-	getSnapshotFn: () => ({
-		items: [],
-		currentSpace: "home",
-	}),
-	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Only failStopFn and runFx are consumed by this Atom test; constructing a live Game would add session lifecycle unrelated to command coalescing.
-} as unknown as Game;
-
-beforeEach(() => {
-	engineCommands.activate.mockReset();
-	failStop.mockReset();
-});
-
-afterEach(() => {
-	for (const registry of registries.splice(0)) registry.dispose();
-});
-
-describe("TileItemActivationAtom", () => {
-	it("coalesces a rage-click burst while another owner remains independent", async () => {
-		const staleFailure = "open" as const;
-		const firstGate = Effect.runSync(Deferred.make<"open">());
-		engineCommands.activate
-			.mockReturnValueOnce(Deferred.await(firstGate))
-			.mockReturnValueOnce(Effect.succeed("accepted"))
-			.mockReturnValue(Effect.succeed("accepted"));
-		const registry = createRegistry();
-		const atom = TileItemActivationAtom(game);
-		const unmount = registry.mount(atom);
-
-		registry.set(atom, command);
-		await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledOnce());
-		expect([
-			...registry.get(atom),
-		]).toEqual([
-			command.ownerItemId,
-		]);
-		for (let click = 0; click < 3; click += 1) registry.set(atom, command);
-		await Promise.resolve();
-		expect(engineCommands.activate).toHaveBeenCalledOnce();
-		registry.set(atom, {
+describe("TileItemActivationAtom Worker admission", () => {
+	it("coalesces one owner until applied settlement while other owners remain independent", async () => {
+		const fixture = fixtureFn();
+		const gate = deferredFn();
+		fixture.requestFn.mockReturnValueOnce(gate.promise).mockResolvedValue("accepted");
+		fixture.registry.set(fixture.atom, command);
+		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledOnce());
+		for (let click = 0; click < 3; click++) fixture.registry.set(fixture.atom, command);
+		fixture.registry.set(fixture.atom, {
 			...command,
-			ownerItemId: "runtime:other-producer",
+			ownerItemId: "other",
 		});
-		await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledTimes(2));
+		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(2));
 		await vi.waitFor(() =>
 			expect([
-				...registry.get(atom),
+				...fixture.registry.get(fixture.atom),
 			]).toEqual([
 				command.ownerItemId,
 			]),
 		);
-		Effect.runSync(Deferred.succeed(firstGate, staleFailure));
-		await vi.waitFor(() => expect(registry.get(atom).size > 0).toBe(false));
-		registry.set(atom, command);
-		await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledTimes(3));
-		unmount();
-	});
-
-	it("holds admission through Game settlement and isolates a replacement Game with the same owner", async () => {
-		const gate = Effect.runSync(Deferred.make<void>());
-		const failure = "open" as const;
-		engineCommands.activate
-			.mockReturnValueOnce(Effect.succeed(failure))
-			.mockReturnValue(Effect.succeed("accepted"));
-		const retiringGame: Game = {
-			...game,
-			runFx: (effect) => game.runFx(effect).pipe(Effect.ensuring(Deferred.await(gate))),
-		};
-		const registry = createRegistry();
-		const oldAtom = TileItemActivationAtom(retiringGame);
-		const newAtom = TileItemActivationAtom(game);
-		registry.mount(oldAtom);
-		registry.mount(newAtom);
-		registry.set(oldAtom, command);
-		await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledOnce());
-		registry.set(oldAtom, {
-			...command,
-			kind: "fill",
+		expect(fixture.requestFn.mock.calls[0]?.[0]).toEqual({
+			op: "item.activate",
+			payload: {
+				origin: {
+					kind: "board",
+					boardEpoch: 1,
+				},
+				item: {
+					itemId: command.ownerItemId,
+					revision: command.ownerRevision,
+				},
+				intent: "primary",
+			},
 		});
-		expect(engineCommands.activate).toHaveBeenCalledTimes(1);
-		registry.set(newAtom, command);
-		await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledTimes(2));
-		await vi.waitFor(() => expect(registry.get(newAtom).size > 0).toBe(false));
-		expect(registry.get(oldAtom).size > 0).toBe(true);
-		Effect.runSync(Deferred.succeed(gate, undefined));
-		await vi.waitFor(() => expect(registry.get(oldAtom).size > 0).toBe(false));
-		registry.set(newAtom, command);
-		registry.set(oldAtom, command);
-		await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledTimes(4));
-		expect(failStop).not.toHaveBeenCalled();
+		gate.resolveFn("accepted");
+		await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));
 	});
 
-	it("treats Provider teardown interruption as cancellation without fail-stopping the Game", async () => {
-		const entered = Effect.runSync(Deferred.make<void>());
-		const interrupted = Effect.runSync(Deferred.make<void>());
-		engineCommands.activate.mockReturnValue(
-			Deferred.succeed(entered, undefined).pipe(
-				Effect.andThen(Effect.never),
-				Effect.onInterrupt(() =>
-					Deferred.succeed(interrupted, undefined).pipe(Effect.asVoid),
-				),
-			),
-		);
-		const registry = createRegistry();
-		const atom = TileItemActivationAtom(game);
-		const unmount = registry.mount(atom);
-		registry.set(atom, command);
-		await Effect.runPromise(Deferred.await(entered));
-
-		unmount();
-		await Effect.runPromise(Deferred.await(interrupted));
-
-		expect(failStop).not.toHaveBeenCalled();
+	it("does not let a retired session's admission block the same identity in a replacement session", async () => {
+		const old = fixtureFn();
+		const next = fixtureFn();
+		const gate = deferredFn();
+		old.requestFn.mockReturnValue(gate.promise);
+		next.requestFn.mockResolvedValue("accepted");
+		old.registry.set(old.atom, command);
+		next.registry.set(next.atom, command);
+		await vi.waitFor(() => expect(next.registry.get(next.atom).size).toBe(0));
+		expect(old.registry.get(old.atom).size).toBe(1);
+		gate.resolveFn("accepted");
+		await vi.waitFor(() => expect(old.registry.get(old.atom).size).toBe(0));
 	});
 
-	it.each([
-		"command",
-		"Game",
-	] as const)("preserves the exact defect or mixed Cause from %s", async (boundary) => {
-		const cause = Cause.combine(
-			Cause.fail(
-				new GameSessionNotRunningError({
-					message: "Session retired",
-					state: "disposed",
-				}),
-			),
-			Cause.die(new Error("Mixed defect")),
-		);
-		failStop.mockClear();
-		engineCommands.activate.mockReturnValue(Effect.failCause(cause));
-		const failedGame: Game =
-			boundary === "command"
-				? {
-						...game,
-					}
-				: {
-						...game,
-						runFx: () => Effect.failCause(cause),
-					};
-		const registry = createRegistry();
-		const atom = TileItemActivationAtom(failedGame);
-		await expect(
-			(async () => {
-				registry.mount(atom);
-				registry.set(atom, command);
-				await vi.waitFor(() => expect(failStop).toHaveBeenCalledOnce());
-				registry.get(atom);
-			})(),
-		).rejects.toBe(cause);
-		expect(failStop).toHaveBeenCalledOnce();
-		expect(failStop).toHaveBeenCalledWith("ui", cause);
+	it("aborts waiting UI on unmount without inventing a fatal session failure", async () => {
+		const fixture = fixtureFn();
+		let signal: AbortSignal | undefined;
+		fixture.requestFn.mockImplementation((_request, requestSignal) => {
+			signal = requestSignal;
+			return new Promise(() => undefined);
+		});
+		fixture.registry.set(fixture.atom, command);
+		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledOnce());
+		fixture.unmount();
+		await vi.waitFor(() => expect(signal?.aborted).toBe(true));
+		expect(fixture.client.failStopFn).not.toHaveBeenCalled();
 	});
-});
 
-it("opens only the latest unchanged live owner after command settlement", async () => {
-	let revision: string = command.ownerRevision;
-	const opened = vi.fn();
-	const gate = Effect.runSync(Deferred.make<"open">());
-	engineCommands.activate
-		.mockReturnValueOnce(Deferred.await(gate))
-		.mockReturnValue(Effect.succeed("open"));
-	const liveGame: Game = {
-		...game,
-		getSnapshotFn: () => {
-			const snapshot = {
-				currentSpace: "home",
-				items: [
-					{
-						id: command.ownerItemId,
-						revision,
-						location: {
-							scope: "board",
-							space: "home",
-						},
-					},
-				],
-			};
-			// biome-ignore lint/nursery/noUnsafeTypeAssertion: This settlement-only fake supplies currentSpace and exact owner identity/location; engine state validation is covered by the real activation tests.
-			return snapshot as unknown as import("~/game-runtime/schema/RuntimeSchema").RuntimeSchema.Type;
-		},
-	};
-	const registry = createRegistry();
-	const atom = TileItemActivationAtom(liveGame);
-	registry.mount(atom);
-	registry.set(atom, {
-		...command,
-		onOpenFx: Effect.sync(opened),
+	it("opens only the newest intent on the same Board epoch and live revision", async () => {
+		const fixture = fixtureFn();
+		const opened = vi.fn();
+		const gate = deferredFn();
+		fixture.requestFn.mockReturnValueOnce(gate.promise).mockResolvedValue("open-detail");
+		fixture.registry.set(fixture.atom, {
+			...command,
+			onOpenFx: Effect.sync(opened),
+		});
+		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledOnce());
+		fixture.publishFn(board("replacement"));
+		gate.resolveFn("open-detail");
+		await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));
+		expect(opened).not.toHaveBeenCalled();
+		fixture.registry.set(fixture.atom, {
+			...command,
+			ownerRevision: "replacement",
+			onOpenFx: Effect.sync(opened),
+		});
+		await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
+		await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));
+		const late = deferredFn();
+		fixture.requestFn.mockReturnValueOnce(late.promise).mockResolvedValue("accepted");
+		fixture.registry.set(fixture.atom, {
+			...command,
+			ownerRevision: "replacement",
+			onOpenFx: Effect.sync(opened),
+		});
+		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(3));
+		fixture.registry.set(fixture.atom, {
+			...command,
+			ownerItemId: "other",
+		});
+		late.resolveFn("open-detail");
+		await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));
+		expect(opened).toHaveBeenCalledOnce();
 	});
-	await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledOnce());
-	revision = "revision:replacement";
-	Effect.runSync(Deferred.succeed(gate, "open"));
-	await vi.waitFor(() => expect(registry.get(atom).size).toBe(0));
-	expect(opened).not.toHaveBeenCalled();
-	registry.set(atom, {
-		...command,
-		ownerRevision: revision,
-		onOpenFx: Effect.sync(opened),
-	});
-	await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
-
-	const late = Effect.runSync(Deferred.make<"open">());
-	engineCommands.activate
-		.mockReturnValueOnce(Deferred.await(late))
-		.mockReturnValueOnce(Effect.succeed("accepted"));
-	await vi.waitFor(() => expect(registry.get(atom).size).toBe(0));
-	registry.set(atom, {
-		...command,
-		ownerRevision: revision,
-		onOpenFx: Effect.sync(opened),
-	});
-	await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledTimes(3));
-	registry.set(atom, {
-		...command,
-		ownerItemId: "other",
-		onOpenFx: Effect.sync(opened),
-	});
-	await vi.waitFor(() => expect(engineCommands.activate).toHaveBeenCalledTimes(4));
-	Effect.runSync(Deferred.succeed(late, "open"));
-	await vi.waitFor(() => expect(registry.get(atom).size).toBe(0));
-	expect(opened).toHaveBeenCalledOnce();
 });

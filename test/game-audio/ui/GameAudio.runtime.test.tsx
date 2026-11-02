@@ -7,7 +7,7 @@ import { act, createElement, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
-import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
@@ -30,15 +30,11 @@ const observed: {
 	hostReleased: false,
 };
 
+const gameFixture = createGameEngineFixture();
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
-	useGameEngine: () => ({
-		presentation: Effect.runSync(createGamePresentationFx()),
-		config: {
-			itemById: new Map(),
-		},
-		subscribeTransitionsFn: () => () => undefined,
-	}),
+	useGameEngine: () => gameFixture.game,
 }));
+
 vi.mock("~/game-audio/fx/createGameAudioRuntimeFx", () => ({
 	createGameAudioRuntimeFx: () =>
 		Effect.gen(function* () {

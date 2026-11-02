@@ -34,6 +34,9 @@ export const projectGamePresentationHintsFn = ({
 				{
 					kind: "audio",
 				},
+				{
+					kind: "production-started",
+				},
 				(fact) => fact,
 			)
 			.with(

@@ -1,5 +1,4 @@
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { Effect } from "effect";
 import { Container, Graphics, RenderLayer } from "pixi.js";
 
@@ -8,7 +7,6 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
-import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
@@ -31,7 +29,8 @@ interface PixiSceneDropTarget {
 interface CreateMainSurfaceProps {
 	readonly application: PixiApplicationOwner;
 	readonly dropFeedback: DropFeedback;
-	readonly game: Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
+	readonly game: Pick<GameEngine, "config">;
+	readonly initialBoard: GameViewSchema.Board;
 	readonly palette: PixiScenePalette;
 	readonly showGridLines?: boolean;
 }
@@ -42,18 +41,22 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 		application,
 		dropFeedback,
 		game,
+		initialBoard,
 		palette: initialPalette,
 		showGridLines,
 	}: CreateMainSurfaceProps) =>
 		Effect.gen(function* () {
 			const actorStore = yield* MainActorStore;
 			let palette = initialPalette;
-			let latestTransition = game.getTransitionSnapshotFn();
+			let board = initialBoard;
 			let layoutRevision = 0;
-			let geometry = yield* readBoardGeometryFx({
-				runtime: latestTransition.runtime,
-				space: latestTransition.runtime.currentSpace,
-			}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
+			const readGeometryFn = (): SpaceGeometry => {
+				const definition = game.config.spaces.find((space) => space.uid === board.spaceUid);
+				if (definition === undefined)
+					throw new Error(`Missing Board definition ${board.spaceUid}.`);
+				return definition;
+			};
+			let geometry = readGeometryFn();
 			let layout: SurfaceLayout = readMainLayoutFn({
 				boardHeight: geometry.height,
 				boardWidth: geometry.width,
@@ -128,7 +131,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			const readLocationPoseFn = (location: TileActorItem["location"]) => {
 				if (
 					location.scope === LocationScopeEnumSchema.enum.Board &&
-					location.space === latestTransition.runtime.currentSpace &&
+					location.space === board.space &&
 					isSpaceCellFn({
 						geometry,
 						position: location.position,
@@ -148,7 +151,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				target: PixiSceneDropTarget,
 			): TileActorItem["location"] => ({
 				scope: LocationScopeEnumSchema.enum.Board,
-				space: latestTransition.runtime.currentSpace,
+				space: board.space,
 				position: {
 					x: target.x,
 					y: target.y,
@@ -258,10 +261,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				),
 				redrawFx: Effect.gen(function* () {
 					layoutRevision += 1;
-					geometry = yield* readBoardGeometryFx({
-						runtime: latestTransition.runtime,
-						space: latestTransition.runtime.currentSpace,
-					}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
+					geometry = readGeometryFn();
 					layout = readMainLayoutFn({
 						boardHeight: geometry.height,
 						boardWidth: geometry.width,
@@ -302,7 +302,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				renderDropFeedbackFx: Effect.fn("MainSurface.renderDropFeedbackFx")(
 					(
 						target: PixiSceneDropTarget | null,
-						kind: readDropItemPreviewFx.Result["kind"] | null,
+						kind: GameViewSchema.DragPreview["kind"] | null,
 					) =>
 						Effect.gen(function* () {
 							const accepted =
@@ -322,13 +322,10 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						palette = nextPalette;
 					}),
 				),
-				setTransitionFx: Effect.fn("MainSurface.setTransitionFx")((transition) =>
-					Effect.gen(function* () {
-						geometry = yield* readBoardGeometryFx({
-							runtime: transition.runtime,
-							space: transition.runtime.currentSpace,
-						}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
-						latestTransition = transition;
+				setBoardFx: Effect.fn("MainSurface.setBoardFx")((nextBoard) =>
+					Effect.sync(() => {
+						board = nextBoard;
+						geometry = readGeometryFn();
 					}),
 				),
 			} satisfies MainSurface;

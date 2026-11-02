@@ -125,3 +125,72 @@ export const runtime = RuntimeSchema.parse({
 		},
 	],
 });
+
+export const createInfluencedDetailFixtureFn = () => {
+	const influenced = ItemSchema.parse({
+		...producer,
+		production: {
+			...producer.production,
+			lines: producer.production?.lines.map((line) => ({
+				...line,
+				influences: [
+					"overflow",
+				],
+			})),
+		},
+		influences: [
+			{
+				uid: "overflow",
+				title: "Flag duration",
+				conditionUid: "condition:fixture:fixture:0:disable",
+				modifier: {
+					type: "duration-multiplier",
+					multiplier: Number.MAX_VALUE,
+				},
+			},
+		],
+	});
+	const executionUid = readItemLineUseUidFn({
+		type: "production",
+		uid: "first-use",
+	});
+	const accepted = RuntimeSchema.parse({
+		...runtime,
+		items: runtime.items.map((item) =>
+			item.id === owner.id
+				? {
+						...item,
+						item: influenced,
+					}
+				: item,
+		),
+		jobs: runtime.jobs.map((job) => ({
+			...job,
+			executionUid,
+		})),
+		jobQueue: [
+			{
+				id: "accepted-request",
+				ownerItemId: owner.id,
+				executionUid,
+			},
+		],
+	});
+	return {
+		config: prepareGameConfigFn({
+			...configFields,
+			items: {
+				...Object.fromEntries(itemById),
+				producer: influenced,
+			},
+		}),
+		accepted,
+		overflowed: {
+			...accepted,
+			items: [
+				...accepted.items,
+				runtimeItemFn("flag", "blocker", undefined, 2),
+			],
+		},
+	};
+};

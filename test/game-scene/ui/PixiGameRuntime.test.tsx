@@ -7,6 +7,7 @@ import { expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import {
 	acquireBoardFn,
 	createSurfaceFn,
@@ -15,6 +16,11 @@ import {
 	readOwnerFn,
 	resources,
 } from "./PixiGameRuntime.test/fixture";
+
+// This proof exercises native media retirement and real host ownership; gameplay is a finite client port.
+vi.mock("~/game-worker/fx/createGameWorkerClientFx", () => ({
+	createGameWorkerClientFx: () => Effect.succeed(createGameWorkerClientFixture().client),
+}));
 
 it("keeps exact capability ownership through StrictMode, late unmount failure and renderer shutdown", async () => {
 	{
@@ -128,12 +134,9 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		];
 		expect(cause.reasons).toEqual(reasons);
 		expect(cause.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
-		const fatal = resource.game.getFatalErrorFn();
-		expect(fatal?.source).toBe("presentation");
-		expect(fatal?.cause).toBe(cause);
+		expect(resource.game.failStopFn).toHaveBeenCalledWith("presentation", cause);
 		expect(resource.getCriticalFailureFn()?.operation).toBe("game-presentation");
-		expect(resource.getCriticalFailureFn()?.cause).toBe(fatal);
-		expect(Exit.isFailure(resource.game.readFn(Effect.void))).toBe(true);
+		expect(resource.getCriticalFailureFn()?.cause).toBe(cause);
 
 		const retirement = await Effect.runPromiseExit(resource.game.presentation.retireFx);
 		if (!Exit.isFailure(retirement)) throw new Error("Failed mount retirement was lost.");
@@ -154,7 +157,6 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		expect(sibling.game.getFatalErrorFn()).toBeNull();
 		expect(sibling.getCriticalFailureFn()).toBeNull();
 		expect(siblingReportFn).not.toHaveBeenCalled();
-		expect(sibling.game.readOrThrowFn(Effect.void)).toBeUndefined();
 
 		const shutdown = await Effect.runPromiseExit(RendererRuntime.disposeEffect);
 		if (!Exit.isFailure(shutdown)) throw new Error("Renderer shutdown lost cleanup failure.");

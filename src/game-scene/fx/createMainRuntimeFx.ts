@@ -1,8 +1,7 @@
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
+import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
+import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Cause, Context, Effect, Exit, Scope } from "effect";
 import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
 import { match } from "ts-pattern";
@@ -97,9 +96,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	const reportCriticalFailureFn = (cause: unknown) =>
 		game.reportCriticalFailureFn("game-presentation", cause);
 	const scope = yield* Scope.make();
-	let latestTransition = game.getTransitionSnapshotFn();
-	let observedTransition = latestTransition;
-	let acceptedSimulationMs = 0;
 	let closed = false;
 	const pendingCaptures = new Set<() => void>();
 	const rollbackEffects: Effect.Effect<void>[] = [];
@@ -145,6 +141,34 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			),
 		);
 	return yield* Effect.gen(function* () {
+		// The lease admits only a compact Board projection and retires with this scene Scope.
+		yield* Effect.acquireRelease(Effect.sync(game.observeBoardFn), (releaseFn) =>
+			Effect.sync(releaseFn),
+		).pipe(Scope.provide(scope));
+		let latestTransition = yield* Effect.suspend(() => {
+			const available = readGameSceneFrameFn(game.getViewFn());
+			if (available !== null) return Effect.succeed(available);
+			return Effect.callback<GameSceneFrame>((resumeFn) => {
+				const readFn = () => {
+					const fatal = game.getFatalErrorFn();
+					if (fatal !== null) return resumeFn(Effect.die(fatal));
+					const frame = readGameSceneFrameFn(game.getViewFn());
+					if (frame !== null) resumeFn(Effect.succeed(frame));
+				};
+				const removeViewFn = game.subscribeViewFn(readFn);
+				const removeFatalFn = game.subscribeFatalErrorFn(readFn);
+				readFn();
+				return Effect.sync(() => {
+					removeViewFn();
+					removeFatalFn();
+				});
+			});
+		});
+		let observedTransition = latestTransition;
+		let atmosphereEnvironment = readBoardAtmosphereFn({
+			config: game.config,
+			environment: latestTransition.board.environment,
+		});
 		const application = yield* acquireOwnerFx(
 			createApplicationOwnerFx({
 				host,
@@ -186,6 +210,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					application,
 					dropFeedback,
 					game,
+					initialBoard: latestTransition.board,
 					palette: paletteState.current,
 				}).pipe(Effect.provideContext(animatorContext)),
 			).pipe(
@@ -201,27 +226,29 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				),
 			),
 		);
-		let presentTransitionFn: ((transition: CommittedTransitionSchema.Type) => void) | undefined;
+		let presentTransitionFn: ((transition: GameSceneFrame) => void) | undefined;
+		const observeFrameFn = () => {
+			if (closed) return;
+			try {
+				const frame = readGameSceneFrameFn(game.getViewFn());
+				if (frame === null || frame.publicationId <= observedTransition.publicationId)
+					return;
+				observedTransition = frame;
+				presentTransitionFn?.(frame);
+			} catch (cause) {
+				reportCriticalFailureFn(cause);
+			}
+		};
 		yield* Effect.acquireRelease(
-			Effect.sync(() =>
-				game.subscribeTransitionsFn((transition) => {
-					if (closed) return;
-					try {
-						if (transition.sequence > observedTransition.sequence) {
-							acceptedSimulationMs += transition.simulationElapsedMs ?? 0;
-							observedTransition = transition;
-						}
-						presentTransitionFn?.(transition);
-					} catch (cause) {
-						reportCriticalFailureFn(cause);
-					}
-				}),
-			),
+			Effect.sync(() => game.subscribeViewFn(observeFrameFn)),
 			(removeFn) => Effect.sync(removeFn),
 		).pipe(Scope.provide(scope));
-		// Admission starts one decorative epoch at the linearized replay; later preparation retains every receipt.
+		observeFrameFn();
 		latestTransition = observedTransition;
-		acceptedSimulationMs = 0;
+		atmosphereEnvironment = readBoardAtmosphereFn({
+			config: game.config,
+			environment: latestTransition.board.environment,
+		});
 		let backgroundOwner: createAtmosphereBackgroundFx.Owner | undefined;
 		const lightingOwner = yield* acquireOwnerFx(
 			createBoardLightingFx({
@@ -232,13 +259,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					sources: artworkLights,
 					readSettingsFn: readArtworkLightingFn ?? (() => defaultSurfaceSettings),
 				},
-				time: latestTransition.runtime.time,
-				readEnvironmentFn: () =>
-					readSpaceAtmosphereFn({
-						config: game.config,
-						runtime: latestTransition.runtime,
-						space: latestTransition.runtime.currentSpace,
-					}),
+				time: latestTransition.worldTime,
+				readEnvironmentFn: () => atmosphereEnvironment,
 				application,
 				surface,
 			}).pipe(Effect.provideContext(animationContext)),
@@ -306,7 +328,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				surface,
 			}).pipe(Effect.provideContext(surfaceContext)),
 		);
-		// Scope finalizers run before ordered rollback, which may join pending movement holds.
+		// Scope finalizers close drop admission before ordered visual rollback.
 		yield* Scope.addFinalizer(scope, dropSubmission.closeFx);
 		const presentation = yield* acquireOwnerFx(
 			createPresentationRuntimeFx().pipe(Effect.provideContext(surfaceContext)),
@@ -325,11 +347,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				surface,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
-		const initialRuntime = latestTransition.runtime;
-		const initialGeometry = yield* readBoardGeometryFx({
-			runtime: initialRuntime,
-			space: initialRuntime.currentSpace,
-		}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
+		const initialGeometry = surface.readGeometryFn();
 		const layout = readMainLayoutFn({
 			boardHeight: initialGeometry.height,
 			boardWidth: initialGeometry.width,
@@ -356,7 +374,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		);
 
 		const applyTransitionFn = (
-			transition: CommittedTransitionSchema.Type,
+			transition: GameSceneFrame,
 			mode: "hydrate" | "present" | "board-arrive",
 		) => {
 			if (closed) return;
@@ -365,23 +383,28 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				runSyncFn(dropFeedback.clearFx);
 				runSyncFn(presentation.cancelAllFx);
 			}
-			const previousGeometry = runSyncFn(
-				readBoardGeometryFx({
-					runtime: latestTransition.runtime,
-					space: latestTransition.runtime.currentSpace,
-				}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie),
-			);
-			const nextGeometry = runSyncFn(
-				readBoardGeometryFx({
-					runtime: transition.runtime,
-					space: transition.runtime.currentSpace,
-				}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie),
-			);
+			const previousGeometry = surface.readGeometryFn();
+			const previousFrame = latestTransition;
+			const sameAssignment =
+				previousFrame.board.boardEpoch === transition.board.boardEpoch &&
+				previousFrame.board.environment.assignmentRevision ===
+					transition.board.environment.assignmentRevision;
+			atmosphereEnvironment = readBoardAtmosphereFn({
+				config: game.config,
+				environment: transition.board.environment,
+				blendSource: sameAssignment
+					? atmosphereEnvironment.transition?.blend?.source
+					: undefined,
+			});
 			latestTransition = transition;
-			// Surface hit testing and actor reconciliation must observe one committed snapshot.
-			runSyncFn(surface.setTransitionFx(transition));
-			runSyncFn(lightingOwner.setTimeFx(transition.runtime.time, acceptedSimulationMs));
-			acceptedSimulationMs = 0;
+			// Hit testing, actors and lighting observe the same applied Worker publication.
+			runSyncFn(surface.setBoardFx(transition.board));
+			const nextGeometry = surface.readGeometryFn();
+			const acceptedSimulationMs =
+				mode === "present" && transition.presentation === "continue"
+					? Math.max(0, transition.simulationStep - previousFrame.simulationStep) * 100
+					: 0;
+			runSyncFn(lightingOwner.setTimeFx(transition.worldTime, acceptedSimulationMs));
 			const boundsChanged =
 				previousGeometry.width !== nextGeometry.width ||
 				previousGeometry.height !== nextGeometry.height;
@@ -416,7 +439,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			createBoardTransitionPresenterFx({
 				applyTransitionFn,
 				initialTransition: latestTransition,
-				// Preserve the ordered tail: a read-ahead snapshot cannot supply skipped clock budgets.
+				// Native Board replacement reads the newest applied publication without replaying hidden hints.
 				readLatestTransitionFn: () => observedTransition,
 				renderBoardFn: async () => {
 					// Cold artwork settles without a browser frame; native capture suppresses rAF.
@@ -457,7 +480,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		};
 
 		presentTransitionFn = transitionPresenter.presentFn;
-		if (observedTransition.sequence > latestTransition.sequence)
+		if (observedTransition.publicationId > latestTransition.publicationId)
 			presentTransitionFn(observedTransition);
 		const captureFrameFn = () => {
 			if (!closed) runSyncFn(application.frames.flushFx);
@@ -572,15 +595,9 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				level: "info",
 				sessionId: game.diagnosticSessionId,
 				data: {
-					sequence: latestTransition.sequence,
-					space: latestTransition.runtime.currentSpace,
-					expectedItemIds: latestTransition.runtime.items
-						.filter(
-							(item) =>
-								item.location.scope === "board" &&
-								item.location.space === latestTransition.runtime.currentSpace,
-						)
-						.map((item) => item.id),
+					sequence: latestTransition.throughSequence,
+					space: latestTransition.board.space,
+					expectedItemIds: latestTransition.board.actors.map((item) => item.id),
 					actors: Array.from(actorStore.actors.values(), (actor) => ({
 						itemId: actor.item.id,
 						instanceId: actor.instanceId,
@@ -603,6 +620,19 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				},
 			});
 		}).pipe(Effect.catchCause(() => Effect.void));
+
+		// Rendering owns activation: a prepared session cannot advance while native acquisition is cold.
+		yield* Effect.tryPromise(async (signal) => {
+			await game.setPauseReasonFn("route", false);
+			if (signal.aborted || closed) return;
+			await game.setPauseReasonFn("board", false);
+			if (signal.aborted || closed) return;
+			if (game.getStatusFn().lifecycle === "prepared")
+				await game.requestFn({
+					op: "session.activate",
+					payload: {},
+				});
+		});
 
 		return {
 			canvas: application.app.canvas,

@@ -1,8 +1,8 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { type Cause, Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 import { Matrix } from "pixi.js";
 import { vi } from "vitest";
 
@@ -27,7 +27,7 @@ const state = vi.hoisted(() => ({
 	failAt: "",
 	failure: new Error("scene acquisition failed"),
 	resizeFn: (): void => undefined,
-	transitionFn: (_value: CommittedTransitionSchema.Type): void | PromiseLike<void> => undefined,
+	transitionFn: (_value: GameSceneFrame): void | PromiseLike<void> => undefined,
 	appearanceFn: (): void => undefined,
 	redraw: vi.fn(),
 	hydrate: vi.fn(),
@@ -61,7 +61,13 @@ export const preparationControl = {
 	beforeLightingFn: (): void => undefined,
 	initialLightingFn: vi.fn<(time: number) => void>(),
 	setLightingTimeFn: vi.fn<(time: number, elapsedMs?: number) => void>(),
-	initialPresenterFn: vi.fn<(transition: CommittedTransitionSchema.Type) => void>(),
+	initialPresenterFn: vi.fn<(transition: GameSceneFrame) => void>(),
+	applyTransitionFn: (
+		_frame: GameSceneFrame,
+		_mode: "hydrate" | "present" | "board-arrive",
+	): void => undefined,
+	readEnvironmentFn:
+		(): import("~/atmosphere/type/AtmosphereEnvironment").AtmosphereEnvironment => ({}),
 };
 
 const closeFx = (name: string) =>
@@ -163,9 +169,18 @@ vi.mock("~/game-scene/fx/createAtmosphereBackgroundFx", () => ({
 		})),
 }));
 vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
-	createBoardLightingFx: ({ time }: { readonly time: number }) =>
+	createBoardLightingFx: ({
+		time,
+		readEnvironmentFn,
+	}: {
+		readonly time: number;
+		readonly readEnvironmentFn: typeof preparationControl.readEnvironmentFn;
+	}) =>
 		Effect.tap(ownerFx("lighting"), () =>
-			Effect.sync(() => preparationControl.initialLightingFn(time)),
+			Effect.sync(() => {
+				preparationControl.initialLightingFn(time);
+				preparationControl.readEnvironmentFn = readEnvironmentFn;
+			}),
 		).pipe(
 			Effect.map((owner) => ({
 				...owner,
@@ -196,7 +211,12 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 			preparationControl.beforeLightingFn();
 			const surface = {
 				...owner,
-				setTransitionFx: () => Effect.void,
+				setBoardFx: () => Effect.void,
+				readGeometryFn: () => ({
+					width: 3,
+					height: 3,
+					mask: [],
+				}),
 				redrawFx: Effect.sync(state.redraw),
 				setPaletteFx: () => Effect.void,
 			};
@@ -259,6 +279,8 @@ vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
 			return {
 				...(yield* ownerFx("reconciler")),
 				hydrateFx: () => Effect.sync(state.hydrate),
+				reconcileFx: () => Effect.void,
+				boardArriveFx: () => Effect.void,
 				refreshVisualsFx: Effect.sync(state.refreshVisuals),
 			};
 		}),
@@ -267,13 +289,16 @@ vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 	createBoardTransitionPresenterFx: ({
 		renderBoardFn,
 		initialTransition,
+		applyTransitionFn,
 	}: {
 		readonly renderBoardFn: () => Promise<void>;
-		readonly initialTransition: CommittedTransitionSchema.Type;
+		readonly initialTransition: GameSceneFrame;
+		readonly applyTransitionFn: typeof preparationControl.applyTransitionFn;
 	}) =>
 		Effect.map(ownerFx("transition-presenter"), (owner) => {
 			state.renderBoardFn = renderBoardFn;
 			preparationControl.initialPresenterFn(initialTransition);
+			preparationControl.applyTransitionFn = applyTransitionFn;
 			return {
 				...owner,
 				presentFn: state.present,
@@ -283,28 +308,24 @@ vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 		}),
 }));
 
-export const transition: CommittedTransitionSchema.Type = {
-	sequence: 0,
-	events: [],
-	previousRuntime: null,
-	runtime: {
-		cheats: {
-			enabled: false,
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
-		time: 720,
-		currentSpace: readSpaceInstanceIdFn({
+export const transition: GameSceneFrame = {
+	publicationId: 0,
+	throughSequence: 0,
+	simulationStep: 0,
+	worldTime: 720,
+	presentation: "continue",
+	hints: [],
+	board: {
+		boardEpoch: 0,
+		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
-		defaultProductionByOwnerItemId: {},
-		items: [],
-		jobs: [],
-		jobQueue: [],
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
+		spaceUid: "home",
+		actors: [],
+		deliveries: [],
+		environment: {
+			atmosphereUid: "atmosphere:default",
+			assignmentRevision: 0,
 		},
 	},
 };
@@ -314,7 +335,9 @@ export const snapshotControl = {
 const unavailable = () => {
 	throw new Error("The scene must not execute gameplay.");
 };
+const fixture = createGameWorkerClientFixture();
 const game = {
+	...fixture.client,
 	config: prepareGameConfigFn(
 		GameConfigSchema.parse({
 			materials: [],
@@ -367,21 +390,32 @@ const game = {
 	disposeFx: Effect.void,
 	disposeWithoutSaveFx: Effect.void,
 	flushSaveFx: Effect.void,
-	committedTransitionAtom: Atom.make(transition),
-	getSnapshotFn: () => snapshotControl.current.runtime,
-	getTransitionSnapshotFn: () => snapshotControl.current,
+	getViewFn: () => ({
+		...fixture.client.getViewFn(),
+		publicationId: snapshotControl.current.publicationId,
+		throughSequence: snapshotControl.current.throughSequence,
+		simulationStep: snapshotControl.current.simulationStep,
+		session: {
+			...fixture.client.getStatusFn(),
+			worldTime: snapshotControl.current.worldTime,
+		},
+		presentation: snapshotControl.current.presentation,
+		view: {
+			board: snapshotControl.current.board,
+			hints: [
+				...snapshotControl.current.hints,
+			],
+			detail: null,
+			drag: null,
+		},
+	}),
 	getFatalErrorFn: () => captureControl.fatalError,
-	failStopFn: unavailable,
-	subscribeFatalErrorFn: () => () => undefined,
-	readFn: unavailable,
-	readOrThrowFn: unavailable,
-	runFx: unavailable,
-	runFn: unavailable,
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn: () => () => undefined,
-	subscribeTransitionsFn: (listenerFn) => {
-		state.transitionFn = listenerFn;
-		listenerFn(snapshotControl.current);
+	observeBoardFn: () => () => state.closed.push("board-view"),
+	subscribeViewFn: (listenerFn: () => void) => {
+		state.transitionFn = (frame) => {
+			snapshotControl.current = frame;
+			listenerFn();
+		};
 		return () => state.closed.push("transitions");
 	},
 	presentation: Effect.runSync(createGamePresentationFx()),

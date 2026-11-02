@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Effect, Exit, Fiber } from "effect";
-import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
+import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -204,10 +204,10 @@ describe("settled Board capture", () => {
 		state.actors.set(actor.instanceId, actor);
 		const runtime = await Effect.runPromise(createFx());
 		const pending = Effect.runFork(runtime.capturePngFx);
-		const failure = new GameSessionFatalError({
-			source: "presentation",
-			cause: new Error("replacement texture failed"),
-		});
+		const failure: GameWorkerErrorSchema.Type = {
+			code: "presentation-failed",
+			message: "replacement texture failed",
+		};
 		captureControl.fatalError = failure;
 		scheduled.runNextFn();
 		const result = await Effect.runPromise(Fiber.await(pending));

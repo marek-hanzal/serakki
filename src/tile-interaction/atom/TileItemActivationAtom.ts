@@ -1,6 +1,5 @@
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { Cause, Effect, Exit } from "effect";
-import { isMatching } from "ts-pattern";
+import { Cause, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRef from "effect/reactivity/AtomRef";
 
@@ -9,9 +8,12 @@ import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRen
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 
-interface Command extends activateRuntimeItemFx.Props {
+interface Command {
+	readonly kind: "fill" | "enqueue";
+	readonly ownerItemId: string;
+	readonly ownerRevision: string;
 	readonly onOpenFx: Effect.Effect<void>;
 }
 
@@ -36,22 +38,35 @@ export const TileItemActivationAtom = Effect.runSync(
 		const runnerAtom = RendererCommandRuntime.fn(
 			(command: AdmittedCommand) =>
 				Effect.gen(function* () {
-					// Keep command rejection distinct from Game admission or teardown failure.
-					const exit = yield* Effect.exit(
-						game.runFx(Effect.exit(activateRuntimeItemFx(command))),
+					const board = game.getViewFn().view.board;
+					if (board === null) return;
+					const commandExit = yield* Effect.exit(
+						requestGameWorkerFx({
+							game,
+							request: {
+								op: "item.activate",
+								payload: {
+									origin: {
+										kind: "board",
+										boardEpoch: board.boardEpoch,
+									},
+									item: {
+										itemId: command.ownerItemId,
+										revision: command.ownerRevision,
+									},
+									intent: command.kind === "fill" ? "fill-queue" : "primary",
+								},
+							},
+						}),
 					);
-					const commandExit: Exit.Exit<activateRuntimeItemFx.Result, unknown> =
-						Exit.isFailure(exit) ? Exit.failCause(exit.cause) : exit.value;
 					if (commandExit._tag === "Failure") {
 						yield* writeDiagnosticRecordFx({
 							category: [
 								"game",
 								"command",
 							],
-							event: Exit.isFailure(exit)
-								? "item-activation-failed"
-								: "item-activation-rejected",
-							level: Exit.isFailure(exit) ? "error" : "warning",
+							event: "item-activation-rejected",
+							level: "warning",
 							sessionId: game.diagnosticSessionId,
 							data: {
 								action: command.kind,
@@ -63,34 +78,23 @@ export const TileItemActivationAtom = Effect.runSync(
 						return yield* settleRendererCommandFailureFx({
 							cause: commandExit.cause,
 							game,
-							// Expected activation rejection is already an Open result. Other typed
-							// failures are invariants; session retirement alone is cancellation.
-							onFailureFx: (failure) =>
-								Effect.gen(function* () {
-									if (
-										isMatching(
-											{
-												_tag: "GameSessionNotRunningError",
-											},
-											failure,
-										)
-									)
-										return;
-									game.failStopFn("ui", commandExit.cause);
-									yield* Atom.set(fatalCauseAtom, commandExit.cause);
-									return yield* Effect.failCause(commandExit.cause);
-								}),
+							// Expected command rejections settle this admission; the client owns fatal session failures.
+							onFailureFx: () => Effect.void,
 							setFatalCauseFx: (cause) => Atom.set(fatalCauseAtom, cause),
 						});
 					}
 					// Accepted commands settle independently; only the latest player intent may open UI.
-					if (commandExit.value === "open" && command.generation === commandGeneration) {
-						const runtime = game.getSnapshotFn();
-						const owner = runtime.items.find((item) => item.id === command.ownerItemId);
+					if (
+						commandExit.value === "open-detail" &&
+						command.generation === commandGeneration
+					) {
+						const current = game.getViewFn().view.board;
+						const owner = current?.actors.find(
+							(item) => item.id === command.ownerItemId,
+						);
 						if (
-							owner?.revision === command.ownerRevision &&
-							owner.location.scope === "board" &&
-							owner.location.space === runtime.currentSpace
+							current?.boardEpoch === board.boardEpoch &&
+							owner?.revision === command.ownerRevision
 						)
 							yield* command.onOpenFx;
 					}

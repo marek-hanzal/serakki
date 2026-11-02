@@ -54,7 +54,7 @@ describe("main reconciliation / drop settlement", () => {
 					},
 					game: {
 						reportCriticalFailureFn,
-						runFx: vi.fn().mockReturnValue(Effect.promise(() => drop)),
+						requestFn: vi.fn().mockReturnValue(drop),
 					},
 					onSettledDropFn,
 					onRejectedDropFn,
@@ -75,6 +75,7 @@ describe("main reconciliation / drop settlement", () => {
 			Effect.runSync(
 				submission.submitFx({
 					actor,
+					gestureId: 1,
 					commandTarget: {
 						kind: "slot",
 						location: destination,

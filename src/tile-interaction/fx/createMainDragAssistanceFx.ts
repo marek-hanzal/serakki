@@ -1,80 +1,35 @@
 import { Effect } from "effect";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistanceDimAlpha";
-import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
-import { match } from "ts-pattern";
-
-interface Hint {
-	readonly sourceId: string;
-	readonly targets: ReadonlySet<string>;
-}
 
 /** Owns only drag assistance alpha; lifecycle fades and drop feedback multiply independently. */
 export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx")(function* ({
 	game,
-	readDraggedItemFn,
+	readGestureIdFn,
 }: {
 	readonly game: GameEngine;
-	readonly readDraggedItemFn: () => TileActorItem | null;
+	readonly readGestureIdFn: () => number | null;
 }) {
 	const actors = yield* MainActorStore;
 	const animator = yield* ActorAnimator;
 	const targetAlphaByActor = new WeakMap<PixiTileActor, number>();
-	const readHintFx = Effect.sync((): Hint | null => {
-		const source = readDraggedItemFn();
-		if (source === null || game.getSnapshotFn().simpleMode !== true) return null;
-		const targets = new Set<string>();
-		const definitions = [
-			...game.config.itemById.values(),
-		];
-		for (const rule of game.config.itemById.get(source.itemUid)?.merge ?? []) {
-			if (rule.on === "received") continue;
-			match(rule.target)
-				.with(
-					{
-						type: "item",
-					},
-					({ itemUid }) => {
-						targets.add(itemUid);
-					},
-				)
-				.with(
-					{
-						type: "group",
-					},
-					(selector) => {
-						for (const target of selectItemsFn({
-							items: definitions,
-							selector,
-						}))
-							targets.add(target.uid);
-					},
-				)
-				.exhaustive();
-		}
-		return {
-			sourceId: source.id,
-			targets,
-		};
+	const readHintFx = Effect.sync((): ReadonlySet<string> | null => {
+		const gestureId = readGestureIdFn();
+		const drag = game.getViewFn().view.drag;
+		return gestureId !== null &&
+			drag?.gestureId === gestureId &&
+			drag.state === "active" &&
+			drag.assistance.enabled
+			? new Set(drag.assistance.clearItemIds)
+			: null;
 	});
-	const applyFx = (actor: PixiTileActor, hint: Hint | null, animated: boolean) =>
+	const applyFx = (actor: PixiTileActor, hint: ReadonlySet<string> | null, animated: boolean) =>
 		Effect.gen(function* () {
 			if (actor.container.destroyed) return;
-			const item = actors.canonicalItems.get(actor.item.id) ?? actor.item;
-			const receivesTransport = game.config.itemById
-				.get(item.itemUid)
-				?.merge?.some((rule) => rule.on === "received");
-			const alpha =
-				hint === null ||
-				hint.sourceId === item.id ||
-				hint.targets.has(item.itemUid) ||
-				receivesTransport
-					? 1
-					: dragAssistanceDimAlpha;
+			const alpha = hint === null || hint.has(actor.item.id) ? 1 : dragAssistanceDimAlpha;
 			// Canonical refreshes must not restart a transition already headed to this target.
 			if (targetAlphaByActor.get(actor) === alpha) return;
 			if (!animated || actor.lifecycleLayer.alpha === alpha) {

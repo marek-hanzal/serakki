@@ -1,6 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -208,40 +208,26 @@ const config = GameConfigSchema.parse({
 const transition = (
 	space: string,
 	spaceUidByInstance: Record<string, string> = {},
-): CommittedTransitionSchema.Type => ({
-	sequence: 0,
-	events: [],
-	previousRuntime: null,
-	runtime: {
-		cheats: {
-			enabled: false,
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
-		time: 720,
-		currentSpace: space,
-		defaultProductionByOwnerItemId: {},
-		items: [],
-		jobs: [],
-		jobQueue: [],
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-			...spaceUidByInstance,
-		},
+): GameViewSchema.Board => ({
+	boardEpoch: 0,
+	space,
+	spaceUid: spaceUidByInstance[space] ?? "home",
+	actors: [],
+	deliveries: [],
+	environment: {
+		atmosphereUid: null,
+		assignmentRevision: 0,
 	},
 });
+const initialBoard = transition(
+	readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+);
 
 const game = {
 	config: prepareGameConfigFn(config),
-	getTransitionSnapshotFn: () =>
-		transition(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		),
-} satisfies Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
+} satisfies Pick<GameEngine, "config">;
 
 const createApplication = () => {
 	const app = new Application();
@@ -337,6 +323,7 @@ describe("main surface", () => {
 					renderFx: () => Effect.void,
 				},
 				game,
+				initialBoard,
 				palette,
 			}).pipe(Effect.provideService(MainActorStore, actorStore)),
 		);
@@ -409,7 +396,7 @@ describe("main surface", () => {
 			},
 		});
 		Effect.runSync(
-			surface.setTransitionFx(
+			surface.setBoardFx(
 				transition(
 					readSpaceInstanceIdFn({
 						spaceUid: "remote",
@@ -438,7 +425,7 @@ describe("main surface", () => {
 			).occupant,
 		).toBe(nextSpaceItem);
 		Effect.runSync(
-			surface.setTransitionFx(
+			surface.setBoardFx(
 				transition(
 					readSpaceInstanceIdFn({
 						spaceUid: "remote",
@@ -454,7 +441,7 @@ describe("main surface", () => {
 		Effect.runSync(surface.redrawFx);
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
 		Effect.runSync(
-			surface.setTransitionFx(
+			surface.setBoardFx(
 				transition(
 					readSpaceInstanceIdFn({
 						spaceUid: "remote",
@@ -537,6 +524,7 @@ describe("main surface", () => {
 				application,
 				dropFeedback,
 				game,
+				initialBoard,
 				palette,
 			}).pipe(
 				Effect.provideService(MainActorStore, Effect.runSync(createMainActorStoreFx())),

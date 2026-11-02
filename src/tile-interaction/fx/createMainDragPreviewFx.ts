@@ -5,20 +5,20 @@ import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKi
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
-import { readTileDropPreviewFx } from "~/tile-interaction/fx/readTileDropPreviewFx";
 
 export namespace createMainDragPreviewFx {
 	export interface State {
 		readonly actor: PixiTileActor;
 		readonly sourceItem: TileActorItem;
-		previewKind: readDropItemPreviewFx.Result["kind"] | null;
-		previewSource: Pick<TileActorItem, "id" | "location" | "revision"> | null;
+		previewKind: GameViewSchema.DragPreview["kind"] | null;
+		gestureId: number | null;
+		targetRevision: number;
 		target: NonNullable<MainInteractionSurface.TargetFacts["target"]> | null;
 		targetKey: string;
 		targetItem: TileActorItem | null;
@@ -29,16 +29,11 @@ export namespace createMainDragPreviewFx {
 		readonly detachTargetFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 		readonly previewTargetFx: (props: {
 			readonly drag: State;
-			readonly force?: boolean;
 			readonly targetFacts: MainInteractionSurface.TargetFacts;
 		}) => Effect.Effect<TileActorItem | null, never, never>;
 		readonly readCurrentSourceFx: (
 			drag: State,
 		) => Effect.Effect<TileActorItem | null, never, never>;
-		readonly readPreviewKindFx: (props: {
-			readonly sourceItem: TileActorItem;
-			readonly targetFacts: MainInteractionSurface.TargetFacts;
-		}) => Effect.Effect<readDropItemPreviewFx.Result["kind"], never, never>;
 	}
 }
 
@@ -47,7 +42,7 @@ interface Props {
 	readonly surface: MainInteractionSurface;
 }
 
-/** Owns canonical source rebasing and engine preview projection. */
+/** Keeps pixel feedback local and accepts semantics only for the current Worker gesture target. */
 export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(function* ({
 	game,
 	surface,
@@ -123,6 +118,8 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		) {
 			return null;
 		}
+		const view = game.getViewFn().view.drag;
+		if (view?.gestureId === drag.gestureId && view.state === "invalidated") return null;
 		const canonical = actorStore.canonicalItems.get(drag.sourceItem.id);
 		if (
 			canonical === undefined ||
@@ -133,30 +130,11 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		return canonical;
 	});
 
-	const readPreviewKindFx = Effect.fn("MainDragPreview.readPreviewKindFx")(
-		({
-			sourceItem,
-			targetFacts,
-		}: {
-			readonly sourceItem: TileActorItem;
-			readonly targetFacts: MainInteractionSurface.TargetFacts;
-		}) =>
-			readTileDropPreviewFx({
-				game,
-				sourceItemId: sourceItem.id,
-				sourceLocation: sourceItem.location,
-				sourceRevision: sourceItem.revision,
-				target: targetFacts.commandTarget,
-			}).pipe(Effect.map(({ kind }) => kind)),
-	);
-
 	const previewTargetFx = Effect.fn("MainDragPreview.previewTargetFx")(function* ({
 		drag,
-		force = false,
 		targetFacts,
 	}: {
 		readonly drag: createMainDragPreviewFx.State;
-		readonly force?: boolean;
 		readonly targetFacts: MainInteractionSurface.TargetFacts;
 	}) {
 		const sourceItem = yield* readCurrentSourceFx(drag);
@@ -165,35 +143,30 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			drag.targetKey = targetFacts.stableKey;
 			drag.targetItem = null;
 			drag.previewKind = null;
-			drag.previewSource = null;
 			yield* setTargetFx(null);
 			yield* surface.renderDropFeedbackFx(null, null);
 			return null;
 		}
-		const cachedSource =
-			!force && drag.targetKey === targetFacts.stableKey ? drag.previewSource : null;
-		if (
-			cachedSource !== null &&
-			cachedSource.id === sourceItem.id &&
-			cachedSource.revision === sourceItem.revision &&
-			isSameTileActorLocationFn(cachedSource.location, sourceItem.location)
-		) {
-			yield* projectTargetFx(drag);
-			return sourceItem;
+		const semanticKey = JSON.stringify(targetFacts.commandTarget);
+		if (drag.gestureId !== null && drag.targetKey !== semanticKey) {
+			drag.targetRevision += 1;
+			game.setDragTargetFn({
+				gestureId: drag.gestureId,
+				targetRevision: drag.targetRevision,
+				target: targetFacts.commandTarget,
+			});
 		}
-		const kind = yield* readPreviewKindFx({
-			sourceItem,
-			targetFacts,
-		});
 		drag.target = targetFacts.target;
-		drag.targetKey = targetFacts.stableKey;
+		drag.targetKey = semanticKey;
 		drag.targetItem = targetFacts.occupant;
+		const view = game.getViewFn().view.drag;
+		const kind =
+			view?.state === "active" &&
+			view.gestureId === drag.gestureId &&
+			view.targetRevision === drag.targetRevision
+				? (view.preview?.kind ?? null)
+				: null;
 		drag.previewKind = kind;
-		drag.previewSource = {
-			id: sourceItem.id,
-			location: sourceItem.location,
-			revision: sourceItem.revision,
-		};
 		drag.actor.container.cursor = readActorCursorFn({
 			hasDropTarget: targetFacts.target !== null,
 			phase: "dragging",
@@ -219,6 +192,5 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		}),
 		previewTargetFx,
 		readCurrentSourceFx,
-		readPreviewKindFx,
 	} satisfies createMainDragPreviewFx.Output;
 });

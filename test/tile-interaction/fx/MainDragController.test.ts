@@ -7,7 +7,7 @@ import {
 	item,
 	createItem,
 	mountController,
-	movementHoldTestState,
+	gestureTestState,
 	pointer,
 	previewTestState as previewState,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
@@ -50,7 +50,7 @@ describe("main drag controller: pointer", () => {
 
 	it("keeps the drag threshold in screen pixels and submits world coordinates after zoom and pan", () => {
 		const mounted = mountController();
-		movementHoldTestState.acquire.mockImplementationOnce(() => {
+		gestureTestState.acquire.mockImplementationOnce(() => {
 			Effect.runSync(mounted.controller.requestRefreshFx);
 		});
 		mounted.stage.container.scale.set(0.5);
@@ -63,7 +63,7 @@ describe("main drag controller: pointer", () => {
 		mounted.stage.emit("globalpointermove", pointer(135, 210));
 		mounted.flushFrame();
 		expect(mounted.actor.container.x).toBe(70);
-		// A synchronous hold publication must refresh from this move, not the original press.
+		// A synchronous gesture publication must refresh from this move, not the original press.
 		mounted.flushFrame();
 		expect(mounted.actor.container.x).toBe(70);
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
@@ -167,6 +167,7 @@ describe("main drag controller: pointer", () => {
 			toFactor: 1.08,
 		});
 		previewState.kind = "swap";
+		mounted.publishPreviewFn();
 
 		const nextItem = {
 			...item,
@@ -177,7 +178,7 @@ describe("main drag controller: pointer", () => {
 		mounted.stage.emit("globalpointermove", pointer(31, 20));
 		mounted.flushFrame();
 
-		expect(previewState.reads).toBe(2);
+		expect(previewState.reads).toBe(1);
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				type: ItemDragEvent,
@@ -191,6 +192,7 @@ describe("main drag controller: pointer", () => {
 			toFactor: 1,
 		});
 		previewState.kind = "reject";
+		mounted.publishPreviewFn();
 		const unavailable = {
 			...nextItem,
 			revision: "revision:log:unavailable",

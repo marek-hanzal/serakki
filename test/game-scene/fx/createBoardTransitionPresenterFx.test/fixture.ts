@@ -1,44 +1,34 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { vi } from "vitest";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 
-export const transition = (
-	sequence: number,
-	currentSpace: string,
-	reset = false,
-): CommittedTransitionSchema.Type => ({
-	sequence,
-	previousRuntime: null,
-	events: reset
-		? [
-				{
-					type: "space:reset",
-					space: currentSpace,
-					spaceUid: "new",
-				},
-			]
-		: [],
-	runtime: {
-		cheats: {
-			enabled: false,
-			everEnabled: false,
-			speedUpGameplay: false,
+let currentSpace: string | undefined;
+let boardEpoch = 0;
+export const transition = (sequence: number, space: string, reset = false): GameSceneFrame => {
+	if (currentSpace !== space || reset) boardEpoch += 1;
+	currentSpace = space;
+	return {
+		publicationId: sequence,
+		throughSequence: sequence,
+		simulationStep: 0,
+		worldTime: 720,
+		presentation: "continue",
+		hints: [],
+		board: {
+			boardEpoch,
+			space,
+			spaceUid: space,
+			actors: [],
+			deliveries: [],
+			environment: {
+				atmosphereUid: null,
+				assignmentRevision: 0,
+			},
 		},
-		time: 720,
-		currentSpace,
-		defaultProductionByOwnerItemId: {},
-		items: [],
-		jobs: [],
-		jobQueue: [],
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		},
-	},
-});
+	};
+};
 
 export const deferred = () => {
 	let resolve = () => undefined;
@@ -58,6 +48,8 @@ export const deferred = () => {
 };
 
 export const harness = () => {
+	currentSpace = undefined;
+	boardEpoch = 0;
 	let latest = transition(
 		0,
 		readSpaceInstanceIdFn({
@@ -65,8 +57,8 @@ export const harness = () => {
 		}),
 	);
 	const applied: string[] = [];
-	const applyFn = vi.fn((snapshot: CommittedTransitionSchema.Type, mode: string) => {
-		applied.push(`${snapshot.sequence}:${snapshot.runtime.currentSpace}:${mode}`);
+	const applyFn = vi.fn((snapshot: GameSceneFrame, mode: string) => {
+		applied.push(`${snapshot.throughSequence}:${snapshot.board.space}:${mode}`);
 	});
 	const blocked: boolean[] = [];
 	const renderFn = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
@@ -138,10 +130,10 @@ export const harness = () => {
 		failureFn,
 		requests,
 		presenter,
-		publishFn: (snapshot: CommittedTransitionSchema.Type) => {
+		publishFn: (snapshot: GameSceneFrame) => {
 			latest = snapshot;
 		},
-		presentFn: (snapshot: CommittedTransitionSchema.Type) => {
+		presentFn: (snapshot: GameSceneFrame) => {
 			latest = snapshot;
 			presenter.presentFn(snapshot);
 		},

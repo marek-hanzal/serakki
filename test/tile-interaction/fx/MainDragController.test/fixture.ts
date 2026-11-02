@@ -1,13 +1,14 @@
-import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { Effect } from "effect";
 import { Application, Container } from "pixi.js";
 import { vi } from "vitest";
+import { match } from "ts-pattern";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
@@ -31,122 +32,28 @@ export const createItem = (id: string, x: number) => createTestItem(id, x);
 const previewState = vi.hoisted(
 	(): {
 		actorKinds: Map<string, "merge" | "move" | "reject" | "swap">;
-		kind: readDropItemPreviewFx.Result["kind"];
+		kind: GameViewSchema.DragPreview["kind"];
 		reads: number;
 		readsByActorId: Map<string, number>;
-		readPreviewFn: ((command: DropItemCommand) => readDropItemPreviewFx.Result) | null;
 	} => ({
 		actorKinds: new Map<string, "merge" | "move" | "reject" | "swap">(),
 		kind: "move",
 		reads: 0,
 		readsByActorId: new Map<string, number>(),
-		readPreviewFn: null,
 	}),
 );
 
 export const previewTestState = previewState;
 
-const movementHoldState = vi.hoisted(() => ({
+const gestureState = vi.hoisted(() => ({
 	acquire: vi.fn(),
 	release: vi.fn(),
 	releaseEffects: new Map<string, Effect.Effect<void>>(),
 }));
-export const movementHoldTestState = movementHoldState;
+export const gestureTestState = gestureState;
 
-vi.mock("~/tile-interaction/fx/createDragMovementHoldFx", () => ({
-	createDragMovementHoldFx: vi.fn(
-		({
-			sourceItem,
-			onReleasedFn,
-		}: {
-			readonly sourceItem: TileActorItem;
-			readonly onReleasedFn: () => void;
-		}) =>
-			Effect.gen(function* () {
-				movementHoldState.acquire(sourceItem);
-				const releaseExitFx = yield* Effect.cached(
-					Effect.gen(function* () {
-						movementHoldState.release(sourceItem.id);
-						yield* movementHoldState.releaseEffects.get(sourceItem.id) ?? Effect.void;
-					}).pipe(
-						Effect.ensuring(Effect.sync(onReleasedFn)),
-						Effect.exit,
-						Effect.uninterruptible,
-					),
-				);
-				return {
-					readyFx: Effect.succeed({
-						itemId: sourceItem.id,
-						holdId: "movement-hold:test",
-					}),
-					releaseFx: releaseExitFx.pipe(
-						Effect.flatMap((exit) => exit),
-						Effect.uninterruptible,
-					),
-				};
-			}),
-	),
-}));
-
-// Capture the mounted command boundary when constructing the Effect, before a successor mounts.
-const dropState = vi.hoisted(
-	(): {
-		runDropFx:
-			| ((command: DropItemCommand) => Effect.Effect<DropItemResult, unknown>)
-			| undefined;
-	} => ({
-		runDropFx: undefined,
-	}),
-);
-vi.mock("~/item-interaction/fx/dropItemFx", () => ({
-	dropItemFx: (command: DropItemCommand) => {
-		const runDropFx = dropState.runDropFx;
-		return Effect.suspend(() =>
-			runDropFx === undefined
-				? Effect.die(new Error("No mounted drop boundary"))
-				: runDropFx(command),
-		);
-	},
-}));
-
-const removalState = vi.hoisted(
-	(): {
-		remove: ReturnType<typeof vi.fn<(props: unknown) => void>>;
-		resultFx: Effect.Effect<void, unknown> | undefined;
-	} => ({
-		remove: vi.fn(),
-		resultFx: undefined,
-	}),
-);
-
-vi.mock("~/game-cheat/fx/removeCheatItemFx", () => ({
-	removeCheatItemFx: (props: unknown) =>
-		Effect.sync(() => {
-			removalState.remove(props);
-		}).pipe(Effect.andThen(removalState.resultFx ?? Effect.void)),
-}));
-
-vi.mock("~/tile-interaction/fx/readTileDropPreviewFx", () => ({
-	readTileDropPreviewFx: (command: DropItemCommand) =>
-		Effect.sync(() => {
-			const { target } = command;
-			previewState.reads += 1;
-			const actorId =
-				target.kind === "slot" && target.occupant !== null ? target.occupant.itemId : null;
-			if (actorId !== null) {
-				previewState.readsByActorId.set(
-					actorId,
-					(previewState.readsByActorId.get(actorId) ?? 0) + 1,
-				);
-			}
-			if (previewState.readPreviewFn !== null) return previewState.readPreviewFn(command);
-			return {
-				kind:
-					target.kind === "slot" && target.occupant !== null
-						? (previewState.actorKinds.get(target.occupant.itemId) ?? previewState.kind)
-						: previewState.kind,
-			};
-		}),
+const removalState = vi.hoisted(() => ({
+	remove: vi.fn<(props: unknown) => void>(),
 }));
 
 interface FakeKeyboardEvent {
@@ -234,15 +141,15 @@ export const pointer = (x: number, y: number, button = 0): FakePointerEvent => (
 
 export const mountController = ({
 	cheatsEnabled = false,
-	gameRunFx,
+	beginResult,
 	dropResultFx,
 	removeResultFx,
 	targetItems = [],
-	itemDefinitions = new Map(),
 }: {
 	readonly cheatsEnabled?: boolean;
-	readonly itemDefinitions?: GameConfig["itemById"];
-	readonly gameRunFx?: GameEngine["runFx"];
+	readonly beginResult?: () => Promise<{
+		accepted: boolean;
+	}>;
 	readonly dropResultFx?: (command: DropItemCommand) => Effect.Effect<DropItemResult, unknown>;
 	readonly removeResultFx?: Effect.Effect<void, unknown>;
 	readonly targetItems?: ReadonlyArray<TileActorItem>;
@@ -251,12 +158,9 @@ export const mountController = ({
 	previewState.actorKinds.clear();
 	previewState.reads = 0;
 	previewState.readsByActorId.clear();
-	previewState.readPreviewFn = null;
 	removalState.remove.mockClear();
-	removalState.resultFx = removeResultFx;
-	movementHoldState.acquire.mockClear();
-	movementHoldState.release.mockClear();
-	movementHoldState.releaseEffects.clear();
+	gestureState.acquire.mockClear();
+	gestureState.release.mockClear();
 	const stageContainer = new Container();
 	const stage = new FakeEmitter(stageContainer);
 	const animateActor = vi.fn();
@@ -341,7 +245,8 @@ export const mountController = ({
 					reason: "unsupported-target",
 				},
 	);
-	dropState.runDropFx = dropResultFx ?? ((command) => Effect.promise(() => onDrop(command)));
+	const runDropFx =
+		dropResultFx ?? ((command: DropItemCommand) => Effect.promise(() => onDrop(command)));
 	const keyboardTarget = new FakeKeyboardTarget();
 	const hadWindow = Object.hasOwn(globalThis, "window");
 	const previousWindow = globalThis.window;
@@ -422,20 +327,114 @@ export const mountController = ({
 		settleFx: (ghostActor) => Effect.sync(() => settleOriginGhost(ghostActor)),
 		clearFx: Effect.void,
 	} satisfies DragOriginGhosts;
-	let simpleMode = false;
+	let gestureId = 0;
+	let drag: GameViewSchema.Drag | null = null;
+	let sourceItemId = item.id;
+	const sourceByGesture = new Map<number, string>();
+	let assistance = {
+		enabled: false,
+		clearItemIds: [
+			item.id,
+		],
+	};
+	const requests: GameWorkerProtocolSchema.Operation[] = [];
+	const targets: GameWorkerProtocolSchema.DragTarget[] = [];
+	const publishPreviewFn = (kind = previewState.kind) => {
+		if (drag?.state !== "active") return;
+		drag.preview = match(kind)
+			.returnType<GameViewSchema.DragPreview>()
+			.with("reject", (kind) => ({
+				kind,
+				reason: "occupied",
+			}))
+			.with("ignored", (kind) => ({
+				kind,
+				reason: "same-location",
+			}))
+			.otherwise((kind) => ({
+				kind,
+			}));
+	};
+	const requestFn = (operation: GameWorkerProtocolSchema.Operation): Promise<unknown> => {
+		requests.push(operation);
+		if (operation.op === "drag.begin") {
+			sourceItemId = operation.payload.source.itemId;
+			sourceByGesture.set(operation.payload.gestureId, sourceItemId);
+			drag = {
+				gestureId: operation.payload.gestureId,
+				state: "active",
+				targetRevision: 0,
+				preview: null,
+				assistance,
+			};
+			gestureState.acquire(canonicalItems.get(sourceItemId));
+			return (
+				beginResult?.() ??
+				Promise.resolve({
+					accepted: true,
+				})
+			);
+		}
+		if (operation.op === "drag.cancel") {
+			if (drag?.gestureId === operation.payload.gestureId) {
+				drag = null;
+				gestureState.release(sourceItemId);
+			}
+			return Promise.resolve({});
+		}
+		if (operation.op === "cheat.removeItem") {
+			removalState.remove(operation.payload);
+			return Effect.runPromise(removeResultFx ?? Effect.void);
+		}
+		if (operation.op === "drag.drop") {
+			const source =
+				canonicalItems.get(sourceByGesture.get(operation.payload.gestureId) ?? item.id) ??
+				item;
+			drag = null;
+			gestureState.release(sourceItemId);
+			return Effect.runPromise(
+				runDropFx({
+					sourceItemId: source.id,
+					sourceRevision: source.revision,
+					sourceLocation: source.location,
+					target: operation.payload.target,
+				}),
+			);
+		}
+		return Promise.reject(new Error(`Unexpected request ${operation.op}`));
+	};
 	const game = {
-		config: {
-			itemById: itemDefinitions,
-		},
-		getSnapshotFn: () => ({
-			simpleMode,
+		allocateGestureIdFn: () => ++gestureId,
+		getViewFn: () => ({
+			view: {
+				board: {
+					boardEpoch: 1,
+				},
+				drag,
+			},
+		}),
+		getStatusFn: () => ({
 			cheats: {
 				enabled: cheatsEnabled,
 			},
 		}),
+		requestFn,
+		setDragTargetFn: (target: GameWorkerProtocolSchema.DragTarget) => {
+			targets.push(target);
+			if (drag?.state !== "active" || drag.gestureId !== target.gestureId) return;
+			drag.targetRevision = target.targetRevision;
+			previewState.reads += 1;
+			const id = target.target.kind === "slot" ? target.target.occupant?.itemId : undefined;
+			if (id !== undefined)
+				previewState.readsByActorId.set(id, (previewState.readsByActorId.get(id) ?? 0) + 1);
+			publishPreviewFn(
+				id === undefined
+					? previewState.kind
+					: (previewState.actorKinds.get(id) ?? previewState.kind),
+			);
+		},
 		reportCriticalFailureFn,
-		runFx: gameRunFx ?? ((effect: Effect.Effect<unknown, unknown>) => effect),
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This synchronous gesture harness only exercises preference/cheat reads, definitions, fail-stop, and mocked commands; a live GameEngine requires an asynchronously owned session.
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The test port implements only gesture and cheat operations, with explicit published projection values and no native session.
 	} as unknown as GameEngine;
 	const surface = {
 		readActorPoseFx: (actorItem: TileActorItem) =>
@@ -606,8 +605,31 @@ export const mountController = ({
 		setOccupant: (occupant: TileActorItem | null) => {
 			currentOccupant = occupant;
 		},
-		setSimpleMode: (enabled: boolean) => {
-			simpleMode = enabled;
+		requests,
+		beginGestureFn: (id: number, source = item) =>
+			requestFn({
+				op: "drag.begin",
+				payload: {
+					gestureId: id,
+					boardEpoch: 1,
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: source.location,
+					},
+				},
+			}),
+		targets,
+		publishPreviewFn,
+		publishDragFn: (value: GameViewSchema.Drag | null) => {
+			drag = value;
+		},
+		setAssistance: (enabled: boolean, clearItemIds: string[]) => {
+			assistance = {
+				enabled,
+				clearItemIds,
+			};
+			if (drag?.state === "active") drag.assistance = assistance;
 		},
 		setItem: (nextItem: TileActorItem) => {
 			actor.item = nextItem;

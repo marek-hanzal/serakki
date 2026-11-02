@@ -31,7 +31,7 @@ export namespace captureGamePresentationFactsFn {
 		| Extract<
 				GameViewSchema.Hint,
 				{
-					kind: "audio";
+					kind: "audio" | "production-started";
 				}
 		  >;
 	export interface Result {
@@ -44,9 +44,11 @@ export namespace captureGamePresentationFactsFn {
 export const captureGamePresentationFactsFn = ({
 	transition,
 	previous = [],
+	detailOwnerItemId,
 }: {
 	readonly transition: CommittedTransitionSchema.Type;
 	readonly previous?: readonly captureGamePresentationFactsFn.Fact[];
+	readonly detailOwnerItemId?: string;
 }): captureGamePresentationFactsFn.Result => {
 	if (previous.length > 128)
 		return {
@@ -70,6 +72,21 @@ export const captureGamePresentationFactsFn = ({
 	for (const event of transition.events) {
 		const fact = match(event)
 			.returnType<captureGamePresentationFactsFn.Fact | undefined>()
+			.with(
+				{
+					type: "job:started",
+				},
+				(event) =>
+					event.ownerItemId === detailOwnerItemId
+						? {
+								kind: "production-started",
+								sequence: transition.sequence,
+								space: event.space,
+								ownerItemId: event.ownerItemId,
+								executionUid: event.executionUid,
+							}
+						: undefined,
+			)
 			.with(
 				{
 					type: "item:merged",
