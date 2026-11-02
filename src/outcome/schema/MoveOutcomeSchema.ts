@@ -7,7 +7,7 @@ export const MoveOutcomeSchema = z
 	.object({
 		type: z.literal("move"),
 		target: SelectorSchema.optional().describe(
-			"When Self has no locked destination, lock this target selector. Omission locks Wander. Each step searches Self's exact Space again.",
+			"The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
 		),
 		...OutcomeConditionsSchema.shape,
 	})

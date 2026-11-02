@@ -2932,7 +2932,7 @@
 					"const": "move"
 				},
 				"target": {
-					"description": "When Self has no locked destination, lock this target selector. Omission locks Wander. Each step searches Self's exact Space again.",
+					"description": "The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				},
 				"enable": {
