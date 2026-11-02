@@ -283,14 +283,11 @@ const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 	return owners;
 });
 
-/** Every wave pins one world. Item IDs precede Space instance IDs, and authored Reaction order stays stable. */
-const observeReactionsFx = Effect.fnUntraced(function* (
+const observeOwnersFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	attempted: ReadonlySet<string>,
+	owners: readonly Owner[],
 ) {
-	const owners = yield* readOwnersFx(runtime);
-	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
-	const lightingSources = yield* createLightingSourcesFx(runtime);
 	const activations: Activation[] = [];
 	const itemReplacements = new Map<
 		string,
@@ -346,14 +343,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 					subjectItemId: owner.subjectItemId,
 					subject: owner.subject,
 					origin: owner.origin,
-				}).pipe(
-					// Observation only: sequential Line attempts and later waves use their own world.
-					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
-					Effect.provideService(LightingSourcesFx, lightingSources),
-					Effect.provideService(RuntimeFx, {
-						read: Effect.succeed(runtime),
-					}),
-				)).active;
+				})).active;
 				answers.set(reaction.conditionUid, active);
 				evaluations += 1;
 			}
@@ -451,6 +441,25 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 								}),
 					},
 	};
+});
+
+/** Every wave pins one world. Item IDs precede Space instance IDs, and authored Reaction order stays stable. */
+const observeReactionsFx = Effect.fnUntraced(function* (
+	runtime: RuntimeSchema.Type,
+	attempted: ReadonlySet<string>,
+) {
+	const owners = yield* readOwnersFx(runtime);
+	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
+	const lightingSources = yield* createLightingSourcesFx(runtime);
+	// Bind once per observation wave, not per Condition. This scope ends before
+	// sequential Line attempts; their live drafts and later waves need fresh reads.
+	return yield* observeOwnersFx(runtime, attempted, owners).pipe(
+		Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
+		Effect.provideService(LightingSourcesFx, lightingSources),
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(runtime),
+		}),
+	);
 });
 
 export namespace settleReactionsFx {
