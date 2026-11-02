@@ -4,7 +4,6 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 
 const sameActorFn = (left: GameViewSchema.Actor, right: GameViewSchema.Actor) =>
 	left.id === right.id &&
-	left.revision === right.revision &&
 	left.itemUid === right.itemUid &&
 	left.position.x === right.position.x &&
 	left.position.y === right.position.y &&

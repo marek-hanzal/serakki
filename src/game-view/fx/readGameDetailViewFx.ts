@@ -482,7 +482,6 @@ export const readGameDetailViewFx = Effect.fn("readGameDetailViewFx")(function* 
 								kind: "live" as const,
 								itemId: live.id,
 								itemUid: live.item.uid,
-								revision: live.revision,
 							},
 			)
 			.exhaustive();

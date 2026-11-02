@@ -36,7 +36,7 @@ describe("main drag controller: shortcuts", () => {
 		mounted.flushFrame();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			revision: "revision:current",
+			badgeCount: 2,
 		});
 		for (const key of [
 			"d",
@@ -90,8 +90,15 @@ describe("main drag controller: shortcuts", () => {
 		await flushMicrotasks();
 		expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
 		expect(mounted.removeDraggedItem).toHaveBeenCalledExactlyOnceWith({
-			itemId: item.id,
-			revision: "revision:current",
+			origin: {
+				kind: "board",
+				boardEpoch: 1,
+			},
+			item: {
+				itemId: item.id,
+				itemUid: item.itemUid,
+				location: item.location,
+			},
 		});
 		expect(gestureTestState.release).toHaveBeenCalledExactlyOnceWith(item.id);
 		expect(mounted.onDrop).not.toHaveBeenCalled();
@@ -100,7 +107,7 @@ describe("main drag controller: shortcuts", () => {
 		expect(keyEvent.stopImmediatePropagation).toHaveBeenCalledOnce();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			revision: "revision:next-drag",
+			badgeCount: 3,
 		});
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(35, 20));
@@ -111,14 +118,28 @@ describe("main drag controller: shortcuts", () => {
 		expect(mounted.removeDraggedItem.mock.calls).toEqual([
 			[
 				{
-					itemId: item.id,
-					revision: "revision:current",
+					origin: {
+						kind: "board",
+						boardEpoch: 1,
+					},
+					item: {
+						itemId: item.id,
+						itemUid: item.itemUid,
+						location: item.location,
+					},
 				},
 			],
 			[
 				{
-					itemId: item.id,
-					revision: "revision:next-drag",
+					origin: {
+						kind: "board",
+						boardEpoch: 1,
+					},
+					item: {
+						itemId: item.id,
+						itemUid: item.itemUid,
+						location: item.location,
+					},
 				},
 			],
 		]);
@@ -204,7 +225,7 @@ describe("main drag controller: shortcuts", () => {
 		await closing;
 		next.canonicalItems.set(item.id, {
 			...item,
-			revision: "revision:successor",
+			badgeCount: 4,
 		});
 		next.actorEvents.emit("pointerdown", pointer(10, 20));
 		next.stage.emit("globalpointermove", pointer(30, 20));
@@ -212,8 +233,15 @@ describe("main drag controller: shortcuts", () => {
 		next.keyboardTarget.emit(keyboard("Delete"));
 		await flushMicrotasks();
 		expect(next.removeDraggedItem).toHaveBeenCalledExactlyOnceWith({
-			itemId: item.id,
-			revision: "revision:successor",
+			origin: {
+				kind: "board",
+				boardEpoch: 1,
+			},
+			item: {
+				itemId: item.id,
+				itemUid: item.itemUid,
+				location: item.location,
+			},
 		});
 		expect(next.reportCriticalFailureFn).not.toHaveBeenCalled();
 		Effect.runSync(next.controller.closeFx);

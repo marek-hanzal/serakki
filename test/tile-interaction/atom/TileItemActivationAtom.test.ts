@@ -16,19 +16,31 @@ afterEach(() => {
 });
 const command = {
 	kind: "enqueue",
-	ownerItemId: "producer",
-	ownerRevision: "revision:1",
+	item: {
+		itemId: "producer",
+		itemUid: "producer",
+		location: {
+			scope: "board",
+			space: "home",
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
+	},
 	onOpenFx: Effect.void,
 } as const;
-const board = (revision: string = command.ownerRevision, boardEpoch = 1): GameViewSchema.Board => ({
+const board = (
+	changes: Partial<GameViewSchema.Actor> = {},
+	boardEpoch = 1,
+): GameViewSchema.Board => ({
 	boardEpoch,
 	navigationNotice: null,
 	space: "home",
 	spaceUid: "home",
 	actors: [
 		{
-			id: command.ownerItemId,
-			revision,
+			id: command.item.itemId,
 			itemUid: "producer",
 			materialUid: "material",
 			position: {
@@ -37,6 +49,7 @@ const board = (revision: string = command.ownerRevision, boardEpoch = 1): GameVi
 			},
 			running: false,
 			shortcutAvailable: true,
+			...changes,
 		},
 	],
 	deliveries: [],
@@ -90,14 +103,17 @@ describe("TileItemActivationAtom Worker admission", () => {
 		for (let click = 0; click < 3; click++) fixture.registry.set(fixture.atom, command);
 		fixture.registry.set(fixture.atom, {
 			...command,
-			ownerItemId: "other",
+			item: {
+				...command.item,
+				itemId: "other",
+			},
 		});
 		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(2));
 		await vi.waitFor(() =>
 			expect([
 				...fixture.registry.get(fixture.atom),
 			]).toEqual([
-				command.ownerItemId,
+				command.item.itemId,
 			]),
 		);
 		expect(fixture.requestFn.mock.calls[0]?.[0]).toEqual({
@@ -107,10 +123,7 @@ describe("TileItemActivationAtom Worker admission", () => {
 					kind: "board",
 					boardEpoch: 1,
 				},
-				item: {
-					itemId: command.ownerItemId,
-					revision: command.ownerRevision,
-				},
+				item: command.item,
 				intent: "primary",
 			},
 		});
@@ -132,52 +145,71 @@ describe("TileItemActivationAtom Worker admission", () => {
 		await vi.waitFor(() => expect(old.registry.get(old.atom).size).toBe(0));
 	});
 
-	it("aborts waiting UI on unmount without inventing a fatal session failure", async () => {
-		const fixture = fixtureFn();
-		let signal: AbortSignal | undefined;
-		fixture.requestFn.mockImplementation((_request, requestSignal) => {
-			signal = requestSignal;
-			return new Promise(() => undefined);
-		});
-		fixture.registry.set(fixture.atom, command);
-		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledOnce());
-		fixture.unmount();
-		await vi.waitFor(() => expect(signal?.aborted).toBe(true));
-		expect(fixture.client.failStopFn).not.toHaveBeenCalled();
-	});
-
-	it("opens only the newest intent on the same Board epoch and live revision", async () => {
+	it("keeps delayed Open through metadata changes and rejects retired identity, definition, cell or epoch", async () => {
 		const fixture = fixtureFn();
 		const opened = vi.fn();
 		const gate = deferredFn();
-		fixture.requestFn.mockReturnValueOnce(gate.promise).mockResolvedValue("open-detail");
-		fixture.registry.set(fixture.atom, {
+		fixture.requestFn.mockReturnValueOnce(gate.promise).mockResolvedValue("accepted");
+		const activation = {
 			...command,
 			onOpenFx: Effect.sync(opened),
-		});
+		};
+		fixture.registry.set(fixture.atom, activation);
 		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledOnce());
-		fixture.publishFn(board("replacement"));
+		fixture.publishFn(
+			board({
+				running: true,
+				progressRatio: 0.4,
+				badgeCount: 3,
+			}),
+		);
 		gate.resolveFn("open-detail");
-		await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));
-		expect(opened).not.toHaveBeenCalled();
-		fixture.registry.set(fixture.atom, {
-			...command,
-			ownerRevision: "replacement",
-			onOpenFx: Effect.sync(opened),
-		});
 		await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
 		await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));
+
+		for (const replacement of [
+			board({
+				id: "replacement",
+			}),
+			board({
+				itemUid: "transformed",
+			}),
+			board({
+				position: {
+					x: 1,
+					y: 0,
+				},
+			}),
+			{
+				...board(),
+				space: "elsewhere",
+			},
+			board({}, 2),
+		]) {
+			fixture.publishFn(board());
+			const late = deferredFn();
+			const calls = fixture.requestFn.mock.calls.length;
+			fixture.requestFn.mockReturnValueOnce(late.promise);
+			fixture.registry.set(fixture.atom, activation);
+			await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(calls + 1));
+			fixture.publishFn(replacement);
+			late.resolveFn("open-detail");
+			await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));
+			expect(opened).toHaveBeenCalledOnce();
+		}
+
+		fixture.publishFn(board());
 		const late = deferredFn();
-		fixture.requestFn.mockReturnValueOnce(late.promise).mockResolvedValue("accepted");
+		const calls = fixture.requestFn.mock.calls.length;
+		fixture.requestFn.mockReturnValueOnce(late.promise);
+		fixture.registry.set(fixture.atom, activation);
+		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(calls + 1));
 		fixture.registry.set(fixture.atom, {
 			...command,
-			ownerRevision: "replacement",
-			onOpenFx: Effect.sync(opened),
-		});
-		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(3));
-		fixture.registry.set(fixture.atom, {
-			...command,
-			ownerItemId: "other",
+			item: {
+				...command.item,
+				itemId: "other",
+			},
 		});
 		late.resolveFn("open-detail");
 		await vi.waitFor(() => expect(fixture.registry.get(fixture.atom).size).toBe(0));

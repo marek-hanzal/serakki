@@ -25,7 +25,6 @@ const boardFn = (count: number): GameViewSchema.Board => ({
 		},
 		(_, index) => ({
 			id: `actor:${index}`,
-			revision: "r:1",
 			itemUid: "item",
 			position: {
 				x: index,
@@ -80,7 +79,6 @@ it("coalesces a large skipped interval into only changed identities and preserve
 					actor.id === "actor:1"
 						? {
 								...actor,
-								revision: "r:2",
 								running: true,
 								progressRatio: 0.5,
 							}

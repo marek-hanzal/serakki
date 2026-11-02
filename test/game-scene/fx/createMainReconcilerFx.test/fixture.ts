@@ -86,7 +86,7 @@ vi.mock("~/tile-rendering/fx/createActorVisualFx", async () => {
 		}) =>
 			EffectModule.sync(() => {
 				const visual = createDragActor(item).currentVisual;
-				visual.container.label = `TestVisual:${item.revision}`;
+				visual.container.label = `TestVisual:${item.itemUid}`;
 				visual.size = size;
 				visual.textureGeneration = 1;
 				visual.textureState = "loading";
@@ -137,7 +137,6 @@ export const createItem = (
 	location,
 
 	shortcutAvailable: false,
-	revision: `revision:${id}`,
 	running: false,
 
 	artworkScale: 0.8,
@@ -163,7 +162,7 @@ export const createRuntimeItem = (
 		},
 	}),
 	location,
-	revision: item.revision,
+	revision: `fixture:${item.id}`,
 });
 
 export const createVisual = (
@@ -171,7 +170,7 @@ export const createVisual = (
 	textureState: ActorVisual["textureState"] = "ready",
 ) => {
 	const visual = createDragActor(item).currentVisual;
-	visual.container.label = `CurrentVisual:${item.revision}`;
+	visual.container.label = `CurrentVisual:${item.itemUid}`;
 	visual.textureGeneration = 1;
 	visual.textureState = textureState;
 	return visual;
@@ -679,7 +678,6 @@ const committedTransition = (
 
 const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
 	id: item.id,
-	revision: item.revision,
 	itemUid: item.itemUid,
 	position: item.location.position,
 	materialUid: item.material.definition.uid,
@@ -732,7 +730,6 @@ export const transition = (...args: Parameters<typeof committedTransition>): Gam
 				? [
 						{
 							id: item.id,
-							revision: item.revision,
 							itemUid: item.item.uid,
 							position: item.location.position,
 							materialUid: item.item.artwork.materialUid,

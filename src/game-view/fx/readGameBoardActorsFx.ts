@@ -154,7 +154,6 @@ export const readGameBoardActorsFx = Effect.fnUntraced(function* ({
 							badgeCount: queueBadgeCount,
 						}),
 				id: item.id,
-				revision: item.revision,
 				position: item.location.position,
 				running: running && activeJob !== undefined && activeJob.durationMs > 0,
 				...(progressRatio === undefined

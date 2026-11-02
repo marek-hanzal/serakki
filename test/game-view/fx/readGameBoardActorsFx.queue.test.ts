@@ -3,9 +3,13 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { queueRuntimeFn, readActorFn, readActorsFx } from "./readTileActorsFx.queue.test/fixture";
+import {
+	queueRuntimeFn,
+	readActorFn,
+	readActorsFx,
+} from "./readGameBoardActorsFx.queue.test/fixture";
 
-describe("readTileActorsFx queue snapshot", () => {
+describe("readGameBoardActorsFx queue snapshot", () => {
 	it("keeps interleaved work attached to its exact owner across Spaces", () => {
 		const runtime = RuntimeSchema.parse({
 			...queueRuntimeFn(),

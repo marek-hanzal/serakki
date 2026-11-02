@@ -123,7 +123,7 @@ describe("main reconciliation / drop settlement", () => {
 					: {
 							kind: "move",
 							itemId: source.id,
-							revision: source.revision,
+							revision: "committed",
 							previousLocation: boardLocation,
 							location: destination,
 						},

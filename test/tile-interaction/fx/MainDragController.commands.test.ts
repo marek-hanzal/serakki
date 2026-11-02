@@ -14,12 +14,12 @@ describe("main drag controller: commands", () => {
 		const mounted = mountController();
 		const source = {
 			itemId: item.id,
-			previousRevision: item.revision,
+			previousRevision: "before",
 			previousLocation: item.location,
 			current: {
 				itemId: item.id,
 				itemUid: item.itemUid,
-				revision: item.revision,
+				revision: "after",
 				location: item.location,
 			},
 		};

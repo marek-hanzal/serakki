@@ -171,7 +171,7 @@ describe("main drag controller: pointer", () => {
 
 		const nextItem = {
 			...item,
-			revision: "revision:log:updated",
+			badgeCount: 2,
 		} satisfies TileActorItem;
 		mounted.canonicalItems.set(item.id, nextItem);
 		mounted.setItem(nextItem);
@@ -195,7 +195,7 @@ describe("main drag controller: pointer", () => {
 		mounted.publishPreviewFn();
 		const unavailable = {
 			...nextItem,
-			revision: "revision:log:unavailable",
+			badgeCount: 3,
 		};
 		mounted.canonicalItems.set(item.id, unavailable);
 		mounted.setItem(unavailable);

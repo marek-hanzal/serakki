@@ -36,7 +36,6 @@ export const createItemFn = (artworkScale: number): TileActorItem => ({
 	},
 
 	shortcutAvailable: false,
-	revision: "revision:tile",
 	running: false,
 
 	material: createTestArtworkMaterial("resource:tile"),

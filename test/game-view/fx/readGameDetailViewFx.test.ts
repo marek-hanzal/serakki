@@ -60,7 +60,7 @@ it("keeps accepted Stop and Clear projected when a later Influence rejects new w
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
 });
 
-it("keeps the watch on a same-identity transformation and projects its new definition and revision", () => {
+it("keeps the watch on a same-identity transformation and projects its new definition", () => {
 	const transformed = RuntimeItemSchema.parse({
 		...owner,
 		revision: "transformed",
@@ -101,7 +101,6 @@ it("keeps the watch on a same-identity transformation and projects its new defin
 		kind: "live",
 		itemId: owner.id,
 		itemUid: "supply",
-		revision: "transformed",
 	});
 	expect(detail.lines).toEqual([]);
 	expect(detail.counters).toEqual([]);

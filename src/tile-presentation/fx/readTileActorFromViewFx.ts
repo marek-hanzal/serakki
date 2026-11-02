@@ -22,7 +22,6 @@ export const readTileActorFromViewFx = Effect.fnUntraced(function* ({
 		});
 	return {
 		id: actor.id,
-		revision: actor.revision,
 		itemUid: actor.itemUid,
 		location: {
 			scope: "board",

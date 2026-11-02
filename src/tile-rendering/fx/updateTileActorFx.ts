@@ -26,11 +26,9 @@ export namespace updateTileActorFx {
 	}
 }
 
-const sameVisualRevisionFn = (left: TileActorItem, right: TileActorItem) =>
-	left.revision === right.revision &&
+const sameVisualFn = (left: TileActorItem, right: TileActorItem) =>
 	left.artworkScale === right.artworkScale &&
 	left.badgeCount === right.badgeCount &&
-	left.location.scope === right.location.scope &&
 	isSameTileActorArtworkFn(left, right);
 
 /** Reconciles metadata and geometry while texture-bearing revisions publish only when ready. */
@@ -44,8 +42,8 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 	textures,
 }: updateTileActorFx.Props) {
 	const pendingMatches =
-		actor.pendingVisual !== null && sameVisualRevisionFn(actor.pendingVisual.item, item);
-	const currentMatches = sameVisualRevisionFn(actor.currentVisual.item, item);
+		actor.pendingVisual !== null && sameVisualFn(actor.pendingVisual.item, item);
+	const currentMatches = sameVisualFn(actor.currentVisual.item, item);
 	const texturesChanged = !isSameTileActorArtworkFn(actor.currentVisual.item, item);
 
 	actor.item = item;

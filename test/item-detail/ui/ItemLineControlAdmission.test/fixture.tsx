@@ -243,7 +243,6 @@ export const setup = async ({
 							kind: "live" as const,
 							itemId: selection.itemId,
 							itemUid: "owner",
-							revision: "r1",
 						},
 		};
 		fixture.publishDetailFn(detail);

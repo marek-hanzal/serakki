@@ -49,14 +49,12 @@ const palette = {
 const createItem = ({
 	emissive = false,
 	glow = false,
-	revision = "revision:old",
 	normal = false,
 	surface = false,
 	sourceUrl = "resource:old",
 }: {
 	readonly emissive?: boolean;
 	readonly glow?: boolean;
-	readonly revision?: string;
 	readonly normal?: boolean;
 	readonly surface?: boolean;
 	readonly sourceUrl?: string;
@@ -77,7 +75,6 @@ const createItem = ({
 		},
 
 		shortcutAvailable: false,
-		revision,
 		running: false,
 
 		artworkScale: 0.8,
@@ -331,7 +328,6 @@ describe("texture readiness", () => {
 		});
 
 		const nextItem = createItem({
-			revision: "revision:next",
 			normal: true,
 			surface: true,
 			sourceUrl: "resource:next",

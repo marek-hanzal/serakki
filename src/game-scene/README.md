@@ -147,8 +147,10 @@ authored Material or Engine state.
   Threshold crossing sends `drag.begin`; only a changed semantic target sends `drag.target`,
   throttled by the client to the publication cadence. The same gesture's matching target revision
   supplies preview and assistance. Drop carries the final target without waiting for a preview;
-  cancellation and teardown send `drag.cancel`. The Worker refreshes a held source's revision
-  when the same identity remains in the same cell, and invalidates replacement/removal/movement.
+  cancellation and teardown send `drag.cancel`. The Worker retains the admitted source's ID,
+  definition UID and cell, then resolves its current private revision inside the canonical operation.
+  Replacement, removal, movement or a changed definition invalidates that gesture; Counter,
+  progress and material changes do not rewrite its captured intent.
   No hold token, gameplay matcher, local preview evaluator or Runtime crosses into this owner.
 
 Atmosphere retargeting finishes the currently running bounded 100 ms presentation tween, then blends its displayed field to one latest committed endpoint. Further commits coalesce while that fixed pair settles; this bounded transient handoff never delays or changes canonical environment selection.
@@ -371,9 +373,13 @@ command. Text editing, Ctrl/Alt/Meta, key repeat and an ordinary press never adm
 Pixi hit testing and camera gestures share Tile Rendering's live client-to-canvas mapping,
 including ancestor 2D CSS rotation and scale; the canvas is borderless and scroll stays in client space.
 
-A short left click follows the exact live Item's required `trigger`, independently of its `ui`. Open shows the authored interface; Default Production uses canonical enqueue with an owner-revision guard and opens that same interface on a missing Default or expected rejection. Shift/middle click follow the trigger; Ctrl fills only Default Production. An Open trigger grants no modifier production shortcut. References bypass activation and always open UI. Accepted queue work may wait for material/Autofill; it never becomes a second click attempt or fallback. Before delayed Open, `TileItemActivationAtom` verifies the same projected live revision and `boardEpoch`. Stale results retire; unexpected failures retain fail-stop semantics. Per-owner pending admission and Game lifetime remain unchanged. Right drag remains camera pan.
+A short left click follows the observed Item's required `trigger`, independently of its `ui`. Board activation, drag admission and cheat removal identify that Item by runtime ID, definition UID and cell within the observed `boardEpoch`. Counter and job changes do not retire the player's intent; a replaced, transformed or moved Item does. The Worker validates that reference at canonical admission and uses its current internal revision. Drop targets likewise identify the observed occupant and cell; a held gesture keeps its existing Worker source ownership. No canonical Item revision crosses the ordinary Board or Detail stream.
+
+Open shows the authored interface; Default Production uses canonical enqueue and opens that same interface on a missing Default or expected rejection. Shift/middle click follow the trigger; Ctrl fills only Default Production. An Open trigger grants no modifier production shortcut. References bypass activation and always open UI. Accepted queue work may wait for material/Autofill; it never becomes a second click attempt or fallback. `TileItemActivationAtom` retains an admitted mutable request through UI unmount, while its interruptible continuation retires any delayed Open. A live continuation also verifies the same observed identity, definition, cell and captured `boardEpoch`. Stale results retire; unexpected failures retain fail-stop semantics. Per-owner pending admission and Game lifetime remain unchanged. Right drag remains camera pan.
 
 [`readGameBoardViewFx`](../game-view/fx/readGameBoardViewFx.ts) owns semantic activity, progress, badges and primary-action availability in the Worker. UI receives compact values and hydrates only static presentation/media. Shared config identity (`contentKey`) pins the same immutable definitions on both sides; no live rule, job index, admission snapshot or canonical Runtime is reconstructed in the renderer.
+
+[`readTileActorFromViewFx`](../tile-presentation/fx/readTileActorFromViewFx.ts) hydrates the Worker-selected Material. Definition-only authored previews use [`readTileActorVisualFx`](../tile-presentation/fx/readTileActorVisualFx.ts) with the definition's base Material; live conditional selection remains exclusively in [`readGameItemMaterialFx`](../game-view/fx/readGameItemMaterialFx.ts).
 
 The scene owns one actor per visible runtime identity. A transported identity receives a fresh
 Pixi actor in its destination Space. Animation requests can be replaced or cancelled without

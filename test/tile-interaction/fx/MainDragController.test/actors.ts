@@ -24,7 +24,6 @@ export const item = {
 	},
 
 	shortcutAvailable: false,
-	revision: "revision:log",
 	running: false,
 
 	material: createTestArtworkMaterial("resource:log"),
@@ -41,7 +40,6 @@ export const createItem = (id: string, x: number): TileActorItem => ({
 			y: 0,
 		},
 	},
-	revision: `revision:${id}`,
 });
 
 export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {

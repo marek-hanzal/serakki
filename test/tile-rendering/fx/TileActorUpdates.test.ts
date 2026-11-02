@@ -61,7 +61,6 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	expect(outgoing.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
 	const pendingItem = {
 		...item,
-		revision: "pending",
 		material: createTestArtworkMaterial("resource:pending"),
 	};
 	updateFn(pendingItem, 100);
@@ -69,6 +68,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	if (incoming === null) throw new Error("Missing pending face");
 	const latest = {
 		...pendingItem,
+		itemUid: "transformed",
 		running: true,
 	};
 	updateFn(latest, 200);

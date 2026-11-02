@@ -255,25 +255,20 @@ const readTree = (root: Container): readonly Container[] => [
 	...root.children.flatMap((child) => (child instanceof Container ? readTree(child) : [])),
 ];
 
-const item = (
-	id: string,
-	location: TileActorItem["location"],
-	revision = `revision:${id}:1`,
-): TileActorItem => ({
+const item = (id: string, location: TileActorItem["location"]): TileActorItem => ({
 	id,
 	itemUid: id,
 
 	location,
 
 	shortcutAvailable: false,
-	revision,
 	running: false,
 	artworkScale: 0.8,
 	material: createTestArtworkMaterial(`resource:${id}`),
 });
 
 describe("main surface", () => {
-	it("reads coherent target facts from canonical occupancy across revision and layout changes", () => {
+	it("reads coherent target facts from canonical occupancy across metadata, identity and layout changes", () => {
 		const actorStore = Effect.runSync(createMainActorStoreFx());
 		const boardFirst = item("runtime:board-first", {
 			scope: "board",
@@ -342,7 +337,7 @@ describe("main surface", () => {
 				kind: "slot",
 				occupant: {
 					itemId: boardFirst.id,
-					revision: boardFirst.revision,
+					itemUid: boardFirst.itemUid,
 				},
 			},
 			occupant: boardFirst,
@@ -354,7 +349,7 @@ describe("main surface", () => {
 
 		const revisedFirst = {
 			...boardFirst,
-			revision: "revision:board-first:2",
+			badgeCount: 3,
 		};
 		Effect.runSync(
 			actorStore.replaceCanonicalItemsFx([
@@ -370,7 +365,32 @@ describe("main surface", () => {
 			),
 		);
 		expect(revisedFacts.occupant).toBe(revisedFirst);
-		expect(revisedFacts.stableKey).not.toBe(firstFacts.stableKey);
+		expect(revisedFacts.stableKey).toBe(firstFacts.stableKey);
+		expect(revisedFacts.commandTarget).toEqual(firstFacts.commandTarget);
+		const transformedFirst = {
+			...revisedFirst,
+			itemUid: "transformed",
+		};
+		Effect.runSync(
+			actorStore.replaceCanonicalItemsFx([
+				boardSecond,
+				boardFar,
+				transformedFirst,
+			]),
+		);
+		const transformedFacts = Effect.runSync(
+			surface.readTargetFactsFx(
+				firstPose.x + firstPose.size / 2,
+				firstPose.y + firstPose.size / 2,
+			),
+		);
+		expect(transformedFacts.stableKey).not.toBe(revisedFacts.stableKey);
+		expect(transformedFacts.commandTarget).toMatchObject({
+			occupant: {
+				itemId: boardFirst.id,
+				itemUid: "transformed",
+			},
+		});
 
 		screen.width = 900;
 		screen.height = 600;
@@ -383,8 +403,8 @@ describe("main surface", () => {
 				resizedPose.y + resizedPose.size / 2,
 			),
 		);
-		expect(resizedFacts.occupant).toBe(revisedFirst);
-		expect(resizedFacts.stableKey).not.toBe(revisedFacts.stableKey);
+		expect(resizedFacts.occupant).toBe(transformedFirst);
+		expect(resizedFacts.stableKey).not.toBe(transformedFacts.stableKey);
 
 		const nextSpaceItem = item("runtime:next-space", {
 			scope: "board",

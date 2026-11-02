@@ -186,7 +186,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 									? null
 									: {
 											itemId: occupant.id,
-											revision: occupant.revision,
+											itemUid: occupant.itemUid,
 										},
 						},
 						occupant,
@@ -199,7 +199,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 							location.position.x,
 							location.position.y,
 							occupant?.id ?? null,
-							occupant?.revision ?? null,
+							occupant?.itemUid ?? null,
 						]),
 						target,
 					};

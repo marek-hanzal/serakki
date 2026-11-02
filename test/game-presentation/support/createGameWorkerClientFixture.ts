@@ -20,7 +20,6 @@ export const createDetailProjectionFn = (
 					kind: "live",
 					itemId,
 					itemUid,
-					revision: "revision-0",
 				},
 	materialUid: `art:${itemUid}`,
 	counters: [],

@@ -16,7 +16,7 @@ describe("main drag Worker gesture", () => {
 				boardEpoch: 1,
 				source: {
 					itemId: item.id,
-					revision: item.revision,
+					itemUid: item.itemUid,
 					location: item.location,
 				},
 			},
@@ -36,14 +36,14 @@ describe("main drag Worker gesture", () => {
 		expect(mounted.actor.container.listenerCount("pointerdown")).toBe(0);
 	});
 
-	it("sends final target explicitly while same-identity revision refresh stays inside Worker", async () => {
+	it("sends final target explicitly while same-identity metadata refresh stays inside Worker", async () => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			revision: "replacement",
+			badgeCount: 3,
 		});
 		const target = {
 			kind: "slot" as const,

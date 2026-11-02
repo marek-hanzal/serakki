@@ -11,7 +11,7 @@ it("keeps overlapping drop settlements isolated when a later result precedes a r
 			secondItem,
 		],
 		dropResultFx: (command) =>
-			command.sourceItemId === secondItem.id
+			command.source.itemId === secondItem.id
 				? Deferred.await(secondGate).pipe(
 						Effect.as({
 							kind: "reject",

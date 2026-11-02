@@ -5,7 +5,6 @@ import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 export interface TileActorItem extends TileActorVisual {
 	readonly badgeCount?: number;
 	readonly id: string;
-	readonly revision: string;
 	readonly location: BoardLocationSchema.Type;
 	readonly progressRatio?: number;
 	/** Waiting-cursor presentation; instant jobs never flash a wait. */

@@ -9,16 +9,17 @@ import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticVa
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 interface Command {
 	readonly kind: "fill" | "enqueue";
-	readonly ownerItemId: string;
-	readonly ownerRevision: string;
+	readonly item: GameWorkerProtocolSchema.BoardItem;
 	readonly onOpenFx: Effect.Effect<void>;
 }
 
 interface AdmittedCommand extends Command {
 	readonly generation: number;
+	readonly boardEpoch: number;
 }
 
 /**
@@ -38,8 +39,7 @@ export const TileItemActivationAtom = Effect.runSync(
 		const runnerAtom = RendererCommandRuntime.fn(
 			(command: AdmittedCommand) =>
 				Effect.gen(function* () {
-					const board = game.getViewFn().view.board;
-					if (board === null) return;
+					// UI retirement cancels the continuation, while the admitted mutation retains its receipt.
 					const commandExit = yield* Effect.exit(
 						requestGameWorkerFx({
 							game,
@@ -48,16 +48,13 @@ export const TileItemActivationAtom = Effect.runSync(
 								payload: {
 									origin: {
 										kind: "board",
-										boardEpoch: board.boardEpoch,
+										boardEpoch: command.boardEpoch,
 									},
-									item: {
-										itemId: command.ownerItemId,
-										revision: command.ownerRevision,
-									},
+									item: command.item,
 									intent: command.kind === "fill" ? "fill-queue" : "primary",
 								},
 							},
-						}),
+						}).pipe(Effect.uninterruptible),
 					);
 					if (commandExit._tag === "Failure") {
 						yield* writeDiagnosticRecordFx({
@@ -71,7 +68,7 @@ export const TileItemActivationAtom = Effect.runSync(
 							data: {
 								action: command.kind,
 								generation: command.generation,
-								ownerItemId: command.ownerItemId,
+								ownerItemId: command.item.itemId,
 								cause: toDiagnosticValueFn(commandExit.cause),
 							},
 						});
@@ -90,11 +87,14 @@ export const TileItemActivationAtom = Effect.runSync(
 					) {
 						const current = game.getViewFn().view.board;
 						const owner = current?.actors.find(
-							(item) => item.id === command.ownerItemId,
+							(item) => item.id === command.item.itemId,
 						);
 						if (
-							current?.boardEpoch === board.boardEpoch &&
-							owner?.revision === command.ownerRevision
+							current?.boardEpoch === command.boardEpoch &&
+							current.space === command.item.location.space &&
+							owner?.itemUid === command.item.itemUid &&
+							owner.position.x === command.item.location.position.x &&
+							owner.position.y === command.item.location.position.y
 						)
 							yield* command.onOpenFx;
 					}
@@ -109,7 +109,7 @@ export const TileItemActivationAtom = Effect.runSync(
 						data: {
 							action: command.kind,
 							generation: command.generation,
-							ownerItemId: command.ownerItemId,
+							ownerItemId: command.item.itemId,
 							result: toDiagnosticValueFn(commandExit.value),
 						},
 					});
@@ -118,7 +118,7 @@ export const TileItemActivationAtom = Effect.runSync(
 						Effect.sync(() => {
 							// Admission outlives individual concurrent runners and their UI subscriptions.
 							const next = new Set(activeOwners.value);
-							next.delete(command.ownerItemId);
+							next.delete(command.item.itemId);
 							activeOwners.set(next);
 						}),
 					),
@@ -137,11 +137,13 @@ export const TileItemActivationAtom = Effect.runSync(
 				return activeOwners.value;
 			},
 			(context, command: Command) => {
-				if (activeOwners.value.has(command.ownerItemId)) return;
+				const board = game.getViewFn().view.board;
+				if (board === null) return;
+				if (activeOwners.value.has(command.item.itemId)) return;
 				activeOwners.set(
 					new Set([
 						...activeOwners.value,
-						command.ownerItemId,
+						command.item.itemId,
 					]),
 				);
 				const generation = ++commandGeneration;
@@ -157,13 +159,14 @@ export const TileItemActivationAtom = Effect.runSync(
 						data: {
 							action: command.kind,
 							generation,
-							ownerItemId: command.ownerItemId,
+							ownerItemId: command.item.itemId,
 						},
 					}),
 				);
 				context.set(runnerAtom, {
 					...command,
 					generation,
+					boardEpoch: board.boardEpoch,
 				});
 			},
 		).pipe(Atom.setIdleTTL(0));

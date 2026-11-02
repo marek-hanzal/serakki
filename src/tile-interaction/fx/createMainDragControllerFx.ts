@@ -406,7 +406,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						boardEpoch: board.boardEpoch,
 						source: {
 							itemId: sourceItem.id,
-							revision: sourceItem.revision,
+							itemUid: sourceItem.itemUid,
 							location: sourceItem.location,
 						},
 					},
@@ -639,6 +639,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		}
 		const sourceItem = runSyncFn(dragPreview.readCurrentSourceFx(drag));
 		if (sourceItem === null) return;
+		const board = game.getViewFn().view.board;
+		if (board === null) return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 		cancelDragFn(drag);
@@ -648,8 +650,15 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				request: {
 					op: "cheat.removeItem",
 					payload: {
-						itemId: sourceItem.id,
-						revision: sourceItem.revision,
+						origin: {
+							kind: "board",
+							boardEpoch: board.boardEpoch,
+						},
+						item: {
+							itemId: sourceItem.id,
+							itemUid: sourceItem.itemUid,
+							location: sourceItem.location,
+						},
 					},
 				},
 			}).pipe(Effect.exit),

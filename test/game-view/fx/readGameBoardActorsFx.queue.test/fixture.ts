@@ -10,7 +10,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
+import { readGameBoardActorsFx } from "~/game-view/fx/readGameBoardActorsFx";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
@@ -274,13 +275,14 @@ export const queueRuntimeFn = () =>
 	});
 
 export const readActorsFx = (runtime: RuntimeSchema.Type) =>
-	readTileActorsFx({
-		game: {
-			config: queueConfig,
-			getResourceUrlFn: (uid: string) => `resource:${uid}`,
-		},
+	readGameBoardActorsFx({
 		runtime,
-	}).pipe(Effect.provideService(GameConfigFx, queueConfig));
+	}).pipe(
+		Effect.provideService(GameConfigFx, queueConfig),
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(runtime),
+		}),
+	);
 
 export const readActorFn = (runtime: RuntimeSchema.Type, id = "a") => {
 	const actor = Effect.runSync(readActorsFx(runtime)).find((a) => a.id === id);

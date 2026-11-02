@@ -122,7 +122,6 @@ it("responds once to the exact watched Production's cosmetic starts and never re
 						{
 							id: "owner",
 							itemUid: "forge",
-							revision: "r",
 							position: {
 								x: 0,
 								y: 0,

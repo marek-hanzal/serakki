@@ -35,18 +35,13 @@ const otherBoard = (x: number) =>
 		},
 	}) as const;
 
-const item = (
-	id: string,
-	location: TileActorItem["location"],
-	revision = `revision:${id}:1`,
-): TileActorItem => ({
+const item = (id: string, location: TileActorItem["location"]): TileActorItem => ({
 	id,
 	itemUid: id,
 
 	location,
 
 	shortcutAvailable: false,
-	revision,
 	running: false,
 	artworkScale: 0.8,
 	material: createTestArtworkMaterial(`resource:${id}`),

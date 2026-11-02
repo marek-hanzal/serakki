@@ -7,7 +7,7 @@ import {
 	queueConfig,
 	queueRuntimeFn,
 	runtimeItemFn,
-} from "~test/tile-presentation/fx/readTileActorsFx.queue.test/fixture";
+} from "~test/game-view/fx/readGameBoardActorsFx.queue.test/fixture";
 
 export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),

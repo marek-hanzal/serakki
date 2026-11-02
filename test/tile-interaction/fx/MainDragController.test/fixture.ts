@@ -7,7 +7,6 @@ import { vi } from "vitest";
 import { match } from "ts-pattern";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -25,6 +24,11 @@ import {
 	createItem as createTestItem,
 	item as testItem,
 } from "~test/tile-interaction/fx/MainDragController.test/actors";
+
+interface DropRequest {
+	readonly source: GameWorkerProtocolSchema.BoardItem;
+	readonly target: GameWorkerProtocolSchema.DropTarget;
+}
 
 export const item: TileActorItem = testItem;
 export const createItem = (id: string, x: number) => createTestItem(id, x);
@@ -150,7 +154,7 @@ export const mountController = ({
 	readonly beginResult?: () => Promise<{
 		accepted: boolean;
 	}>;
-	readonly dropResultFx?: (command: DropItemCommand) => Effect.Effect<DropItemResult, unknown>;
+	readonly dropResultFx?: (command: DropRequest) => Effect.Effect<DropItemResult, unknown>;
 	readonly removeResultFx?: Effect.Effect<void, unknown>;
 	readonly targetItems?: ReadonlyArray<TileActorItem>;
 } = {}) => {
@@ -202,7 +206,7 @@ export const mountController = ({
 		actors.set(targetItem.id, createDragActor(targetItem));
 		canonicalItems.set(targetItem.id, targetItem);
 	}
-	let currentCommandTarget: DropItemCommand["target"] = {
+	let currentCommandTarget: GameWorkerProtocolSchema.DropTarget = {
 		kind: "unsupported" as const,
 	};
 	let currentActorPose = {
@@ -230,23 +234,23 @@ export const mountController = ({
 			onPendingChangeFn: onPendingDropChange,
 		}),
 	);
-	const onDrop = vi.fn<(command: DropItemCommand) => Promise<DropItemResult>>(async (command) =>
+	const onDrop = vi.fn<(command: DropRequest) => Promise<DropItemResult>>(async (command) =>
 		command.target.kind === "slot"
 			? {
 					kind: "move",
-					itemId: command.sourceItemId,
-					revision: command.sourceRevision,
-					previousLocation: command.sourceLocation,
+					itemId: command.source.itemId,
+					revision: "committed",
+					previousLocation: command.source.location,
 					location: command.target.location,
 				}
 			: {
 					kind: "reject",
-					itemId: command.sourceItemId,
+					itemId: command.source.itemId,
 					reason: "unsupported-target",
 				},
 	);
 	const runDropFx =
-		dropResultFx ?? ((command: DropItemCommand) => Effect.promise(() => onDrop(command)));
+		dropResultFx ?? ((command: DropRequest) => Effect.promise(() => onDrop(command)));
 	const keyboardTarget = new FakeKeyboardTarget();
 	const hadWindow = Object.hasOwn(globalThis, "window");
 	const previousWindow = globalThis.window;
@@ -394,9 +398,11 @@ export const mountController = ({
 			gestureState.release(sourceItemId);
 			return Effect.runPromise(
 				runDropFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation: source.location,
+					source: {
+						itemId: source.id,
+						itemUid: source.itemUid,
+						location: source.location,
+					},
 					target: operation.payload.target,
 				}),
 			);
@@ -450,7 +456,7 @@ export const mountController = ({
 				return {
 					commandTarget: currentCommandTarget,
 					occupant: currentOccupant,
-					stableKey: `${currentDropTargetX}:${currentOccupant?.id ?? "empty"}:${currentOccupant?.revision ?? "none"}`,
+					stableKey: `${currentDropTargetX}:${currentOccupant?.id ?? "empty"}:${currentOccupant?.itemUid ?? "none"}`,
 					target:
 						currentTargetKind !== null
 							? {
@@ -615,7 +621,7 @@ export const mountController = ({
 					boardEpoch: 1,
 					source: {
 						itemId: source.id,
-						revision: source.revision,
+						itemUid: source.itemUid,
 						location: source.location,
 					},
 				},
@@ -656,7 +662,7 @@ export const setSwapTarget = (
 		location: target.location,
 		occupant: {
 			itemId: target.id,
-			revision: target.revision,
+			itemUid: target.itemUid,
 		},
 	});
 };

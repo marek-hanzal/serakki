@@ -2,7 +2,6 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
-import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
@@ -13,7 +12,6 @@ import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 const actorSchema = z
 	.object({
 		id: IdSchema,
-		revision: RevisionSchema,
 		itemUid: IdSchema,
 		position: PositionSchema,
 		materialUid: IdSchema,
@@ -124,7 +122,6 @@ const detailTargetSchema = z.discriminatedUnion("kind", [
 			kind: z.literal("live"),
 			itemId: IdSchema,
 			itemUid: IdSchema,
-			revision: RevisionSchema,
 		})
 		.strict(),
 	z

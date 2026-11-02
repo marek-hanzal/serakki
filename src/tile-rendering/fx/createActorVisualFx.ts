@@ -157,7 +157,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	};
 	const container = new Container({
 		eventMode: "none",
-		label: `TileActorVisual:${item.id}:${item.revision}`,
+		label: `TileActorVisual:${item.id}:${item.itemUid}`,
 	});
 	const primary = new Sprite(Texture.EMPTY);
 	// Masks are never attached to the display tree. Their leases settle with the artwork;

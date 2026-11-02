@@ -2,7 +2,13 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { createDragActor } from "./MainDragController.test/actors";
-import { createItem, item, mountController, pointer } from "./MainDragController.test/fixture";
+import {
+	createItem,
+	item,
+	mountController,
+	pointer,
+	setSwapTarget,
+} from "./MainDragController.test/fixture";
 
 describe("main drag published previews", () => {
 	it("uses Worker assistance identities before newborn publication and clears them on cancellation", () => {
@@ -40,11 +46,24 @@ describe("main drag published previews", () => {
 	});
 
 	it("accepts a refreshed preview without resending a stable target and ignores stale target revisions", () => {
-		const mounted = mountController();
+		const target = createItem("target", 1);
+		const mounted = mountController({
+			targetItems: [
+				target,
+			],
+		});
+		setSwapTarget(mounted, target);
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
 		expect(mounted.targets).toHaveLength(1);
+		const refreshedTarget = {
+			...target,
+			badgeCount: 3,
+			progressRatio: 0.4,
+		};
+		mounted.canonicalItems.set(target.id, refreshedTarget);
+		setSwapTarget(mounted, refreshedTarget);
 		mounted.publishPreviewFn("reject");
 		Effect.runSync(mounted.controller.requestRefreshFx);
 		mounted.flushFrame();
