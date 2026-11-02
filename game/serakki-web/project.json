@@ -3476,16 +3476,16 @@
 					{
 						"uid": "de96b5b20dc2d0f9675775e8",
 						"on": "receive",
+						"selector": {
+							"type": "any"
+						},
 						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "b8e17a230daff652da5d62ee",
 								"weight": 1
 							}
-						],
-						"selector": {
-							"type": "any"
-						}
+						]
 					}
 				],
 				"lines": [
@@ -4236,16 +4236,16 @@
 					{
 						"uid": "e5e5da8e9de60a518e3e97ae",
 						"on": "receive",
+						"selector": {
+							"type": "any"
+						},
 						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "7e6526b1fd99fe01d33f78fb",
 								"weight": 1
 							}
-						],
-						"selector": {
-							"type": "any"
-						}
+						]
 					}
 				],
 				"lines": [
@@ -4392,16 +4392,16 @@
 					{
 						"uid": "9d042fede838e84b636ef81a",
 						"on": "receive",
+						"selector": {
+							"type": "any"
+						},
 						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "2eb1fe74ed042caaedf42cec",
 								"weight": 1
 							}
-						],
-						"selector": {
-							"type": "any"
-						}
+						]
 					}
 				],
 				"lines": [
