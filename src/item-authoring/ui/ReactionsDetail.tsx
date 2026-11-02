@@ -65,7 +65,6 @@ export const ReactionsDetail = ({
 								<RuleSummary
 									ownerItem={item}
 									condition={condition}
-									ruleSets={item.ruleSets}
 									wrap
 								/>
 							)}

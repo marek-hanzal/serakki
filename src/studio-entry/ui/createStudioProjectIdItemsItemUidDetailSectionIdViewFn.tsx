@@ -107,17 +107,9 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					.with("interval", () => {
 						return <IntervalDetail item={item} />;
 					})
-					.with("rulesets", () => (
-						<ItemLogicDetail
-							item={item}
-							section="rulesets"
-							selectedUid={search.ruleSetUid}
-						/>
-					))
 					.with("conditions", () => (
 						<ItemLogicDetail
 							item={item}
-							section="conditions"
 							selectedUid={search.conditionUid}
 						/>
 					))

@@ -144,7 +144,6 @@ export const createRootSource = ({
 	),
 	spaces = [
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",

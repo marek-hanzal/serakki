@@ -98,6 +98,8 @@ export const readDeleteBlockersFn = ({
 							path: [
 								"items",
 								P.string,
+								"conditions",
+								P.number,
 								"ruleSets",
 								...P.array(),
 							],

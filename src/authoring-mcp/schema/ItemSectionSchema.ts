@@ -4,7 +4,6 @@ import { z } from "zod";
 export const ItemSectionSchema = z
 	.enum([
 		"counters",
-		"ruleSets",
 		"conditions",
 		"reactions",
 		"production.lines",

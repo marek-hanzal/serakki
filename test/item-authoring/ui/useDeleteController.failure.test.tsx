@@ -41,23 +41,30 @@ it("keeps a local RuleSet-blocked preview mounted without admitting Safe or Forc
 					...project.config,
 					itemById: new Map(project.config.itemById).set(stone.uid, {
 						...stone,
-						ruleSets: [
-							RuleSetSchema.parse({
-								uid: "water-present",
+						conditions: [
+							...stone.conditions,
+							{
+								uid: "condition:water-present",
 								title: "Water present",
-								rules: [
-									{
-										type: "exists",
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "water",
+								ruleSets: [
+									RuleSetSchema.parse({
+										uid: "water-present",
+										title: "Water present",
+										rules: [
+											{
+												type: "exists",
+												query: {
+													selector: {
+														type: "item",
+														itemUid: "water",
+													},
+													distance: "any",
+												},
 											},
-											distance: "any",
-										},
-									},
+										],
+									}),
 								],
-							}),
+							},
 						],
 					}),
 				},

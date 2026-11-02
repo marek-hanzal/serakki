@@ -95,41 +95,39 @@ it.each([
 
 it("uses live ownership without changing the pinned snapshot for nested outcome conditions", () => {
 	const current = structuredClone(config);
-	current.items.source.ruleSets.push({
-		uid: "ruleset:target-close",
-		title: "Target one tile away",
-		rules: [
-			{
-				type: "illumination",
-				min: 0,
-				max: 0,
-				not: false,
-			},
-			{
-				type: "light-color",
-				color: "#000000",
-				tolerance: 0,
-				not: false,
-			},
-			{
-				type: "exists",
-				query: {
-					selector: {
-						type: "item",
-						itemUid: "target",
-					},
-					distance: "close",
-				},
-				not: false,
-			},
-		],
-	});
+
 	current.items.source.conditions.push({
 		uid: "condition:target-close",
 		title: "Target one tile away",
 		ruleSets: [
 			{
-				ruleSetUid: "ruleset:target-close",
+				uid: "ruleset:target-close",
+				title: "Target one tile away",
+				rules: [
+					{
+						type: "illumination",
+						min: 0,
+						max: 0,
+						not: false,
+					},
+					{
+						type: "light-color",
+						color: "#000000",
+						tolerance: 0,
+						not: false,
+					},
+					{
+						type: "exists",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "target",
+							},
+							distance: "close",
+						},
+						not: false,
+					},
+				],
 				not: false,
 			},
 		],

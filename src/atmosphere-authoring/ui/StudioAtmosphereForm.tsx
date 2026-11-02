@@ -297,10 +297,11 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 												params={{
 													projectId: project.projectId,
 													itemUid: reference.ownerUid,
-													sectionId: "rulesets",
+													sectionId: "conditions",
 												}}
 												search={{
 													ruleSetUid: reference.ruleSetUid,
+													conditionUid: reference.conditionUid,
 												}}
 												className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
 											>
@@ -317,10 +318,11 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 												params={{
 													projectId: project.projectId,
 													spaceUid: reference.ownerUid,
-													sectionId: "rulesets",
+													sectionId: "conditions",
 												}}
 												search={{
 													ruleSetUid: reference.ruleSetUid,
+													conditionUid: reference.conditionUid,
 												}}
 												className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
 											>

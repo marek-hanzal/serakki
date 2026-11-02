@@ -61,7 +61,6 @@ it("retains partial origin edits until both coordinates validate and removes the
 					value={{
 						definitions: {
 							uid: "author",
-							ruleSets: constantConditions.ruleSets,
 							conditions: constantConditions.conditions,
 						},
 						values: current,

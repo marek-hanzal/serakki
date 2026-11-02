@@ -18,7 +18,6 @@ import {
 } from "~test/condition/support/constantConditions";
 
 export const logic = {
-	ruleSets: constantConditions.ruleSets,
 	conditions: constantConditions.conditions,
 };
 export const tableFn = (

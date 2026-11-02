@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
@@ -7,7 +8,6 @@ import { expect, it } from "vitest";
 
 import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
@@ -155,40 +155,36 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						],
 					},
 				],
-				ruleSets: [
-					{
-						uid: "water-present",
-						title: "Water present",
-						rules: [
-							{
-								type: "exists",
-								query: {
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-									distance: "any",
-								},
-							},
-							{
-								type: "illumination",
-								min: 1.2,
-							},
-							{
-								type: "time",
-								min: 480,
-								max: 1020,
-							},
-						],
-					},
-				],
 				conditions: [
 					{
 						uid: "has-water",
 						title: "Has water",
 						ruleSets: [
 							{
-								ruleSetUid: "water-present",
+								uid: "water-present",
+								title: "Water present",
+								rules: [
+									{
+										type: "exists",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+											distance: "any",
+										},
+									},
+									{
+										type: "illumination",
+										min: 1.2,
+									},
+									{
+										type: "time",
+										min: 480,
+										max: 1020,
+									},
+								],
+								not: false,
 							},
 						],
 					},
@@ -201,7 +197,30 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						title: uid,
 						ruleSets: [
 							{
-								ruleSetUid: "water-present",
+								uid: `water-present:${uid}`,
+								title: "Water present",
+								rules: [
+									{
+										type: "exists",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "water",
+											},
+											distance: "any",
+										},
+									},
+									{
+										type: "illumination",
+										min: 1.2,
+									},
+									{
+										type: "time",
+										min: 480,
+										max: 1020,
+									},
+								],
+								not: false,
 							},
 						],
 					})),
@@ -213,50 +232,65 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		...structuredClone(config.items.water),
 		uid: "observer",
 		title: "Observer",
-		ruleSets: [
+		artwork: {
+			...config.items.water.artwork,
+			alternatives: config.items.water.artwork.alternatives?.map((alternative) => ({
+				...alternative,
+				conditionUid: "condition:water-present",
+			})),
+		},
+		conditions: [
+			...constantConditions.conditions,
 			{
-				uid: "water-present",
+				uid: "condition:" + "water-present",
 				title: "Water arrangement",
-				rules: [
+				ruleSets: [
 					{
-						type: "pattern",
-						not: false,
-						cells: [
+						uid: "water-present",
+						title: "Water arrangement",
+						rules: [
 							{
-								dx: -1,
-								dy: 0,
-								expect: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							{
-								dx: 1,
-								dy: 0,
-								expect: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							{
-								dx: 0,
-								dy: -1,
-								expect: {
-									type: "group",
-									group: "Water",
-								},
-							},
-							{
-								dx: -1,
-								dy: -1,
-								expect: "empty",
-							},
-							{
-								dx: 1,
-								dy: -1,
-								expect: "occupied",
+								type: "pattern",
+								not: false,
+								cells: [
+									{
+										dx: -1,
+										dy: 0,
+										expect: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									{
+										dx: 1,
+										dy: 0,
+										expect: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									{
+										dx: 0,
+										dy: -1,
+										expect: {
+											type: "group",
+											group: "Water",
+										},
+									},
+									{
+										dx: -1,
+										dy: -1,
+										expect: "empty",
+									},
+									{
+										dx: 1,
+										dy: -1,
+										expect: "occupied",
+									},
+								],
 							},
 						],
+						not: false,
 					},
 				],
 			},
@@ -291,11 +325,10 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				},
 			}),
 		),
-	).rejects.toThrow("items.observer.ruleSets.0.rules.0.cells.0.expect.itemUid");
+	).rejects.toThrow("items.observer.conditions.2.ruleSets.0.rules.0.cells.0.expect.itemUid");
 	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
 	const created = await Effect.runPromise(repository.createProjectFx(creation));
 	const saved = serializeGameConfigFn(created.config);
-	expect(saved.items.water.ruleSets).toEqual(config.items.water.ruleSets);
 	expect(saved.items.water.conditions).toEqual(config.items.water.conditions);
 	expect(saved.items.water.production?.lines[0].influences).toEqual(
 		config.items.water.production?.lines[0].influences,
@@ -304,9 +337,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	for (const patch of [
 		{
 			groups: [],
-		},
-		{
-			ruleSets: [],
 		},
 		{
 			conditions: [],
@@ -318,10 +348,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		].map((conditionUid) => ({
 			conditions: config.items.water.conditions.filter(({ uid }) => uid !== conditionUid),
 		})),
-		{
-			ruleSets: [],
-			conditions: [],
-		},
 	]) {
 		await expect(
 			Effect.runPromise(
@@ -464,28 +490,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		);
 	}
 
-	const snapshot = await Effect.runPromise(repository.readSnapshotFx(created.projectId));
-	if (snapshot === null) throw new Error("Missing authored project snapshot.");
-	await expect(
-		Effect.runPromise(
-			repository.replaceProjectFx({
-				...snapshot,
-				project: {
-					...created,
-					config: prepareGameConfigFn({
-						...saved,
-						items: {
-							...saved.items,
-							water: {
-								...saved.items.water,
-								ruleSets: [],
-							},
-						},
-					}),
-				},
-			}),
-		),
-	).rejects.toThrow("items.water.conditions.0.ruleSets.0.ruleSetUid");
 	const preview = await Effect.runPromise(readItemDeleteImpactFx(created, "water"));
 	expect(preview.impact).toBeNull();
 	expect(
@@ -497,15 +501,15 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			})),
 	).toEqual([
 		{
-			path: "items.observer.ruleSets.0.rules.0.cells.0.expect.itemUid",
+			path: "items.observer.conditions.2.ruleSets.0.rules.0.cells.0.expect.itemUid",
 			forceDeletable: false,
 		},
 		{
-			path: "items.observer.ruleSets.0.rules.0.cells.1.expect.itemUid",
+			path: "items.observer.conditions.2.ruleSets.0.rules.0.cells.1.expect.itemUid",
 			forceDeletable: false,
 		},
 		{
-			path: "items.observer.ruleSets.0.rules.0.cells.2.expect.group",
+			path: "items.observer.conditions.2.ruleSets.0.rules.0.cells.2.expect.group",
 			forceDeletable: false,
 		},
 	]);

@@ -23,11 +23,6 @@ export const SpaceSectionOptions = [
 		shortcut: "l",
 	},
 	{
-		value: "rulesets",
-		label: "RuleSets",
-		shortcut: "r",
-	},
-	{
 		value: "conditions",
 		label: "Conditions",
 		shortcut: "c",

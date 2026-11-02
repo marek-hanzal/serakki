@@ -99,29 +99,6 @@ export const lineRunInfluences = [
 ] satisfies InfluenceSchema.Type[];
 
 const localLogic = {
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "ruleset:permit",
-			title: "Permit",
-			rules: [
-				{
-					...factFn("permit"),
-					hintFalse: "Bring a permit.",
-				},
-			],
-		},
-		{
-			uid: "ruleset:blocker",
-			title: "Blocker",
-			rules: [
-				{
-					...factFn("blocker"),
-					hintTrue: "Remove the blocker.",
-				},
-			],
-		},
-	],
 	conditions: [
 		...constantConditions.conditions,
 		{
@@ -129,7 +106,14 @@ const localLogic = {
 			title: "Permit",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:permit",
+					uid: "ruleset:permit",
+					title: "Permit",
+					rules: [
+						{
+							...factFn("permit"),
+							hintFalse: "Bring a permit.",
+						},
+					],
 					not: false,
 				},
 			],
@@ -139,13 +123,20 @@ const localLogic = {
 			title: "Blocker",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:blocker",
+					uid: "ruleset:blocker",
+					title: "Blocker",
+					rules: [
+						{
+							...factFn("blocker"),
+							hintTrue: "Remove the blocker.",
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const lineRunTestConfig = GameConfigSchema.parse({
 	materials: [

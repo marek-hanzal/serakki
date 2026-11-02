@@ -75,26 +75,6 @@ const definitionFn = (id: string) => ({
 });
 const definitions = {
 	uid: "owner",
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "ruleset:reward",
-			title: "Reward nearby",
-			rules: [
-				{
-					type: "exists",
-					not: false,
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "reward",
-						},
-					},
-				},
-			],
-		},
-	],
 	conditions: [
 		...constantConditions.conditions,
 		{
@@ -102,35 +82,29 @@ const definitions = {
 			title: "Reward nearby",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:reward",
+					uid: "ruleset:reward",
+					title: "Reward nearby",
+					rules: [
+						{
+							type: "exists",
+							not: false,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "reward",
+								},
+							},
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
 
 const localLogic = {
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "ruleset:reward",
-			title: "Reward nearby",
-			rules: [
-				{
-					type: "exists",
-					not: false,
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: "reward",
-						},
-					},
-				},
-			],
-		},
-	],
 	conditions: [
 		...constantConditions.conditions,
 		{
@@ -138,13 +112,27 @@ const localLogic = {
 			title: "Reward nearby",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:reward",
+					uid: "ruleset:reward",
+					title: "Reward nearby",
+					rules: [
+						{
+							type: "exists",
+							not: false,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "reward",
+								},
+							},
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const configFn = (
 	outcome: OutcomeTableSchema.Type,

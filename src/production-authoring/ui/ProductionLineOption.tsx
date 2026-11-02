@@ -19,7 +19,7 @@ import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 const readItemSidesFn = (
 	line: ProductionDraft.Line,
 	config: GameConfig,
-	ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "ruleSets" | "counters">,
+	ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "counters">,
 	selfItemUid: string | null,
 ) => {
 	const definitions = [
@@ -258,10 +258,7 @@ export const ProductionLineOption = ({
 }: {
 	readonly line: ProductionDraft.Line;
 	readonly selfItemUid?: string | null;
-	readonly ownerItem: Pick<
-		ItemSchema.Type,
-		"uid" | "title" | "conditions" | "ruleSets" | "counters"
-	>;
+	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "counters">;
 	readonly label: string;
 	readonly items: GameConfig["itemById"];
 }) => {

@@ -76,28 +76,29 @@ export const readPackTranslationSlotsFn = (
 					line[field],
 				);
 		}
-		for (const ruleSet of item.ruleSets) {
-			const hints = new Set<string>();
-			for (const rule of ruleSet.rules) {
-				for (const hint of [
-					rule.hintTrue,
-					rule.hintFalse,
-				]) {
-					if (hint === undefined || hints.has(hint)) continue;
-					hints.add(hint);
-					addFn(
-						{
-							type: "ruleset",
-							ownerItemUid: itemUid,
-							ruleSetUid: ruleSet.uid,
-							field: "hint",
-						},
-						`${itemRef} / RuleSet: ${ruleSet.title} (${JSON.stringify(ruleSet.uid)}) / Hint`,
-						hint,
-					);
+		for (const condition of item.conditions)
+			for (const ruleSet of condition.ruleSets) {
+				const hints = new Set<string>();
+				for (const rule of ruleSet.rules) {
+					for (const hint of [
+						rule.hintTrue,
+						rule.hintFalse,
+					]) {
+						if (hint === undefined || hints.has(hint)) continue;
+						hints.add(hint);
+						addFn(
+							{
+								type: "ruleset",
+								ownerItemUid: itemUid,
+								ruleSetUid: ruleSet.uid,
+								field: "hint",
+							},
+							`${itemRef} / Condition: ${condition.title} / Group: ${ruleSet.title} (${JSON.stringify(ruleSet.uid)}) / Hint`,
+							hint,
+						);
+					}
 				}
 			}
-		}
 		for (const counter of item.counters ?? [])
 			addFn(
 				{

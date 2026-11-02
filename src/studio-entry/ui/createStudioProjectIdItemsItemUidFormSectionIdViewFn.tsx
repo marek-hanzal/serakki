@@ -1,4 +1,3 @@
-import { RuleSetsSection } from "~/item-authoring/ui/RuleSetsSection";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
 import { CountersSection } from "~/item-authoring/ui/CountersSection";
 import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
@@ -75,7 +74,6 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					.with("interval", () => {
 						return <TimerSection kind="interval" />;
 					})
-					.with("rulesets", () => <RuleSetsSection />)
 					.with("conditions", () => <ConditionsSection />)
 					.with("counters", () => <CountersSection />)
 					.with("reactions", () => <ReactionsSection />)

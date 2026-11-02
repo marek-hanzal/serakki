@@ -128,26 +128,6 @@ export const queueConfig = prepareGameConfigFn(
 					],
 				},
 				...constantConditions,
-				ruleSets: [
-					...constantConditions.ruleSets,
-					{
-						uid: "ruleset:fixture:fixture:0:disable",
-						title: "disable gate",
-						rules: [
-							{
-								type: "exists",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "blocker",
-									},
-								},
-								not: false,
-							},
-						],
-					},
-				],
 				conditions: [
 					...constantConditions.conditions,
 					{
@@ -155,7 +135,21 @@ export const queueConfig = prepareGameConfigFn(
 						title: "disable gate",
 						ruleSets: [
 							{
-								ruleSetUid: "ruleset:fixture:fixture:0:disable",
+								uid: "ruleset:fixture:fixture:0:disable",
+								title: "disable gate",
+								rules: [
+									{
+										type: "exists",
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "blocker",
+											},
+										},
+										not: false,
+									},
+								],
 								not: false,
 							},
 						],

@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -7,7 +8,6 @@ import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { configFn, initializeFx, globalRoom, tableFn } from "./SpaceExecution.test/fixture";
@@ -22,18 +22,26 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			if (original === undefined) throw new Error("Missing room");
 			const invalid = {
 				...original,
-				ruleSets: [
-					...original.ruleSets,
-					RuleSetSchema.parse({
+				conditions: [
+					...constantConditions.conditions,
+					{
 						uid: "invalid",
 						title: "Invalid",
-						rules: [
+						ruleSets: [
 							{
-								type: "in-space",
-								spaceUid: "room",
+								uid: "invalid",
+								title: "Invalid",
+								not: false,
+								rules: [
+									{
+										type: "in-space" as const,
+										spaceUid: "room",
+										not: false,
+									},
+								],
 							},
 						],
-					}),
+					},
 				],
 				lines: original.lines.map((line, index) =>
 					index === 1
@@ -86,8 +94,10 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 								spaceUid: "room",
 								reason: "unsupported-rule",
 								definitionPath: [
+									"conditions",
+									original.conditions.length,
 									"ruleSets",
-									original.ruleSets.length,
+									0,
 									"rules",
 									0,
 								],

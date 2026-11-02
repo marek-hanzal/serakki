@@ -4,15 +4,28 @@
 
 ## Build a requirement
 
-1. Open the Item’s **Logic → RuleSets**, use **+**, and name the group.
-2. Add Rules. **Every Rule** in that group must pass: this is **AND**.
-3. Open **Logic → Conditions**, create a Condition, and add that RuleSet under **Rule groups**.
-4. Add alternative RuleSets when **any one** may pass: this is **OR**.
+1. Open the Item’s **Logic → Conditions**, use **+**, and name the Condition.
+2. Under **Rule groups**, use **+** and name one alternative.
+3. Add Rules directly inside the group. With **This group… → Must be met**, **every Rule** must pass: this is **AND**.
+4. Add more groups when **any one complete alternative** may pass: this is **OR**.
 5. Select the Condition where you need it, then **Save** the Item.
 
 Choose **Must not be met** to require the opposite. Use **Hint for true / Hint for false** to explain what the check found to the player.
 
-For a Space, create **RuleSets** and **Conditions** directly in its editor. They belong to that Space; Item requirements are separate.
+For a Space, create **Conditions** and their groups directly in its editor. Each Condition owns its groups; there is no standalone RuleSet catalogue. Duplicating copies the whole group and its hints. Editing one Condition leaves other Conditions independent.
+
+## Negate a group
+
+**This group… → Must not be met** reverses the result after all its Rules combine. For **Warm and dry**, it accepts **cold OR wet**. At least one check must fail; both may fail. An individual Rule's own negation is applied first.
+
+| Warm Rule passes | Dry Rule passes | Must be met | Must not be met |
+| --- | --- | --- | --- |
+| Yes | Yes | Yes | No |
+| Yes | No | No | Yes |
+| No | Yes | No | Yes |
+| No | No | No | Yes |
+
+Group NOT means `NOT (A AND B)`, equivalent to `(NOT A) OR (NOT B)`. Negating each Rule inside an ordinary group means `(NOT A) AND (NOT B)`, which requires both to fail. Hints still describe the observed primitive before either negation.
 
 ## Choose the fact
 

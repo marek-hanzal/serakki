@@ -1290,37 +1290,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1330,7 +1314,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1349,7 +1341,6 @@
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"bkfdzuejije3s3w2zebli81g": {
@@ -1365,7 +1356,6 @@
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"bristles": {
@@ -1457,37 +1447,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "c3414f78b661003e21c18ade",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "014b3b68f29c9d8cf51bc801",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "69ad4552d3e947465f4dab01",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "c3414f78b661003e21c18ade",
+								"uid": "c3414f78b661003e21c18ade",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1497,7 +1471,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "014b3b68f29c9d8cf51bc801",
+								"uid": "014b3b68f29c9d8cf51bc801",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1516,7 +1498,6 @@
 					"materialUid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"burning-campfire": {
@@ -1603,37 +1584,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1643,7 +1608,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1715,37 +1688,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1755,7 +1712,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1774,7 +1739,6 @@
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"cfznq7k62gylkkvmiwt66jt3": {
@@ -1843,37 +1807,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1883,7 +1831,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -1980,37 +1936,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "7c7a41e2fc271fec03683f1c",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "ca5707fde753b85e14a3480c",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "49eb524ca6ea7960d388e326",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "7c7a41e2fc271fec03683f1c",
+								"uid": "7c7a41e2fc271fec03683f1c",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2020,7 +1960,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "ca5707fde753b85e14a3480c",
+								"uid": "ca5707fde753b85e14a3480c",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2040,7 +1988,6 @@
 					"materialUid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"cotton-fabric": {
@@ -2054,7 +2001,6 @@
 					"materialUid": "b0899056-8d46-4758-a369-d2d540204d92"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"cxr5908p5glxohe514ftoloo": {
@@ -2207,92 +2153,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "7c256642-a603-589f-b202-fa7adda8ce9f",
-						"title": "Inn Carpenter — Saw two planks disable",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
-									},
-									"distance": "far"
-								},
-								"type": "range",
-								"min": 6,
-								"not": false,
-								"hintTrue": "Use or send away some of the existing supplies first."
-							}
-						]
-					},
-					{
-						"uid": "f439d835-8222-557f-af87-2384b7e28241",
-						"title": "Weary hands",
-						"rules": [
-							{
-								"type": "counter",
-								"target": {
-									"type": "self"
-								},
-								"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-								"minInclusive": true,
-								"maxInclusive": true,
-								"not": false,
-								"min": 5,
-								"hintTrue": "Fatigue limits your focus."
-							}
-						]
-					},
-					{
-						"uid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
-						"title": "Campfire comfort",
-						"rules": [
-							{
-								"type": "exists",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "burning-campfire"
-									},
-									"distance": "near-close"
-								},
-								"not": false,
-								"hintTrue": "A nearby campfire keeps your hands steady."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2302,7 +2177,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2312,7 +2195,23 @@
 						"title": "Inn Carpenter — Saw two planks disable",
 						"ruleSets": [
 							{
-								"ruleSetUid": "7c256642-a603-589f-b202-fa7adda8ce9f",
+								"uid": "7c256642-a603-589f-b202-fa7adda8ce9f",
+								"title": "Inn Carpenter — Saw two planks disable",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 6,
+										"not": false,
+										"hintTrue": "Use or send away some of the existing supplies first."
+									}
+								],
 								"not": false
 							}
 						]
@@ -2322,7 +2221,22 @@
 						"title": "Weary hands",
 						"ruleSets": [
 							{
-								"ruleSetUid": "f439d835-8222-557f-af87-2384b7e28241",
+								"uid": "f439d835-8222-557f-af87-2384b7e28241",
+								"title": "Weary hands",
+								"rules": [
+									{
+										"type": "counter",
+										"target": {
+											"type": "self"
+										},
+										"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+										"minInclusive": true,
+										"maxInclusive": true,
+										"not": false,
+										"min": 5,
+										"hintTrue": "Fatigue limits your focus."
+									}
+								],
 								"not": false
 							}
 						]
@@ -2332,7 +2246,22 @@
 						"title": "Campfire comfort",
 						"ruleSets": [
 							{
-								"ruleSetUid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
+								"uid": "5139967b-e999-549d-9ae0-f00eb43e55fc",
+								"title": "Campfire comfort",
+								"rules": [
+									{
+										"type": "exists",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "burning-campfire"
+											},
+											"distance": "near-close"
+										},
+										"not": false,
+										"hintTrue": "A nearby campfire keeps your hands steady."
+									}
+								],
 								"not": false
 							}
 						]
@@ -2480,37 +2409,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "b55fc538b9b826309ff242d0",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "9d1237302a7ae90ece0542c9",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "f135c7aad1ff61ec8afacf2d",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "b55fc538b9b826309ff242d0",
+								"uid": "b55fc538b9b826309ff242d0",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2520,7 +2433,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "9d1237302a7ae90ece0542c9",
+								"uid": "9d1237302a7ae90ece0542c9",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2539,7 +2460,6 @@
 					"materialUid": "f911bddd-593c-488f-b6c7-374b8b566869"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"dirty-scissors": {
@@ -2553,7 +2473,6 @@
 					"materialUid": "417bdb43-7e0b-4714-a2ff-445e1648cb90"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"discovery-grow": {
@@ -2568,7 +2487,6 @@
 					"materialUid": "202a3657-8903-46c6-be09-a6b51c28d4ad"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"discovery-magic": {
@@ -2583,7 +2501,6 @@
 					"materialUid": "18387adc-0778-4516-81f3-b4c4f829841b"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"discovery-meal": {
@@ -2598,7 +2515,6 @@
 					"materialUid": "0ae19945-be05-41a0-9afe-bce1a045846d"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"discovery-trade": {
@@ -2613,7 +2529,6 @@
 					"materialUid": "24c9f038-26c2-4d73-be81-e0d15672e87d"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"e16c9tz8ts5v9ccz5gwwzx77": {
@@ -2629,7 +2544,6 @@
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"studio-workshop": {
@@ -2800,37 +2714,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2840,7 +2738,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -2859,7 +2765,6 @@
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"empty-bucket": {
@@ -2874,7 +2779,6 @@
 					"materialUid": "803ad930-e3da-4f6b-9777-d010428315af"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"empty-well": {
@@ -2889,7 +2793,6 @@
 					"materialUid": "1496c58e-c5fb-414c-a047-204df0ef93df"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"emr4t30fqrib8lmjcwuuuind": {
@@ -2984,37 +2887,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "acd581b47fb15ff1387aaf46",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "e9ecaee000a32efa2c4436bc",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "1e5f575d8640f8661e920a67",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "acd581b47fb15ff1387aaf46",
+								"uid": "acd581b47fb15ff1387aaf46",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3024,7 +2911,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "e9ecaee000a32efa2c4436bc",
+								"uid": "e9ecaee000a32efa2c4436bc",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3161,37 +3056,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3201,7 +3080,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3220,7 +3107,6 @@
 					"materialUid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"firewood": {
@@ -3329,37 +3215,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3369,7 +3239,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3388,7 +3266,6 @@
 					"materialUid": "b68a994c-4b30-4d45-84b1-f6a486b30df0"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"ft14zypl6q6f7j8knx9hdwel": {
@@ -3404,7 +3281,6 @@
 					"materialUid": "19a50627-e008-4ebe-9f91-375d270ef04e"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"fwb895oqulkvjbycykgfyfmi": {
@@ -3420,7 +3296,6 @@
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"g3gsuf9jvzrnqjclhydy4buv": {
@@ -3531,37 +3406,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3571,7 +3430,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3591,7 +3458,6 @@
 					"materialUid": "cd4f9d84-d506-40e0-adab-dd114116124c"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"healing-complete": {
@@ -3605,7 +3471,6 @@
 					"materialUid": "ab321d24-a103-4518-854c-f8d4e77a6998"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"healing-kit": {
@@ -3619,7 +3484,6 @@
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"healing-unlocked": {
@@ -3633,7 +3497,6 @@
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"house-plan": {
@@ -3648,7 +3511,6 @@
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"house": {
@@ -3713,37 +3575,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3753,7 +3599,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3850,37 +3704,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "8c30430c12190cae3fc86394",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "50089a1bf8f09b710dcc335b",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "61ce3f38304a15a190a7bfac",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "8c30430c12190cae3fc86394",
+								"uid": "8c30430c12190cae3fc86394",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3890,7 +3728,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "50089a1bf8f09b710dcc335b",
+								"uid": "50089a1bf8f09b710dcc335b",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -3989,37 +3835,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "98b8ef00de1dbd85be61120c",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "eb845996c7dd7845a01928af",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "6ec0bc81689bcef79a832711",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "98b8ef00de1dbd85be61120c",
+								"uid": "98b8ef00de1dbd85be61120c",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4029,7 +3859,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "eb845996c7dd7845a01928af",
+								"uid": "eb845996c7dd7845a01928af",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4126,37 +3964,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "e57bbe1d8eaf3f5f3774b7f4",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "eb33e57ee3d652a58c10978b",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "20081e059087a2e6a2673941",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "e57bbe1d8eaf3f5f3774b7f4",
+								"uid": "e57bbe1d8eaf3f5f3774b7f4",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4166,7 +3988,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "eb33e57ee3d652a58c10978b",
+								"uid": "eb33e57ee3d652a58c10978b",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4281,37 +4111,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4321,7 +4135,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4435,37 +4257,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4475,7 +4281,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4574,37 +4388,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "8c85c50d7d55cfd56a76f19f",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "5c627412fa319821d6771b55",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "80a860f8da94eeb0e442f1e8",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "8c85c50d7d55cfd56a76f19f",
+								"uid": "8c85c50d7d55cfd56a76f19f",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4614,7 +4412,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "5c627412fa319821d6771b55",
+								"uid": "5c627412fa319821d6771b55",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4634,7 +4440,6 @@
 					"materialUid": "35d4b707-9575-4751-a782-c34bfb852ffa"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"ld9hkys2vkv0ahyqm32t1ytt": {
@@ -4781,37 +4586,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4821,7 +4610,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4918,37 +4715,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "550fe042937d68864dea3260",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "6726b574421bac6eca8c84ba",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "b9a9fd7bf9bdbdab091ae9eb",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "550fe042937d68864dea3260",
+								"uid": "550fe042937d68864dea3260",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -4958,7 +4739,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "6726b574421bac6eca8c84ba",
+								"uid": "6726b574421bac6eca8c84ba",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5141,127 +4930,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
-						"title": "Warmth",
-						"rules": [
-							{
-								"type": "exists",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "burning-campfire"
-									},
-									"distance": "near-close"
-								},
-								"not": false,
-								"hintTrue": "The campfire keeps the work warm.",
-								"hintFalse": "Bring a burning campfire closer."
-							}
-						]
-					},
-					{
-						"uid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
-						"title": "Healing workshop — Prepare a Healing Kit disable",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "healing-unlocked"
-									},
-									"distance": "far"
-								},
-								"type": "exists",
-								"not": false,
-								"hintTrue": "Kit prepared. No more packing needed."
-							}
-						]
-					},
-					{
-						"uid": "d0a0e926-8654-577f-a62d-3a91efc09396",
-						"title": "Healing workshop — Prepare a Healing Kit hide",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "healing-complete"
-									},
-									"distance": "far"
-								},
-								"type": "exists",
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "0e63783b-2204-5f10-9b66-1e0f278af213",
-						"title": "Healing workshop — Cure the bear availability",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "healing-unlocked"
-									},
-									"distance": "far"
-								},
-								"type": "exists",
-								"not": false,
-								"hintFalse": "Make a Healing Kit first, then click Cure to help the bear."
-							}
-						]
-					},
-					{
-						"uid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
-						"title": "Healing workshop — Cure the bear disable",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "healing-complete"
-									},
-									"distance": "far"
-								},
-								"type": "exists",
-								"not": false,
-								"hintTrue": "Bear healed. Job done."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5271,7 +4954,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5281,7 +4972,23 @@
 						"title": "Warmth",
 						"ruleSets": [
 							{
-								"ruleSetUid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
+								"uid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
+								"title": "Warmth",
+								"rules": [
+									{
+										"type": "exists",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "burning-campfire"
+											},
+											"distance": "near-close"
+										},
+										"not": false,
+										"hintTrue": "The campfire keeps the work warm.",
+										"hintFalse": "Bring a burning campfire closer."
+									}
+								],
 								"not": false
 							}
 						]
@@ -5291,7 +4998,22 @@
 						"title": "Healing workshop — Prepare a Healing Kit disable",
 						"ruleSets": [
 							{
-								"ruleSetUid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
+								"uid": "cc0eb18e-bfa1-50ec-8996-642016e1b61a",
+								"title": "Healing workshop — Prepare a Healing Kit disable",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-unlocked"
+											},
+											"distance": "far"
+										},
+										"type": "exists",
+										"not": false,
+										"hintTrue": "Kit prepared. No more packing needed."
+									}
+								],
 								"not": false
 							}
 						]
@@ -5301,7 +5023,21 @@
 						"title": "Healing workshop — Prepare a Healing Kit hide",
 						"ruleSets": [
 							{
-								"ruleSetUid": "d0a0e926-8654-577f-a62d-3a91efc09396",
+								"uid": "d0a0e926-8654-577f-a62d-3a91efc09396",
+								"title": "Healing workshop — Prepare a Healing Kit hide",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-complete"
+											},
+											"distance": "far"
+										},
+										"type": "exists",
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5311,7 +5047,22 @@
 						"title": "Healing workshop — Cure the bear availability",
 						"ruleSets": [
 							{
-								"ruleSetUid": "0e63783b-2204-5f10-9b66-1e0f278af213",
+								"uid": "0e63783b-2204-5f10-9b66-1e0f278af213",
+								"title": "Healing workshop — Cure the bear availability",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-unlocked"
+											},
+											"distance": "far"
+										},
+										"type": "exists",
+										"not": false,
+										"hintFalse": "Make a Healing Kit first, then click Cure to help the bear."
+									}
+								],
 								"not": false
 							}
 						]
@@ -5321,7 +5072,22 @@
 						"title": "Healing workshop — Cure the bear disable",
 						"ruleSets": [
 							{
-								"ruleSetUid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
+								"uid": "b0fef2a4-5e32-50f9-89dd-4930627aeeb6",
+								"title": "Healing workshop — Cure the bear disable",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-complete"
+											},
+											"distance": "far"
+										},
+										"type": "exists",
+										"not": false,
+										"hintTrue": "Bear healed. Job done."
+									}
+								],
 								"not": false
 							}
 						]
@@ -5418,37 +5184,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "354d6aeeb5998bc6511a2d25",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "6ddb4b08e7fce586d51a313f",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "8667387b462a19e6cfa51d47",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "354d6aeeb5998bc6511a2d25",
+								"uid": "354d6aeeb5998bc6511a2d25",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5458,7 +5208,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "6ddb4b08e7fce586d51a313f",
+								"uid": "6ddb4b08e7fce586d51a313f",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5527,37 +5285,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5567,7 +5309,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5586,7 +5336,6 @@
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"lypnthu2englrpiffxrq97zw": {
@@ -5602,7 +5351,6 @@
 					"materialUid": "8722755e-12dd-4ad8-9a61-fe44665e651e"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"m1giwc789m5v627nmzvkpbiu": {
@@ -5667,56 +5415,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
-						"title": "Woodland Tree — Gather two logs disable",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-									},
-									"distance": "far"
-								},
-								"type": "range",
-								"min": 6,
-								"not": false,
-								"hintTrue": "Use or send away some of the existing supplies first."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5726,7 +5439,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5736,7 +5457,23 @@
 						"title": "Woodland Tree — Gather two logs disable",
 						"ruleSets": [
 							{
-								"ruleSetUid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
+								"uid": "3e79db6f-f3d5-571a-b35c-f0fcebdc9650",
+								"title": "Woodland Tree — Gather two logs disable",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 6,
+										"not": false,
+										"hintTrue": "Use or send away some of the existing supplies first."
+									}
+								],
 								"not": false
 							}
 						]
@@ -5756,7 +5493,6 @@
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"medicine-jar": {
@@ -5770,7 +5506,6 @@
 					"materialUid": "23041a0b-9d6d-4ae4-9cef-267f689de104"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"n31j5lvwmiwct63x5ce2c54n": {
@@ -5786,7 +5521,6 @@
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"nmti3cz4jf1q6p25qg5tjmt6": {
@@ -5879,37 +5613,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "0e25d58cd6ca328a66c456dd",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "15bab63ab6b84d61a5a7a4d8",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "e21994e8c0f63fb86ab781f7",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "0e25d58cd6ca328a66c456dd",
+								"uid": "0e25d58cd6ca328a66c456dd",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5919,7 +5637,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "15bab63ab6b84d61a5a7a4d8",
+								"uid": "15bab63ab6b84d61a5a7a4d8",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -5939,7 +5665,6 @@
 					"materialUid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"paper": {
@@ -6037,37 +5762,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6077,7 +5786,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6146,56 +5863,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "fab14530-cb91-520c-b317-8950f35d1dba",
-						"title": "Woodland Beehive — Collect beeswax disable",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "ow8akld4d75sswi5wgkbcl25"
-									},
-									"distance": "far"
-								},
-								"type": "range",
-								"min": 3,
-								"not": false,
-								"hintTrue": "Use or send away some of the existing supplies first."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6205,7 +5887,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6215,7 +5905,23 @@
 						"title": "Woodland Beehive — Collect beeswax disable",
 						"ruleSets": [
 							{
-								"ruleSetUid": "fab14530-cb91-520c-b317-8950f35d1dba",
+								"uid": "fab14530-cb91-520c-b317-8950f35d1dba",
+								"title": "Woodland Beehive — Collect beeswax disable",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "ow8akld4d75sswi5wgkbcl25"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 3,
+										"not": false,
+										"hintTrue": "Use or send away some of the existing supplies first."
+									}
+								],
 								"not": false
 							}
 						]
@@ -6233,7 +5939,6 @@
 					"materialUid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"puppy": {
@@ -6324,37 +6029,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "61311cef4be162ab558c29df",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "c20fcd347802179879804752",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "7b2d046b46116144940aafd6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "61311cef4be162ab558c29df",
+								"uid": "61311cef4be162ab558c29df",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6364,7 +6053,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "c20fcd347802179879804752",
+								"uid": "c20fcd347802179879804752",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6561,37 +6258,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6601,7 +6282,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6621,7 +6310,6 @@
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"qnq9ozf02kcos7yx12kuue6z": {
@@ -6637,7 +6325,6 @@
 					"materialUid": "86bb0192-3012-41be-b184-212ac6701936"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"qo5hsoqmfmud38gjgqnproro": {
@@ -6730,37 +6417,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "4b2c324f8aae24aed2a52255",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "c7fc1e53b2cfbdeab830b32a",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "79735bb33ab945164582d94e",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "4b2c324f8aae24aed2a52255",
+								"uid": "4b2c324f8aae24aed2a52255",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6770,7 +6441,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "c7fc1e53b2cfbdeab830b32a",
+								"uid": "c7fc1e53b2cfbdeab830b32a",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6873,37 +6552,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6913,7 +6576,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -6998,37 +6669,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7038,7 +6693,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7141,37 +6804,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7181,7 +6828,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7294,37 +6949,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7334,7 +6973,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7354,7 +7001,6 @@
 					"materialUid": "593fd902-0831-4191-b440-77927f6317bb"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"stone-plan": {
@@ -7369,7 +7015,6 @@
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"stone": {
@@ -7384,7 +7029,6 @@
 					"materialUid": "e679bab3-e537-4d50-9981-c4d3a5d5c017"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"stonemason-camp": {
@@ -7449,37 +7093,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7489,7 +7117,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7587,37 +7223,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7627,7 +7247,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7647,7 +7275,6 @@
 					"materialUid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"trimmed-dirty-brush": {
@@ -7661,7 +7288,6 @@
 					"materialUid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"u5ahvw3eiii0svsotol76vlm": {
@@ -7677,7 +7303,6 @@
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"ud0z5g5c8cda6wsl9tk9o9mk": {
@@ -7693,7 +7318,6 @@
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"ur4yte8at9kw8gvn6mnl7yvw": {
@@ -7788,37 +7412,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "bd834adbdcf4de752c994c0c",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "02944713f81bb3ec9a27fa3f",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "5ea9e16c27435e72e5059d1f",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "bd834adbdcf4de752c994c0c",
+								"uid": "bd834adbdcf4de752c994c0c",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7828,7 +7436,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "02944713f81bb3ec9a27fa3f",
+								"uid": "02944713f81bb3ec9a27fa3f",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7913,56 +7529,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
-						"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "qo5hsoqmfmud38gjgqnproro"
-									},
-									"distance": "far"
-								},
-								"type": "range",
-								"min": 8,
-								"not": false,
-								"hintTrue": "Use or send away some of the existing supplies first."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7972,7 +7553,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -7982,7 +7571,23 @@
 						"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
 						"ruleSets": [
 							{
-								"ruleSetUid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
+								"uid": "8b078c16-9d17-5cfd-a433-1a6459897cb4",
+								"title": "Enchanted Inn Loom — Spin four balls of yarn disable",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qo5hsoqmfmud38gjgqnproro"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 8,
+										"not": false,
+										"hintTrue": "Use or send away some of the existing supplies first."
+									}
+								],
 								"not": false
 							}
 						]
@@ -8095,37 +7700,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8135,7 +7724,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8220,56 +7817,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "d3b4350e-061e-5223-803f-9b99db631831",
-						"title": "Inn Loom — Spin two balls of yarn disable",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "qo5hsoqmfmud38gjgqnproro"
-									},
-									"distance": "far"
-								},
-								"type": "range",
-								"min": 6,
-								"not": false,
-								"hintTrue": "Use or send away some of the existing supplies first."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8279,7 +7841,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8289,7 +7859,23 @@
 						"title": "Inn Loom — Spin two balls of yarn disable",
 						"ruleSets": [
 							{
-								"ruleSetUid": "d3b4350e-061e-5223-803f-9b99db631831",
+								"uid": "d3b4350e-061e-5223-803f-9b99db631831",
+								"title": "Inn Loom — Spin two balls of yarn disable",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qo5hsoqmfmud38gjgqnproro"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 6,
+										"not": false,
+										"hintTrue": "Use or send away some of the existing supplies first."
+									}
+								],
 								"not": false
 							}
 						]
@@ -8307,7 +7893,6 @@
 					"materialUid": "a53d92b7-d965-4b45-ad50-b9546cddb631"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"wood": {
@@ -8322,7 +7907,6 @@
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"workshop": {
@@ -8493,37 +8077,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8533,7 +8101,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8553,7 +8129,6 @@
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"x6imb22ns8s9hz6w0j15ffjp": {
@@ -8569,7 +8144,6 @@
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"xsble6k1kybumex6ffmtmowu": {
@@ -8727,37 +8301,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8767,7 +8325,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8882,37 +8448,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "81f281a48069f6bc70045e79",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "228b23968765b5eb26228570",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "8aac57e4de8cbcef7b0f0e7a",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "81f281a48069f6bc70045e79",
+								"uid": "81f281a48069f6bc70045e79",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8922,7 +8472,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "228b23968765b5eb26228570",
+								"uid": "228b23968765b5eb26228570",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -8942,7 +8500,6 @@
 					"materialUid": "e23da798-a2dc-4e90-aba7-bfaec039484f"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"zbbqibkd1lwabrdebjlfl194": {
@@ -9037,37 +8594,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "94e316937f2a82e658297ac3",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "207c974de9d1015e1625e378",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "ba9e19c41b6d01d030874f3c",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "94e316937f2a82e658297ac3",
+								"uid": "94e316937f2a82e658297ac3",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9077,7 +8618,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "207c974de9d1015e1625e378",
+								"uid": "207c974de9d1015e1625e378",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9174,37 +8723,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "8c9a14351197bee7d11be8e3",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "7e2bebf7760c033cfaf7cbe4",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "3679484911f3cc40700e11a3",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "8c9a14351197bee7d11be8e3",
+								"uid": "8c9a14351197bee7d11be8e3",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9214,7 +8747,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "7e2bebf7760c033cfaf7cbe4",
+								"uid": "7e2bebf7760c033cfaf7cbe4",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9234,7 +8775,6 @@
 					"materialUid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"zqo0xkeplk09t3q0d9t9wy2p": {
@@ -9250,7 +8790,6 @@
 					"materialUid": "95406043-3e58-4022-a170-741b903c8259"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"evspala2zraae3pkvcxyxg49": {
@@ -9313,69 +8852,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "34343e58-6274-506a-ae17-967abaf17f61",
-						"title": "Forest — Gather wood availability",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "vx30zo9tn3xq258f2ota02m2"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 2,
-								"not": false,
-								"hintFalse": "There is enough loose timber for now."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-									},
-									"distance": "spaces"
-								},
-								"type": "count",
-								"count": 0,
-								"not": false,
-								"hintFalse": "Your journey is complete."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9385,7 +8876,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9395,7 +8894,36 @@
 						"title": "Forest — Gather wood availability",
 						"ruleSets": [
 							{
-								"ruleSetUid": "34343e58-6274-506a-ae17-967abaf17f61",
+								"uid": "34343e58-6274-506a-ae17-967abaf17f61",
+								"title": "Forest — Gather wood availability",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "vx30zo9tn3xq258f2ota02m2"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 2,
+										"not": false,
+										"hintFalse": "There is enough loose timber for now."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+											},
+											"distance": "spaces"
+										},
+										"type": "count",
+										"count": 0,
+										"not": false,
+										"hintFalse": "Your journey is complete."
+									}
+								],
 								"not": false
 							}
 						]
@@ -9539,37 +9067,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "c622fca06aa456ed83fb6e16",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "278fd8ae95691e1eaa04728c",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "3baeb50df13cb4f550f965bd",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "c622fca06aa456ed83fb6e16",
+								"uid": "c622fca06aa456ed83fb6e16",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9579,7 +9091,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "278fd8ae95691e1eaa04728c",
+								"uid": "278fd8ae95691e1eaa04728c",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9646,69 +9166,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
-						"title": "Stone Deposit — Gather stone availability",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "hw8np1ssdcbeotg4d2adm06a"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 1,
-								"not": false,
-								"hintFalse": "There is enough loose stone for now."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-									},
-									"distance": "spaces"
-								},
-								"type": "count",
-								"count": 0,
-								"not": false,
-								"hintFalse": "Your journey is complete."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9718,7 +9190,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9728,7 +9208,36 @@
 						"title": "Stone Deposit — Gather stone availability",
 						"ruleSets": [
 							{
-								"ruleSetUid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
+								"uid": "aea3e3d0-74eb-56f0-894a-b1b2b69f151b",
+								"title": "Stone Deposit — Gather stone availability",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "hw8np1ssdcbeotg4d2adm06a"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 1,
+										"not": false,
+										"hintFalse": "There is enough loose stone for now."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+											},
+											"distance": "spaces"
+										},
+										"type": "count",
+										"count": 0,
+										"not": false,
+										"hintFalse": "Your journey is complete."
+									}
+								],
 								"not": false
 							}
 						]
@@ -9824,37 +9333,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "cde52473311dc1e6fe652f2c",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "dac49e77f1382db23df24114",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "63ad427bacbed07a92d12895",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "cde52473311dc1e6fe652f2c",
+								"uid": "cde52473311dc1e6fe652f2c",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9864,7 +9357,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "dac49e77f1382db23df24114",
+								"uid": "dac49e77f1382db23df24114",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -9943,69 +9444,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
-						"title": "Krušné hory — Explore the silver seam availability",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "hj6quq65z4hqngyciqowyt7g"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "The founder is already here. Establish the town in this valley."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "sr2x2xttp2e9wbxkodwsn957"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "The founder is already here. Establish the town in this valley."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10015,7 +9468,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10025,7 +9486,36 @@
 						"title": "Krušné hory — Explore the silver seam availability",
 						"ruleSets": [
 							{
-								"ruleSetUid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
+								"uid": "e92e405e-fdd1-5a75-b37d-4f6858383fad",
+								"title": "Krušné hory — Explore the silver seam availability",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "hj6quq65z4hqngyciqowyt7g"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "The founder is already here. Establish the town in this valley."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "sr2x2xttp2e9wbxkodwsn957"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "The founder is already here. Establish the town in this valley."
+									}
+								],
 								"not": false
 							}
 						]
@@ -10044,7 +9534,6 @@
 					"materialUid": "d893c245-abdd-4ce4-abe3-4df441c269b0"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"hj6quq65z4hqngyciqowyt7g": {
@@ -10136,37 +9625,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a9635a5212c57530fdac0b1d",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "1bcfe9af5c46fe661dba7d9a",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "7de0b016edae826fccce238f",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a9635a5212c57530fdac0b1d",
+								"uid": "a9635a5212c57530fdac0b1d",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10176,7 +9649,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "1bcfe9af5c46fe661dba7d9a",
+								"uid": "1bcfe9af5c46fe661dba7d9a",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10297,37 +9778,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10337,7 +9802,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10404,56 +9877,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
-						"title": "Joachimsthal Silver Mines — Mine silver ore availability",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "dsxhi03t9worja0cneczpf29"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 1,
-								"not": false,
-								"hintFalse": "Smelt the ore already waiting on the Board."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10463,7 +9901,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10473,7 +9919,23 @@
 						"title": "Joachimsthal Silver Mines — Mine silver ore availability",
 						"ruleSets": [
 							{
-								"ruleSetUid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
+								"uid": "62415741-8c64-5d7f-bec9-d8bea6f992f6",
+								"title": "Joachimsthal Silver Mines — Mine silver ore availability",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "dsxhi03t9worja0cneczpf29"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 1,
+										"not": false,
+										"hintFalse": "Smelt the ore already waiting on the Board."
+									}
+								],
 								"not": false
 							}
 						]
@@ -10492,7 +9954,6 @@
 					"materialUid": "fbce9855-934c-4579-9f9b-1d6d3fad351b"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"inid28dy9jvxhabt910clc03": {
@@ -10618,37 +10079,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10658,7 +10103,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10677,7 +10130,6 @@
 					"materialUid": "e453da27-b899-4501-8087-9d891cb0657d"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"aegjbjttr0h2gylp6l52lowu": {
@@ -10692,7 +10144,6 @@
 					"materialUid": "b549cec8-d394-484b-af06-ebf00281bac9"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"ycl5tl7hroo0nqmyy5owevsz": {
@@ -10771,134 +10222,21 @@
 						}
 					]
 				},
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
-						"title": "Mint — Smelt silver availability",
-						"rules": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "inid28dy9jvxhabt910clc03"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "b3jjfitl405m7l1wtwoxju4t"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "y7ewsb47rx0i4xjqd826oocw"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "d0r61m5nhqt4g4zgna2xww18"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "qvshp0ar5y9jfqw6rgosvftb"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-							},
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "tqpznayz7wxhikc5ktn3woj8"
-									},
-									"distance": "spaces"
-								},
-								"type": "range",
-								"max": 0,
-								"not": false,
-								"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10908,7 +10246,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -10918,7 +10264,101 @@
 						"title": "Mint — Smelt silver availability",
 						"ruleSets": [
 							{
-								"ruleSetUid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
+								"uid": "9a84a83b-86aa-5d27-93c9-96d49ff3150f",
+								"title": "Mint — Smelt silver availability",
+								"rules": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "inid28dy9jvxhabt910clc03"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "b3jjfitl405m7l1wtwoxju4t"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "y7ewsb47rx0i4xjqd826oocw"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "d0r61m5nhqt4g4zgna2xww18"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qvshp0ar5y9jfqw6rgosvftb"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "tqpznayz7wxhikc5ktn3woj8"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0,
+										"not": false,
+										"hintFalse": "Strike the waiting silver ingot, then follow the coin overseas."
+									}
+								],
 								"not": false
 							}
 						]
@@ -11014,37 +10454,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "4a25285f992f843a227cc8ab",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "8fc0b646504239f77803c1cd",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "e183a968e6145005c31f7626",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "4a25285f992f843a227cc8ab",
+								"uid": "4a25285f992f843a227cc8ab",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11054,7 +10478,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "8fc0b646504239f77803c1cd",
+								"uid": "8fc0b646504239f77803c1cd",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11073,7 +10505,6 @@
 					"materialUid": "2d0ead49-8d7d-4385-9885-964287da5838"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"vv8x88ahiux2uq0mvkhd1chz": {
@@ -11088,7 +10519,6 @@
 					"materialUid": "2d87bdc1-74a0-407c-a333-dc158469015a"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"g18kbci7lcixpzoe42rmczxf": {
@@ -11103,7 +10533,6 @@
 					"materialUid": "a7b65318-da85-41af-b45b-a6c460698230"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"y7ewsb47rx0i4xjqd826oocw": {
@@ -11195,37 +10624,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "d47512f880db19ac4ebac214",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "7e9f323e9c7d5781358f0064",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "57e5017718eb3614fb9e09a4",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "d47512f880db19ac4ebac214",
+								"uid": "d47512f880db19ac4ebac214",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11235,7 +10648,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "7e9f323e9c7d5781358f0064",
+								"uid": "7e9f323e9c7d5781358f0064",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11254,7 +10675,6 @@
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"d0r61m5nhqt4g4zgna2xww18": {
@@ -11370,37 +10790,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11410,7 +10814,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11429,7 +10841,6 @@
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"p33k2uyh7x18nnc9z876ofys": {
@@ -11444,7 +10855,6 @@
 					"materialUid": "347d27bd-c356-4b90-a148-2e94237e4557"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"qvshp0ar5y9jfqw6rgosvftb": {
@@ -11537,37 +10947,21 @@
 						]
 					}
 				],
-				"ruleSets": [
-					{
-						"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
-						"title": "Always",
-						"rules": [
-							{
-								"type": "constant",
-								"value": true,
-								"not": false
-							}
-						]
-					},
-					{
-						"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
-						"title": "Never",
-						"rules": [
-							{
-								"type": "constant",
-								"value": false,
-								"not": false
-							}
-						]
-					}
-				],
 				"conditions": [
 					{
 						"uid": "25087924-443a-4c8d-9144-d67404a945e6",
 						"title": "Always",
 						"ruleSets": [
 							{
-								"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+								"title": "Always",
+								"rules": [
+									{
+										"type": "constant",
+										"value": true,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11577,7 +10971,15 @@
 						"title": "Never",
 						"ruleSets": [
 							{
-								"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+								"title": "Never",
+								"rules": [
+									{
+										"type": "constant",
+										"value": false,
+										"not": false
+									}
+								],
 								"not": false
 							}
 						]
@@ -11596,7 +10998,6 @@
 					"materialUid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"pau2i4qsecpourc1e1n01j6k": {
@@ -11611,7 +11012,6 @@
 					"materialUid": "488685a3-9482-47c7-a0ea-f7cfcdeba202"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"kt68v6q4t3a8ovu0esges43f": {
@@ -11626,7 +11026,6 @@
 					"materialUid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"g88enaubut44rnb5tjg0pikw": {
@@ -11641,7 +11040,6 @@
 					"materialUid": "67c6b3a4-b6b0-4de7-9061-9eac10383234"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			},
 			"fumg6x0z163qut7oi67n8f0n": {
@@ -11656,7 +11054,6 @@
 					"materialUid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0"
 				},
 				"lines": [],
-				"ruleSets": [],
 				"conditions": []
 			}
 		},

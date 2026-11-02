@@ -45,12 +45,11 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 
 	const {
 		selfItem: ownerItem,
-		definitions: { conditions, ruleSets },
+		definitions: { conditions },
 		selection: { outcomeSetIndex, outcomeRollIndex, outcomeIndex },
 	} = useLineAuthoring();
 	const logic = {
 		conditions,
-		ruleSets,
 	};
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const validationIssues = useFormValidationIssues(value);

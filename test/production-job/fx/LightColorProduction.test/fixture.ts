@@ -139,22 +139,6 @@ export const config = GameConfigSchema.parse({
 					min: 0,
 				},
 			],
-			ruleSets: [
-				...constantConditions.ruleSets,
-				{
-					uid: "blue",
-					title: "Blue light",
-					rules: [
-						{
-							type: "light-color",
-							color: "#0000FF",
-							tolerance: 0.02,
-							hintTrue: "Blue enough",
-							hintFalse: "Wrong light",
-						},
-					],
-				},
-			],
 			conditions: [
 				...constantConditions.conditions,
 				{
@@ -162,7 +146,18 @@ export const config = GameConfigSchema.parse({
 					title: "Blue",
 					ruleSets: [
 						{
-							ruleSetUid: "blue",
+							uid: "blue",
+							title: "Blue light",
+							rules: [
+								{
+									type: "light-color",
+									color: "#0000FF",
+									tolerance: 0.02,
+									hintTrue: "Blue enough",
+									hintFalse: "Wrong light",
+								},
+							],
+							not: false,
 						},
 					],
 				},

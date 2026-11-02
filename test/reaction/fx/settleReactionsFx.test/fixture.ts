@@ -45,20 +45,17 @@ export const addCounterFn = (counterUid: string, amount = 1): OutcomeSchema.Type
 });
 
 export const conditionFn = (rule: RuleSchema.Type, uid = "sensor") => ({
-	ruleSet: {
-		uid,
-		title: uid,
-		rules: [
-			rule,
-		],
-	},
 	condition: {
 		uid,
 		title: uid,
 		ruleSets: [
 			{
-				ruleSetUid: uid,
+				uid,
+				title: uid,
 				not: false,
+				rules: [
+					rule,
+				],
 			},
 		],
 	},
@@ -177,10 +174,6 @@ export const createReactionConfigFn = ({
 				min: 0,
 				max: 1,
 			},
-		],
-		ruleSets: [
-			...constantConditions.ruleSets,
-			sensor.ruleSet,
 		],
 		conditions: [
 			...constantConditions.conditions,
@@ -443,10 +436,6 @@ export const createReactionInputsConfigFn = () => {
 	const sensor = conditionFn(counterRuleFn("gate", 1));
 	const config = createReactionConfigFn({
 		source: {
-			ruleSets: [
-				...constantConditions.ruleSets,
-				sensor.ruleSet,
-			],
 			conditions: [
 				...constantConditions.conditions,
 				sensor.condition,
@@ -671,11 +660,6 @@ export const createReactionCycleConfigFn = () => {
 					max: 1,
 				},
 			],
-			ruleSets: [
-				...constantConditions.ruleSets,
-				low.ruleSet,
-				high.ruleSet,
-			],
 			conditions: [
 				...constantConditions.conditions,
 				low.condition,
@@ -763,10 +747,6 @@ export const createTickReactionConfigFn = () => {
 				...counter,
 				initial: 0,
 			})),
-			ruleSets: [
-				...constantConditions.ruleSets,
-				active.ruleSet,
-			],
 			conditions: [
 				...constantConditions.conditions,
 				active.condition,
@@ -830,10 +810,6 @@ export const createTickReactionConfigFn = () => {
 				...counter,
 				initial: 0,
 			})),
-			ruleSets: [
-				...constantConditions.ruleSets,
-				targetActive.ruleSet,
-			],
 			conditions: [
 				...constantConditions.conditions,
 				targetActive.condition,
@@ -862,10 +838,6 @@ export const createTickReactionConfigFn = () => {
 							],
 						},
 			),
-			ruleSets: [
-				...constantConditions.ruleSets,
-				empty.ruleSet,
-			],
 			conditions: [
 				...constantConditions.conditions,
 				empty.condition,

@@ -42,26 +42,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const producer = base.items.producer;
 	const line = producer.lines[0];
 	const localLogic = {
-		ruleSets: [
-			...constantConditions.ruleSets,
-			{
-				uid: "ruleset:blocker",
-				title: "Blocker present",
-				rules: [
-					{
-						type: "exists",
-						not: false,
-						query: {
-							distance: "far",
-							selector: {
-								type: "item",
-								itemUid: "blocker",
-							},
-						},
-					},
-				],
-			},
-		],
 		conditions: [
 			...constantConditions.conditions,
 			{
@@ -69,13 +49,27 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 				title: "Blocker present",
 				ruleSets: [
 					{
-						ruleSetUid: "ruleset:blocker",
+						uid: "ruleset:blocker",
+						title: "Blocker present",
+						rules: [
+							{
+								type: "exists",
+								not: false,
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "blocker",
+									},
+								},
+							},
+						],
 						not: false,
 					},
 				],
 			},
 		],
-	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+	} satisfies Pick<ItemSchema.Type, "conditions">;
 
 	const config = GameConfigSchema.parse({
 		...base,

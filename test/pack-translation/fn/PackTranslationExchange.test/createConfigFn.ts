@@ -68,46 +68,6 @@ export const createConfigFn = () => {
 						},
 					],
 				},
-				ruleSets: [
-					...constantConditions.ruleSets,
-					{
-						uid: "ruleset:first",
-						title: "First requirements",
-						rules: [
-							{
-								type: "exists",
-								query: createQueryFn("first"),
-								not: false,
-								hintTrue: "Find water",
-								hintFalse: "Find water",
-							},
-							{
-								type: "exists",
-								query: createQueryFn("second"),
-								not: true,
-								hintFalse: "Find water",
-							},
-							{
-								type: "exists",
-								query: createQueryFn("second"),
-								not: false,
-								hintFalse: "Find a tool",
-							},
-						],
-					},
-					{
-						uid: "ruleset:second",
-						title: "Unused requirements",
-						rules: [
-							{
-								type: "constant",
-								value: true,
-								not: false,
-								hintTrue: "Find water",
-							},
-						],
-					},
-				],
 				conditions: [
 					...constantConditions.conditions,
 					{
@@ -115,7 +75,48 @@ export const createConfigFn = () => {
 						title: "First requirement",
 						ruleSets: [
 							{
-								ruleSetUid: "ruleset:first",
+								uid: "ruleset:first",
+								title: "First requirements",
+								rules: [
+									{
+										type: "exists",
+										query: createQueryFn("first"),
+										not: false,
+										hintTrue: "Find water",
+										hintFalse: "Find water",
+									},
+									{
+										type: "exists",
+										query: createQueryFn("second"),
+										not: true,
+										hintFalse: "Find water",
+									},
+									{
+										type: "exists",
+										query: createQueryFn("second"),
+										not: false,
+										hintFalse: "Find a tool",
+									},
+								],
+								not: false,
+							},
+						],
+					},
+					{
+						uid: "condition:" + "ruleset:second",
+						title: "Unused requirements",
+						ruleSets: [
+							{
+								uid: "ruleset:second",
+								title: "Unused requirements",
+								rules: [
+									{
+										type: "constant",
+										value: true,
+										not: false,
+										hintTrue: "Find water",
+									},
+								],
 								not: false,
 							},
 						],
@@ -125,16 +126,24 @@ export const createConfigFn = () => {
 			second: {
 				...createSimpleItem("second"),
 				title: "Shared",
-				ruleSets: [
+				conditions: [
+					...constantConditions.conditions,
 					{
-						uid: "ruleset:first",
+						uid: "condition:" + "ruleset:first",
 						title: "Second local requirements",
-						rules: [
+						ruleSets: [
 							{
-								type: "constant",
-								value: true,
+								uid: "ruleset:first",
+								title: "Second local requirements",
+								rules: [
+									{
+										type: "constant",
+										value: true,
+										not: false,
+										hintTrue: "Find water",
+									},
+								],
 								not: false,
-								hintTrue: "Find water",
 							},
 						],
 					},

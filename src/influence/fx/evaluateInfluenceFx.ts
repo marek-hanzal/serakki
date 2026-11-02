@@ -9,7 +9,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 export namespace evaluateInfluenceFx {
 	export interface Props {
 		readonly influence: InfluenceSchema.Type;
-		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions" | "ruleSets">;
+		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly origin?: BoardLocationSchema.Type;
 		readonly contextRuntime?: evaluateConditionFx.Props["contextRuntime"];
 		readonly subjectItemId?: IdSchema.Type;

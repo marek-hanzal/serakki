@@ -7,7 +7,6 @@ import { SpaceLayoutSchema } from "./SpaceLayoutSchema";
 import { SpaceMaskSchema } from "./SpaceMaskSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -26,7 +25,6 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 	origin: PositionSchema.optional().describe(
 		"Exact execution origin; omission selects floor(width/2), floor(height/2). It occupies no cell.",
 	),
-	ruleSets: z.array(RuleSetSchema).default([]),
 	conditions: z.array(ConditionSchema).default([]),
 	lines: z.array(LineSchema).default([]),
 	reactions: z.array(ReactionSchema).optional(),
@@ -41,7 +39,6 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 				message,
 			});
 		for (const field of [
-			"ruleSets",
 			"conditions",
 			"lines",
 			"reactions",
@@ -60,6 +57,22 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 				seen.add(entry.uid);
 			}
 		}
+		const groups = new Set<string>();
+		for (const [conditionIndex, condition] of space.conditions.entries())
+			for (const [groupIndex, group] of condition.ruleSets.entries()) {
+				if (groups.has(group.uid))
+					rejectFn(
+						[
+							"conditions",
+							conditionIndex,
+							"ruleSets",
+							groupIndex,
+							"uid",
+						],
+						"Rule group UIDs must be unique within this Space.",
+					);
+				groups.add(group.uid);
+			}
 		if (
 			space.origin !== undefined ||
 			space.interval !== undefined ||

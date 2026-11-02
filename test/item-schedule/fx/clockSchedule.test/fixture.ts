@@ -16,43 +16,6 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 const localLogic = {
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "ruleset:clock:permit",
-			title: "Permit exists",
-			rules: [
-				{
-					type: "exists",
-					not: false,
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "permit",
-						},
-						distance: "far",
-					},
-				},
-			],
-		},
-		{
-			uid: "ruleset:clock:self",
-			title: "Clock is present",
-			rules: [
-				{
-					type: "exists",
-					not: false,
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "clock",
-						},
-						distance: "self",
-					},
-				},
-			],
-		},
-	],
 	conditions: [
 		...constantConditions.conditions,
 		{
@@ -60,7 +23,21 @@ const localLogic = {
 			title: "Permit exists",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:clock:permit",
+					uid: "ruleset:clock:permit",
+					title: "Permit exists",
+					rules: [
+						{
+							type: "exists",
+							not: false,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "permit",
+								},
+								distance: "far",
+							},
+						},
+					],
 					not: false,
 				},
 			],
@@ -70,13 +47,27 @@ const localLogic = {
 			title: "Clock is present",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:clock:self",
+					uid: "ruleset:clock:self",
+					title: "Clock is present",
+					rules: [
+						{
+							type: "exists",
+							not: false,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "clock",
+								},
+								distance: "self",
+							},
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const createClockConfig = (
 	overrides: Omit<Partial<ItemSchema.Type>, "lifetime" | "interval"> & {

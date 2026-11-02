@@ -22,7 +22,6 @@ export const createStudioProjectIdSpacesSpaceUidDetailSectionIdViewFn = createCl
 							.with("atmosphere", () => "atmosphere" as const)
 							.with(
 								"lines",
-								"rulesets",
 								"conditions",
 								"reactions",
 								"interval",

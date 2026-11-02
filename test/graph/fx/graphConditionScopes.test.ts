@@ -19,23 +19,6 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const config = configFn(
 		{
 			owner: itemFn("owner", {
-				ruleSets: [
-					...constantConditions.ruleSets,
-					{
-						uid: "scope",
-						title: "Marker scopes",
-						rules: [
-							{
-								type: "exists",
-								query: queryFn("marker", "spaces"),
-							},
-							{
-								type: "exists",
-								query: queryFn("marker", "any"),
-							},
-						],
-					},
-				],
 				conditions: [
 					...constantConditions.conditions,
 					{
@@ -43,7 +26,19 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 						title: "Global marker",
 						ruleSets: [
 							{
-								ruleSetUid: "scope",
+								uid: "scope",
+								title: "Marker scopes",
+								rules: [
+									{
+										type: "exists",
+										query: queryFn("marker", "spaces"),
+									},
+									{
+										type: "exists",
+										query: queryFn("marker", "any"),
+									},
+								],
+								not: false,
 							},
 						],
 					},
@@ -52,7 +47,19 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 						title: "Local marker",
 						ruleSets: [
 							{
-								ruleSetUid: "scope",
+								uid: "scope:2:0",
+								title: "Marker scopes",
+								rules: [
+									{
+										type: "exists",
+										query: queryFn("marker", "spaces"),
+									},
+									{
+										type: "exists",
+										query: queryFn("marker", "any"),
+									},
+								],
+								not: false,
 							},
 						],
 					},

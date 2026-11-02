@@ -28,7 +28,7 @@ export const readItemRuleSetSubjectsFn = ({
 }): readonly ItemSchema.Type[] => {
 	const subjects = new Map<string, ItemSchema.Type>();
 	for (const condition of item.conditions.filter(({ ruleSets }) =>
-		ruleSets.some((ref) => ref.ruleSetUid === ruleSetUid),
+		ruleSets.some(({ uid }) => uid === ruleSetUid),
 	)) {
 		const bound: ItemSchema.Type[] = [];
 		for (const line of item.lines) {

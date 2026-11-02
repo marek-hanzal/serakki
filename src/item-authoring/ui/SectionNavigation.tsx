@@ -46,7 +46,6 @@ const SectionGroups = [
 		label: "Logic",
 		icon: GitBranch,
 		sections: [
-			"rulesets",
 			"conditions",
 			"counters",
 			"lines",

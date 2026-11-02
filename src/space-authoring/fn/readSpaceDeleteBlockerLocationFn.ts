@@ -6,12 +6,12 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
+	conditions: "Conditions",
 	production: "Production",
 	interval: "Interval",
 	lifetime: "Lifetime",
 	apply: "Apply",
 	receive: "Receive",
-	rulesets: "RuleSets",
 };
 
 export namespace readSpaceDeleteBlockerLocationFn {
@@ -38,6 +38,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly location: string;
 				readonly search: {
 					readonly ruleSetUid?: string;
+					readonly conditionUid?: string;
 					readonly lineUid?: string;
 					readonly interaction?: number;
 					readonly outcomeSet?: number;
@@ -119,15 +120,21 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						? itemPath[1]
 						: undefined;
 				const sectionId = readSectionForPathFn(itemPath, item);
+				const condition =
+					itemPath[0] === "conditions" && typeof itemPath[1] === "number"
+						? item.conditions[itemPath[1]]
+						: undefined;
 				const ruleSet =
-					itemPath[0] === "ruleSets" && typeof itemPath[1] === "number"
-						? item.ruleSets[itemPath[1]]
+					condition !== undefined &&
+					itemPath[2] === "ruleSets" &&
+					typeof itemPath[3] === "number"
+						? condition.ruleSets[itemPath[3]]
 						: undefined;
 				const ruleIndex =
 					ruleSet !== undefined &&
-					itemPath[2] === "rules" &&
-					typeof itemPath[3] === "number"
-						? itemPath[3]
+					itemPath[4] === "rules" &&
+					typeof itemPath[5] === "number"
+						? itemPath[5]
 						: undefined;
 				const readIndexFn = (name: string) => {
 					const position = itemPath.indexOf(name);
@@ -191,6 +198,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					location: location.join(" › "),
 					search: {
 						ruleSetUid: ruleSet?.uid,
+						conditionUid: condition?.uid,
 						lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
 						interaction: interactionIndex,
 						outcomeSet,

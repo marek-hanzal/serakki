@@ -7,7 +7,7 @@ export const createLineFn = (
 	title: string,
 	description: string,
 	uid: string,
-	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	catalog: Pick<ItemSchema.Type, "conditions">,
 ): ProductionDraft.Line => {
 	const always = readConstantConditionUidFn(true, catalog) ?? "";
 	const never = readConstantConditionUidFn(false, catalog) ?? "";

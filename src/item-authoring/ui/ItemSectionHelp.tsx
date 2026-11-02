@@ -1,5 +1,4 @@
 import { DropHelp } from "~/production-authoring/ui/DropHelp";
-import { RuleSetHelp } from "~/ruleset/ui/RuleSetHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
 import { CounterHelp } from "~/counter/ui/CounterHelp";
 import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
@@ -35,7 +34,6 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			</>
 		),
 	},
-	rulesets: RuleSetHelp.rules,
 	groups: {
 		title: "Group",
 		content: (

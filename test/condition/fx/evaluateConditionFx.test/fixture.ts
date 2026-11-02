@@ -131,147 +131,138 @@ const query = {
 	},
 	distance: "self",
 };
+const ruleSets = RuleSetSchema.array().parse([
+	{
+		uid: "pass",
+		title: "Pass",
+		rules: [
+			{
+				type: "constant",
+				value: false,
+				not: true,
+				hintFalse: "Observed false",
+			},
+			{
+				type: "constant",
+				value: true,
+				hintTrue: "Later pass",
+			},
+		],
+	},
+	{
+		uid: "fail",
+		title: "Fail",
+		rules: [
+			{
+				type: "constant",
+				value: true,
+				hintTrue: "First pass",
+			},
+			{
+				type: "constant",
+				value: true,
+				not: true,
+				hintTrue: "Observed true",
+			},
+			{
+				type: "constant",
+				value: false,
+				hintFalse: "Later failure",
+			},
+		],
+	},
+	{
+		uid: "silent",
+		title: "Silent",
+		rules: [
+			{
+				type: "constant",
+				value: true,
+			},
+		],
+	},
+	{
+		uid: "world",
+		title: "Frozen facts",
+		rules: [
+			{
+				type: "constant",
+				value: true,
+				hintTrue: "Frozen facts",
+			},
+			{
+				type: "exists",
+				query,
+			},
+			{
+				type: "count",
+				query,
+				count: 1,
+			},
+			{
+				type: "range",
+				query,
+				min: 1,
+				max: 1,
+			},
+			{
+				type: "illumination",
+				min: 2,
+				max: 2,
+			},
+			{
+				type: "light-color",
+				color: "#FFFFFF",
+				tolerance: 0,
+			},
+			{
+				type: "time",
+				min: 1320,
+				max: 360,
+			},
+			{
+				type: "time-fact",
+				atmosphereUid: "clock",
+				fact: "night",
+			},
+			{
+				type: "time-fact",
+				atmosphereUid: "clock",
+				fact: "midnight",
+			},
+		],
+	},
+	{
+		uid: "night",
+		title: "Night",
+		rules: [
+			{
+				type: "time",
+				min: 1320,
+				max: 360,
+			},
+		],
+	},
+	{
+		uid: "exact",
+		title: "Exact",
+		rules: [
+			{
+				type: "time",
+				min: 360.25,
+				max: 360.25,
+			},
+		],
+	},
+]);
 export const logicDefinitions = {
 	uid: "owner",
-	ruleSets: RuleSetSchema.array().parse([
-		{
-			uid: "pass",
-			title: "Pass",
-			rules: [
-				{
-					type: "constant",
-					value: false,
-					not: true,
-					hintFalse: "Observed false",
-				},
-				{
-					type: "constant",
-					value: true,
-					hintTrue: "Later pass",
-				},
-			],
-		},
-		{
-			uid: "fail",
-			title: "Fail",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-					hintTrue: "First pass",
-				},
-				{
-					type: "constant",
-					value: true,
-					not: true,
-					hintTrue: "Observed true",
-				},
-				{
-					type: "constant",
-					value: false,
-					hintFalse: "Later failure",
-				},
-			],
-		},
-		{
-			uid: "silent",
-			title: "Silent",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-				},
-			],
-		},
-		{
-			uid: "world",
-			title: "Frozen facts",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-					hintTrue: "Frozen facts",
-				},
-				{
-					type: "exists",
-					query,
-				},
-				{
-					type: "count",
-					query,
-					count: 1,
-				},
-				{
-					type: "range",
-					query,
-					min: 1,
-					max: 1,
-				},
-				{
-					type: "illumination",
-					min: 2,
-					max: 2,
-				},
-				{
-					type: "light-color",
-					color: "#FFFFFF",
-					tolerance: 0,
-				},
-				{
-					type: "time",
-					min: 1320,
-					max: 360,
-				},
-				{
-					type: "time-fact",
-					atmosphereUid: "clock",
-					fact: "night",
-				},
-				{
-					type: "time-fact",
-					atmosphereUid: "clock",
-					fact: "midnight",
-				},
-			],
-		},
-		{
-			uid: "night",
-			title: "Night",
-			rules: [
-				{
-					type: "time",
-					min: 1320,
-					max: 360,
-				},
-			],
-		},
-		{
-			uid: "exact",
-			title: "Exact",
-			rules: [
-				{
-					type: "time",
-					min: 360.25,
-					max: 360.25,
-				},
-			],
-		},
-	]),
 	conditions: ConditionSchema.array().parse([
-		...[
-			"pass",
-			"fail",
-			"silent",
-			"world",
-			"night",
-			"exact",
-		].map((ruleSetUid) => ({
-			uid: ruleSetUid,
-			title: ruleSetUid,
+		...ruleSets.map((group) => ({
+			uid: group.uid,
+			title: group.title,
 			ruleSets: [
-				{
-					ruleSetUid,
-				},
+				group,
 			],
 		})),
 		{
@@ -279,15 +270,16 @@ export const logicDefinitions = {
 			title: "OR success",
 			ruleSets: [
 				{
-					ruleSetUid: "pass",
+					...ruleSets[0],
 					not: true,
 				},
 				{
-					ruleSetUid: "fail",
+					...ruleSets[1],
 					not: true,
 				},
 				{
-					ruleSetUid: "silent",
+					...ruleSets[2],
+					not: false,
 				},
 			],
 		},
@@ -296,11 +288,12 @@ export const logicDefinitions = {
 			title: "OR failure",
 			ruleSets: [
 				{
-					ruleSetUid: "pass",
+					...ruleSets[0],
 					not: true,
 				},
 				{
-					ruleSetUid: "fail",
+					...ruleSets[1],
+					not: false,
 				},
 			],
 		},
@@ -309,10 +302,12 @@ export const logicDefinitions = {
 			title: "No fallback",
 			ruleSets: [
 				{
-					ruleSetUid: "silent",
+					...ruleSets[2],
+					not: false,
 				},
 				{
-					ruleSetUid: "pass",
+					...ruleSets[0],
+					not: false,
 				},
 			],
 		},
@@ -321,10 +316,12 @@ export const logicDefinitions = {
 			title: "Preflight",
 			ruleSets: [
 				{
-					ruleSetUid: "silent",
+					...ruleSets[2],
+					not: false,
 				},
 				{
-					ruleSetUid: "world",
+					...ruleSets[3],
+					not: false,
 				},
 			],
 		},

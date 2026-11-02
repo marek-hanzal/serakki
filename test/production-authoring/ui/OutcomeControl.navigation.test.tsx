@@ -143,7 +143,6 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 					value={{
 						definitions: {
 							uid: "author",
-							ruleSets: constantConditions.ruleSets,
 							conditions: constantConditions.conditions,
 						},
 						values: value,

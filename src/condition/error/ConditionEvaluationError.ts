@@ -14,7 +14,6 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 	readonly reason:
 		| "missing-condition"
 		| "empty-condition"
-		| "missing-ruleset"
 		| "empty-ruleset"
 		| "missing-origin"
 		| "invalid-origin"

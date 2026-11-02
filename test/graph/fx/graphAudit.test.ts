@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -100,26 +101,33 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 						"root",
 						{
 							...requireConfigItem(project.config, "root"),
-							ruleSets: [
-								...requireConfigItem(project.config, "root").ruleSets,
+							conditions: [
+								...constantConditions.conditions,
 								{
-									uid: "catalog-references",
+									uid: "condition:" + "catalog-references",
 									title: "Catalog references",
-									rules: [
-										"forgotten",
-										"material",
-										"root",
-									].map((itemUid) => ({
-										type: "exists" as const,
-										query: {
-											selector: {
-												type: "item" as const,
-												itemUid,
-											},
-											distance: "far" as const,
+									ruleSets: [
+										{
+											uid: "catalog-references",
+											title: "Catalog references",
+											rules: [
+												"forgotten",
+												"material",
+												"root",
+											].map((itemUid) => ({
+												type: "exists" as const,
+												query: {
+													selector: {
+														type: "item" as const,
+														itemUid,
+													},
+													distance: "far" as const,
+												},
+												not: false,
+											})),
+											not: false,
 										},
-										not: false,
-									})),
+									],
 								},
 							],
 						},

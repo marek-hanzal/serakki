@@ -86,7 +86,6 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		width: 3,
 		height: 3,
 		board: [],
-		ruleSets: constantConditions.ruleSets,
 		conditions: constantConditions.conditions,
 		lines: [
 			{
@@ -143,7 +142,6 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				uid: lineUid,
 			},
 		]);
-		expect(copied.ruleSets).toEqual(original.ruleSets);
 		expect(copied.conditions).toEqual(original.conditions);
 		expect(copied.reactions).toEqual([
 			{

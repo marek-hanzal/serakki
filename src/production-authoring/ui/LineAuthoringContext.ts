@@ -7,7 +7,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 export namespace LineAuthoringContext {
 	export interface Value {
 		readonly lineUid?: string;
-		readonly definitions: Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;
 		readonly values: object;
 		readonly validationIssues: readonly StudioFormValidationIssue[];

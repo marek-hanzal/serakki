@@ -50,19 +50,6 @@ it("keeps each production input bound to its own outputs and never follows owner
 	const config = configFn(
 		{
 			factory: itemFn("factory", {
-				ruleSets: [
-					...constantConditions.ruleSets,
-					{
-						uid: "marker-guard",
-						title: "Marker guard",
-						rules: [
-							{
-								type: "exists",
-								query: queryFn("marker"),
-							},
-						],
-					},
-				],
 				conditions: [
 					...constantConditions.conditions,
 					{
@@ -70,7 +57,15 @@ it("keeps each production input bound to its own outputs and never follows owner
 						title: "Marker condition",
 						ruleSets: [
 							{
-								ruleSetUid: "marker-guard",
+								uid: "marker-guard",
+								title: "Marker guard",
+								rules: [
+									{
+										type: "exists",
+										query: queryFn("marker"),
+									},
+								],
+								not: false,
 							},
 						],
 					},

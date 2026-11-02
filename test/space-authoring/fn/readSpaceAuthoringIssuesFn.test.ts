@@ -16,7 +16,6 @@ it("validates the addressed Space's exact local references without blocking an u
 		width: 3,
 		height: 3,
 		board: [],
-		ruleSets: constantConditions.ruleSets,
 		conditions: constantConditions.conditions,
 		lines: [
 			{

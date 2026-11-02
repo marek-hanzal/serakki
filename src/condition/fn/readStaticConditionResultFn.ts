@@ -18,9 +18,7 @@ export const readStaticConditionResultFn = ({
 	if (condition === undefined) return undefined;
 	let first: ConditionResult | undefined;
 	let accepted: ConditionResult | undefined;
-	for (const reference of condition.ruleSets) {
-		const ruleSet = definitions.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
-		if (ruleSet === undefined) return undefined;
+	for (const ruleSet of condition.ruleSets) {
 		let selected: ConditionResult | undefined;
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
 			if (
@@ -52,7 +50,7 @@ export const readStaticConditionResultFn = ({
 		if (selected === undefined) return undefined;
 		const result = {
 			...selected,
-			active: reference.not ? !selected.active : selected.active,
+			active: ruleSet.not ? !selected.active : selected.active,
 		};
 		first ??= result;
 		if (result.active) accepted ??= result;

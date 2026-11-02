@@ -34,8 +34,8 @@ export const timeFn = (time: number): OutcomeSchema.Type => ({
 export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 	const base = createJobTestConfig();
 	const logic = {
-		ruleSets: [
-			...base.items.forge.ruleSets,
+		conditions: [
+			...base.items.forge.conditions,
 			...[
 				{
 					uid: "window",
@@ -60,30 +60,19 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			].map(({ uid, min, max }) => ({
 				uid,
 				title: uid,
-				rules: [
-					{
-						type: "time",
-						min,
-						max,
-						not: false,
-					},
-				],
-			})),
-		],
-		conditions: [
-			...base.items.forge.conditions,
-			...[
-				"window",
-				"due",
-				"noon",
-				"midnight",
-			].map((uid) => ({
-				uid,
-				title: uid,
 				ruleSets: [
 					{
-						ruleSetUid: uid,
+						uid,
+						title: uid,
 						not: false,
+						rules: [
+							{
+								type: "time",
+								min,
+								max,
+								not: false,
+							},
+						],
 					},
 				],
 			})),

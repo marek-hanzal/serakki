@@ -38,8 +38,7 @@ import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const readOutcomeAddOptionsFn = (
-	catalog: Pick<GameConfig, "spaces" | "atmospheres"> &
-		Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	catalog: Pick<GameConfig, "spaces" | "atmospheres"> & Pick<ItemSchema.Type, "conditions">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 	allowSelf: boolean,
 ): readonly ActionMenuOption[] => {
@@ -290,7 +289,7 @@ export const OutcomeList = ({
 	const project = useStudioProject();
 	const {
 		selfItem: ownerItem,
-		definitions: { conditions, ruleSets },
+		definitions: { conditions },
 	} = useLineAuthoring();
 	const items = project.config.itemById;
 
@@ -316,7 +315,6 @@ export const OutcomeList = ({
 			atmospheres: project.config.atmospheres,
 			spaces: project.config.spaces,
 			conditions,
-			ruleSets,
 		},
 		(outcome) =>
 			onEditFn({

@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { expect, it } from "vitest";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import {
@@ -17,14 +18,22 @@ const space = SpaceSchema.parse({
 it("rejects Item-only requirements, payments and Outcomes even in disabled unbound definitions", () => {
 	const result = SpaceSchema.safeParse({
 		...space,
-		ruleSets: [
+		conditions: [
+			...constantConditions.conditions,
 			{
-				uid: "item-context",
+				uid: "condition:" + "item-context",
 				title: "Unused",
-				rules: [
+				ruleSets: [
 					{
-						type: "in-space",
-						spaceUid: "space",
+						uid: "item-context",
+						title: "Unused",
+						rules: [
+							{
+								type: "in-space",
+								spaceUid: "space",
+								not: false,
+							},
+						],
 						not: false,
 					},
 				],
@@ -72,6 +81,8 @@ it("rejects Item-only requirements, payments and Outcomes even in disabled unbou
 	expect(result.error.issues.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
 			[
+				"conditions",
+				2,
 				"ruleSets",
 				0,
 				"rules",

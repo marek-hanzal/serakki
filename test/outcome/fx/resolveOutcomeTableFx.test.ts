@@ -30,19 +30,6 @@ const missingPermitWhen = {
 
 const definitions = {
 	uid: "source",
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "ruleset:permit",
-			title: "Permit nearby",
-			rules: [
-				{
-					...missingPermitWhen,
-					not: false,
-				},
-			],
-		},
-	],
 	conditions: [
 		...constantConditions.conditions,
 		{
@@ -50,13 +37,20 @@ const definitions = {
 			title: "Permit nearby",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:permit",
+					uid: "ruleset:permit",
+					title: "Permit nearby",
+					rules: [
+						{
+							...missingPermitWhen,
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
 
 const config = GameConfigSchema.parse({
 	materials: [

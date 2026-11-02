@@ -20,45 +20,63 @@ it("keeps reusable logic as structural occurrences with independent negation and
 	const config = configFn(
 		{
 			A: itemFn("A", {
-				ruleSets: [
-					{
-						uid: "nearby",
-						title: "Nearby",
-						rules: [
-							{
-								type: "exists",
-								query: queryFn("A"),
-								not: true,
-								hintFalse: "Bring A closer.",
-							},
-							{
-								type: "constant",
-								value: true,
-							},
-							{
-								type: "illumination",
-								min: 0,
-								max: 3,
-							},
-							{
-								type: "time",
-								min: 1320,
-								max: 300,
-							},
-						],
-					},
-				],
 				conditions: [
 					{
 						uid: "available",
 						title: "Available",
 						ruleSets: [
 							{
-								ruleSetUid: "nearby",
+								uid: "nearby",
+								title: "Nearby",
+								rules: [
+									{
+										type: "exists",
+										query: queryFn("A"),
+										not: true,
+										hintFalse: "Bring A closer.",
+									},
+									{
+										type: "constant",
+										value: true,
+									},
+									{
+										type: "illumination",
+										min: 0,
+										max: 3,
+									},
+									{
+										type: "time",
+										min: 1320,
+										max: 300,
+									},
+								],
 								not: false,
 							},
 							{
-								ruleSetUid: "nearby",
+								uid: "nearby:0:1",
+								title: "Nearby",
+								rules: [
+									{
+										type: "exists",
+										query: queryFn("A"),
+										not: true,
+										hintFalse: "Bring A closer.",
+									},
+									{
+										type: "constant",
+										value: true,
+									},
+									{
+										type: "illumination",
+										min: 0,
+										max: 3,
+									},
+									{
+										type: "time",
+										min: 1320,
+										max: 300,
+									},
+								],
 								not: true,
 							},
 						],
@@ -86,25 +104,20 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				],
 			}),
 			B: itemFn("B", {
-				ruleSets: [
-					{
-						uid: "nearby",
-						title: "B nearby",
-						rules: [
-							{
-								type: "exists",
-								query: queryFn("B"),
-							},
-						],
-					},
-				],
 				conditions: [
 					{
 						uid: "available",
 						title: "B available",
 						ruleSets: [
 							{
-								ruleSetUid: "nearby",
+								uid: "nearby",
+								title: "B nearby",
+								rules: [
+									{
+										type: "exists",
+										query: queryFn("B"),
+									},
+								],
 								not: false,
 							},
 						],
@@ -166,6 +179,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				source: [
 					"items",
 					"A",
+					"conditions",
+					0,
 					"ruleSets",
 					0,
 					"rules",
@@ -195,7 +210,6 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					0,
 					"ruleSets",
 					0,
-					"ruleSetUid",
 				],
 				not: false,
 			},
@@ -208,7 +222,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				to: readGraphLogicIdFn({
 					kind: "ruleset",
 					ownerItemUid: "A",
-					uid: "nearby",
+					uid: "nearby:0:1",
 				}),
 				kind: "condition-ruleset",
 				source: [
@@ -218,7 +232,6 @@ it("keeps reusable logic as structural occurrences with independent negation and
 					0,
 					"ruleSets",
 					1,
-					"ruleSetUid",
 				],
 				not: true,
 			},
@@ -250,8 +263,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			},
 		]),
 	);
-	expect(logic).toHaveLength(4);
-	expect(new Set(logic.map((edge) => edge.id)).size).toBe(4);
+	expect(logic).toHaveLength(5);
+	expect(new Set(logic.map((edge) => edge.id)).size).toBe(5);
 	expect(facts.nodes).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -317,6 +330,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 		source: [
 			"items",
 			"B",
+			"conditions",
+			0,
 			"ruleSets",
 			0,
 			"rules",
@@ -499,7 +514,8 @@ it("retains Line availability and Production visibility occurrences and keeps It
 			edge.kind === "rule-reference" &&
 			edge.source[0] === "items" &&
 			edge.source[1] === "A" &&
-			edge.source[2] === "ruleSets",
+			edge.source[2] === "conditions" &&
+			edge.source[4] === "ruleSets",
 	);
 	expect(
 		rules.map(({ from, to, annotations }) => [

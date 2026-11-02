@@ -34,7 +34,7 @@ export const GraphNodeReference = ({
 	if (node?.ownerSpaceUid !== undefined && node.localUid !== undefined) {
 		const owner = project.config.spaces.find((entry) => entry.uid === node.ownerSpaceUid);
 		const sectionId = match(node.kind)
-			.with("ruleset", () => "rulesets" as const)
+			.with("ruleset", () => "conditions" as const)
 			.with("condition", () => "conditions" as const)
 			.otherwise(() => undefined);
 		if (owner !== undefined && sectionId !== undefined)
@@ -51,7 +51,12 @@ export const GraphNodeReference = ({
 					}}
 					search={{
 						ruleSetUid: node.kind === "ruleset" ? node.localUid : undefined,
-						conditionUid: node.kind === "condition" ? node.localUid : undefined,
+						conditionUid:
+							node.kind === "condition"
+								? node.localUid
+								: owner.conditions.find(({ ruleSets }) =>
+										ruleSets.some(({ uid }) => uid === node.localUid),
+									)?.uid,
 					}}
 				>
 					{node.title}
@@ -101,7 +106,7 @@ export const GraphNodeReference = ({
 			(node) => {
 				const owner = project.config.itemById.get(node.ownerItemUid);
 				const entries = match(node.kind)
-					.with("ruleset", () => owner?.ruleSets)
+					.with("ruleset", () => owner?.conditions.flatMap(({ ruleSets }) => ruleSets))
 					.with("condition", () => owner?.conditions)
 					.with("counter", () => owner?.counters)
 					.exhaustive();
@@ -118,13 +123,16 @@ export const GraphNodeReference = ({
 		.otherwise(() => undefined);
 	if (logic !== undefined) {
 		const sectionId = {
-			ruleset: "rulesets",
+			ruleset: "conditions",
 			condition: "conditions",
 			counter: "counters",
 		}[logic.node.kind];
 		const search = match(logic.node.kind)
 			.with("ruleset", () => ({
 				ruleSetUid: logic.entry.uid,
+				conditionUid: logic.owner.conditions.find(({ ruleSets }) =>
+					ruleSets.some(({ uid }) => uid === logic.entry.uid),
+				)?.uid,
 			}))
 			.with("condition", () => ({
 				conditionUid: logic.entry.uid,

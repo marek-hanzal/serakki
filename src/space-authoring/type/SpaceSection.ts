@@ -4,7 +4,6 @@ export type SpaceSection =
 	| "board"
 	| "atmosphere"
 	| "lines"
-	| "rulesets"
 	| "conditions"
 	| "reactions"
 	| "interval"

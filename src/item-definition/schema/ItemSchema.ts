@@ -13,7 +13,6 @@ import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
@@ -99,19 +98,6 @@ export const ItemSchema = z
 					"unique-item-counter-uids",
 				],
 			}),
-		ruleSets: z
-			.array(RuleSetSchema)
-			.refine(
-				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
-				"RuleSet UIDs must be unique within this Item.",
-			)
-			.default([])
-			.describe("This Item's named AND groups of Rules.")
-			.meta({
-				"x-serakki-canonical-validation": [
-					"unique-item-ruleset-uids",
-				],
-			}),
 		conditions: z
 			.array(ConditionSchema)
 			.refine(
@@ -119,10 +105,11 @@ export const ItemSchema = z
 				"Condition UIDs must be unique within this Item.",
 			)
 			.default([])
-			.describe("This Item's named OR combinations of its own RuleSets.")
+			.describe("This Item's named Conditions, each embedding its own AND groups.")
 			.meta({
 				"x-serakki-canonical-validation": [
 					"unique-item-condition-uids",
+					"unique-item-ruleset-uids",
 				],
 			}),
 		interactions: z
@@ -180,6 +167,23 @@ export const ItemSchema = z
 	})
 	.strict()
 	.superRefine((item, context) => {
+		const groups = new Set<string>();
+		for (const [conditionIndex, condition] of item.conditions.entries())
+			for (const [groupIndex, group] of condition.ruleSets.entries()) {
+				if (groups.has(group.uid))
+					context.addIssue({
+						code: "custom",
+						path: [
+							"conditions",
+							conditionIndex,
+							"ruleSets",
+							groupIndex,
+							"uid",
+						],
+						message: "Rule group UIDs must be unique within this Item.",
+					});
+				groups.add(group.uid);
+			}
 		for (const consumer of [
 			"interval",
 			"lifetime",

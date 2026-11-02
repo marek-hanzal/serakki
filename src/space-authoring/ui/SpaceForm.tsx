@@ -302,7 +302,6 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 							))
 							.with(
 								"lines",
-								"rulesets",
 								"conditions",
 								"reactions",
 								"interval",
@@ -312,9 +311,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 										section={section}
 										value={value}
 										onChangeFn={(next) => {
-											touchFieldFn(
-												section === "rulesets" ? "ruleSets" : section,
-											);
+											touchFieldFn(section);
 											setValueFn(next);
 										}}
 									/>

@@ -3,27 +3,22 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 
 it("binds new Lines to authored constant truth without trusting titles or creating missing definitions", () => {
-	const catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets"> = {
-		ruleSets: [
-			{
-				uid: "inverted",
-				title: "Shared fact",
-				rules: [
-					{
-						type: "constant",
-						value: true,
-						not: true,
-					},
-				],
-			},
-		],
+	const catalog: Pick<ItemSchema.Type, "conditions"> = {
 		conditions: [
 			{
 				uid: "false-condition",
 				title: "Always",
 				ruleSets: [
 					{
-						ruleSetUid: "inverted",
+						uid: "inverted",
+						title: "Shared fact",
+						rules: [
+							{
+								type: "constant",
+								value: true,
+								not: true,
+							},
+						],
 						not: false,
 					},
 				],
@@ -33,7 +28,15 @@ it("binds new Lines to authored constant truth without trusting titles or creati
 				title: "Never",
 				ruleSets: [
 					{
-						ruleSetUid: "inverted",
+						uid: "inverted",
+						title: "Shared fact",
+						rules: [
+							{
+								type: "constant",
+								value: true,
+								not: true,
+							},
+						],
 						not: true,
 					},
 				],
@@ -46,9 +49,8 @@ it("binds new Lines to authored constant truth without trusting titles or creati
 		disable: "false-condition",
 	});
 
-	const empty: Pick<ItemSchema.Type, "conditions" | "ruleSets"> = {
+	const empty: Pick<ItemSchema.Type, "conditions"> = {
 		conditions: [],
-		ruleSets: [],
 	};
 	expect(createLineFn("Cook", "", "cook", empty)).toMatchObject({
 		enable: "",
@@ -56,6 +58,5 @@ it("binds new Lines to authored constant truth without trusting titles or creati
 	});
 	expect(empty).toEqual({
 		conditions: [],
-		ruleSets: [],
 	});
 });

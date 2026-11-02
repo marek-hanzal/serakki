@@ -19,7 +19,6 @@ export const readSectionForPathFn = (
 		)
 		.with("lifetime", () => "lifetime")
 		.with("interval", () => "interval")
-		.with("ruleSets", () => "rulesets")
 		.with("conditions", () => "conditions")
 		.with("counters", () => "counters")
 		.with("lines", () => "lines")

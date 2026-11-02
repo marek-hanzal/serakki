@@ -35,6 +35,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	) => ({
 		uid,
 		title: uid,
+		not: false,
 		rules: [
 			{
 				type: "counter",
@@ -113,29 +114,25 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		counters: [
 			counter,
 		],
-		ruleSets: [
-			...base.items.forge.ruleSets,
-			ruleSetFn("positive", self),
-			ruleSetFn("other", queryFn("water", "near-close")),
-			ruleSetFn("distant", queryFn("water", "near")),
-			ruleSetFn("empty", self, true),
-			ruleSetFn("negative", self, false, true),
-		],
 		conditions: [
 			...base.items.forge.conditions,
 			{
 				uid: "balance",
 				title: "Balance or alternate",
 				ruleSets: [
+					ruleSetFn("positive", self),
+					ruleSetFn("positive:second", self),
 					{
-						ruleSetUid: "positive",
-					},
-					{
-						ruleSetUid: "positive",
-					},
-					{
-						ruleSetUid: "ruleset:never",
+						uid: "balance:otherwise",
+						title: "Never",
 						not: true,
+						rules: [
+							{
+								type: "constant",
+								value: false,
+								not: false,
+							},
+						],
 					},
 				],
 			},
@@ -143,27 +140,21 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				uid: "other",
 				title: "Other Item balance",
 				ruleSets: [
-					{
-						ruleSetUid: "other",
-					},
+					ruleSetFn("other", queryFn("water", "near-close")),
 				],
 			},
 			{
 				uid: "distant",
 				title: "Distant balance",
 				ruleSets: [
-					{
-						ruleSetUid: "distant",
-					},
+					ruleSetFn("distant", queryFn("water", "near")),
 				],
 			},
 			{
 				uid: "empty",
 				title: "Empty",
 				ruleSets: [
-					{
-						ruleSetUid: "empty",
-					},
+					ruleSetFn("empty", self, true),
 				],
 			},
 			{
@@ -171,7 +162,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				title: "Not empty",
 				ruleSets: [
 					{
-						ruleSetUid: "empty",
+						...ruleSetFn("not-empty", self, true),
 						not: true,
 					},
 				],
@@ -181,7 +172,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				title: "Double NOT",
 				ruleSets: [
 					{
-						ruleSetUid: "negative",
+						...ruleSetFn("negative", self, false, true),
 						not: true,
 					},
 				],
@@ -252,9 +243,11 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		"production:payment-live-gate/forge/use:veto/0/disable",
 	]);
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
-	expect(paid?.sources.filter(({ section }) => section === "rulesets")).toHaveLength(1);
+	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);
 	expect(paid?.sources.map(({ path }) => path)).toContain("/items/forge/lines/0/input/0");
-	expect(paid?.sources.map(({ path }) => path)).toContain("/items/forge/ruleSets/2/rules/0");
+	expect(paid?.sources.map(({ path }) => path)).toContain(
+		"/items/forge/conditions/2/ruleSets/0/rules/0",
+	);
 	expect(paid?.evidence).toContain("Exact self dependency");
 	expect(paid?.evidence).toContain("does not prove");
 	expect(report?.findings.find(({ id }) => id.includes("/use:query/"))?.evidence).toContain(
@@ -334,20 +327,6 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 	});
 	const item = ItemSchema.parse({
 		...base.items.forge,
-		ruleSets: [
-			...base.items.forge.ruleSets,
-			{
-				uid: "night",
-				title: "Night",
-				rules: [
-					{
-						type: "time",
-						min: 0,
-						max: 100,
-					},
-				],
-			},
-		],
 		conditions: [
 			...base.items.forge.conditions,
 			{
@@ -355,7 +334,16 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 				title: "Night",
 				ruleSets: [
 					{
-						ruleSetUid: "night",
+						uid: "night",
+						title: "Night",
+						rules: [
+							{
+								type: "time",
+								min: 0,
+								max: 100,
+							},
+						],
+						not: false,
 					},
 				],
 			},
@@ -364,7 +352,15 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 				title: "Not Night",
 				ruleSets: [
 					{
-						ruleSetUid: "night",
+						uid: "night:2:0",
+						title: "Night",
+						rules: [
+							{
+								type: "time",
+								min: 0,
+								max: 100,
+							},
+						],
 						not: true,
 					},
 				],

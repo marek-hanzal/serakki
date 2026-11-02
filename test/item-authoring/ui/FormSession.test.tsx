@@ -18,7 +18,6 @@ import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } 
 import { Form } from "~/item-authoring/ui/Form";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
 import { CountersSection } from "~/item-authoring/ui/CountersSection";
-import { RuleSetsSection } from "~/item-authoring/ui/RuleSetsSection";
 import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
@@ -343,7 +342,6 @@ beforeEach(() => {
 			},
 			spaces: [
 				{
-					ruleSets: [],
 					conditions: [],
 					lines: [],
 					uid: "initial",
@@ -736,18 +734,11 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const Probe = ({
 		section = "lines",
 	}: {
-		readonly section?:
-			| "lines"
-			| "production"
-			| "conditions"
-			| "counters"
-			| "rulesets"
-			| "reactions";
+		readonly section?: "lines" | "production" | "conditions" | "counters" | "reactions";
 	}) => {
 		session = useFormSession();
 		if (section === "conditions") return <ConditionsSection />;
 		if (section === "counters") return <CountersSection />;
-		if (section === "rulesets") return <RuleSetsSection />;
 		if (section === "reactions") return <ReactionsSection />;
 		return section === "production" ? <ProductionSection /> : <LinesSection />;
 	};
@@ -811,7 +802,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	await act(async () =>
 		session?.form.setFieldValue(`conditions[${conditionIndex}].ruleSets`, [
 			{
-				ruleSetUid: configured.ruleSets[0].uid,
+				...structuredClone(configured.conditions[0].ruleSets[0]),
+				uid: "draft-permission-group",
 				not: false,
 			},
 		]),
@@ -869,7 +861,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	}
 	expect((configured.counters ?? []).some(({ uid }) => uid === counterUid)).toBe(false);
 	await act(async () =>
-		session?.form.setFieldValue("ruleSets[0].rules", [
+		session?.form.setFieldValue("conditions[0].ruleSets[0].rules", [
 			{
 				type: "counter",
 				target: {
@@ -883,7 +875,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			},
 		]),
 	);
-	await renderSection(<Probe section="rulesets" />, "rulesets");
+	await renderSection(<Probe section="conditions" />, "conditions");
 	const counterPicker = container.querySelector<HTMLInputElement>(
 		'[data-ui="CounterTargetControl"] input[placeholder="Choose a Counter…"]',
 	);
@@ -894,7 +886,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
 	await act(async () => counterOption.click());
-	expect(session.form.state.values.ruleSets[0].rules[0]).toMatchObject({
+	expect(session.form.state.values.conditions[0].ruleSets[0].rules[0]).toMatchObject({
 		type: "counter",
 		counterUid,
 	});
@@ -1010,7 +1002,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			max: 10,
 		}),
 	]);
-	expect(saved.ruleSets[0].rules[0]).toMatchObject({
+	expect(saved.conditions[0].ruleSets[0].rules[0]).toMatchObject({
 		type: "counter",
 		counterUid,
 	});

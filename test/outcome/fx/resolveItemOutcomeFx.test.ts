@@ -35,29 +35,6 @@ const sourceExistsWhen = {
 
 const definitions = {
 	uid: "source",
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "ruleset:permit",
-			title: "Permit nearby",
-			rules: [
-				{
-					...missingPermitWhen,
-					not: false,
-				},
-			],
-		},
-		{
-			uid: "ruleset:source",
-			title: "Source present",
-			rules: [
-				{
-					...sourceExistsWhen,
-					not: false,
-				},
-			],
-		},
-	],
 	conditions: [
 		...constantConditions.conditions,
 		{
@@ -65,7 +42,14 @@ const definitions = {
 			title: "Permit nearby",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:permit",
+					uid: "ruleset:permit",
+					title: "Permit nearby",
+					rules: [
+						{
+							...missingPermitWhen,
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],
@@ -75,13 +59,20 @@ const definitions = {
 			title: "Source present",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:source",
+					uid: "ruleset:source",
+					title: "Source present",
+					rules: [
+						{
+							...sourceExistsWhen,
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "uid" | "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
 
 const config = GameConfigSchema.parse({
 	materials: [

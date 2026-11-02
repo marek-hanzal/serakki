@@ -24,8 +24,14 @@ it("preserves repeated Item Rule definition references without creating Item dep
 	};
 	const config = configFn({
 		A: itemFn("A", {
-			ruleSets: [
-				ruleSet,
+			conditions: [
+				{
+					uid: "condition:check",
+					title: "Check",
+					ruleSets: [
+						ruleSet,
+					],
+				},
 			],
 		}),
 	});
@@ -54,6 +60,8 @@ it("preserves repeated Item Rule definition references without creating Item dep
 					to: "space:home",
 					source: [
 						...prefix,
+						"conditions",
+						0,
 						"ruleSets",
 						0,
 						"rules",

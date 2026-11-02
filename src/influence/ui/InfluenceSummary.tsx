@@ -39,7 +39,6 @@ export const InfluenceSummary = ({
 				<RuleSummary
 					ownerItem={item}
 					condition={condition}
-					ruleSets={item.ruleSets}
 					wrap
 				/>
 			)}

@@ -34,7 +34,16 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 								...condition,
 								ruleSets: [
 									{
-										ruleSetUid: "ruleset:never",
+										uid: `ruleset:${condition.uid}`,
+										title: "Never",
+										not: false,
+										rules: [
+											{
+												type: "constant",
+												value: false,
+												not: false,
+											},
+										],
 									},
 								],
 							})),

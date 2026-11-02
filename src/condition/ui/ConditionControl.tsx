@@ -28,7 +28,7 @@ export const ConditionControl = ({
 }: ConditionControlProps) => {
 	const {
 		selfItem: ownerItem,
-		definitions: { conditions, ruleSets },
+		definitions: { conditions },
 	} = useLineAuthoring();
 	const options = useMemo(
 		() =>
@@ -68,7 +68,6 @@ export const ConditionControl = ({
 							<RuleSummary
 								ownerItem={ownerItem}
 								condition={condition}
-								ruleSets={ruleSets}
 								wrap
 							/>
 						</div>
@@ -80,7 +79,6 @@ export const ConditionControl = ({
 		},
 		[
 			conditions,
-			ruleSets,
 			ownerItem,
 		],
 	);

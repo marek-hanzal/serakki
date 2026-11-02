@@ -62,37 +62,21 @@ const ItemUid = {
 	fawn: "fawn",
 } as const;
 const logic = {
-	ruleSets: [
-		{
-			uid: "tutorial:ruleset:always",
-			title: "Always",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-					not: false,
-				},
-			],
-		},
-		{
-			uid: "tutorial:ruleset:never",
-			title: "Never",
-			rules: [
-				{
-					type: "constant",
-					value: false,
-					not: false,
-				},
-			],
-		},
-	],
 	conditions: [
 		{
 			uid: ConditionUid.always,
 			title: "Always",
 			ruleSets: [
 				{
-					ruleSetUid: "tutorial:ruleset:always",
+					uid: "tutorial:ruleset:always",
+					title: "Always",
+					rules: [
+						{
+							type: "constant",
+							value: true,
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],
@@ -102,13 +86,21 @@ const logic = {
 			title: "Never",
 			ruleSets: [
 				{
-					ruleSetUid: "tutorial:ruleset:never",
+					uid: "tutorial:ruleset:never",
+					title: "Never",
+					rules: [
+						{
+							type: "constant",
+							value: false,
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "conditions">;
 
 const items = {
 	[ItemUid.axe]: {
@@ -802,7 +794,6 @@ const config = {
 	items,
 	spaces: [
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -825,7 +816,6 @@ const config = {
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -848,7 +838,6 @@ const config = {
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -866,7 +855,6 @@ const config = {
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -889,7 +877,6 @@ const config = {
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -917,7 +904,6 @@ const config = {
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -940,7 +926,6 @@ const config = {
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",

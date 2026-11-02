@@ -359,29 +359,27 @@ describe("interaction interaction origin", () => {
 			},
 			...rule,
 		});
-		config.items.source.ruleSets.push({
-			uid: "ruleset:target-at-origin",
-			title: "Receiver at the captured origin",
-			rules: [
-				{
-					type: "exists",
-					query: {
-						distance: "self",
-						selector: {
-							type: "item",
-							itemUid: "source",
-						},
-					},
-					not: false,
-				},
-			],
-		});
+
 		config.items.source.conditions.push({
 			uid: "condition:target-at-origin",
 			title: "Receiver at the captured origin",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:target-at-origin",
+					uid: "ruleset:target-at-origin",
+					title: "Receiver at the captured origin",
+					rules: [
+						{
+							type: "exists",
+							query: {
+								distance: "self",
+								selector: {
+									type: "item",
+									itemUid: "source",
+								},
+							},
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],

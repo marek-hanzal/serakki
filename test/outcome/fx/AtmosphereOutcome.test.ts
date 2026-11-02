@@ -372,7 +372,6 @@ it("keeps Item reset order, retires a Space generation, and removes exact Invent
 				? entry
 				: {
 						...entry,
-						ruleSets: constantConditions.ruleSets,
 						conditions: constantConditions.conditions,
 						lifetime: {
 							durationMs: 1000,

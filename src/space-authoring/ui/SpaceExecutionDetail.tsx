@@ -113,17 +113,6 @@ export const SpaceExecutionDetail = ({
 				</StudioRootCard>
 			)),
 		)
-		.with("rulesets", () =>
-			space.ruleSets.map((ruleSet) => (
-				<StudioRootCard
-					key={ruleSet.uid}
-					dataUi="SpaceRuleSetDetail"
-				>
-					<h2 className="font-semibold">{ruleSet.title}</h2>
-					<RuleSummary ruleSet={ruleSet} />
-				</StudioRootCard>
-			)),
-		)
 		.with("conditions", () =>
 			space.conditions.map((condition) => (
 				<StudioRootCard
@@ -131,10 +120,7 @@ export const SpaceExecutionDetail = ({
 					dataUi="SpaceConditionDetail"
 				>
 					<h2 className="font-semibold">{condition.title}</h2>
-					<RuleSummary
-						condition={condition}
-						ruleSets={space.ruleSets}
-					/>
+					<RuleSummary condition={condition} />
 				</StudioRootCard>
 			)),
 		)

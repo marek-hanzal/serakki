@@ -1,3 +1,4 @@
+import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -31,11 +32,24 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 			title: "Calendar",
 			lighting: DefaultAtmosphereLighting,
 		});
-		if (ownerKind === "item") source.items.water.ruleSets.push(ruleSet);
+		if (ownerKind === "item")
+			source.items.water.conditions.push({
+				uid: "condition:calendar",
+				title: "Calendar",
+				ruleSets: [
+					ruleSet,
+				],
+			});
 		else {
 			const space = source.spaces?.[0];
 			if (space === undefined) throw new Error("Missing Space fixture");
-			space.ruleSets.push(ruleSet);
+			space.conditions.push({
+				uid: "condition:calendar",
+				title: "Calendar",
+				ruleSets: [
+					ruleSet,
+				],
+			});
 		}
 		const config = GameConfigSchema.parse(source);
 		const repository = await Effect.runPromise(
@@ -60,8 +74,8 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 		};
 		const path =
 			ownerKind === "item"
-				? `items.water.ruleSets.${source.items.water.ruleSets.length - 1}.rules.0.atmosphereUid`
-				: "spaces.0.ruleSets.0.rules.0.atmosphereUid";
+				? `items.water.conditions.${source.items.water.conditions.length - 1}.ruleSets.0.rules.0.atmosphereUid`
+				: "spaces.0.conditions.0.ruleSets.0.rules.0.atmosphereUid";
 		await expect(
 			Effect.runPromise(
 				repository.replaceConfigFx({
@@ -82,15 +96,23 @@ it("rejects missing Atmosphere references from Item and Space RuleSets without p
 						expectedRevision: created.revision,
 						item: {
 							...saved.items.water,
-							ruleSets: [
+							conditions: [
+								...constantConditions.conditions,
 								{
+									uid: "condition:" + "bad",
 									title: "Bad",
-									uid: "bad",
-									rules: [
+									ruleSets: [
 										{
-											type: "time-fact",
-											atmosphereUid: "absent",
-											fact: "night",
+											title: "Bad",
+											uid: "bad",
+											rules: [
+												{
+													type: "time-fact",
+													atmosphereUid: "absent",
+													fact: "night",
+													not: false,
+												},
+											],
 											not: false,
 										},
 									],

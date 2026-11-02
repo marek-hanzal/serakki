@@ -1345,13 +1345,6 @@
 					"description": "Exact execution origin; omission selects floor(width/2), floor(height/2). It occupies no cell.",
 					"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
 				},
-				"ruleSets": {
-					"default": [],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/RuleSetSchema"
-					}
-				},
 				"conditions": {
 					"default": [],
 					"type": "array",
@@ -1435,15 +1428,47 @@
 			"maximum": 9007199254740991,
 			"description": "A whole number greater than or equal to zero."
 		},
-		"RuleSetSchema": {
+		"ConditionSchema": {
 			"type": "object",
 			"properties": {
 				"uid": {
-					"description": "Immutable RuleSet UID, unique within its owning Item or Space.",
+					"description": "Immutable Condition UID, unique within its owning Item or Space.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"title": {
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"ruleSets": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/RuleSetSchema"
+					},
+					"description": "Embedded AND groups combined with OR after each group's optional negation."
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"ruleSets"
+			],
+			"additionalProperties": false,
+			"description": "An owner-local named Condition that is true when any of its embedded rule groups is true after group negation."
+		},
+		"RuleSetSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "Immutable rule group UID, unique across its owning Item or Space's Conditions.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Negates the whole AND group: when true, this group passes if at least one of its Rules fails after that Rule's own negation.",
+					"type": "boolean"
 				},
 				"rules": {
 					"minItems": 1,
@@ -1460,7 +1485,7 @@
 				"rules"
 			],
 			"additionalProperties": false,
-			"description": "An owner-local named RuleSet that is true when all of its Rules are true."
+			"description": "A Condition's embedded AND group with optional whole-group negation, applied after each Rule's own negation."
 		},
 		"RuleSchema": {
 			"oneOf": [
@@ -2195,47 +2220,6 @@
 			],
 			"additionalProperties": false,
 			"description": "An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time."
-		},
-		"ConditionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "Immutable Condition UID, unique within its owning Item or Space.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"ruleSets": {
-					"minItems": 1,
-					"type": "array",
-					"items": {
-						"type": "object",
-						"properties": {
-							"ruleSetUid": {
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"not": {
-								"default": false,
-								"description": "Whether to negate this RuleSet's result.",
-								"type": "boolean"
-							}
-						},
-						"required": [
-							"ruleSetUid"
-						],
-						"additionalProperties": false
-					},
-					"description": "RuleSet results combined with OR after each reference's optional negation."
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"ruleSets"
-			],
-			"additionalProperties": false,
-			"description": "An owner-local named Condition that is true when any of its referenced local RuleSet results is true."
 		},
 		"LineSchema": {
 			"type": "object",
@@ -3773,22 +3757,12 @@
 						"$ref": "urn:serakki:schema:project#/$defs/CounterSchema"
 					}
 				},
-				"ruleSets": {
-					"default": [],
-					"description": "This Item's named AND groups of Rules.",
-					"x-serakki-canonical-validation": [
-						"unique-item-ruleset-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/RuleSetSchema"
-					}
-				},
 				"conditions": {
 					"default": [],
-					"description": "This Item's named OR combinations of its own RuleSets.",
+					"description": "This Item's named Conditions, each embedding its own AND groups.",
 					"x-serakki-canonical-validation": [
-						"unique-item-condition-uids"
+						"unique-item-condition-uids",
+						"unique-item-ruleset-uids"
 					],
 					"type": "array",
 					"items": {

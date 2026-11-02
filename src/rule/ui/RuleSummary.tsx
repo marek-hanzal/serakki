@@ -22,7 +22,6 @@ type Props = (
 	  }
 	| {
 			readonly condition: ConditionSchema.Type;
-			readonly ruleSets: readonly RuleSetSchema.Type[];
 			readonly ruleSet?: never;
 	  }
 ) & {
@@ -481,30 +480,21 @@ const ruleSetBodyFn = (
 
 const conditionBodyFn = (
 	condition: ConditionSchema.Type,
-	ruleSets: readonly RuleSetSchema.Type[],
 	config: GameConfig,
 	ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">,
 ): ReactNode =>
-	condition.ruleSets.map((reference, index) => {
-		const ruleSet = ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
-		const content =
-			ruleSet === undefined ? (
-				<em>
-					{reference.ruleSetUid === "" ? "—" : `missing RuleSet: ${reference.ruleSetUid}`}
-				</em>
-			) : (
+	condition.ruleSets.map((ruleSet, index) => (
+		<Fragment key={ruleSet.uid}>
+			{index === 0 ? null : <span className="font-medium text-foreground"> or </span>}
+			{negateFn(
 				<>
 					<strong className="font-semibold text-foreground">“{ruleSet.title}”</strong>:{" "}
 					{ruleSetBodyFn(ruleSet, config, ownerItem)}
-				</>
-			);
-		return (
-			<Fragment key={index}>
-				{index === 0 ? null : <span className="font-medium text-foreground"> or </span>}
-				{reference.not ? negateFn(content, true) : <>({content})</>}
-			</Fragment>
-		);
-	});
+				</>,
+				ruleSet.not,
+			)}
+		</Fragment>
+	));
 
 /** Prose describes the editable draft; Save owns validation feedback. */
 export const RuleSummary = (props: Props) => {
@@ -517,17 +507,16 @@ export const RuleSummary = (props: Props) => {
 			(ruleSet) =>
 				ruleSet.rules.length === 0
 					? undefined
-					: ruleSetBodyFn(ruleSet, config, props.ownerItem),
+					: negateFn(ruleSetBodyFn(ruleSet, config, props.ownerItem), ruleSet.not),
 		)
 		.with(
 			{
 				condition: P.not(undefined),
-				ruleSets: P.array(),
 			},
-			({ condition, ruleSets }) =>
+			({ condition }) =>
 				condition.ruleSets.length === 0
 					? undefined
-					: conditionBodyFn(condition, ruleSets, config, props.ownerItem),
+					: conditionBodyFn(condition, config, props.ownerItem),
 		)
 		.exhaustive();
 	const sentence =

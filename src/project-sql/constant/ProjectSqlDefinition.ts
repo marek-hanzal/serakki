@@ -134,16 +134,16 @@ CREATE TABLE space_items AS SELECT s.uid AS space_uid, b.key AS placement_index,
  json_extract(b.value,'$.x') AS x, json_extract(b.value,'$.y') AS y, b.value AS json
  FROM spaces s, json_each(s.json,'$.board') b;
 CREATE INDEX space_items_item ON space_items(item_uid);
-CREATE TABLE rule_sets AS SELECT i.owner_item_uid, i.owner_space_uid, i.owner_id, j.key AS rule_set_index,
- json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title,
- json_insert(i.source_json,'$[#]','ruleSets','$[#]',j.key) AS source_json, j.value AS json
- FROM behavior_owners i,json_each(i.json,'$.ruleSets') j;
-CREATE UNIQUE INDEX rule_sets_owner_uid ON rule_sets(owner_id,uid);
 CREATE TABLE conditions AS SELECT i.owner_item_uid, i.owner_space_uid, i.owner_id, j.key AS condition_index,
  json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title,
  json_insert(i.source_json,'$[#]','conditions','$[#]',j.key) AS source_json, j.value AS json
  FROM behavior_owners i,json_each(i.json,'$.conditions') j;
 CREATE UNIQUE INDEX conditions_owner_uid ON conditions(owner_id,uid);
+CREATE TABLE rule_sets AS SELECT c.owner_item_uid, c.owner_space_uid, c.owner_id, c.uid AS condition_uid, j.key AS rule_set_index,
+ json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.not') AS negated,
+ json_insert(c.source_json,'$[#]','ruleSets','$[#]',j.key) AS source_json, j.value AS json
+ FROM conditions c,json_each(c.json,'$.ruleSets') j;
+CREATE UNIQUE INDEX rule_sets_owner_uid ON rule_sets(owner_id,uid);
 CREATE TABLE counters AS SELECT i.uid AS owner_item_uid, j.key AS counter_index,
  json_extract(j.value,'$.uid') AS uid,
  json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.initial') AS initial_value,
@@ -214,9 +214,9 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		space_items:
 			"One initial placement, keyed by (space_uid,placement_index). space_uid -> spaces.uid; item_uid -> items.uid. x/y are zero-based authored coordinates. Counts are placements, not production.",
 		rule_sets:
-			"One Item- or Space-local RuleSet, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. Condition json.ruleSets references resolve only within the SAME owner_id. source_json is its exact authored path; json.rules retains primitives without runtime evaluation. Expand Pattern Rules with json_each(json,'$.rules'), then json_each(rule.value,'$.cells'): the rule/cell keys preserve occurrence indexes, and cell.value retains dx/dy/expect. Extend source_json with rules, rule key, cells and cell key for the exact authored cell path; Group expansion must not multiply these authored cell counts.",
+			"One embedded Condition AND group, keyed by (owner_id,uid); UIDs remain unique across all groups of that Item or Space. condition_uid joins its parent Condition on the SAME owner_id. negated reverses the whole AND result after primitive NOT. owner_item_uid and owner_space_uid are mutually exclusive. source_json is its exact authored path; json.rules retains primitives without runtime evaluation. Expand Pattern Rules with json_each(json,'$.rules'), then json_each(rule.value,'$.cells'): the rule/cell keys preserve occurrence indexes, and cell.value retains dx/dy/expect. Extend source_json with rules, rule key, cells and cell key for the exact authored cell path; Group expansion must not multiply these authored cell counts.",
 		conditions:
-			"One Item- or Space-local Condition, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. Join every gate using BOTH owner_id and condition UID. json.ruleSets contains local RuleSet UID references and independent NOT flags; source_json preserves its exact authored position.",
+			"One Item- or Space-local Condition, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. Join every gate using BOTH owner_id and condition UID. json.ruleSets contains complete embedded AND groups, each with its own whole-group NOT flag; source_json preserves its exact authored position.",
 		influences:
 			"One embedded Influence, keyed by (owner_item_uid,consumer_type,consumer_uid,uid). consumer_type is production or counter; consumer_uid is that exact owner's raw UID. condition_uid resolves to conditions using BOTH owner_item_uid and uid. json.modifier retains the compatible duration or Counter-bound change. No effective runtime value or limit is computed.",
 		counters:

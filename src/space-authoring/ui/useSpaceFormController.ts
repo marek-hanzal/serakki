@@ -69,7 +69,6 @@ export const useSpaceFormController = ({
 			board: [],
 			mask: [],
 			lines: [],
-			ruleSets: createConstantConditionDefinitionsFn().ruleSets,
 			conditions: createConstantConditionDefinitionsFn().conditions,
 		},
 	}));

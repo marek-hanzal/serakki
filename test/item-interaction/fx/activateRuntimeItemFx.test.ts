@@ -251,21 +251,24 @@ describe("activateRuntimeItemFx", () => {
 			}).pipe(
 				useGameFx({
 					config: configFn({
-						ruleSets: invalid.items.forge.ruleSets.map((ruleSet) => ({
-							...ruleSet,
-							rules: [
-								{
-									type: "exists",
-									not: false,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "missing-definition",
+						conditions: invalid.items.forge.conditions.map((condition) => ({
+							...condition,
+							ruleSets: condition.ruleSets.map((ruleSet) => ({
+								...ruleSet,
+								rules: [
+									{
+										type: "exists",
+										not: false,
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "missing-definition",
+											},
+											distance: "any",
 										},
-										distance: "any",
 									},
-								},
-							],
+								],
+							})),
 						})),
 					}),
 				}),

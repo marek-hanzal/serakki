@@ -58,7 +58,6 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 				line,
 			];
 			room.conditions = source.items.water.conditions;
-			room.ruleSets = source.items.water.ruleSets;
 		}
 		const config = GameConfigSchema.parse(source);
 		const repository = await Effect.runPromise(

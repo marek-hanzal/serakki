@@ -55,34 +55,37 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						],
 					},
 				],
-				ruleSets: constantConditions.ruleSets.map((set) =>
-					set.uid === "ruleset:always"
-						? {
-								...set,
-								rules: [
-									...set.rules,
-									{
-										type: "counter",
-										target: {
-											type: "query",
-											query: {
-												selector: {
-													type: "item",
-													itemUid: "B",
+				conditions: constantConditions.conditions.map((condition) => ({
+					...condition,
+					ruleSets: condition.ruleSets.map((set) =>
+						set.uid === "ruleset:always"
+							? {
+									...set,
+									rules: [
+										...set.rules,
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												query: {
+													selector: {
+														type: "item",
+														itemUid: "B",
+													},
+													distance: "any",
 												},
-												distance: "any",
 											},
+											counterUid: "energy",
+											min: 1,
+											minInclusive: false,
+											maxInclusive: true,
+											not: false,
 										},
-										counterUid: "energy",
-										min: 1,
-										minInclusive: false,
-										maxInclusive: true,
-										not: false,
-									},
-								],
-							}
-						: set,
-				),
+									],
+								}
+							: set,
+					),
+				})),
 				lines: [
 					lineFn("shared", {
 						input: [
@@ -169,20 +172,23 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						max: 5,
 					},
 				],
-				ruleSets: constantConditions.ruleSets.map((set) =>
-					set.uid === "ruleset:always"
-						? {
-								...set,
-								rules: [
-									{
-										type: "constant",
-										value: false,
-										not: false,
-									},
-								],
-							}
-						: set,
-				),
+				conditions: constantConditions.conditions.map((condition) => ({
+					...condition,
+					ruleSets: condition.ruleSets.map((set) =>
+						set.uid === "ruleset:always"
+							? {
+									...set,
+									rules: [
+										{
+											type: "constant",
+											value: false,
+											not: false,
+										},
+									],
+								}
+							: set,
+					),
+				})),
 			}),
 		}),
 	);
@@ -264,6 +270,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				source_json: JSON.stringify([
 					"items",
 					"A",
+					"conditions",
+					0,
 					"ruleSets",
 					0,
 				]),
@@ -274,6 +282,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				source_json: JSON.stringify([
 					"items",
 					"B",
+					"conditions",
+					0,
 					"ruleSets",
 					0,
 				]),

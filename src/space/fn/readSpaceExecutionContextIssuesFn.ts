@@ -1,10 +1,10 @@
 import { match, P } from "ts-pattern";
-import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 export namespace readSpaceExecutionContextIssuesFn {
 	export interface Props {
-		readonly ruleSets: readonly RuleSetSchema.Type[];
+		readonly conditions: readonly ConditionSchema.Type[];
 		readonly lines: readonly LineSchema.Type[];
 	}
 	export interface Issue {
@@ -30,38 +30,41 @@ export const readSpaceExecutionContextIssuesFn = (
 			reason,
 		});
 	};
-	for (const [setIndex, set] of definition.ruleSets.entries())
-		for (const [ruleIndex, rule] of set.rules.entries()) {
-			const issue = match(rule)
-				.with(
-					{
-						type: "in-space",
-					},
-					() =>
-						"In Space is unavailable in Space-owned logic; its active definition already determines the execution context.",
-				)
-				.with(
-					{
-						type: "counter",
-						target: {
-							type: "self",
+	for (const [conditionIndex, condition] of definition.conditions.entries())
+		for (const [setIndex, set] of condition.ruleSets.entries())
+			for (const [ruleIndex, rule] of set.rules.entries()) {
+				const issue = match(rule)
+					.with(
+						{
+							type: "in-space",
 						},
-					},
-					() => "Space Conditions have no Self Item; Self Counters are unavailable.",
-				)
-				.otherwise(() => undefined);
-			if (issue !== undefined)
-				addFn(
-					[
-						"ruleSets",
-						setIndex,
-						"rules",
-						ruleIndex,
-					],
-					issue,
-					"unsupported-rule",
-				);
-		}
+						() =>
+							"In Space is unavailable in Space-owned logic; its active definition already determines the execution context.",
+					)
+					.with(
+						{
+							type: "counter",
+							target: {
+								type: "self",
+							},
+						},
+						() => "Space Conditions have no Self Item; Self Counters are unavailable.",
+					)
+					.otherwise(() => undefined);
+				if (issue !== undefined)
+					addFn(
+						[
+							"conditions",
+							conditionIndex,
+							"ruleSets",
+							setIndex,
+							"rules",
+							ruleIndex,
+						],
+						issue,
+						"unsupported-rule",
+					);
+			}
 	for (const [lineIndex, line] of definition.lines.entries()) {
 		for (const [inputIndex, input] of line.input.entries())
 			if (

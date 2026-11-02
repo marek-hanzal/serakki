@@ -186,11 +186,6 @@ it("admits forward local references and removes bindings plus definitions in one
 			value: condition,
 		},
 		{
-			operation: "create",
-			section: "ruleSets",
-			value: ruleSet,
-		},
-		{
 			operation: "configure",
 			section: "production",
 			maxQueueSize: 8,
@@ -291,11 +286,6 @@ it("admits forward local references and removes bindings plus definitions in one
 		[
 			{
 				operation: "delete",
-				section: "ruleSets",
-				uid: "ready",
-			},
-			{
-				operation: "delete",
 				section: "conditions",
 				uid: "ready",
 			},
@@ -382,9 +372,29 @@ it("rejects invalid final references, capability violations, bounds, identity an
 			{
 				operation: "create",
 				section: "conditions",
-				value: condition,
+				value: {
+					...condition,
+					ruleSets: [
+						{
+							...ruleSet,
+							rules: [
+								{
+									type: "exists",
+									not: false,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "missing-rule-item",
+										},
+										distance: "any",
+									},
+								},
+							],
+						},
+					],
+				},
 			},
-		], // RuleSet is also local.
+		], // Embedded Rule references still require real target definitions.
 		[
 			{
 				operation: "delete",

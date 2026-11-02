@@ -11,19 +11,6 @@ import {
 import { projectFn } from "../createProjectGraphFx.test/fixtures";
 
 const referenceCatalog = {
-	ruleSets: [
-		...constantConditions.ruleSets,
-		{
-			uid: "reference-guard",
-			title: "Reference guard",
-			rules: [
-				{
-					type: "exists",
-					query: queryFn("reference"),
-				},
-			],
-		},
-	],
 	conditions: [
 		...constantConditions.conditions,
 		{
@@ -31,7 +18,15 @@ const referenceCatalog = {
 			title: "Reference guard",
 			ruleSets: [
 				{
-					ruleSetUid: "reference-guard",
+					uid: "reference-guard",
+					title: "Reference guard",
+					rules: [
+						{
+							type: "exists",
+							query: queryFn("reference"),
+						},
+					],
+					not: false,
 				},
 			],
 		},

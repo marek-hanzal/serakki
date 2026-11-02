@@ -204,7 +204,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 	);
 	project.config.spaces = [
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -222,7 +221,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -240,7 +238,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			],
 		},
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",

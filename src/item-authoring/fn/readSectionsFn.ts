@@ -22,11 +22,6 @@ const FormSections = [
 		shortcut: "g",
 	},
 	{
-		id: "rulesets",
-		label: "RuleSets",
-		shortcut: "r",
-	},
-	{
 		id: "conditions",
 		label: "Conditions",
 		shortcut: "c",

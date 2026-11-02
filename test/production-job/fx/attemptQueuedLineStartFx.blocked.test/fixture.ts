@@ -31,19 +31,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		mode: "consume",
 	};
 	const localLogic = {
-		ruleSets: [
-			...constantConditions.ruleSets,
-			{
-				uid: "ruleset:fixture:fixture:0:enable",
-				title: "enable gate",
-				rules: [
-					{
-						...existsWhen("permit"),
-						not: false,
-					},
-				],
-			},
-		],
 		conditions: [
 			...constantConditions.conditions,
 			{
@@ -51,13 +38,20 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 				title: "enable gate",
 				ruleSets: [
 					{
-						ruleSetUid: "ruleset:fixture:fixture:0:enable",
+						uid: "ruleset:fixture:fixture:0:enable",
+						title: "enable gate",
+						rules: [
+							{
+								...existsWhen("permit"),
+								not: false,
+							},
+						],
 						not: false,
 					},
 				],
 			},
 		],
-	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+	} satisfies Pick<ItemSchema.Type, "conditions">;
 
 	const config = GameConfigSchema.parse({
 		...base,

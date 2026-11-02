@@ -107,14 +107,7 @@ export const ItemDiagnostics = ({ itemUid }: { readonly itemUid: string }) => {
 													counterUid: undefined,
 													influenceUid: undefined,
 													...match(source)
-														.with(
-															{
-																section: "rulesets",
-															},
-															({ definitionUid }) => ({
-																ruleSetUid: definitionUid,
-															}),
-														)
+
 														.with(
 															{
 																section: "conditions",

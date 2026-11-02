@@ -1056,7 +1056,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				max: 10,
 			},
 		];
-		config.items.source.ruleSets = structuredClone(constantConditions.ruleSets);
 		config.items.source.conditions = structuredClone(constantConditions.conditions);
 		const interactions = config.items.source.interactions?.[0];
 		if (interactions === undefined) throw new Error("Expected the replacement interactions.");

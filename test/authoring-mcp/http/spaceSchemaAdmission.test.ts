@@ -40,7 +40,6 @@ const openProjectFn = async () => {
 	};
 	config.spaces = [
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",
@@ -101,7 +100,6 @@ it("rejects invalid Space creation before publication", async () => {
 			x: 0,
 			y: 0,
 		},
-		ruleSets: constantConditions.ruleSets,
 		conditions: constantConditions.conditions,
 		lines: [
 			{

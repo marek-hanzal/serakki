@@ -18,6 +18,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { Status } from "~/ui/ui/Status";
 
@@ -54,6 +55,28 @@ export const RuleSetFields = ({
 						onChangeFn({
 							...value,
 							title,
+						})
+					}
+				/>
+				<StudioChoiceControl
+					label="This group…"
+					value={value.not ? "not" : "direct"}
+					error={readStudioFormValidationErrorFn(validationIssues, "not")}
+					description="Must be met: all Rules pass. Must not be met: at least one Rule fails. Each Rule's own negation applies first."
+					options={[
+						{
+							value: "direct",
+							label: "Must be met",
+						},
+						{
+							value: "not",
+							label: "Must not be met",
+						},
+					]}
+					onChangeFn={(polarity) =>
+						onChangeFn({
+							...value,
+							not: polarity === "not",
 						})
 					}
 				/>

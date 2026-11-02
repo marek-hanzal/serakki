@@ -131,7 +131,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				? {
 						...space,
 						conditions: source.items.water.conditions,
-						ruleSets: source.items.water.ruleSets,
 						lines: [
 							{
 								...orderLine,

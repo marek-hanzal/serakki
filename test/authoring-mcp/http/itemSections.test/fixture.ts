@@ -30,7 +30,15 @@ export const condition = ConditionSchema.parse({
 	title: "Ready",
 	ruleSets: [
 		{
-			ruleSetUid: "ready",
+			uid: "ready",
+			title: "Ready",
+			rules: [
+				{
+					type: "constant",
+					value: true,
+					not: false,
+				},
+			],
 			not: false,
 		},
 	],
@@ -64,7 +72,7 @@ export const setupFn = async () => {
 			title: "Other owner's Energy",
 		},
 	];
-	config.items.water.ruleSets.push(ruleSet);
+
 	config.items.water.conditions.push(condition);
 	config.items.forge.lines.push({
 		uid: "pulse",

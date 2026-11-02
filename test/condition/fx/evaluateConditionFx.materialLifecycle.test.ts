@@ -107,20 +107,6 @@ it.each([
 							},
 						],
 					},
-					ruleSets: [
-						...inputRuntimeTestConfig.items.workshop.ruleSets,
-						{
-							uid: "ruleset:material-present",
-							title: "enable gate",
-							rules: [
-								{
-									type: "exists",
-									query,
-									not: false,
-								},
-							],
-						},
-					],
 					conditions: [
 						...inputRuntimeTestConfig.items.workshop.conditions,
 						{
@@ -128,7 +114,15 @@ it.each([
 							title: "enable gate",
 							ruleSets: [
 								{
-									ruleSetUid: "ruleset:material-present",
+									uid: "ruleset:material-present",
+									title: "enable gate",
+									rules: [
+										{
+											type: "exists",
+											query,
+											not: false,
+										},
+									],
 									not: false,
 								},
 							],

@@ -12,29 +12,24 @@ const facts = [
 ];
 const definitions = {
 	uid: "owner",
-	ruleSets: RuleSetSchema.array().parse(
-		facts.map((fact) => ({
-			uid: fact,
-			title: fact,
-			rules: [
-				{
-					type: "time-fact",
-					atmosphereUid: "calendar",
-					fact,
-					hintTrue: "Observed time",
-					hintFalse: "Other time",
-				},
-			],
-		})),
-	),
 	conditions: facts.map((fact) => ({
 		uid: fact,
 		title: fact,
 		ruleSets: [
-			{
-				ruleSetUid: fact,
+			RuleSetSchema.parse({
+				uid: fact,
+				title: fact,
+				rules: [
+					{
+						type: "time-fact",
+						atmosphereUid: "calendar",
+						fact,
+						hintTrue: "Observed time",
+						hintFalse: "Other time",
+					},
+				],
 				not: false,
-			},
+			}),
 		],
 	})),
 };
@@ -257,11 +252,14 @@ it("uses the selected cycle for all facts, boundaries and midnight wrap independ
 	}
 	const negated = {
 		...definitions,
-		ruleSets: definitions.ruleSets.map((set) => ({
-			...set,
-			rules: set.rules.map((rule) => ({
-				...rule,
-				not: true,
+		conditions: definitions.conditions.map((condition) => ({
+			...condition,
+			ruleSets: condition.ruleSets.map((set) => ({
+				...set,
+				rules: set.rules.map((rule) => ({
+					...rule,
+					not: true,
+				})),
 			})),
 		})),
 	};
@@ -292,42 +290,34 @@ it("rejects a missing selected Atmosphere before a passing alternative can short
 			{
 				definitions: {
 					uid: "owner",
-					ruleSets: RuleSetSchema.array().parse([
-						{
-							uid: "pass",
-							title: "Pass",
-							rules: [
-								{
-									type: "constant",
-									value: true,
-								},
-							],
-						},
-						{
-							uid: "missing",
-							title: "Missing",
-							rules: [
-								{
-									type: "time-fact",
-									atmosphereUid: "missing",
-									fact: "day",
-								},
-							],
-						},
-					]),
 					conditions: [
 						{
 							uid: "check",
 							title: "Check",
 							ruleSets: [
-								{
-									ruleSetUid: "pass",
+								RuleSetSchema.parse({
+									uid: "pass",
+									title: "Pass",
+									rules: [
+										{
+											type: "constant",
+											value: true,
+										},
+									],
 									not: false,
-								},
-								{
-									ruleSetUid: "missing",
+								}),
+								RuleSetSchema.parse({
+									uid: "missing",
+									title: "Missing",
+									rules: [
+										{
+											type: "time-fact",
+											atmosphereUid: "missing",
+											fact: "day",
+										},
+									],
 									not: false,
-								},
+								}),
 							],
 						},
 					],

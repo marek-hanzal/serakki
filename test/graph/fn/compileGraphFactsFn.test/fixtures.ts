@@ -221,51 +221,43 @@ export const adversarialConfigFn = () => {
 	return configFn(
 		{
 			A: itemFn("A", {
-				ruleSets: [
-					...constantConditions.ruleSets,
-					{
-						uid: "available",
-						title: "Available",
-						rules: [
-							absent,
-						],
-					},
-					{
-						uid: "blocked",
-						title: "Blocked",
-						rules: [
-							absent,
-							exists,
-						],
-					},
-					{
-						uid: "visible",
-						title: "Visible",
-						rules: [
-							exists,
-						],
-					},
-					{
-						uid: "hidden",
-						title: "Hidden",
-						rules: [
-							range,
-						],
-					},
-				],
 				conditions: [
 					...constantConditions.conditions,
 					...[
-						"available",
-						"blocked",
-						"visible",
-						"hidden",
-					].map((uid) => ({
+						{
+							uid: "available",
+							rules: [
+								absent,
+							],
+						},
+						{
+							uid: "blocked",
+							rules: [
+								absent,
+								exists,
+							],
+						},
+						{
+							uid: "visible",
+							rules: [
+								exists,
+							],
+						},
+						{
+							uid: "hidden",
+							rules: [
+								range,
+							],
+						},
+					].map(({ uid, rules }) => ({
 						uid,
 						title: uid,
 						ruleSets: [
 							{
-								ruleSetUid: uid,
+								uid,
+								title: uid,
+								rules,
+								not: false,
 							},
 						],
 					})),

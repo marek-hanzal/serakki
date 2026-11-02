@@ -130,7 +130,6 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		},
 		spaces: [
 			{
-				ruleSets: [],
 				conditions: [],
 				lines: [],
 				uid: "home",

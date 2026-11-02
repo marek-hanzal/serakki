@@ -18,7 +18,6 @@ export const CreateSpaceInputSchema = SpaceLayoutSchema.safeExtend({
 	board: SpaceSchema.shape.board.default([]),
 	mask: SpaceSchema.shape.mask,
 	origin: SpaceSchema.shape.origin,
-	ruleSets: SpaceSchema.shape.ruleSets,
 	conditions: SpaceSchema.shape.conditions,
 	lines: SpaceSchema.shape.lines,
 	reactions: SpaceSchema.shape.reactions,

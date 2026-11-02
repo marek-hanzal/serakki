@@ -4,7 +4,6 @@ import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
-import { constantConditions } from "~test/condition/support/constantConditions";
 import { configFn, itemFn, lineFn, outputFn } from "./compileGraphFactsFn.test/fixtures";
 
 it("keeps every group member and repeated occurrence without multiplying operations or result identities", () => {
@@ -25,55 +24,61 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	};
 	const config = configFn({
 		A: itemFn("A", {
-			ruleSets: [
-				...constantConditions.ruleSets,
+			conditions: [
 				{
-					uid: "members",
+					uid: "condition:" + "members",
 					title: "Members",
-					rules: [
+					ruleSets: [
 						{
-							type: "exists",
-							query: {
-								selector,
-								distance: "spaces",
-							},
-						},
-						{
-							type: "pattern",
-							not: true,
-							cells: [
+							uid: "members",
+							title: "Members",
+							rules: [
 								{
-									dx: -1,
-									dy: 0,
-									expect: {
-										type: "item",
-										itemUid: "B",
+									type: "exists",
+									query: {
+										selector,
+										distance: "spaces",
 									},
 								},
 								{
-									dx: 1,
-									dy: 0,
-									expect: {
-										type: "item",
-										itemUid: "B",
-									},
-								},
-								{
-									dx: 0,
-									dy: -1,
-									expect: selector,
-								},
-								{
-									dx: -1,
-									dy: -1,
-									expect: "empty",
-								},
-								{
-									dx: 1,
-									dy: -1,
-									expect: "occupied",
+									type: "pattern",
+									not: true,
+									cells: [
+										{
+											dx: -1,
+											dy: 0,
+											expect: {
+												type: "item",
+												itemUid: "B",
+											},
+										},
+										{
+											dx: 1,
+											dy: 0,
+											expect: {
+												type: "item",
+												itemUid: "B",
+											},
+										},
+										{
+											dx: 0,
+											dy: -1,
+											expect: selector,
+										},
+										{
+											dx: -1,
+											dy: -1,
+											expect: "empty",
+										},
+										{
+											dx: 1,
+											dy: -1,
+											expect: "occupied",
+										},
+									],
 								},
 							],
+							not: false,
 						},
 					],
 				},
@@ -234,25 +239,25 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	).toEqual([
 		{
 			to: "item:B",
-			source: "items.A.ruleSets.2.rules.1.cells.0.expect.itemUid",
+			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.0.expect.itemUid",
 			dx: -1,
 			dy: 0,
 		},
 		{
 			to: "item:B",
-			source: "items.A.ruleSets.2.rules.1.cells.1.expect.itemUid",
+			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.1.expect.itemUid",
 			dx: 1,
 			dy: 0,
 		},
 		{
 			to: "item:B",
-			source: "items.A.ruleSets.2.rules.1.cells.2.expect.group",
+			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.2.expect.group",
 			dx: 0,
 			dy: -1,
 		},
 		{
 			to: "item:C",
-			source: "items.A.ruleSets.2.rules.1.cells.2.expect.group",
+			source: "items.A.conditions.0.ruleSets.0.rules.1.cells.2.expect.group",
 			dx: 0,
 			dy: -1,
 		},

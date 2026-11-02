@@ -136,10 +136,6 @@ it("observes directional Pattern changes per instance, rearms on false and never
 	});
 	const config = createReactionConfigFn({
 		source: {
-			ruleSets: [
-				...constantConditions.ruleSets,
-				sensor.ruleSet,
-			],
 			conditions: [
 				...constantConditions.conditions,
 				sensor.condition,

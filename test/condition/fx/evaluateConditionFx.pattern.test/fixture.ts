@@ -130,29 +130,24 @@ export const readPatternFx = ({
 			conditionUid: "pattern",
 			definitions: {
 				uid: "owner",
-				ruleSets: [
-					RuleSetSchema.parse({
-						uid: "pattern",
-						title: "Pattern",
-						rules: [
-							{
-								type: "pattern",
-								cells: expected,
-								hintTrue: "Aligned",
-								hintFalse: "Not aligned",
-							},
-						],
-					}),
-				],
 				conditions: [
 					{
 						uid: "pattern",
 						title: "Pattern",
 						ruleSets: [
-							{
-								ruleSetUid: "pattern",
+							RuleSetSchema.parse({
+								uid: "pattern",
+								title: "Pattern",
+								rules: [
+									{
+										type: "pattern",
+										cells: expected,
+										hintTrue: "Aligned",
+										hintFalse: "Not aligned",
+									},
+								],
 								not: false,
-							},
+							}),
 						],
 					},
 				],

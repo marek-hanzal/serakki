@@ -13,7 +13,7 @@ Use **+** in that Production’s or Counter’s **Influences** section to choose
 
 1. Give the worker a [Fatigue Counter](counters.md): Name `fatigue`, Initial **0**, Minimum **0**, Maximum **10**.
 2. Create **Work** and **Rest** Lines. Work adds **2** Fatigue; Rest subtracts **3**. Bind both under **Behavior → Production** with a nonzero duration. Set **Item → Item interface → Production** so both actions are shown.
-3. In **Logic → RuleSets**, add **Tired** with **Counter Value — Self → Fatigue**, **Minimum value → 6**, **Lower comparison → At least**. Create a Condition using that RuleSet.
+3. In **Logic → Conditions**, create **Tired**, add and name a rule group, then add **Counter Value — Self → Fatigue**, **Minimum value → 6**, **Lower comparison → At least**. Keep the group inside **Tired**.
 4. In the **Work** Production binding, choose **Influences → + → Multiply duration**. Name it **Tired work**, select Condition **Tired**, and set the multiplier to **2**.
 5. Leave Rest without this change. Save.
 

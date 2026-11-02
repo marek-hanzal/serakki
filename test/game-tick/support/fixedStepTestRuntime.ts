@@ -21,19 +21,6 @@ export const createFixedStepTestConfig = () => {
 	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const localLogic = {
-		ruleSets: [
-			...constantConditions.ruleSets,
-			{
-				uid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
-				title: "enable gate",
-				rules: [
-					{
-						...existsWhen("permit"),
-						not: false,
-					},
-				],
-			},
-		],
 		conditions: [
 			...constantConditions.conditions,
 			{
@@ -41,13 +28,20 @@ export const createFixedStepTestConfig = () => {
 				title: "enable gate",
 				ruleSets: [
 					{
-						ruleSetUid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
+						uid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
+						title: "enable gate",
+						rules: [
+							{
+								...existsWhen("permit"),
+								not: false,
+							},
+						],
 						not: false,
 					},
 				],
 			},
 		],
-	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+	} satisfies Pick<ItemSchema.Type, "conditions">;
 
 	return GameConfigSchema.parse({
 		...base,

@@ -425,20 +425,8 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 		conditionUid,
 	});
 	if (staticResult !== undefined) return staticResult;
-	const alternatives: {
-		readonly ruleSet: RuleSetSchema.Type;
-		readonly not: boolean;
-	}[] = [];
 	let originValidated = false;
-	for (const reference of condition.ruleSets) {
-		const ruleSet = definitions.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
-		if (ruleSet === undefined)
-			return yield* new ConditionEvaluationError({
-				definitionsUid: definitions.uid,
-				conditionUid,
-				ruleSetUid: reference.ruleSetUid,
-				reason: "missing-ruleset",
-			});
+	for (const ruleSet of condition.ruleSets) {
 		if (ruleSet.rules.length === 0)
 			return yield* new ConditionEvaluationError({
 				definitionsUid: definitions.uid,
@@ -593,13 +581,9 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 				subject ??= admittedSubject;
 			}
 		}
-		alternatives.push({
-			ruleSet,
-			not: reference.not,
-		});
 	}
 	let first: evaluateConditionFx.Result | undefined;
-	for (const { ruleSet, not } of alternatives) {
+	for (const ruleSet of condition.ruleSets) {
 		const evaluated = yield* evaluateRuleSetFx({
 			conditionUid,
 			definitions,
@@ -616,7 +600,7 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 		);
 		const result = {
 			...evaluated,
-			active: not ? !evaluated.active : evaluated.active,
+			active: ruleSet.not ? !evaluated.active : evaluated.active,
 		};
 		first ??= result;
 		if (result.active) return result;

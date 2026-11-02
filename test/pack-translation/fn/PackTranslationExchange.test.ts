@@ -274,9 +274,12 @@ describe("Serapack translation exchange", () => {
 				first: {
 					...first,
 					lines: first.lines.toReversed(),
-					ruleSets: first.ruleSets.toReversed().map((ruleSet) => ({
-						...ruleSet,
-						rules: ruleSet.rules.toReversed(),
+					conditions: first.conditions.map((condition) => ({
+						...condition,
+						ruleSets: condition.ruleSets.toReversed().map((ruleSet) => ({
+							...ruleSet,
+							rules: ruleSet.rules.toReversed(),
+						})),
 					})),
 				},
 			},
@@ -318,18 +321,21 @@ describe("Serapack translation exchange", () => {
 						...counter,
 						title: "Stamina",
 					})),
-					ruleSets: first.ruleSets.map((ruleSet) =>
-						ruleSet.uid === "ruleset:first"
-							? {
-									...ruleSet,
-									rules: ruleSet.rules.map((rule) => ({
-										...rule,
-										hintTrue: "Changed hint",
-										hintFalse: "Changed hint",
-									})),
-								}
-							: ruleSet,
-					),
+					conditions: first.conditions.map((condition) => ({
+						...condition,
+						ruleSets: condition.ruleSets.map((ruleSet) =>
+							ruleSet.uid === "ruleset:first"
+								? {
+										...ruleSet,
+										rules: ruleSet.rules.map((rule) => ({
+											...rule,
+											hintTrue: "Changed hint",
+											hintFalse: "Changed hint",
+										})),
+									}
+								: ruleSet,
+						),
+					})),
 				},
 			},
 		});

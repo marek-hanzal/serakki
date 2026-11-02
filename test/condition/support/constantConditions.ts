@@ -5,37 +5,21 @@ import type { ProductionSchema } from "~/production/schema/ProductionSchema";
 
 /** Explicit authored facts for synthetic games; the production schema has no gate defaults. */
 export const constantConditions = {
-	ruleSets: [
-		{
-			uid: "ruleset:always",
-			title: "Always",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-					not: false,
-				},
-			],
-		},
-		{
-			uid: "ruleset:never",
-			title: "Never",
-			rules: [
-				{
-					type: "constant",
-					value: false,
-					not: false,
-				},
-			],
-		},
-	],
 	conditions: [
 		{
 			uid: "condition:always",
 			title: "Always",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:always",
+					uid: "ruleset:always",
+					title: "Always",
+					rules: [
+						{
+							type: "constant",
+							value: true,
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],
@@ -45,13 +29,21 @@ export const constantConditions = {
 			title: "Never",
 			ruleSets: [
 				{
-					ruleSetUid: "ruleset:never",
+					uid: "ruleset:never",
+					title: "Never",
+					rules: [
+						{
+							type: "constant",
+							value: false,
+							not: false,
+						},
+					],
 					not: false,
 				},
 			],
 		},
 	],
-} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+} satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const constantLineConditions = {
 	enable: "condition:always",

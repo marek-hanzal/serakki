@@ -23,43 +23,6 @@ export const config = GameConfigSchema.parse({
 		...baseConfig.items,
 		forge: {
 			...baseConfig.items.forge,
-			ruleSets: [
-				...baseConfig.items.forge.ruleSets,
-				{
-					uid: "ruleset:runnable:water",
-					title: "Nearby water",
-					rules: [
-						{
-							type: "exists",
-							not: false,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-								distance: "close",
-							},
-						},
-					],
-				},
-				{
-					uid: "ruleset:runnable:tool",
-					title: "Tool exists",
-					rules: [
-						{
-							type: "exists",
-							not: false,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "tool",
-								},
-								distance: "any",
-							},
-						},
-					],
-				},
-			],
 			conditions: [
 				...baseConfig.items.forge.conditions,
 				{
@@ -67,7 +30,21 @@ export const config = GameConfigSchema.parse({
 					title: "Nearby water",
 					ruleSets: [
 						{
-							ruleSetUid: "ruleset:runnable:water",
+							uid: "ruleset:runnable:water",
+							title: "Nearby water",
+							rules: [
+								{
+									type: "exists",
+									not: false,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+										distance: "close",
+									},
+								},
+							],
 							not: false,
 						},
 					],
@@ -77,7 +54,21 @@ export const config = GameConfigSchema.parse({
 					title: "Tool exists",
 					ruleSets: [
 						{
-							ruleSetUid: "ruleset:runnable:tool",
+							uid: "ruleset:runnable:tool",
+							title: "Tool exists",
+							rules: [
+								{
+									type: "exists",
+									not: false,
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "tool",
+										},
+										distance: "any",
+									},
+								},
+							],
 							not: false,
 						},
 					],

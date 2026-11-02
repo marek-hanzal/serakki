@@ -218,7 +218,6 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		...target,
 		uid: "B",
 		title: "Referrer",
-		ruleSets: constantConditions.ruleSets,
 		conditions: constantConditions.conditions,
 		lines: [
 			createLine({

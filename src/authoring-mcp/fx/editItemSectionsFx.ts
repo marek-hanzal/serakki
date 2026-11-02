@@ -144,16 +144,6 @@ const editDefinitionsFn = (
 		)
 		.with(
 			{
-				section: "ruleSets",
-			},
-			(op) =>
-				updateFn(item.ruleSets, op, readUidFn, (ruleSets) => ({
-					...item,
-					ruleSets,
-				})),
-		)
-		.with(
-			{
 				section: "conditions",
 			},
 			(op) =>

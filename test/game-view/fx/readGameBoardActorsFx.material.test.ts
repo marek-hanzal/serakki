@@ -42,40 +42,25 @@ it("selects each live face in priority order from committed facts without changi
 				max: 10,
 			},
 		],
-		ruleSets: [
-			{
-				uid: "sick",
-				title: "Sick",
-				rules: [
-					{
-						type: "counter",
-						target: {
-							type: "self",
-						},
-						counterUid: "health",
-						max: 2,
-					},
-				],
-			},
-			{
-				uid: "night",
-				title: "Night",
-				rules: [
-					{
-						type: "time",
-						min: 1100,
-						max: 300,
-					},
-				],
-			},
-		],
 		conditions: [
 			{
 				uid: "sick",
 				title: "Sick",
 				ruleSets: [
 					{
-						ruleSetUid: "sick",
+						uid: "sick",
+						title: "Sick",
+						rules: [
+							{
+								type: "counter",
+								target: {
+									type: "self",
+								},
+								counterUid: "health",
+								max: 2,
+							},
+						],
+						not: false,
 					},
 				],
 			},
@@ -84,7 +69,16 @@ it("selects each live face in priority order from committed facts without changi
 				title: "Night",
 				ruleSets: [
 					{
-						ruleSetUid: "night",
+						uid: "night",
+						title: "Night",
+						rules: [
+							{
+								type: "time",
+								min: 1100,
+								max: 300,
+							},
+						],
+						not: false,
 					},
 				],
 			},

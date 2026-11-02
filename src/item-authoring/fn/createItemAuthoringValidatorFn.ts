@@ -100,7 +100,6 @@ export const createItemAuthoringValidatorFn = (
 						"items",
 						P.string,
 						P.union(
-							"ruleSets",
 							"conditions",
 							"counters",
 							"reactions",

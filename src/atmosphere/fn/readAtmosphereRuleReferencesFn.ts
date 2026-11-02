@@ -20,26 +20,29 @@ export const readAtmosphereRuleReferencesFn = (
 		})),
 	];
 	return owners.flatMap(({ ownerKind, owner }) =>
-		owner.ruleSets.flatMap((ruleSet) =>
-			ruleSet.rules.flatMap((rule, ruleIndex) =>
-				isMatching(
-					{
-						type: "time-fact",
-						atmosphereUid,
-					},
-					rule,
-				)
-					? [
-							{
-								ownerKind,
-								ownerUid: owner.uid,
-								ownerTitle: owner.title,
-								ruleSetUid: ruleSet.uid,
-								ruleSetTitle: ruleSet.title,
-								ruleIndex,
-							},
-						]
-					: [],
+		owner.conditions.flatMap((condition) =>
+			condition.ruleSets.flatMap((ruleSet) =>
+				ruleSet.rules.flatMap((rule, ruleIndex) =>
+					isMatching(
+						{
+							type: "time-fact",
+							atmosphereUid,
+						},
+						rule,
+					)
+						? [
+								{
+									ownerKind,
+									ownerUid: owner.uid,
+									ownerTitle: owner.title,
+									conditionUid: condition.uid,
+									ruleSetUid: ruleSet.uid,
+									ruleSetTitle: ruleSet.title,
+									ruleIndex,
+								},
+							]
+						: [],
+				),
 			),
 		),
 	);

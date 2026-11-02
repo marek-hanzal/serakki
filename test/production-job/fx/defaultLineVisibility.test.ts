@@ -69,26 +69,6 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			ruleSets: [
-				...constantConditions.ruleSets,
-				{
-					uid: "ruleset:fixture:defaultLineVisibility:0:hide",
-					title: "hide gate",
-					rules: [
-						{
-							type: "exists",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							not: false,
-						},
-					],
-				},
-			],
 			conditions: [
 				...constantConditions.conditions,
 				{
@@ -96,7 +76,21 @@ const config = GameConfigSchema.parse({
 					title: "hide gate",
 					ruleSets: [
 						{
-							ruleSetUid: "ruleset:fixture:defaultLineVisibility:0:hide",
+							uid: "ruleset:fixture:defaultLineVisibility:0:hide",
+							title: "hide gate",
+							rules: [
+								{
+									type: "exists",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+									not: false,
+								},
+							],
 							not: false,
 						},
 					],

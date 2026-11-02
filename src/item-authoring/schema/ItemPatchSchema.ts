@@ -19,7 +19,6 @@ export const ItemPatchSchema = z
 		music: editableFields.music.nullable(),
 		artwork: editableFields.artwork.optional(),
 		lighting: editableFields.lighting.nullable(),
-		ruleSets: editableFields.ruleSets.removeDefault().optional(),
 		conditions: editableFields.conditions.removeDefault().optional(),
 		counters: editableFields.counters.nullable(),
 		reactions: editableFields.reactions.nullable(),

@@ -25,26 +25,6 @@ const createConfig = () => {
 	const forge = base.items.forge;
 
 	const localLogic = {
-		ruleSets: [
-			...constantConditions.ruleSets,
-			{
-				uid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
-				title: "enable gate",
-				rules: [
-					{
-						type: "exists",
-						query: {
-							distance: "far",
-							selector: {
-								type: "item",
-								itemUid: "permit",
-							},
-						},
-						not: false,
-					},
-				],
-			},
-		],
 		conditions: [
 			...constantConditions.conditions,
 			{
@@ -52,13 +32,27 @@ const createConfig = () => {
 				title: "enable gate",
 				ruleSets: [
 					{
-						ruleSetUid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
+						uid: "ruleset:fixture:MultiSpaceOwnershipGraph:0:enable",
+						title: "enable gate",
+						rules: [
+							{
+								type: "exists",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "permit",
+									},
+								},
+								not: false,
+							},
+						],
 						not: false,
 					},
 				],
 			},
 		],
-	} satisfies Pick<ItemSchema.Type, "ruleSets" | "conditions">;
+	} satisfies Pick<ItemSchema.Type, "conditions">;
 
 	return GameConfigSchema.parse({
 		...base,

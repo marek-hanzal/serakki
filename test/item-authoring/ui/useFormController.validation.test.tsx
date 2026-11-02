@@ -1,3 +1,4 @@
+import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 // @vitest-environment jsdom
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { useAtomValue } from "@effect/atom-react";
@@ -78,10 +79,18 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 		uid: "condition:appearance-only",
 		title: "Appearance only",
 		ruleSets: [
-			{
-				ruleSetUid: "ruleset:always",
+			RuleSetSchema.parse({
+				uid: "ruleset:appearance-only",
+				title: "Always",
 				not: false,
-			},
+				rules: [
+					{
+						type: "constant",
+						value: true,
+						not: false,
+					},
+				],
+			}),
 		],
 	};
 	await act(async () =>

@@ -120,9 +120,18 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 				"water",
 				{
 					...item,
-					ruleSets: [
-						...item.ruleSets,
-						ruleSet,
+					conditions: [
+						...constantConditions.conditions,
+						{
+							uid: "condition:workshop",
+							title: "Workshop",
+							ruleSets: [
+								{
+									...ruleSet,
+									not: false,
+								},
+							],
+						},
 					],
 				},
 			],
@@ -134,8 +143,10 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 			path: [
 				"items",
 				"water",
+				"conditions",
+				item.conditions.length,
 				"ruleSets",
-				item.ruleSets.length,
+				0,
 				"rules",
 				0,
 				"spaceUid",
@@ -143,8 +154,8 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 		}),
 	).toMatchObject({
 		kind: "item",
-		sectionId: "rulesets",
-		sectionLabel: "RuleSets",
+		sectionId: "conditions",
+		sectionLabel: "Conditions",
 		location: "Workshop requirement › Rule 1 › Space",
 		search: {
 			ruleSetUid: "workshop",

@@ -8,7 +8,7 @@ export const ConditionHelp = {
 			<Markdown>{`
 ## Offer alternative ways to pass
 
-Conditions belong to this Item. Open **Logic → Conditions** to create and edit them. A Condition chooses named groups from the same Item’s **Logic → RuleSets** section, including definitions you have not saved yet.
+Conditions belong to this Item. Open **Logic → Conditions** to create and edit them. A Condition contains its own named rule groups. Add and edit each group's Rules directly here; the Item or Space has no separate RuleSets section.
 
 A Condition passes when **at least one** of its RuleSets passes. This is what **OR** means. Name the Condition after the requirement it represents, such as **Enough light**.
 
@@ -27,15 +27,15 @@ The sentence below the name follows your edits, including every NOT and the Rule
 
 ## Choose and arrange rule groups
 
-Use **+** to add a group, choose its RuleSet, then use the arrows to put the groups in the order you want. Duplicate copies the selected group reference, including its NOT setting. Keep at least one group before saving the Item.
+Use **+** to add a group, name it, and add its Rules directly below. Use the arrows to arrange groups. Duplicate copies the complete group, including Rules, hints and its NOT setting. Keep at least one group before saving the Item or Space.
 
-A RuleSet is shared within this Item: editing its checks and hints affects the Conditions here which use it. Other Items keep their own definitions.
+Each group belongs to this Condition. Editing it changes this Condition and every behavior that selects it. Other Conditions keep their own independent groups.
 
 ## Require the opposite of a group
 
 Suppose **Warm and dry** requires warmth AND dry ground. **Must be met** requires both. **Must not be met** accepts a place that is **too cold or too wet**. This does not require both checks to fail. The generated sentence marks the reversed group as **NOT**.
 
-This applies to the whole RuleSet. The same choice on an individual Rule reverses only that one check.
+**This group…** applies after all Rules combine: **NOT (warmth AND dry ground)** means **cold OR wet**. It does not require every Rule to fail. Each Rule’s own negation applies first; the same choice on one Rule reverses only that check.
 
 ## Hints come from the Rules
 

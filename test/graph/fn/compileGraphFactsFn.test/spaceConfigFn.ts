@@ -13,21 +13,15 @@ export const spaceConfigFn = () =>
 						title: "Item gate",
 						ruleSets: [
 							{
-								ruleSetUid: "gate",
+								uid: "gate",
+								title: "Item facts",
+								rules: [
+									{
+										type: "constant",
+										value: false,
+									},
+								],
 								not: false,
-							},
-						],
-					},
-				],
-				ruleSets: [
-					...constantConditions.ruleSets,
-					{
-						uid: "gate",
-						title: "Item facts",
-						rules: [
-							{
-								type: "constant",
-								value: false,
 							},
 						],
 					},
@@ -72,26 +66,20 @@ export const spaceConfigFn = () =>
 							title: "Space gate",
 							ruleSets: [
 								{
-									ruleSetUid: "gate",
+									uid: "gate",
+									title: "Space facts",
+									rules: [
+										{
+											type: "counter",
+											target: {
+												type: "query",
+												query: queryFn("B", "any"),
+											},
+											counterUid: "energy",
+											min: 1,
+										},
+									],
 									not: false,
-								},
-							],
-						},
-					],
-					ruleSets: [
-						...constantConditions.ruleSets,
-						{
-							uid: "gate",
-							title: "Space facts",
-							rules: [
-								{
-									type: "counter",
-									target: {
-										type: "query",
-										query: queryFn("B", "any"),
-									},
-									counterUid: "energy",
-									min: 1,
 								},
 							],
 						},

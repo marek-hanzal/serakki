@@ -14,7 +14,6 @@ it("commits a production template reset without resurrecting captured reserved m
 	config.spaces = [
 		...config.spaces,
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",

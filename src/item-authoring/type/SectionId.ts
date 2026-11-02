@@ -5,7 +5,6 @@ const SectionIds = [
 	"lighting",
 	"apply",
 	"receive",
-	"rulesets",
 	"conditions",
 	"counters",
 	"lines",

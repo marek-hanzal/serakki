@@ -8,39 +8,41 @@ import { evaluateFx, logicConfig, origin, snapshot } from "./evaluateConditionFx
 
 const definitions = {
 	uid: "space-consumer",
-	ruleSets: RuleSetSchema.array().parse([
-		{
-			uid: "pass",
-			title: "Pass",
-			rules: [
-				{
-					type: "constant",
-					value: true,
-				},
-			],
-		},
-		{
-			uid: "room",
-			title: "Room",
-			rules: [
-				{
-					type: "in-space",
-					spaceUid: "home",
-					hintTrue: "At home",
-					hintFalse: "Away from home",
-				},
-			],
-		},
-	]),
 	conditions: [
 		{
 			uid: "check",
 			title: "Check",
 			ruleSets: [
-				{
-					ruleSetUid: "room",
+				RuleSetSchema.parse({
+					uid: "room",
+					title: "Room",
+					rules: [
+						{
+							type: "in-space",
+							spaceUid: "home",
+							hintTrue: "At home",
+							hintFalse: "Away from home",
+						},
+					],
 					not: false,
-				},
+				}),
+			],
+		},
+		{
+			uid: "condition:" + "pass",
+			title: "Pass",
+			ruleSets: [
+				RuleSetSchema.parse({
+					uid: "pass",
+					title: "Pass",
+					rules: [
+						{
+							type: "constant",
+							value: true,
+						},
+					],
+					not: false,
+				}),
 			],
 		},
 	],
@@ -115,11 +117,14 @@ it("matches global and independent Item-bound instances without Self, and uses t
 			expect(reset.runtime.spaceUidByInstance[origin.space]).toBe("away");
 			const negated = {
 				...definitions,
-				ruleSets: definitions.ruleSets.map((set) => ({
-					...set,
-					rules: set.rules.map((rule) => ({
-						...rule,
-						not: true,
+				conditions: definitions.conditions.map((condition) => ({
+					...condition,
+					ruleSets: condition.ruleSets.map((set) => ({
+						...set,
+						rules: set.rules.map((rule) => ({
+							...rule,
+							not: true,
+						})),
 					})),
 				})),
 			};
@@ -166,14 +171,30 @@ it("rejects missing origin, initialized instance or selected definition before a
 				uid: "check",
 				title: "Check",
 				ruleSets: [
-					{
-						ruleSetUid: "pass",
+					RuleSetSchema.parse({
+						uid: "pass",
+						title: "Pass",
+						rules: [
+							{
+								type: "constant",
+								value: true,
+							},
+						],
 						not: false,
-					},
-					{
-						ruleSetUid: "room",
+					}),
+					RuleSetSchema.parse({
+						uid: "room",
+						title: "Room",
+						rules: [
+							{
+								type: "in-space",
+								spaceUid: "home",
+								hintTrue: "At home",
+								hintFalse: "Away from home",
+							},
+						],
 						not: false,
-					},
+					}),
 				],
 			},
 		],

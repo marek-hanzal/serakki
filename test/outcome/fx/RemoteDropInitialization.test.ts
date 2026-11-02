@@ -133,26 +133,6 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 			...base.items,
 			source: {
 				...source,
-				ruleSets: [
-					...source.ruleSets,
-					{
-						uid: "ruleset:receiver",
-						title: "Receiver nearby",
-						rules: [
-							{
-								type: "exists",
-								not: false,
-								query: {
-									selector: {
-										type: "group",
-										group: "receiver",
-									},
-									distance: "close",
-								},
-							},
-						],
-					},
-				],
 				conditions: [
 					...source.conditions,
 					{
@@ -160,7 +140,21 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 						title: "Receiver nearby",
 						ruleSets: [
 							{
-								ruleSetUid: "ruleset:receiver",
+								uid: "ruleset:receiver",
+								title: "Receiver nearby",
+								rules: [
+									{
+										type: "exists",
+										not: false,
+										query: {
+											selector: {
+												type: "group",
+												group: "receiver",
+											},
+											distance: "close",
+										},
+									},
+								],
 								not: false,
 							},
 						],

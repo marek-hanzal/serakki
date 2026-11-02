@@ -40,7 +40,6 @@ export const createStudioProjectIdSpacesSpaceUidFormViewFn = createClientOnlyFn(
 							.with("atmosphere", () => "atmosphere" as const)
 							.with(
 								"lines",
-								"rulesets",
 								"conditions",
 								"reactions",
 								"interval",

@@ -5,8 +5,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 /** Finds authored constant truth without trusting names, evaluating live facts or creating definitions. */
 export const readConstantConditionUidFn = (
 	value: boolean,
-	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	catalog: Pick<ItemSchema.Type, "conditions">,
 ): IdSchema.Type | undefined =>
-	catalog.conditions.find(
-		(condition) => readConstantConditionFn(condition, catalog.ruleSets) === value,
-	)?.uid;
+	catalog.conditions.find((condition) => readConstantConditionFn(condition) === value)?.uid;

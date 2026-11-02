@@ -74,27 +74,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 					},
 				],
 			},
-			ruleSets: [
-				...constantConditions.ruleSets,
-				{
-					uid: "ruleset:blocked",
-					title: "Blocker nearby",
-					rules: [
-						{
-							type: "exists",
-							not: false,
-							hintTrue: "Remove the blocker.",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "modifier",
-								},
-							},
-						},
-					],
-				},
-			],
 			conditions: [
 				...constantConditions.conditions,
 				{
@@ -102,7 +81,22 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 					title: "Blocker nearby",
 					ruleSets: [
 						{
-							ruleSetUid: "ruleset:blocked",
+							uid: "ruleset:blocked",
+							title: "Blocker nearby",
+							rules: [
+								{
+									type: "exists",
+									not: false,
+									hintTrue: "Remove the blocker.",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "modifier",
+										},
+									},
+								},
+							],
 							not: false,
 						},
 					],
@@ -152,7 +146,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			},
 			spaces: [
 				{
-					ruleSets: [],
 					conditions: [],
 					lines: [],
 					atmosphereUid: "atmosphere:default",

@@ -12,25 +12,31 @@ it("commits an Item draft and sibling memberships in one revision, rejecting orp
 		groups: [
 			"Resources",
 		],
-		ruleSets: [
+		conditions: [
 			{
-				uid: "resource-presence",
+				uid: "condition:" + "resource-presence",
 				title: "Resource presence",
-				rules: [
+				ruleSets: [
 					{
-						type: "exists",
-						query: {
-							distance: "any",
-							selector: {
-								type: "group",
-								group: "Resources",
+						uid: "resource-presence",
+						title: "Resource presence",
+						rules: [
+							{
+								type: "exists",
+								query: {
+									distance: "any",
+									selector: {
+										type: "group",
+										group: "Resources",
+									},
+								},
 							},
-						},
+						],
+						not: false,
 					},
 				],
 			},
 		],
-		conditions: [],
 	});
 	const sibling = ItemSchema.parse({
 		...studioTestPayload.config.items.water,

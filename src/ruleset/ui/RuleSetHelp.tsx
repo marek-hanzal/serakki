@@ -19,14 +19,14 @@ Use **Must not be met** to reverse the complete Pattern. It does not reverse eac
 
 export const RuleSetHelp = {
 	rules: {
-		title: "Building a RuleSet",
+		title: "Building a rule group",
 		content: (
 			<Markdown>{`
 ## One group of requirements
 
-RuleSets belong to the Item or Space definition you are editing. Open **Logic → RuleSets** for an Item, or the **RuleSets** section for a Space. They share that definition’s **Save** and **Discard** with every other section; there is no separate save for a RuleSet.
+Rule groups are embedded in one Condition. Open **Logic → Conditions** for an Item, or **Conditions** for a Space, then add and edit groups directly. They share the owning definition’s **Save** and **Discard** with every other section.
 
-A RuleSet answers one question: **does every Rule in this group pass?** Give the group a name you will recognize when choosing it in a Condition.
+A RuleSet answers one question: **does every Rule in this group pass?** Give the group a name that explains this alternative. **This group… → Must not be met** reverses the complete AND result: at least one Rule must fail after its own negation. **Must be met** requires every Rule to pass.
 
 For example, **Ready to cook** might require a burning campfire nearby **and** at least two potatoes. Having the potatoes without the fire is not enough. This is what **AND** means.
 
@@ -107,7 +107,7 @@ NOT keeps that explanation. If a nearby fire makes a negated Rule fail, its **tr
 
 Use the arrows to move Rules and Duplicate to copy one. When the group fails, its first failing Rule supplies the hint. When it passes, the first Rule supplies it. An empty selected hint stays empty, so put the most useful check first.
 
-Keep at least one Rule before saving the owning Item or Space. Several Conditions in that same definition can use the same RuleSet; editing that group updates all of those uses. Other Item and Space definitions keep their own logic. Removing a group still used by a local Condition must be resolved before Save.
+Keep at least one Rule per group and one group per Condition before saving the owning Item or Space. Duplicate a group to copy its Rules, hints and group negation. Each Condition owns independent groups; behaviors reuse the complete Condition by selecting it.
 `}</Markdown>
 		),
 	},

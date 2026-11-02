@@ -52,21 +52,6 @@ const setupFn = async () => {
 it("transfers a Line between Items against the final candidate with one commit, revision and invalidation", async () => {
 	const { before, config, repository, notifyFn, callFn, readFn } = await setupFn();
 	const localLogic = {
-		ruleSets: [
-			...config.items.forge.ruleSets,
-			{
-				uid: "local-ready",
-				title: "Local ready",
-				rules: [
-					{
-						type: "constant",
-						value: true,
-						not: false,
-						hintTrue: "Ready.",
-					},
-				],
-			},
-		],
 		conditions: [
 			...config.items.forge.conditions,
 			{
@@ -74,7 +59,16 @@ it("transfers a Line between Items against the final candidate with one commit, 
 				title: "Local ready",
 				ruleSets: [
 					{
-						ruleSetUid: "local-ready",
+						uid: "local-ready",
+						title: "Local ready",
+						rules: [
+							{
+								type: "constant",
+								value: true,
+								not: false,
+								hintTrue: "Ready.",
+							},
+						],
 						not: false,
 					},
 				],

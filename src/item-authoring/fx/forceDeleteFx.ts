@@ -47,7 +47,7 @@ const createItemCleanupFn = (): ItemCleanup => ({
 	lineIndexes: new Set(),
 });
 
-/** Removes supported direct uses of one Item; named RuleSet references always block deletion. */
+/** Removes supported direct uses of one Item; Item references inside Condition Rules always block deletion. */
 export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 	config,
 	itemUid,

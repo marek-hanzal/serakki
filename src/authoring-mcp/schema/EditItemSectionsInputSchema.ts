@@ -3,7 +3,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
-import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
@@ -33,11 +32,6 @@ const definitionWrite = z.discriminatedUnion("section", [
 		operation: writeOperation,
 		section: z.literal("counters"),
 		value: CounterSchema,
-	}),
-	z.strictObject({
-		operation: writeOperation,
-		section: z.literal("ruleSets"),
-		value: RuleSetSchema,
 	}),
 	z.strictObject({
 		operation: writeOperation,

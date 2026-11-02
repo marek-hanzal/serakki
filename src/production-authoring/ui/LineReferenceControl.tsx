@@ -27,7 +27,7 @@ export const LineReferenceControl = ({
 	const project = useStudioProject();
 	const {
 		selfItem: ownerItem,
-		definitions: { conditions, ruleSets },
+		definitions: { conditions },
 	} = useLineAuthoring();
 	const options = useMemo(
 		() =>
@@ -43,14 +43,12 @@ export const LineReferenceControl = ({
 				],
 				relatedTerms: readCapabilityRelatedTermsFn(line, project.config, {
 					conditions,
-					ruleSets,
 				}),
 			})),
 		[
 			lines,
 			project.config,
 			conditions,
-			ruleSets,
 		],
 	);
 	return (

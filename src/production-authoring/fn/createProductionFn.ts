@@ -5,7 +5,7 @@ import { readConstantConditionUidFn } from "~/condition/fn/readConstantCondition
 /** A new binding starts incomplete until the author selects a local Line. */
 export const createProductionFn = (
 	uid: string,
-	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	catalog: Pick<ItemSchema.Type, "conditions">,
 ): ProductionSchema.Type => ({
 	uid,
 	lineUid: "",

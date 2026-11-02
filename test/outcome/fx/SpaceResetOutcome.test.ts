@@ -26,7 +26,6 @@ const config = {
 				: space,
 		),
 		{
-			ruleSets: [],
 			conditions: [],
 			lines: [],
 			atmosphereUid: "atmosphere:default",

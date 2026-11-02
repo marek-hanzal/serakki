@@ -305,20 +305,12 @@ export const SpaceDetail = ({
 							<SpaceAtmosphereSection atmosphereUid={space.atmosphereUid} />
 						</StudioRootCard>
 					))
-					.with(
-						"lines",
-						"rulesets",
-						"conditions",
-						"reactions",
-						"interval",
-						"lifetime",
-						(section) => (
-							<SpaceExecutionDetail
-								space={space}
-								section={section}
-							/>
-						),
-					)
+					.with("lines", "conditions", "reactions", "interval", "lifetime", (section) => (
+						<SpaceExecutionDetail
+							space={space}
+							section={section}
+						/>
+					))
 					.with("delete", () => null)
 					.exhaustive()}
 			</div>

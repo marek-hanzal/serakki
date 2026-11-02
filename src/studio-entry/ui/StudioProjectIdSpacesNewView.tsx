@@ -18,7 +18,6 @@ export const StudioProjectIdSpacesNewView = {
 					.with("atmosphere", () => "atmosphere" as const)
 					.with(
 						"lines",
-						"rulesets",
 						"conditions",
 						"reactions",
 						"interval",

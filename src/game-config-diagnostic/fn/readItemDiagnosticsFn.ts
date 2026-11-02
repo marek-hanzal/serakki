@@ -25,13 +25,7 @@ export namespace readItemDiagnosticsFn {
 
 	export interface Source {
 		readonly itemUid: string;
-		readonly section:
-			| "identity"
-			| "production"
-			| "lines"
-			| "conditions"
-			| "rulesets"
-			| "counters";
+		readonly section: "identity" | "production" | "lines" | "conditions" | "counters";
 		readonly definitionUid?: string;
 		readonly label: string;
 		/** RFC 6901 pointer into the canonical project configuration. */
@@ -169,31 +163,31 @@ const readPaymentDependenciesFn = (
 ) => {
 	const sources = new Map<string, readItemDiagnosticsFn.Source>();
 	let possible = false;
-	for (const reference of condition.ruleSets) {
-		const ruleSetIndex = item.ruleSets.findIndex(({ uid }) => uid === reference.ruleSetUid);
-		const ruleSet = item.ruleSets[ruleSetIndex];
-		if (ruleSet === undefined) continue;
+	const conditionIndex = item.conditions.findIndex(({ uid }) => uid === condition.uid);
+	for (const [ruleSetIndex, ruleSet] of condition.ruleSets.entries()) {
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
 			if (rule.type !== "counter") continue;
 			// A decrease can falsify a minimum or satisfy a maximum. Negations and veto reverse that direction.
-			const needsMinimum = (gate === "enable") !== (reference.not !== rule.not);
+			const needsMinimum = (gate === "enable") !== (ruleSet.not !== rule.not);
 			if ((needsMinimum ? rule.min : rule.max) === undefined) continue;
 			const overlap = readPaymentOverlapFn(item.uid, input, rule);
 			if (overlap === undefined) continue;
 			possible ||= overlap === "possible";
 			sources.set(
-				readFindingIdFn(ruleSet.uid, String(ruleIndex), String(reference.not)),
+				readFindingIdFn(ruleSet.uid, String(ruleIndex), String(ruleSet.not)),
 				readSourceFn(
 					item,
-					"rulesets",
-					`${reference.not ? "NOT " : ""}RuleSet ${ruleSet.title} (${ruleSet.uid}), ${rule.not ? "NOT " : ""}Counter Rule ${ruleIndex + 1}`,
+					"conditions",
+					`${ruleSet.not ? "NOT " : ""}RuleSet ${ruleSet.title} (${ruleSet.uid}), ${rule.not ? "NOT " : ""}Counter Rule ${ruleIndex + 1}`,
 					[
+						"conditions",
+						conditionIndex,
 						"ruleSets",
 						ruleSetIndex,
 						"rules",
 						ruleIndex,
 					],
-					ruleSet.uid,
+					condition.uid,
 				),
 			);
 		}

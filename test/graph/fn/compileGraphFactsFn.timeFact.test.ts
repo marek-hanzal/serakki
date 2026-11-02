@@ -27,8 +27,14 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 	};
 	const config = configFn({
 		A: itemFn("A", {
-			ruleSets: [
-				ruleSet,
+			conditions: [
+				{
+					uid: "condition:check",
+					title: "Check",
+					ruleSets: [
+						ruleSet,
+					],
+				},
 			],
 		}),
 	});
@@ -37,8 +43,14 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 	const parsed = configFn(
 		{
 			A: itemFn("A", {
-				ruleSets: [
-					ruleSet,
+				conditions: [
+					{
+						uid: "condition:check",
+						title: "Check",
+						ruleSets: [
+							ruleSet,
+						],
+					},
 				],
 			}),
 		},
@@ -46,8 +58,14 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 			spaces: [
 				{
 					...space,
-					ruleSets: [
-						ruleSet,
+					conditions: [
+						{
+							uid: "condition:check",
+							title: "Check",
+							ruleSets: [
+								ruleSet,
+							],
+						},
 					],
 				},
 			],
@@ -88,6 +106,8 @@ it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exa
 					kind: "rule-atmosphere",
 					source: [
 						...prefix,
+						"conditions",
+						0,
 						"ruleSets",
 						0,
 						"rules",

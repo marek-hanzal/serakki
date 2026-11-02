@@ -52,7 +52,7 @@ An Inventory is a Space owned by one Item instance: two boxes never share conten
 
 Hint: Space Reactions Interval Lifetime Origin Inputs
 
-A Space owns its own `lines`, `ruleSets`, `conditions`, `reactions`, `interval` and `lifetime`. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Lifetime is one countdown-to-attempt, never implicit room removal. Interval skips unavailable or blocked pulses; Reactions retain their normal waiting policy and share the Item/Space wave budget.
+A Space owns its own `lines`, `conditions`, `reactions`, `interval` and `lifetime`. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Lifetime is one countdown-to-attempt, never implicit room removal. Interval skips unavailable or blocked pulses; Reactions retain their normal waiting policy and share the Item/Space wave budget.
 
 Space material inputs select direct Board candidates and query Counter inputs pay one exact Item instance through ordinary immediate atomic planning. Space timers allow these inputs; Item timers remain input-free. Space has no Self Item, own Counters or implied Inventory owner. Use Item Drop with `subject: "item"`, queried Counter operations, global/Previous navigation, Space reset, Time and Playlist. Self Drop, Move, Remove, Replace, Counter Self and Inventory destinations reject canonical admission.
 
@@ -136,7 +136,7 @@ A Pattern Rule checks an exact neighboring arrangement: `{ type: 'pattern', cell
 
 Lines require two named Condition UIDs: `enable` and `disable`. A Line can run only when Enable passes and Disable does not. Each Production binding separately requires `show` and `hide`; Show must pass and Hide must not for that binding to be visible. Disable and Hide are vetoes in their respective roles. There are no boolean availability/visibility flags or inline Line Rules. Line gates can affect new Production work and work already running; hiding a binding only changes its presentation.
 
-A named RuleSet combines anonymous Rules with **AND**. A named Condition combines its RuleSet references with **OR**. Primitive `not` reverses one Rule; reference `not` reverses the whole RuleSet. A Rule may be `constant`, `exists`, `count`, `range`, `pattern`, `counter`, `in-space`, `illumination`, `light-color`, `time-fact` or `time`. Hints belong to individual Rules and explain the observed fact before NOT; negation preserves that explanation.
+A named RuleSet combines anonymous Rules with **AND**. A named Condition embeds complete RuleSets with **OR**. Primitive `not` reverses one Rule; group `not` reverses the complete AND result. `NOT (A AND B)` accepts either failed Rule after its own negation; it does not require both to fail. Group UIDs remain unique across all Conditions on their Item/Space owner. A Rule may be `constant`, `exists`, `count`, `range`, `pattern`, `counter`, `in-space`, `illumination`, `light-color`, `time-fact` or `time`. Hints belong to individual Rules and explain the observed fact before NOT; negation preserves that explanation.
 
 Light color is `{ type: "light-color", color: "#0000FF", tolerance: 0.02, not: false }` in an Item-local RuleSet. It needs a physical origin, never an Item query. It compares canonical ambient + local total linear RGB with the HEX target decoded using the Engine's existing power 2.2. Divide each vector by its largest channel (zero remains zero), then accept Euclidean distance <= tolerance. Radius is finite 0..sqrt(3) in normalized linear RGB units, not an intensity percentage. Studio and summaries show color points (1000 × radius): an author enters 15 for stored/MCP tolerance 0.015. Keep the canonical radius in JSON and MCP writes. #141EDC is about 0.0135 from blue and passes 0.02; red is sqrt(2) away and fails. No HDR clipping or brightness gate: weak and strong proportional colors match equally; nonzero gray matches white. Darkness is black, distance 1 from blue and sqrt(3) from white. Combine illumination as another normal Rule if brightness matters. Sources/time/Atmosphere read the pinned Runtime and exact physical origin, including unseen/owned Spaces. Graph and SQL preserve the RuleSet JSON without inventing an Item-reference edge or evaluating the color.
 
@@ -152,17 +152,14 @@ To allow a Line when a bright **or** dim lamp exists, author two named RuleSets,
 
 ```js
 const lampRuleSets = [
-  { uid: brightLampRuleSetUid, title: 'Bright lamp',
+  { uid: brightLampRuleSetUid, title: 'Bright lamp', not: false,
     rules: [{ type: 'exists', query: brightLampQuery, not: false }] },
-  { uid: dimLampRuleSetUid, title: 'Dim lamp',
+  { uid: dimLampRuleSetUid, title: 'Dim lamp', not: false,
     rules: [{ type: 'exists', query: dimLampQuery, not: false }] }
 ];
 const lampCondition = {
   uid: lampConditionUid, title: 'Enough lamplight',
-  ruleSets: [
-    { ruleSetUid: brightLampRuleSetUid, not: false },
-    { ruleSetUid: dimLampRuleSetUid, not: false }
-  ]
+  ruleSets: lampRuleSets
 };
 const lampAvailability = {
   enable: lampConditionUid, disable: neverConditionUid
@@ -172,7 +169,7 @@ const lampVisibility = {
 };
 ```
 
-Persist the RuleSets and Condition in the owning Item’s local catalogues, retaining peer definitions. Put `lampAvailability` on the Line while preserving its inputs and outcomes. Put `lampVisibility` on each intended Production binding while retaining its UID, Line reference and duration.
+Persist only the Condition, including its embedded RuleSets, in the owning Item’s local Conditions array, retaining peer definitions. Put `lampAvailability` on the Line while preserving its inputs and outcomes. Put `lampVisibility` on each intended Production binding while retaining its UID, Line reference and duration.
 
 Outcome sets and individual Outcomes require named `enable`/`disable` Condition references, with availability `enable && !disable`. Set gates run before weighted selection; leaf gates run after the roll succeeds. A rejected leaf is discarded without rerolling. All gates use the operation's pinned Runtime and captured origin. Lifetime and Interval have no inline rules or enable flags. Their candidate Lines carry the availability Conditions.
 

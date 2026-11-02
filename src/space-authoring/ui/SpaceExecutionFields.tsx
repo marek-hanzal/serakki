@@ -10,7 +10,6 @@ import { LineFields } from "~/production-authoring/ui/LineFields";
 import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import { ConditionFields } from "~/condition/ui/ConditionFields";
-import { RuleSetFields } from "~/ruleset/ui/RuleSetFields";
 import { ReactionFields } from "~/reaction/ui/ReactionFields";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -33,6 +32,7 @@ const DefinitionsCollection = <
 	values,
 	initialUid,
 	createFn,
+	duplicateFn,
 	onChangeFn,
 	children,
 }: {
@@ -40,6 +40,7 @@ const DefinitionsCollection = <
 	readonly values: readonly Row[];
 	readonly initialUid?: string;
 	readonly createFn: (uid: string) => Row;
+	readonly duplicateFn?: (value: Row) => Row;
 	readonly onChangeFn: (values: Row[]) => void;
 	readonly children: (value: Row, index: number) => ReactNode;
 }) => (
@@ -70,7 +71,7 @@ const DefinitionsCollection = <
 			onChangeFn([
 				...values.slice(0, index + 1),
 				{
-					...structuredClone(values[index]),
+					...(duplicateFn?.(values[index]) ?? structuredClone(values[index])),
 					uid: RendererRuntime.runSync(
 						Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 					),
@@ -137,46 +138,19 @@ export const SpaceExecutionFields = ({
 				)}
 			</DefinitionsCollection>
 		))
-		.with("rulesets", () => (
-			<DefinitionsCollection
-				label="RuleSets"
-				values={value.ruleSets}
-				initialUid={selection.ruleSetUid}
-				createFn={(uid) => ({
-					uid,
-					title: "",
-					rules: [],
-				})}
-				onChangeFn={(ruleSets) =>
-					onChangeFn({
-						...value,
-						ruleSets,
-					})
-				}
-			>
-				{(ruleSet, index) => (
-					<RuleSetFields
-						value={ruleSet}
-						validationIssues={readStudioFormValidationIssuesFn(issues, [
-							"ruleSets",
-							index,
-						])}
-						onChangeFn={(next) =>
-							onChangeFn({
-								...value,
-								ruleSets: value.ruleSets.map((set, position) =>
-									position === index ? next : set,
-								),
-							})
-						}
-					/>
-				)}
-			</DefinitionsCollection>
-		))
 		.with("conditions", () => (
 			<DefinitionsCollection
 				label="Conditions"
 				values={value.conditions}
+				duplicateFn={(condition) => ({
+					...structuredClone(condition),
+					ruleSets: condition.ruleSets.map((group) => ({
+						...structuredClone(group),
+						uid: RendererRuntime.runSync(
+							Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+						),
+					})),
+				})}
 				initialUid={selection.conditionUid}
 				createFn={(uid) => ({
 					uid,
@@ -193,7 +167,7 @@ export const SpaceExecutionFields = ({
 				{(condition, index) => (
 					<ConditionFields
 						value={condition}
-						ruleSets={value.ruleSets}
+						ruleSetUid={selection.ruleSetUid}
 						validationIssues={readStudioFormValidationIssuesFn(issues, [
 							"conditions",
 							index,

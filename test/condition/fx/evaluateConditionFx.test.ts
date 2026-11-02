@@ -77,20 +77,23 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 			...water,
 			...logicDefinitions,
 			uid: "water",
-			ruleSets: logicDefinitions.ruleSets.map((ruleSet) =>
-				ruleSet.uid === "pass"
-					? RuleSetSchema.parse({
-							...ruleSet,
-							rules: [
-								{
-									type: "constant",
-									value: false,
-									not: false,
-								},
-							],
-						})
-					: ruleSet,
-			),
+			conditions: logicDefinitions.conditions.map((condition) => ({
+				...condition,
+				ruleSets: condition.ruleSets.map((ruleSet) =>
+					ruleSet.uid === "pass"
+						? RuleSetSchema.parse({
+								...ruleSet,
+								rules: [
+									{
+										type: "constant",
+										value: false,
+										not: false,
+									},
+								],
+							})
+						: ruleSet,
+				),
+			})),
 		},
 	];
 	const scoped = {
@@ -218,16 +221,6 @@ it("rejects missing context and references in later alternatives even when the f
 		},
 		{
 			props: {
-				conditionUid: "preflight",
-				definitions: {
-					...logicDefinitions,
-					ruleSets: logicDefinitions.ruleSets.filter(({ uid }) => uid !== "world"),
-				},
-			},
-			config: logicConfig,
-		},
-		{
-			props: {
 				definitions: logicDefinitions,
 				conditionUid: "preflight",
 				origin,
@@ -285,11 +278,6 @@ it("rejects missing context and references in later alternatives even when the f
 			reason: "missing-origin",
 			ruleSetUid: "world",
 			ruleIndex: 1,
-		},
-		{
-			_tag: "ConditionEvaluationError",
-			reason: "missing-ruleset",
-			ruleSetUid: "world",
 		},
 		{
 			_tag: "ItemNotFoundError",

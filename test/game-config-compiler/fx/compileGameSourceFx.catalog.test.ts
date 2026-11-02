@@ -20,50 +20,45 @@ describe("compiled Item catalog admission", () => {
 		const owner = {
 			...createSimpleItem("water"),
 			uid: "owner",
-			ruleSets: [
-				{
-					uid: "missing-water",
-					title: "Missing water",
-					rules: [
-						{
-							type: "exists",
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-								distance: "any",
-							},
-							not: true,
-							hintTrue: "Bring water.",
-							hintFalse: "Water is ready.",
-						},
-						{
-							type: "illumination",
-							min: 0.15,
-							max: 2.5,
-							not: false,
-							hintTrue: "Enough light.",
-							hintFalse: "Bring a lamp closer.",
-						},
-						{
-							type: "time",
-							min: 1320,
-							max: 300,
-							not: true,
-							hintTrue: "The world is asleep.",
-							hintFalse: "Daylight has returned.",
-						},
-					],
-				},
-			],
 			conditions: [
 				{
 					uid: "water-ready",
 					title: "Water ready",
 					ruleSets: [
 						{
-							ruleSetUid: "missing-water",
+							uid: "missing-water",
+							title: "Missing water",
+							rules: [
+								{
+									type: "exists",
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+										distance: "any",
+									},
+									not: true,
+									hintTrue: "Bring water.",
+									hintFalse: "Water is ready.",
+								},
+								{
+									type: "illumination",
+									min: 0.15,
+									max: 2.5,
+									not: false,
+									hintTrue: "Enough light.",
+									hintFalse: "Bring a lamp closer.",
+								},
+								{
+									type: "time",
+									min: 1320,
+									max: 300,
+									not: true,
+									hintTrue: "The world is asleep.",
+									hintFalse: "Daylight has returned.",
+								},
+							],
 							not: true,
 						},
 					],
@@ -112,7 +107,6 @@ describe("compiled Item catalog admission", () => {
 		});
 		const compilation = await Effect.runPromise(compileGameSourceFx(source));
 		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
-		expect(config.items.owner.ruleSets).toEqual(owner.ruleSets);
 		expect(config.items.owner.conditions).toEqual(owner.conditions);
 		expect(config.items.owner.production?.lines[0].influences).toEqual(
 			owner.production.lines[0].influences,

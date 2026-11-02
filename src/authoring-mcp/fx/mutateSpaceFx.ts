@@ -192,7 +192,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 					board: input.board,
 					mask: input.mask,
 					origin: input.origin,
-					ruleSets: input.ruleSets,
 					conditions: input.conditions,
 					lines: input.lines,
 					reactions: input.reactions,

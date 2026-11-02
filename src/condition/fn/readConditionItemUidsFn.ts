@@ -6,15 +6,14 @@ import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 /** Ordered authored Rule references for preview and search; no runtime facts are evaluated. */
 export const readConditionItemUidsFn = (
 	conditionUids: readonly IdSchema.Type[],
-	catalog: Pick<ItemSchema.Type, "conditions" | "ruleSets">,
+	catalog: Pick<ItemSchema.Type, "conditions">,
 	items: readonly ItemSchema.Type[],
 ): ReadonlyArray<IdSchema.Type> => {
 	const itemUids = new Set<IdSchema.Type>();
 	for (const conditionUid of new Set(conditionUids)) {
 		const condition = catalog.conditions.find(({ uid }) => uid === conditionUid);
-		for (const reference of condition?.ruleSets ?? []) {
-			const ruleSet = catalog.ruleSets.find(({ uid }) => uid === reference.ruleSetUid);
-			for (const rule of ruleSet?.rules ?? [])
+		for (const ruleSet of condition?.ruleSets ?? []) {
+			for (const rule of ruleSet.rules)
 				match(rule)
 					.with(
 						{

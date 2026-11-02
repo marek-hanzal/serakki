@@ -12,14 +12,13 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 
 /** The Item form owns the collection; switching sections keeps the same draft. */
 export const ConditionsSection = () => {
-	const { form, conditionUid } = useFormSession();
+	const { form, conditionUid, ruleSetUid } = useFormSession();
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const values = ownerItem.conditions;
 	const issues = useFormValidationIssues(values);
 	const focusRequest = useFormValidationFocus(values);
 	const freshUidFn = () =>
 		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
 	return (
 		<form.AppField
 			name="conditions"
@@ -53,6 +52,10 @@ export const ConditionsSection = () => {
 						field.insertValue(index + 1, {
 							...structuredClone(values[index]),
 							uid: freshUidFn(),
+							ruleSets: values[index].ruleSets.map((group) => ({
+								...structuredClone(group),
+								uid: freshUidFn(),
+							})),
 						})
 					}
 					onMoveFn={(from, to) => field.moveValue(from, to)}
@@ -61,11 +64,11 @@ export const ConditionsSection = () => {
 					{(index) => (
 						<ConditionFields
 							ownerItem={ownerItem}
+							ruleSetUid={ruleSetUid}
 							value={values[index]}
 							validationIssues={readStudioFormValidationIssuesFn(issues, [
 								index,
 							])}
-							ruleSets={ruleSets}
 							onChangeFn={(replacement) =>
 								field.handleChange((current) =>
 									current.map((value, currentIndex) =>

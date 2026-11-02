@@ -233,23 +233,6 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 						enable: "condition:fixture:materialAutofillQuery:0:enable",
 					},
 				],
-				ruleSets: [
-					...constantConditions.ruleSets,
-					{
-						uid: "ruleset:fixture:materialAutofillQuery:0:enable",
-						title: "enable gate",
-						rules: [
-							{
-								type: "exists",
-								query: {
-									distance: "spaces",
-									selector,
-								},
-								not: false,
-							},
-						],
-					},
-				],
 				conditions: [
 					...constantConditions.conditions,
 					{
@@ -257,7 +240,18 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 						title: "enable gate",
 						ruleSets: [
 							{
-								ruleSetUid: "ruleset:fixture:materialAutofillQuery:0:enable",
+								uid: "ruleset:fixture:materialAutofillQuery:0:enable",
+								title: "enable gate",
+								rules: [
+									{
+										type: "exists",
+										query: {
+											distance: "spaces",
+											selector,
+										},
+										not: false,
+									},
+								],
 								not: false,
 							},
 						],

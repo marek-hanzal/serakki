@@ -13,7 +13,7 @@ import { LineConditionFields } from "~/production-line/constant/LineConditionFie
 export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Interaction,
 	config: GameConfig,
-	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets"> & {
+	logic: Pick<ItemSchema.Type, "conditions"> & {
 		readonly lines?: readonly ProductionDraft.Line[];
 	},
 	items: GameConfig["itemById"] = config.itemById,
@@ -95,25 +95,21 @@ export const readCapabilityRelatedTermsFn = (
 	const spaceTerms = logic.conditions
 		.filter(({ uid }) => conditionUids.has(uid))
 		.flatMap(({ ruleSets }) =>
-			ruleSets.flatMap(({ ruleSetUid }) =>
-				logic.ruleSets
-					.filter(({ uid }) => uid === ruleSetUid)
-					.flatMap(({ rules }) =>
-						rules.flatMap((rule) =>
-							match(rule)
-								.with(
-									{
-										type: "in-space",
-									},
-									({ spaceUid }) => [
-										spaceUid,
-										config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
-											spaceUid,
-									],
-								)
-								.otherwise(() => []),
-						),
-					),
+			ruleSets.flatMap(({ rules }) =>
+				rules.flatMap((rule) =>
+					match(rule)
+						.with(
+							{
+								type: "in-space",
+							},
+							({ spaceUid }) => [
+								spaceUid,
+								config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
+									spaceUid,
+							],
+						)
+						.otherwise(() => []),
+				),
 			),
 		);
 	const ids = new Set([

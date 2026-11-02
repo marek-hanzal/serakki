@@ -90,6 +90,8 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 					path: [
 						"items",
 						P.string,
+						"conditions",
+						P.number,
 						"ruleSets",
 						...P.array(),
 					],
@@ -98,6 +100,8 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					path: [
 						"spaces",
+						P.number,
+						"conditions",
 						P.number,
 						"ruleSets",
 						...P.array(),

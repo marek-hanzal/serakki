@@ -120,24 +120,19 @@ const evaluateQueryFx = ({
 		conditionUid: "query",
 		definitions: {
 			uid: "source",
-			ruleSets: [
-				RuleSetSchema.parse({
-					uid: "query",
-					title: "Query",
-					rules: [
-						rule,
-					],
-				}),
-			],
 			conditions: [
 				{
 					uid: "query",
 					title: "Query",
 					ruleSets: [
-						{
-							ruleSetUid: "query",
+						RuleSetSchema.parse({
+							uid: "query",
+							title: "Query",
+							rules: [
+								rule,
+							],
 							not: false,
-						},
+						}),
 					],
 				},
 			],

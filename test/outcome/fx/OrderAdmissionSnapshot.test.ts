@@ -21,29 +21,27 @@ import {
 
 it("pins target Conditions while queue affordability reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
 	const config = configFn();
-	config.items.forge.ruleSets.push({
-		uid: "gate:coins",
-		title: "Start balance",
-		rules: [
-			{
-				type: "counter",
-				counterUid: "coins",
-				target: {
-					type: "self",
-				},
-				min: 5,
-				minInclusive: true,
-				maxInclusive: true,
-				not: false,
-			},
-		],
-	});
+
 	config.items.forge.conditions.push({
 		uid: "condition:coins",
 		title: "Can receive",
 		ruleSets: [
 			{
-				ruleSetUid: "gate:coins",
+				uid: "gate:coins",
+				title: "Start balance",
+				rules: [
+					{
+						type: "counter",
+						counterUid: "coins",
+						target: {
+							type: "self",
+						},
+						min: 5,
+						minInclusive: true,
+						maxInclusive: true,
+						not: false,
+					},
+				],
 				not: false,
 			},
 		],
@@ -104,7 +102,8 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 	expect(result.canonical).toBe(result.before);
 
 	const nestedConfig = structuredClone(config);
-	nestedConfig.items.forge.ruleSets
+	nestedConfig.items.forge.conditions
+		.flatMap(({ ruleSets }) => ruleSets)
 		.find(({ uid }) => uid === "gate:coins")!
 		.rules.push({
 			type: "in-space",
