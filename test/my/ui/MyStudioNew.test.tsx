@@ -112,9 +112,10 @@ it("creates once, retries canceled Studio opening and retries only listing after
 			retry.click();
 			retry.click();
 		});
-		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe("/my/studio/new-workshop"),
-		);
+		await vi.waitFor(() => {
+			expect(fixture.router.state.status).toBe("idle");
+			expect(fixture.router.state.location.pathname).toBe("/my/studio/new-workshop");
+		});
 		await act(async () => {
 			await fixture.router.navigate({
 				to: "/my/studio/home",
@@ -122,8 +123,13 @@ it("creates once, retries canceled Studio opening and retries only listing after
 		});
 		expect(fixture.container.querySelector('[data-ui="StudioProjectOpen"]')).toBeNull();
 		fixture.control.listFails = false;
-		const refresh = fixture.container.querySelector('[data-action="refresh projects"]');
-		if (!(refresh instanceof HTMLButtonElement)) throw new Error("Refresh missing.");
+		// Router settlement can precede React's low-priority projection of control admission.
+		const refresh = await vi.waitFor(() => {
+			const button = fixture.container.querySelector('[data-action="refresh projects"]');
+			if (!(button instanceof HTMLButtonElement)) throw new Error("Refresh missing.");
+			expect(button.disabled).toBe(false);
+			return button;
+		});
 		await act(async () => refresh.click());
 		await vi.waitFor(() =>
 			expect(

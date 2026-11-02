@@ -3,15 +3,12 @@ import { Effect } from "effect";
 import { Combine } from "lucide-react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { InteractionDraftDefault } from "~/item-authoring/ui/InteractionDraftDefault";
 import { InteractionField } from "~/item-authoring/ui/InteractionField";
-import { InteractionOption } from "~/item-authoring/ui/InteractionOption";
+import { InteractionCollectionSelector } from "~/item-authoring/ui/InteractionCollectionSelector";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { Status } from "~/ui/ui/Status";
 
 /** Direction filters presentation; every edit still addresses the complete canonical collection. */
@@ -22,7 +19,7 @@ export const InteractionsSection = ({
 	readonly direction: InteractionSchema.Type["on"];
 	readonly onSelectedIndexChangeFn: (index: number | undefined) => void;
 }) => {
-	const { form, interactionIndex, project } = useFormSession();
+	const { form, interactionIndex } = useFormSession();
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const interactions = ownerItem.interactions ?? [];
 	const entries = interactions.flatMap((interaction, index) =>
@@ -37,7 +34,6 @@ export const InteractionsSection = ({
 	);
 	const invalidFocus = useFormValidationFocus(ownerItem.interactions);
 	const invalidIndex = entries.findIndex(({ index }) => index === invalidFocus?.index);
-	const label = direction === "apply" ? "Apply" : "Receive";
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -48,39 +44,15 @@ export const InteractionsSection = ({
 				mode="array"
 			>
 				{(field) => (
-					<StudioCollectionSelector
+					<InteractionCollectionSelector
 						key={direction}
-						count={entries.length}
+						direction={direction}
+						entries={entries}
+						item={ownerItem}
 						selectedIndex={Math.max(
 							0,
 							entries.findIndex(({ index }) => index === interactionIndex),
 						)}
-						itemLabelFn={(index) =>
-							`${label} ${index + 1} — ${readSelectorLabelFn({
-								selector: entries[index].interaction.selector,
-								items: project.config.itemById,
-							})}`
-						}
-						renderItemContentFn={(index, entryLabel) => (
-							<InteractionOption
-								label={entryLabel}
-								interaction={entries[index].interaction}
-								items={project.config.itemById}
-							/>
-						)}
-						itemSearchTermsFn={(index) => [
-							entries[index].interaction.uid,
-							entries[index].interaction.first,
-						]}
-						itemRelatedSearchTermsFn={(index) =>
-							readCapabilityRelatedTermsFn(
-								entries[index].interaction,
-								project.config,
-								ownerItem,
-							)
-						}
-						label={label}
-						navigationCard
 						onAddFn={() =>
 							form.setFieldValue("interactions", [
 								...interactions,
@@ -143,7 +115,7 @@ export const InteractionsSection = ({
 								}
 							/>
 						)}
-					</StudioCollectionSelector>
+					</InteractionCollectionSelector>
 				)}
 			</form.AppField>
 			{entries.length === 0 ? (
