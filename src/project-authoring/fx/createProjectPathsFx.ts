@@ -58,10 +58,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		gitignoreFile: path.join(root, ".gitignore"),
 		projectFile: path.join(root, GameProjectManifestFileName),
 		lockFile: path.join(root, "studio.lock"),
-		artwork,
-		image,
 		artworkFileFx: (resourceUid) => readResourceFileFx(artwork, resourceUid, ".avif"),
-		imageFileFx: (resourceUid) => readResourceFileFx(image, resourceUid, ".avif"),
 		resourcePackFileFx: ({ uid, type }) =>
 			readResourceFileFx(type === "artwork" ? artwork : image, uid, ".pack.avif"),
 		resourceFileFx,

@@ -8,10 +8,7 @@ export interface ProjectPaths {
 	readonly gitignoreFile: string;
 	readonly projectFile: string;
 	readonly lockFile: string;
-	readonly artwork: string;
-	readonly image: string;
 	readonly artworkFileFx: (resourceUid: string) => Effect.Effect<string, Error, never>;
-	readonly imageFileFx: (resourceUid: string) => Effect.Effect<string, Error, never>;
 	readonly resourcePackFileFx: (props: {
 		readonly uid: string;
 		readonly type: "artwork" | "image";
