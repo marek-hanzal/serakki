@@ -7,7 +7,7 @@ export const IntervalSchema = z
 	.object({
 		intervalMs: TimeSchema.min(100),
 		lines: LineReferencesSchema.default([]).describe(
-			"Local Line definitions eligible at each pulse. Item timers require input-free Lines; Space timers may pay immediate Board inputs.",
+			"Local Line definitions eligible at each pulse. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
 		),
 	})
 	.strict()

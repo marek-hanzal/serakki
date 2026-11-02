@@ -1,14 +1,17 @@
-import { Effect } from "effect";
+import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
+import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
+import { Effect, Random } from "effect";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
+import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
+import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
+import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
-/** One pulse attempts once; rejection retains observed unlocks but no payments or Outcomes. */
+/** One readiness pass settles inputs and Outcomes atomically; rejection retains observed unlocks. */
 export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	item,
 	type,
@@ -22,6 +25,16 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;
 }) {
+	const unlocks = yield* LineSelectionUnlocksFx;
+	const rejectedFx = unlocks.reapplyFx(runtime).pipe(
+		Effect.map(
+			(runtime) =>
+				({
+					runtime,
+					facts: [],
+				}) satisfies RuntimeFactResult,
+		),
+	);
 	const selected = yield* selectItemLineFx({
 		item,
 		type,
@@ -29,37 +42,68 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 		runtime,
 		randomSeed,
 	});
-	if (selected.line === undefined)
-		return {
+	if (selected.line === undefined) return yield* rejectedFx;
+	const { line, pool, input, executionUid } = selected;
+	return yield* Effect.gen(function* () {
+		const outcome =
+			line.outcome === undefined
+				? undefined
+				: yield* resolveOutcomeTableFx({
+						definitions: item.item,
+						ownerItemId: item.id,
+						subject: item,
+						origin,
+						contextRuntime: selected.runtime,
+						outcome: line.outcome,
+						selection: {
+							pool,
+							lineUid: line.uid,
+						},
+					});
+		const paid = yield* applyImmediateLineInputsFx({
+			lines: [
+				{
+					input,
+					executionUid,
+					ownerItemId: item.id,
+				},
+			],
 			runtime: selected.runtime,
-			facts: [],
+		});
+		if (outcome === undefined) return paid;
+		const applied = yield* applyOutcomeTableFx({
+			outcome,
+			runtime: paid.runtime,
+		});
+		if (applied.type === "block") return yield* rejectedFx;
+		return {
+			runtime: applied.runtime,
+			facts: [
+				...paid.facts,
+				...(applied.effects.length === 0
+					? []
+					: [
+							{
+								type: "outcome:applied" as const,
+								originItemId: item.id,
+								effects: applied.effects,
+							},
+						]),
+			],
 		} satisfies RuntimeFactResult;
-	const { line, pool } = selected;
-	const applied = yield* attemptImmediateLineFx({
-		definitions: item.item,
-		subjectItemId: item.id,
-		subject: item,
-		origin,
-		runtime: selected.runtime,
-		selectionPool: pool,
-		candidates: [
-			{
-				line,
-				weight: 1,
-				executionUid: readItemLineUseUidFn({
-					type,
-					uid: line.uid,
-				}),
-			},
-		],
-		// Selection uses its own seeded draw; Outcomes retain their independent stream.
-		randomSeed: JSON.stringify([
-			"timer-outcome",
-			randomSeed,
-		]),
-	});
-	return {
-		runtime: applied.runtime,
-		facts: applied.facts,
-	} satisfies RuntimeFactResult;
+	}).pipe(
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(selected.runtime),
+		}),
+		Random.withSeed(
+			JSON.stringify([
+				"timer-outcome",
+				randomSeed,
+			]),
+		),
+		Effect.catchTags({
+			InputRunPlanInvalidError: () => rejectedFx,
+			JobOwnerBusyError: () => rejectedFx,
+		}),
+	);
 }, withLineSelectionUnlocksFx);

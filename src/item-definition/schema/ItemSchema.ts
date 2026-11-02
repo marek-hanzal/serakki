@@ -200,24 +200,6 @@ export const ItemSchema = z
 						"Lock requires a weighted Line pool. Production schedules a fixed Line and cannot use Lock.",
 				});
 		}
-		for (const consumer of [
-			"interval",
-			"lifetime",
-		] as const)
-			for (const [index, { lineUid }] of (item[consumer]?.lines ?? []).entries()) {
-				const line = item.lines.find(({ uid }) => uid === lineUid);
-				if (line === undefined || line.input.length === 0) continue;
-				context.addIssue({
-					code: "custom",
-					path: [
-						consumer,
-						"lines",
-						index,
-						"lineUid",
-					],
-					message: `Line ${line.title} requires inputs. Interval and Lifetime require input-free Lines.`,
-				});
-			}
 	})
 	.meta({
 		id: "ItemSchema",

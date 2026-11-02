@@ -41,7 +41,7 @@ For production, use read-only `line_status({ ownerItemId })` with an exact live 
 
 Status is one pinned current read, not a reservation or a prediction that placement/outcome settlement will succeed; every action rechecks admission. `autofill_input` targets one `ownerItemId`, `executionUid`, and `inputIndex`: it schedules ordinary delivery without enqueueing a Job. `withdraw_input` returns one buffered material Item by default (`amount: "all"` returns all), and also clears pending requests for that Production use. `clear_queue` removes pending requests for the owner, optionally narrowed by `executionUid` or exact `requestId`; active Jobs stay. `cancel_job` requires an exact active `jobId` and its `ownerItemId`; committed consumed material is not refunded. These four mutations require Manual mode. Use a later `tick` and snapshot to observe delivery or Job progress.
 
-Interval and Lifetime do not appear as Production requests or Jobs. Item timer candidate Lines are input-free; Space timer Lines can Consume direct Board materials and pay queried Counters immediately. Neither uses `autofill_input`, buffered material or delivery. Inspect the owner and resulting Items with `runtime_instances_json` or a focused Runtime snapshot after advancing time.
+Interval and Lifetime do not appear as Production requests or Jobs. Item and Space timer Lines can Consume direct Board materials, check Reserve presence and pay Counter costs immediately; Item timers also support exact Self Counter costs. Neither uses `autofill_input`, buffered material or delivery. Inspect the owner and resulting Items with `runtime_instances_json` or a focused Runtime snapshot after advancing time.
 
 ## Address one Production use
 

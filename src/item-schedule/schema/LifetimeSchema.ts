@@ -7,7 +7,7 @@ export const LifetimeSchema = z
 	.object({
 		durationMs: TimeSchema.min(100),
 		lines: LineReferencesSchema.default([]).describe(
-			"Local Line definitions eligible when this lifetime ends. Item timers require input-free Lines; Space timers may pay immediate Board inputs.",
+			"Local Line definitions eligible when this lifetime ends. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
 		),
 	})
 	.strict()

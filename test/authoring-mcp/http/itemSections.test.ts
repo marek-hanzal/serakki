@@ -407,7 +407,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				operation: "create",
 				section: "interval.lines",
 				value: {
-					lineUid: "line:forge:run",
+					lineUid: "missing-line",
 					weight: 1,
 				},
 			},

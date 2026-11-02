@@ -15,7 +15,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
-import { selectLineFx } from "~/production-line/fx/selectLineFx";
+import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { queryFx } from "~/item-query/fx/queryFx";
 
@@ -184,11 +184,12 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 				jobs: runtime.jobs,
 				runtime,
 			});
-			const selected = yield* selectLineFx({
+			const selected = yield* selectImmediateLineFx({
 				definitions: config.items.owner,
-				lines: runtime.items[0].item.lines.map((line) => ({
+				candidates: runtime.items[0].item.lines.map((line) => ({
 					line,
 					weight: 1,
+					executionUid: line.uid,
 				})),
 				subjectItemId: runtime.items[0].id,
 				origin: (yield* readItemPhysicalContextFx({
@@ -199,7 +200,7 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 				randomSeed: "eligibility-only",
 			});
 			return {
-				selected: selected?.uid,
+				selected: selected?.line.uid,
 				runnable,
 				batchRunnable: batch.get(runtime.jobs[0].id),
 				conditionCalls: vi.mocked(queryFx).mock.calls.length,

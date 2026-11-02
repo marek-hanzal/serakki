@@ -3434,7 +3434,7 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Local Line definitions eligible at each pulse. Item timers require input-free Lines; Space timers may pay immediate Board inputs.",
+					"description": "Local Line definitions eligible at each pulse. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
@@ -3459,7 +3459,7 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Local Line definitions eligible when this lifetime ends. Item timers require input-free Lines; Space timers may pay immediate Board inputs.",
+					"description": "Local Line definitions eligible when this lifetime ends. Item and Space timers select ready Lines and pay immediate Board inputs atomically.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},

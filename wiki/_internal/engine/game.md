@@ -252,7 +252,7 @@ Every activation captured at phase entry may attempt once, regardless of the ent
 
 Each pulse evaluates its referenced Lines against current availability and draws one eligible candidate by the `weight` on its Interval reference. Outcomes form one atomic attempt. An empty pool, unavailable Line or blocked Outcome consumes the pulse without partial changes, catch-up debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. Selection and Outcome draws use distinct random streams, so selection cannot predetermine a Chance roll. A later pulse is a new attempt.
 
-Item Interval and Lifetime reactions support input-free Lines. Binding a definition with Material or Counter inputs to either Item timer consumer is rejected at authoring/config admission. Space timers and Reactions may select direct Board materials and pay query-target Counter costs immediately; Production and Item Reactions retain their existing admission rules. Timers own no Job, request, delivery claim or material buffer.
+Item and Space Interval/Lifetime select Lines by current Conditions and input readiness, then pay immediate Material and Counter inputs atomically with Outcomes. Consume spends eligible direct Board materials; Reserve checks their presence without moving them. Item Self Counter costs address the exact timer Item, including during held Lifetime; Material queries use its physical origin. A Line without Outcomes still pays its admitted inputs. Production and Reactions retain their existing admission rules. Timers own no Job, request, delivery claim or material buffer.
 
 `interval.intervalMs` and `lifetime.durationMs` are each at least 100 ms. Missing Lifetime means no one-shot trigger; missing Interval means no pulses. Both clocks advance while the exact identity remains alive. Each referenced Line controls execution availability; an unavailable Line does not pause the timer. A fired Lifetime does not close Interval or Production admission.
 
@@ -403,7 +403,7 @@ A targetless Move chooses uniformly among legal neighboring empty cells and occu
 
 Each invocation advances at most one neighboring cell or attempts one canonical directional Apply/Receive contact. No matching contact rule, no legal route or a rejected selected interaction blocks the entire attempt; no alternate destination or rule is tried. A target without an interaction is approached and then waited beside. Empty movement preserves identity and state. Busy participants, full transport destinations and authored output rejection retain ordinary interaction admission and rollback.
 
-A blocked Move discards the owning attempt’s payments, world changes and all selection-lock mutations. A paid Job remains ready without charging again. No partial receipt survives rejection.
+A blocked Move discards the owning attempt’s payments, world changes and new Lock acquisitions. Observed unlocks still release their original acquisitions. A paid Job remains ready without charging again. No partial payment or Outcome effects survive rejection.
 
 Every admitted invocation reserves one outer random ticket. A tagged substream chooses a wandering step so local path choices do not shift later sibling draws. Dead, held and cascade-exhausted non-admissions draw nothing.
 

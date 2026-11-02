@@ -34,7 +34,7 @@ Place the Stove, fish and pan beside each other. Starting the job delivers the i
 | --- | --- |
 | **Production** | Delivers and holds materials before timed work. It can wait for missing materials. |
 | **Reaction / Apply / Receive** | Takes eligible materials directly from the Board; Reserve checks their presence in place. A blocked attempt spends nothing. |
-| **Item Interval / Lifetime** | Uses input-free Lines. |
+| **Item Interval / Lifetime** | Takes ready Board materials and pays Counter costs atomically with Outcomes. Missing inputs skip this event. |
 | **Space Interval / Lifetime** | Can use direct Board materials and query Counter costs. |
 
 **Close** includes diagonals. Material searches use available Board Items; a busy producer is not an ordinary spare ingredient. A Rule finding an Item is not proof that the same Item can be consumed now.

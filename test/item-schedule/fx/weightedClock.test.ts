@@ -1,6 +1,7 @@
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as ConditionGate from "~/condition/fx/evaluateConditionGateFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
@@ -36,6 +37,60 @@ const weightedLines = [
 ];
 
 describe("weighted Clock admission", () => {
+	it("evaluates the selected Item timer Line's gates once while settling its output", () => {
+		let evaluations = 0;
+		const evaluateFx = ConditionGate.evaluateConditionGateFx;
+		const spy = vi.spyOn(ConditionGate, "evaluateConditionGateFx").mockImplementation((props) =>
+			evaluateFx(props).pipe(
+				Effect.tap(() =>
+					Effect.sync(() => {
+						if (props.allow === "condition:clock:self") evaluations++;
+					}),
+				),
+			),
+		);
+		try {
+			Effect.runSync(
+				Effect.gen(function* () {
+					const owner = yield* spawnClockItemFx();
+					const result = yield* attemptItemTimerLineFx({
+						item: owner,
+						type: "interval",
+						origin: owner.location,
+						runtime: yield* readRuntimeFx(),
+						randomSeed: "single-gate-pulse",
+					});
+					expect(result.runtime.items.some(({ item }) => item.uid === "result")).toBe(
+						true,
+					);
+					expect(evaluations).toBe(1);
+				}).pipe(
+					useGameFx({
+						config: createClockConfig({
+							production: undefined,
+							interval: {
+								intervalMs: 100,
+								lines: [
+									{
+										lineUid: "light",
+										weight: 1,
+									},
+								],
+							},
+							lines: [
+								{
+									...weightedLines[0],
+									enable: "condition:clock:self",
+								},
+							],
+						}),
+					}),
+				),
+			);
+		} finally {
+			spy.mockRestore();
+		}
+	});
 	it("excludes failed gates and disable vetoes before selecting a timer Line", () => {
 		const selected = Effect.runSync(
 			Effect.gen(function* () {

@@ -12,7 +12,7 @@ A **Line** says what an action needs and what it does. The place you assign it d
 | **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
 | **Apply / Receive** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](interactions.md) |
 
-On **Items**, Interval and Lifetime use Lines without Inputs. Use Production, Reactions, or Apply / Receive rules when an Item action needs materials.
+On **Items** and **Spaces**, Interval and Lifetime can use Lines with Inputs. They take ready materials directly from the Board and pay Counter costs in the same attempt as their Outcomes, without a Job or delivery.
 
 ## Let the Space act
 

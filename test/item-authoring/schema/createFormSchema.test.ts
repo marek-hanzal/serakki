@@ -19,7 +19,7 @@ const readFormValues = (item: ItemSchema.Type): FormValues => ({
 });
 
 describe("createFormSchema", () => {
-	it("keeps a material recipe valid for Production but rejects its immediate timer binding at Save", () => {
+	it("admits a material recipe shared by Production and immediate timers at Save", () => {
 		const material = createSimpleItem("timber");
 		const producer = createProducerItem({
 			id: "sawmill",
@@ -62,18 +62,16 @@ describe("createFormSchema", () => {
 					},
 				],
 			},
-		});
-		expect(result.success).toBe(false);
-		if (result.success) return;
-		expect(result.error.issues).toContainEqual(
-			expect.objectContaining({
-				path: [
-					"interval",
-					"lines",
-					0,
-					"lineUid",
+			lifetime: {
+				durationMs: 1000,
+				lines: [
+					{
+						lineUid: "line:test",
+						weight: 1,
+					},
 				],
-			}),
-		);
+			},
+		});
+		expect(result.success).toBe(true);
 	});
 });

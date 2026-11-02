@@ -91,7 +91,7 @@ For dawn or a timed ending, place a Moon Item with finite Lifetime beside a succ
 
 Hint: Line Inputs, Item Outcomes, Jobs, Rules, Board Capacity
 
-Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, availability Conditions and outputs. Production bindings supply duration, Default and visibility, and their Jobs coordinate the work. Interval can independently perform input-free actions; it cannot collect physical ingredients or enqueue a material recipe. An authored dependency does not transport Items by itself, so plan where outputs land.
+Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, availability Conditions and outputs. Production bindings supply duration, Default and visibility, and their Jobs coordinate the work. Interval can independently consume ready Board ingredients and pay Counter costs atomically with Outcomes; it does not stage delivery or enqueue a material recipe. An authored dependency does not transport Items by itself, so plan where outputs land.
 
 ## Alternative Production Routes
 
