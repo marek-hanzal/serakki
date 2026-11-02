@@ -1,6 +1,7 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { Flame, Gauge, LockKeyhole } from "lucide-react";
 import { match } from "ts-pattern";
+import { useState } from "react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -15,6 +16,7 @@ import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCo
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
+import { useLineAuthoringItems } from "~/production-authoring/ui/useLineAuthoringItems";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
@@ -29,8 +31,21 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 	const project = useStudioProject();
 	const {
 		selfItem: ownerItem,
+		lineUid,
 		selection: { inputIndex },
 	} = useLineAuthoring();
+	const { selfSubjects } = useLineAuthoringItems();
+	// One preview namespace labels this Line's Self costs; it never enters saved targets.
+	const [selfPreview, setSelfPreviewFn] = useState<{
+		readonly ownerUid: string | undefined;
+		readonly lineUid: string | undefined;
+		readonly itemUid: string;
+	}>();
+	const inferredSelfItemUid = selfSubjects.length === 1 ? selfSubjects[0].uid : null;
+	const selfItemUid =
+		selfPreview?.ownerUid === ownerItem?.uid && selfPreview?.lineUid === lineUid
+			? (selfPreview?.itemUid ?? null)
+			: inferredSelfItemUid;
 	const validationIssues = useFormValidationIssues(value);
 	const issuesByInput = value.map((_input, index) =>
 		readStudioFormValidationIssuesFn(validationIssues, [
@@ -132,7 +147,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							(counter) =>
 								`Counter input ${index + 1} — ${
 									readCounterInputPresentationFn({
-										selfItemUid: null,
+										selfItemUid,
 										input: counter,
 										ownerItem,
 										items: project.config.itemById,
@@ -160,7 +175,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							},
 							(input) =>
 								readCounterInputPresentationFn({
-									selfItemUid: null,
+									selfItemUid,
 									input,
 									ownerItem,
 									items: project.config.itemById,
@@ -205,7 +220,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							},
 							(counter) => {
 								const presentation = readCounterInputPresentationFn({
-									selfItemUid: null,
+									selfItemUid,
 									input: counter,
 									ownerItem,
 									items: project.config.itemById,
@@ -264,6 +279,14 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								<CounterInputControl
 									input={input}
 									issues={issuesByInput[index]}
+									selfItemUid={selfItemUid}
+									onSelfItemUidChangeFn={(itemUid) =>
+										setSelfPreviewFn({
+											ownerUid: ownerItem?.uid,
+											lineUid,
+											itemUid,
+										})
+									}
 									onChangeFn={(next) => replaceAtFn(index, next)}
 								/>
 							),

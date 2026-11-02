@@ -11,10 +11,14 @@ import { Markdown } from "~/ui/ui/Markdown";
 export const CounterInputControl = ({
 	input,
 	issues = [],
+	selfItemUid,
+	onSelfItemUidChangeFn,
 	onChangeFn,
 }: {
 	readonly input: CounterInputSchema.Type;
 	readonly issues?: readonly StudioFormValidationIssue[];
+	readonly selfItemUid: string | null;
+	readonly onSelfItemUidChangeFn: (itemUid: string) => void;
 	readonly onChangeFn: (input: CounterInputSchema.Type) => void;
 }) => {
 	const { selfItem: ownerItem } = useLineAuthoring();
@@ -25,6 +29,8 @@ export const CounterInputControl = ({
 		>
 			<CounterTargetControl
 				ownerItem={ownerItem}
+				selfItemUid={selfItemUid}
+				onSelfItemUidChangeFn={onSelfItemUidChangeFn}
 				target={input.target}
 				counterUid={input.counterUid}
 				validationIssues={issues}

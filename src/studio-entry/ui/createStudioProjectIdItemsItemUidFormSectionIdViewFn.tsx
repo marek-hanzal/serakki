@@ -9,7 +9,9 @@ import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { TimerSection } from "~/item-authoring/ui/TimerSection";
-import { getRouteApi } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { useStudioCatalogNavigation } from "~/studio-entry/ui/useStudioCatalogNavigation";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
 import { GroupsSection } from "~/item-authoring/ui/GroupsSection";
@@ -26,7 +28,23 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 	) => {
 		return {
 			component: () => {
-				const { sectionId } = getRouteApi(routeId).useParams();
+				const { projectId, itemUid, sectionId } = getRouteApi(routeId).useParams();
+				const router = useRouter();
+				const routeParams = useMemo(
+					() => ({
+						itemUid,
+						sectionId,
+					}),
+					[
+						itemUid,
+						sectionId,
+					],
+				);
+				const navigation = useStudioCatalogNavigation({
+					routeId,
+					projectId,
+					routeParams,
+				});
 				const section = readSectionIdFn(sectionId, "form");
 				return match(section)
 					.with("identity", () => {
@@ -37,9 +55,22 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					})
 					.with("lighting", () => <LightingSection />)
 					.with("groups", () => <GroupsSection />)
-					.with("interactions", () => {
-						return <InteractionsSection />;
-					})
+					.with("apply", "receive", (direction) => (
+						<InteractionsSection
+							direction={direction}
+							onSelectedIndexChangeFn={(interaction) =>
+								navigation.replaceFn(() =>
+									router.buildLocation({
+										from: routeId,
+										search: (current) => ({
+											...current,
+											interaction,
+										}),
+									}),
+								)
+							}
+						/>
+					))
 					.with("lifetime", () => {
 						return <TimerSection kind="lifetime" />;
 					})

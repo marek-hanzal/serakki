@@ -12,9 +12,11 @@ const Probe = () => {
 	const { itemUid, sectionId } = useParams({
 		strict: false,
 	});
+	const initialItem = p.config.itemById.get(itemUid ?? "water");
+	if (initialItem === undefined) throw new Error("Missing Item.");
 	current = useItemFormNavigation({
 		projectId: p.projectId,
-		itemUid: itemUid ?? "water",
+		item: initialItem,
 		isNew: false,
 		sectionId: sectionId === "production" ? "production" : "identity",
 	});

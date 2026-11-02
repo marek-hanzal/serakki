@@ -46,7 +46,6 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				counters: [
 					{
 						uid: "energy",
-						name: "energy",
 						title: "Energy",
 						initial: 5,
 						min: 0,

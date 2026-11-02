@@ -134,7 +134,6 @@ export const config = GameConfigSchema.parse({
 			counters: [
 				{
 					uid: "energy",
-					name: "energy",
 					title: "Energy",
 					initial: 2,
 					min: 0,

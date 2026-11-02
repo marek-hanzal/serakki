@@ -45,7 +45,6 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	const created = {
 		...counter,
 		uid: "new",
-		name: "new",
 	};
 	const response = await callFn([
 		{

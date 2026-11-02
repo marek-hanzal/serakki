@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -14,11 +15,15 @@ import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { Markdown } from "~/ui/ui/Markdown";
 
 export const InteractionDetail = ({
+	direction,
 	index,
+	position,
 	item,
 	interaction,
 }: {
+	readonly direction: InteractionSchema.Type["on"];
 	readonly index: number;
+	readonly position: number;
 	readonly item: ItemSchema.Type;
 	readonly interaction: InteractionSchema.Type;
 }) => {
@@ -29,19 +34,19 @@ export const InteractionDetail = ({
 	return (
 		<StudioRootCard dataUi="StudioItemInteractionDetailCard">
 			<ButtonLink
-				data-action="edit interaction rule"
+				data-action={`edit ${direction} rule`}
 				from={studioEntry}
 				to="./items/$itemUid/form/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: item.uid,
-					sectionId: "interactions",
+					sectionId: direction,
 				}}
 				search={{
 					interaction: index,
 				}}
 			>
-				{interaction.on === "apply" ? "Apply" : "Receive"} {index + 1}
+				{direction === "apply" ? "Apply" : "Receive"} {position + 1}
 				<ArrowUpRight className="size-4" />
 			</ButtonLink>
 			<DetailFacts>
@@ -50,7 +55,7 @@ export const InteractionDetail = ({
 					value={
 						<SelectorDetail
 							selector={interaction.selector}
-							eyebrow={interaction.on === "apply" ? "Apply to" : "Receive from"}
+							eyebrow={direction === "apply" ? "Apply to" : "Receive from"}
 						/>
 					}
 				/>
@@ -60,7 +65,7 @@ export const InteractionDetail = ({
 				/>
 			</DetailFacts>
 			<StudioChoiceControl
-				label="Branch"
+				label="Lines"
 				value={branch}
 				options={[
 					{
@@ -74,23 +79,21 @@ export const InteractionDetail = ({
 				]}
 				onChangeFn={setBranchFn}
 			/>
-			<Markdown>
-				{branch === "dragged"
-					? "Self is the exact dragged Item at its original Condition origin."
-					: "Self is the exact receiving Item. Local Lines and Conditions belong to this interaction's author."}
-			</Markdown>
-			{references === undefined ? (
-				<Markdown>Neutral success. This branch makes no change.</Markdown>
-			) : (
-				<LineReferencesDetail
-					item={item}
-					value={references}
-					interactionUse={{
-						sourceUid: interaction.uid,
-						interactionBranch: branch === "dragged" ? "dragged" : "target",
-					}}
-				/>
-			)}
+			{match(references)
+				.with(undefined, () => <Markdown>No Lines configured.</Markdown>)
+				.with([], () => (
+					<Markdown>Empty Lines pool. This interaction will reject.</Markdown>
+				))
+				.otherwise((references) => (
+					<LineReferencesDetail
+						item={item}
+						value={references}
+						interactionUse={{
+							sourceUid: interaction.uid,
+							interactionBranch: branch === "dragged" ? "dragged" : "target",
+						}}
+					/>
+				))}
 		</StudioRootCard>
 	);
 };

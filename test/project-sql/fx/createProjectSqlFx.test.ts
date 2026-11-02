@@ -37,7 +37,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				counters: [
 					{
 						uid: "energy",
-						name: "energy",
 						title: "Energy A",
 						initial: 2,
 						min: 0,
@@ -157,7 +156,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				counters: [
 					{
 						uid: "energy",
-						name: "energy",
 						title: "Energy B",
 						initial: -1,
 						max: 5,

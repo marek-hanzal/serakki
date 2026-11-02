@@ -286,7 +286,6 @@ describe("Move profile ownership and atomic selection", () => {
 		source.counters = [
 			{
 				uid: "mode",
-				name: "mode",
 				title: "Mode",
 				initial: 0,
 				min: 0,

@@ -10,7 +10,6 @@ import { useStudioSelectController } from "./useStudioSelectController";
 interface StudioSelectProps<Value extends string> extends useStudioSelectController.Props<Value> {
 	readonly label: string;
 	readonly actionLabel?: string;
-	readonly disabled?: boolean;
 	readonly invalid?: boolean;
 	readonly size?: "compact" | "control" | "large";
 }
@@ -29,6 +28,7 @@ export const StudioSelect = <Value extends string>({
 	const {
 		open,
 		selectedOption,
+		activeValue,
 		floatingStyles,
 		portalRoot,
 		referenceRefFn,
@@ -36,7 +36,11 @@ export const StudioSelect = <Value extends string>({
 		getReferencePropsFn,
 		getFloatingPropsFn,
 		chooseFn,
+		hoverOptionFn,
+		keyDownFn,
+		blurFn,
 	} = useStudioSelectController({
+		disabled,
 		value,
 		options,
 		onChangeFn,
@@ -51,7 +55,10 @@ export const StudioSelect = <Value extends string>({
 				ref={referenceRefFn}
 				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-studio-background)] px-4 text-sm shadow-none data-[ui-invalid=true]:border-control-invalid data-[ui-size=compact]:h-9 data-[ui-size=compact]:min-h-9 data-[ui-size=compact]:py-1 data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
 				title={label}
-				{...getReferencePropsFn()}
+				{...getReferencePropsFn({
+					onKeyDown: keyDownFn,
+					onBlur: blurFn,
+				})}
 				{...readDataUiFn({
 					dataUi: "StudioSelectTrigger",
 					state: {
@@ -73,7 +80,7 @@ export const StudioSelect = <Value extends string>({
 				)}
 				<ChevronDown className="size-4 shrink-0 text-muted" />
 			</Button>
-			{open ? (
+			{open && !disabled ? (
 				<FloatingPortal root={portalRoot}>
 					<div
 						ref={menuRefFn}
@@ -87,15 +94,19 @@ export const StudioSelect = <Value extends string>({
 							return (
 								<button
 									data-action={`select ${actionLabel.toLowerCase()} ${option.value}`}
-									className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold data-[ui-selected=false]:enabled:hover:bg-menu-hover data-[ui-selected=true]:enabled:hover:bg-menu-selected-hover disabled:cursor-not-allowed disabled:opacity-50 data-[ui-selected=false]:text-foreground data-[ui-selected=true]:bg-selection data-[ui-selected=true]:text-accent"
+									className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold data-[ui-selected=false]:enabled:hover:bg-menu-hover data-[ui-selected=false]:data-[ui-active=true]:bg-menu-hover data-[ui-selected=true]:enabled:hover:bg-menu-selected-hover disabled:cursor-not-allowed disabled:opacity-50 data-[ui-selected=false]:text-foreground data-[ui-selected=true]:bg-selection data-[ui-selected=true]:text-accent"
 									disabled={disabled || option.disabled}
 									key={option.value}
 									onClick={() => chooseFn(option.value)}
+									onMouseDown={(event) => event.preventDefault()}
+									onMouseEnter={() => hoverOptionFn(option.value)}
 									type="button"
+									tabIndex={-1}
 									{...readDataUiFn({
 										dataUi: "StudioSelectOption",
 										state: {
 											selected: option.value === value,
+											active: option.value === activeValue,
 										},
 									})}
 								>

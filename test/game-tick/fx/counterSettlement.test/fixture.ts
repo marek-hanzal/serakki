@@ -16,7 +16,6 @@ const influencedItemFn = (
 	counters: [
 		{
 			uid: "energy",
-			name: "energy",
 			title: "Energy",
 			min: 0,
 			max: 10,

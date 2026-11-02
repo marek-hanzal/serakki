@@ -42,7 +42,6 @@ const counterChangeFn = (
 const ownerCounters = [
 	{
 		uid: "charge",
-		name: "charge",
 		title: "Charge",
 		initial: 8,
 		min: 0,

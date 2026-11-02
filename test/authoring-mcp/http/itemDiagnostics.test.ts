@@ -34,7 +34,6 @@ it("returns only the shared text report without mutation, pins pages and refresh
 						counters: [
 							{
 								uid: "energy",
-								name: "energy",
 								title: "Energy",
 								min: 0,
 								max: 10,

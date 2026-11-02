@@ -4,7 +4,7 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
@@ -184,12 +184,35 @@ export const readOutcomePresentationFn = ({
 					)
 					.exhaustive();
 				const amount = Number.isFinite(value.amount) ? String(value.amount) : "—";
-				const label = `${counter?.title || counter?.name || value.counterUid || "Counter"} ${value.operation === "add" ? "+" : "−"}${amount}`;
+				const counterLabel = match({
+					counter,
+					selectedItem,
+					counterUid: value.counterUid,
+				})
+					.with(
+						{
+							counter: P.not(undefined),
+						},
+						({ counter }) => counter.title || "Unnamed Counter",
+					)
+					.with(
+						{
+							counterUid: "",
+						},
+						() => "Choose a Counter",
+					)
+					.with(
+						{
+							selectedItem: undefined,
+						},
+						() => "Unresolved Counter",
+					)
+					.otherwise(() => "Missing Counter");
+				const label = `${counterLabel} ${value.operation === "add" ? "+" : "−"}${amount}`;
 				return {
 					label,
 					searchTerms: [
 						value.counterUid,
-						counter?.name ?? "",
 						counter?.title ?? "",
 						value.operation,
 						target,

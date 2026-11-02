@@ -30,7 +30,6 @@ it("cancels exact active work without refunding consumed material or cancelling 
 				counters: [
 					{
 						uid: "energy",
-						name: "energy",
 						title: "Energy",
 						initial: 2,
 						min: 0,

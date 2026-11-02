@@ -10,8 +10,9 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 const CapabilityHelp = {
 	production:
 		"Removes this Item's Production settings and bindings. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Production.",
-	interactions:
-		"Removes this Item’s Apply and Receive rules while preserving local Lines. Save keeps the removal; Discard restores the saved rules.",
+	apply: "Removes this Item’s Apply rules. Receive rules and local Lines stay unchanged. Save keeps the removal; Discard restores the saved rules.",
+	receive:
+		"Removes this Item’s Receive rules. Apply rules and local Lines stay unchanged. Save keeps the removal; Discard restores the saved rules.",
 	lifetime:
 		"Removes the Lifetime timer and its Line references. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Lifetime.",
 	interval:
@@ -27,7 +28,11 @@ export const ItemSectionDisableControl = ({
 	const { form, isSaving } = useFormSession();
 	const configured = useStore(form.store, ({ values }) =>
 		match(capability)
-			.with("interactions", () => (values.interactions?.length ?? 0) > 0)
+			.with(
+				"apply",
+				"receive",
+				(direction) => values.interactions?.some(({ on }) => on === direction) ?? false,
+			)
 			.otherwise((field) => values[field] !== undefined),
 	);
 	if (!configured) return null;
@@ -40,7 +45,15 @@ export const ItemSectionDisableControl = ({
 				disabled={isSaving}
 				onClick={() => {
 					match(capability)
-						.with("interactions", () => form.setFieldValue("interactions", undefined))
+						.with("apply", "receive", (direction) => {
+							const next = form.state.values.interactions?.filter(
+								({ on }) => on !== direction,
+							);
+							form.setFieldValue(
+								"interactions",
+								next?.length === 0 ? undefined : next,
+							);
+						})
 						.otherwise((field) => form.setFieldValue(field, undefined));
 				}}
 			>

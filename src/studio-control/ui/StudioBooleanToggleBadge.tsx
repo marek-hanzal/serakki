@@ -47,6 +47,7 @@ export const StudioBooleanToggleBadge = ({
 				<button
 					data-action={`show help for ${label.toLowerCase()}`}
 					type="button"
+					tabIndex={-1}
 					data-ui="StudioInfoTooltip"
 					className="grid size-8 min-h-0 min-w-0 shrink-0 cursor-help place-items-center rounded-full border-0 bg-transparent p-0 text-current hover:text-current"
 					onClick={(event) => {

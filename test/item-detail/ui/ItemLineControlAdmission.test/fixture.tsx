@@ -135,7 +135,6 @@ export const setup = async ({
 					counters: [
 						{
 							uid: "charge",
-							name: "charge",
 							title: "Charge",
 							initial: 20,
 							min: 0,

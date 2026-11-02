@@ -9,7 +9,8 @@ const sectionLabelById: Partial<Record<SectionId, string>> = {
 	production: "Production",
 	interval: "Interval",
 	lifetime: "Lifetime",
-	interactions: "Apply / Receive",
+	apply: "Apply",
+	receive: "Receive",
 	rulesets: "RuleSets",
 };
 
@@ -117,7 +118,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					itemPath[0] === "interactions" && typeof itemPath[1] === "number"
 						? itemPath[1]
 						: undefined;
-				const sectionId = readSectionForPathFn(itemPath);
+				const sectionId = readSectionForPathFn(itemPath, item);
 				const ruleSet =
 					itemPath[0] === "ruleSets" && typeof itemPath[1] === "number"
 						? item.ruleSets[itemPath[1]]

@@ -160,7 +160,7 @@ CREATE TABLE moves AS SELECT i.uid AS owner_item_uid, m.key AS move_index,
  FROM items i,json_each(i.json,'$.moves') m;
 CREATE UNIQUE INDEX moves_owner_uid ON moves(owner_item_uid,uid);
 CREATE TABLE counters AS SELECT i.uid AS owner_item_uid, j.key AS counter_index,
- json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.name') AS name,
+ json_extract(j.value,'$.uid') AS uid,
  json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.initial') AS initial_value,
  json_extract(j.value,'$.min') AS minimum, json_extract(j.value,'$.max') AS maximum,
  json_array('items',i.uid,'counters',j.key) AS source_json, j.value AS json
@@ -230,7 +230,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 			"One Item-local Influence, keyed by (owner_item_uid,uid). condition_uid resolves to conditions using BOTH owner_item_uid and uid. Production and Counter Influence references use the same owner. json.modifier retains the compatible duration or Counter-bound change. No effective runtime value or limit is computed.",
 		moves: "One passive Item-local movement profile keyed by (owner_item_uid,uid). No target means Wander (NULL selector_type); explicit Any retains selector_type=any with NULL Item/group columns. Gates join conditions on owner_id='item:'||moves.owner_item_uid plus UID. A profile is neither an operation nor a scheduler. Weight is authored, with no evaluated Conditions, path, target instance or saved automatic lock. outcomes.move_uid binds through line_use_subjects.subject_item_uid, never the Line author.",
 		counters:
-			"One Item-local Counter definition, keyed by (owner_item_uid,uid). name is an editable technical label, never a value-transfer key; title is the English translatable player label. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
+			"One Item-local Counter definition, keyed by (owner_item_uid,uid). title stores its single English translatable Name, shared by Studio and player presentation. Names need not be unique and never transfer values; references use the immutable local UID. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
 		counter_influences:
 			"One ordered Counter-to-Influence reference, keyed by (owner_item_uid,counter_uid,influence_index). Join counters on owner_item_uid + counter_uid=uid and influences on the SAME owner_item_uid + influence_uid=uid. source_json keeps the exact occurrence. No conditions are evaluated.",
 		counter_rules:

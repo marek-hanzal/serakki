@@ -9,7 +9,6 @@ import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 
 export const counter = CounterSchema.parse({
 	uid: "energy",
-	name: "energy",
 	title: "Energy",
 	initial: 5,
 	min: 0,
@@ -56,7 +55,6 @@ export const setupFn = async () => {
 		{
 			...counter,
 			uid: "peer",
-			name: "peer",
 			title: "Peer",
 		},
 	];

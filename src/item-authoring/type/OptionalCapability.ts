@@ -1,1 +1,1 @@
-export type OptionalCapability = "interactions" | "lifetime" | "interval" | "production";
+export type OptionalCapability = "apply" | "receive" | "lifetime" | "interval" | "production";

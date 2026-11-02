@@ -193,7 +193,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				counters: [
 					{
 						uid: "seen",
-						name: "seen",
 						title: "Seen",
 						initial: 0,
 						min: 0,

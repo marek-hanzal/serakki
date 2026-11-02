@@ -151,9 +151,24 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					.with("production", () => {
 						return <ProductionDetail item={item} />;
 					})
-					.with("interactions", () => {
-						return <InteractionsCollectionDetail item={item} />;
-					})
+					.with("apply", "receive", (direction) => (
+						<InteractionsCollectionDetail
+							item={item}
+							direction={direction}
+							selectedIndex={search.interaction}
+							onSelectedIndexChangeFn={(interaction) =>
+								navigation.replaceFn(() =>
+									router.buildLocation({
+										from: routeId,
+										search: (current) => ({
+											...current,
+											interaction,
+										}),
+									}),
+								)
+							}
+						/>
+					))
 					.with("chain", () => {
 						return <ItemChain itemUid={item.uid} />;
 					})

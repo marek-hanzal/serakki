@@ -41,7 +41,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			enable: match(search.enable)
 				.returnType<OptionalCapability | undefined>()
 				.with(
-					P.union("interactions", "lifetime", "interval", "production"),
+					P.union("apply", "receive", "lifetime", "interval", "production"),
 					(value) => value,
 				)
 				.otherwise(() => undefined),

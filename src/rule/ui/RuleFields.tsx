@@ -250,7 +250,7 @@ const RulePredicateFields = ({
 	validationIssues,
 }: {
 	readonly value: RuleSchema.Type;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
@@ -592,7 +592,7 @@ export const RuleFields = ({
 	validationIssues = [],
 }: {
 	readonly value: RuleSchema.Type;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {

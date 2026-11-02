@@ -63,7 +63,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 					counters: [
 						{
 							uid: "energy",
-							name: "energy",
 							title: "Energy",
 							initial: 2,
 							max: 10,

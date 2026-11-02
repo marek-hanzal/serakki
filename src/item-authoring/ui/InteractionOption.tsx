@@ -15,9 +15,15 @@ export const InteractionOption = ({
 		label={label}
 		details={
 			<span className="text-xs text-subtle">
-				Dragged: {interaction.dragged?.length ?? 0} Lines · Target:{" "}
-				{interaction.receiver?.length ?? 0} Lines ·{" "}
-				{interaction.first === "dragged" ? "Dragged first" : "Target first"}
+				Dragged:{" "}
+				{interaction.dragged === undefined
+					? "Not configured"
+					: `${interaction.dragged.length} Lines`}{" "}
+				· Target:{" "}
+				{interaction.receiver === undefined
+					? "Not configured"
+					: `${interaction.receiver.length} Lines`}{" "}
+				· {interaction.first === "dragged" ? "Dragged first" : "Target first"}
 			</span>
 		}
 	>

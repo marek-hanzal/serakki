@@ -15,6 +15,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 		readonly reactionUid?: string;
 		readonly moveUid?: string;
 		readonly influenceUid?: string;
+		readonly interaction?: number;
 		readonly filter?: ItemConnectionFilterSchema.Type;
 	}
 	return createFileRoute(routeId)({
@@ -42,6 +43,12 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 			moveUid:
 				typeof search.moveUid === "string" && search.moveUid.length > 0
 					? search.moveUid
+					: undefined,
+			interaction:
+				typeof search.interaction === "number" &&
+				Number.isInteger(search.interaction) &&
+				search.interaction >= 0
+					? search.interaction
 					: undefined,
 			filter: ItemConnectionFilterSchema.options.find((filter) => filter === search.filter),
 		}),

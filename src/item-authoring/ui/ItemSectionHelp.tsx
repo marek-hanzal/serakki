@@ -9,6 +9,14 @@ import { Markdown } from "~/ui/ui/Markdown";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 
+const InteractionHelp = () => (
+	<Markdown>
+		{
+			"Open **Apply** to select a target, or **Receive** to select an incoming Item. Each page edits only its own rules. Both selectors offer **Item**, **Group** or **Any**.\n\nThe first matching Apply wins before the first matching Receive, in authored order. **Apply Any shadows every Receive**. A selected rule owns the attempt: unavailable Lines, failed Conditions, inputs or capacity never try another rule or Swap.\n\nUnder **Lines**, choose **Dragged Item** or **Target Item** and use **+** to add a local Line reference. Its trash removes that reference, keeping the Line definition. Removing the last reference retains an **empty pool**, which rejects the interaction. The trash beside the participant selector removes that participant’s entire configuration; an unconfigured participant makes no change.\n\nBoth participants use this author’s local Lines, RuleSets and Conditions. **Self** is the exact participant, not the definition author. Each participant checks Conditions around its original cell; ordinary Drop Self uses the captured target cell. **Run first** controls input claims and Outcome order. Both configured participants must succeed together; a blocked result never rerolls. Ordinary Outcomes determine every change.\n\n**Disable** removes only the current page’s rules. The other direction and local Line definitions stay unchanged. Changes start working after **Save**; **Discard** restores the saved configuration."
+		}
+	</Markdown>
+);
+
 /** Shares each item's page-level explanation between detail and authoring. */
 export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 	identity: {
@@ -107,15 +115,13 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			</Markdown>
 		),
 	},
-	interactions: {
-		title: "Apply / Receive",
-		content: (
-			<Markdown>
-				{
-					"**Apply** belongs to the dragged Item and selects its target. **Receive** belongs to the target and selects the incoming Item. Both use **Item**, **Group** or explicit **Any**.\n\nThe first matching Apply wins before the first matching Receive, in authored order. **Apply Any shadows every Receive**. Once selected, a rule owns the attempt: unavailable Lines, failed Conditions, inputs or capacity never try another rule or Swap. With no match, the caller keeps its ordinary behavior.\n\nBoth **Dragged Item** and **Target Item** branches reference this author's local Lines, RuleSets and Conditions. Self is the exact participant, not the definition author. Select which branch runs first; both configured branches must succeed atomically, while an absent branch is neutral. Ordinary Outcomes determine every change: nothing is implicitly removed, replaced or transferred. Changes start working after **Save**."
-				}
-			</Markdown>
-		),
+	apply: {
+		title: "Apply",
+		content: <InteractionHelp />,
+	},
+	receive: {
+		title: "Receive",
+		content: <InteractionHelp />,
 	},
 	lifetime: {
 		title: "Lifetime",

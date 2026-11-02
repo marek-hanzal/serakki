@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { CounterInputSchema } from "~/production-input/schema/CounterInputSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -11,7 +11,7 @@ export const readCounterInputPresentationFn = ({
 	selfItemUid = ownerItem?.uid,
 }: {
 	readonly input: CounterInputSchema.Type;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 	readonly selfItemUid?: string | null;
 	readonly items: GameConfig["itemById"];
 }) => {
@@ -40,7 +40,23 @@ export const readCounterInputPresentationFn = ({
 						: items.get(query.selector.itemUid);
 				return {
 					item,
-					payerLabel: `One matching ${items.get(query.selector.itemUid)?.title || "Item"}`,
+					payerLabel: match({
+						itemUid: query.selector.itemUid,
+						item,
+					})
+						.with(
+							{
+								itemUid: "",
+							},
+							() => "Choose an Item",
+						)
+						.with(
+							{
+								item: P.nonNullable,
+							},
+							({ item }) => `One matching ${item.title || "Unnamed Item"}`,
+						)
+						.otherwise(() => "Missing Item"),
 					terms: [
 						query.selector.itemUid,
 						query.distance,
@@ -51,7 +67,30 @@ export const readCounterInputPresentationFn = ({
 		)
 		.exhaustive();
 	const counter = target.item?.counters?.find(({ uid }) => uid === input.counterUid);
-	const counterLabel = counter?.title || counter?.name || input.counterUid || "Choose a Counter";
+	const counterLabel = match({
+		uid: input.counterUid,
+		item: target.item,
+		counter,
+	})
+		.with(
+			{
+				uid: "",
+			},
+			() => "Choose a Counter",
+		)
+		.with(
+			{
+				item: undefined,
+			},
+			() => "Unresolved Counter",
+		)
+		.with(
+			{
+				counter: P.nonNullable,
+			},
+			({ counter }) => counter.title || "Unnamed Counter",
+		)
+		.otherwise(() => "Missing Counter");
 	const costLabel = Number.isFinite(input.cost) ? String(input.cost) : "—";
 	return {
 		label: `${counterLabel} −${costLabel}`,
@@ -60,7 +99,6 @@ export const readCounterInputPresentationFn = ({
 		costLabel,
 		searchTerms: [
 			input.counterUid,
-			counter?.name ?? "",
 			counter?.title ?? "",
 			costLabel,
 			target.payerLabel,

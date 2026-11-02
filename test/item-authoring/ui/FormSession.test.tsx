@@ -26,6 +26,7 @@ import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
 
 import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
 import { LinesSection } from "~/item-authoring/ui/LinesSection";
+import { InteractionsSection } from "~/item-authoring/ui/InteractionsSection";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 
@@ -394,7 +395,11 @@ const render = async (
 	document.body.append(container);
 	const root = createRoot(container);
 	roots.push(root);
-	const renderSection = async (section: ReactNode, sectionId: SectionId = "identity") => {
+	const renderSection = async (
+		section: ReactNode,
+		sectionId: SectionId = "identity",
+		interactionIndex?: number,
+	) => {
 		await act(async () => {
 			root.render(
 				<Form
@@ -405,6 +410,7 @@ const render = async (
 							}
 						: {})}
 					sectionId={sectionId}
+					interactionIndex={interactionIndex}
 					enableCapability={enableCapability}
 					lineUid={productionLine?.uid}
 					uid={item.uid}
@@ -435,6 +441,143 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 };
 
 describe("item section form session", () => {
+	it("preserves interaction identity through Discard and hidden directions and participant Lines through Save", async () => {
+		let session: ReturnType<typeof useFormSession> | undefined;
+		const selectIndexFn = vi.fn();
+		const Probe = ({ direction }: { readonly direction: "apply" | "receive" }) => {
+			session = useFormSession();
+			return (
+				<InteractionsSection
+					direction={direction}
+					onSelectedIndexChangeFn={selectIndexFn}
+				/>
+			);
+		};
+		const configured = ItemSchema.parse({
+			...item,
+			lines: [
+				{
+					uid: "shared-line",
+					title: "Shared",
+					...constantLineConditions,
+					input: [],
+				},
+			],
+			interactions: [
+				{
+					uid: "apply-first",
+					on: "apply",
+					selector: {
+						type: "any",
+					},
+					first: "dragged",
+				},
+				{
+					uid: "receive",
+					on: "receive",
+					selector: {
+						type: "any",
+					},
+					first: "target",
+					receiver: [
+						{
+							lineUid: "shared-line",
+							weight: 3,
+						},
+					],
+				},
+				{
+					uid: "apply-last",
+					on: "apply",
+					selector: {
+						type: "any",
+					},
+					first: "target",
+					dragged: [],
+				},
+				{
+					uid: "apply-selected",
+					on: "apply",
+					selector: {
+						type: "any",
+					},
+					first: "target",
+				},
+			],
+		});
+		state.persisted = configured;
+		setFixtureItem(configured);
+		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+		const { container, renderSection } = await render(<Probe direction="apply" />);
+		const clickFn = async (selector: string) => {
+			const button = container.querySelector<HTMLButtonElement>(selector);
+			if (button === null) throw new Error(`Missing interaction control: ${selector}`);
+			await act(async () => button.click());
+		};
+		await clickFn(
+			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
+		);
+		await renderSection(<Probe direction="apply" />, "apply", 2);
+		expect(session?.form.state.values.interactions?.[2].uid).toBe("apply-selected");
+		await clickFn('[data-action="discard changes"]');
+		expect(state.navigate).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				params: expect.objectContaining({
+					sectionId: "apply",
+				}),
+				search: expect.objectContaining({
+					interaction: 3,
+				}),
+			}),
+		);
+		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
+		await clickFn(
+			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionAdd"]',
+		);
+		await renderSection(<Probe direction="apply" />, "apply", 4);
+		await clickFn('[data-action="discard changes"]');
+		expect(state.navigate).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				search: expect.objectContaining({
+					interaction: undefined,
+				}),
+			}),
+		);
+		await renderSection(<Probe direction="apply" />, "apply");
+		await clickFn('[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionAdd"]');
+		expect(session?.form.state.values.interactions?.[0].dragged).toEqual([
+			{
+				lineUid: "",
+				weight: 1,
+			},
+		]);
+		expect(session?.form.state.values.interactions?.slice(1)).toEqual(
+			configured.interactions?.slice(1),
+		);
+		await clickFn(
+			'[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionRemove"]',
+		);
+		expect(session?.form.state.values.interactions?.[0].dragged).toEqual([]);
+		await clickFn('[data-ui="InteractionLinesRemove"]');
+		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
+		await clickFn(
+			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
+		);
+		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(1));
+		expect(selectIndexFn).toHaveBeenLastCalledWith(1);
+		await renderSection(<Probe direction="receive" />, "receive");
+		await clickFn('[data-action="disable receive"]');
+		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(2));
+		await act(async () => {
+			await state.unsavedSession?.saveFn();
+		});
+		expect(state.saveItem).toHaveBeenCalledOnce();
+		expect(state.saveItem.mock.lastCall?.[0].item.interactions).toEqual(
+			configured.interactions?.slice(2),
+		);
+		expect(state.saveItem.mock.lastCall?.[0].item.lines).toEqual(configured.lines);
+	});
+
 	it("freezes an open input Add portal during Save and accepts its selection after a failed save", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
@@ -687,10 +830,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	if (counterUid === undefined) throw new Error("Missing draft Counter.");
 	for (const [field, value] of [
 		[
-			"name",
-			"energy",
-		],
-		[
 			"title",
 			"Energy",
 		],
@@ -845,7 +984,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(saved.counters).toEqual([
 		expect.objectContaining({
 			uid: counterUid,
-			name: "energy",
 			title: "Energy",
 			initial: 4.25,
 			min: 0,

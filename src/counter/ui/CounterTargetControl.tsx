@@ -21,6 +21,8 @@ export namespace CounterTargetControl {
 /** Selects an exact local Counter definition; its owner comes from the editable Item or query. */
 export const CounterTargetControl = ({
 	ownerItem,
+	selfItemUid,
+	onSelfItemUidChangeFn,
 	target,
 	counterUid,
 	description = "Self is the exact consumer subject: an Apply/Receive branch uses its Dragged or Target Item. Selected Items uses the ordinary physical query. Counter UIDs remain local to the actual subject definition.",
@@ -28,21 +30,27 @@ export const CounterTargetControl = ({
 	validationIssues = [],
 	onChangeFn,
 }: CounterTargetControl.Value & {
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
+	readonly selfItemUid?: string | null;
+	readonly onSelfItemUidChangeFn?: (itemUid: string) => void;
 	readonly description?: ReactNode;
 	readonly showTargetChoice?: boolean;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: CounterTargetControl.Value) => void;
 }) => {
 	const project = useStudioProject();
-	const [selectedSelfDefinition, setSelectedSelfDefinitionFn] = useState<string>();
-	const inferredSelfDefinition = ownerItem?.counters?.some(({ uid }) => uid === counterUid)
-		? ownerItem?.uid
-		: ([
-				...project.config.itemById.values(),
-			].find((item) => item.counters?.some(({ uid }) => uid === counterUid))?.uid ??
-			ownerItem?.uid);
-	const selfDefinitionUid = selectedSelfDefinition ?? inferredSelfDefinition ?? "";
+	const [selectedSelfDefinition, setSelectedSelfDefinitionFn] = useState<{
+		readonly ownerUid: string | undefined;
+		readonly itemUid: string;
+	}>();
+	const localSelection =
+		selectedSelfDefinition?.ownerUid === ownerItem?.uid
+			? selectedSelfDefinition?.itemUid
+			: undefined;
+	const selfDefinitionUid =
+		onSelfItemUidChangeFn === undefined
+			? (localSelection ?? (selfItemUid === undefined ? ownerItem?.uid : selfItemUid) ?? "")
+			: (selfItemUid ?? "");
 	const itemUid = match(target)
 		.with(
 			{
@@ -115,10 +123,16 @@ export const CounterTargetControl = ({
 						<StudioItemReferenceControl
 							label="Counter definition on"
 							value={selfDefinitionUid}
+							currentItem={ownerItem}
 							description="Choose the subject definition that declares this local Counter UID. This picker does not change Self. Save validates the UID against every actual consumer subject, including all Group members."
 							includeItemFn={(item) => (item.counters?.length ?? 0) > 0}
 							onChangeFn={(itemUid) => {
-								setSelectedSelfDefinitionFn(itemUid);
+								if (onSelfItemUidChangeFn === undefined)
+									setSelectedSelfDefinitionFn({
+										ownerUid: ownerItem?.uid,
+										itemUid,
+									});
+								else onSelfItemUidChangeFn(itemUid);
 								onChangeFn({
 									target,
 									counterUid: "",
@@ -137,6 +151,7 @@ export const CounterTargetControl = ({
 								label="Item"
 								clearLabel="Clear"
 								value={current.query.selector.itemUid}
+								currentItem={ownerItem}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"target",
@@ -193,14 +208,16 @@ export const CounterTargetControl = ({
 				error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
 				options={counters.map((counter) => ({
 					id: counter.uid,
-					label: counter.title || counter.name || "Unnamed Counter",
+					label: counter.title || "Unnamed Counter",
 					terms: [
 						counter.uid,
-						counter.name,
 						counter.title,
 					],
 				}))}
 				displaySelectedLabel
+				missingLabel={
+					itemUid === "" ? "Choose an Item for this Counter" : "Missing Counter"
+				}
 				required
 				placeholder="Choose a Counter…"
 				emptyLabel="No Counters found on this Item."

@@ -77,8 +77,8 @@ const readLineOriginFn = (
 			{
 				type: "interaction",
 			},
-			() => ({
-				sectionId: "interactions",
+			({ interactionOn }) => ({
+				sectionId: interactionOn,
 				interaction: Number(executionRoot[3]),
 			}),
 		)
@@ -245,8 +245,8 @@ export const GraphOriginLink = ({
 						{
 							kind: "interaction",
 						},
-						({ source }) => ({
-							sectionId: "interactions" as const,
+						({ source, data }) => ({
+							sectionId: data.on,
 							interaction: Number(source[3]),
 						}),
 					)

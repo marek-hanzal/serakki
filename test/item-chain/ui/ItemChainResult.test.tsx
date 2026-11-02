@@ -99,7 +99,6 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 						counters: [
 							{
 								uid: "fuel",
-								name: "fuel",
 								title: "Fuel",
 							},
 						],

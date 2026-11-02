@@ -43,7 +43,6 @@ export const spaceConfigFn = () =>
 				counters: [
 					{
 						uid: "energy",
-						name: "energy",
 						title: "Energy",
 						initial: 5,
 						min: 0,

@@ -7,17 +7,8 @@ import { CounterNumberSchema } from "./CounterNumberSchema";
 /** One Item-local definition; each live instance owns its independent state. */
 export const CounterSchema = CounterBoundsSchema.safeExtend({
 	uid: IdSchema.describe("Immutable Counter UID, unique within its owning Item."),
-	name: z
-		.string()
-		.regex(
-			/^[a-z][a-z0-9_-]{0,63}$/,
-			"Use a name beginning with a lowercase letter, followed by lowercase letters, digits, _ or -.",
-		)
-		.describe(
-			"Unique technical name within this Item. References use the immutable Counter UID.",
-		),
 	title: TitleSchema.describe(
-		"English player-facing name, translated through the pack text pipeline.",
+		"The Counter Name in English, translated through the pack text pipeline. References use its immutable UID.",
 	),
 	initial: CounterNumberSchema.describe("Required explicit initial value for a fresh instance."),
 	influences: z

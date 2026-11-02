@@ -22,36 +22,20 @@ export const CounterFields = ({
 		data-ui="CounterFields"
 	>
 		<StudioFormCard>
-			<div className="grid grid-cols-2 items-start gap-4">
-				<StudioTextControl
-					label="Name"
-					name={`counter-${value.uid}-name`}
-					value={value.name}
-					clearLabel="Clear"
-					description="A unique name within this Item, such as energy or water-level. Use lowercase letters, digits, _ or -. References keep their identity when this name changes. Fresh instances always use their own initial values."
-					error={readStudioFormValidationErrorFn(validationIssues, "name")}
-					onChangeFn={(name) =>
-						onChangeFn({
-							...value,
-							name,
-						})
-					}
-				/>
-				<StudioTextControl
-					label="Player name"
-					name={`counter-${value.uid}-title`}
-					value={value.title}
-					clearLabel="Clear"
-					description="The English name players see, such as Energy. Pack translations can give it a name in each supported language."
-					error={readStudioFormValidationErrorFn(validationIssues, "title")}
-					onChangeFn={(title) =>
-						onChangeFn({
-							...value,
-							title,
-						})
-					}
-				/>
-			</div>
+			<StudioTextControl
+				label="Name"
+				name={`counter-${value.uid}-title`}
+				value={value.title}
+				clearLabel="Clear"
+				description="The English name shown in Studio and to players. Pack translations can give it a name in each supported language. Renaming keeps its references."
+				error={readStudioFormValidationErrorFn(validationIssues, "title")}
+				onChangeFn={(title) =>
+					onChangeFn({
+						...value,
+						title,
+					})
+				}
+			/>
 			<StudioNumberControl
 				label="Initial value"
 				name={`counter-${value.uid}-initial`}

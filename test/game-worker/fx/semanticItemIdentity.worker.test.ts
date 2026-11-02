@@ -25,7 +25,6 @@ const configFn = () => {
 				counters: [
 					{
 						uid: "charge",
-						name: "charge",
 						title: "Charge",
 						min: 0,
 						max: 10,

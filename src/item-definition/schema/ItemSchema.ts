@@ -94,16 +94,11 @@ export const ItemSchema = z
 				(values) => new Set(values.map((counter) => counter.uid)).size === values.length,
 				"Counter UIDs must be unique within this Item.",
 			)
-			.refine(
-				(values) => new Set(values.map((counter) => counter.name)).size === values.length,
-				"Counter technical names must be unique within this Item.",
-			)
 			.optional()
 			.describe("This Item's named Counters; each runtime instance owns independent values.")
 			.meta({
 				"x-serakki-canonical-validation": [
 					"unique-item-counter-uids",
-					"unique-item-counter-names",
 				],
 			}),
 		ruleSets: z

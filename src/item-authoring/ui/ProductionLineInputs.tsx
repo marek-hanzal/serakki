@@ -41,7 +41,7 @@ const CounterInput = ({
 }: {
 	readonly input: CounterInputSchema.Type;
 	readonly selfItemUid?: string | null;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 }) => {
 	const project = useStudioProject();
 	const presentation = readCounterInputPresentationFn({
@@ -102,7 +102,7 @@ export const ProductionLineInputs = ({
 	readonly emptyLabel?: string;
 	readonly input: readonly LineInputSchema.Type[];
 	readonly selfItemUid?: string | null;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 }) => {
 	return (
 		<section

@@ -14,6 +14,7 @@ const FormSections = [
 	{
 		id: "groups",
 		label: "Group",
+		shortcut: "q",
 	},
 	{
 		id: "lighting",
@@ -43,6 +44,7 @@ const FormSections = [
 	{
 		id: "moves",
 		label: "Move",
+		shortcut: "w",
 	},
 	{
 		id: "lines",
@@ -50,9 +52,14 @@ const FormSections = [
 		shortcut: "l",
 	},
 	{
-		id: "interactions",
-		label: "Apply / Receive",
+		id: "apply",
+		label: "Apply",
 		shortcut: "m",
+	},
+	{
+		id: "receive",
+		label: "Receive",
+		shortcut: "y",
 	},
 	{
 		id: "production",
@@ -81,6 +88,7 @@ const DetailSections = [
 	{
 		id: "diagnostics",
 		label: "Diagnostics",
+		shortcut: "x",
 	},
 	{
 		id: "chain",

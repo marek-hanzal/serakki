@@ -31,7 +31,6 @@ const config = GameConfigSchema.parse({
 				counters: [
 					{
 						uid: "charge",
-						name: "charge",
 						title: "Charge",
 						initial: 0,
 						min: 0,

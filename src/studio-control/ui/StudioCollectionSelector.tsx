@@ -30,6 +30,7 @@ export const StudioCollectionSelector = ({
 	itemSearchTermsFn,
 	itemRelatedSearchTermsFn,
 	initialSelectedIndex = 0,
+	selectedIndex,
 	label,
 	navigationCard = false,
 	navigationHeader,
@@ -37,6 +38,7 @@ export const StudioCollectionSelector = ({
 	addOptions,
 	onDuplicateFn,
 	onRemoveFn,
+	onSelectedIndexChangeFn,
 	removeDisabled = false,
 	renderItemContentFn,
 	renderItemPreviewFn,
@@ -45,6 +47,7 @@ export const StudioCollectionSelector = ({
 }: StudioCollectionSelectorProps) => {
 	const {
 		activeIndex,
+		navigationRef,
 		searchOptions,
 		selectIndexFn,
 		addFn,
@@ -58,17 +61,22 @@ export const StudioCollectionSelector = ({
 		itemSearchTermsFn,
 		itemRelatedSearchTermsFn,
 		initialSelectedIndex,
+		selectedIndex,
 		onAddFn,
 		addOptions,
 		onDuplicateFn,
 		onRemoveFn,
+		onSelectedIndexChangeFn,
 		removeDisabled,
 		focusRequest,
 	});
 	const navigation = (
 		<>
 			{navigationHeader}
-			<nav className="flex min-w-0 items-start gap-2">
+			<nav
+				ref={navigationRef}
+				className="flex min-w-0 items-start gap-2"
+			>
 				<div className="min-w-0 flex-1">
 					<StudioSearchCombobox
 						disabled={activeIndex === undefined}
@@ -128,6 +136,7 @@ export const StudioCollectionSelector = ({
 						<StudioIconButton
 							data-action="duplicate collection entry"
 							data-ui="StudioCollectionDuplicate"
+							tabIndex={-1}
 							disabled={activeIndex === undefined}
 							onClick={duplicateFn}
 						>
@@ -138,6 +147,7 @@ export const StudioCollectionSelector = ({
 						<StudioIconButton
 							data-action="remove collection entry"
 							data-ui="StudioCollectionRemove"
+							tabIndex={-1}
 							disabled={removeDisabled || activeIndex === undefined}
 							onClick={removeFn}
 						>

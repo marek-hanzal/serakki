@@ -13,8 +13,7 @@
 
 Open an Item’s **Logic → Counters**, use **+**, and set:
 
-- **Name:** a stable name such as `health` or `durability`.
-- **Player name:** the label players see, such as **Health**.
+- **Name:** the label shown in Studio and to players, such as **Health**. Pack translations use this same Name; renaming preserves references.
 - **Initial value:** the value of a new copy.
 - **Minimum / Maximum:** its limits. Set at least one; use Minimum **0** when negatives make no sense.
 

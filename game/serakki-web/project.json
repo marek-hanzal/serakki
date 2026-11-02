@@ -2375,7 +2375,6 @@
 				"counters": [
 					{
 						"uid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-						"name": "focus",
 						"title": "Focus",
 						"initial": 8,
 						"min": 0,
@@ -2387,7 +2386,6 @@
 					},
 					{
 						"uid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-						"name": "fatigue",
 						"title": "Fatigue",
 						"initial": 0,
 						"min": 0,

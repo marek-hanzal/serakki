@@ -329,20 +329,19 @@ export const useFormController = ({
 			.with("interval", () => {
 				enableIntervalFn();
 			})
-			.with("interactions", () => {
-				if (
-					form.state.values.interactions === undefined ||
-					form.state.values.interactions.length === 0
-				) {
-					form.setFieldValue("interactions", [
-						{
-							...structuredClone(InteractionDraftDefault),
-							uid: RendererRuntime.runSync(
-								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-							),
-						},
-					]);
-				}
+			.with("apply", "receive", (direction) => {
+				const interactions = form.state.values.interactions ?? [];
+				if (interactions.some(({ on }) => on === direction)) return;
+				form.setFieldValue("interactions", [
+					...interactions,
+					{
+						...structuredClone(InteractionDraftDefault),
+						on: direction,
+						uid: RendererRuntime.runSync(
+							Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+						),
+					},
+				]);
 			})
 			.exhaustive();
 	}, [
@@ -407,7 +406,7 @@ export const useFormController = ({
 			})[0];
 			if (issue === undefined) return false;
 
-			const section = readSectionForPathFn(issue.path);
+			const section = readSectionForPathFn(issue.path, values);
 			await onInvalidSectionFn(section, issue.path);
 			if (!isValidationCurrentFn()) return false;
 			const root = rootRef.current;

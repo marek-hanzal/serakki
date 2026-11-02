@@ -1,161 +1,142 @@
-import { Effect } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { Markdown } from "~/ui/ui/Markdown";
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { InteractionOption } from "~/item-authoring/ui/InteractionOption";
-import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
-
-import { Combine } from "lucide-react";
 import { useStore } from "@tanstack/react-form";
-import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
-import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
-import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
-import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { Effect } from "effect";
+import { Combine } from "lucide-react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { InteractionDraftDefault } from "~/item-authoring/ui/InteractionDraftDefault";
 import { InteractionField } from "~/item-authoring/ui/InteractionField";
+import { InteractionOption } from "~/item-authoring/ui/InteractionOption";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
-import type { GameConfig } from "~/game-config/type/GameConfig";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
+import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { Status } from "~/ui/ui/Status";
 
-const InteractionFields = ({
-	initialSelectedIndex,
-	invalidInteractionFocus,
-	onChangeFn,
-	targetItems,
-	value,
+/** Direction filters presentation; every edit still addresses the complete canonical collection. */
+export const InteractionsSection = ({
+	direction,
+	onSelectedIndexChangeFn,
 }: {
-	readonly initialSelectedIndex: number;
-	readonly invalidInteractionFocus?: useStudioCollectionSelectorController.FocusRequest;
-	readonly onChangeFn: (value: ProductionDraft.Interaction[] | undefined) => void;
-	readonly targetItems: GameConfig["itemById"];
-	readonly value: ProductionDraft.Interaction[] | undefined;
+	readonly direction: InteractionSchema.Type["on"];
+	readonly onSelectedIndexChangeFn: (index: number | undefined) => void;
 }) => {
-	const project = useStudioProject();
-	const { form } = useFormSession();
-	const conditions = useStore(form.store, ({ values }) => values.conditions);
-	const ruleSets = useStore(form.store, ({ values }) => values.ruleSets);
-	const lines = useStore(form.store, ({ values }) => values.lines);
-	const interactions = value ?? [];
-	const freshInteractionFn = () => ({
-		...structuredClone(InteractionDraftDefault),
-		uid: RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx)),
-	});
-	const updateFn = (index: number, interaction: ProductionDraft.Interaction) => {
-		const next = [
-			...interactions,
-		];
-		next[index] = interaction;
-		onChangeFn(next);
-	};
+	const { form, interactionIndex, project } = useFormSession();
+	const ownerItem = useStore(form.store, ({ values }) => values);
+	const interactions = ownerItem.interactions ?? [];
+	const entries = interactions.flatMap((interaction, index) =>
+		interaction.on === direction
+			? [
+					{
+						interaction,
+						index,
+					},
+				]
+			: [],
+	);
+	const invalidFocus = useFormValidationFocus(ownerItem.interactions);
+	const invalidIndex = entries.findIndex(({ index }) => index === invalidFocus?.index);
+	const label = direction === "apply" ? "Apply" : "Receive";
 	return (
-		<div className="grid gap-[var(--ak-viewport-gap)]">
-			{interactions.length === 0 ? (
-				<StudioCapabilityStatus
-					actionLabel="Enable"
-					icon={Combine}
-					onEnableFn={() =>
-						onChangeFn([
-							freshInteractionFn(),
-						])
-					}
-					title="No Apply or Receive rules"
-					summary="Define how this Item applies to a target or receives an incoming Item."
-					size="large"
-				/>
-			) : (
-				<>
-					<StudioFormSectionDivider
-						description={
-							<Markdown>
-								{
-									"Each Apply or Receive rule binds two exact Items to weighted local Lines. Both configured branches must succeed atomically. Effects, removal and placement belong to ordinary Outcomes; an absent branch makes no change. First matching Apply wins before Receive. Apply Any shadows every Receive. Selected rejection never falls through. Changes start working after **Save**."
-								}
-							</Markdown>
-						}
-						title="Apply / Receive"
+		<div
+			className="grid gap-[var(--ak-viewport-gap)]"
+			data-ui="StudioItemInteractionsForm"
+		>
+			<StudioFormSectionDivider title={label} />
+			<StudioCollectionSelector
+				key={direction}
+				count={entries.length}
+				selectedIndex={Math.max(
+					0,
+					entries.findIndex(({ index }) => index === interactionIndex),
+				)}
+				itemLabelFn={(index) =>
+					`${label} ${index + 1} — ${readSelectorLabelFn({
+						selector: entries[index].interaction.selector,
+						items: project.config.itemById,
+					})}`
+				}
+				renderItemContentFn={(index, entryLabel) => (
+					<InteractionOption
+						label={entryLabel}
+						interaction={entries[index].interaction}
+						items={project.config.itemById}
 					/>
-					<StudioCollectionSelector
-						count={interactions.length}
-						initialSelectedIndex={initialSelectedIndex}
-						itemLabelFn={(index) =>
-							`${interactions[index].on === "apply" ? "Apply" : "Receive"} ${index + 1} — ${readSelectorLabelFn(
-								{
-									selector: interactions[index].selector,
-									items: targetItems,
-								},
-							)}`
-						}
-						renderItemContentFn={(index, label) => (
-							<InteractionOption
-								label={label}
-								interaction={interactions[index]}
-								items={targetItems}
-							/>
-						)}
-						itemSearchTermsFn={(index) => [
-							interactions[index].on,
-							interactions[index].first,
-						]}
-						itemRelatedSearchTermsFn={(index) =>
-							readCapabilityRelatedTermsFn(
-								interactions[index],
-								project.config,
-								{
-									conditions,
-									ruleSets,
-									lines,
-								},
-								targetItems,
+				)}
+				itemSearchTermsFn={(index) => [
+					entries[index].interaction.uid,
+					entries[index].interaction.first,
+				]}
+				itemRelatedSearchTermsFn={(index) =>
+					readCapabilityRelatedTermsFn(
+						entries[index].interaction,
+						project.config,
+						ownerItem,
+					)
+				}
+				label={label}
+				navigationCard
+				onAddFn={() =>
+					form.setFieldValue("interactions", [
+						...interactions,
+						{
+							...structuredClone(InteractionDraftDefault),
+							on: direction,
+							uid: RendererRuntime.runSync(
+								Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+							),
+						},
+					])
+				}
+				onRemoveFn={(index) => {
+					const next = interactions.filter(
+						(_interaction, candidate) => candidate !== entries[index].index,
+					);
+					form.setFieldValue("interactions", next.length === 0 ? undefined : next);
+				}}
+				onSelectedIndexChangeFn={(index) => {
+					const current = form.state.values.interactions ?? [];
+					const selected = current.filter((interaction) => interaction.on === direction)[
+						index
+					];
+					onSelectedIndexChangeFn(
+						selected === undefined ? undefined : current.indexOf(selected),
+					);
+				}}
+				focusRequest={
+					invalidFocus === undefined || invalidIndex < 0
+						? undefined
+						: {
+								index: invalidIndex,
+								attempt: invalidFocus.attempt,
+							}
+				}
+			>
+				{(index) => (
+					<InteractionField
+						direction={direction}
+						interaction={entries[index].interaction}
+						onChangeFn={(interaction) =>
+							form.setFieldValue(
+								"interactions",
+								interactions.map((current, candidate) =>
+									candidate === entries[index].index ? interaction : current,
+								),
 							)
 						}
-						label="Apply / Receive"
-						key={initialSelectedIndex}
-						navigationCard
-						onAddFn={() =>
-							onChangeFn([
-								...interactions,
-								freshInteractionFn(),
-							])
-						}
-						onRemoveFn={(index) => {
-							const next = interactions.filter(
-								(_interaction, candidate) => candidate !== index,
-							);
-							onChangeFn(next.length === 0 ? undefined : next);
-						}}
-						focusRequest={invalidInteractionFocus}
-					>
-						{(index) => (
-							<InteractionField
-								interaction={interactions[index]}
-								onChangeFn={(interaction) => updateFn(index, interaction)}
-							/>
-						)}
-					</StudioCollectionSelector>
-				</>
-			)}
-		</div>
-	);
-};
-
-export const InteractionsSection = () => {
-	const { form, interactionIndex, project } = useFormSession();
-	const interactions = useStore(form.store, (state) => state.values.interactions);
-	const invalidInteractionFocus = useFormValidationFocus(interactions);
-	return (
-		<form.Subscribe selector={(state) => state.values.interactions}>
-			{(interaction) => (
-				<InteractionFields
-					initialSelectedIndex={interactionIndex ?? 0}
-					invalidInteractionFocus={invalidInteractionFocus}
-					targetItems={project.config.itemById}
-					value={interaction}
-					onChangeFn={(next) => form.setFieldValue("interactions", next)}
+					/>
+				)}
+			</StudioCollectionSelector>
+			{entries.length === 0 ? (
+				<Status
+					icon={Combine}
+					size="large"
+					variant="flat"
+					title={direction === "apply" ? "Add an Apply rule" : "Add a Receive rule"}
 				/>
-			)}
-		</form.Subscribe>
+			) : null}
+		</div>
 	);
 };

@@ -2,7 +2,7 @@ import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
 import { useStudioItemSearchOptions } from "~/authoring-form/ui/useStudioItemSearchOptions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 interface StudioItemReferenceControlProps {
 	readonly clearLabel?: string;
@@ -10,6 +10,7 @@ interface StudioItemReferenceControlProps {
 	readonly emptyLabel?: string;
 	readonly error?: string;
 	readonly includeItemFn?: (item: ItemSchema.Type) => boolean;
+	readonly currentItem?: Pick<ItemSchema.Type, "uid" | "title">;
 	readonly label: string;
 	readonly labelVisible?: boolean;
 	readonly onChangeFn: (itemUid: string) => void;
@@ -24,6 +25,7 @@ export const StudioItemReferenceControl = ({
 	emptyLabel,
 	error,
 	includeItemFn,
+	currentItem,
 	label,
 	labelVisible = true,
 	onChangeFn,
@@ -31,17 +33,47 @@ export const StudioItemReferenceControl = ({
 	value,
 }: StudioItemReferenceControlProps) => {
 	const { items, options, searchFn } = useStudioItemSearchOptions(includeItemFn);
+	const currentItemUid = currentItem?.uid;
+	const currentItemTitle = currentItem?.title ?? "";
+	const currentOptions = useMemo(
+		() =>
+			currentItemUid === undefined
+				? options
+				: [
+						...options.filter(({ id }) => id !== currentItemUid),
+						{
+							...options.find(({ id }) => id === currentItemUid),
+							id: currentItemUid,
+							label: currentItemTitle || "Unnamed Item",
+							identityTerms: [
+								currentItemUid,
+								currentItemTitle,
+							],
+							terms: [
+								currentItemUid,
+								currentItemTitle,
+							],
+						},
+					],
+		[
+			options,
+			currentItemUid,
+			currentItemTitle,
+		],
+	);
 	return (
 		<StudioSearchCombobox
 			displaySelectedLabel
+			missingLabel="Missing Item"
+			placeholder="Choose an Item…"
 			clearLabel={clearLabel}
 			description={description}
 			label={label}
 			labelVisible={labelVisible}
 			emptyLabel={emptyLabel ?? "No items match this search."}
 			error={error}
-			options={options}
-			searchFn={searchFn}
+			options={currentOptions}
+			searchFn={currentItem === undefined ? searchFn : undefined}
 			value={value}
 			onChangeFn={onChangeFn}
 			renderPreviewFn={(option) => <StudioItemSearchThumbnail item={items.get(option.id)} />}

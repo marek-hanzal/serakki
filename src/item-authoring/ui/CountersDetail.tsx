@@ -36,7 +36,7 @@ export const CountersDetail = ({
 			itemLabelFn={(index) => counters[index].title}
 			itemSearchTermsFn={(index) => [
 				counters[index].uid,
-				counters[index].name,
+				counters[index].title,
 			]}
 		>
 			{(index) => {
@@ -46,7 +46,7 @@ export const CountersDetail = ({
 						<FactList>
 							<Fact
 								label="Name"
-								value={counter.name}
+								value={counter.title}
 							/>
 							<Fact
 								label="Initial value"

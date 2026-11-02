@@ -67,7 +67,6 @@ export const createCounterPaymentConfigFn = () => {
 				counters: [
 					{
 						uid: "energy",
-						name: "energy",
 						title: "Energy",
 						initial: 1,
 						min: 0,
@@ -157,7 +156,6 @@ export const createCounterPaymentConfigFn = () => {
 				counters: [
 					{
 						uid: "charge",
-						name: "charge",
 						title: "Charge",
 						initial: 5.4,
 						min: 5,

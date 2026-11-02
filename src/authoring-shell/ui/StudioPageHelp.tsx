@@ -104,6 +104,7 @@ export const StudioPageHelp = ({ content, title }: StudioPageHelp.Content) => {
 		<>
 			<LinkButton
 				data-action="open page help"
+				tabIndex={-1}
 				className="inline-flex size-9 items-center justify-center text-foreground no-underline hover:text-accent"
 				data-ui="StudioPageHelpOpen"
 				title="Page help"

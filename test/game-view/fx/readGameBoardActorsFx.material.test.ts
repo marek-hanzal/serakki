@@ -36,7 +36,6 @@ it("selects each live face in priority order from committed facts without changi
 		counters: [
 			{
 				uid: "health",
-				name: "health",
 				title: "Health",
 				initial: 10,
 				min: 0,

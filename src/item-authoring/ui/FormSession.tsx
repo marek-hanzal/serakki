@@ -76,9 +76,10 @@ export const FormSession = ({
 	});
 	const { onInvalidSectionFn, onSavedFn, discardFn } = useItemFormNavigation({
 		projectId: project.projectId,
-		itemUid: initialItem.uid,
+		item: initialItem,
 		isNew,
 		sectionId,
+		interactionIndex,
 		ruleSetUid,
 		conditionUid,
 		counterUid,
@@ -96,6 +97,14 @@ export const FormSession = ({
 		onInvalidSectionFn,
 		onSavedFn,
 	});
+	const discardChangesFn = () => {
+		const interactions = controller.form.state.values.interactions;
+		const selected =
+			interactions?.find(
+				(interaction, index) => index === interactionIndex && interaction.on === sectionId,
+			) ?? interactions?.find(({ on }) => on === sectionId);
+		return discardFn(selected?.uid);
+	};
 	const context = useMemo(
 		() => ({
 			...controller,
@@ -156,7 +165,7 @@ export const FormSession = ({
 				<StudioFormSectionPage
 					confirmation={controller.confirmation}
 					contentMode={sectionId === "artwork" ? "viewport" : "scroll"}
-					discardFn={discardFn}
+					discardFn={discardChangesFn}
 					error={controller.error}
 					notice={
 						controller.missing ? (
@@ -180,9 +189,15 @@ export const FormSession = ({
 							<StudioHistoryBackButton
 								from={studioEntry}
 								to="./items/$itemUid/detail/$sectionId"
+								onFallbackFn={() => {
+									void discardChangesFn().catch(() => undefined);
+								}}
 								params={{
 									...params,
 									sectionId,
+								}}
+								search={{
+									interaction: interactionIndex,
 								}}
 							/>
 						)
@@ -209,7 +224,8 @@ export const FormSession = ({
 							actions={match(sectionId)
 								.with(
 									"production",
-									"interactions",
+									"apply",
+									"receive",
 									"lifetime",
 									"interval",
 									(capability) => (

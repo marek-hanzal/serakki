@@ -1013,7 +1013,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 		config.items.target.counters = [
 			{
 				uid: "old-energy",
-				name: "energy",
 				title: "Energy",
 				initial: 2,
 				min: 0,
@@ -1021,7 +1020,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 			},
 			{
 				uid: "coincidental",
-				name: "heat",
 				title: "Heat",
 				initial: 1,
 				min: 0,
@@ -1029,7 +1027,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 			},
 			{
 				uid: "removed",
-				name: "removed",
 				title: "Removed",
 				initial: 4,
 				min: 0,
@@ -1039,7 +1036,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 		config.items.result.counters = [
 			{
 				uid: "new-energy",
-				name: "energy",
 				title: "Renamed player label",
 				initial: 2,
 				min: 0,
@@ -1047,7 +1043,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 			},
 			{
 				uid: "coincidental",
-				name: "luck",
 				title: "Luck",
 				initial: 3,
 				min: 0,
@@ -1055,7 +1050,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 			},
 			{
 				uid: "new",
-				name: "new",
 				title: "New",
 				initial: 7,
 				min: 0,

@@ -3766,8 +3766,7 @@
 				"counters": {
 					"description": "This Item's named Counters; each runtime instance owns independent values.",
 					"x-serakki-canonical-validation": [
-						"unique-item-counter-uids",
-						"unique-item-counter-names"
+						"unique-item-counter-uids"
 					],
 					"type": "array",
 					"items": {
@@ -4044,13 +4043,8 @@
 					"description": "Immutable Counter UID, unique within its owning Item.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"name": {
-					"type": "string",
-					"pattern": "^[a-z][a-z0-9_-]{0,63}$",
-					"description": "Unique technical name within this Item. References use the immutable Counter UID."
-				},
 				"title": {
-					"description": "English player-facing name, translated through the pack text pipeline.",
+					"description": "The Counter Name in English, translated through the pack text pipeline. References use its immutable UID.",
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"initial": {
@@ -4067,7 +4061,6 @@
 			},
 			"required": [
 				"uid",
-				"name",
 				"title",
 				"initial"
 			],

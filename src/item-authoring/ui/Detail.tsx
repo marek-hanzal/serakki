@@ -26,7 +26,6 @@ import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShort
 const showSectionHeadingFn = (sectionId: SectionId) => {
 	return match(sectionId)
 		.with(
-			"interactions",
 			"production",
 			"lifetime",
 			"interval",
@@ -132,6 +131,7 @@ export const Detail = ({
 								reactionUid: search.reactionUid,
 								moveUid: search.moveUid,
 								influenceUid: search.influenceUid,
+								interaction: search.interaction,
 							}}
 							params={{
 								...params,

@@ -25,7 +25,7 @@ export const RuleSetFields = ({
 	onChangeFn,
 }: {
 	readonly value: RuleSetSchema.Type;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters">;
+	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: RuleSetSchema.Type) => void;
 }) => {

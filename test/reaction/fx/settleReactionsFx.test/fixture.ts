@@ -159,14 +159,12 @@ export const createReactionConfigFn = ({
 		counters: [
 			{
 				uid: "hits",
-				name: "hits",
 				title: "Hits",
 				initial: 0,
 				min: 0,
 			},
 			{
 				uid: "energy",
-				name: "energy",
 				title: "Energy",
 				initial: 10,
 				min: 0,
@@ -174,7 +172,6 @@ export const createReactionConfigFn = ({
 			},
 			{
 				uid: "gate",
-				name: "gate",
 				title: "Gate",
 				initial: 1,
 				min: 0,
@@ -668,7 +665,6 @@ export const createReactionCycleConfigFn = () => {
 			counters: [
 				{
 					uid: "energy",
-					name: "energy",
 					title: "Energy",
 					initial: 0,
 					min: 0,

@@ -111,7 +111,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 				counters: [
 					{
 						uid: "fuel",
-						name: "fuel",
 						title: "Fuel",
 						initial: bankInitial,
 						min: 0,

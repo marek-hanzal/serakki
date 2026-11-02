@@ -106,7 +106,7 @@ export const readPackTranslationSlotsFn = (
 					counterUid: counter.uid,
 					field: "title",
 				},
-				`${itemRef} / Counter: ${counter.name} (${JSON.stringify(counter.uid)}) / Name`,
+				`${itemRef} / Counter: ${counter.title} (${JSON.stringify(counter.uid)}) / Name`,
 				counter.title,
 			);
 	}

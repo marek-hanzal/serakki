@@ -28,6 +28,7 @@ export namespace useStudioSearchComboboxController {
 	export interface Props {
 		readonly disabled?: boolean;
 		readonly displaySelectedLabel?: boolean;
+		readonly missingLabel?: string;
 		readonly options: readonly StudioSearchOption[];
 		readonly searchFn?: (query: string) => readonly string[];
 		readonly value: string;
@@ -65,6 +66,7 @@ export namespace useStudioSearchComboboxController {
 export const useStudioSearchComboboxController = ({
 	disabled = false,
 	displaySelectedLabel = false,
+	missingLabel = "Missing selection",
 	options,
 	searchFn,
 	value,
@@ -73,7 +75,9 @@ export const useStudioSearchComboboxController = ({
 	onInputChangeFn,
 }: useStudioSearchComboboxController.Props): useStudioSearchComboboxController.Output => {
 	const selectedOption = options.find((option) => option.id === value);
-	const selectedLabel = displaySelectedLabel ? (selectedOption?.label ?? value) : value;
+	const selectedLabel = displaySelectedLabel
+		? (selectedOption?.label ?? (value === "" ? "" : missingLabel))
+		: value;
 	// Undefined is closed; only an open search owns a draft, including the empty query.
 	const [search, setSearchFn] = useState<string>();
 	const open = search !== undefined && !disabled;

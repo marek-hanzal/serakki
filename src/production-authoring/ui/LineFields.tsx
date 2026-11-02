@@ -101,32 +101,32 @@ export const LineFields = ({
 					))}
 				</div>
 			</StudioFormCard>
-			<StudioRootCard
-				className="min-w-0 gap-[var(--ak-viewport-gap)]"
-				dataUi="StudioFormCard"
-			>
-				<StudioFormSectionDivider title="Inputs and outcomes" />
-				<InputsControl
-					value={value.input}
-					onChangeFn={(input) =>
-						onChangeFn({
-							...value,
-							input,
-						})
-					}
-				/>
-				<section className="grid min-w-0 content-start gap-3">
-					<StudioFormSectionDivider
-						title="Outcomes"
-						variant="secondary"
-						description={
-							<Markdown>
-								Choose weighted result sets and their ordered rolls. Inputs and all
-								selected Outcomes settle in the same attempt.
-							</Markdown>
+			<LineAuthoringContext value={lineAuthoring}>
+				<StudioRootCard
+					className="min-w-0 gap-[var(--ak-viewport-gap)]"
+					dataUi="StudioFormCard"
+				>
+					<StudioFormSectionDivider title="Inputs and outcomes" />
+					<InputsControl
+						value={value.input}
+						onChangeFn={(input) =>
+							onChangeFn({
+								...value,
+								input,
+							})
 						}
 					/>
-					<LineAuthoringContext value={lineAuthoring}>
+					<section className="grid min-w-0 content-start gap-3">
+						<StudioFormSectionDivider
+							title="Outcomes"
+							variant="secondary"
+							description={
+								<Markdown>
+									Choose weighted result sets and their ordered rolls. Inputs and
+									all selected Outcomes settle in the same attempt.
+								</Markdown>
+							}
+						/>
 						<OutcomeControl
 							value={value.outcome}
 							onChangeFn={(outcome) =>
@@ -136,9 +136,9 @@ export const LineFields = ({
 								})
 							}
 						/>
-					</LineAuthoringContext>
-				</section>
-			</StudioRootCard>
+					</section>
+				</StudioRootCard>
+			</LineAuthoringContext>
 		</div>
 	);
 };

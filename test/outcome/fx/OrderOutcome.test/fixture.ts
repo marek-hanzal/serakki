@@ -72,7 +72,6 @@ export const configFn = (material = false) => {
 				counters: [
 					{
 						uid: "coins",
-						name: "coins",
 						title: "Coins",
 						initial: 5,
 						min: 0,

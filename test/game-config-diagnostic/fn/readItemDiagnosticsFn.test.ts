@@ -21,7 +21,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	});
 	const counter = {
 		uid: "energy",
-		name: "energy",
 		title: "Energy",
 		initial: 1,
 		min: 0,
@@ -311,7 +310,6 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 	const base = createJobTestConfig();
 	const counterFn = (uid: string, influences: string[]) => ({
 		uid,
-		name: uid,
 		title: uid,
 		initial: 0,
 		min: 0,

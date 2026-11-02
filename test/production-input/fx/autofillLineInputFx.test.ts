@@ -252,7 +252,6 @@ it("rejects an Autofill click targeting a non-material slot", () => {
 				counters: [
 					{
 						uid: "energy",
-						name: "energy",
 						title: "Energy",
 						initial: 1,
 						min: 0,

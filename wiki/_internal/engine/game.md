@@ -149,7 +149,7 @@ An otherwise eligible occupied-target drop first uses the dragged Item’s first
 
 ## Counters
 
-An Item may define several named Counters. Each live instance owns independent current values and applied minimum/maximum bounds, including while held or inside an Inventory. New instances use explicit initial values; save/load preserves values and applied bounds without another evaluation. Replace creates a fresh identity with explicit initial Counter values, without transfer by UID, technical name or title.
+An Item may define several named Counters. Each live instance owns independent current values and applied minimum/maximum bounds, including while held or inside an Inventory. New instances use explicit initial values; save/load preserves values and applied bounds without another evaluation. Replace creates a fresh identity with explicit initial Counter values, without transfer by UID or name.
 
 Counter Outcomes add or subtract with ordered saturation at the applied bounds. Each operation sees the previous operation's result; later rejection rolls back the entire enclosing operation. Reaching zero has no special effect. Self identifies the exact supplied subject; ordinary physical queries compare any matching instance or mutate all selected instances. Queries with no matches are false/no-op, while a missing declared Counter is an error.
 

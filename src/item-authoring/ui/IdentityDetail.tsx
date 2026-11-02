@@ -128,24 +128,28 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					</div>
 				</StudioRootCard>
 			</section>
-			<section
-				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-				data-ui="StudioItemInteractionsDetail"
-			>
-				<ItemDetailSectionHeader
-					itemUid={item.uid}
-					sectionId="interactions"
-					title="Apply / Receive"
-					description={
-						<Markdown>
-							{
-								"Apply belongs to the dragged Item and selects its target; Receive belongs to the target and selects the incoming Item. Both use Item, Group or Any. First matching Apply wins before first matching Receive, in authored order. Apply Any shadows every Receive; selected rejection never tries another rule or Swap.\n\nChoose which participant runs first and optionally give each one a weighted pool of this Item's Lines. Both configured branches must succeed together. Lines apply their inputs and ordinary Outcomes; an absent branch performs no work.\n"
-							}
-						</Markdown>
-					}
-				/>
-				<InteractionsDetail item={item} />
-			</section>
+			{(
+				[
+					"apply",
+					"receive",
+				] as const
+			).map((direction) => (
+				<section
+					key={direction}
+					className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
+					data-ui="StudioItemInteractionsDetail"
+				>
+					<ItemDetailSectionHeader
+						itemUid={item.uid}
+						sectionId={direction}
+						title={direction === "apply" ? "Apply" : "Receive"}
+					/>
+					<InteractionsDetail
+						item={item}
+						direction={direction}
+					/>
+				</section>
+			))}
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
 				data-ui="StudioItemProductionSummary"

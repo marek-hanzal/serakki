@@ -106515,7 +106515,6 @@
 						"min": 0,
 						"max": 10,
 						"uid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
-						"name": "focus",
 						"title": "Focus",
 						"initial": 8,
 						"influences": [
@@ -106527,7 +106526,6 @@
 						"min": 0,
 						"max": 10,
 						"uid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
-						"name": "fatigue",
 						"title": "Fatigue",
 						"initial": 0
 					}

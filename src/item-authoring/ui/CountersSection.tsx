@@ -39,18 +39,14 @@ export const CountersSection = () => {
 						)}
 						focusRequest={focusRequest}
 						error={readStudioFieldErrorFn(field.state.meta.errors)}
-						itemLabelFn={(index) =>
-							values[index].title || values[index].name || `Counter ${index + 1}`
-						}
+						itemLabelFn={(index) => values[index].title || `Counter ${index + 1}`}
 						itemSearchTermsFn={(index) => [
 							values[index].uid,
-							values[index].name,
 							values[index].title,
 						]}
 						onAddFn={() =>
 							field.pushValue({
 								uid: freshUidFn(),
-								name: "",
 								title: "",
 								initial: Number.NaN,
 							})
@@ -59,7 +55,6 @@ export const CountersSection = () => {
 							field.insertValue(index + 1, {
 								...structuredClone(values[index]),
 								uid: freshUidFn(),
-								name: "",
 							})
 						}
 						onRemoveFn={(index) => field.removeValue(index)}

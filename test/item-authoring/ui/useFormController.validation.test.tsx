@@ -126,6 +126,41 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 		]),
 	);
 	expect(readFn().validationIssues).toEqual([]);
+	await act(async () =>
+		readFn().form.setFieldValue("interactions", [
+			{
+				uid: "apply",
+				on: "apply",
+				selector: {
+					type: "any",
+				},
+				first: "dragged",
+			},
+			{
+				uid: "receive",
+				on: "receive",
+				selector: {
+					type: "item",
+					itemUid: "",
+				},
+				first: "target",
+				dragged: [],
+			},
+		]),
+	);
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
+	expect(fixture.onInvalidSectionFn).toHaveBeenLastCalledWith("receive", [
+		"interactions",
+		1,
+		"selector",
+		"itemUid",
+	]);
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () =>
+		readFn().form.setFieldValue("interactions[1].selector", {
+			type: "any",
+		}),
+	);
 	await act(async () => readFn().form.setFieldValue("description", "   "));
 	await act(async () => expect(await readFn().saveFn()).toBe(true));
 	expect(fixture.writeFn).toHaveBeenCalledOnce();
@@ -134,6 +169,25 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	const saved = ItemSchema.parse(request?.item);
 	expect(saved.description).toBeUndefined();
 	expect(saved.lines[0]?.uid).toBe("own-line");
+	expect(saved.interactions).toEqual([
+		{
+			uid: "apply",
+			on: "apply",
+			selector: {
+				type: "any",
+			},
+			first: "dragged",
+		},
+		{
+			uid: "receive",
+			on: "receive",
+			selector: {
+				type: "any",
+			},
+			first: "target",
+			dragged: [],
+		},
+	]);
 	expect(saved.production?.lines[0]).toMatchObject({
 		uid: "own-production",
 		lineUid: "own-line",

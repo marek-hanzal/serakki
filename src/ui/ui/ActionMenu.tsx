@@ -18,12 +18,16 @@ interface ActionMenuProps extends useActionMenuController.Props {
 export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
 	const {
 		open,
+		activeId,
 		floatingStyles,
 		referenceRefFn,
 		menuRefFn,
 		getReferencePropsFn,
 		getFloatingPropsFn,
 		chooseFn,
+		hoverOptionFn,
+		keyDownFn,
+		blurFn,
 	} = useActionMenuController({
 		options,
 	});
@@ -31,7 +35,10 @@ export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
 	return (
 		<>
 			{renderTriggerFn({
-				...getReferencePropsFn(),
+				...getReferencePropsFn({
+					onKeyDown: keyDownFn,
+					onBlur: blurFn,
+				}),
 				ref: referenceRefFn,
 			})}
 			{open ? (
@@ -48,14 +55,18 @@ export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
 								data-action={`choose ${option.label.toLowerCase()}`}
 								key={option.id}
 								type="button"
+								tabIndex={-1}
 								disabled={option.disabled}
-								className="ak-action-menu-option flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left text-foreground data-[ui-selected=true]:bg-secondary-selected data-[ui-selected=true]:text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+								className="ak-action-menu-option flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left text-foreground data-[ui-active=true]:bg-menu-hover data-[ui-selected=true]:bg-secondary-selected data-[ui-selected=true]:text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50"
 								onClick={() => chooseFn(option)}
+								onMouseDown={(event) => event.preventDefault()}
+								onMouseEnter={() => hoverOptionFn(option.id)}
 								{...readDataUiFn({
 									dataUi: "ActionMenuOption",
 									state: {
 										id: option.id,
 										selected: option.selected,
+										active: option.id === activeId,
 									},
 								})}
 							>

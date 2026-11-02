@@ -144,11 +144,30 @@ const ruleBodyFn = (
 				}
 				return [
 					valueFn(
-						counter?.title ||
-							counter?.name ||
-							(current.counterUid === ""
-								? "—"
-								: `missing Counter: ${current.counterUid}`),
+						match({
+							counter,
+							selectedItem,
+							counterUid: current.counterUid,
+						})
+							.with(
+								{
+									counter: P.not(undefined),
+								},
+								({ counter }) => counter.title || "Unnamed Counter",
+							)
+							.with(
+								{
+									counterUid: "",
+								},
+								() => "Choose a Counter",
+							)
+							.with(
+								{
+									selectedItem: undefined,
+								},
+								() => "Unresolved Counter",
+							)
+							.otherwise(() => "Missing Counter"),
 					),
 					{
 						text: " on ",

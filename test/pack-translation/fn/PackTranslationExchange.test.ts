@@ -148,7 +148,6 @@ describe("Serapack translation exchange", () => {
 		first.counters = [
 			{
 				uid: "energy",
-				name: "energy",
 				title: "Energy",
 				initial: 2,
 				min: 0,
@@ -157,7 +156,6 @@ describe("Serapack translation exchange", () => {
 		second.counters = [
 			{
 				uid: "energy",
-				name: "energy",
 				title: "Energy",
 				initial: -1,
 				max: 10,

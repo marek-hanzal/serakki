@@ -1,57 +1,53 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useStore } from "@tanstack/react-form";
+import { Trash2 } from "lucide-react";
+import { match } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { useFormSession } from "./useFormSession";
 import { useFormValidationIssues } from "./useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
-import { Button } from "~/ui/ui/Button";
-import { Markdown } from "~/ui/ui/Markdown";
+import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
+import { Tooltip } from "~/ui/ui/Tooltip";
 
-/** Branch tabs bind local definitions to two exact runtime subjects, never copy definitions onto a receiver. */
+/** Participant selection changes only presentation; omitted and empty pools retain distinct meaning. */
 export const InteractionField = ({
+	direction,
 	interaction,
 	onChangeFn,
 }: {
+	readonly direction: ProductionDraft.Interaction["on"];
 	readonly interaction: ProductionDraft.Interaction;
 	readonly onChangeFn: (interaction: ProductionDraft.Interaction) => void;
 }) => {
 	const { form } = useFormSession();
 	const lines = useStore(form.store, ({ values }) => values.lines);
-	const [branch, setBranchFn] = useState<"dragged" | "receiver">("dragged");
+	const { submissionAttempts } = useLineAuthoring();
+	const [participant, setParticipantFn] = useState<"dragged" | "receiver">("dragged");
 	const issues = useFormValidationIssues(interaction);
-	const references = interaction[branch];
+	const invalidParticipant = match(issues[0]?.path[0])
+		.with("dragged", "receiver", (value) => value)
+		.otherwise(() => undefined);
+	useLayoutEffect(() => {
+		if (invalidParticipant !== undefined) setParticipantFn(invalidParticipant);
+	}, [
+		invalidParticipant,
+		submissionAttempts,
+	]);
+	const references = interaction[participant];
+	const participantLabel = participant === "dragged" ? "Dragged Item" : "Target Item";
 	return (
 		<div
 			className="grid gap-4"
 			data-ui="InteractionField"
 		>
 			<StudioFormCard>
-				<StudioChoiceControl
-					label="Interaction"
-					value={interaction.on}
-					options={[
-						{
-							value: "apply",
-							label: "Apply",
-						},
-						{
-							value: "receive",
-							label: "Receive",
-						},
-					]}
-					onChangeFn={(on) =>
-						onChangeFn({
-							...interaction,
-							on,
-						})
-					}
-				/>
 				<SelectorControl
-					label={interaction.on === "apply" ? "Apply to" : "Receive from"}
+					label={direction === "apply" ? "Apply to" : "Receive from"}
 					value={interaction.selector}
 					error={readStudioFormValidationErrorFn(issues, "selector")}
 					onChangeFn={(selector) =>
@@ -61,11 +57,6 @@ export const InteractionField = ({
 						})
 					}
 				/>
-				<Markdown>
-					The first matching Apply on the dragged Item wins before the first matching
-					Receive on the target. Apply Any shadows every Receive. A selected rule owns the
-					whole attempt: rejection never tries another rule or Swap.
-				</Markdown>
 				<StudioChoiceControl
 					label="Run first"
 					value={interaction.first}
@@ -88,68 +79,67 @@ export const InteractionField = ({
 				/>
 			</StudioFormCard>
 			<StudioFormCard>
-				<StudioChoiceControl
-					label="Branch"
-					value={branch}
-					options={[
-						{
-							value: "dragged",
-							label: "Dragged Item",
-						},
-						{
-							value: "receiver",
-							label: "Target Item",
-						},
-					]}
-					onChangeFn={setBranchFn}
-				/>
-				<Markdown>
-					{branch === "dragged"
-						? "Self is the exact dragged Item. Conditions observe its original cell. Drop Self uses the captured target cell as its placement anchor."
-						: "Self is the exact receiving Item. Conditions observe its original cell. Lines and Condition UIDs still belong to the Item authoring this interaction."}
-				</Markdown>
-				<Markdown>
-					Both configured branches must succeed together. An absent branch is neutral. A
-					configured branch with no ready Line rejects the complete interaction.
-				</Markdown>
-				<Button
-					data-action={
-						references === undefined
-							? `configure ${branch} interaction branch`
-							: `clear ${branch} interaction branch`
-					}
-					onClick={() => {
-						if (references === undefined)
-							onChangeFn({
-								...interaction,
-								[branch]: [],
-							});
-						else if (branch === "dragged") {
-							const { dragged: _, ...next } = interaction;
-							onChangeFn(next);
-						} else {
-							const { receiver: _, ...next } = interaction;
-							onChangeFn(next);
-						}
-					}}
-				>
-					{references === undefined ? "Configure branch" : "Clear branch"}
-				</Button>
+				<div className="flex items-start gap-2">
+					<div className="min-w-0 flex-1">
+						<StudioChoiceControl
+							label="Lines"
+							value={participant}
+							options={[
+								{
+									value: "dragged",
+									label: "Dragged Item",
+								},
+								{
+									value: "receiver",
+									label: "Target Item",
+								},
+							]}
+							onChangeFn={setParticipantFn}
+						/>
+					</div>
+					{references === undefined ? null : (
+						<Tooltip
+							content={`Remove ${participantLabel} Lines configuration. Local Line definitions stay unchanged.`}
+						>
+							<StudioIconButton
+								data-action={`remove ${participantLabel.toLowerCase()} lines configuration`}
+								data-ui="InteractionLinesRemove"
+								tabIndex={-1}
+								onClick={() => {
+									if (participant === "dragged") {
+										const { dragged: _, ...next } = interaction;
+										onChangeFn(next);
+									} else {
+										const { receiver: _, ...next } = interaction;
+										onChangeFn(next);
+									}
+								}}
+							>
+								<Trash2 className="size-4" />
+							</StudioIconButton>
+						</Tooltip>
+					)}
+				</div>
+				{references === undefined || references.length === 0 ? (
+					<p className="text-sm text-muted">
+						{references === undefined
+							? "No Lines configured."
+							: "Empty Lines pool. This interaction will reject."}
+					</p>
+				) : null}
 			</StudioFormCard>
-			{references === undefined ? null : (
-				<LineReferencesControl
-					key={branch}
-					value={references}
-					lines={lines ?? []}
-					error={readStudioFormValidationErrorFn(issues, branch)}
-					onChangeFn={(value) =>
-						onChangeFn({
-							...interaction,
-							[branch]: value,
-						})
-					}
-				/>
-			)}
+			<LineReferencesControl
+				key={participant}
+				value={references ?? []}
+				lines={lines ?? []}
+				error={readStudioFormValidationErrorFn(issues, participant)}
+				onChangeFn={(value) =>
+					onChangeFn({
+						...interaction,
+						[participant]: value,
+					})
+				}
+			/>
 		</div>
 	);
 };

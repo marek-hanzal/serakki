@@ -17,6 +17,7 @@ export const StudioClearButton = ({
 	<StudioIconButton
 		{...props}
 		type="button"
+		tabIndex={-1}
 		title={title}
 		data-ui={dataUi}
 		className="text-muted"

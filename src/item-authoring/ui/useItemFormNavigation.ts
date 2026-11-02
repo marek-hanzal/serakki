@@ -8,9 +8,10 @@ import type { SectionId } from "~/item-authoring/type/SectionId";
 export namespace useItemFormNavigation {
 	export interface Props {
 		readonly projectId: string;
-		readonly itemUid: string;
+		readonly item: ItemSchema.Type;
 		readonly isNew: boolean;
 		readonly sectionId: SectionId;
+		readonly interactionIndex?: number;
 		readonly ruleSetUid?: string;
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
@@ -28,16 +29,17 @@ export namespace useItemFormNavigation {
 			path: ReadonlyArray<PropertyKey>,
 		) => Promise<void>;
 		readonly onSavedFn: (saved: ItemSchema.Type) => Promise<void>;
-		readonly discardFn: () => Promise<void>;
+		readonly discardFn: (interactionUid?: string) => Promise<void>;
 	}
 }
 
 /** Owns form destinations and waits for the shared leave decision before discarding navigation. */
 export const useItemFormNavigation = ({
 	projectId,
-	itemUid,
+	item,
 	isNew,
 	sectionId,
+	interactionIndex,
 	ruleSetUid,
 	conditionUid,
 	counterUid,
@@ -49,6 +51,7 @@ export const useItemFormNavigation = ({
 	resourceUid,
 }: useItemFormNavigation.Props): useItemFormNavigation.Output => {
 	const studioEntry = useStudioEntry();
+	const itemUid = item.uid;
 
 	const router = useRouter();
 	const navigation = useStudioFormNavigation({
@@ -83,7 +86,8 @@ export const useItemFormNavigation = ({
 							: {
 									resourceUid,
 								}),
-						...(nextSectionId === "interactions" && typeof path[1] === "number"
+						...((nextSectionId === "apply" || nextSectionId === "receive") &&
+						typeof path[1] === "number"
 							? {
 									interaction: path[1],
 								}
@@ -120,6 +124,7 @@ export const useItemFormNavigation = ({
 						reactionUid,
 						moveUid,
 						influenceUid,
+						interaction: interactionIndex,
 					},
 				}),
 				true,
@@ -130,6 +135,7 @@ export const useItemFormNavigation = ({
 			studioEntry,
 			projectId,
 			sectionId,
+			interactionIndex,
 			ruleSetUid,
 			conditionUid,
 			counterUid,
@@ -138,53 +144,66 @@ export const useItemFormNavigation = ({
 			influenceUid,
 		],
 	);
-	const discardFn = useCallback(async () => {
-		if (isNew) {
+	const discardFn = useCallback(
+		async (interactionUid?: string) => {
+			if (isNew) {
+				await navigation.discardFn(
+					router.buildLocation({
+						from: studioEntry,
+						to: "./items/list",
+						params: {
+							projectId,
+						},
+					}),
+				);
+				return;
+			}
+			const savedInteractionIndex = item.interactions?.findIndex(
+				({ uid, on }) => uid === interactionUid && on === sectionId,
+			);
+			// A new or removed UID returns to the first saved entry of this direction.
+			const interaction =
+				savedInteractionIndex === undefined || savedInteractionIndex < 0
+					? undefined
+					: savedInteractionIndex;
 			await navigation.discardFn(
 				router.buildLocation({
 					from: studioEntry,
-					to: "./items/list",
+					to: "./items/$itemUid/detail/$sectionId",
 					params: {
 						projectId,
+						itemUid,
+						sectionId,
+					},
+					search: {
+						ruleSetUid,
+						conditionUid,
+						counterUid,
+						reactionUid,
+						moveUid,
+						influenceUid,
+						interaction,
 					},
 				}),
 			);
-			return;
-		}
-		await navigation.discardFn(
-			router.buildLocation({
-				from: studioEntry,
-				to: "./items/$itemUid/detail/$sectionId",
-				params: {
-					projectId,
-					itemUid,
-					sectionId,
-				},
-				search: {
-					ruleSetUid,
-					conditionUid,
-					counterUid,
-					reactionUid,
-					moveUid,
-					influenceUid,
-				},
-			}),
-		);
-	}, [
-		studioEntry,
-		itemUid,
-		isNew,
-		router,
-		navigation,
-		projectId,
-		sectionId,
-		ruleSetUid,
-		conditionUid,
-		counterUid,
-		reactionUid,
-		moveUid,
-		influenceUid,
-	]);
+		},
+		[
+			studioEntry,
+			itemUid,
+			item.interactions,
+			isNew,
+			router,
+			navigation,
+			projectId,
+			sectionId,
+			ruleSetUid,
+			conditionUid,
+			counterUid,
+			reactionUid,
+			moveUid,
+			influenceUid,
+		],
+	);
 	return {
 		onInvalidSectionFn,
 		onSavedFn,

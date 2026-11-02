@@ -63,7 +63,6 @@ export const producer = ItemSchema.parse({
 	counters: [
 		{
 			uid: "energy",
-			name: "energy",
 			title: "Energy",
 			initial: 10,
 			min: 0,

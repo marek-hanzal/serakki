@@ -15,16 +15,15 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
    | Stone | 1 | 1 | Close |
 
 3. Under **Outcomes**, add one set, a **Guaranteed** roll, then **Replace**. Choose **Item → House**.
-4. Open **Behavior → Apply / Receive**, click **Enable**, and use these settings:
+4. Open **Behavior → Apply**, click **+**, and use these settings:
 
    | Field | Choose |
    | --- | --- |
-   | Interaction | Apply |
    | Apply to | Item → Foundation |
    | Run first | Target Item |
-   | Branch | Target Item |
+   | Lines | Target Item |
 
-5. Click **Configure branch**. Add Line **Build house**, Weight **1**. Leave the **Dragged Item** branch unconfigured. Save.
+5. Use **+** to add Line **Build house**, Weight **1**. Leave **Dragged Item** unconfigured. Save.
 
 **Self now means the Foundation:** its cell is the material search origin, and a fresh House replaces it there. Hammer stays put. No Production binding is needed.
 
@@ -34,6 +33,6 @@ Place a Foundation, two Wood, and one Stone. Keep the materials in the Foundatio
 
 The three materials disappear, the House appears, and the Hammer survives. Try with one Wood missing: nothing is spent. Add it and drag again.
 
-> **Pitfall:** Direction matters: drag Hammer onto Foundation. If you configured an empty Dragged Item branch, use **Clear branch**; an empty configured branch blocks the Apply / Receive.
+> **Pitfall:** Direction matters: drag Hammer onto Foundation. If you configured an empty Dragged Item pool, remove its configuration with the trash beside the **Lines** participant selector; an empty configured pool blocks the interaction.
 
 Next: [Outcomes](../outcomes.md) · [Lines and actions](../gameplay.md)

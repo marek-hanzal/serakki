@@ -17,12 +17,14 @@
 
 ## Configure both participants
 
-Open **Item → Behavior → Apply / Receive**. Choose **Interaction → Apply** to select a target with **Apply to**, or **Receive** to select the incoming Item with **Receive from**. Both selectors offer **Item**, **Group** and explicit **Any**. Set **Run first**. Configure either **Dragged Item** or **Target Item** branch with weighted Lines.
+Open **Item → Behavior → Apply** to select a target with **Apply to**, or **Item → Behavior → Receive** to select an incoming Item with **Receive from**. Each page has its own collection, details and Edit view; new rules take the page’s direction. Both selectors offer **Item**, **Group** and explicit **Any**. Set **Run first**. Under **Lines**, select **Dragged Item** or **Target Item** and use **+** to add a weighted reference to a local Line.
 
 - Both branches select Lines defined on the Item that authors this binding.
 - **Self** means the actual participant of that branch. In a Hammer-authored Target branch, it means Foundation, not Hammer.
 - **Run first** controls material claims and the order in which branch results apply.
-- An **unconfigured** branch runs no Line of its own. A configured branch with no eligible Line rejects the interaction; use **Clear branch** to remove it.
+- A reference’s trash removes only that reference, keeping the local Line definition. Removing the last reference retains an **empty pool**, which rejects the interaction.
+- An **unconfigured** participant runs no Line of its own. The trash beside the **Lines** participant selector removes that participant’s entire configuration.
+- Editing or disabling Apply keeps Receive unchanged, and vice versa. Save keeps the changes; Discard restores the saved rules.
 - When several Lines are eligible, Weight chooses one. A blocked result does not reroll another Line.
 
 [Build a house with a hammer](examples/hammer-house.md) · [Store a dragged Item inside a chest](inventories.md#put-a-fruit-into-it)

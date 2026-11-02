@@ -93,7 +93,6 @@ it.each([
 	config.items.source.counters = [
 		{
 			uid: "charge",
-			name: "charge",
 			title: "Charge",
 			initial: 3,
 			min: 0,
