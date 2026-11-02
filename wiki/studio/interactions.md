@@ -22,8 +22,8 @@ Open **Item → Behavior → Apply** to select a target with **Apply to**, or **
 - Both branches select Lines defined on the Item that authors this binding.
 - **Self** means the actual participant of that branch. In a Hammer-authored Target branch, it means Foundation, not Hammer.
 - **Run first** controls material claims and the order in which branch results apply.
-- A reference’s trash removes only that reference, keeping the local Line definition. Removing the last reference retains an **empty pool**, which rejects the interaction.
-- An **unconfigured** participant runs no Line of its own. The trash beside the **Lines** participant selector removes that participant’s entire configuration.
+- A reference’s trash removes only that reference, keeping the local Line definition. Removing the last reference turns off that participant’s branch; the other participant’s Lines stay unchanged.
+- An **unconfigured** participant runs no Line of its own. To turn off a configured branch, remove its Line references.
 - Editing or disabling Apply keeps Receive unchanged, and vice versa. Save keeps the changes; Discard restores the saved rules.
 - When several Lines are eligible, Weight chooses one. A blocked result does not reroll another Line.
 

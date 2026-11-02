@@ -31,7 +31,7 @@ export const StudioTextControl = ({
 		label={label}
 		required={required}
 	>
-		<div className="flex min-w-0 items-center gap-3">
+		<div className="flex min-w-0 items-center gap-2">
 			<input
 				type="text"
 				name={name}

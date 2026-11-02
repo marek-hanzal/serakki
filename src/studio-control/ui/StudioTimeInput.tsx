@@ -110,7 +110,7 @@ export const StudioTimeInput = ({
 	);
 	if (clearLabel === undefined) return input;
 	return (
-		<div className="flex min-w-0 items-center gap-3">
+		<div className="flex min-w-0 items-center gap-2">
 			{input}
 			<StudioClearButton
 				data-action={`clear ${(title ?? "time").toLowerCase()}`}

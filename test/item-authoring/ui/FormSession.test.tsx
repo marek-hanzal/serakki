@@ -469,6 +469,12 @@ describe("item section form session", () => {
 						type: "any",
 					},
 					first: "dragged",
+					receiver: [
+						{
+							lineUid: "shared-line",
+							weight: 5,
+						},
+					],
 				},
 				{
 					uid: "receive",
@@ -568,9 +574,10 @@ describe("item section form session", () => {
 		await clickFn(
 			'[data-ui="StudioLineReferencesCollection"] [data-ui="StudioCollectionRemove"]',
 		);
-		expect(session?.form.state.values.interactions?.[0].dragged).toEqual([]);
-		await clickFn('[data-ui="InteractionLinesRemove"]');
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
+		expect(session?.form.state.values.interactions?.[0].receiver).toEqual(
+			configured.interactions?.[0].receiver,
+		);
 		await clickFn(
 			'[data-ui="StudioItemInteractionsForm"] > [data-ui="StudioCollectionSelector"] [data-ui="StudioCollectionRemove"]',
 		);

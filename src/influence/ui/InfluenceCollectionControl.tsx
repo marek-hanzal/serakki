@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import { Clock3, Plus, Sparkles, X } from "lucide-react";
 import { useMemo } from "react";
 import { Effect } from "effect";
@@ -13,7 +12,6 @@ import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIs
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
-import { Status } from "~/ui/ui/Status";
 
 interface InfluenceCollectionControlProps {
 	readonly value?: readonly InfluenceSchema.Type[];
@@ -184,32 +182,6 @@ export const InfluenceCollectionControl = ({
 					/>
 				)}
 			</StudioCollectionSelector>
-			{influences.length === 0 ? (
-				<Status
-					icon={Sparkles}
-					size="large"
-					variant="flat"
-					title="No Influences configured"
-					description={match(consumer)
-						.with(
-							{
-								type: "duration",
-							},
-							() =>
-								"Use + to change this Production's duration when a Condition is met.",
-						)
-						.with(
-							{
-								type: "counter",
-							},
-							() =>
-								addOptions.length === 0
-									? "Set a minimum or maximum before adding a conditional change."
-									: "Use + to change this Counter's bounds when a Condition is met.",
-						)
-						.exhaustive()}
-				/>
-			) : null}
 		</div>
 	);
 };

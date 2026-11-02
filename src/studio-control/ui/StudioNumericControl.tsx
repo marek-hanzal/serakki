@@ -44,7 +44,7 @@ export const StudioNumericControl = ({
 		required={required}
 	>
 		<div className="grid min-w-0 gap-1.5">
-			<div className="flex min-w-0 items-center gap-3">
+			<div className="flex min-w-0 items-center gap-2">
 				<input
 					type="number"
 					disabled={disabled}

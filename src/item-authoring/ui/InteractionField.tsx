@@ -1,6 +1,5 @@
 import { useLayoutEffect, useState } from "react";
 import { useStore } from "@tanstack/react-form";
-import { Trash2 } from "lucide-react";
 import { match } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { useFormSession } from "./useFormSession";
@@ -8,13 +7,11 @@ import { useFormValidationIssues } from "./useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
-import { Tooltip } from "~/ui/ui/Tooltip";
 
-/** Participant selection changes only presentation; omitted and empty pools retain distinct meaning. */
+/** Participant selection changes only presentation; removing its final Line disables that branch. */
 export const InteractionField = ({
 	direction,
 	interaction,
@@ -39,7 +36,6 @@ export const InteractionField = ({
 		submissionAttempts,
 	]);
 	const references = interaction[participant];
-	const participantLabel = participant === "dragged" ? "Dragged Item" : "Target Item";
 	return (
 		<div
 			className="grid gap-4"
@@ -79,66 +75,38 @@ export const InteractionField = ({
 				/>
 			</StudioFormCard>
 			<StudioFormCard>
-				<div className="flex items-start gap-2">
-					<div className="min-w-0 flex-1">
-						<StudioChoiceControl
-							label="Lines"
-							value={participant}
-							options={[
-								{
-									value: "dragged",
-									label: "Dragged Item",
-								},
-								{
-									value: "receiver",
-									label: "Target Item",
-								},
-							]}
-							onChangeFn={setParticipantFn}
-						/>
-					</div>
-					{references === undefined ? null : (
-						<Tooltip
-							content={`Remove ${participantLabel} Lines configuration. Local Line definitions stay unchanged.`}
-						>
-							<StudioIconButton
-								data-action={`remove ${participantLabel.toLowerCase()} lines configuration`}
-								data-ui="InteractionLinesRemove"
-								tabIndex={-1}
-								onClick={() => {
-									if (participant === "dragged") {
-										const { dragged: _, ...next } = interaction;
-										onChangeFn(next);
-									} else {
-										const { receiver: _, ...next } = interaction;
-										onChangeFn(next);
-									}
-								}}
-							>
-								<Trash2 className="size-4" />
-							</StudioIconButton>
-						</Tooltip>
-					)}
-				</div>
-				{references === undefined || references.length === 0 ? (
-					<p className="text-sm text-muted">
-						{references === undefined
-							? "No Lines configured."
-							: "Empty Lines pool. This interaction will reject."}
-					</p>
-				) : null}
+				<StudioChoiceControl
+					label="Lines"
+					value={participant}
+					options={[
+						{
+							value: "dragged",
+							label: "Dragged Item",
+						},
+						{
+							value: "receiver",
+							label: "Target Item",
+						},
+					]}
+					onChangeFn={setParticipantFn}
+				/>
 			</StudioFormCard>
 			<LineReferencesControl
 				key={participant}
 				value={references ?? []}
 				lines={lines ?? []}
 				error={readStudioFormValidationErrorFn(issues, participant)}
-				onChangeFn={(value) =>
+				onChangeFn={(value) => {
+					if (value.length === 0) {
+						const { [participant]: _, ...next } = interaction;
+						onChangeFn(next);
+						return;
+					}
 					onChangeFn({
 						...interaction,
 						[participant]: value,
-					})
-				}
+					});
+				}}
 			/>
 		</div>
 	);
