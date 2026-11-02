@@ -207,13 +207,15 @@ const ruleSets = RuleSetSchema.array().parse([
 				hintTrue: "Frozen facts",
 			},
 			{
-				type: "exists",
+				type: "range",
+				min: 1,
 				query,
 			},
 			{
-				type: "count",
+				type: "range",
 				query,
-				count: 1,
+				min: 1,
+				max: 1,
 			},
 			{
 				type: "range",

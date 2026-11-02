@@ -144,7 +144,8 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 								title: "Receiver nearby",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										not: false,
 										query: {
 											selector: {

@@ -379,7 +379,8 @@ it("rejects invalid final references, capability violations, bounds, identity an
 							...ruleSet,
 							rules: [
 								{
-									type: "exists",
+									type: "range",
+									min: 1,
 									not: false,
 									query: {
 										selector: {

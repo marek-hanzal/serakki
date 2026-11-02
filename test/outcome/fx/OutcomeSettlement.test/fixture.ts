@@ -86,7 +86,8 @@ const definitions = {
 					title: "Reward nearby",
 					rules: [
 						{
-							type: "exists",
+							type: "range",
+							min: 1,
 							not: false,
 							query: {
 								distance: "far",
@@ -116,7 +117,8 @@ const localLogic = {
 					title: "Reward nearby",
 					rules: [
 						{
-							type: "exists",
+							type: "range",
+							min: 1,
 							not: false,
 							query: {
 								distance: "far",

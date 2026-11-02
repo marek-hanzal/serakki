@@ -82,7 +82,8 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 							title: "Blocker nearby",
 							rules: [
 								{
-									type: "exists",
+									type: "range",
+									min: 1,
 									not: false,
 									hintTrue: "Remove the blocker.",
 									query: {

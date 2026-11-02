@@ -1065,7 +1065,7 @@ const validateSpaceReferencesFn = ({
 					)
 					.with(
 						{
-							type: P.union("exists", "count", "range"),
+							type: "range",
 						},
 						({ query }) =>
 							diagnostics.push(

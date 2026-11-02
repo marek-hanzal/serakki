@@ -53,7 +53,8 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						title: "Blocker present",
 						rules: [
 							{
-								type: "exists",
+								type: "range",
+								min: 1,
 								not: false,
 								query: {
 									distance: "far",

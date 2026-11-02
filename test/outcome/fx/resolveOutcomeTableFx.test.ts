@@ -18,7 +18,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
 const missingPermitWhen = {
-	type: "exists" as const,
+	type: "range" as const,
+	min: 1,
 	query: {
 		distance: "far" as const,
 		selector: {

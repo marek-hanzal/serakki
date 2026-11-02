@@ -242,8 +242,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						throw new NonExhaustiveError(rule satisfies never);
 				}
 			});
-		case "exists":
-		case "count":
 		case "range":
 			return yield* Effect.gen(function* () {
 				if (origin === undefined)
@@ -259,20 +257,10 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					origin,
 					query: rule.query,
 				})).length;
-				// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: avoid a second matcher allocation after the physical query.
-				switch (rule.type) {
-					case "exists":
-						return quantity > 0;
-					case "count":
-						return quantity === rule.count;
-					case "range":
-						return (
-							(rule.min === undefined || quantity >= rule.min) &&
-							(rule.max === undefined || quantity <= rule.max)
-						);
-					default:
-						throw new NonExhaustiveError(rule satisfies never);
-				}
+				return (
+					(rule.min === undefined || quantity >= rule.min) &&
+					(rule.max === undefined || quantity <= rule.max)
+				);
 			});
 		default:
 			throw new NonExhaustiveError(rule satisfies never);
@@ -474,8 +462,6 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 							throw new NonExhaustiveError(rule.target satisfies never);
 					}
 					break;
-				case "exists":
-				case "count":
 				case "range":
 					selectors = [
 						rule.query.selector,
@@ -580,8 +566,6 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 				case "pattern":
 				case "illumination":
 				case "light-color":
-				case "exists":
-				case "count":
 				case "range":
 					yield* Effect.void;
 					break;

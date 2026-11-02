@@ -18,7 +18,8 @@ export const fixtureFn = () => {
 				title: "Warehouse at the physical source",
 				rules: [
 					{
-						type: "exists",
+						type: "range",
+						min: 1,
 						query: {
 							distance: "self",
 							selector: {

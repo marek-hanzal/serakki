@@ -31,7 +31,8 @@ it("keeps every group member and repeated occurrence without multiplying operati
 							title: "Members",
 							rules: [
 								{
-									type: "exists",
+									type: "range",
+									min: 1,
 									query: {
 										selector,
 										distance: "spaces",

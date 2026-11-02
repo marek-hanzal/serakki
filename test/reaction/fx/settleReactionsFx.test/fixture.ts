@@ -140,7 +140,8 @@ export const createReactionConfigFn = ({
 		},
 	});
 	const sensor = conditionFn({
-		type: "exists",
+		type: "range",
+		min: 1,
 		not: false,
 		query: {
 			selector: {

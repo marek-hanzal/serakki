@@ -22,7 +22,8 @@ const referenceCatalog = {
 					title: "Reference guard",
 					rules: [
 						{
-							type: "exists",
+							type: "range",
+							min: 1,
 							query: queryFn("reference"),
 						},
 					],

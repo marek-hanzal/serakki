@@ -28,7 +28,8 @@ vi.mock("~/item-query/fx/queryFx", async (importOriginal) => {
 });
 const facts = [
 	{
-		type: "exists",
+		type: "range",
+		min: 1,
 		not: false,
 		query: {
 			distance: "self",

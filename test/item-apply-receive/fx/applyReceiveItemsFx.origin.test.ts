@@ -369,7 +369,8 @@ describe("interaction interaction origin", () => {
 					title: "Receiver at the captured origin",
 					rules: [
 						{
-							type: "exists",
+							type: "range",
+							min: 1,
 							query: {
 								distance: "self",
 								selector: {

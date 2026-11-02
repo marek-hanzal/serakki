@@ -257,7 +257,8 @@ describe("activateRuntimeItemFx", () => {
 								...ruleSet,
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										not: false,
 										query: {
 											selector: {

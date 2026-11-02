@@ -138,7 +138,8 @@ export const configFn = ({
 					not: false,
 					rules: [
 						{
-							type: "exists" as const,
+							type: "range" as const,
+							min: 1,
 							not: false,
 							query: {
 								selector: {

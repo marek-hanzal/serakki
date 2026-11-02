@@ -30,7 +30,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 								title: "Nearby",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("A"),
 										not: true,
 										hintFalse: "Bring A closer.",
@@ -57,7 +58,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 								title: "Nearby",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("A"),
 										not: true,
 										hintFalse: "Bring A closer.",
@@ -114,7 +116,8 @@ it("keeps reusable logic as structural occurrences with independent negation and
 								title: "B nearby",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("B"),
 									},
 								],
@@ -531,7 +534,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				uid: "available",
 			}),
 			"item:B",
-			"count",
+			"range",
 		],
 		[
 			readGraphLogicIdFn({
@@ -540,7 +543,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				uid: "blocked",
 			}),
 			"item:B",
-			"count",
+			"range",
 		],
 		[
 			readGraphLogicIdFn({
@@ -549,7 +552,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				uid: "blocked",
 			}),
 			"item:B",
-			"exists",
+			"range",
 		],
 		[
 			readGraphLogicIdFn({
@@ -558,7 +561,7 @@ it("retains Line availability and Production visibility occurrences and keeps It
 				uid: "visible",
 			}),
 			"item:B",
-			"exists",
+			"range",
 		],
 		[
 			readGraphLogicIdFn({
@@ -575,7 +578,8 @@ it("retains Line availability and Production visibility occurrences and keeps It
 		facts.edges.some((edge) => edge.kind === "rule-reference" && edge.source[2] === "lines"),
 	).toBe(false);
 	expect(rules[0]?.annotations.condition).toMatchObject({
-		count: 0,
+		min: 0,
+		max: 0,
 		query: {
 			distance: "self",
 		},

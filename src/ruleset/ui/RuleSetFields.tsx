@@ -2,12 +2,15 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ListChecks } from "lucide-react";
+import { useRef } from "react";
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import {
 	RuleFields,
 	readRuleAddOptionsFn,
 	readRuleIconFn,
 	readRuleLabelFn,
+	readRuleQueryModeFn,
 } from "~/rule/ui/RuleFields";
 import { readRuleSentenceFn } from "~/rule/ui/RuleSummary";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
@@ -36,6 +39,8 @@ export const RuleSetFields = ({
 }) => {
 	const project = useStudioProject();
 	const rules = value.rules;
+	// Draft references retain presentation across sibling edits without storing another Rule kind.
+	const queryPresentations = useRef(new WeakMap<RuleSchema.Type, RuleFields.QueryMode>());
 	const sentences = rules.map((rule) => readRuleSentenceFn(rule, project.config, ownerItem));
 	const focusRequest = useFormValidationFocus(value, "rules");
 
@@ -126,27 +131,34 @@ export const RuleSetFields = ({
 					</div>
 				)}
 				addOptions={readRuleAddOptionsFn(
-					(rule) =>
+					(rule, mode) => {
+						if (mode !== undefined) queryPresentations.current.set(rule, mode);
 						onChangeFn({
 							...value,
 							rules: [
 								...rules,
 								rule,
 							],
-						}),
+						});
+					},
 					ownerItem === undefined ? "space" : "item",
 				)}
 				onDuplicateFn={(index) => {
 					const rule = rules[index];
-					if (rule !== undefined)
+					if (rule !== undefined) {
+						const copy = structuredClone(rule);
+						const mode =
+							queryPresentations.current.get(rule) ?? readRuleQueryModeFn(rule);
+						if (mode !== undefined) queryPresentations.current.set(copy, mode);
 						onChangeFn({
 							...value,
 							rules: [
 								...rules.slice(0, index + 1),
-								structuredClone(rule),
+								copy,
 								...rules.slice(index + 1),
 							],
 						});
+					}
 				}}
 				onRemoveFn={(index) =>
 					onChangeFn({
@@ -158,16 +170,19 @@ export const RuleSetFields = ({
 				{(index) => {
 					const rule = rules[index];
 					if (rule === undefined) return null;
+					const queryMode =
+						queryPresentations.current.get(rule) ?? readRuleQueryModeFn(rule);
 					return (
 						<StudioFormCard>
 							<StudioFormSectionDivider
-								title={`Rule ${index + 1} — ${readRuleLabelFn(rule)}`}
-								icon={readRuleIconFn(rule)}
+								title={`Rule ${index + 1} — ${readRuleLabelFn(rule, queryMode)}`}
+								icon={readRuleIconFn(rule, queryMode)}
 								variant="secondary"
 							/>
 							<RuleFields
 								ownerItem={ownerItem}
 								value={rule}
+								queryMode={queryMode}
 								validationIssues={readStudioFormValidationIssuesFn(
 									validationIssues,
 									[
@@ -175,14 +190,16 @@ export const RuleSetFields = ({
 										index,
 									],
 								)}
-								onChangeFn={(replacement) =>
+								onChangeFn={(replacement) => {
+									if (queryMode !== undefined)
+										queryPresentations.current.set(replacement, queryMode);
 									onChangeFn({
 										...value,
 										rules: rules.map((current, currentIndex) =>
 											currentIndex === index ? replacement : current,
 										),
-									})
-								}
+									});
+								}}
 							/>
 						</StudioFormCard>
 					);

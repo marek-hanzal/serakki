@@ -115,7 +115,8 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 												"material",
 												"root",
 											].map((itemUid) => ({
-												type: "exists" as const,
+												type: "range" as const,
+												min: 1,
 												query: {
 													selector: {
 														type: "item" as const,

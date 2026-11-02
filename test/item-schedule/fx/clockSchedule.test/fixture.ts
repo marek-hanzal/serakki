@@ -27,7 +27,8 @@ const localLogic = {
 					title: "Permit exists",
 					rules: [
 						{
-							type: "exists",
+							type: "range",
+							min: 1,
 							not: false,
 							query: {
 								selector: {
@@ -51,7 +52,8 @@ const localLogic = {
 					title: "Clock is present",
 					rules: [
 						{
-							type: "exists",
+							type: "range",
+							min: 1,
 							not: false,
 							query: {
 								selector: {

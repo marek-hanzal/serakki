@@ -219,7 +219,8 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 							type: "item",
 						},
 					},
-					type: "exists",
+					type: "range",
+					min: 1,
 				},
 			});
 			const count = yield* evaluateQueryFx({
@@ -231,7 +232,8 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					position: origin.location.position,
 				},
 				rule: {
-					count: 3,
+					min: 3,
+					max: 3,
 					query: {
 						distance: "far" as const,
 						selector: {
@@ -239,7 +241,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 							type: "item",
 						},
 					},
-					type: "count",
+					type: "range",
 				},
 			});
 			const range = yield* evaluateQueryFx({
@@ -272,7 +274,8 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					position: origin.location.position,
 				},
 				rule: {
-					count: 4,
+					min: 4,
+					max: 4,
 					query: {
 						distance: "far" as const,
 						selector: {
@@ -280,7 +283,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 							type: "item",
 						},
 					},
-					type: "count",
+					type: "range",
 				},
 			});
 

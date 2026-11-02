@@ -44230,8 +44230,9 @@
 											},
 											"distance": "any"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -44857,8 +44858,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -44881,8 +44883,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -45979,8 +45982,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -46003,8 +46007,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -47949,8 +47954,9 @@
 											},
 											"distance": "any"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -50842,8 +50848,9 @@
 											},
 											"distance": "close"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -55584,8 +55591,9 @@
 											},
 											"distance": "close"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -56558,8 +56566,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -56582,8 +56591,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -60363,9 +60373,10 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
+										"type": "range",
 										"not": false,
-										"hintFalse": "An open water valve supplies the pump."
+										"hintFalse": "An open water valve supplies the pump.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -60656,8 +60667,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -60674,8 +60686,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -60698,8 +60711,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -61604,8 +61618,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -61628,8 +61643,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -68156,8 +68172,9 @@
 											},
 											"distance": "any"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70572,8 +70589,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70834,8 +70852,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70858,8 +70877,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70882,8 +70902,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70906,8 +70927,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70924,8 +70946,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70942,8 +70965,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70966,8 +70990,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -70990,8 +71015,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71014,8 +71040,9 @@
 											},
 											"distance": "any"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71038,8 +71065,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71062,8 +71090,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71086,8 +71115,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71110,8 +71140,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71134,8 +71165,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71158,8 +71190,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71182,8 +71215,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71206,8 +71240,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71230,8 +71265,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71248,8 +71284,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71266,8 +71303,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71284,8 +71322,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71302,8 +71341,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71320,8 +71360,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71338,8 +71379,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71356,8 +71398,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71374,8 +71417,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71392,8 +71436,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71410,8 +71455,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -71428,8 +71474,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -76686,8 +76733,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -82321,8 +82369,9 @@
 											},
 											"distance": "any"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -86172,8 +86221,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -86196,8 +86246,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -90475,10 +90526,11 @@
 											},
 											"distance": "near-close"
 										},
-										"type": "exists",
+										"type": "range",
 										"not": false,
 										"hintTrue": "The reading lamp lights the work.",
-										"hintFalse": "Bring a lit reading lamp closer."
+										"hintFalse": "Bring a lit reading lamp closer.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -97673,8 +97725,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -97920,8 +97973,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -97938,8 +97992,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -97962,8 +98017,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -97986,8 +98042,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -98004,8 +98061,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -99292,8 +99350,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -101698,8 +101757,9 @@
 											},
 											"distance": "close"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -102245,8 +102305,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -102263,8 +102324,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -102287,8 +102349,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -102954,8 +103017,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -102972,8 +103036,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -102996,8 +103061,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -103020,8 +103086,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -103038,8 +103105,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -103377,9 +103445,10 @@
 											},
 											"distance": "near-close"
 										},
-										"type": "exists",
+										"type": "range",
 										"not": false,
-										"hintTrue": "A nearby campfire keeps your hands steady."
+										"hintTrue": "A nearby campfire keeps your hands steady.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -105505,8 +105574,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -105529,8 +105599,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -106007,8 +106078,9 @@
 											},
 											"distance": "any"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -107887,8 +107959,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -111863,8 +111936,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -116873,8 +116947,9 @@
 											},
 											"distance": "close"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -123884,8 +123959,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -123908,8 +123984,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -125143,8 +125220,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -125167,8 +125245,9 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -125772,8 +125851,9 @@
 											},
 											"distance": "close"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -126037,8 +126117,9 @@
 											},
 											"distance": "close"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false

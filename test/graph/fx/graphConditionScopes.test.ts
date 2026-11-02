@@ -30,11 +30,13 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 								title: "Marker scopes",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("marker", "spaces"),
 									},
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("marker", "any"),
 									},
 								],
@@ -51,11 +53,13 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 								title: "Marker scopes",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("marker", "spaces"),
 									},
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("marker", "any"),
 									},
 								],

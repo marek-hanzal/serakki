@@ -58,7 +58,8 @@ it("keeps each production input bound to its own outputs and never follows owner
 								title: "Marker guard",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: queryFn("marker"),
 									},
 								],

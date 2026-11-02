@@ -22,7 +22,8 @@ const itemFn = (uid: string) => ({
 	},
 });
 const factFn = (itemUid: string): RuleSchema.Type => ({
-	type: "exists",
+	type: "range",
+	min: 1,
 	not: false,
 	query: {
 		distance: "far",

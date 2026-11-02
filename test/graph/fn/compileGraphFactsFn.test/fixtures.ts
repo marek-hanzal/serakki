@@ -116,12 +116,14 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 /** One compiler-valid world combining independent relation roles on the same item pair. */
 export const adversarialConfigFn = () => {
 	const exists = {
-		type: "exists",
+		type: "range",
+		min: 1,
 		query: queryFn("B"),
 	};
 	const absent = {
-		type: "count",
-		count: 0,
+		type: "range",
+		min: 0,
+		max: 0,
 		query: queryFn("B", "self"),
 	};
 	const range = {

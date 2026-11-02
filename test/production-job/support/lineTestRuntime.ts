@@ -7,6 +7,7 @@ export const existsWhen = (itemUid: string) => {
 				type: "item" as const,
 			},
 		},
-		type: "exists" as const,
+		type: "range" as const,
+		min: 1,
 	};
 };

@@ -80,7 +80,8 @@ const config = GameConfigSchema.parse({
 							title: "hide gate",
 							rules: [
 								{
-									type: "exists",
+									type: "range",
+									min: 1,
 									query: {
 										distance: "far",
 										selector: {

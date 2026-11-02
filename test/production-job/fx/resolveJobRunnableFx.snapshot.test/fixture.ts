@@ -34,7 +34,8 @@ export const config = GameConfigSchema.parse({
 							title: "Nearby water",
 							rules: [
 								{
-									type: "exists",
+									type: "range",
+									min: 1,
 									not: false,
 									query: {
 										selector: {
@@ -58,7 +59,8 @@ export const config = GameConfigSchema.parse({
 							title: "Tool exists",
 							rules: [
 								{
-									type: "exists",
+									type: "range",
+									min: 1,
 									not: false,
 									query: {
 										selector: {

@@ -2247,7 +2247,7 @@
 								"title": "Campfire comfort",
 								"rules": [
 									{
-										"type": "exists",
+										"type": "range",
 										"query": {
 											"selector": {
 												"type": "item",
@@ -2256,7 +2256,8 @@
 											"distance": "near-close"
 										},
 										"not": false,
-										"hintTrue": "A nearby campfire keeps your hands steady."
+										"hintTrue": "A nearby campfire keeps your hands steady.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -4952,7 +4953,7 @@
 								"title": "Warmth",
 								"rules": [
 									{
-										"type": "exists",
+										"type": "range",
 										"query": {
 											"selector": {
 												"type": "item",
@@ -4962,7 +4963,8 @@
 										},
 										"not": false,
 										"hintTrue": "The campfire keeps the work warm.",
-										"hintFalse": "Bring a burning campfire closer."
+										"hintFalse": "Bring a burning campfire closer.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -4985,9 +4987,10 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
+										"type": "range",
 										"not": false,
-										"hintTrue": "Kit prepared. No more packing needed."
+										"hintTrue": "Kit prepared. No more packing needed.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -5010,8 +5013,9 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
-										"not": false
+										"type": "range",
+										"not": false,
+										"min": 1
 									}
 								],
 								"not": false
@@ -5034,9 +5038,10 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
+										"type": "range",
 										"not": false,
-										"hintFalse": "Make a Healing Kit first, then click Cure to help the bear."
+										"hintFalse": "Make a Healing Kit first, then click Cure to help the bear.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -5059,9 +5064,10 @@
 											},
 											"distance": "far"
 										},
-										"type": "exists",
+										"type": "range",
 										"not": false,
-										"hintTrue": "Bear healed. Job done."
+										"hintTrue": "Bear healed. Job done.",
+										"min": 1
 									}
 								],
 								"not": false
@@ -8876,10 +8882,11 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "count",
-										"count": 0,
+										"type": "range",
 										"not": false,
-										"hintFalse": "Your journey is complete."
+										"hintFalse": "Your journey is complete.",
+										"min": 0,
+										"max": 0
 									}
 								],
 								"not": false
@@ -9190,10 +9197,11 @@
 											},
 											"distance": "spaces"
 										},
-										"type": "count",
-										"count": 0,
+										"type": "range",
 										"not": false,
-										"hintFalse": "Your journey is complete."
+										"hintFalse": "Your journey is complete.",
+										"min": 0,
+										"max": 0
 									}
 								],
 								"not": false

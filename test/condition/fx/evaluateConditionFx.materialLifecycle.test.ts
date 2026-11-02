@@ -115,7 +115,8 @@ it.each([
 									title: "enable gate",
 									rules: [
 										{
-											type: "exists",
+											type: "range",
+											min: 1,
 											query,
 											not: false,
 										},

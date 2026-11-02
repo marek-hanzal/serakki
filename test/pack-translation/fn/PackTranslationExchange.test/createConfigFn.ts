@@ -79,20 +79,23 @@ export const createConfigFn = () => {
 								title: "First requirements",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: createQueryFn("first"),
 										not: false,
 										hintTrue: "Find water",
 										hintFalse: "Find water",
 									},
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: createQueryFn("second"),
 										not: true,
 										hintFalse: "Find water",
 									},
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: createQueryFn("second"),
 										not: false,
 										hintFalse: "Find a tool",

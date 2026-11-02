@@ -36,7 +36,7 @@ export interface GraphEdge {
 		readonly condition?: Extract<
 			RuleSchema.Type,
 			{
-				readonly type: "exists" | "count" | "range";
+				readonly type: "range";
 			}
 		>;
 		readonly patternCell?: PatternRuleSchema.Type["cells"][number];

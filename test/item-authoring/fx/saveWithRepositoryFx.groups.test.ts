@@ -22,7 +22,8 @@ it("commits an Item draft and sibling memberships in one revision, rejecting orp
 						title: "Resource presence",
 						rules: [
 							{
-								type: "exists",
+								type: "range",
+								min: 1,
 								query: {
 									distance: "any",
 									selector: {

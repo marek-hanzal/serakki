@@ -5,6 +5,7 @@ export const formatConditionRangeFn = ({
 	min,
 	max,
 }: Pick<RangeSchema.Type, "min" | "max">): string => {
+	if (min !== undefined && min === max) return `= ${min}`;
 	if (min === undefined) return max === undefined ? "—" : `≤ ${max}`;
 	return max === undefined ? `≥ ${min}` : `${min}–${max}`;
 };

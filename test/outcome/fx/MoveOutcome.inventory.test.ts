@@ -117,7 +117,8 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 						not: false,
 					},
 					{
-						type: "exists",
+						type: "range",
+						min: 1,
 						query: {
 							selector: {
 								type: "item",

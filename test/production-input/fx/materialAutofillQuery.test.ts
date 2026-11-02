@@ -241,7 +241,8 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 								title: "enable gate",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: {
 											distance: "spaces",
 											selector,

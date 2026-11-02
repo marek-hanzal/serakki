@@ -165,7 +165,8 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								title: "Water present",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: {
 											selector: {
 												type: "item",
@@ -201,7 +202,8 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								title: "Water present",
 								rules: [
 									{
-										type: "exists",
+										type: "range",
+										min: 1,
 										query: {
 											selector: {
 												type: "item",

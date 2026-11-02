@@ -5,8 +5,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { GameTimePeriodEnumSchema } from "~/game-time/schema/GameTimePeriodEnumSchema";
 import { GameTimePhaseEnumSchema } from "~/game-time/schema/GameTimePhaseEnumSchema";
-import { CountSchema } from "~/production-condition/schema/CountSchema";
-import { ExistsSchema } from "~/production-condition/schema/ExistsSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
@@ -46,14 +44,6 @@ export const RuleSchema = z
 		CounterRuleSchema.safeExtend(fields).meta({
 			...CounterRuleSchema.meta(),
 			id: "rule.CounterSchema",
-		}),
-		ExistsSchema.safeExtend(fields).meta({
-			...ExistsSchema.meta(),
-			id: "rule.ExistsSchema",
-		}),
-		CountSchema.safeExtend(fields).meta({
-			...CountSchema.meta(),
-			id: "rule.CountSchema",
 		}),
 		RangeSchema.safeExtend(fields).meta({
 			...RangeSchema.meta(),

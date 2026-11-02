@@ -264,47 +264,6 @@ const ruleBodyFn = (
 		)
 		.with(
 			{
-				type: "exists",
-			},
-			({ query }) => [
-				valueFn(
-					readSelectorLabelFn({
-						selector: query.selector,
-						items: config.itemById,
-					}),
-				),
-				{
-					text: " is present ",
-				},
-				valueFn(ConditionDistancePresentation[query.distance].phrase),
-			],
-		)
-		.with(
-			{
-				type: "count",
-			},
-			({ query, count }) => [
-				{
-					text: "the count of ",
-				},
-				valueFn(
-					readSelectorLabelFn({
-						selector: query.selector,
-						items: config.itemById,
-					}),
-				),
-				{
-					text: " ",
-				},
-				valueFn(ConditionDistancePresentation[query.distance].phrase),
-				{
-					text: " equals ",
-				},
-				measureFn(numberTextFn(count)),
-			],
-		)
-		.with(
-			{
 				type: "range",
 			},
 			({ query, min, max }) => [

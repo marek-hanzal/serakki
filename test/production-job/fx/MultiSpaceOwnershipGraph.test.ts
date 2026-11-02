@@ -36,7 +36,8 @@ const createConfig = () => {
 						title: "enable gate",
 						rules: [
 							{
-								type: "exists",
+								type: "range",
+								min: 1,
 								query: {
 									distance: "far",
 									selector: {

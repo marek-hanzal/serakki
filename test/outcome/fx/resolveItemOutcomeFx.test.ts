@@ -13,7 +13,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveItemOutcomeFx } from "~/outcome/fx/resolveItemOutcomeFx";
 
 const missingPermitWhen = {
-	type: "exists" as const,
+	type: "range" as const,
+	min: 1,
 	query: {
 		distance: "far" as const,
 		selector: {
@@ -23,7 +24,8 @@ const missingPermitWhen = {
 	},
 };
 const sourceExistsWhen = {
-	type: "exists" as const,
+	type: "range" as const,
+	min: 1,
 	query: {
 		distance: "self" as const,
 		selector: {

@@ -158,14 +158,16 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 		}))
 		.with("exists", () => ({
 			...common,
-			type: "exists",
+			type: "range",
 			query,
+			min: 1,
 		}))
 		.with("count", () => ({
 			...common,
-			type: "count",
+			type: "range",
 			query,
-			count: 1,
+			min: 1,
+			max: 1,
 		}))
 		.with("range", () => ({
 			...common,
@@ -204,7 +206,19 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 		.exhaustive();
 };
 
-const readRulePresentationFn = (rule: RuleSchema.Type) => {
+export namespace RuleFields {
+	export type QueryMode = "exists" | "count" | "range";
+}
+
+/** Creation aliases are editor presentation; all stored predicates use canonical count bounds. */
+export const readRuleQueryModeFn = (rule: RuleSchema.Type): RuleFields.QueryMode | undefined => {
+	if (rule.type !== "range") return undefined;
+	if (rule.min === 1 && rule.max === undefined) return "exists";
+	if (rule.min !== undefined && rule.min === rule.max) return "count";
+	return "range";
+};
+
+const readRulePresentationFn = (rule: RuleSchema.Type, queryMode?: RuleFields.QueryMode) => {
 	const type = match(rule)
 		.with(
 			{
@@ -224,19 +238,27 @@ const readRulePresentationFn = (rule: RuleSchema.Type) => {
 			},
 			() => "counter-item" as const,
 		)
+		.with(
+			{
+				type: "range",
+			},
+			() => queryMode ?? readRuleQueryModeFn(rule),
+		)
 		.otherwise(({ type }) => type);
 	return ruleTypes.find(({ value }) => value === type);
 };
 
-export const readRuleLabelFn = (rule: RuleSchema.Type): string =>
-	readRulePresentationFn(rule)?.label ?? "Rule";
+export const readRuleLabelFn = (rule: RuleSchema.Type, queryMode?: RuleFields.QueryMode): string =>
+	readRulePresentationFn(rule, queryMode)?.label ?? "Rule";
 
-export const readRuleIconFn = (rule: RuleSchema.Type): LucideIcon =>
-	readRulePresentationFn(rule)?.icon ?? ListChecks;
+export const readRuleIconFn = (
+	rule: RuleSchema.Type,
+	queryMode?: RuleFields.QueryMode,
+): LucideIcon => readRulePresentationFn(rule, queryMode)?.icon ?? ListChecks;
 
-/** The creation menu owns type choice; an existing Rule keeps its primitive type. */
+/** The creation menu chooses a primitive and optional count presentation; only canonical Rules leave it. */
 export const readRuleAddOptionsFn = (
-	onSelectFn: (rule: RuleSchema.Type) => void,
+	onSelectFn: (rule: RuleSchema.Type, queryMode?: RuleFields.QueryMode) => void,
 	owner: "item" | "space" = "item",
 ): readonly ActionMenuOption[] =>
 	ruleTypes
@@ -248,16 +270,24 @@ export const readRuleAddOptionsFn = (
 			label,
 			description,
 			icon: <Icon className="size-5 text-accent" />,
-			onSelectFn: () => onSelectFn(createRuleFn(value)),
+			onSelectFn: () =>
+				onSelectFn(
+					createRuleFn(value),
+					match(value)
+						.with("exists", "count", "range", (mode) => mode)
+						.otherwise(() => undefined),
+				),
 		}));
 
 const RulePredicateFields = ({
 	value,
 	ownerItem,
+	queryMode,
 	onChangeFn,
 	validationIssues,
 }: {
 	readonly value: RuleSchema.Type;
+	readonly queryMode?: RuleFields.QueryMode;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
@@ -496,7 +526,7 @@ const RulePredicateFields = ({
 		)
 		.with(
 			{
-				type: P.union("exists", "count", "range"),
+				type: "range",
 			},
 			(rule) => (
 				<>
@@ -536,55 +566,46 @@ const RulePredicateFields = ({
 							}
 						/>
 					</div>
-					{match(rule)
-						.with(
-							{
-								type: "count",
-							},
-							(rule) => (
-								<StudioNumberControl
-									label="Exact count"
-									error={readStudioFormValidationErrorFn(
-										validationIssues,
-										"count",
-									)}
-									clearLabel="Clear"
-									min={0}
-									value={rule.count}
-									onChangeFn={(count) =>
-										onChangeFn({
-											...rule,
-											count,
-										})
-									}
-								/>
-							),
-						)
-						.with(
-							{
-								type: "range",
-							},
-							(rule) => (
-								<ConditionRangeControl
-									value={rule}
-									minimumError={readStudioFormValidationErrorFn(
-										validationIssues,
-										"min",
-									)}
-									maximumError={readStudioFormValidationErrorFn(
-										validationIssues,
-										"max",
-									)}
-									onChangeFn={(range) =>
-										onChangeFn({
-											...rule,
-											min: range.min,
-											max: range.max,
-										})
-									}
-								/>
-							),
-						)
+					{match(queryMode ?? readRuleQueryModeFn(rule))
+						.with("count", () => (
+							<StudioNumberControl
+								label="Exact count"
+								error={
+									readStudioFormValidationErrorFn(validationIssues, "min") ??
+									readStudioFormValidationErrorFn(validationIssues, "max")
+								}
+								clearLabel="Clear"
+								min={0}
+								value={rule.min ?? Number.NaN}
+								onChangeFn={(count) =>
+									onChangeFn({
+										...rule,
+										min: count,
+										max: count,
+									})
+								}
+							/>
+						))
+						.with("range", () => (
+							<ConditionRangeControl
+								value={rule}
+								minimumError={readStudioFormValidationErrorFn(
+									validationIssues,
+									"min",
+								)}
+								maximumError={readStudioFormValidationErrorFn(
+									validationIssues,
+									"max",
+								)}
+								onChangeFn={(range) =>
+									onChangeFn({
+										...rule,
+										min: range.min,
+										max: range.max,
+									})
+								}
+							/>
+						))
 						.otherwise(() => null)}
 				</>
 			),
@@ -596,10 +617,12 @@ const RulePredicateFields = ({
 export const RuleFields = ({
 	value,
 	ownerItem,
+	queryMode,
 	onChangeFn,
 	validationIssues = [],
 }: {
 	readonly value: RuleSchema.Type;
+	readonly queryMode?: RuleFields.QueryMode;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
@@ -662,11 +685,12 @@ export const RuleFields = ({
 				/>
 			</div>
 			<StudioFormSectionDivider
-				title={readRuleLabelFn(value)}
-				icon={readRuleIconFn(value)}
+				title={readRuleLabelFn(value, queryMode)}
+				icon={readRuleIconFn(value, queryMode)}
 				variant="secondary"
 			/>
 			<RulePredicateFields
+				queryMode={queryMode}
 				value={value}
 				ownerItem={ownerItem}
 				onChangeFn={onChangeFn}

@@ -2,8 +2,7 @@ import { z } from "zod";
 
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
-import { BaseSchema } from "./BaseSchema";
-import { TypeSchema } from "./TypeSchema";
+import { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 
 /**
  * A condition that checks whether an item query returns a quantity within an
@@ -11,13 +10,17 @@ import { TypeSchema } from "./TypeSchema";
  */
 export const RangeSchema = z
 	.object({
-		...BaseSchema.shape,
+		query: ConditionQuerySchema.describe(
+			"The physical Item query whose matching quantity is compared with these bounds.",
+		),
 		/**
 		 * Identifies this condition as an inclusive item-query quantity range check.
 		 */
-		type: TypeSchema.extract([
-			"Range",
-		]).describe("Identifies this condition as an inclusive item-query quantity range check."),
+		type: z
+			.literal("range")
+			.describe(
+				"The canonical Item-count predicate. Minimum 1 without a maximum means Exists; equal minimum and maximum mean an exact count.",
+			),
 		/**
 		 * Smallest item quantity accepted by this condition.
 		 */
