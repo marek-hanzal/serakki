@@ -74,6 +74,58 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () => readFn().form.setFieldValue("production.lines[0].lineUid", "own-line"));
 	expect(readFn().validationIssues).toEqual([]);
+	const appearanceCondition = {
+		uid: "condition:appearance-only",
+		title: "Appearance only",
+		ruleSets: [
+			{
+				ruleSetUid: "ruleset:always",
+				not: false,
+			},
+		],
+	};
+	await act(async () =>
+		readFn().form.setFieldValue("conditions", [
+			...fixture.item.conditions,
+			appearanceCondition,
+		]),
+	);
+	await act(async () =>
+		readFn().form.setFieldValue("artwork.alternatives", [
+			{
+				conditionUid: appearanceCondition.uid,
+				materialUid: fixture.item.artwork.materialUid,
+			},
+		]),
+	);
+	expect(readFn().validationIssues).toEqual([]);
+	await act(async () => readFn().form.setFieldValue("conditions", fixture.item.conditions));
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
+	expect(readFn().form.state.isValid).toBe(false);
+	expect(readFn().validationIssues).toContainEqual(
+		expect.objectContaining({
+			path: [
+				"artwork",
+				"alternatives",
+				0,
+				"conditionUid",
+			],
+		}),
+	);
+	expect(fixture.onInvalidSectionFn).toHaveBeenLastCalledWith("artwork", [
+		"artwork",
+		"alternatives",
+		0,
+		"conditionUid",
+	]);
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () =>
+		readFn().form.setFieldValue("conditions", [
+			...fixture.item.conditions,
+			appearanceCondition,
+		]),
+	);
+	expect(readFn().validationIssues).toEqual([]);
 	await act(async () => readFn().form.setFieldValue("description", "   "));
 	await act(async () => expect(await readFn().saveFn()).toBe(true));
 	expect(fixture.writeFn).toHaveBeenCalledOnce();
@@ -86,6 +138,12 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 		uid: "own-production",
 		lineUid: "own-line",
 	});
+	expect(saved.artwork.alternatives).toEqual([
+		{
+			conditionUid: appearanceCondition.uid,
+			materialUid: fixture.item.artwork.materialUid,
+		},
+	]);
 	expect(readFn().validationIssues).toEqual([]);
 	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(false);
 });

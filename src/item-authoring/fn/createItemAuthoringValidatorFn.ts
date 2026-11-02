@@ -118,6 +118,17 @@ export const createItemAuthoringValidatorFn = (
 				) &&
 				!isMatching(
 					[
+						"items",
+						P.string,
+						"artwork",
+						"alternatives",
+						P.number,
+						"conditionUid",
+					],
+					issue.path,
+				) &&
+				!isMatching(
+					[
 						"spaces",
 						P.number,
 						"lines",
