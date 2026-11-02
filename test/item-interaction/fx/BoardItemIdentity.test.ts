@@ -249,6 +249,8 @@ describe("Board Item semantic identity", () => {
 				expect((yield* Fiber.join(dropping)).kind).toBe("swap");
 				const after = yield* store.read;
 				expect(after.sequence).toBe(before.sequence + 2);
+				if (after.previousRuntime === null)
+					throw new Error("Expected the committed drop's previous Runtime.");
 				expect(
 					after.previousRuntime.items.find((item) => item.id === source.id)
 						?.movementHoldId,
