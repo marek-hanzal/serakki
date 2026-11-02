@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readGameWorkerQueryFx } from "~/game-worker/fx/readGameWorkerQueryFx";
+import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
@@ -42,7 +43,8 @@ export namespace runGameWorkerOperationFx {
 				| "playback.set"
 				| "view.set"
 				| `drag.${string}`
-				| `save.${string}`;
+				| `save.${string}`
+				| `diagnostics.${string}`;
 		}
 	>;
 	export type Result = Extract<
@@ -62,6 +64,7 @@ export namespace runGameWorkerOperationFx {
 		readonly config: GameConfig;
 		readonly operation: Operation;
 		readonly context: Context;
+		readonly onCommitFn?: () => boolean;
 	}
 }
 
@@ -293,6 +296,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 	config,
 	operation,
 	context,
+	onCommitFn = () => true,
 }: runGameWorkerOperationFx.Props) {
 	const { runtime, sequence: readSequence } = session.getTransitionSnapshotFn();
 	if (
@@ -300,6 +304,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			{
 				op: P.union(
 					"board.read",
+					"studio.boardText",
 					"studio.instances",
 					"studio.productionStatus",
 					"studio.inspectState",
@@ -478,7 +483,21 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertLineControlFx(payload, context);
+					if (payload.executionUid === undefined) {
+						if (payload.origin.kind !== "tool")
+							return yield* Effect.fail({
+								code: "control-unavailable",
+								message: "UI queue commands must name one execution.",
+							} satisfies GameWorkerErrorSchema.Type);
+						yield* assertOriginFx(payload.origin, payload.ownerItemId, context);
+					} else
+						yield* assertLineControlFx(
+							{
+								...payload,
+								executionUid: payload.executionUid,
+							},
+							context,
+						);
 					const requests = yield* clearItemJobQueueFx(payload);
 					return {
 						op,
@@ -727,7 +746,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 	// RuntimeFx under their own write lock and revalidate the accepted exact identities.
 	return yield* session
 		.runFx(
-			operationFx.pipe(
+			protectGameWorkerCommitFx(operationFx, onCommitFn).pipe(
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(runtime),
 				}),

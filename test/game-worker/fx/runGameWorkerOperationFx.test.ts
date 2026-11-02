@@ -342,6 +342,18 @@ describe("runGameWorkerOperationFx", () => {
 			expect(status.value.value.requests[0]).not.toHaveProperty("requestId");
 			await expect(
 				requestFn({
+					op: "production.clearQueue",
+					payload: {
+						origin: detail,
+						ownerItemId,
+					},
+				}),
+			).rejects.toMatchObject({
+				code: "control-unavailable",
+			});
+			expect(session.getSnapshotFn().jobQueue).toHaveLength(2);
+			await expect(
+				requestFn({
 					op: "production.removeQueuedRequest",
 					payload: {
 						origin: detail,
@@ -408,6 +420,36 @@ describe("runGameWorkerOperationFx", () => {
 				},
 			});
 			expect(session.getSnapshotFn().jobs).toEqual([]);
+			for (const executionUid of [
+				first,
+				second,
+			])
+				await requestFn({
+					op: "production.enqueue",
+					payload: {
+						origin: tool,
+						ownerItemId,
+						selection: {
+							kind: "execution",
+							executionUid,
+						},
+					},
+				});
+			const queuedIds = session.getSnapshotFn().jobQueue.map(({ id }) => id);
+			expect(
+				await requestFn({
+					op: "production.clearQueue",
+					payload: {
+						origin: tool,
+						ownerItemId,
+					},
+				}),
+			).toMatchObject({
+				value: {
+					removedQueueRequestIds: queuedIds,
+				},
+			});
+			expect(session.getSnapshotFn().jobQueue).toEqual([]);
 		});
 	});
 	it("keeps opt-in diagnostics serializable and pinned without exporting hydrated Items", async () => {

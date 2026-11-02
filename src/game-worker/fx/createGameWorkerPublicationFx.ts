@@ -1,0 +1,276 @@
+import { Clock, Deferred, Effect } from "effect";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { GameSession } from "~/game-session/type/GameSession";
+import type { GameDetailSubject } from "~/game-view/type/GameDetailSubject";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { followGameDetailSubjectFn } from "~/game-view/fn/followGameDetailSubjectFn";
+import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresentationFactsFn";
+import { projectGamePresentationHintsFn } from "~/game-view/fn/projectGamePresentationHintsFn";
+import { readGameBoardViewFx } from "~/game-view/fx/readGameBoardViewFx";
+import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
+import { createGameViewFrameFn } from "~/game-worker/fn/createGameViewFrameFn";
+import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
+
+/** Publication owns credit, cadence and one Detail subject, independently of simulation commits. */
+export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicationFx")(function* ({
+	session,
+	config,
+	readSessionFn,
+	readDragFx,
+	followFn,
+	postFrameFn,
+	failFn,
+}: {
+	readonly session: GameSession;
+	readonly config: GameConfig;
+	readonly readSessionFn: (runtime: RuntimeSchema.Type) => GameWorkerProtocolSchema.Session;
+	readonly readDragFx: (
+		runtime: RuntimeSchema.Type,
+	) => Effect.Effect<GameViewSchema.Drag | null, unknown>;
+	readonly followFn: (transition: CommittedTransitionSchema.Type) => void;
+	readonly postFrameFn: (frame: GameWorkerProtocolSchema.Frame) => void;
+	readonly failFn: (cause: unknown) => void;
+}) {
+	let current = session.getTransitionSnapshotFn();
+	let boardEpoch = 0;
+	let assignmentRevision = 0;
+	let simulationStep = 0;
+	let selection: GameWorkerProtocolSchema.ViewSelection = {
+		viewRevision: 0,
+		board: false,
+		detail: null,
+	};
+	let subject: GameDetailSubject | null = null;
+	let facts: readonly captureGamePresentationFactsFn.Fact[] = [];
+	let reset = true;
+	let dirty = false;
+	let stopped = false;
+	let publicationId = 0;
+	let previous: GameWorkerClient.View | null = null;
+	let inFlight: GameWorkerClient.View | null = null;
+	let lastPublishedAt = Number.NEGATIVE_INFINITY;
+	let wake = Deferred.makeUnsafe<void>();
+	let advanced = Deferred.makeUnsafe<void>();
+	const signalFn = () => {
+		Deferred.doneUnsafe(wake, Effect.void);
+		wake = Deferred.makeUnsafe<void>();
+	};
+	const dirtyFn = () => {
+		dirty = true;
+		signalFn();
+	};
+	const unsubscribe = session.subscribeTransitionsFn((transition) => {
+		if (transition.sequence <= current.sequence) return;
+		const runtime = transition.runtime;
+		const old = current.runtime;
+		const retired =
+			runtime.currentSpace !== old.currentSpace ||
+			runtime.spaceUidByInstance[runtime.currentSpace] !==
+				old.spaceUidByInstance[old.currentSpace] ||
+			transition.events.some(
+				(event) => event.type === "space:reset" && event.space === runtime.currentSpace,
+			);
+		if (retired) {
+			boardEpoch += 1;
+			reset = true;
+			facts = [];
+		}
+		if (
+			retired ||
+			old.atmosphereBySpace?.[old.currentSpace]?.atmosphereUid !==
+				runtime.atmosphereBySpace?.[runtime.currentSpace]?.atmosphereUid
+		)
+			assignmentRevision = transition.sequence;
+		if (subject !== null)
+			subject = followGameDetailSubjectFn({
+				subject,
+				transition,
+			});
+		simulationStep += (transition.simulationElapsedMs ?? 0) / SimulationStepMs;
+		current = transition;
+		if (!reset) {
+			const captured = captureGamePresentationFactsFn({
+				transition,
+				previous: facts,
+				...(subject?.kind === "instance"
+					? {
+							detailOwnerItemId: subject.itemId,
+						}
+					: {}),
+			});
+			facts = captured.facts;
+			reset = captured.overflow;
+		}
+		followFn(transition);
+		Deferred.doneUnsafe(advanced, Effect.void);
+		advanced = Deferred.makeUnsafe<void>();
+		dirtyFn();
+	});
+	yield* Effect.addFinalizer(() => Effect.sync(unsubscribe));
+	const throughFx = (sequence: number): Effect.Effect<void> =>
+		Effect.suspend(() =>
+			current.sequence >= sequence || stopped
+				? Effect.void
+				: Deferred.await(advanced).pipe(Effect.andThen(() => throughFx(sequence))),
+		);
+	const setSelectionFn = (next: GameWorkerProtocolSchema.ViewSelection) => {
+		if (next.viewRevision <= selection.viewRevision) return selection.viewRevision;
+		if (next.detail?.watchId !== selection.detail?.watchId)
+			subject = next.detail?.target ?? null;
+		if (next.board !== selection.board) {
+			reset = true;
+			facts = [];
+		}
+		selection = next;
+		dirtyFn();
+		return selection.viewRevision;
+	};
+	const acknowledgeFn = (id: number) => {
+		if (inFlight?.publicationId !== id) return;
+		previous = inFlight;
+		inFlight = null;
+		signalFn();
+	};
+	const resyncFn = (id: number) => {
+		if (inFlight?.publicationId !== id) return;
+		inFlight = null;
+		previous = null;
+		reset = true;
+		facts = [];
+		dirtyFn();
+	};
+	const publishFx = Effect.gen(function* () {
+		while (!stopped) {
+			if (!dirty || inFlight !== null) {
+				yield* Deferred.await(wake);
+				continue;
+			}
+			const now = Number(yield* Clock.monotonicTimeNanos) / 1_000_000;
+			const delay = lastPublishedAt + 1000 / GameWorkerLimits.maxViewHz - now;
+			if (delay > 0) yield* Effect.sleep(`${delay} millis`);
+			if (stopped || !dirty || inFlight !== null) continue;
+			const snapshot = current;
+			const selected = selection;
+			const selectedSubject = subject;
+			const epoch = boardEpoch;
+			const step = simulationStep;
+			const capturedFacts = facts;
+			const shouldReset = reset;
+			const sessionView = readSessionFn(snapshot.runtime);
+			const dragFx = readDragFx(snapshot.runtime);
+			facts = [];
+			reset = false;
+			dirty = false;
+			const board = selected.board
+				? yield* readGameBoardViewFx({
+						runtime: snapshot.runtime,
+						boardEpoch: epoch,
+						assignmentRevision,
+					})
+				: null;
+			const detail =
+				selected.detail !== null && selectedSubject !== null
+					? yield* readGameDetailViewFx({
+							runtime: snapshot.runtime,
+							watchId: selected.detail.watchId,
+							subject: selectedSubject,
+						})
+					: null;
+			const drag = yield* dragFx;
+			if (stopped) break;
+			if (selection !== selected) {
+				dirty = true;
+				reset = true;
+				continue;
+			}
+			let hints: GameViewSchema.Hint[] = [];
+			// biome-ignore lint/plugin/review-if-heavy-block: Credit, cadence, closure and view ownership are independent guards; reset only controls cosmetic hints.
+			if (!shouldReset)
+				hints =
+					board === null
+						? capturedFacts.filter(
+								(
+									fact,
+								): fact is Extract<
+									GameViewSchema.Hint,
+									{
+										kind: "production-started";
+									}
+								> =>
+									fact.kind === "production-started" &&
+									selectedSubject?.kind === "instance" &&
+									fact.ownerItemId === selectedSubject.itemId,
+							)
+						: projectGamePresentationHintsFn({
+								facts: capturedFacts,
+								previous: previous?.view.board ?? null,
+								current: board,
+							});
+			const view = {
+				board,
+				detail,
+				drag,
+				hints,
+			};
+			const frame = createGameViewFrameFn({
+				previous,
+				view,
+				session: sessionView,
+				publicationId: ++publicationId,
+				viewRevision: selected.viewRevision,
+				throughSequence: snapshot.sequence,
+				simulationStep: step,
+				reset: shouldReset,
+			});
+			inFlight = {
+				publicationId,
+				viewRevision: selected.viewRevision,
+				throughSequence: snapshot.sequence,
+				simulationStep: step,
+				session: sessionView,
+				presentation: frame.presentation,
+				view,
+			};
+			lastPublishedAt = Number(yield* Clock.monotonicTimeNanos) / 1_000_000;
+			postFrameFn(frame);
+		}
+	}).pipe(
+		Effect.provideService(GameConfigFx, config),
+		Effect.catchCause((cause) => Effect.sync(() => failFn(cause))),
+	);
+	yield* Effect.forkScoped(publishFx);
+	const stopFn = () => {
+		stopped = true;
+		inFlight = null;
+		previous = null;
+		facts = [];
+		signalFn();
+		Deferred.doneUnsafe(advanced, Effect.void);
+	};
+	return {
+		dirtyFn,
+		throughFx,
+		setSelectionFn,
+		acknowledgeFn,
+		resyncFn,
+		stopFn,
+		barrierFn: (sequence: number) => {
+			if (
+				Math.max(previous?.throughSequence ?? -1, inFlight?.throughSequence ?? -1) <
+				sequence
+			)
+				dirtyFn();
+		},
+		readBoardEpochFn: () => boardEpoch,
+		readDetailFn: () => ({
+			watchId: selection.detail?.watchId ?? null,
+			ownerItemId: subject?.kind === "instance" ? subject.itemId : null,
+		}),
+	};
+});

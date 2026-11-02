@@ -12,6 +12,7 @@ import { readGameBoardViewFx } from "~/game-view/fx/readGameBoardViewFx";
 import { readRuntimeInstancesFn } from "~/studio-board/fn/readRuntimeInstancesFn";
 import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
 import { readGameWorkerDiagnosticFn } from "~/game-worker/fn/readGameWorkerDiagnosticFn";
+import { readBoardSnapshotTextFn } from "~/studio-board/fn/readBoardSnapshotTextFn";
 
 export namespace readGameWorkerQueryFx {
 	export type Operation = Extract<
@@ -19,6 +20,7 @@ export namespace readGameWorkerQueryFx {
 		{
 			op:
 				| "board.read"
+				| "studio.boardText"
 				| "studio.instances"
 				| "studio.productionStatus"
 				| "studio.inspectState";
@@ -116,6 +118,26 @@ export const readGameWorkerQueryFx = Effect.fn("readGameWorkerQueryFx")(function
 						},
 					};
 				}),
+		)
+		.with(
+			{
+				op: "studio.boardText",
+			},
+			({ op, payload }) => {
+				const space = payload.space ?? runtime.currentSpace;
+				return Effect.succeed({
+					op,
+					value: {
+						readSequence,
+						space,
+						text: readBoardSnapshotTextFn({
+							config,
+							runtime,
+							space,
+						}),
+					},
+				});
+			},
 		)
 		.with(
 			{

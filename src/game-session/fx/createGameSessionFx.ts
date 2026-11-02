@@ -39,7 +39,10 @@ export namespace createGameSessionFx {
 		save?: {
 			intervalMs?: number;
 			isEnabledFn?: () => boolean;
-			writeFx: (state: StateSchema.Type) => Effect.Effect<void, SaveError, never>;
+			writeFx: (
+				state: StateSchema.Type,
+				metadata: RuntimeSaveFx.Metadata,
+			) => Effect.Effect<void, SaveError, never>;
 		};
 	}
 }
