@@ -15,17 +15,30 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 		const { powerListeners, browserWindow } = readElectronHarness();
 		powerListeners.get("lock-screen")?.();
 		const frozen = await harness.invoke(
-			SerakkiElectronApi.channels.tickTimeRead,
+			SerakkiElectronApi.channels.simulationPauseRead,
 			harness.trustedEvent,
 		);
 		powerListeners.get("suspend")?.();
 		powerListeners.get("resume")?.();
 		expect(
-			await harness.invoke(SerakkiElectronApi.channels.tickTimeRead, harness.trustedEvent),
-		).toBe(frozen);
-		expect(browserWindow.webContents.send).toHaveBeenCalledExactlyOnceWith(
-			SerakkiElectronApi.channels.systemPaused,
-		);
+			await harness.invoke(
+				SerakkiElectronApi.channels.simulationPauseRead,
+				harness.trustedEvent,
+			),
+		).toEqual(frozen);
+		expect(
+			browserWindow.webContents.send.mock.calls.filter(
+				([channel]) => channel === SerakkiElectronApi.channels.systemPaused,
+			),
+		).toEqual([
+			[
+				SerakkiElectronApi.channels.systemPaused,
+			],
+		]);
+		expect(frozen).toEqual({
+			revision: 1,
+			paused: true,
+		});
 		powerListeners.get("unlock-screen")?.();
 		await harness.dispose();
 		expect(powerListeners.size).toBe(0);

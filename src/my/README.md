@@ -45,12 +45,12 @@ and shows [`MyViewportNotice`](ui/MyViewportNotice.tsx) above product and portal
 [`useMyViewportController`](ui/useMyViewportController.ts) blocks hidden application
 shortcuts without preventing native browser actions. Widening restores the same
 route, drafts, overlays and accepted commands; it never navigates, resets or remounts them.
-[`createMyViewportTickClockFx`](fx/createMyViewportTickClockFx.ts) supplies the cloud
-host's existing TickClockFx and excludes every narrow interval. Installed Game and
-Studio Board inherit that exact clock, so automatic simulation does not advance or
-catch up for the covered time. Game Menu and Studio Manual mode retain their own
-playback intent. Clock reads never wait for width: accepted saves, project autosave
-and resource release can settle while the notice is visible. Unsubmitted form
+The cloud host's [`browser lifecycle`](../application-runtime/fx/createBrowserRendererLifecycleFx.ts)
+publishes the minimum-width pause reason. Installed Game and Studio Board pass that
+reason to their Worker independently of menu and Manual mode intent. The Worker
+owns its clock, pauses for the covered interval and resumes without catching up.
+Pause control never blocks accepted saves, project autosave or resource release
+while the notice is visible. Unsubmitted form
 values remain in their mounted owners; this notice makes no extra save promise.
 
 Hub admission publishes the document lifecycle without reading private preferences.

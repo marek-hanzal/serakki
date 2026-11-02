@@ -1,15 +1,17 @@
-import { type MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { type GameSession } from "~/game-session/type/GameSession";
-import { type GameConfig } from "~/game-config/type/GameConfig";
-import { type PlayableResource } from "~/playable-game/type/PlayableResource";
-/** Package-independent live game consumed by shared gameplay presentation. */
-export interface PlayableGame extends GameSession {
-	/** Correlates renderer command diagnostics when this session installs them. */
+import type { Effect } from "effect";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { PlayableResource } from "~/playable-game/type/PlayableResource";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
+
+/** A remote game plus its exact host catalog/media lifetime; canonical execution remains in its Worker. */
+export interface PlayableGame extends Omit<GameWorkerClient, "closeFn"> {
 	readonly diagnosticSessionId?: string;
-	/** Immutable completed configuration owned by this exact session. */
 	readonly config: GameConfig;
-	/** Immutable semantic catalog available to presentation runtimes. */
 	readonly resources: ReadonlyArray<PlayableResource>;
-	/** Resolves one validated session resource to its renderer object URL. */
 	readonly getResourceUrlFn: (resourceUid: string) => MediaUrl;
+	/** Host aggregate closure joins its accepted workflows, worker writes and media ownership. */
+	readonly disposeFx: Effect.Effect<void, unknown>;
+	readonly disposeWithoutSaveFx: Effect.Effect<void, unknown>;
+	readonly flushSaveFx: Effect.Effect<void, unknown>;
 }

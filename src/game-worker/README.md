@@ -1,0 +1,146 @@
+# Game Worker
+
+One dedicated Worker owns each playable Game's canonical Runtime, simulation, gameplay
+decisions, Detail subject, gesture hold and save snapshot. The renderer owns static media,
+input pixels and presentation. This boundary applies to installed Game, Studio Board,
+tutorial and public Board demos on both browser and Electron hosts.
+
+The [protocol schema](schema/GameWorkerProtocolSchema.ts) is the exact wire contract.
+Its plain objects, arrays, scalar IDs and finite errors carry no Effect, closure,
+class instance, hydrated Item or Runtime. A replacement backend, including Rust/WASM,
+implements these messages and semantics without changing UI gameplay bindings.
+The current TypeScript server may use Effect internally. The host-facing
+[client](type/GameWorkerClient.ts) exposes Promises and subscriptions; UI may wrap it
+with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
+
+## Owners
+
+| Concern | Public owner |
+| --- | --- |
+| Closed operations, results, frame and host-I/O vocabulary | [GameWorkerProtocolSchema](schema/GameWorkerProtocolSchema.ts) |
+| Native Worker entry and scoped execution root | [gameEngine.worker](worker/gameEngine.worker.ts) |
+| Admission, cancellation, lifecycle and host save receipts | [createGameWorkerServerFx](fx/createGameWorkerServerFx.ts) |
+| Finite domain dispatch and pinned queries | [runGameWorkerOperationFx](fx/runGameWorkerOperationFx.ts) |
+| Original Runtime lock and protected atomic commit boundary | [protectGameWorkerCommitFx](fx/protectGameWorkerCommitFx.ts) |
+| Projection cadence, credit, Detail following and cosmetic budget | [createGameWorkerPublicationFx](fx/createGameWorkerPublicationFx.ts) |
+| Exact gesture source, movement hold, target validation and drop | [createGameWorkerDragFx](fx/createGameWorkerDragFx.ts) |
+| Request settlement, applied cache, coalescing and accepted host I/O | [createGameWorkerClientFx](fx/createGameWorkerClientFx.ts) |
+| Semantic Board and Detail projection values | [GameViewSchema](../game-view/schema/GameViewSchema.ts) |
+| Host pause sources and retirement | [bindGameWorkerHostFx](../playable-game/fx/bindGameWorkerHostFx.ts) |
+
+This domain is a dense process boundary: admission, projection credit, gesture identity
+and shutdown share one session lifetime. Domain operations remain in their existing
+owners. The server does not introduce a second Runtime store, generic RPC registry or
+command implementation hierarchy.
+
+## Open, requests and commands
+
+Every envelope has `protocol: 1` and an opaque `sessionId`. Each new load, restore or
+reset acquires a fresh ID. `session.open` sends a revision-pinned `contentKey`, portable
+config, fresh-world settings or portable saved State, simulation mode and an explicit
+host-save capability. Config crosses once. Resource bytes, URLs, textures and audio
+buffers stay in the renderer's static catalog. Replies repeat the request ID and exact
+operation discriminator; no result is inferred from arrival order.
+
+| Operations | Meaning |
+| --- | --- |
+| `session.open`, `session.activate`, `session.close`, `session.fail` | Prepare, admit, settle or freeze one session |
+| `request.cancel` | Cancel one pending request before its protected commit boundary |
+| `playback.set`, `simulation.advance` | Revisioned desired pause/mode; explicit bounded manual advancement |
+| `view.set` | Select the current Board and at most one exact Detail watch |
+| `item.activate`, `item.drop` | Domain activation or one explicit tool drop |
+| `production.enqueue`, `production.setDefault` | Exact Production intent and default choice |
+| `production.cancelJob`, `production.clearQueue`, `production.removeQueuedRequest` | Exact job/queue cancellation; whole-owner clear is tool-only |
+| `input.autofill`, `input.withdraw` | Engine-owned input selection and withdrawal |
+| `game.setSimpleMode`, `game.acknowledgeEntry` | Saved assistance choice and monotonic entry acknowledgement |
+| `cheat.setEnabled`, `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
+| `studio.resetSpace` | Atomic reset of one exact initialized Space |
+| `drag.begin`, `drag.drop`, `drag.cancel` | Exact gesture lifecycle; final drop includes its semantic target |
+| `board.read`, `studio.instances`, `studio.productionStatus`, `studio.inspectState`, `studio.boardText` | Explicit pinned tool reads, never a UI Runtime subscription |
+| `save.flush`, `save.manual`, `save.validate`, `diagnostics.capture` | Durable save request, restore admission or on-demand diagnostic snapshot |
+
+UI Board/Detail origin is checked once when the server admits the intent. Closing its
+watch or panel cannot revoke an already accepted mutation; its UI operation outlives
+component retirement. Explicit cancellation remains a separate protocol operation.
+Commands carry IDs and expected revisions where stale identity matters. The Worker
+rechecks gameplay validity against its actual Runtime. UI does not evaluate Conditions, select
+materials, plan production, validate a drop or reconstruct queue/job state.
+
+The ordinary client admission limit is 64 outstanding requests, including successful
+mutation receipts still waiting for their applied projection. Excess requests reject
+before transport. Lifecycle/cancellation and coalesced view/playback control remain
+available while ordinary admission is full. Replies carry `settledThroughSequence`;
+a successful mutation resolves to its UI caller once that sequence is applied or its
+presentation has retired. Retirement never changes an acknowledged commit into failure.
+
+Cancellation is a request, not a claim of rollback. The Worker may cancel queued work
+or planning before the original Runtime lock admits the protected update; an admitted
+atomic commit or host write finishes. Its actual result wins a later cancellation.
+No automatic mutation retry exists. A broken transport gives unresolved requests
+`outcome-unknown` while retaining the concrete transport failure as session diagnostics.
+
+## Projection and traffic
+
+Expensive Board/Detail projection is dirty-driven and capped at 30 Hz, independently
+of simulation cadence. There is at most one unacknowledged frame. While it is in flight,
+new commits replace the pending endpoint rather than enqueueing snapshots or evaluating
+every discarded view. ACK follows application to the host cache, before display listeners
+and independently of React/Pixi/rAF. Missing display frames cannot stall the engine.
+
+The first frame is a snapshot. Continued frames carry actor-ID additions/updates/removals
+against the acknowledged publication, plus small replaced Detail/drag values. They are
+semantic patches, not arbitrary JSON patches. Board identity has its own epoch. Current
+world time, cumulative simulation-step count and through-sequence come from one pinned
+commit. Control status has a separate revision so a delayed frame cannot undo pause,
+failure or close. Scene time always comes from its frame, never a newer status message.
+
+An invalid delta requests a fresh snapshot and retires that in-flight baseline without
+ACKing corrupt data. A late ACK cannot revive it. Cosmetic hints are capped at 128;
+overflow, reset or resync rebases presentation without replaying history. The canonical
+Board, exact terminal Detail, gesture invalidation and command result are not cosmetic.
+The Worker follows replacement/removal for the selected Detail across skipped frames.
+
+Pointer pixels stay local. `drag-target` carries only a changed semantic target and
+target revision, coalesced by the client to the publication cadence. `drag.drop` includes
+the final target directly and clears any queued preview. The Worker owns the source and
+movement hold; neither preview nor animation grants authority to mutate gameplay.
+
+## Time and lifecycle
+
+`prepared → active → closing → closed`; a fatal failure freezes the session. Prepared
+bootstrap is paused and cannot write a save. Real presentation readiness activates it;
+a Studio MCP batch explicitly activates its own prepared session. Frozen sessions reject
+gameplay but permit pinned diagnostic/read operations and close/recovery.
+
+Automatic time is local to the Worker. Each due wake advances at most one canonical
+100 ms step. Pause/resume rebase cadence; a late wake discards every excess interval,
+including under Speed up. There is no catch-up debt, enlarged `dt` or UI clock roundtrip.
+Every iteration yields the event loop. Slow hardware therefore slows simulation.
+Explicit manual advance remains available: 1–6000 whole steps in one atomic operation.
+It is deliberate tool work, never elapsed-time compensation.
+
+The host combines Board, menu, route, system and viewport pause reasons. It publishes
+only changed revisioned playback intent. Clearing one reason cannot override another.
+Electron suspend/lock state and browser visibility/minimum width are host concerns;
+the Worker never derives them from time gaps. A native resume does not close Game Menu.
+
+Close stops new gameplay admission and automatic work, cancels uncommitted queued work,
+joins protected work, and performs the requested final flush or discard. It never waits
+for the final view ACK. Worker save requests carry one captured State and sequence;
+the host owns encoding/storage and returns a durable write receipt. Failed flush keeps
+the frozen session available for the owner's retry or explicit discard policy.
+
+Fatal control status is immediate; terminal diagnostics follow the last protected
+commit and are sent once before close acknowledgement. The host
+joins accepted save and archive promises before releasing media or allowing a successor
+to reuse the save slot, including after a Worker crash. Only then is the Worker terminated.
+Prepared bootstrap rollback discards without creating a save. Replacement invalidates
+the old session ID, subscriptions, Detail watches, gesture IDs and media capability.
+
+## Verification boundary
+
+[`test/game-worker`](../../test/game-worker) exercises the finite server and client with
+actual MessageChannel structured cloning, held acknowledgements, cancellation, protected
+host writes, malformed deltas and bursts. Actual browser/Electron Worker packaging and
+runtime execution require their own platform verification; an in-process transport test
+does not establish either.

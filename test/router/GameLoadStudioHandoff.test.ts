@@ -1,3 +1,6 @@
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -7,7 +10,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
-import { Deferred, Effect, SubscriptionRef } from "effect";
+import { Deferred, Effect, Exit, Scope, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,10 +37,21 @@ import {
 } from "~test/router/GameLoadRouteLifecycle.test/fixture";
 
 beforeEach(setUpGameLoadRouteTest);
-afterEach(tearDownGameLoadRouteTest);
+const scopes: Scope.Closeable[] = [];
+afterEach(async () => {
+	await tearDownGameLoadRouteTest();
+	for (const scope of scopes.splice(0)) await Effect.runPromise(Scope.close(scope, Exit.void));
+	vi.unstubAllGlobals();
+});
 
 describe("game load Studio handoff", () => {
 	it("rejects a delayed Studio publication after installed Play owns the process", async () => {
+		const scope = Effect.runSync(Scope.make());
+		scopes.push(scope);
+		const transport = await Effect.runPromise(
+			createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
+		);
+		vi.stubGlobal("Worker", transport.Worker);
 		const project: ProjectPayloadSchema.Type = {
 			projectId: "delayed-studio-project",
 			title: studioTestPayload.config.meta.title,
@@ -58,6 +72,7 @@ describe("game load Studio handoff", () => {
 				project: candidate,
 			})
 				.pipe(
+					Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 					Effect.provideService(
 						ProjectResourceUrls,
 						Effect.runSync(
@@ -83,6 +98,7 @@ describe("game load Studio handoff", () => {
 			createStudioBoardGameResourceFx({
 				createResourceFx: createStudioResourceFx,
 			}).pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(

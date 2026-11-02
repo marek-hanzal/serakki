@@ -11,7 +11,7 @@ it("waits for the browser to become visible and releases the document listener o
 		hidden ? "hidden" : "visible",
 	);
 	const remove = vi.spyOn(document, "removeEventListener");
-	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx);
+	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx());
 	const controller = new AbortController();
 	const waiting = Effect.runPromise(lifecycle.waitUntilVisibleFx, {
 		signal: controller.signal,
@@ -27,7 +27,7 @@ it("publishes document hiding as pause only while the consumer Scope is live", a
 	vi.spyOn(document, "visibilityState", "get").mockImplementation(() =>
 		hidden ? "hidden" : "visible",
 	);
-	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx);
+	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx());
 	const listenerFn = vi.fn();
 	const scope = Effect.runSync(Scope.make());
 	Effect.runSync(

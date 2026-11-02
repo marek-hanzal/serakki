@@ -5,7 +5,7 @@ import {
 	createRoute,
 	createRouter,
 } from "@tanstack/react-router";
-import { Deferred, Effect, Fiber, Layer, SubscriptionRef } from "effect";
+import { Deferred, Effect, Exit, Fiber, Layer, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -18,7 +18,16 @@ import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceU
 import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+
 const createFixtureFn = async () => {
+	const scope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
 	const createEntered = Deferred.makeUnsafe<void>();
 	const createGate = Deferred.makeUnsafe<void>();
 	const readEntered = Deferred.makeUnsafe<void>();
@@ -28,6 +37,7 @@ const createFixtureFn = async () => {
 		createStudioBoardGameResourceFx().pipe(
 			Effect.provide(
 				Layer.mergeAll(
+					Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 					Layer.succeed(ApplicationDiagnostics, {
 						writeApplicationLogFx: () => Effect.void,
 						writeDiagnosticRecordFx: () => Effect.void,
@@ -154,6 +164,8 @@ const createFixtureFn = async () => {
 			await Effect.runPromise(owner.shutdownFx);
 			registry.dispose();
 			router.history.destroy();
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+			vi.unstubAllGlobals();
 		},
 	};
 };

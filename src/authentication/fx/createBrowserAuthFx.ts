@@ -113,7 +113,7 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		);
 	});
 	const scope = yield* Effect.scope;
-	const lifecycle = yield* createBrowserRendererLifecycleFx;
+	const lifecycle = yield* createBrowserRendererLifecycleFx();
 	let user: AuthenticatedUserSchema.Type | undefined;
 	let pending: Fiber.Fiber<AuthenticatedUserSchema.Type, HostedAuthError> | undefined;
 	const startCheckFx = Effect.gen(function* () {

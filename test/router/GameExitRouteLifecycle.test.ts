@@ -1,3 +1,4 @@
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -15,13 +16,10 @@ import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
-import { testGameRead } from "~test/support/testGameRead";
-import { testGameRuntime } from "~test/support/testGameRuntime";
 
 // This action proof supplies an admitted runtime; document startup is tested by its owning suite.
 vi.mock("~/launcher/ui/LauncherStartupHydrator", () => ({
@@ -71,14 +69,11 @@ const createGame = (disposeFx: Game["disposeFx"]): Game => ({
 	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
-	readFn: testGameRead,
-	runFn: () => Promise.reject(new Error("Not used by this test.")),
+	...createGameWorkerClientFixture().client,
+	acknowledgeEntryFx: Effect.succeed(false),
 	saveKey: {
 		packageId,
 	},
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn: () => () => undefined,
 });
 
 const createHarness = async (game: Game) => {
@@ -158,14 +153,14 @@ describe("game exit action route", () => {
 			}),
 		);
 		const { rendererRuntime, router } = await createHarness(game);
-		const subscribeTransitionsFn = vi.spyOn(game, "subscribeTransitionsFn");
+		const subscribeViewFn = vi.spyOn(game, "subscribeViewFn");
 		const loading = router.load();
 		const container = await renderRouter(router);
 
 		expect(dispose).toHaveBeenCalledOnce();
 		expect(container.querySelector('[data-ui="Board"]')).toBeNull();
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
-		expect(subscribeTransitionsFn).not.toHaveBeenCalled();
+		expect(subscribeViewFn).not.toHaveBeenCalled();
 
 		await act(async () => {
 			gate.resolve();

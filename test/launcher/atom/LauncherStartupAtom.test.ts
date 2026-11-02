@@ -87,6 +87,7 @@ const prepareDefaultStartupFn = (includeWindowMode = true) => {
 		),
 	};
 	const selectedRendererLifecycle0 = {
+		subscribeSimulationPauseFx: () => Effect.void,
 		subscribeSystemPauseFx: () => Effect.void,
 		subscribeCloseFailuresFx: () => Effect.void,
 		requestCloseFx: Effect.void,

@@ -8,11 +8,10 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { createTestGameSession } from "~test/support/createTestGameSession";
 import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
 import {
 	clearSaveMock,
-	createGame,
+	createLiveGameFn,
 	createGameFxMock,
 	createHarness,
 	packageId,
@@ -64,19 +63,14 @@ it.each([
 	"keeps the readmitted Board when Back revokes $action during $preflight preflight",
 	async ({ action, preflight }) => {
 		const gate = Promise.withResolvers<void>();
-		const raw = createGame();
-		const session = await createTestGameSession({
-			config: raw.config,
-			startPaused: true,
-		});
+		const raw = await createLiveGameFn();
 		const disposedFn = vi.fn();
 		const promotedFn = vi.fn();
 		const preparingFn = vi.fn(() => gate.promise);
 		createGameFxMock.mockReturnValue(
 			Effect.succeed({
 				...raw,
-				...session,
-				disposeWithoutSaveFx: session.disposeWithoutSaveFx.pipe(
+				disposeWithoutSaveFx: raw.disposeWithoutSaveFx.pipe(
 					Effect.andThen(Effect.sync(disposedFn)),
 				),
 				listSavesFx: Effect.succeed([
@@ -228,7 +222,16 @@ it.each([
 			expect(resource.game.presentation.isRetiredFn()).toBe(false);
 			const exit = await execution.value;
 			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-			await expect(resource.game.runFn(Effect.succeed("live"))).resolves.toBe("live");
+			await expect(
+				resource.game.requestFn({
+					op: "board.read",
+					payload: {},
+				}),
+			).resolves.toMatchObject({
+				value: {
+					kind: "ready",
+				},
+			});
 			expect(disposedFn).not.toHaveBeenCalled();
 			expect(clearSaveMock).not.toHaveBeenCalled();
 			expect(promotedFn).not.toHaveBeenCalled();
@@ -257,7 +260,7 @@ it.each([
 			}
 			desktop.options.component = originalDesktop;
 			board.options.component = originalBoard;
-			await Effect.runPromise(session.disposeWithoutSaveFx);
+			await Effect.runPromise(raw.disposeWithoutSaveFx);
 		}
 	},
 );

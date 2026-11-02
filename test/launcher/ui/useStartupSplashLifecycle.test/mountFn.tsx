@@ -67,6 +67,7 @@ export const lifecycleFn = (
 	waitUntilVisibleFx: RendererLifecycle["waitUntilVisibleFx"] = Effect.succeed(0),
 ): RendererLifecycle => ({
 	waitUntilVisibleFx,
+	subscribeSimulationPauseFx: () => Effect.void,
 	subscribeSystemPauseFx: () => Effect.void,
 	subscribeCloseFailuresFx: () => Effect.void,
 });

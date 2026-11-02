@@ -109,7 +109,11 @@ export const createFixtureFn = async (projectId: string) => {
 				listFn: async () => [],
 			},
 			lifecycle: {
-				readTickTimeFn: async () => 0,
+				readSimulationPauseFn: async () => ({
+					revision: 0,
+					paused: false,
+				}),
+				onSimulationPauseFn: () => () => undefined,
 			},
 			studio: {
 				awaitIdleFn,

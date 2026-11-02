@@ -5,6 +5,9 @@ const beforeCloseListeners = new Set<() => Promise<void>>();
 const beforeCloseReadyListeners = new Set<() => Promise<void>>();
 const closeFailedListeners = new Set<(error: unknown) => void>();
 const systemPauseListeners = new Set<() => void>();
+const simulationPauseListeners = new Set<
+	Parameters<SerakkiElectronApi.Api["lifecycle"]["onSimulationPauseFn"]>[0]
+>();
 const windowModeListeners = new Set<
 	Parameters<SerakkiElectronApi.Api["window"]["onModeChangedFn"]>[0]
 >();
@@ -26,6 +29,10 @@ ipcRenderer.on(SerakkiElectronApi.channels.windowVisible, () => {
 	if (visibleAtMs !== undefined) return;
 	visibleAtMs = performance.now();
 	resolveVisibleFn(visibleAtMs);
+});
+
+ipcRenderer.on(SerakkiElectronApi.channels.simulationPauseChanged, (_event, state) => {
+	for (const listenerFn of Array.from(simulationPauseListeners)) listenerFn(state);
 });
 
 ipcRenderer.on(SerakkiElectronApi.channels.systemPaused, () => {
@@ -117,7 +124,12 @@ const api: SerakkiElectronApi.Api = {
 		},
 	},
 	lifecycle: {
-		readTickTimeFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.tickTimeRead),
+		readSimulationPauseFn: () =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.simulationPauseRead),
+		onSimulationPauseFn: (listenerFn) => {
+			simulationPauseListeners.add(listenerFn);
+			return () => simulationPauseListeners.delete(listenerFn);
+		},
 		onSystemPauseFn: (listenerFn) => {
 			systemPauseListeners.add(listenerFn);
 			return () => systemPauseListeners.delete(listenerFn);

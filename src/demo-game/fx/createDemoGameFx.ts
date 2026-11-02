@@ -1,10 +1,12 @@
+import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
 import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { Effect, Exit, Scope } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { startFx } from "~/game-start/fx/startFx";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
+import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
@@ -43,16 +45,39 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
 				const config = prepareGameConfigFn(readPlaygroundConfigFn(pack.config, spaceUid));
-				const session = yield* Effect.acquireRelease(
-					createGameSessionFx({
-						config,
-					}),
-					(game) => game.disposeWithoutSaveFx.pipe(Effect.orDie),
+				const session = yield* createGameWorkerClientFx({
+					sessionId: crypto.randomUUID(),
+					open: {
+						contentKey: `${websitePlayground.packHash}:${spaceUid}`,
+						config: serializeGameConfigFn(config),
+						initial: {
+							kind: "new",
+							simpleMode,
+						},
+						simulation: {
+							mode: "automatic",
+							speedUpMultiplier: 1,
+							enableCheats: false,
+						},
+						persistence: {
+							kind: "none",
+						},
+					},
+				});
+				const retireHostFx = yield* bindGameWorkerHostFx(session).pipe(
+					Effect.provideService(
+						RendererLifecycle,
+						yield* createBrowserRendererLifecycleFx(),
+					),
 				);
-				yield* session.runFx(startFx());
-				if (simpleMode) yield* session.runFx(setSimpleModeFx(true));
+				const disposeFx = retireHostFx.pipe(
+					Effect.andThen(Effect.tryPromise(() => session.closeFn("discard"))),
+				);
 				const playable = {
 					...session,
+					disposeFx,
+					disposeWithoutSaveFx: disposeFx,
+					flushSaveFx: Effect.void,
 					config,
 					resources: pack.resources,
 					getResourceUrlFn,

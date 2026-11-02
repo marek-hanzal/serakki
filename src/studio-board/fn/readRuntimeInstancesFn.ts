@@ -20,6 +20,7 @@ export const readRuntimeInstancesFn = (
 			)
 			.map((item) => ({
 				itemId: item.id,
+				revision: item.revision,
 				itemUid: item.item.uid,
 				title: item.item.title,
 				location: item.location,

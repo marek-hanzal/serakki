@@ -1,0 +1,886 @@
+import { Effect } from "effect";
+import { match } from "ts-pattern";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
+import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
+import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
+import { applyGameViewFrameFn } from "~/game-worker/fn/applyGameViewFrameFn";
+
+export namespace createGameWorkerClientFx {
+	export interface Props {
+		readonly diagnosticsFn?: (
+			capture: GameWorkerProtocolSchema.DiagnosticCapture,
+		) => Promise<void>;
+		readonly sessionId: string;
+		readonly open: GameWorkerProtocolSchema.Open;
+		readonly saveFn?: (request: GameWorkerProtocolSchema.HostSave) => Promise<{
+			readonly writeId: string;
+			readonly slot: "current" | "manual";
+			readonly savedAtUnixMs: number;
+		}>;
+		/** Tests may bind a real MessagePort pair; production always constructs the DedicatedWorker below. */
+		readonly createWorkerFn?: () => Pick<
+			Worker,
+			"postMessage" | "addEventListener" | "removeEventListener" | "terminate"
+		>;
+	}
+}
+
+interface PendingRequest {
+	readonly op: GameWorkerProtocolSchema.Operation["op"];
+	readonly control: boolean;
+	readonly resolveFn: (reply: {
+		result: GameWorkerProtocolSchema.Result;
+		sequence: number;
+	}) => void;
+	readonly rejectFn: (error: GameWorkerErrorSchema.Type) => void;
+	readonly detachFn: () => void;
+}
+
+const isControlFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
+	match(op)
+		.with(
+			"session.open",
+			"session.activate",
+			"session.close",
+			"session.fail",
+			"request.cancel",
+			"playback.set",
+			"view.set",
+			"drag.cancel",
+			() => true,
+		)
+		.otherwise(() => false);
+const needsObservationFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
+	!isControlFn(op) &&
+	!match(op)
+		.with(
+			"save.flush",
+			"save.manual",
+			"board.read",
+			"studio.instances",
+			"studio.productionStatus",
+			"studio.inspectState",
+			"save.validate",
+			"diagnostics.capture",
+			"studio.boardText",
+			() => true,
+		)
+		.otherwise(() => false);
+
+/** One host owner for request settlement, projection backpressure and the lifetime of accepted storage writes. */
+export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(function* ({
+	sessionId,
+	open,
+	saveFn,
+	diagnosticsFn,
+	createWorkerFn,
+}: createGameWorkerClientFx.Props) {
+	const transport = yield* Effect.sync(
+		() =>
+			createWorkerFn?.() ??
+			new Worker(new URL("../worker/gameEngine.worker.ts", import.meta.url), {
+				type: "module",
+				name: "Serakki Engine " + sessionId,
+			}),
+	);
+	const header = {
+		protocol: 1 as const,
+		sessionId,
+	};
+	let active = true;
+	let disposed = false;
+	let closing = false;
+	let ordinaryWaiters = 0;
+	let nextRequestId = 0;
+	let nextGestureId = 0;
+	let nextWatchId = 0;
+	let viewRevision = 0;
+	let boardOwner = 0;
+	let observedBoardOwner: number | null = null;
+	let desiredView: GameWorkerProtocolSchema.ViewSelection = {
+		viewRevision: 0,
+		board: false,
+		detail: null,
+	};
+	let sentViewRevision = 0;
+	let viewPump: Promise<void> | null = null;
+	let mode = open.simulation.mode;
+	let playbackRevision = 0;
+	let sentPlaybackRevision = 0;
+	let playbackPump: Promise<void> | null = null;
+	const pauseReasons = new Set<GameWorkerClient.PauseReason>([
+		"board",
+	]);
+	let limits: GameWorkerProtocolSchema.Limits = GameWorkerLimits;
+	let view: GameWorkerClient.View | undefined;
+	let status: GameWorkerProtocolSchema.Session | undefined;
+	let control: GameWorkerProtocolSchema.Control | undefined;
+	let fatal: GameWorkerErrorSchema.Type | null = null;
+	let closeAttempt: Promise<void> | null = null;
+	let lastHostRequestId = -1;
+	let pendingDragTarget: GameWorkerProtocolSchema.DragTarget | null = null;
+	let dragTargetTimer: ReturnType<typeof setTimeout> | undefined;
+	let dragTargetSentAt = -Infinity;
+	const pending = new Map<number, PendingRequest>();
+	const viewListeners = new Set<() => void>();
+	const statusListeners = new Set<() => void>();
+	const fatalListeners = new Set<() => void>();
+	const hostWrites = new Set<Promise<void>>();
+	const diagnosticWrites = new Set<Promise<void>>();
+	let diagnosticReceived = false;
+	const observers = new Set<{
+		sequence: number;
+		resolveFn: (result: "applied" | "retired") => void;
+	}>();
+	let detailWatch: {
+		watchId: number;
+		resolveFn: (detail: GameViewSchema.Detail) => void;
+		rejectFn: (error: GameWorkerErrorSchema.Type) => void;
+	} | null = null;
+
+	const postFn = (message: GameWorkerProtocolSchema.Type) => {
+		if (active) transport.postMessage(message);
+	};
+	const clearDragTargetFn = () => {
+		if (dragTargetTimer !== undefined) clearTimeout(dragTargetTimer);
+		dragTargetTimer = undefined;
+		pendingDragTarget = null;
+	};
+	const flushDragTargetFn = () => {
+		dragTargetTimer = undefined;
+		if (!active || pendingDragTarget === null) return;
+		const payload = pendingDragTarget;
+		pendingDragTarget = null;
+		dragTargetSentAt = performance.now();
+		postFn({
+			...header,
+			kind: "drag-target",
+			payload,
+		});
+	};
+	const setDragTargetFn = (payload: GameWorkerProtocolSchema.DragTarget) => {
+		if (!active || disposed) return;
+		if (
+			pendingDragTarget?.gestureId === payload.gestureId &&
+			pendingDragTarget.targetRevision >= payload.targetRevision
+		)
+			return;
+		pendingDragTarget = payload;
+		const remainingMs = 1000 / limits.maxViewHz - (performance.now() - dragTargetSentAt);
+		if (remainingMs <= 0) flushDragTargetFn();
+		else dragTargetTimer ??= setTimeout(flushDragTargetFn, remainingMs);
+	};
+	const retireObserversFn = () => {
+		for (const observer of observers) observer.resolveFn("retired");
+		observers.clear();
+		if (detailWatch !== null) {
+			detailWatch.rejectFn({
+				code: "retired-view",
+				message: "The observed Item Detail has retired.",
+			});
+			detailWatch = null;
+		}
+	};
+	const publishFatalFn = (error: GameWorkerErrorSchema.Type) => {
+		if (fatal !== null || disposed) return;
+		fatal = error;
+		if (status !== undefined)
+			status = {
+				...status,
+				lifecycle: "frozen",
+				playback: {
+					...status.playback,
+					running: false,
+				},
+			};
+		retireObserversFn();
+		for (const listenerFn of [
+			...fatalListeners,
+			...statusListeners,
+		]) {
+			try {
+				listenerFn();
+			} catch {
+				/* The first failure already owns this session. */
+			}
+		}
+	};
+	const notifyFn = (listeners: Set<() => void>) => {
+		for (const listenerFn of [
+			...listeners,
+		]) {
+			try {
+				listenerFn();
+			} catch (cause) {
+				failStopFn("presentation", cause);
+			}
+		}
+	};
+	const loseTransportFn = (cause: unknown) => {
+		if (!active) return;
+		active = false;
+		transport.terminate();
+		clearDragTargetFn();
+		const error = normalizeGameWorkerErrorFn(cause, "outcome-unknown");
+		publishFatalFn(error);
+		const unresolved: GameWorkerErrorSchema.Type = {
+			code: "outcome-unknown",
+			message: `Worker transport failed before the request settled: ${error.message}`,
+		};
+		for (const request of pending.values()) {
+			request.detachFn();
+			request.rejectFn(unresolved);
+		}
+		pending.clear();
+	};
+	const waitForSequenceFn = (sequence: number): Promise<"applied" | "retired"> => {
+		if (view !== undefined && view.throughSequence >= sequence)
+			return Promise.resolve("applied");
+		if (
+			!active ||
+			closing ||
+			fatal !== null ||
+			status?.lifecycle === "closing" ||
+			status?.lifecycle === "closed"
+		)
+			return Promise.resolve("retired");
+		return new Promise((resolveFn) => {
+			observers.add({
+				sequence,
+				resolveFn,
+			});
+		});
+	};
+	const rawRequestFn = (
+		operation: GameWorkerProtocolSchema.Operation,
+		signal?: AbortSignal,
+	): Promise<{
+		result: GameWorkerProtocolSchema.Result;
+		sequence: number;
+	}> => {
+		if (!active || disposed)
+			return Promise.reject({
+				code: "outcome-unknown",
+				message: "The engine Worker transport is closed.",
+			} satisfies GameWorkerErrorSchema.Type);
+		if (signal?.aborted)
+			return Promise.reject({
+				code: "cancelled",
+				message: "Request was cancelled before dispatch.",
+			} satisfies GameWorkerErrorSchema.Type);
+		const isControl = isControlFn(operation.op);
+		if (closing && !isControl)
+			return Promise.reject({
+				code: "closing",
+				message: "The engine session is closing.",
+			} satisfies GameWorkerErrorSchema.Type);
+		if (
+			!isControl &&
+			[
+				...pending.values(),
+			].filter((request) => !request.control).length >= limits.maxPendingRequests
+		)
+			return Promise.reject({
+				code: "too-many-requests",
+				message: "The engine request limit is reached.",
+			} satisfies GameWorkerErrorSchema.Type);
+		const requestId = ++nextRequestId;
+		return new Promise((resolveFn, rejectFn) => {
+			const onAbortFn = () => {
+				// Only the Worker knows whether cancellation preceded its atomic commit boundary.
+				void rawRequestFn({
+					op: "request.cancel",
+					payload: {
+						targetRequestId: requestId,
+					},
+				}).catch(() => undefined);
+			};
+			const detachFn = () => signal?.removeEventListener("abort", onAbortFn);
+			pending.set(requestId, {
+				op: operation.op,
+				control: isControl,
+				resolveFn,
+				rejectFn,
+				detachFn,
+			});
+			signal?.addEventListener("abort", onAbortFn, {
+				once: true,
+			});
+			try {
+				postFn({
+					...header,
+					kind: "request",
+					requestId,
+					operation,
+				});
+			} catch (cause) {
+				detachFn();
+				pending.delete(requestId);
+				rejectFn(normalizeGameWorkerErrorFn(cause, "invalid-message"));
+			}
+		});
+	};
+	const failStopFn: GameWorkerClient["failStopFn"] = (source, cause) => {
+		if (fatal !== null || disposed) return;
+		const error = normalizeGameWorkerErrorFn(
+			cause,
+			source === "presentation" ? "presentation-failed" : "internal-failure",
+		);
+		void rawRequestFn({
+			op: "session.fail",
+			payload: {
+				source,
+				code: error.code,
+				message: error.message,
+			},
+		}).catch(() => undefined);
+		publishFatalFn(error);
+	};
+	const requestFn = async <Operation extends GameWorkerProtocolSchema.Operation>(
+		operation: Operation,
+		signal?: AbortSignal,
+	): Promise<GameWorkerProtocolSchema.Value<Operation["op"]>> => {
+		const ordinary = !isControlFn(operation.op);
+		if (ordinary && ordinaryWaiters >= limits.maxPendingRequests)
+			throw {
+				code: "too-many-requests",
+				message: "The engine request limit is reached.",
+			} satisfies GameWorkerErrorSchema.Type;
+		if (ordinary) ordinaryWaiters += 1;
+		try {
+			if (
+				(operation.op === "drag.drop" || operation.op === "drag.cancel") &&
+				pendingDragTarget?.gestureId === operation.payload.gestureId
+			)
+				clearDragTargetFn();
+			const reply = await rawRequestFn(operation, signal);
+			if (reply.result.op !== operation.op) {
+				const error: GameWorkerErrorSchema.Type = {
+					code: "invalid-message",
+					message: "Reply operation does not match its request.",
+				};
+				loseTransportFn(error);
+				throw {
+					code: "outcome-unknown",
+					message: error.message,
+				} satisfies GameWorkerErrorSchema.Type;
+			}
+			if (needsObservationFn(operation.op)) await waitForSequenceFn(reply.sequence);
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: The strict result union was validated on receipt and its op matched this exact pending generic request above.
+			return reply.result.value as GameWorkerProtocolSchema.Value<Operation["op"]>;
+		} finally {
+			if (ordinary) ordinaryWaiters -= 1;
+		}
+	};
+	const applyControlFn = (next: GameWorkerProtocolSchema.Control) => {
+		if (control !== undefined && next.statusRevision < control.statusRevision) return;
+		control = next;
+		if (status !== undefined) {
+			status = {
+				...status,
+				...next,
+			};
+			if (fatal !== null && next.lifecycle !== "closed" && next.lifecycle !== "closing")
+				status = {
+					...status,
+					lifecycle: "frozen",
+					playback: {
+						...status.playback,
+						running: false,
+					},
+				};
+		}
+		if (
+			next.lifecycle === "closing" ||
+			next.lifecycle === "closed" ||
+			next.lifecycle === "frozen"
+		)
+			retireObserversFn();
+	};
+	const acceptFrameFn = (frame: GameWorkerProtocolSchema.Frame) => {
+		if (view !== undefined && frame.publicationId <= view.publicationId) return;
+		const previous = view ?? {
+			publicationId: 0,
+			viewRevision: 0,
+			throughSequence: 0,
+			simulationStep: 0,
+			session: frame.session,
+			presentation: "reset" as const,
+			view: {
+				board: null,
+				detail: null,
+				drag: null,
+				hints: [],
+			},
+		};
+		const applied = applyGameViewFrameFn({
+			previous,
+			frame,
+		});
+		if (applied.kind === "resync") {
+			postFn({
+				...header,
+				kind: "view-resync",
+				failedPublicationId: applied.failedPublicationId,
+			});
+			return;
+		}
+		view = applied.value;
+		status = frame.session;
+		applyControlFn(
+			control !== undefined && control.statusRevision > frame.session.statusRevision
+				? control
+				: frame.session,
+		);
+		const detail = view.view.detail;
+		if (detailWatch !== null && detail !== null && detail.watchId === detailWatch.watchId)
+			detailWatch.resolveFn(detail);
+		for (const observer of [
+			...observers,
+		]) {
+			if (view.throughSequence < observer.sequence) continue;
+			observers.delete(observer);
+			observer.resolveFn("applied");
+		}
+		// The protocol cache is complete before ACK; display listeners cannot hold its credit hostage.
+		postFn({
+			...header,
+			kind: "view-ack",
+			publicationId: frame.publicationId,
+		});
+		notifyFn(statusListeners);
+		notifyFn(viewListeners);
+	};
+	const acceptHostWriteFn = (
+		message: Extract<
+			GameWorkerProtocolSchema.Type,
+			{
+				kind: "host-request";
+			}
+		>,
+	) => {
+		if (message.hostRequestId <= lastHostRequestId) {
+			postFn({
+				...header,
+				kind: "host-reply",
+				hostRequestId: message.hostRequestId,
+				outcome: {
+					kind: "error",
+					error: {
+						code: "duplicate-request",
+						message: "Storage request ID has already been admitted.",
+					},
+				},
+			});
+			return;
+		}
+		lastHostRequestId = message.hostRequestId;
+		const earlier = [
+			...hostWrites,
+		];
+		const write = Promise.allSettled(earlier).then(async () => {
+			try {
+				if (saveFn === undefined)
+					throw {
+						code: "unsupported-operation",
+						message: "This session has no host save capability.",
+					} satisfies GameWorkerErrorSchema.Type;
+				const receipt = await saveFn(message.payload);
+				postFn({
+					...header,
+					kind: "host-reply",
+					hostRequestId: message.hostRequestId,
+					outcome: {
+						kind: "ok",
+						receipt,
+					},
+				});
+			} catch (cause) {
+				postFn({
+					...header,
+					kind: "host-reply",
+					hostRequestId: message.hostRequestId,
+					outcome: {
+						kind: "error",
+						error: normalizeGameWorkerErrorFn(cause, "save-failed"),
+					},
+				});
+			}
+		});
+		hostWrites.add(write);
+		void write.then(
+			() => hostWrites.delete(write),
+			(cause: unknown) => {
+				hostWrites.delete(write);
+				loseTransportFn(cause);
+			},
+		);
+	};
+	const acceptDiagnosticsFn = (capture: GameWorkerProtocolSchema.DiagnosticCapture) => {
+		if (diagnosticReceived || diagnosticsFn === undefined) return;
+		diagnosticReceived = true;
+		// Terminal evidence is admitted before close ACK on this ordered port and outlives Worker termination.
+		const writing = Promise.resolve()
+			.then(() => diagnosticsFn(capture))
+			.catch(() => undefined);
+		diagnosticWrites.add(writing);
+		void writing.then(() => diagnosticWrites.delete(writing));
+	};
+	const onMessageFn = (event: MessageEvent<unknown>) => {
+		if (!active) return;
+		const parsed = GameWorkerProtocolSchema.safeParse(event.data);
+		if (!parsed.success) {
+			loseTransportFn({
+				code: "invalid-message",
+				message: "Worker sent a message outside the admitted protocol.",
+			});
+			return;
+		}
+		const message = parsed.data;
+		if (message.sessionId !== sessionId) return;
+		match(message)
+			.with(
+				{
+					kind: "reply",
+				},
+				(reply) => {
+					const request = pending.get(reply.requestId);
+					if (request === undefined) return;
+					pending.delete(reply.requestId);
+					request.detachFn();
+					match(reply.outcome)
+						.with(
+							{
+								kind: "error",
+							},
+							({ error }) => request.rejectFn(error),
+						)
+						.with(
+							{
+								kind: "ok",
+							},
+							({ result }) => {
+								if (result.op !== request.op) {
+									const error: GameWorkerErrorSchema.Type = {
+										code: "invalid-message",
+										message: "Worker reply has the wrong operation.",
+									};
+									request.rejectFn({
+										code: "outcome-unknown",
+										message: error.message,
+									});
+									loseTransportFn(error);
+								} else
+									request.resolveFn({
+										result,
+										sequence: reply.settledThroughSequence,
+									});
+							},
+						)
+						.exhaustive();
+				},
+			)
+			.with(
+				{
+					kind: "view",
+				},
+				({ frame }) => acceptFrameFn(frame),
+			)
+			.with(
+				{
+					kind: "status",
+				},
+				({ control: next, error }) => {
+					applyControlFn(next);
+					if (error !== undefined) publishFatalFn(error);
+					notifyFn(statusListeners);
+				},
+			)
+			.with(
+				{
+					kind: "diagnostics",
+				},
+				({ capture }) => acceptDiagnosticsFn(capture),
+			)
+			.with(
+				{
+					kind: "host-request",
+				},
+				acceptHostWriteFn,
+			)
+			.otherwise(() =>
+				loseTransportFn({
+					code: "invalid-message",
+					message: "Worker sent a host-only protocol message.",
+				}),
+			);
+	};
+	const onErrorFn = (event: ErrorEvent) =>
+		loseTransportFn({
+			code: "outcome-unknown",
+			message: event.message || "Engine Worker failed.",
+		});
+	const onMessageErrorFn = () =>
+		loseTransportFn({
+			code: "invalid-message",
+			message: "Engine Worker message could not be cloned.",
+		});
+	transport.addEventListener("message", onMessageFn);
+	transport.addEventListener("error", onErrorFn);
+	transport.addEventListener("messageerror", onMessageErrorFn);
+
+	const pumpViewFn = () => {
+		if (viewPump !== null) return viewPump;
+		viewPump = (async () => {
+			while (active && sentViewRevision < desiredView.viewRevision) {
+				const selection = desiredView;
+				await rawRequestFn({
+					op: "view.set",
+					payload: selection,
+				});
+				sentViewRevision = selection.viewRevision;
+			}
+		})()
+			.catch((cause) => {
+				if (detailWatch !== null) detailWatch.rejectFn(normalizeGameWorkerErrorFn(cause));
+				if (status?.lifecycle === "active" || status?.lifecycle === "prepared")
+					failStopFn("presentation", cause);
+			})
+			.finally(() => {
+				viewPump = null;
+			});
+		return viewPump;
+	};
+	const updateViewFn = (
+		selection: Omit<GameWorkerProtocolSchema.ViewSelection, "viewRevision">,
+	) => {
+		desiredView = {
+			...selection,
+			viewRevision: ++viewRevision,
+		};
+		void pumpViewFn();
+	};
+	const pumpPlaybackFn = () => {
+		if (playbackPump !== null) return playbackPump;
+		playbackPump = (async () => {
+			while (active && sentPlaybackRevision < playbackRevision) {
+				const revision = playbackRevision;
+				await rawRequestFn({
+					op: "playback.set",
+					payload: {
+						playbackRevision: revision,
+						mode,
+						paused: mode === "manual" || pauseReasons.size > 0,
+					},
+				});
+				sentPlaybackRevision = revision;
+			}
+		})().finally(() => {
+			playbackPump = null;
+		});
+		return playbackPump;
+	};
+	const setPauseReasonFn: GameWorkerClient["setPauseReasonFn"] = (reason, paused) => {
+		if (pauseReasons.has(reason) === paused) return playbackPump ?? Promise.resolve();
+		if (paused) pauseReasons.add(reason);
+		else pauseReasons.delete(reason);
+		playbackRevision += 1;
+		return pumpPlaybackFn();
+	};
+	const closeFn: GameWorkerClient["closeFn"] = (save) => {
+		if (disposed) return Promise.resolve();
+		if (closeAttempt !== null) return closeAttempt;
+		closing = true;
+		clearDragTargetFn();
+		retireObserversFn();
+		closeAttempt = (async () => {
+			try {
+				if (active)
+					await rawRequestFn({
+						op: "session.close",
+						payload: {
+							save,
+						},
+					});
+				else if (save === "flush")
+					throw (
+						fatal ?? {
+							code: "outcome-unknown",
+							message: "Cannot flush a terminated Worker.",
+						}
+					);
+			} finally {
+				// Transport loss while close is in flight cannot let accepted host I/O outlive this boundary.
+				await Promise.allSettled([
+					...hostWrites,
+					...diagnosticWrites,
+				]);
+			}
+			active = false;
+			disposed = true;
+			transport.removeEventListener("message", onMessageFn);
+			transport.removeEventListener("error", onErrorFn);
+			transport.removeEventListener("messageerror", onMessageErrorFn);
+			transport.terminate();
+			for (const request of pending.values()) {
+				request.detachFn();
+				request.rejectFn({
+					code: "closing",
+					message: "The session has closed.",
+				});
+			}
+			pending.clear();
+			if (status !== undefined)
+				status = {
+					...status,
+					lifecycle: "closed",
+					playback: {
+						...status.playback,
+						running: false,
+					},
+				};
+			notifyFn(statusListeners);
+		})().finally(() => {
+			closeAttempt = null;
+		});
+		return closeAttempt;
+	};
+	// Rollback retains accepted host I/O even if the Worker failed before acquisition completed.
+	yield* Effect.addFinalizer(() => Effect.promise(() => closeFn("discard")));
+	const opened = yield* Effect.tryPromise({
+		try: (signal) =>
+			requestFn(
+				{
+					op: "session.open",
+					payload: open,
+				},
+				signal,
+			),
+		catch: (cause) => normalizeGameWorkerErrorFn(cause),
+	});
+	limits = opened.limits;
+	status ??= opened.session;
+	control ??= opened.session;
+	view ??= {
+		publicationId: 0,
+		viewRevision: 0,
+		throughSequence: 0,
+		simulationStep: 0,
+		session: opened.session,
+		presentation: "reset",
+		view: {
+			board: null,
+			detail: null,
+			drag: null,
+			hints: [],
+		},
+	};
+	const getViewFn = () => {
+		if (view === undefined) throw new Error("Game view was read before session acquisition.");
+		return view;
+	};
+	const getStatusFn = () => {
+		if (status === undefined)
+			throw new Error("Game status was read before session acquisition.");
+		return status;
+	};
+	return {
+		sessionId,
+		contentKey: opened.contentKey,
+		limits,
+		requestFn,
+		getViewFn,
+		getStatusFn,
+		getFatalErrorFn: () => fatal,
+		subscribeViewFn: (listenerFn) => {
+			viewListeners.add(listenerFn);
+			return () => {
+				viewListeners.delete(listenerFn);
+			};
+		},
+		subscribeStatusFn: (listenerFn) => {
+			statusListeners.add(listenerFn);
+			return () => {
+				statusListeners.delete(listenerFn);
+			};
+		},
+		subscribeFatalErrorFn: (listenerFn) => {
+			fatalListeners.add(listenerFn);
+			return () => {
+				fatalListeners.delete(listenerFn);
+			};
+		},
+		observeBoardFn: () => {
+			const owner = ++boardOwner;
+			observedBoardOwner = owner;
+			updateViewFn({
+				...desiredView,
+				board: true,
+			});
+			return () => {
+				if (observedBoardOwner !== owner) return;
+				observedBoardOwner = null;
+				updateViewFn({
+					...desiredView,
+					board: false,
+				});
+				void setPauseReasonFn("board", true).catch(() => undefined);
+			};
+		},
+		observeDetailFn: (target) => {
+			if (detailWatch !== null)
+				detailWatch.rejectFn({
+					code: "retired-view",
+					message: "A newer Item Detail replaced this watch.",
+				});
+			const watchId = ++nextWatchId;
+			const ready = new Promise<GameViewSchema.Detail>((resolveFn, rejectFn) => {
+				detailWatch = {
+					watchId,
+					resolveFn,
+					rejectFn,
+				};
+			});
+			// The owner still exposes rejection to its caller; retiring a never-awaited watch is not an unhandled task.
+			void ready.catch(() => undefined);
+			updateViewFn({
+				...desiredView,
+				detail: {
+					watchId,
+					target,
+				},
+			});
+			return {
+				watchId,
+				ready,
+				closeFn: () => {
+					if (detailWatch?.watchId !== watchId) return;
+					detailWatch.rejectFn({
+						code: "retired-view",
+						message: "Item Detail watch was closed.",
+					});
+					detailWatch = null;
+					updateViewFn({
+						...desiredView,
+						detail: null,
+					});
+				},
+			};
+		},
+		allocateGestureIdFn: () => ++nextGestureId,
+		setDragTargetFn,
+		setPauseReasonFn,
+		setSimulationModeFn: (nextMode) => {
+			if (mode === nextMode) return playbackPump ?? Promise.resolve();
+			mode = nextMode;
+			playbackRevision += 1;
+			return pumpPlaybackFn();
+		},
+		waitForSequenceFn,
+		failStopFn,
+		closeFn,
+	} satisfies GameWorkerClient;
+});

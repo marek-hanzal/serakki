@@ -15,9 +15,43 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 			| "waitUntilVisibleFn"
 			| "onCloseFailedFn"
 			| "onSystemPauseFn"
+			| "readSimulationPauseFn"
+			| "onSimulationPauseFn"
 		>,
 	) =>
 		Effect.succeed({
+			subscribeSimulationPauseFx: (listenerFn) =>
+				Effect.gen(function* () {
+					let revision = -1;
+					const updateFn = (state: { revision: number; paused: boolean }) => {
+						if (state.revision <= revision) return;
+						revision = state.revision;
+						listenerFn({
+							system: state.paused,
+							viewport: false,
+						});
+					};
+					yield* Effect.acquireRelease(
+						Effect.try({
+							try: () => readApiFn().onSimulationPauseFn(updateFn),
+							catch: (cause) =>
+								new RendererLifecycleError({
+									operation: "subscribe-simulation-pause",
+									cause,
+								}),
+						}),
+						(unsubscribeFn) => Effect.sync(unsubscribeFn),
+					);
+					const initial = yield* Effect.tryPromise({
+						try: () => readApiFn().readSimulationPauseFn(),
+						catch: (cause) =>
+							new RendererLifecycleError({
+								operation: "subscribe-simulation-pause",
+								cause,
+							}),
+					});
+					updateFn(initial);
+				}),
 			subscribeSystemPauseFx: (listenerFn) =>
 				Effect.acquireRelease(
 					Effect.try({

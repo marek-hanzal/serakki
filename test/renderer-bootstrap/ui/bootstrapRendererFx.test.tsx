@@ -1,3 +1,4 @@
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
@@ -87,6 +88,7 @@ const createOwnersFn = () => ({
 		createStudioBoardGameResourceFx({
 			createResourceFx: () => Effect.die("Bootstrap proof creates no Board."),
 		}).pipe(
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(ApplicationDiagnostics, {
 				writeApplicationLogFx: () => Effect.void,
 				writeDiagnosticRecordFx: () => Effect.void,
@@ -139,7 +141,7 @@ const runBootstrapFn = (
 			}),
 			Effect.provideService(
 				RendererLifecycle,
-				Effect.runSync(createBrowserRendererLifecycleFx),
+				Effect.runSync(createBrowserRendererLifecycleFx()),
 			),
 			Effect.provideService(WindowModePreferences, {
 				readFx: Effect.succeed("default" as const),

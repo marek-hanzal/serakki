@@ -221,7 +221,11 @@ export const createFixtureFn = async ({
 			readPathFn: (file: File) => `/selected/${file.name}`,
 		},
 		lifecycle: {
-			readTickTimeFn: async () => performance.now(),
+			readSimulationPauseFn: async () => ({
+				revision: 0,
+				paused: false,
+			}),
+			onSimulationPauseFn: () => () => undefined,
 		},
 		studio: {
 			awaitIdleFn,

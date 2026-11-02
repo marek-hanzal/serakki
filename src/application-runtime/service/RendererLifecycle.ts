@@ -5,6 +5,9 @@ import type { RendererLifecycleError } from "~/application-runtime/error/Rendere
 export interface RendererLifecycle {
 	readonly requestCloseFx?: Effect.Effect<void, RendererLifecycleError, never>;
 	readonly waitUntilVisibleFx: Effect.Effect<number, RendererLifecycleError, never>;
+	readonly subscribeSimulationPauseFx: (
+		listenerFn: (state: { readonly system: boolean; readonly viewport: boolean }) => void,
+	) => Effect.Effect<void, RendererLifecycleError, Scope.Scope>;
 	readonly subscribeSystemPauseFx: (
 		listenerFn: () => void,
 	) => Effect.Effect<void, RendererLifecycleError, Scope.Scope>;

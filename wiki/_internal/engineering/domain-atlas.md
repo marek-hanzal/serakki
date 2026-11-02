@@ -46,11 +46,13 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-event` | Ordered facts emitted by an already committed transition | [`src/game-event/schema/GameEventSchema.ts`](../../../src/game-event/schema/GameEventSchema.ts) |
 | `simulation-time` | Immutable fixed simulation quantum | [`src/simulation-time/constant/SimulationStepMs.ts`](../../../src/simulation-time/constant/SimulationStepMs.ts) |
 | `game-time` | Game-minute clock advancement and derived day/night and special-phase facts | [`readGameTimeFn`](../../../src/game-time/fn/readGameTimeFn.ts), [`advanceGameTimeFn`](../../../src/game-time/fn/advanceGameTimeFn.ts) |
-| `game-tick` | Fixed-step budget, replay and lifecycle advancement | [`src/game-tick/fx/advanceRuntimeStepFx.ts`](../../../src/game-tick/fx/advanceRuntimeStepFx.ts) |
+| `game-tick` | One-step automatic pacing, explicit manual budgets and lifecycle advancement | [`src/game-tick/fx/advanceRuntimeStepFx.ts`](../../../src/game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Lifetime across storage, saved Interval phase and atomic pulse attempts without Jobs | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](../../../src/item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](../../../src/game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save execution scope and fail-stop lifecycle | [`src/game-session/fx/createGameSessionFx.ts`](../../../src/game-session/fx/createGameSessionFx.ts) |
-| `playable-game` | Package-independent live Game capability and resource URLs | [`src/playable-game/type/PlayableGame.ts`](../../../src/playable-game/type/PlayableGame.ts) |
+| `game-worker` | Effect-free process protocol, bounded projections, request and host-I/O settlement | [`src/game-worker/README.md`](../../../src/game-worker/README.md) |
+| `game-view` | Semantic Board/Detail values and bounded cosmetic hints projected inside the Worker | [`src/game-view/schema/GameViewSchema.ts`](../../../src/game-view/schema/GameViewSchema.ts) |
+| `playable-game` | Package-independent Worker client, host pause binding and static resource URLs | [`src/playable-game/type/PlayableGame.ts`](../../../src/playable-game/type/PlayableGame.ts) |
 | `installed-game` | Directory/save bootstrap, scoped resource URLs, diagnostics and finalization | [`src/installed-game/fx/createGameEngineResourceServiceFx.ts`](../../../src/installed-game/fx/createGameEngineResourceServiceFx.ts) |
 | `game-incident` | Session diagnostics, failed-session model and text rendering | [`src/game-incident/fx/installGameDiagnosticsFx.ts`](../../../src/game-incident/fx/installGameDiagnosticsFx.ts) |
 | `game-start` | Initial placement plan and atomic empty-runtime start | [`src/game-start/fx/planStartFx.ts`](../../../src/game-start/fx/planStartFx.ts) |

@@ -89,6 +89,7 @@ export const mountMainMenuNavigationFn = async ({
 	const lifecycle: RendererLifecycle = {
 		requestCloseFx: Effect.sync(closeFn).pipe(Effect.andThen(requestCloseFx)),
 		waitUntilVisibleFx: Effect.succeed(0),
+		subscribeSimulationPauseFx: () => Effect.void,
 		subscribeSystemPauseFx: () => Effect.void,
 		subscribeCloseFailuresFx: () => Effect.void,
 	};

@@ -1,13 +1,11 @@
+import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
+import { Effect, Exit, Scope } from "effect";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
-import { Effect, Exit, Scope } from "effect";
-
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { discardGameBootstrapFx } from "~/playable-game/fx/discardGameBootstrapFx";
-import { startFx } from "~/game-start/fx/startFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 
 export namespace createStudioBoardGameFx {
@@ -17,90 +15,90 @@ export namespace createStudioBoardGameFx {
 	}
 }
 
-/** Creates one fresh canonical game session without any durable save capability. */
-export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(function ({
+/** A revision-pinned Worker and media session are acquired together; Studio never receives save authority. */
+export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(function* ({
 	project,
 	startPaused = false,
 }: createStudioBoardGameFx.Props) {
-	return Effect.uninterruptibleMask((restoreFx) =>
-		Effect.gen(function* () {
-			const resourceUrls = yield* ProjectResourceUrls;
-			const resourceScope = yield* Scope.make();
-			return yield* Effect.gen(function* () {
-				const resourceSession = yield* resourceUrls.openSessionFx.pipe(
-					Effect.provideService(Scope.Scope, resourceScope),
-				);
-				const session = yield* createGameSessionFx({
-					startPaused,
+	const scope = yield* Scope.make();
+	return yield* Effect.gen(function* () {
+		const resourceSession = yield* (yield* ProjectResourceUrls).openSessionFx;
+		const sessionId = crypto.randomUUID();
+		const diagnostics = yield* installGameDiagnosticsFx({
+			projectId: project.projectId,
+			projectRevision: project.revision,
+			config: project.config,
+			restored: false,
+			runRendererEffectFn: Effect.runSync,
+			sessionId,
+		});
+		const client = yield* createGameWorkerClientFx({
+			sessionId,
+			diagnosticsFn: diagnostics.acceptFn,
+			open: {
+				contentKey: `${project.projectId}:${project.revision}`,
+				config: serializeGameConfigFn(project.config),
+				initial: {
+					kind: "new",
+					simpleMode: false,
+				},
+				simulation: {
+					mode: startPaused ? "manual" : "automatic",
 					speedUpMultiplier: GameplaySpeedUpMultiplier,
-					config: project.config,
+					enableCheats: true,
+				},
+				persistence: {
+					kind: "none",
+				},
+				diagnostics: {
+					projectId: project.projectId,
+					projectRevision: project.revision,
+				},
+			},
+		});
+		const resourcesByUid = new Map(
+			project.resources.map((resource) => [
+				resource.uid,
+				resource,
+			]),
+		);
+		const retireHostFx = yield* bindGameWorkerHostFx(client);
+
+		const disposeFx = retireHostFx.pipe(
+			Effect.andThen(Effect.tryPromise(() => client.closeFn("discard"))),
+			Effect.andThen(() =>
+				diagnostics.closeFx("discarded", client.getViewFn().throughSequence),
+			),
+			Effect.andThen(Scope.close(scope, Exit.void)),
+			Effect.andThen(Effect.sync(() => resourcesByUid.clear())),
+			Effect.uninterruptible,
+		);
+		return {
+			...client,
+			config: project.config,
+			resources: project.resources.map(({ uid, type }) => ({
+				uid,
+				type,
+			})),
+			diagnosticSessionId: client.sessionId,
+			disposeFx,
+			disposeWithoutSaveFx: disposeFx,
+			flushSaveFx: Effect.void,
+			projectId: project.projectId,
+			projectRevision: project.revision,
+			getResourceUrlFn: (resourceUid) => {
+				const resource = resourcesByUid.get(resourceUid);
+				if (resource === undefined)
+					throw new Error(`Studio game resource ${resourceUid} is unavailable.`);
+				return resourceSession.readUrlFn({
+					projectId: project.projectId,
+					resourceUid,
+					version: resource.version,
 				});
-				const resourcesByUid = new Map(
-					project.resources.map((resource) => [
-						resource.uid,
-						resource,
-					]),
-				);
-				const releaseResourcesFx = Scope.close(resourceScope, Exit.void).pipe(
-					Effect.andThen(Effect.sync(() => resourcesByUid.clear())),
-				);
-				const discardFailedBootstrapFx = discardGameBootstrapFx(
-					session,
-					releaseResourcesFx,
-				);
-
-				return yield* restoreFx(
-					Effect.gen(function* () {
-						yield* session.runFx(startFx());
-						yield* session.runFx(
-							setCheatEnabledFx({
-								enabled: true,
-							}),
-						);
-
-						const diagnostics = yield* installGameDiagnosticsFx({
-							projectId: project.projectId,
-							projectRevision: project.revision,
-							config: project.config,
-							restored: false,
-							runRendererEffectFn: Effect.runSync,
-							session,
-						});
-						const disposeFx = (yield* Effect.cached(
-							session.disposeWithoutSaveFx.pipe(
-								Effect.tap(() => Effect.sync(() => diagnostics.close("discarded"))),
-								Effect.andThen(releaseResourcesFx),
-							),
-						)).pipe(Effect.uninterruptible);
-						const game: StudioBoardGame = {
-							...session,
-							config: project.config,
-							resources: project.resources.map(({ uid, type }) => ({
-								uid,
-								type,
-							})),
-							diagnosticSessionId: diagnostics.sessionId,
-							disposeFx,
-							disposeWithoutSaveFx: disposeFx,
-							projectId: project.projectId,
-							projectRevision: project.revision,
-							getResourceUrlFn: (resourceUid) => {
-								const resource = resourcesByUid.get(resourceUid);
-								if (resource === undefined)
-									throw new Error(
-										`Studio game resource ${resourceUid} is unavailable.`,
-									);
-								return resourceSession.readUrlFn({
-									projectId: project.projectId,
-									resourceUid,
-									version: resource.version,
-								});
-							},
-						};
-						return game;
-					}).pipe(Effect.onError(() => discardFailedBootstrapFx)),
-				);
-			}).pipe(Effect.onError((cause) => Scope.close(resourceScope, Exit.failCause(cause))));
-		}),
+			},
+		} satisfies StudioBoardGame;
+	}).pipe(
+		Scope.provide(scope),
+		Effect.onExit((exit) => (Exit.isFailure(exit) ? Scope.close(scope, exit) : Effect.void)),
 	);
 });

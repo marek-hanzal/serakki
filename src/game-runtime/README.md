@@ -35,7 +35,7 @@ Used by:
 Important invariants:
 
 - Every write resolves live facts, plans from one pinned snapshot, validates the complete candidate, then publishes once.
-- Calculation builds a Runtime draft and ordered internal `EngineFact` receipts. The commit validates the complete draft, projects public events once against that final Runtime, then publishes both in the same `CommittedTransition`; events are never a second store. Event-time physical Space is captured by the emitting operation, including owner-based receipts and internally held losses. Projection carries it forward without resolving positions from the final Runtime; a multi-step replay may have moved or removed that owner. Transient event provenance is not stored in State. Successful removal operations emit `item:removed` with the complete terminal `RuntimeItem` snapshot. The snapshot follows the unpublished draft through the result/fact flow, so abandoned plans and rejected commits publish nothing. Presentation may retain the exact removed instance while its detail stays open; it never reconstructs terminal state from earlier renders or uses retained data as gameplay authority.
+- Calculation builds a Runtime draft and ordered internal `EngineFact` receipts. The commit validates the complete draft, projects public events once against that final Runtime, then publishes both in the same `CommittedTransition`; events are never a second store. Event-time physical Space is captured by the emitting operation, including owner-based receipts and internally held losses. Projection carries it forward without resolving positions from the final Runtime; a multi-step replay may have moved or removed that owner. Transient event provenance is not stored in State. Successful removal operations emit `item:removed` with the complete terminal `RuntimeItem` snapshot. The snapshot follows the unpublished draft through the result/fact flow, so abandoned plans and rejected commits publish nothing. The Worker retains that exact terminal subject for an open Detail and projects its semantic values; Runtime Items never cross into presentation. UI neither reconstructs terminal state from earlier renders nor treats the retained Detail as gameplay authority.
 - Nested `RuntimeFx` reads inside a write default to the pinned pre-transition snapshot passed to the update. Explicit-snapshot operations scope nested reads to their own immutable input, so successive Tick lifecycle operations see earlier results without exposing their partially built candidates.
 - Failure, interruption and an unchanged event-free result publish nothing.
 - Public Item lifecycle projection suppresses birth, expiry and removal for identities born and retired entirely within one publication. Earlier draft operations still see those identities and their effects; Move and Merge retain their own causal projection. Presentation and audio receive only the coalesced public facts.
@@ -59,12 +59,13 @@ Runtime and State also carry monotonic `entrySeen`: omission means false and pro
 | `game-event` | Internal transition receipts, strict downstream event vocabulary and final projection | [`../game-event/fn/projectCommittedEngineFactsFn.ts`](../game-event/fn/projectCommittedEngineFactsFn.ts) |
 | `simulation-time` | Fixed simulation quantum | [`../simulation-time/constant/SimulationStepMs.ts`](../simulation-time/constant/SimulationStepMs.ts) |
 | `game-time` | Game-minute scalar, fixed-step clock calculation and derived period/phase enums | [`../game-time/fn/readGameTimeFn.ts`](../game-time/fn/readGameTimeFn.ts), [`../game-time/fn/advanceGameTimeFn.ts`](../game-time/fn/advanceGameTimeFn.ts) |
-| `game-tick` | Elapsed budget, fixed-step replay, lifecycle order and loop | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
+| `game-tick` | One-step automatic pacing, explicit manual budgets and lifecycle order | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Interval pulses, one-shot Lifetime across storage and atomic timer reactions | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `reaction` | Exact-instance waiting windows and bounded immediate weighted Line waves | [`../reaction/fx/settleReactionsFx.ts`](../reaction/fx/settleReactionsFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
-| `playable-game` | Package-independent Game capability, semantic Resource catalog and URLs | [`../playable-game/type/PlayableGame.ts`](../playable-game/type/PlayableGame.ts) |
+| `game-worker` | Finite process contract, session lifecycle and bounded projection publication | [`../game-worker/README.md`](../game-worker/README.md) |
+| `playable-game` | Package-independent Worker client, static Resource catalog and URLs | [`../playable-game/type/PlayableGame.ts`](../playable-game/type/PlayableGame.ts) |
 | `installed-game` | Directory/save bootstrap, scoped resource URLs, recovery, incident and finalization | [`../installed-game/fx/createGameEngineResourceServiceFx.ts`](../installed-game/fx/createGameEngineResourceServiceFx.ts) |
 
 ## Dependency shape
@@ -75,7 +76,7 @@ The module graph is acyclic; this domain-level island is not.
 - `game-runtime → item-location` includes behavior for aggregate location checks. Physical ancestry reads import Runtime's exact Item reader in the reverse behavior direction; pure location calculations also accept `RuntimeSchema` through type-only edges.
 - `game-runtime ↔ game-event` crosses at different layers. Runtime owns publication and imports event contracts; event projection may read already-committed Runtime facts. Events stay downstream truth.
 - `game-session → game-runtime + game-tick + game-persistence` is lifecycle composition. Those owners do not import Game Session.
-- `installed-game → playable-game → game-session` is the live capability direction. Package identity never enters Game Session.
+- `installed-game → game-worker client` and `game-worker server → game-session` are separate process-side behavior edges. Playable Game exposes the client plus host media. Package identity never enters Game Session, and no Runtime execution capability enters the renderer.
 - `game-tick → production-delivery + production-job + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop. Only Production owns Jobs and requests; immediate reactions compose shared Line evaluation and Outcome operations directly.
 
 See [`../production-line/README.md`](../production-line/README.md) for the production half of the behavior cluster.
@@ -87,11 +88,13 @@ GameConfig or State
 → GameRuntimeLayerFx
 → GameSessionLayerFx (Runtime + Tick)
 → createGameSessionFx (commands + subscriptions + save + disposal)
-→ PlayableGame (resources and presentation guard)
-→ InstalledGame (Directory/save identity and process lifecycle)
+→ Game Worker server (finite commands + semantic projections)
+→ value-only messages
+→ Game Worker client (receipts + applied projection cache)
+→ PlayableGame / InstalledGame (host media + directory/save identity)
 ```
 
-Runtime commits are immediate. Tick, persistence, diagnostics, audio and Pixi observe committed facts and may lag without becoming truth.
+Runtime commits are immediate. Worker Tick, persistence and diagnostics observe committed facts. Audio and Pixi consume bounded semantic publications and may lag without becoming truth.
 
 One fixed step advances existing deliveries, freezes active Job work against that result, completes ready Jobs by stable ID, runs step-start Item schedules, and makes one ordered queue admission pass. New timed work earns no retroactive time; admitted zero-duration work settles immediately. Each caller applies all nested Outcomes inside the same unpublished step. Ready blocks remain canonical Jobs; timer blocks consume their pulse. World time earns its ordinary quantum before deliveries; Atmosphere progress advances after queue admission, followed by the bounded Reaction wave closure, one shared-snapshot Counter settlement and navigation history. An unavailable or blocked Reaction stays waiting and retries at most once per activation per step; success/no-op fires it and false rearms it. Its saved activation ordinal and identity-owned random cursor keep retries deterministic without hydration replay. Every phase-entry activation has its own attempt; up to 128 additional cascade attempts are permitted before phase rollback and entry-window quarantine. Counter clamps become observable to Reactions and Influence feedback only in the next step; applied bounds are not recalculated during hydration. [`advanceRuntimeElapsedFx`](../game-tick/fx/advanceRuntimeElapsedFx.ts) may replay several whole steps under one lock, then validates and publishes once. UI acknowledgement never appears in this flow.
 
@@ -99,17 +102,20 @@ Runtime owns required `time`, expressed in game minutes and projected unchanged 
 
 [`game-onboarding`](../game-onboarding/README.md) owns the player tutorial and authored letter before installed-resource acquisition. That entry scope holds static package presentation and independent save-less practice sessions; it does not create the selected game's Runtime or defer an installed session's start. Enter admits ordinary acquisition. [`createGameFx`](../installed-game/fx/createGameFx.ts) initializes a fresh world during bootstrap or hydrates an existing save without starting it again.
 
-Installed Game starts paused until its Board mounts with a closed menu, including after load, restore or reset. It keeps durable save admission closed through complete bootstrap, including initial world creation and diagnostics acquisition; failed or interrupted bootstrap writes no save. Ordinary Board playback owns resume and elapsed-time rebasing; introduction reading needs no separate paused-session policy.
+Installed Game starts prepared and paused until its Board is ready with a closed menu, including after load, restore or reset. It keeps durable save admission closed through complete bootstrap and readiness; failed or interrupted bootstrap writes no save. Ordinary Board playback owns activation and resume. Automatic pacing discards elapsed pause or stall time completely; only explicit manual advance executes multiple requested steps.
 
-Installed package and save persistence use the host-selected [`GameDirectoryStorage`](../game-catalog/service/GameDirectoryStorage.ts) and [`GameSaveStorage`](../game-persistence/service/GameSaveStorage.ts) Context capabilities. [`createInstalledGameFactoryFx`](../installed-game/fx/createInstalledGameFactoryFx.ts) retains those exact capabilities and the host Clock/Runtime Identity, returning a fresh Game for every creation. Catalog, reset and failed-save recovery use the same selected stores. The factory owns creation policy; [`createGameEngineResourceServiceFx`](../installed-game/fx/createGameEngineResourceServiceFx.ts) still owns serialized acquisition, leases and terminal finalization. Storage selection changes neither save codecs nor the canonical Runtime and does not add package identity to Studio Board.
+Installed package and save persistence use the host-selected [`GameDirectoryStorage`](../game-catalog/service/GameDirectoryStorage.ts) and [`GameSaveStorage`](../game-persistence/service/GameSaveStorage.ts) Context capabilities. [`createInstalledGameFactoryFx`](../installed-game/fx/createInstalledGameFactoryFx.ts) retains those exact capabilities, live preferences, host lifecycle and diagnostics Clock, returning a fresh Worker Game for every creation. The Worker captures State and its committed sequence together; the host encodes and writes that snapshot and returns its durable receipt. Catalog, reset and failed-save recovery use the same selected stores. The factory owns creation policy; [`createGameEngineResourceServiceFx`](../installed-game/fx/createGameEngineResourceServiceFx.ts) still owns serialized acquisition, leases and terminal finalization. Storage selection changes neither save codecs nor the canonical Runtime and does not add package identity to Studio Board.
 
 Ordinary session shutdown order is:
 
 ```text
-stop Tick
-→ stop command producers
+retire host producers and stop Tick
+→ stop new command admission and cancel uncommitted queued work
+→ join protected commits and accepted host writes
 → flush or discard the latest stable Runtime as requested
-→ release the owner scope, subscriptions and runtime
+→ acknowledge close without waiting for presentation
+→ join accepted host diagnostic writes and terminate Worker
+→ release host media and the owner scope
 ```
 
 Fatal quiesce additionally closes transition subscriptions before final disposal so observers cannot keep processing after the first failure.
