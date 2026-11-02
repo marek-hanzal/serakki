@@ -22,6 +22,7 @@ import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLo
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
+import { isMatching, P } from "ts-pattern";
 
 interface CreateMainReconcilerProps {
 	readonly application: PixiApplicationOwner;
@@ -641,7 +642,16 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		if (present) {
 			// Contacts precede delivery departures; only actors already visible can anchor a hint.
 			for (const hint of transition.hints) {
-				if (hint.kind !== "move-contact" || hint.space !== transition.board.space) continue;
+				if (
+					!isMatching(
+						{
+							kind: "move-contact",
+							space: transition.board.space,
+						},
+						hint,
+					)
+				)
+					continue;
 				const source = actorStore.actors.get(hint.source.itemId);
 				if (source?.item.itemUid !== hint.source.appearance.itemUid) continue;
 				const targets = moveInteractionTargetsBySource.get(hint.source.itemId) ?? [];
@@ -675,10 +685,24 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const delivery = deliveryById.get(flight.actor.item.id);
 				const endedElsewhere = transition.hints.some(
 					(hint) =>
-						hint.kind === "delivery-ended" &&
-						hint.flight.itemId === flight.actor.item.id &&
+						isMatching(
+							{
+								kind: "delivery-ended",
+								flight: {
+									itemId: flight.actor.item.id,
+								},
+							},
+							hint,
+						) &&
 						hint.flight.generation === flight.generation &&
-						hint.result.kind !== "removed",
+						isMatching(
+							{
+								result: {
+									kind: P.not("removed"),
+								},
+							},
+							hint,
+						),
 				);
 				if (
 					endedElsewhere ||
@@ -741,7 +765,15 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				});
 			}
 			for (const hint of transition.hints) {
-				if (hint.kind !== "placement-origin" || hint.space !== transition.board.space)
+				if (
+					!isMatching(
+						{
+							kind: "placement-origin",
+							space: transition.board.space,
+						},
+						hint,
+					)
+				)
 					continue;
 				const item = nextById.get(hint.item.itemId);
 				const origin =

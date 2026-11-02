@@ -16,6 +16,7 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
+import { match, P } from "ts-pattern";
 
 interface Props {
 	readonly cursorGrab: CursorGrabMotion;
@@ -122,18 +123,30 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 									item: retainedSource.item,
 								});
 							}
-							if (
-								result.kind !== DropItemResultKind.Reject &&
-								result.kind !== DropItemResultKind.Ignored &&
-								!(
-									result.kind === DropItemResultKind.Interaction &&
-									result.source.current !== null &&
-									isSameTileActorLocationFn(
-										result.source.current.location,
-										sourceItem.location,
-									)
+							const returnsToSource = match(result)
+								.with(
+									{
+										kind: P.union(
+											DropItemResultKind.Reject,
+											DropItemResultKind.Ignored,
+										),
+									},
+									() => true,
 								)
-							) {
+								.with(
+									{
+										kind: DropItemResultKind.Interaction,
+										source: {
+											current: {
+												location: P.select(),
+											},
+										},
+									},
+									(location) =>
+										isSameTileActorLocationFn(location, sourceItem.location),
+								)
+								.otherwise(() => false);
+							if (!returnsToSource) {
 								onSettledDropFn(actor);
 								return;
 							}

@@ -3,6 +3,7 @@ import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironm
 import type { AtmosphereTransitionBlendSchema } from "~/atmosphere/schema/AtmosphereTransitionBlendSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { match, P } from "ts-pattern";
 
 /** Hydrates immutable lighting only. The caller preserves blend identity within one assignment revision. */
 export const readBoardAtmosphereFn = ({
@@ -17,8 +18,15 @@ export const readBoardAtmosphereFn = ({
 	const readLightingFn = (uid: string | null | undefined) =>
 		config.atmospheres.find((definition) => definition.uid === uid)?.lighting;
 	const transition = environment.transition;
-	const blend =
-		transition?.source.kind === "blend" ? (blendSource ?? transition.source.blend) : undefined;
+	const blend = match(transition?.source)
+		.with(
+			{
+				kind: "blend",
+				blend: P.select(),
+			},
+			(blend) => blendSource ?? blend,
+		)
+		.otherwise(() => undefined);
 	return {
 		atmosphereUid: environment.atmosphereUid ?? undefined,
 		lighting: readLightingFn(environment.atmosphereUid),
@@ -26,10 +34,15 @@ export const readBoardAtmosphereFn = ({
 			? {}
 			: {
 					transition: {
-						from:
-							transition.source.kind === "atmosphere"
-								? readLightingFn(transition.source.atmosphereUid)
-								: undefined,
+						from: match(transition.source)
+							.with(
+								{
+									kind: "atmosphere",
+									atmosphereUid: P.select(),
+								},
+								(uid) => readLightingFn(uid),
+							)
+							.otherwise(() => undefined),
 						progress: transition.progress,
 						sweep: transition.sweep,
 						blend: readAtmosphereBlendFn({
