@@ -34,7 +34,7 @@ export const AtmosphereCycleTimingFields = ({
 }) => (
 	<StudioFormSection
 		title="Cycle timing"
-		description="Choose the start, complete passage duration and independent band width of Midnight, Dawn, Noon and Dusk. Each band enters and fully leaves within its phase. Windows follow that order around the game clock, can pass through 00:00, and must finish before the next phase starts. These settings change the look, not gameplay day/night rules."
+		description="Choose the start, complete passage duration and independent band width of Midnight, Dawn, Noon and Dusk. Each band enters and fully leaves within its phase. Windows follow that order around the game clock, can pass through 00:00, and must finish before the next phase starts. Start times and durations also define time-fact Rules that select this Atmosphere. Band width and the travelling front affect appearance only."
 	>
 		<StudioFormCard>
 			<div
