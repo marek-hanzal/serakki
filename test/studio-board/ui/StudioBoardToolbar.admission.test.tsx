@@ -2,7 +2,7 @@
 import { createFixtureFn } from "~test/resource-authoring/ui/StudioVisualCatalog.shortcuts.test/fixture";
 import { useAtomValue } from "@effect/atom-react";
 import { act } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -10,7 +10,8 @@ import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
 import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { SubscriptionRef } from "effect";
+import { Effect, Exit, Scope, SubscriptionRef } from "effect";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 
 const callbacks = vi.hoisted(() => ({
@@ -43,10 +44,20 @@ const Board = () => {
 		/>
 	);
 };
+let transportScope: Scope.Closeable;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+});
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
+	vi.unstubAllGlobals();
 });
 it("rejects a captured Board mode through Exit and admits a fresh callback afterward", async () => {
 	fixture = await createFixtureFn({
@@ -60,6 +71,12 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 	if (!project) throw Error("Missing project.");
 	await act(async () => {
 		await RendererRuntime.runPromise(owner.syncFx(project));
+		const initial = RendererRuntime.runSync(SubscriptionRef.get(owner.state));
+		if (initial.type !== "ready") throw new Error("Missing live Board.");
+		await initial.resource.game.requestFn({
+			op: "session.activate",
+			payload: {},
+		});
 	});
 	const retainedFn = callbacks.modeFn;
 	const retainedTimeFn = callbacks.timeFn;
@@ -86,11 +103,17 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
 	// This fixture deliberately keeps the Shell mounted after its host acknowledges Exit.
 	await act(async () => callbacks.modeFn("manual"));
-	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
+	await act(async () =>
+		vi.waitFor(() =>
+			expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true),
+		),
+	);
 	const state = RendererRuntime.runSync(SubscriptionRef.get(owner.state));
 	if (state.type !== "ready") throw Error("Missing live Board.");
 	await act(async () => retainedTimeFn(0));
-	expect(state.resource.game.getSnapshotFn().time).toBeGreaterThan(0);
+	expect(state.resource.game.getStatusFn().worldTime).toBeGreaterThan(0);
 	await act(async () => callbacks.timeFn(0));
-	expect(state.resource.game.getSnapshotFn().time).toBe(0);
+	await act(async () =>
+		vi.waitFor(() => expect(state.resource.game.getStatusFn().worldTime).toBe(0)),
+	);
 });

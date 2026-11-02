@@ -1,13 +1,15 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
-import { Effect, Layer, SubscriptionRef } from "effect";
+import { Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
@@ -15,7 +17,6 @@ import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
 import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
 import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 
@@ -51,6 +52,19 @@ vi.mock("@tanstack/react-router", async (originalFn) => ({
 		],
 	}),
 }));
+
+let transportScope: Scope.Closeable;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+});
+afterEach(async () => {
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
+	vi.unstubAllGlobals();
+});
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -92,6 +106,7 @@ it("edits the live template and time without changing the saved project or gamep
 	Effect.runSync(RendererRuntime.installFx(Layer.empty));
 	const owner = await Effect.runPromise(
 		createStudioBoardGameResourceFx().pipe(
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(ProjectResourceUrls, {
 				openSessionFx: Effect.succeed({
 					readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
@@ -152,6 +167,10 @@ it("edits the live template and time without changing the saved project or gamep
 		await Effect.runPromise(owner.syncFx(project));
 		const first = readGameFn();
 		await Effect.runPromise(owner.setModeFx("manual", first));
+		await first.requestFn({
+			op: "session.activate",
+			payload: {},
+		});
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
@@ -160,14 +179,15 @@ it("edits the live template and time without changing the saved project or gamep
 			),
 		);
 		await selectPartialFn();
-		expect(first.getSnapshotFn().spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			})]: "partial",
-		});
+		await act(async () =>
+			vi.waitFor(() => expect(first.getStatusFn().currentSpaceUid).toBe("partial")),
+		);
 		const input = container.querySelector<HTMLInputElement>('[data-ui="StudioBoardTimeInput"]');
 		if (input === null) throw new Error("Board time input is missing.");
-		const beforeTime = first.getSnapshotFn();
+		const beforeTime = await first.requestFn({
+			op: "board.read",
+			payload: {},
+		});
 		await act(async () => {
 			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
 				input,
@@ -180,13 +200,12 @@ it("edits the live template and time without changing the saved project or gamep
 			);
 		});
 		await act(async () =>
-			Effect.runPromise(
-				first.runFx(
-					advanceRuntimeElapsedFx({
-						elapsedMs: 6000,
-					}),
-				),
-			),
+			first.requestFn({
+				op: "simulation.advance",
+				payload: {
+					steps: 60,
+				},
+			}),
 		);
 		expect(input.value).toBe("14:25");
 		await act(async () =>
@@ -196,10 +215,15 @@ it("edits the live template and time without changing the saved project or gamep
 				}),
 			),
 		);
-		expect(first.getSnapshotFn()).toEqual({
-			...beforeTime,
-			time: 865,
+		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(865)));
+		const afterTime = await first.requestFn({
+			op: "board.read",
+			payload: {},
 		});
+		if (beforeTime.value.kind !== "ready" || afterTime.value.kind !== "ready")
+			throw new Error("The live Board disappeared while editing time.");
+		expect(afterTime.value.board.boardEpoch).toBe(beforeTime.value.board.boardEpoch);
+		expect(afterTime.value.board.actors).toEqual(beforeTime.value.board.actors);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>('[data-action="choose studio board time phase"]')!
@@ -209,16 +233,15 @@ it("edits the live template and time without changing the saved project or gamep
 		await act(async () =>
 			document.querySelector<HTMLButtonElement>('[data-action="choose midnight"]')!.click(),
 		);
-		expect(first.getSnapshotFn().time).toBe(0);
+		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(0)));
 		expect(input.value).toBe("00:00");
 		await act(async () =>
-			Effect.runPromise(
-				first.runFx(
-					advanceRuntimeElapsedFx({
-						elapsedMs: 6000,
-					}),
-				),
-			),
+			first.requestFn({
+				op: "simulation.advance",
+				payload: {
+					steps: 60,
+				},
+			}),
 		);
 		expect(input.value).toBe("00:02");
 		await act(async () => {
@@ -239,7 +262,7 @@ it("edits the live template and time without changing the saved project or gamep
 				}),
 			),
 		);
-		expect(first.getSnapshotFn().time).toBe(720);
+		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(720)));
 		expect(input.value).toBe("12:00");
 		expect(Effect.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
 		expect(project.config.start.time).toBe(720);

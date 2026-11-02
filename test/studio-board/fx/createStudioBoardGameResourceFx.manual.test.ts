@@ -1,14 +1,22 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Clock, Deferred, Effect, Exit, Fiber, Layer, SubscriptionRef } from "effect";
-import { TestClock } from "effect/testing";
+import { Deferred, Effect, Exit, Fiber, Layer, SubscriptionRef } from "effect";
+import { afterEach, vi } from "vitest";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
-import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { failedCreationProject as project } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
 
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
+});
+
 const HostLayer = Layer.mergeAll(
+	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,
@@ -28,30 +36,34 @@ describe("Studio Board Manual settlement", () => {
 	] as const) {
 		it.effect(`settles admitted ${mode} before a rebuild despite caller cancellation`, () =>
 			Effect.gen(function* () {
-				const rebaseEntered = yield* Deferred.make<void>();
-				const releaseRebase = yield* Deferred.make<void>();
-				let holdRebase = false;
-				let clockReads = 0;
+				const transport = yield* createGameWorkerTransportFixtureFx();
+				vi.stubGlobal("Worker", transport.Worker);
+				const modeEntered = yield* Deferred.make<void>();
+				const releaseMode = yield* Deferred.make<void>();
 				const owner = yield* createStudioBoardGameResourceFx().pipe(
 					Effect.provide(HostLayer),
-					Effect.provideService(
-						TickClockFx,
-						Effect.gen(function* () {
-							clockReads++;
-							if (holdRebase) {
-								holdRebase = false;
-								yield* Deferred.succeed(rebaseEntered, undefined);
-								yield* Deferred.await(releaseRebase);
-							}
-							return yield* Clock.currentTimeMillis;
-						}),
-					),
 				);
 				try {
 					yield* owner.syncFx(project);
 					if (mode === "default") yield* owner.setModeFx("manual");
 					const before = yield* SubscriptionRef.get(owner.state);
-					holdRebase = true;
+					if (before.type !== "ready") throw new Error("Expected ready Board.");
+					yield* Effect.promise(() =>
+						before.resource.game.requestFn({
+							op: "session.activate",
+							payload: {},
+						}),
+					);
+					const setModeFn = before.resource.game.setSimulationModeFn;
+					vi.spyOn(before.resource.game, "setSimulationModeFn").mockImplementation(
+						(nextMode) =>
+							Effect.runPromise(
+								Deferred.succeed(modeEntered, undefined).pipe(
+									Effect.andThen(Deferred.await(releaseMode)),
+								),
+							).then(() => setModeFn(nextMode)),
+					);
+
 					const command =
 						mode === "batch-manual"
 							? owner.runCommandsFx(project, [
@@ -69,7 +81,7 @@ describe("Studio Board Manual settlement", () => {
 							startImmediately: true,
 						}),
 					);
-					yield* Deferred.await(rebaseEntered);
+					yield* Deferred.await(modeEntered);
 					const cancel = yield* Fiber.interrupt(changing).pipe(
 						Effect.forkChild({
 							startImmediately: true,
@@ -87,7 +99,7 @@ describe("Studio Board Manual settlement", () => {
 						);
 					yield* Effect.yieldNow;
 					expect(yield* SubscriptionRef.get(owner.state)).toBe(before);
-					yield* Deferred.succeed(releaseRebase, undefined);
+					yield* Deferred.succeed(releaseMode, undefined);
 					yield* Fiber.join(cancel);
 					yield* Fiber.join(rebuild);
 					const manual = mode === "manual" || mode === "batch-manual";
@@ -97,10 +109,9 @@ describe("Studio Board Manual settlement", () => {
 						throw new Error("Expected ready Board.");
 					expect(after.resource.game).not.toBe(before.resource.game);
 					expect(after.resource.game.projectRevision).toBe(2);
-					const readsAfterRebuild = clockReads;
-					yield* TestClock.adjust(1000);
-					if (manual) expect(clockReads).toBe(readsAfterRebuild);
-					else expect(clockReads).toBeGreaterThan(readsAfterRebuild);
+					expect(after.resource.game.getStatusFn().playback.mode).toBe(
+						manual ? "manual" : "automatic",
+					);
 					const result = yield* owner.runCommandsFx(
 						{
 							...project,
@@ -117,10 +128,10 @@ describe("Studio Board Manual settlement", () => {
 						`Board mode at start: ${manual ? "manual" : "default"}`,
 					);
 				} finally {
-					yield* Deferred.succeed(releaseRebase, undefined);
+					yield* Deferred.succeed(releaseMode, undefined);
 					yield* owner.shutdownFx;
 				}
-			}),
+			}).pipe(Effect.scoped),
 		);
 	}
 
@@ -128,32 +139,39 @@ describe("Studio Board Manual settlement", () => {
 		"cancels an unadmitted mode without changing the settling mode or retained Game",
 		() =>
 			Effect.gen(function* () {
-				const rebaseEntered = yield* Deferred.make<void>();
-				const releaseRebase = yield* Deferred.make<void>();
-				let holdRebase = false;
+				const transport = yield* createGameWorkerTransportFixtureFx();
+				vi.stubGlobal("Worker", transport.Worker);
+				const modeEntered = yield* Deferred.make<void>();
+				const releaseMode = yield* Deferred.make<void>();
 				const owner = yield* createStudioBoardGameResourceFx().pipe(
 					Effect.provide(HostLayer),
-					Effect.provideService(
-						TickClockFx,
-						Effect.gen(function* () {
-							if (holdRebase) {
-								holdRebase = false;
-								yield* Deferred.succeed(rebaseEntered, undefined);
-								yield* Deferred.await(releaseRebase);
-							}
-							return yield* Clock.currentTimeMillis;
-						}),
-					),
 				);
 				try {
 					yield* owner.syncFx(project);
-					holdRebase = true;
+					const before = yield* SubscriptionRef.get(owner.state);
+					if (before.type !== "ready") throw new Error("Expected ready Board.");
+					yield* Effect.promise(() =>
+						before.resource.game.requestFn({
+							op: "session.activate",
+							payload: {},
+						}),
+					);
+					const setModeFn = before.resource.game.setSimulationModeFn;
+					vi.spyOn(before.resource.game, "setSimulationModeFn").mockImplementation(
+						(nextMode) =>
+							Effect.runPromise(
+								Deferred.succeed(modeEntered, undefined).pipe(
+									Effect.andThen(Deferred.await(releaseMode)),
+								),
+							).then(() => setModeFn(nextMode)),
+					);
+
 					const changing = yield* owner.setModeFx("manual").pipe(
 						Effect.forkChild({
 							startImmediately: true,
 						}),
 					);
-					yield* Deferred.await(rebaseEntered);
+					yield* Deferred.await(modeEntered);
 					const waiting = yield* owner.setModeFx("speed_up").pipe(
 						Effect.forkChild({
 							startImmediately: true,
@@ -161,18 +179,18 @@ describe("Studio Board Manual settlement", () => {
 					);
 					yield* Fiber.interrupt(waiting);
 					expect(Exit.isFailure(yield* Fiber.await(waiting))).toBe(true);
-					yield* Deferred.succeed(releaseRebase, undefined);
+					yield* Deferred.succeed(releaseMode, undefined);
 					yield* Fiber.join(changing);
 					expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 					const state = yield* SubscriptionRef.get(owner.state);
 					if (state.type !== "ready") throw new Error("Expected ready Board.");
-					expect(state.resource.game.getSnapshotFn().cheats.speedUpGameplay).toBe(false);
+					expect(state.resource.game.getStatusFn().cheats.speedUpGameplay).toBe(false);
 					yield* owner.releaseCurrentFx;
 					expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(false);
 				} finally {
-					yield* Deferred.succeed(releaseRebase, undefined);
+					yield* Deferred.succeed(releaseMode, undefined);
 					yield* owner.shutdownFx;
 				}
-			}),
+			}).pipe(Effect.scoped),
 	);
 });

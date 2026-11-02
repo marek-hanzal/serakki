@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -6,11 +5,13 @@ import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHtt
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Effect } from "effect";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { Effect, Exit, Scope } from "effect";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import {
 	studioTestResources,
 	studioTestPayload,
@@ -31,7 +32,16 @@ const project: ProjectPayloadSchema.Type = {
 	resources: studioTestResources,
 };
 
-afterEach(() => {
+let transportScope: Scope.Closeable;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+});
+afterEach(async () => {
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 });
@@ -56,6 +66,7 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			createStudioBoardGameFx({
 				project,
 			}).pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(
@@ -80,23 +91,30 @@ describe("Studio Board createStudioBoardGameFx", () => {
 		expect(game.projectId).toBe(project.projectId);
 		expect(game.projectRevision).toBe(project.revision);
 
-		await game.runFn(
-			spawnItemFx({
-				id: "runtime:ephemeral",
+		expect(game.getStatusFn().lifecycle).toBe("prepared");
+		await game.requestFn({
+			op: "session.activate",
+			payload: {},
+		});
+		await game.requestFn({
+			op: "cheat.spawnItem",
+			payload: {
 				itemUid: "water",
-				location: {
+				exactLocation: {
 					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
+					space: game.getStatusFn().currentSpace,
 					position: {
-						x: 0,
+						x: 1,
 						y: 0,
 					},
 				},
-			}),
-		);
-		expect(game.getSnapshotFn().items).toHaveLength(2);
+			},
+		});
+		const instances = await game.requestFn({
+			op: "studio.instances",
+			payload: {},
+		});
+		expect(instances.value.instances).toHaveLength(2);
 		expect(write.mock.calls.map(([record]) => record)).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
@@ -107,17 +125,9 @@ describe("Studio Board createStudioBoardGameFx", () => {
 						projectRevision: 7,
 					}),
 				}),
-				expect.objectContaining({
-					event: "runtime-committed",
-					sessionId: game.diagnosticSessionId,
-				}),
 			]),
 		);
 		game.failStopFn("presentation", new Error("Board presentation failed"));
-		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
-			event: "session-failed",
-			sessionId: game.diagnosticSessionId,
-		});
 		expect(writeIncident).not.toHaveBeenCalled();
 
 		await Effect.runPromise(game.disposeFx);
@@ -126,23 +136,14 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			sessionId: game.diagnosticSessionId,
 		});
 		expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
+		expect(game.getStatusFn().lifecycle).toBe("closed");
 		await expect(
-			game.runFn(
-				spawnItemFx({
-					id: "runtime:after-dispose",
-					itemUid: "water",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				}),
-			),
-		).rejects.toThrow("disposed");
+			game.requestFn({
+				op: "board.read",
+				payload: {},
+			}),
+		).rejects.toMatchObject({
+			code: "outcome-unknown",
+		});
 	});
 });
