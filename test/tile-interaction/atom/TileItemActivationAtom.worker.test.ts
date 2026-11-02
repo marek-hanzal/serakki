@@ -189,7 +189,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 				(message) =>
 					message.kind === "request" &&
 					message.operation.op === "request.cancel" &&
-					activationIds.has(message.operation.payload.requestId),
+					activationIds.has(message.operation.payload.targetRequestId),
 			),
 		).toBe(false);
 		const watch = client.observeDetailFn({
