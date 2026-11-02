@@ -623,15 +623,20 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		// Rendering owns activation: a prepared session cannot advance while native acquisition is cold.
 		yield* Effect.tryPromise(async (signal) => {
-			await game.setPauseReasonFn("route", false);
-			if (signal.aborted || closed) return;
-			await game.setPauseReasonFn("board", false);
-			if (signal.aborted || closed) return;
+			const isRetiredFn = () => signal.aborted || closed || game.presentation.isRetiredFn();
+			if (isRetiredFn()) return;
 			if (game.getStatusFn().lifecycle === "prepared")
-				await game.requestFn({
-					op: "session.activate",
-					payload: {},
-				});
+				await game.requestFn(
+					{
+						op: "session.activate",
+						payload: {},
+					},
+					signal,
+				);
+			if (isRetiredFn()) return;
+			await game.setPauseReasonFn("route", false);
+			if (isRetiredFn()) return;
+			await game.setPauseReasonFn("board", false);
 		});
 
 		return {

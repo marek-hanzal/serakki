@@ -2,6 +2,10 @@
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import {
 	createDragActor,
@@ -11,6 +15,7 @@ import {
 import {
 	closeControl,
 	createFx,
+	sceneConfig,
 	frames,
 	state,
 	transition,
@@ -23,6 +28,42 @@ beforeEach(resetSceneMocksFn);
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
+});
+
+const createWorkerGameFx = Effect.fnUntraced(function* () {
+	const transport = yield* createGameWorkerTransportFixtureFx();
+	const client = yield* createGameWorkerClientFx({
+		sessionId: crypto.randomUUID(),
+		createWorkerFn: transport.createWorkerFn,
+		open: {
+			contentKey: "scene-activation",
+			config: serializeGameConfigFn(sceneConfig),
+			initial: {
+				kind: "new",
+				simpleMode: false,
+			},
+			simulation: {
+				mode: "automatic",
+				speedUpMultiplier: 1,
+				enableCheats: false,
+			},
+			persistence: {
+				kind: "none",
+			},
+		},
+	});
+	const disposeFx = Effect.promise(() => client.closeFn("discard"));
+	return yield* createGameEngineResourceFx({
+		...client,
+		config: sceneConfig,
+		resources: [],
+		disposeFx,
+		disposeWithoutSaveFx: disposeFx,
+		flushSaveFx: Effect.void,
+		getResourceUrlFn: () => {
+			throw new Error("This empty Board has no media.");
+		},
+	});
 });
 
 const teardownOrder = [
@@ -51,6 +92,67 @@ const teardownOrder = [
 ];
 
 describe("main scene ownership", () => {
+	it("activates a prepared automatic Worker before releasing scene pause and advances on its clock", async () => {
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const { game } = yield* createWorkerGameFx();
+				expect(game.getStatusFn().lifecycle).toBe("prepared");
+				expect(game.getStatusFn().playback.running).toBe(false);
+				yield* Effect.acquireRelease(
+					createFx(undefined, game),
+					(runtime) => runtime.closeFx,
+				);
+				expect(game.getStatusFn().lifecycle).toBe("active");
+				expect(game.getStatusFn().playback.running).toBe(true);
+				const step = game.getViewFn().simulationStep;
+				yield* Effect.promise(() =>
+					vi.waitFor(() => expect(game.getViewFn().simulationStep).toBeGreaterThan(step)),
+				);
+			}).pipe(Effect.scoped),
+		);
+	});
+	it("keeps the Worker paused when scene acquisition retires before a pending route release settles", async () => {
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const { game } = yield* createWorkerGameFx();
+				const entered = Promise.withResolvers<void>();
+				const release = Promise.withResolvers<void>();
+				const setPauseReasonFn = game.setPauseReasonFn;
+				let routeReply: Promise<void> | undefined;
+				const pause = vi
+					.spyOn(game, "setPauseReasonFn")
+					.mockImplementation((reason, paused) => {
+						if (reason === "route" && !paused) {
+							routeReply = (async () => {
+								entered.resolve();
+								await release.promise;
+								await setPauseReasonFn(reason, paused);
+							})();
+							return routeReply;
+						}
+						return setPauseReasonFn(reason, paused);
+					});
+				const pending = yield* Effect.forkChild(createFx(undefined, game));
+				try {
+					yield* Effect.promise(() => entered.promise);
+					expect(game.getStatusFn().lifecycle).toBe("active");
+					expect(game.getStatusFn().playback.running).toBe(false);
+					yield* Fiber.interrupt(pending);
+					expect(state.closed).toContain("application");
+					release.resolve();
+					if (routeReply === undefined)
+						throw new Error("Missing admitted route release.");
+					const settledRoute = routeReply;
+					yield* Effect.promise(() => settledRoute);
+					expect(pause).not.toHaveBeenCalledWith("board", false);
+					expect(game.getStatusFn().playback.running).toBe(false);
+				} finally {
+					release.resolve();
+				}
+			}).pipe(Effect.scoped),
+		);
+	});
+
 	it("pins lighting to committed steps and preserves a cloned blend only within its assignment revision", async () => {
 		const environment = GameViewSchema.shape.board.unwrap().shape.environment.parse({
 			atmosphereUid: "atmosphere:default",

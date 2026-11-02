@@ -30,6 +30,10 @@ interaction and textures have their own supervised mount lifetime, with one micr
 of retirement grace for development remounts; process disposal joins their cleanup
 without admitting a new command into the closing renderer.
 
+After the first Board view and native scene are ready, the scene activates its prepared
+Worker session before releasing route and Board pause reasons. It checks retirement again
+after activation and each pause reply before dispatching the next operation.
+
 Installed-player Boards opt into a one-shot reveal. The scene holds its canvas invisible until an owned after-render callback sees all current artwork ready, then waits for the active route snapshot to finish and fades the live canvas into view. The scene Scope owns the frame callback, transition wait and native animation; retirement cancels them together. Camera geometry, command admission and gameplay time are unchanged. Studio and practice Boards do not opt into this reveal.
 
 Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, native Board transition settlement and actor artwork readiness. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.

@@ -420,13 +420,15 @@ const game = {
 	},
 	presentation: Effect.runSync(createGamePresentationFx()),
 } satisfies GameEngine;
+export const sceneConfig = game.config;
 export const createFx = (
 	onCaptureDiagnosticFn?: Parameters<typeof createMainRuntimeFx>[0]["onCaptureDiagnosticFn"],
+	selectedGame: GameEngine = game,
 ) =>
 	createMainRuntimeFx({
 		onCaptureDiagnosticFn,
 		dragThreshold: 6,
-		game,
+		game: selectedGame,
 		host: document.createElement("div"),
 		onActivateFn: () => undefined,
 		textures: {
