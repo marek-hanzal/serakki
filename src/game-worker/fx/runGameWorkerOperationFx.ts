@@ -55,8 +55,6 @@ export namespace runGameWorkerOperationFx {
 	>;
 	export interface Context {
 		readonly boardEpoch: number;
-		readonly detailWatchId: number | null;
-		readonly detailOwnerItemId: string | null;
 		readonly manual: boolean;
 	}
 	export interface Props {
@@ -68,47 +66,11 @@ export namespace runGameWorkerOperationFx {
 	}
 }
 
-const assertOriginFx = Effect.fnUntraced(function* (
-	origin: GameWorkerProtocolSchema.Origin,
-	ownerItemId: string,
-	context: runGameWorkerOperationFx.Context,
-) {
-	const retired = match(origin)
-		.with(
-			{
-				kind: "board",
-			},
-			({ boardEpoch }) => boardEpoch !== context.boardEpoch,
-		)
-		.with(
-			{
-				kind: "detail",
-			},
-			({ watchId }) =>
-				watchId !== context.detailWatchId || ownerItemId !== context.detailOwnerItemId,
-		)
-		.with(
-			{
-				kind: "tool",
-			},
-			() => false,
-		)
-		.exhaustive();
-	if (retired)
-		return yield* Effect.fail({
-			code: "retired-view",
-			message: "The action belongs to a retired view.",
-			itemId: ownerItemId,
-		} satisfies GameWorkerErrorSchema.Type);
-});
-
 const assertLineControlFx = Effect.fnUntraced(function* (
 	props: readItemLinePresentationFx.Props & {
 		readonly origin: GameWorkerProtocolSchema.Origin;
 	},
-	context: runGameWorkerOperationFx.Context,
 ) {
-	yield* assertOriginFx(props.origin, props.ownerItemId, context);
 	if (props.origin.kind === "tool") return;
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find(({ id }) => id === props.ownerItemId);
@@ -328,7 +290,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertOriginFx(payload.origin, payload.item.itemId, context);
 					const result = yield* activateRuntimeItemFx({
 						ownerItemId: payload.item.itemId,
 						ownerRevision: payload.item.revision,
@@ -346,7 +307,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertOriginFx(payload.origin, payload.ownerItemId, context);
 					const owner = runtime.items.find(({ id }) => id === payload.ownerItemId);
 					const executionUid = match(payload.selection)
 						.with(
@@ -375,15 +335,12 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 							message: "No effective Default Production is available.",
 							itemId: payload.ownerItemId,
 						} satisfies GameWorkerErrorSchema.Type);
-					yield* assertLineControlFx(
-						{
-							origin: payload.origin,
-							ownerItemId: payload.ownerItemId,
-							executionUid,
-							defaultOnly: payload.selection.kind === "default",
-						},
-						context,
-					);
+					yield* assertLineControlFx({
+						origin: payload.origin,
+						ownerItemId: payload.ownerItemId,
+						executionUid,
+						defaultOnly: payload.selection.kind === "default",
+					});
 					const request = yield* enqueueLineFx({
 						ownerItemId: payload.ownerItemId,
 						executionUid,
@@ -404,7 +361,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertLineControlFx(payload, context);
+					yield* assertLineControlFx(payload);
 					const owner = runtime.items.find(({ id }) => id === payload.ownerItemId);
 					const line =
 						owner === undefined
@@ -450,7 +407,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertOriginFx(payload.origin, payload.ownerItemId, context);
 					const job = runtime.jobs.find(
 						({ id, ownerItemId }) =>
 							id === payload.jobId && ownerItemId === payload.ownerItemId,
@@ -462,13 +418,10 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 								cancelled: false,
 							},
 						};
-					yield* assertLineControlFx(
-						{
-							...payload,
-							executionUid: job.executionUid,
-						},
-						context,
-					);
+					yield* assertLineControlFx({
+						...payload,
+						executionUid: job.executionUid,
+					});
 					return {
 						op,
 						value: {
@@ -489,15 +442,11 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 								code: "control-unavailable",
 								message: "UI queue commands must name one execution.",
 							} satisfies GameWorkerErrorSchema.Type);
-						yield* assertOriginFx(payload.origin, payload.ownerItemId, context);
 					} else
-						yield* assertLineControlFx(
-							{
-								...payload,
-								executionUid: payload.executionUid,
-							},
-							context,
-						);
+						yield* assertLineControlFx({
+							...payload,
+							executionUid: payload.executionUid,
+						});
 					const requests = yield* clearItemJobQueueFx(payload);
 					return {
 						op,
@@ -513,7 +462,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertOriginFx(payload.origin, payload.ownerItemId, context);
 					const request = runtime.jobQueue.find(
 						({ id, ownerItemId }) =>
 							id === payload.queueRequestId && ownerItemId === payload.ownerItemId,
@@ -525,13 +473,10 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 								removed: false,
 							},
 						};
-					yield* assertLineControlFx(
-						{
-							...payload,
-							executionUid: request.executionUid,
-						},
-						context,
-					);
+					yield* assertLineControlFx({
+						...payload,
+						executionUid: request.executionUid,
+					});
 					const removed = yield* clearItemJobQueueFx({
 						ownerItemId: payload.ownerItemId,
 						requestId: request.id,
@@ -550,7 +495,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertLineControlFx(payload, context);
+					yield* assertLineControlFx(payload);
 					return {
 						op,
 						value: {
@@ -565,7 +510,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					yield* assertLineControlFx(payload, context);
+					yield* assertLineControlFx(payload);
 					return {
 						op,
 						value: yield* withdrawLineInputFx(payload),
@@ -742,8 +687,8 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 				),
 		)
 		.exhaustive();
-	// Command admission uses the pinned snapshot. Dedicated mutation owners override
-	// RuntimeFx under their own write lock and revalidate the accepted exact identities.
+	// UI origin was admitted before queueing. Canonical planning uses this current snapshot;
+	// mutation owners revalidate accepted exact identities under their own write lock.
 	return yield* session
 		.runFx(
 			protectGameWorkerCommitFx(operationFx, onCommitFn).pipe(

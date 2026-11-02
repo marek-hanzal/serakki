@@ -1,8 +1,10 @@
 import { Deferred, Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 type Message = GameWorkerProtocolSchema.Type;
 type View = Extract<
@@ -19,6 +21,59 @@ type HostSave = Extract<
 >;
 
 describe("createGameWorkerServerFx", () => {
+	it.each([
+		1,
+		2,
+	])(
+		"rejects an invalid first open envelope for protocol %s and permits bootstrap rollback",
+		async (protocol) => {
+			const fixture = await Effect.runPromise(createGameWorkerServerFixtureFx());
+			try {
+				fixture.server.receiveFn({
+					...fixture.header,
+					protocol,
+					kind: "request",
+					requestId: 1,
+					operation: {
+						op: "session.open",
+						payload: {},
+					},
+				});
+				expect((await fixture.replyFn(1)).outcome).toMatchObject({
+					kind: "error",
+					error: {
+						code: protocol === 1 ? "invalid-message" : "protocol-mismatch",
+					},
+				});
+				fixture.server.receiveFn({
+					...fixture.header,
+					kind: "request",
+					requestId: 2,
+					operation: {
+						op: "session.close",
+						payload: {
+							save: "discard",
+						},
+					},
+				});
+				expect((await fixture.replyFn(2)).outcome).toMatchObject({
+					kind: "ok",
+					result: {
+						op: "session.close",
+						value: {
+							commitSequence: 0,
+							save: null,
+						},
+					},
+				});
+				expect(fixture.messages.some((message) => message.kind === "host-request")).toBe(
+					false,
+				);
+			} finally {
+				await fixture.disposeFn();
+			}
+		},
+	);
 	it("lets a protected canonical commit and late gesture begin finish before cleanup, even during cancellation", async () => {
 		const entered = Deferred.makeUnsafe<void>();
 		const release = Deferred.makeUnsafe<void>();
@@ -120,6 +175,270 @@ describe("createGameWorkerServerFx", () => {
 					save: "discard",
 				},
 			});
+		} finally {
+			Effect.runSync(Deferred.succeed(release, undefined));
+			await fixture.disposeFn();
+		}
+	});
+
+	it("publishes terminal evidence after an interrupted protected assignment and before close acknowledgement", async () => {
+		const entered = Deferred.makeUnsafe<void>();
+		const release = Deferred.makeUnsafe<void>();
+		let blocked = false;
+		let identity = 0;
+		const fixture = await Effect.runPromise(
+			createGameWorkerServerFixtureFx({
+				autoAck: false,
+			}).pipe(
+				Effect.provideService(
+					RuntimeIdentityFx,
+					Effect.gen(function* () {
+						if (blocked) {
+							yield* Deferred.succeed(entered, undefined);
+							yield* Deferred.await(release);
+						}
+						return `identity:${++identity}`;
+					}),
+				),
+			),
+		);
+		try {
+			await fixture.openFn({
+				diagnostics: {
+					projectId: "terminal-test",
+					projectRevision: 1,
+				},
+			});
+			await fixture.requestFn({
+				op: "session.activate",
+				payload: {},
+			});
+			blocked = true;
+			const spawnId = fixture.sendFn({
+				op: "cheat.spawnItem",
+				payload: {
+					itemUid: "water",
+				},
+			});
+			await Effect.runPromise(Deferred.await(entered));
+			await fixture.requestFn({
+				op: "session.fail",
+				payload: {
+					source: "presentation",
+					code: "presentation-failed",
+					message: "The Board failed.",
+				},
+			});
+			expect(
+				fixture.messages.some(
+					(message) =>
+						message.kind === "status" && message.control.lifecycle === "frozen",
+				),
+			).toBe(true);
+			expect(fixture.messages.some((message) => message.kind === "diagnostics")).toBe(false);
+			const closeId = fixture.sendFn({
+				op: "session.close",
+				payload: {
+					save: "discard",
+				},
+			});
+			blocked = false;
+			Effect.runSync(Deferred.succeed(release, undefined));
+			await vi.waitFor(() =>
+				expect(
+					fixture.messages.find(
+						(message) => message.kind === "reply" && message.requestId === closeId,
+					),
+				).toMatchObject({
+					outcome: {
+						kind: "ok",
+					},
+				}),
+			);
+			const capture = fixture.messages.find((message) => message.kind === "diagnostics");
+			if (capture?.kind !== "diagnostics") throw new Error("Missing terminal evidence.");
+			expect(capture.capture.state.items).toContainEqual(
+				expect.objectContaining({
+					itemUid: "water",
+				}),
+			);
+			expect(
+				capture.capture.records.find((record) => record.level === "fatal"),
+			).toMatchObject({
+				data: {
+					source: "presentation",
+				},
+			});
+			expect(fixture.messages.indexOf(capture)).toBeLessThan(
+				fixture.messages.findIndex(
+					(message) => message.kind === "reply" && message.requestId === closeId,
+				),
+			);
+			expect(
+				fixture.messages.some(
+					(message) => message.kind === "reply" && message.requestId === spawnId,
+				),
+			).toBe(true);
+		} finally {
+			Effect.runSync(Deferred.succeed(release, undefined));
+			await fixture.disposeFn();
+		}
+	});
+
+	it.each([
+		"freeze",
+		"close",
+	] as const)("fences a planning command behind a running Tick before %s", async (retirement) => {
+		const release = Deferred.makeUnsafe<void>();
+		let blocked = false;
+		let entered = false;
+		let identity = 0;
+		const fixture = await Effect.runPromise(
+			createGameWorkerServerFixtureFx({
+				autoAck: false,
+			}).pipe(
+				Effect.provideService(
+					RuntimeIdentityFx,
+					Effect.gen(function* () {
+						if (blocked) {
+							entered = true;
+							yield* Deferred.await(release);
+						}
+						return `identity:${++identity}`;
+					}),
+				),
+			),
+		);
+		try {
+			await fixture.openFn({
+				config: createTickFailureTestConfig(),
+				simulation: {
+					mode: "automatic",
+					speedUpMultiplier: 25,
+					enableCheats: true,
+				},
+				persistence: {
+					kind: "host",
+					autosaveIntervalMs: 300_000,
+				},
+				diagnostics: {
+					projectId: "planning-test",
+					projectRevision: 1,
+				},
+			});
+			await fixture.requestFn({
+				op: "session.activate",
+				payload: {},
+			});
+			const owner = await fixture.requestFn({
+				op: "cheat.spawnItem",
+				payload: {
+					itemUid: "forge",
+				},
+			});
+			if (owner.op !== "cheat.spawnItem") throw new Error("Missing producer.");
+			await fixture.requestFn({
+				op: "production.enqueue",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: owner.value.itemId,
+					selection: {
+						kind: "execution",
+						executionUid: readItemLineUseUidFn({
+							type: "production",
+							uid: "line:forge:run",
+						}),
+					},
+				},
+			});
+			blocked = true;
+			await fixture.requestFn({
+				op: "playback.set",
+				payload: {
+					playbackRevision: 1,
+					mode: "automatic",
+					paused: false,
+				},
+			});
+			await vi.waitFor(() => expect(entered).toBe(true));
+			const waitingId = fixture.sendFn({
+				op: "game.setSimpleMode",
+				payload: {
+					enabled: true,
+				},
+			});
+			// Let the request reach the held canonical lock before the independent control lane retires it.
+			await new Promise<void>((resolveFn) => setTimeout(resolveFn, 0));
+			const closeId =
+				retirement === "close"
+					? fixture.sendFn({
+							op: "session.close",
+							payload: {
+								save: "flush",
+							},
+						})
+					: null;
+			if (retirement === "freeze")
+				await fixture.requestFn({
+					op: "session.fail",
+					payload: {
+						source: "presentation",
+						code: "presentation-failed",
+						message: "Retire the Board.",
+					},
+				});
+			blocked = false;
+			Effect.runSync(Deferred.succeed(release, undefined));
+			await vi.waitFor(() =>
+				expect(
+					fixture.messages.find(
+						(message) => message.kind === "reply" && message.requestId === waitingId,
+					),
+				).toMatchObject({
+					outcome: {
+						kind: "error",
+						error: {
+							code: "cancelled",
+						},
+					},
+				}),
+			);
+			if (closeId === null) {
+				await vi.waitFor(() =>
+					expect(
+						fixture.messages.find((message) => message.kind === "diagnostics"),
+					).toMatchObject({
+						capture: {
+							state: {
+								simpleMode: false,
+							},
+						},
+					}),
+				);
+			} else {
+				await vi.waitFor(() =>
+					expect(
+						fixture.messages.find(
+							(message) => message.kind === "reply" && message.requestId === closeId,
+						),
+					).toMatchObject({
+						outcome: {
+							kind: "ok",
+						},
+					}),
+				);
+				expect(
+					fixture.messages.find((message) => message.kind === "host-request"),
+				).toMatchObject({
+					payload: {
+						state: {
+							simpleMode: false,
+						},
+					},
+				});
+			}
 		} finally {
 			Effect.runSync(Deferred.succeed(release, undefined));
 			await fixture.disposeFn();
@@ -236,6 +555,119 @@ describe("createGameWorkerServerFx", () => {
 			await fixture.disposeFn();
 		}
 	});
+	it.each([
+		false,
+		true,
+	])(
+		"retires a malformed host receipt and joins discard (already frozen: %s)",
+		async (alreadyFrozen) => {
+			const fixture = await Effect.runPromise(
+				createGameWorkerServerFixtureFx({
+					autoSave: false,
+					autoAck: false,
+				}),
+			);
+			let write: HostSave | undefined;
+			try {
+				await fixture.openFn({
+					persistence: {
+						kind: "host",
+						autosaveIntervalMs: 300_000,
+					},
+				});
+				await fixture.requestFn({
+					op: "session.activate",
+					payload: {},
+				});
+				const saveId = fixture.sendFn({
+					op: "save.flush",
+					payload: {},
+				});
+				write = await fixture.waitFn(
+					(message): message is HostSave => message.kind === "host-request",
+				);
+				if (alreadyFrozen)
+					await fixture.requestFn({
+						op: "session.fail",
+						payload: {
+							source: "presentation",
+							code: "presentation-failed",
+							message: "The Board failed.",
+						},
+					});
+				fixture.server.receiveFn({
+					...fixture.header,
+					kind: "host-reply",
+					hostRequestId: write.hostRequestId,
+					outcome: {
+						kind: "ok",
+						receipt: {
+							writeId: "invalid-receipt",
+							slot: "current",
+							savedAtUnixMs: "invalid",
+						},
+					},
+				});
+				await vi.waitFor(() =>
+					expect(
+						fixture.messages.find(
+							(message) => message.kind === "reply" && message.requestId === saveId,
+						),
+					).toMatchObject({
+						outcome: {
+							kind: "error",
+							error: {
+								code: "outcome-unknown",
+							},
+						},
+					}),
+				);
+				expect(
+					fixture.messages.filter((message) => message.kind === "status").at(-1),
+				).toMatchObject({
+					control: {
+						lifecycle: "frozen",
+						persistence: {
+							writePending: false,
+							durableThroughSequence: null,
+						},
+					},
+					error: {
+						code: alreadyFrozen ? "presentation-failed" : "invalid-message",
+					},
+				});
+				const closeId = fixture.sendFn({
+					op: "session.close",
+					payload: {
+						save: "discard",
+					},
+				});
+				await vi.waitFor(() =>
+					expect(
+						fixture.messages.find(
+							(message) => message.kind === "reply" && message.requestId === closeId,
+						),
+					).toMatchObject({
+						outcome: {
+							kind: "ok",
+							result: {
+								op: "session.close",
+								value: {
+									save: null,
+								},
+							},
+						},
+					}),
+				);
+				expect(
+					fixture.messages.filter((message) => message.kind === "host-request"),
+				).toHaveLength(1);
+			} finally {
+				if (write !== undefined) fixture.acknowledgeSaveFn(write);
+				await fixture.disposeFn();
+			}
+		},
+	);
 	it("opens prepared without writes, rejects gameplay until activation, and never repeats fresh start", async () => {
 		const fixture = await Effect.runPromise(createGameWorkerServerFixtureFx());
 		try {

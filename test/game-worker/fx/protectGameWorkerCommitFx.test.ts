@@ -5,9 +5,50 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { startFx } from "~/game-start/fx/startFx";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
 
 describe("Worker protected commit admission", () => {
+	it.effect("assigns the admitted canonical draft before delivering interruption", () =>
+		Effect.gen(function* () {
+			yield* startFx();
+			const store = yield* RuntimeStoreFx;
+			const before = store.readUnsafeFn();
+			const entered = yield* Deferred.make<void>();
+			const release = yield* Deferred.make<void>();
+			const writer = yield* Effect.forkChild(
+				protectGameWorkerCommitFx(
+					modifyRuntimeFx((runtime) =>
+						Deferred.succeed(entered, undefined).pipe(
+							Effect.andThen(Deferred.await(release)),
+							Effect.as([
+								undefined,
+								{
+									...runtime,
+									simpleMode: true,
+								},
+							] as const),
+						),
+					),
+					() => true,
+				),
+			);
+			yield* Deferred.await(entered);
+			const interrupting = yield* Effect.forkChild(Fiber.interrupt(writer));
+			yield* Effect.yieldNow;
+			expect(yield* store.read).toBe(before);
+			yield* Deferred.succeed(release, undefined);
+			yield* Fiber.join(interrupting);
+			expect(store.readUnsafeFn().runtime.simpleMode).toBe(true);
+			expect(store.readUnsafeFn().sequence).toBe(before.sequence + 1);
+		}).pipe(
+			Effect.provide(
+				GameRuntimeLayerFx({
+					config: prepareGameConfigFn(createJobTestConfig()),
+				}),
+			),
+		),
+	);
 	it.effect(
 		"checks cancellation under the canonical lock, before any candidate update can run",
 		() =>

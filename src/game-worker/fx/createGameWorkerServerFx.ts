@@ -5,6 +5,7 @@ import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtoco
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
+import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 import { runGameWorkerOperationFx } from "~/game-worker/fx/runGameWorkerOperationFx";
 import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorkerPublicationFx";
 import { createGameWorkerDragFx } from "~/game-worker/fx/createGameWorkerDragFx";
@@ -191,6 +192,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		result: Deferred.Deferred<HostReply["outcome"], GameWorkerErrorSchema.Type>;
 	} | null = null;
 	let fatal: GameWorkerErrorSchema.Type | null = null;
+	let fatalCaptureDone: Deferred.Deferred<void> | null = null;
 	let transportAvailable = true;
 	let lastRequestId = -1;
 	let ordinaryCount = 0;
@@ -303,12 +305,34 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				error,
 			},
 		});
+	const retireHostWriteFn = (message: string) => {
+		if (hostWrite === null) return;
+		Deferred.doneUnsafe(
+			hostWrite.result,
+			Effect.fail({
+				code: "outcome-unknown",
+				message,
+			}),
+		);
+	};
 	const freezeFn = (
 		cause: unknown,
 		code: GameWorkerErrorSchema.Type["code"] = "internal-failure",
 	) => {
+		const error = normalizeGameWorkerErrorFn(cause, code);
+		// A rejected receipt cannot arrive again, including after another failure froze this session.
+		if (error.code === "invalid-message")
+			retireHostWriteFn("The host save receipt could not be validated.");
 		if (fatal !== null || lifecycle === "closed") return;
-		fatal = normalizeGameWorkerErrorFn(cause, code);
+		fatal = error;
+		const settlingRequest =
+			[
+				running,
+				opening,
+			].find((request) => request?.phase === "protected") ?? null;
+		if (running?.phase === "planning") running.phase = "cancelled";
+		const captureDone = Deferred.makeUnsafe<void>();
+		fatalCaptureDone = captureDone;
 		lifecycle = "frozen";
 		paused = true;
 		publication?.stopFn();
@@ -320,35 +344,37 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					message: "The session is frozen.",
 				},
 			});
-		const source = match(code)
+		const source = match(error.code)
 			.with("presentation-failed", () => "presentation" as const)
 			.with("save-failed", () => "autosave" as const)
 			.otherwise(() => "runtime" as const);
 		session?.failStopFn(source, cause);
-		// Incident capture is optional evidence. Its failure cannot replace the canonical failure.
-		try {
-			if (sessionId !== null && diagnostics !== null)
-				postFn({
-					protocol: 1,
-					sessionId,
-					kind: "diagnostics",
-					capture: diagnostics.captureFn(),
-				});
-		} catch {
-			/* The first fatal status still settles the session below. */
-		}
+		runFn(
+			Effect.gen(function* () {
+				// Runtime fibers may already be executing before runFn returns their handle.
+				yield* Effect.yieldNow;
+				yield* session?.awaitFatalQuiescenceFx ?? Effect.void;
+				if (settlingRequest?.fiber !== null && settlingRequest?.fiber !== undefined)
+					yield* Fiber.await(settlingRequest.fiber);
+				// Capture only after the last admitted canonical assignment; evidence cannot replace its failure.
+				try {
+					if (sessionId !== null && diagnostics !== null)
+						postFn({
+							protocol: 1,
+							sessionId,
+							kind: "diagnostics",
+							capture: diagnostics.captureFn(),
+						});
+				} catch {
+					/* The first fatal status remains authoritative. */
+				}
+			}).pipe(Effect.ensuring(Deferred.succeed(captureDone, undefined))),
+		);
 		statusFn();
 	};
 	const transportErrorFn = (cause: unknown) => {
 		transportAvailable = false;
-		if (hostWrite !== null)
-			Deferred.doneUnsafe(
-				hostWrite.result,
-				Effect.fail({
-					code: "outcome-unknown",
-					message: "The save transport was lost.",
-				}),
-			);
+		retireHostWriteFn("The save transport was lost.");
 		freezeFn(cause, "outcome-unknown");
 	};
 	const writeHostFx = (
@@ -437,6 +463,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				closeAttempt = result;
 				const wasFrozen = lifecycle === "frozen";
 				lifecycle = "closing";
+				if (running?.phase === "planning") running.phase = "cancelled";
 				paused = true;
 				publication?.stopFn();
 				statusFn();
@@ -459,10 +486,11 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						yield* session.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.pause)));
 					const current = running;
 					if (current !== null && current.fiber !== null) {
-						if (current.phase === "planning")
+						if (current.phase === "planning" || current.phase === "cancelled")
 							yield* cancelFx(current.message.requestId);
 						yield* Fiber.join(current.fiber);
 					}
+					if (fatalCaptureDone !== null) yield* Deferred.await(fatalCaptureDone);
 					yield* drag?.closeFx ?? Effect.void;
 					const previousWrite = lastCurrentWrite;
 					yield* activated && save === "flush"
@@ -913,7 +941,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 								message: "The session is not open.",
 							} satisfies GameWorkerErrorSchema.Type);
 						yield* publication.throughFx(sequenceFn());
-						const detail = publication.readDetailFn();
 						return yield* runGameWorkerOperationFx({
 							session,
 							config,
@@ -921,8 +948,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							onCommitFn: protectFn,
 							context: {
 								boardEpoch: publication.readBoardEpochFn(),
-								detailWatchId: detail.watchId,
-								detailOwnerItemId: detail.ownerItemId,
 								manual: mode === "manual",
 							},
 						});
@@ -1082,6 +1107,21 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							message: "The Worker request queue is full.",
 						});
 						return;
+					}
+					if (publication !== null) {
+						const detail = publication.readDetailFn();
+						const originError = readGameWorkerOriginErrorFn({
+							operation: message.operation,
+							context: {
+								boardEpoch: publication.readBoardEpochFn(),
+								detailWatchId: detail.watchId,
+								detailOwnerItemId: detail.ownerItemId,
+							},
+						});
+						if (originError !== null) {
+							rejectFn(message, originError);
+							return;
+						}
 					}
 					const request: PendingRequest = {
 						message,

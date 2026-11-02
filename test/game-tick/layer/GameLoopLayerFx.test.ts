@@ -48,6 +48,11 @@ describe("GameLoopLayerFx", () => {
 								: Effect.succeed(0);
 						}),
 					}),
+					Effect.provide(
+						GameRuntimeLayerFx({
+							config: prepareGameConfigFn(createTickFailureTestConfig()),
+						}),
+					),
 				);
 			}),
 		);

@@ -12,6 +12,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { runGameWorkerOperationFx } from "~/game-worker/fx/runGameWorkerOperationFx";
+import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 
 const ownerItemId = "runtime:forge";
 const space = readSpaceInstanceIdFn({
@@ -26,7 +27,8 @@ const first = executionFn("line:forge:run");
 const second = executionFn("production:second");
 const hidden = executionFn("production:hidden");
 const disabled = executionFn("production:disabled");
-const context: runGameWorkerOperationFx.Context = {
+type RequestContext = runGameWorkerOperationFx.Context & readGameWorkerOriginErrorFn.Context;
+const context: RequestContext = {
 	boardEpoch: 7,
 	detailWatchId: 9,
 	detailOwnerItemId: ownerItemId,
@@ -108,7 +110,7 @@ const config = GameConfigSchema.parse({
 
 type OperationCaller = (
 	operation: runGameWorkerOperationFx.Operation,
-	selectedContext?: runGameWorkerOperationFx.Context,
+	selectedContext?: RequestContext,
 ) => Promise<runGameWorkerOperationFx.Result>;
 const withSessionFn = async (
 	runFn: (session: GameSession, requestFn: OperationCaller) => Promise<void>,
@@ -121,11 +123,18 @@ const withSessionFn = async (
 	});
 	const requestFn: OperationCaller = (operation, selectedContext = context) =>
 		Effect.runPromise(
-			runGameWorkerOperationFx({
-				session,
-				config: prepared,
-				operation,
-				context: selectedContext,
+			Effect.gen(function* () {
+				const originError = readGameWorkerOriginErrorFn({
+					operation,
+					context: selectedContext,
+				});
+				if (originError !== null) return yield* Effect.fail(originError);
+				return yield* runGameWorkerOperationFx({
+					session,
+					config: prepared,
+					operation,
+					context: selectedContext,
+				});
 			}),
 		);
 	try {

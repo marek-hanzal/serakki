@@ -10,14 +10,7 @@ export const protectGameWorkerCommitFx = <Value, Error, Requirements>(
 		const store = yield* RuntimeStoreFx;
 		const protectedStore: RuntimeStoreFx.Service = {
 			...store,
-			modifyEffectFx: (updateFx) =>
-				store.modifyEffectFx((transition) =>
-					Effect.uninterruptible(
-						Effect.suspend(() =>
-							onCommitFn() ? updateFx(transition) : Effect.interrupt,
-						),
-					),
-				),
+			modifyEffectFx: (updateFx) => store.modifyEffectFx(updateFx, onCommitFn),
 		};
 		return yield* effect.pipe(Effect.provideService(RuntimeStoreFx, protectedStore));
 	});
