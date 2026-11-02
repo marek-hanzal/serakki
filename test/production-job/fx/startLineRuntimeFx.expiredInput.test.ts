@@ -114,8 +114,11 @@ it.each([
 				]) {
 					const blocker = (yield* readRuntimeFx()).items.find((item) => item.id === id)!;
 					yield* removeCheatItemFx({
-						itemId: id,
-						revision: blocker.revision,
+						kind: "exact",
+						item: {
+							itemId: id,
+							revision: blocker.revision,
+						},
 					});
 				}
 				yield* advanceRuntimeElapsedFx({

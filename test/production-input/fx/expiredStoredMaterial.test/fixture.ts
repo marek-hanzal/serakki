@@ -279,8 +279,11 @@ export const replaceBlockerWithFreshMaterialFx = Effect.gen(function* () {
 	const runtime = yield* readRuntimeFx();
 	const blocker = runtime.items.find((item) => item.id === "blocker:1")!;
 	yield* removeCheatItemFx({
-		itemId: blocker.id,
-		revision: blocker.revision,
+		kind: "exact",
+		item: {
+			itemId: blocker.id,
+			revision: blocker.revision,
+		},
 	});
 	yield* spawnItemFx({
 		id: "fresh",

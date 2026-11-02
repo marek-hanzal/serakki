@@ -81,9 +81,12 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 					location: occupiedLocation,
 				});
 				const command = {
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: sourceLocation,
+					},
 					target: {
 						kind: "slot" as const,
 						location: occupiedLocation,

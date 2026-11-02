@@ -398,8 +398,11 @@ export const removeInventoryItemFx = (itemId: string) =>
 		const runtime = yield* readRuntimeFx();
 		const item = runtime.items.find((candidate) => candidate.id === itemId)!;
 		yield* removeCheatItemFx({
-			itemId,
-			revision: item.revision,
+			kind: "exact",
+			item: {
+				itemId: itemId,
+				revision: item.revision,
+			},
 		});
 		return yield* readRuntimeFx();
 	});

@@ -203,9 +203,12 @@ describe("settleItemDeliveryFx", () => {
 					location: sourceLocation(2),
 				});
 				const conflictingMove = yield* dropItemFx({
-					sourceItemId: intruder.id,
-					sourceLocation: intruder.location,
-					sourceRevision: intruder.revision,
+					kind: "exact",
+					source: {
+						itemId: intruder.id,
+						revision: intruder.revision,
+						location: intruder.location,
+					},
 					target: {
 						kind: "slot",
 						location: sourceLocation(1),

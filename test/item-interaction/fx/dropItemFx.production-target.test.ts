@@ -166,9 +166,12 @@ const previewFx = ({
 	readonly sourceRevision: string;
 }) =>
 	readDropItemPreviewFx({
-		sourceItemId: "runtime:water",
-		sourceRevision,
-		sourceLocation: sourceLocation(1),
+		kind: "exact",
+		source: {
+			itemId: "runtime:water",
+			revision: sourceRevision,
+			location: sourceLocation(1),
+		},
 		target: targetFor({
 			revision: ownerRevision,
 		}),
@@ -182,9 +185,12 @@ const resolveItemOutcomeFx = ({
 	readonly sourceRevision: string;
 }) =>
 	dropItemFx({
-		sourceItemId: "runtime:water",
-		sourceRevision,
-		sourceLocation: sourceLocation(1),
+		kind: "exact",
+		source: {
+			itemId: "runtime:water",
+			revision: sourceRevision,
+			location: sourceLocation(1),
+		},
 		target: targetFor({
 			revision: ownerRevision,
 		}),

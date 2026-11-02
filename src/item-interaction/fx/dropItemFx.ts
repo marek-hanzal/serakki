@@ -1,119 +1,205 @@
 import { Effect } from "effect";
-import { isMatching, match, P } from "ts-pattern";
-
-import { commitInteractionDropFx } from "~/item-interaction/fx/commitInteractionDropFx";
-import { commitMoveDropFx } from "~/item-interaction/fx/commitMoveDropFx";
-import { commitSwapDropFx } from "~/item-interaction/fx/commitSwapDropFx";
-import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
+import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
+import { readDropItemPlanFx } from "~/item-interaction/fx/readDropItemPlanFx";
+import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
+import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
-/**
- * Resolves one requested item drop through the authoritative runtime command path.
- *
- * Preflight chooses semantic intent for feedback and dispatch only. Every commit
- * leaf rechecks identities, revisions, locations, and capacity against the latest
- * serialized runtime, then normalizes an expected race into Reject/Ignored instead
- * of letting renderer-observed state decide the gameplay outcome.
- */
-export const dropItemFx = Effect.fn("dropItemFx")(function* ({
-	sourceItemId,
-	sourceRevision,
-	sourceLocation,
-	target,
-	movementHoldId,
-}: DropItemCommand) {
-	const preflight = yield* readDropItemPreviewFx({
-		sourceItemId,
-		sourceRevision,
-		sourceLocation,
-		target,
+const currentActorFn = (item: BoardRuntimeItemSchema.Type | undefined) =>
+	item === undefined
+		? null
+		: {
+				itemId: item.id,
+				itemUid: item.item.uid,
+				revision: item.revision,
+				location: item.location,
+			};
+
+/** Resolves participants, chooses the operation and applies it under the one original Runtime write lock. */
+export const dropItemFx = Effect.fn("dropItemFx")(function* (command: DropItemCommand) {
+	const sourceItemId = command.source.itemId;
+	const targetItemId =
+		command.target.kind === "slot" ? command.target.occupant?.itemId : undefined;
+	const rejectedFn = (
+		reason: Extract<
+			DropItemResult,
+			{
+				kind: "reject";
+			}
+		>["reason"],
+	): DropItemResult => ({
+		kind: "reject",
+		reason,
+		itemId: sourceItemId,
+		...(targetItemId === undefined
+			? {}
+			: {
+					targetItemId,
+				}),
 	});
-	if (preflight.kind === DropItemResultKind.Reject) {
-		return {
-			kind: DropItemResultKind.Reject,
-			reason: preflight.reason,
-			itemId: sourceItemId,
-			...(isMatching(
+	return yield* modifyRuntimeFx((currentRuntime) => {
+		const rejectedFx = (result: DropItemResult) =>
+			Effect.succeed([
+				result,
+				currentRuntime,
+			] as const);
+		const blockedFx = () => rejectedFx(rejectedFn("blocked"));
+		return Effect.gen(function* () {
+			const runtime = yield* releaseItemMovementHoldRuntimeFx({
+				runtime: currentRuntime,
+				itemId: sourceItemId,
+				holdId: command.movementHoldId,
+			});
+			const plan = yield* readDropItemPlanFx({
+				command,
+				runtime,
+			});
+			if (plan.kind === "reject")
+				return [
+					rejectedFn(plan.reason),
+					currentRuntime,
+				] as const;
+			if (plan.kind === "ignored")
+				return [
+					{
+						kind: "ignored",
+						reason: plan.reason,
+						itemId: sourceItemId,
+						location: command.source.location,
+					} satisfies DropItemResult,
+					currentRuntime,
+				] as const;
+			if (plan.kind === "move") {
+				const moved = yield* reviseRuntimeItemFx({
+					item: {
+						...plan.source,
+						location: plan.location,
+					},
+				});
+				return [
+					{
+						kind: "move",
+						itemId: moved.id,
+						revision: moved.revision,
+						previousLocation: plan.source.location,
+						location: moved.location,
+					} satisfies DropItemResult,
+					{
+						...runtime,
+						items: runtime.items.map((item) => (item.id === moved.id ? moved : item)),
+					},
+					[
+						{
+							type: "item:placed",
+							itemId: moved.id,
+							itemUid: moved.item.uid,
+							originItemId: moved.id,
+							previousLocation: plan.source.location,
+							location: moved.location,
+						} satisfies GameEventSchema.Type,
+					],
+				] as const;
+			}
+			if (plan.kind === "swap") {
+				const source = yield* reviseRuntimeItemFx({
+					item: {
+						...plan.source,
+						location: plan.target.location,
+					},
+				});
+				const target = yield* reviseRuntimeItemFx({
+					item: {
+						...plan.target,
+						location: plan.source.location,
+					},
+				});
+				return [
+					{
+						kind: "swap",
+						source: {
+							itemId: source.id,
+							revision: source.revision,
+							previousLocation: plan.source.location,
+							location: source.location,
+						},
+						target: {
+							itemId: target.id,
+							revision: target.revision,
+							previousLocation: plan.target.location,
+							location: target.location,
+						},
+					} satisfies DropItemResult,
+					{
+						...runtime,
+						items: runtime.items.map((item) => {
+							if (item.id === source.id) return source;
+							return item.id === target.id ? target : item;
+						}),
+					},
+					[
+						{
+							type: "item:swapped",
+							sourceItemId: source.id,
+							sourceItemUid: source.item.uid,
+							targetItemId: target.id,
+							targetItemUid: target.item.uid,
+							sourceLocation: plan.source.location,
+							targetLocation: plan.target.location,
+						} satisfies GameEventSchema.Type,
+					],
+				] as const;
+			}
+			const [interaction, nextRuntime, facts] = yield* applyReceiveItemsRuntimeFx({
+				runtime,
+				source: plan.source,
+				target: plan.target,
+			});
+			return [
 				{
-					kind: "slot",
-					occupant: P.nonNullable,
-				},
-				target,
-			)
-				? {
-						targetItemId: target.occupant.itemId,
-					}
-				: {}),
-		} satisfies DropItemResult;
-	}
-	if (preflight.kind === DropItemResultKind.Ignored) {
-		return {
-			kind: DropItemResultKind.Ignored,
-			reason: preflight.reason,
-			itemId: sourceItemId,
-			location: sourceLocation,
-		} satisfies DropItemResult;
-	}
-	if (target.kind === "unsupported") {
-		return yield* Effect.die(
-			new Error(`Unsupported drop target unexpectedly resolved as "${preflight.kind}".`),
+					kind: "interaction",
+					interactionUid: interaction.event.interactionUid,
+					on: interaction.event.on,
+					source: {
+						itemId: interaction.sourceBefore.id,
+						previousRevision: interaction.sourceBefore.revision,
+						previousLocation: interaction.sourceBefore.location,
+						current: currentActorFn(interaction.sourceAfter),
+					},
+					target: {
+						itemId: interaction.targetBefore.id,
+						itemUid: interaction.targetBefore.item.uid,
+						previousRevision: interaction.targetBefore.revision,
+						previousLocation: interaction.targetBefore.location,
+						current: currentActorFn(interaction.targetAfter),
+					},
+				} satisfies DropItemResult,
+				nextRuntime,
+				facts,
+			] as const;
+		}).pipe(
+			Effect.catchTags({
+				ItemMovementHoldConflictError: () => rejectedFx(rejectedFn("stale-source")),
+				CrossSpaceBoardOperationError: () => rejectedFx(rejectedFn("invalid-target")),
+				InteractionRuleNotFoundError: () => rejectedFx(rejectedFn("invalid-target")),
+				ItemNotFoundError: (error) =>
+					rejectedFx(
+						rejectedFn(error.itemId === targetItemId ? "stale-target" : "stale-source"),
+					),
+				OrderUnavailableError: blockedFx,
+				InteractionUnavailableError: blockedFx,
+				InputRunPlanInvalidError: blockedFx,
+				DropDestinationUnavailableError: blockedFx,
+				SpaceNotFoundError: blockedFx,
+				ItemStatefulError: blockedFx,
+				PlacementUnavailableError: blockedFx,
+				JobOwnerBusyError: blockedFx,
+				ItemJobScopedError: blockedFx,
+				InteractionSameItemError: blockedFx,
+			}),
 		);
-	}
-
-	if (target.occupant === null) {
-		if (preflight.kind !== DropItemResultKind.Move) {
-			return yield* Effect.die(
-				new Error(`Empty-slot drop preview unexpectedly resolved as "${preflight.kind}".`),
-			);
-		}
-		return yield* commitMoveDropFx({
-			movementHoldId,
-			sourceItemId,
-			sourceRevision,
-			sourceLocation,
-			targetLocation: target.location,
-		});
-	}
-
-	const targetItemId = target.occupant.itemId;
-	const targetRevision = target.occupant.revision;
-	const targetLocation = target.location;
-	return yield* match(preflight)
-		.with(
-			{
-				kind: DropItemResultKind.Interaction,
-			},
-			() =>
-				commitInteractionDropFx({
-					movementHoldId,
-					sourceItemId,
-					sourceRevision,
-					targetItemId,
-					targetRevision,
-				}),
-		)
-		.with(
-			{
-				kind: DropItemResultKind.Swap,
-			},
-			() =>
-				commitSwapDropFx({
-					movementHoldId,
-					sourceItemId,
-					sourceRevision,
-					sourceLocation,
-					targetItemId,
-					targetRevision,
-					targetLocation,
-				}),
-		)
-		.with(
-			{
-				kind: DropItemResultKind.Move,
-			},
-			() => Effect.die(new Error("Occupied-slot drop cannot resolve as move.")),
-		)
-		.exhaustive();
+	});
 });

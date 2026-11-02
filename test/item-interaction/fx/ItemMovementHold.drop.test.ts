@@ -34,9 +34,12 @@ describe("held item drop", () => {
 							});
 				const hold = yield* acquireFx(source.id, 0);
 				const result = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation: source.location,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: source.location,
+					},
 					movementHoldId: hold.holdId,
 					target: {
 						kind: "slot",
@@ -137,9 +140,12 @@ describe("held item drop", () => {
 				});
 				const hold = yield* acquireFx(source.id, 0);
 				yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation: source.location,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: source.location,
+					},
 					movementHoldId: hold.holdId,
 					target: {
 						kind: "slot",
@@ -181,9 +187,12 @@ describe("held item drop", () => {
 				const second = yield* acquireFx(source.id, 0);
 				yield* releaseItemMovementFx(first);
 				const result = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation: source.location,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: source.location,
+					},
 					movementHoldId: first.holdId,
 					target: {
 						kind: "slot",

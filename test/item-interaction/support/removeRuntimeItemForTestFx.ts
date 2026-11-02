@@ -16,8 +16,11 @@ export const removeRuntimeItemForTestFx = Effect.fn("removeRuntimeItemForTestFx"
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const removal = yield* removeItemRuntimeTransitionFx({
-				itemId,
-				revision,
+				kind: "exact",
+				item: {
+					itemId: itemId,
+					revision: revision,
+				},
 				runtime,
 			});
 			return [

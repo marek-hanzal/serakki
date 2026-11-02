@@ -1,6 +1,5 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { commitMoveDropFx } from "~/item-interaction/fx/commitMoveDropFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { readGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
 import { describe, expect, it } from "vitest";
@@ -32,9 +31,12 @@ describe("dropItemFx / move storage and swap", () => {
 					location: sourceLocation,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: sourceLocation,
+					},
 					target: {
 						kind: "slot",
 						location: emptyLocation,
@@ -100,15 +102,21 @@ describe("dropItemFx / move storage and swap", () => {
 				const attempts = yield* Effect.all(
 					[
 						dropItemFx({
-							sourceItemId: first.id,
-							sourceRevision: first.revision,
-							sourceLocation: first.location,
+							kind: "exact",
+							source: {
+								itemId: first.id,
+								revision: first.revision,
+								location: first.location,
+							},
 							target,
 						}),
 						dropItemFx({
-							sourceItemId: second.id,
-							sourceRevision: second.revision,
-							sourceLocation: second.location,
+							kind: "exact",
+							source: {
+								itemId: second.id,
+								revision: second.revision,
+								location: second.location,
+							},
 							target,
 						}),
 					],
@@ -158,9 +166,12 @@ describe("dropItemFx / move storage and swap", () => {
 					location: occupiedLocation,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: sourceLocation,
+					},
 					target: {
 						kind: "slot",
 						location: occupiedLocation,
@@ -240,20 +251,30 @@ it("rejects outside and masked destinations in preview and commit without changi
 				(targetLocation) =>
 					Effect.gen(function* () {
 						const preview = yield* readDropItemPreviewFx({
-							sourceItemId: source.id,
-							sourceRevision: source.revision,
-							sourceLocation,
+							kind: "exact",
+							source: {
+								itemId: source.id,
+								revision: source.revision,
+								location: sourceLocation,
+							},
 							target: {
 								kind: "slot",
 								location: targetLocation,
 								occupant: null,
 							},
 						});
-						const commit = yield* commitMoveDropFx({
-							sourceItemId: source.id,
-							sourceRevision: source.revision,
-							sourceLocation,
-							targetLocation,
+						const commit = yield* dropItemFx({
+							kind: "exact",
+							source: {
+								itemId: source.id,
+								revision: source.revision,
+								location: sourceLocation,
+							},
+							target: {
+								kind: "slot",
+								location: targetLocation,
+								occupant: null,
+							},
 						});
 						return {
 							preview,
@@ -306,20 +327,30 @@ it("rejects an empty target in another space in both preview and commit", () => 
 			});
 			const before = yield* readRuntimeFx();
 			const preview = yield* readDropItemPreviewFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				sourceLocation,
+				kind: "exact",
+				source: {
+					itemId: source.id,
+					revision: source.revision,
+					location: sourceLocation,
+				},
 				target: {
 					kind: "slot",
 					location: targetLocation,
 					occupant: null,
 				},
 			});
-			const commit = yield* commitMoveDropFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				sourceLocation,
-				targetLocation,
+			const commit = yield* dropItemFx({
+				kind: "exact",
+				source: {
+					itemId: source.id,
+					revision: source.revision,
+					location: sourceLocation,
+				},
+				target: {
+					kind: "slot",
+					location: targetLocation,
+					occupant: null,
+				},
 			});
 			return {
 				before,

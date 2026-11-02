@@ -1,16 +1,12 @@
 import { Effect } from "effect";
 
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
+import type { RemoveItemCommand } from "~/item-interaction/type/RemoveItemCommand";
 import { removeItemRuntimeTransitionFx } from "~/item-interaction/fx/removeItemRuntimeTransitionFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 
 export namespace removeCheatItemFx {
-	export interface Props {
-		readonly itemId: IdSchema.Type;
-		readonly revision: RevisionSchema.Type;
-	}
+	export type Props = RemoveItemCommand;
 }
 
 /** Authorizes one cheat removal before delegating to the canonical item-removal command. */

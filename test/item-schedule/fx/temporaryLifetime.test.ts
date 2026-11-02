@@ -129,9 +129,12 @@ describe("temporary item lifetime", () => {
 					elapsedMs: 100,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: spawned.id,
-					sourceLocation: spawned.location,
-					sourceRevision: spawned.revision,
+					kind: "exact",
+					source: {
+						itemId: spawned.id,
+						revision: spawned.revision,
+						location: spawned.location,
+					},
 					target: {
 						kind: "slot",
 						location: {
