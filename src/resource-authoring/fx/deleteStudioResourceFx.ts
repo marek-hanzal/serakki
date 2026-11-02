@@ -9,7 +9,7 @@ export const deleteStudioResourceFx = Effect.fn("deleteStudioResourceFx")(functi
 	readonly expectedRevision: number;
 	readonly projectId: string;
 	readonly resourceUid: string;
-	readonly onDeletedFn?: () => Promise<void>;
+	readonly onDeletedFn: () => Promise<void>;
 }) {
 	const repository = yield* ProjectRepository;
 	const admission = yield* ProjectWriteAdmission;
@@ -25,7 +25,7 @@ export const deleteStudioResourceFx = Effect.fn("deleteStudioResourceFx")(functi
 					try: () =>
 						admission.isNavigationBlockedFn()
 							? Promise.resolve()
-							: (onDeletedFn?.() ?? Promise.resolve()),
+							: onDeletedFn(),
 					catch: (cause) => cause,
 				}).pipe(
 					Effect.onExit(() =>
