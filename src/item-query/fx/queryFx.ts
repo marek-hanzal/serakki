@@ -9,6 +9,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 type Props = {
@@ -42,7 +43,13 @@ export const queryFx = Effect.fn("queryFx")(function* ({ origin, query, candidat
 		});
 	});
 	if (selected.length === 0) return selected;
-	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
+	const sharedPhysical = Option.getOrUndefined(
+		yield* Effect.serviceOption(ItemPhysicalContextFx),
+	);
+	const physicalContext =
+		sharedPhysical?.runtime === runtime
+			? sharedPhysical
+			: yield* createItemPhysicalContextReaderFx(runtime);
 	const items: RuntimeItemSchema.Type[] = [];
 	for (const item of selected) {
 		// Direct roots need no Effect traversal per candidate; held Items still resolve and validate ancestry.

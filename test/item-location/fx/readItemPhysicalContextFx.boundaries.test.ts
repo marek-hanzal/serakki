@@ -1,6 +1,7 @@
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import {
@@ -46,7 +47,7 @@ describe("physical ancestry failure boundaries", () => {
 						readItemPhysicalContextFx({
 							item: child,
 							runtime,
-						}),
+						}).pipe(Effect.provideService(ItemPhysicalContextFx, reader)),
 					),
 				),
 			).toMatchObject(error);
@@ -64,7 +65,7 @@ describe("physical ancestry failure boundaries", () => {
 			readItemPhysicalContextFx({
 				item: child,
 				runtime,
-			}),
+			}).pipe(Effect.provideService(ItemPhysicalContextFx, reader)),
 			reader.readFx(child),
 		]) {
 			const exit = Effect.runSync(Effect.exit(effect));
@@ -90,6 +91,7 @@ describe("physical ancestry failure boundaries", () => {
 			},
 			ownerDefinition,
 		);
+		if (delivery.location.scope !== "delivery") throw new Error("Missing Delivery witness");
 		const children = [
 			itemFn("delivery-child", inputFn(delivery.id)),
 		];
@@ -104,13 +106,33 @@ describe("physical ancestry failure boundaries", () => {
 					readItemPhysicalContextFx({
 						item: child,
 						runtime,
-					}),
+					}).pipe(Effect.provideService(ItemPhysicalContextFx, reader)),
 				),
 			).toEqual({
 				origin,
 			});
 			expect(Effect.runSync(reader.readFx(child))).toEqual({
 				origin,
+			});
+			const moved = runtimeFn([
+				child,
+				{
+					...delivery,
+					location: {
+						...delivery.location,
+						origin: boardFn(3),
+					},
+				},
+			]);
+			expect(
+				Effect.runSync(
+					readItemPhysicalContextFx({
+						item: child,
+						runtime: moved,
+					}).pipe(Effect.provideService(ItemPhysicalContextFx, reader)),
+				),
+			).toEqual({
+				origin: boardFn(3),
 			});
 		}
 	});

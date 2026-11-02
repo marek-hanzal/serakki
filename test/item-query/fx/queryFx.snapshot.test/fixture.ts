@@ -3,6 +3,8 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
+import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -107,10 +109,12 @@ export const runQueryFn = (
 	candidates: "physical" | "board" = "physical",
 	distance: DistanceSchema.Type = "any",
 	prepared?: ItemQueryCandidatesFx.Service,
+	physical?: ItemPhysicalContextFx.Service,
 ) =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			const population = prepared ?? (yield* createItemQueryCandidatesFx(runtime));
+			const reader = physical ?? (yield* createItemPhysicalContextReaderFx(runtime));
 			return yield* queryFx({
 				origin: boardFn(),
 				query: {
@@ -120,6 +124,7 @@ export const runQueryFn = (
 				candidates,
 			}).pipe(
 				Effect.provideService(ItemQueryCandidatesFx, population),
+				Effect.provideService(ItemPhysicalContextFx, reader),
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(runtime),
 				}),

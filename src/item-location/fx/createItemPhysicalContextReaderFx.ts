@@ -9,6 +9,7 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeOwnershipLookup } from "~/game-runtime/type/RuntimeOwnershipLookup";
 
 import { readItemPhysicalAncestryFx } from "~/item-location/fx/readItemPhysicalAncestryFx";
+import type { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 
 const indexFirstIdentityFn = <
 	Value extends {
@@ -24,9 +25,9 @@ const indexFirstIdentityFn = <
 	return byId;
 };
 
-/** One pinned query owns these lazy identity lookups; direct roots never construct either index. */
+/** One immutable snapshot owns lazy identity lookups; physical origins are never cached. */
 export const createItemPhysicalContextReaderFx = (runtime: RuntimeSchema.Type) =>
-	Effect.sync(() => {
+	Effect.sync((): ItemPhysicalContextFx.Service => {
 		let itemsById: ReadonlyMap<IdSchema.Type, RuntimeItemSchema.Type> | undefined;
 		let jobsById: ReadonlyMap<IdSchema.Type, JobSchema.Type> | undefined;
 		const lookup: RuntimeOwnershipLookup = {
@@ -49,11 +50,12 @@ export const createItemPhysicalContextReaderFx = (runtime: RuntimeSchema.Type) =
 				}),
 		};
 		return {
+			runtime,
 			readFx: (item: RuntimeItemSchema.Type) =>
 				readItemPhysicalAncestryFx({
 					item,
 					runtime,
 					lookup,
 				}),
-		} as const;
+		};
 	});
