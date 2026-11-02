@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { RegistryContext } from "@effect/atom-react";
-import { Deferred, Effect, Layer } from "effect";
+import { Cause, Deferred, Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -13,6 +13,7 @@ import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
+import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import type { Game } from "~/installed-game/type/Game";
 import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
@@ -90,7 +91,10 @@ const renderActionsFn = async (game: PackageGameEngine, navigation: GameMenuNavi
 
 it("supersedes settled save feedback with quick-load intent without releasing accepted work", async () => {
 	const lookup = Deferred.makeUnsafe<void>();
-	const rejected = new Error("Manual write denied");
+	const rejected = {
+		code: "save-failed",
+		message: "Manual write denied",
+	} satisfies GameWorkerErrorSchema.Type;
 	const manualSaveFn = vi
 		.fn<() => Game["manualSaveFx"]>()
 		.mockReturnValueOnce(Effect.fail(rejected))
@@ -144,4 +148,47 @@ it("supersedes settled save feedback with quick-load intent without releasing ac
 	await act(async () => vi.advanceTimersByTimeAsync(5000));
 	expect(h.readFn().status).toBeNull();
 	expect(game.getFatalErrorFn()).toBeNull();
+});
+
+it("presents rejected save validation without retiring the Game or blocking quick-save", async () => {
+	const rejected = {
+		code: "admission-rejected",
+		message: "Saved state refers to an unavailable Item.",
+	} satisfies GameWorkerErrorSchema.Type;
+	const manualSaveFn = vi.fn(() => undefined);
+	const game = await createGameFn(
+		Effect.sync(manualSaveFn),
+		Effect.succeed([
+			{
+				slot: "manual",
+				savedAt: 1_700_000_000_000,
+			},
+		]),
+	);
+	const loadFn = vi.fn(() => Promise.reject(Cause.fail(rejected)));
+	const h = await renderActionsFn(game, {
+		mainMenuFn: async () => undefined,
+		hardResetFn: async () => undefined,
+		loadFn,
+	});
+
+	await h.pressFn("F9");
+	expect(loadFn).toHaveBeenCalledExactlyOnceWith("manual");
+	expect(h.readFn().status).toContain(rejected.message);
+	expect(h.readFn().pending).toBe(false);
+	loadFn.mockRejectedValueOnce(Cause.fail(Object.create(null)));
+	await h.pressFn("F9");
+	expect(h.readFn().status).toEqual(expect.any(String));
+	expect(h.readFn().status).not.toContain("[object Object]");
+	expect(h.readFn().status).not.toContain(rejected.message);
+	expect(h.readFn().pending).toBe(false);
+	expect(game.presentation.isRetiredFn()).toBe(false);
+	expect(game.getStatusFn().lifecycle).toBe("active");
+	expect(game.failStopFn).not.toHaveBeenCalled();
+	expect(game.getFatalErrorFn()).toBeNull();
+
+	await h.pressFn("F5");
+	expect(manualSaveFn).toHaveBeenCalledOnce();
+	expect(h.readFn().status).not.toContain(rejected.message);
+	expect(h.readFn().pending).toBe(false);
 });

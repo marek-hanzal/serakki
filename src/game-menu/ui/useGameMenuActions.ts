@@ -29,8 +29,17 @@ import { readGameMenuNoticeDeadlineFx } from "~/game-menu/fx/readGameMenuNoticeD
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
+import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 
-const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorMessageFn = (error: unknown) => {
+	const workerError = GameWorkerErrorSchema.safeParse(error);
+	if (workerError.success) return workerError.data.message;
+	const message = match(error)
+		.with(P.instanceOf(Error), ({ message }) => message)
+		.with(P.string, (message) => message)
+		.otherwise(() => undefined);
+	return message?.trim() ? message : "That didn't work. Please try again.";
+};
 
 interface NavigationFailure {
 	readonly error: unknown;
