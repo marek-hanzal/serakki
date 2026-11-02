@@ -1,4 +1,3 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -8,10 +7,8 @@ import { act, createElement, type ReactNode, useEffect, useLayoutEffect } from "
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import type { GameSession } from "~/game-session/type/GameSession";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
+import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
@@ -19,13 +16,6 @@ import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-
-vi.mock("~/item-detail-read/fn/resolveItemDetailTargetFn", () => ({
-	resolveItemDetailTargetFn: ({ itemId }: { readonly itemId: string }) => ({
-		itemId,
-		kind: "available",
-	}),
-}));
 
 vi.mock("~/game-scene/ui/PixiGameProvider", () => ({
 	PixiGameProvider: ({ children }: { readonly children?: ReactNode }) => children,
@@ -42,13 +32,13 @@ vi.mock("~/game-menu/ui/GameMenu", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const sessions: GameSession[] = [];
+const games: GameEngine[] = [];
 
 afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
-	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
+	for (const game of games.splice(0)) await Effect.runPromise(game.disposeWithoutSaveFx);
 	document.body.replaceChildren();
 });
 
@@ -85,19 +75,8 @@ const GameMenuProbe = ({
 };
 
 const renderShell = async () => {
-	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testGameDirectoryConfig),
-		tickIntervalMs: 60_000,
-	});
-	sessions.push(session);
-	const game = Effect.runSync(
-		createGameEngineResourceFx({
-			...session,
-			config: prepareGameConfigFn(testGameDirectoryConfig),
-			resources: [],
-			getResourceUrlFn: (id: string) => id,
-		}),
-	).game;
+	const { game } = createGameEngineFixture();
+	games.push(game);
 	let itemDetail: ItemDetailControl | undefined;
 	let gameMenu: GameMenuControl | undefined;
 	const container = document.createElement("div");
@@ -185,7 +164,7 @@ describe("Playable Game shell overlay precedence", () => {
 		await act(async () => {
 			readGameMenu().completeExitFn();
 			expect(
-				Effect.runSync(
+				await Effect.runPromise(
 					detail.openItemDetailFx({
 						itemId: "runtime:first",
 					}),
