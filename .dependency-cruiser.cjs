@@ -332,13 +332,42 @@ module.exports = {
 		{
 			name: "item-resolution-dependencies-stay-upstream",
 			comment:
-				"Loaded config, authored Item definitions, and Location values provide facts to Item Resolution without importing its lookup operation or failure.",
+				"Loaded config, authored Item definitions, and Location values provide facts to Item Resolution without importing its lookup operation or failure. Physical Context's exact failure-type edge is constrained separately.",
 			severity: "error",
 			from: {
 				path: "^src/(?:game-config|item-definition|item-location)(?:/|$)",
+				pathNot: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
 			},
 			to: {
 				path: "^src/item-resolution(?:/|$)",
+			},
+		},
+		{
+			name: "item-physical-context-resolution-contract-is-exact",
+			comment:
+				"Physical Context exposes the canonical missing-Item failure type; no other Item Resolution dependency belongs to this Runtime lookup capability.",
+			severity: "error",
+			from: {
+				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
+			},
+			to: {
+				path: "^src/item-resolution(?:/|$)",
+				pathNot: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
+			},
+		},
+		{
+			name: "item-physical-context-resolution-failure-is-type-only",
+			comment:
+				"Physical Context declares ItemNotFoundError without importing its runtime value; the ancestry operation retains failure behavior.",
+			severity: "error",
+			from: {
+				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
+			},
+			to: {
+				path: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
+				dependencyTypesNot: [
+					"type-only",
+				],
 			},
 		},
 		{

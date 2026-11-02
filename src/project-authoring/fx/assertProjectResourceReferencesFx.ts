@@ -1,5 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
@@ -58,19 +59,62 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 		);
 		for (const usage of readGameResourceUsagesFn(config)) {
 			if (usage.optional === true) continue;
-			const musicChanged =
-				usage.path[1] === "playlist"
-					? globalMusicChanged
-					: typeof usage.path[2] === "string" && changedPlaylistUids.has(usage.path[2]);
-			const changed =
-				usage.owner === "item"
-					? changedItemUids.has(usage.ownerId)
-					: (usage.resourceType === "music" && musicChanged) ||
-						(usage.resourceType === "sfx" && sfxChanged) ||
-						(usage.path[0] === "cursors" && cursorsChanged) ||
-						(usage.path[0] === "materials" &&
-							typeof usage.path[1] === "number" &&
-							changedMaterialIndexes.has(usage.path[1]));
+			const changed = match(usage)
+				.with(
+					{
+						owner: "item",
+					},
+					({ ownerId }) => changedItemUids.has(ownerId),
+				)
+				.with(
+					{
+						resourceType: "music",
+						path: [
+							P._,
+							"playlist",
+							...P.array(P._),
+						],
+					},
+					() => globalMusicChanged,
+				)
+				.with(
+					{
+						resourceType: "music",
+						path: [
+							P._,
+							P._,
+							P.select(P.string),
+							...P.array(P._),
+						],
+					},
+					(playlistUid) => changedPlaylistUids.has(playlistUid),
+				)
+				.with(
+					{
+						resourceType: "sfx",
+					},
+					() => sfxChanged,
+				)
+				.with(
+					{
+						path: [
+							"cursors",
+							...P.array(P._),
+						],
+					},
+					() => cursorsChanged,
+				)
+				.with(
+					{
+						path: [
+							"materials",
+							P.select(P.number),
+							...P.array(P._),
+						],
+					},
+					(index) => changedMaterialIndexes.has(index),
+				)
+				.otherwise(() => false);
 			if (!changed) continue;
 			const resource = resourceByUid.get(usage.resourceUid);
 			if (resource?.type === usage.resourceType) continue;

@@ -697,18 +697,31 @@ export const StudioMaterialForm = createClientOnlyFn(
 											}
 										/>
 										{blockers.map((usage) =>
-											usage.kind === "item" ? (
-												<DetailReference
-													key={usage.path.join(":")}
-													itemUid={usage.ownerUid}
-													sectionId="artwork"
-												/>
-											) : (
-												<AtmosphereDetailReference
-													key={usage.path.join(":")}
-													atmosphereUid={usage.ownerUid}
-												/>
-											),
+											match(usage)
+												.with(
+													{
+														kind: "item",
+													},
+													({ path, ownerUid }) => (
+														<DetailReference
+															key={path.join(":")}
+															itemUid={ownerUid}
+															sectionId="artwork"
+														/>
+													),
+												)
+												.with(
+													{
+														kind: "atmosphere",
+													},
+													({ path, ownerUid }) => (
+														<AtmosphereDetailReference
+															key={path.join(":")}
+															atmosphereUid={ownerUid}
+														/>
+													),
+												)
+												.exhaustive(),
 										)}
 									</section>
 								))
