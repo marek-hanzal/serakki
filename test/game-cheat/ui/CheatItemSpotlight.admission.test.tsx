@@ -64,7 +64,7 @@ it.each([
 			else {
 				const itemUid = game.config.itemById.keys().next().value;
 				if (itemUid === undefined) throw new Error("Missing definition.");
-				Effect.runSync(
+				await Effect.runPromise(
 					readDetail().openItemDefinitionDetailFx({
 						itemUid,
 					}),

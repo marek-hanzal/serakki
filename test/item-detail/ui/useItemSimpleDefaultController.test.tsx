@@ -1,6 +1,7 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -17,18 +18,26 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => ({
 	enqueueFx: vi.fn(),
 	game: {
-		runFx: vi.fn(),
-		getSnapshotFn: vi.fn(() => ({
-			jobs: [],
+		getViewFn: vi.fn(() => ({
+			view: {
+				detail: null,
+			},
 		})),
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	},
 }));
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
-vi.mock("~/production-job/fx/enqueueDefaultLineFx", () => ({
-	enqueueDefaultLineFx: state.enqueueFx,
+vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
+	requestGameWorkerFx: ({
+		request,
+	}: {
+		readonly request: GameWorkerProtocolSchema.Operation;
+	}) => {
+		if (request.op !== "production.enqueue") throw new Error("Unexpected request.");
+		return state.enqueueFx(request.payload);
+	},
 }));
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
@@ -36,11 +45,12 @@ afterAll(() => RendererRuntime.dispose());
 beforeEach(() => {
 	state.enqueueFx.mockReset().mockReturnValue(Effect.void);
 	state.game = {
-		runFx: vi.fn((effect) => effect),
-		getSnapshotFn: vi.fn(() => ({
-			jobs: [],
+		getViewFn: vi.fn(() => ({
+			view: {
+				detail: null,
+			},
 		})),
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	};
 });
 const cleanups: Array<() => Promise<void>> = [];
@@ -74,6 +84,10 @@ const renderController = async (initial = base) => {
 					<ItemDetailIntentContext.Provider
 						value={{
 							canSubmitFn: () => true,
+							origin: {
+								kind: "detail",
+								watchId: 1,
+							},
 						}}
 					>
 						<Probe {...props} />
@@ -114,6 +128,13 @@ it("admits a newly ready Default immediately and blocks a same-tick double start
 	});
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
+		origin: {
+			kind: "detail",
+			watchId: 1,
+		},
+		selection: {
+			kind: "default",
+		},
 	});
 	expect(readFn().pending).toBe(true);
 	await act(async () => {
@@ -156,7 +177,7 @@ it("retires old start callbacks on Default, owner, disabled state, Game replacem
 	const retiredFn = readFn().startFn;
 	state.game = {
 		...state.game,
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	};
 	await renderFn(base);
 	await act(async () => retiredFn());
@@ -164,6 +185,13 @@ it("retires old start callbacks on Default, owner, disabled state, Game replacem
 	await act(async () => readFn().startFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
+		origin: {
+			kind: "detail",
+			watchId: 1,
+		},
+		selection: {
+			kind: "default",
+		},
 	});
 	const lastFn = readFn().startFn;
 	await unmountFn();

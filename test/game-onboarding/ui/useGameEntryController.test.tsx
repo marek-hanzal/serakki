@@ -28,6 +28,8 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 			Effect.runPromiseExit(
 				effect.pipe(
 					Effect.provideService(GameOnboardingPreferences, {
+						readWriteRevisionFn: () => 0,
+						acknowledgeIfUnchangedFx: () => Effect.void,
 						readFx: Effect.sync(() => probes.seen),
 						writeFx: () =>
 							Effect.sync(() => {

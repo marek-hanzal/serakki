@@ -9,8 +9,8 @@ import { createTutorialGameFx } from "~/game-onboarding/fx/createTutorialGameFx"
 import { usePracticeBoardController } from "~/game-onboarding/ui/usePracticeBoardController";
 import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
@@ -219,7 +219,7 @@ function ProductionExample() {
 	);
 }
 
-const readCurrentSpaceFn = (runtime: RuntimeSchema.Type) => runtime.currentSpace;
+const readCurrentSpaceFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpace;
 
 function PortalBoard({
 	game,
@@ -228,7 +228,7 @@ function PortalBoard({
 	readonly game: GameEngine;
 	readonly resetFn: () => void;
 }) {
-	const currentSpace = useRuntimeSelector(game, readCurrentSpaceFn);
+	const currentSpace = useGameStatusSelector(game, readCurrentSpaceFn);
 	const inCamp =
 		currentSpace ===
 		readSpaceInstanceIdFn({

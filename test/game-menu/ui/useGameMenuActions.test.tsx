@@ -8,22 +8,18 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
-import type { GameSession } from "~/game-session/type/GameSession";
 import type { Game } from "~/installed-game/type/Game";
 import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const sessions: GameSession[] = [];
+const sessions: Game[] = [];
 
 beforeAll(() => {
 	Effect.runSync(RendererRuntime.installFx(Layer.empty));
@@ -43,35 +39,12 @@ const createGameFn = async (
 	manualSaveFx: Game["manualSaveFx"],
 	listSavesFx: Game["listSavesFx"],
 ) => {
-	const config = prepareGameConfigFn(testGameDirectoryConfig);
-	const session = await createTestGameSession({
-		config,
-		startPaused: true,
-	});
-	sessions.push(session);
-	const game: Game = {
-		...session,
-		config,
-		diagnosticSessionId: crypto.randomUUID(),
-		directory: {
-			packageId: "package:menu-feedback",
-			contentHash: "content:menu-feedback",
-			title: "Menu game",
-			version: "1.0",
-			serakki: "1.0",
-			projectRevision: 1,
-			source: "user",
-		},
-		saveKey: {
-			packageId: "package:menu-feedback",
-		},
+	const { game } = createInstalledGameFixture({
 		manualSaveFx,
 		listSavesFx,
-		prepareRestoreFx: () => Effect.succeed(Effect.void),
-		resources: [],
-		getResourceUrlFn: () => "blob:test",
-	};
-	return Effect.runSync(createGameEngineResourceFx(game)).game;
+	});
+	sessions.push(game);
+	return game;
 };
 
 const renderActionsFn = async (game: PackageGameEngine, navigation: GameMenuNavigation) => {
@@ -160,7 +133,7 @@ it("supersedes settled save feedback with quick-load intent without releasing ac
 	expect(loadFailure).not.toContain(rejected.message);
 	expect(loadFn).not.toHaveBeenCalled();
 	expect(RendererAtomRegistry.get(gameMenuCommandAtom(game))).toBe(settledSave);
-	expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+	expect(game.getStatusFn().lifecycle).toBe("active");
 	await act(async () => vi.advanceTimersByTimeAsync(1001));
 	expect(h.readFn().status).toBe(loadFailure);
 	await act(async () => vi.advanceTimersByTimeAsync(3999));

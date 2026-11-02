@@ -99,6 +99,8 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		listFx: () => Effect.die("Entry reads Current directly."),
 	};
 	const preferences: GameOnboardingPreferences = {
+		readWriteRevisionFn: () => 0,
+		acknowledgeIfUnchangedFx: () => Effect.void,
 		readFx: Effect.suspend(readPreferenceFx),
 		writeFx: mutateFx,
 	};

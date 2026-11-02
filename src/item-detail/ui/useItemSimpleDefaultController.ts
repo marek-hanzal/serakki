@@ -6,7 +6,8 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemSimpleDefaultController {
@@ -35,9 +36,25 @@ export const useItemSimpleDefaultController = ({
 	const intent = useContext(ItemDetailIntentContext);
 	const commandAtom = useMemo(
 		() =>
-			Atom.fn((props: enqueueDefaultLineFx.Props) => game.runFx(enqueueDefaultLineFx(props))),
+			Atom.fn(
+				(
+					payload: Extract<
+						GameWorkerProtocolSchema.Operation,
+						{
+							op: "production.enqueue";
+						}
+					>["payload"],
+				) =>
+					requestGameWorkerFx({
+						game,
+						request: {
+							op: "production.enqueue",
+							payload,
+						},
+					}),
+			),
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 			ownerItemId,
 		],
 	);
@@ -67,7 +84,7 @@ export const useItemSimpleDefaultController = ({
 		startFn: () => {
 			if (!admission.active || disabled || !ready) return;
 			if (ownerItemId === undefined || executionUid === undefined) return;
-			if (game.getSnapshotFn().jobs.some((job) => job.ownerItemId === ownerItemId)) return;
+			if (game.getViewFn().view.detail?.activeJob !== undefined) return;
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
@@ -79,7 +96,11 @@ export const useItemSimpleDefaultController = ({
 			// Atom waiting is authoritative even before React publishes the first click's result.
 			if (registry.get(commandAtom).waiting) return;
 			enqueueFn({
+				origin: intent.origin,
 				ownerItemId,
+				selection: {
+					kind: "default",
+				},
 			});
 		},
 		pending: result.waiting,

@@ -27,7 +27,7 @@ export const useCheatItemSpawnController = ({
 			active: false,
 		}),
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 		],
 	);
 	useLayoutEffect(() => {

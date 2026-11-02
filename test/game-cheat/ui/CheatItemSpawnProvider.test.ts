@@ -10,18 +10,28 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
 import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
-import type { GameSession } from "~/game-session/type/GameSession";
-import type { Game } from "~/installed-game/type/Game";
+import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const commandState = vi.hoisted(() => ({
 	byItemUid: new Map<string, Effect.Effect<unknown, unknown>>(),
 }));
-vi.mock("~/game-cheat/fx/spawnCheatItemFx", () => ({
-	spawnCheatItemFx: ({ itemUid }: { readonly itemUid: string }) => {
+vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
+	requestGameWorkerFx: ({
+		request,
+	}: {
+		readonly request: {
+			readonly op: string;
+			readonly payload: {
+				readonly itemUid: string;
+			};
+		};
+	}) => {
+		if (request.op !== "cheat.spawnItem") throw new Error("Unexpected operation");
+		const { itemUid } = request.payload;
 		const commandFx = commandState.byItemUid.get(itemUid);
 		if (commandFx === undefined) throw new Error(`Missing spawn command for ${itemUid}.`);
 		return commandFx;
@@ -30,7 +40,7 @@ vi.mock("~/game-cheat/fx/spawnCheatItemFx", () => ({
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
-const sessions: GameSession[] = [];
+const sessions: PlayableGame[] = [];
 
 afterEach(async () => {
 	await act(async () => {
@@ -52,28 +62,9 @@ const makeRegistry = () => {
 	return registry;
 };
 
-const makeGame = (session: GameSession, suffix: string): Game => ({
-	diagnosticSessionId: crypto.randomUUID(),
-	...session,
-	manualSaveFx: Effect.void,
-	listSavesFx: Effect.succeed([]),
-	prepareRestoreFx: () => Effect.succeed(Effect.void),
-	directory: {
-		packageId: `package:spawn-${suffix}`,
-		contentHash: `content:spawn-${suffix}`,
-		title: `Spawn ${suffix}`,
-		version: "1.0",
-		serakki: "1.0",
-		projectRevision: 1,
-		source: "user",
-	},
-	config: prepareGameConfigFn(createJobTestConfig()),
-	saveKey: {
-		packageId: `package:spawn-${suffix}`,
-	},
-	resources: [],
-	getResourceUrlFn: () => "blob:test",
-});
+const makeGame = (game: PlayableGame, _suffix: string) => game;
+const createTestGame = async (_options: unknown) =>
+	createGameEngineFixture(prepareGameConfigFn(createJobTestConfig())).game;
 
 const makePendingCommand = () => {
 	const entered = Effect.runSync(Deferred.make<void>());
@@ -106,7 +97,7 @@ const renderProvider = ({
 	registry,
 	root,
 }: {
-	readonly game: Game;
+	readonly game: PlayableGame;
 	readonly observe: (control: CheatItemSpawnContext.Control) => void;
 	readonly registry: AtomRegistry.AtomRegistry;
 	readonly root: ReturnType<typeof createRoot>;
@@ -130,8 +121,8 @@ const renderProvider = ({
 	);
 
 describe("CheatItemSpawnProvider lifecycle", () => {
-	it("interrupts the actual session command when the Provider unmounts", async () => {
-		const session = await createTestGameSession({
+	it("interrupts the local command waiter when the Provider unmounts", async () => {
+		const session = await createTestGame({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
@@ -164,12 +155,12 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		await Effect.runPromise(Deferred.await(pending.interrupted));
 	});
 
-	it("interrupts Game A and exposes a fresh result when the Provider moves to Game B", async () => {
-		const firstSession = await createTestGameSession({
+	it("retires the Game A waiter and exposes a fresh result when the Provider moves to Game B", async () => {
+		const firstSession = await createTestGame({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		const secondSession = await createTestGameSession({
+		const secondSession = await createTestGame({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
@@ -237,8 +228,8 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		expect(control.state.kind).toBe("success");
 	});
 
-	it("admits a second spawn while the first engine command is still running", async () => {
-		const session = await createTestGameSession({
+	it("admits a second spawn while the first command reply is pending", async () => {
+		const session = await createTestGame({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
@@ -290,7 +281,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 });
 
 it("keeps an accepted spawn and its settlement across a same-session metadata wrapper", async () => {
-	const session = await createTestGameSession({
+	const session = await createTestGame({
 		config: prepareGameConfigFn(createJobTestConfig()),
 		tickIntervalMs: 60_000,
 	});

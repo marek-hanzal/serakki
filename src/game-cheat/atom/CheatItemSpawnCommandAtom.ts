@@ -4,7 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRendererCommandFailureFx";
-import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 
 export namespace CheatItemSpawnCommandAtom {
 	export type Command =
@@ -46,9 +46,9 @@ type AdmittedSpawnCommand = SpawnCommand & {
 /**
  * Immediately admits every spawn request for one mounted exact-Game provider.
  *
- * Commands overlap and revalidate against canonical engine state. Presentation
- * retains only the newest request outcome while Provider teardown still
- * interrupts every surviving command.
+ * Worker revalidates accepted commands against canonical state. Presentation
+ * retains only the newest reply; Provider teardown interrupts local waiters,
+ * without claiming to cancel a command already accepted by the Worker.
  */
 export const CheatItemSpawnCommandAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game: PlayableGame) => {
@@ -63,11 +63,15 @@ export const CheatItemSpawnCommandAtom = Effect.runSync(
 			(command: AdmittedSpawnCommand) =>
 				Effect.gen(function* () {
 					const exit = yield* Effect.exit(
-						game.runFx(
-							spawnCheatItemFx({
-								itemUid: command.itemUid,
-							}),
-						),
+						requestGameWorkerFx({
+							game,
+							request: {
+								op: "cheat.spawnItem",
+								payload: {
+									itemUid: command.itemUid,
+								},
+							},
+						}),
 					);
 					if (Exit.isFailure(exit)) {
 						return yield* settleRendererCommandFailureFx({

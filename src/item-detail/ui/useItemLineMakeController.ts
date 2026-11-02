@@ -6,7 +6,8 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineMakeController {
@@ -31,9 +32,26 @@ export const useItemLineMakeController = ({
 	const registry = useContext(RegistryContext);
 	const intent = useContext(ItemDetailIntentContext);
 	const commandAtom = useMemo(
-		() => Atom.fn((props: enqueueLineFx.Props) => game.runFx(enqueueLineFx(props))),
+		() =>
+			Atom.fn(
+				(
+					payload: Extract<
+						GameWorkerProtocolSchema.Operation,
+						{
+							op: "production.enqueue";
+						}
+					>["payload"],
+				) =>
+					requestGameWorkerFx({
+						game,
+						request: {
+							op: "production.enqueue",
+							payload,
+						},
+					}),
+			),
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 			ownerItemId,
 			executionUid,
 		],
@@ -71,8 +89,12 @@ export const useItemLineMakeController = ({
 				return;
 			if (registry.get(commandAtom).waiting) return;
 			enqueueFn({
+				origin: intent.origin,
 				ownerItemId,
-				executionUid,
+				selection: {
+					kind: "execution",
+					executionUid,
+				},
 			});
 		},
 		pending: result.waiting,

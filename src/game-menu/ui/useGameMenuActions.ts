@@ -183,7 +183,7 @@ export const useGameMenuActions = ({
 		}
 		const failure = readExactCauseFailureFn(settledCommand.exit.cause);
 		if (Option.isNone(failure)) {
-			game.failStopFn("ui", settledCommand.exit.cause);
+			game.failStopFn("presentation", settledCommand.exit.cause);
 			throw settledCommand.exit.cause;
 		}
 		if (settledCommand === intent.supersededCommand) return undefined;
@@ -243,7 +243,7 @@ export const useGameMenuActions = ({
 		if (Cause.isCause(error)) {
 			const failure = readExactCauseFailureFn(error);
 			if (Option.isNone(failure)) {
-				if (!Cause.hasInterruptsOnly(error)) game.failStopFn("ui", error);
+				if (!Cause.hasInterruptsOnly(error)) game.failStopFn("presentation", error);
 				owner.stateRef.set({
 					supersededCommand: owner.stateRef.value.supersededCommand,
 					navigationCause: error,

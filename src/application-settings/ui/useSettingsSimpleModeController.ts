@@ -5,9 +5,9 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useCallback, useMemo } from "react";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 
 export namespace useSettingsSimpleModeController {
@@ -30,14 +30,22 @@ export const useSettingsSimpleModeController = ({
 	disabled,
 }: useSettingsSimpleModeController.Props): useSettingsSimpleModeController.Output => {
 	const selectorFn = useCallback(
-		(runtime: RuntimeSchema.Type) => runtime.simpleMode ?? false,
+		(status: GameWorkerProtocolSchema.Session) => status.simpleMode,
 		[],
 	);
-	const enabled = useRuntimeSelector(game, selectorFn);
+	const enabled = useGameStatusSelector(game, selectorFn);
 	const command = useMemo(
 		() =>
 			RendererCommandRuntime.fn((selected: boolean) =>
-				game.runFx(setSimpleModeFx(selected)).pipe(Effect.uninterruptible),
+				requestGameWorkerFx({
+					game,
+					request: {
+						op: "game.setSimpleMode",
+						payload: {
+							enabled: selected,
+						},
+					},
+				}).pipe(Effect.uninterruptible),
 			).pipe(Atom.setIdleTTL(0)),
 		[
 			game,

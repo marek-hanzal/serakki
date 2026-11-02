@@ -227,6 +227,8 @@ export const createTestRendererRuntime = ({
 		writeFx: () => Effect.void,
 	},
 	gameOnboardingPreferences = {
+		readWriteRevisionFn: () => 0,
+		acknowledgeIfUnchangedFx: () => Effect.void,
 		readFx: Effect.succeed(false),
 		writeFx: () => Effect.void,
 	},

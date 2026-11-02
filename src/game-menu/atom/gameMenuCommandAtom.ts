@@ -31,7 +31,7 @@ export const gameMenuCommandAtom = Effect.runSync(
 							Exit.isFailure(exit) &&
 							Option.isNone(readExactCauseFailureFn(exit.cause))
 						) {
-							game.failStopFn("ui", exit.cause);
+							game.failStopFn("presentation", exit.cause);
 							return yield* Effect.failCause(exit.cause);
 						}
 						return {

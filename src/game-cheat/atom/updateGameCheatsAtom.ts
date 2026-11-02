@@ -6,8 +6,7 @@ import { match } from "ts-pattern";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
-import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 
 type UpdateGameCheatsAction = "cheat-mode" | "speed-up-gameplay" | "control";
@@ -48,7 +47,7 @@ export namespace updateGameCheatsAtom {
 
 /**
  * Owns synchronous admission, execution and settlement for one exact Game's Cheat surface.
- * Its runner is a read dependency, so leaving the surface interrupts the active Game command.
+ * Its runner is a read dependency, so leaving the surface interrupts the local reply waiter.
  * The registry remains the sole pending/result truth.
  */
 export const updateGameCheatsAtom = Effect.runSync(
@@ -69,22 +68,30 @@ export const updateGameCheatsAtom = Effect.runSync(
 							action: "cheat-mode",
 						},
 						({ enabled }) =>
-							game.runFx(
-								setCheatEnabledFx({
-									enabled,
-								}),
-							),
+							requestGameWorkerFx({
+								game,
+								request: {
+									op: "cheat.setEnabled",
+									payload: {
+										enabled,
+									},
+								},
+							}),
 					)
 					.with(
 						{
 							action: "speed-up-gameplay",
 						},
 						({ enabled }) =>
-							game.runFx(
-								setSpeedUpGameplayFx({
-									enabled,
-								}),
-							),
+							requestGameWorkerFx({
+								game,
+								request: {
+									op: "cheat.setSpeedUp",
+									payload: {
+										enabled,
+									},
+								},
+							}),
 					)
 					.with(
 						{
@@ -103,7 +110,7 @@ export const updateGameCheatsAtom = Effect.runSync(
 							!Cause.hasInterruptsOnly(cause) &&
 							Option.isNone(readExactCauseFailureFn(cause))
 						)
-							game.failStopFn("ui", cause);
+							game.failStopFn("presentation", cause);
 					}),
 				),
 				// Atom flushes its producer synchronously; the child preserves the command's host yield.

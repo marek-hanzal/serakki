@@ -78,6 +78,8 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 					writeFx: () => unusedFx,
 				},
 				gameOnboardingPreferences: {
+					readWriteRevisionFn: () => 0,
+					acknowledgeIfUnchangedFx: () => Effect.void,
 					readFx: unusedFx,
 					writeFx: () => unusedFx,
 				},

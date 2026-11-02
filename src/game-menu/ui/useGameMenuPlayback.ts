@@ -5,8 +5,7 @@ import { useCallback, useLayoutEffect } from "react";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
-import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
-import type { GameSession } from "~/game-session/type/GameSession";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 
 /** Both playback readers close admission synchronously and join their exact accepted Fiber before unregistering. */
 const bindPlaybackReaderFx = Effect.fn("bindPlaybackReaderFx")(function* (
@@ -27,14 +26,17 @@ const bindPlaybackReaderFx = Effect.fn("bindPlaybackReaderFx")(function* (
 });
 
 /** Installed-game menu owns playback until its exit completes; native wake never closes it. */
-export const useGameMenuPlayback = (game: GameSession, presentation: GamePresentation) => {
+export const useGameMenuPlayback = (
+	game: Pick<GameWorkerClient, "setPauseReasonFn" | "failStopFn">,
+	presentation: GamePresentation,
+) => {
 	const { phase, openForSystemPauseFn } = useGameMenuControl();
 	const closed = phase === "closed";
 	const reportFailureFn = useCallback(
 		(cause: Cause.Cause<unknown>) => {
 			if (Cause.hasInterruptsOnly(cause)) return;
 			// The exact Game's fatal owner and resource boundary already publish this failure.
-			game.failStopFn("ui", cause);
+			game.failStopFn("presentation", cause);
 		},
 		[
 			game,
@@ -74,16 +76,7 @@ export const useGameMenuPlayback = (game: GameSession, presentation: GamePresent
 		const fiber = RendererRuntime.runFork(
 			Effect.suspend(() =>
 				active && !presentation.isRetiredFn()
-					? game.runFx(
-							GameLoopFx.pipe(
-								Effect.flatMap((loop) => (closed ? loop.resume : loop.pause)),
-								// Caller interruption joins the delegate but discards its Exit. Report here
-								// so a failed accepted rebase still reaches its exact Game after Board leave.
-								Effect.onError((cause) =>
-									Effect.sync(() => reportFailureFn(cause)),
-								),
-							),
-						)
+					? Effect.tryPromise(() => game.setPauseReasonFn("menu", !closed))
 					: Effect.void,
 			).pipe(Effect.catchCause((cause) => Effect.sync(() => reportFailureFn(cause)))),
 		);

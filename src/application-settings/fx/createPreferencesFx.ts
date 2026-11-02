@@ -53,6 +53,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	let current: PreferencesSchema.Type | undefined;
 	let pending: PreferencesSchema.Type | undefined;
 	let closed = false;
+	let tutorialWriteRevision = 0;
 	const assertOpenFx = Effect.suspend(() =>
 		closed ? Effect.fail(new Error("The preferences owner is closed.")) : readyFx,
 	);
@@ -169,10 +170,23 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 		gameOnboardingPreferences: {
 			readFx: readValueFx((snapshot) => snapshot.tutorialSeen),
 			writeFx: (tutorialSeen) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					tutorialSeen,
-				})),
+				Effect.suspend(() => {
+					tutorialWriteRevision += 1;
+					return updateFx((snapshot) => ({
+						...snapshot,
+						tutorialSeen,
+					}));
+				}),
+			readWriteRevisionFn: () => tutorialWriteRevision,
+			acknowledgeIfUnchangedFx: (writeRevision) =>
+				updateFx((snapshot) =>
+					writeRevision === tutorialWriteRevision
+						? {
+								...snapshot,
+								tutorialSeen: true,
+							}
+						: snapshot,
+				),
 		},
 		cursorSizePreferences: {
 			readFx: readValueFx((snapshot) => snapshot.cursorSize),

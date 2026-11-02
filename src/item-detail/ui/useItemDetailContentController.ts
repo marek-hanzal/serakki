@@ -1,11 +1,10 @@
-import { Exit } from "effect";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
+import type { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 
 export namespace useItemDetailContentController {
 	export interface Props {
@@ -39,14 +38,36 @@ export const useItemDetailContentController = ({
 			if (!active) return false;
 			if (
 				target.kind !== "runtime" ||
-				target.removal !== undefined ||
+				target.removedAtSequence !== undefined ||
 				target.itemId !== props.ownerItemId
 			)
 				return false;
 			if (!isTargetCurrentFn(target, generation)) return false;
-			const presentation = game.readFn(readItemLinePresentationFx(props));
-			if (Exit.isFailure(presentation)) throw presentation.cause;
-			return presentation.value;
+			const detail = game.getViewFn().view.detail;
+			if (
+				detail?.watchId !== target.watchId ||
+				detail.target.kind !== "live" ||
+				detail.target.itemId !== props.ownerItemId
+			)
+				return false;
+			if (props.defaultOnly && detail.defaultExecutionUid !== props.executionUid)
+				return false;
+			if (
+				props.jobId !== undefined &&
+				detail.detachedJobs.some(
+					(job) =>
+						job.jobId === props.jobId &&
+						job.executionUid === props.executionUid &&
+						job.canCancel,
+				)
+			)
+				return true;
+			const line = detail.lines.find((line) => line.executionUid === props.executionUid);
+			return (
+				line !== undefined &&
+				line.enabled &&
+				(props.jobId === undefined || line.work.jobId === props.jobId)
+			);
 		},
 		[
 			game,

@@ -5,7 +5,6 @@ import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { isMatching } from "ts-pattern";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
 import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
@@ -14,10 +13,10 @@ import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardMod
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
 export namespace useStudioBoardGameplayControlsController {
@@ -41,9 +40,8 @@ export namespace useStudioBoardGameplayControlsController {
 	}
 }
 
-const readCurrentSpaceUidFn = (runtime: RuntimeSchema.Type) =>
-	runtime.spaceUidByInstance[runtime.currentSpace] ?? "";
-const readTimeFn = (runtime: RuntimeSchema.Type) => Math.floor(runtime.time);
+const readCurrentSpaceUidFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpaceUid;
+const readTimeFn = (status: GameWorkerProtocolSchema.Session) => Math.floor(status.worldTime);
 
 /** Admits toolbar commands only to this mounted Board visit; existing owners retain settlement. */
 export const useStudioBoardGameplayControlsController = ({
@@ -104,11 +102,22 @@ export const useStudioBoardGameplayControlsController = ({
 	]);
 	const manual = useAtomValue(StudioBoardManualModeAtom);
 	const cheats = useCheatsModel(game);
-	const spaceUid = useRuntimeSelector(game, readCurrentSpaceUidFn);
-	const time = useRuntimeSelector(game, readTimeFn);
+	const spaceUid = useGameStatusSelector(game, readCurrentSpaceUidFn);
+	const time = useGameStatusSelector(game, readTimeFn);
 	const changeTimeFn = useCallback(
 		(next: GameTimeSchema.Type) => {
-			if (canActFn()) cheats.requestControlFn(game.runFx(setGameTimeFx(next)));
+			if (canActFn())
+				cheats.requestControlFn(
+					requestGameWorkerFx({
+						game,
+						request: {
+							op: "cheat.setWorldTime",
+							payload: {
+								time: next,
+							},
+						},
+					}).pipe(Effect.asVoid),
+				);
 		},
 		[
 			canActFn,
@@ -124,14 +133,16 @@ export const useStudioBoardGameplayControlsController = ({
 		(uid: string) => {
 			if (!canActFn()) return;
 			cheats.requestControlFn(
-				game
-					.runFx(
-						resetSpaceFx({
+				requestGameWorkerFx({
+					game,
+					request: {
+						op: "studio.resetSpace",
+						payload: {
 							spaceUid: uid,
-							space: game.getSnapshotFn().currentSpace,
-						}),
-					)
-					.pipe(Effect.asVoid),
+							space: game.getStatusFn().currentSpace,
+						},
+					},
+				}).pipe(Effect.asVoid),
 			);
 		},
 		[

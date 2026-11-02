@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import { act } from "react";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	close,
@@ -17,28 +15,35 @@ import {
 	renderProvider,
 } from "../support/ItemDetailProviderFixture";
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 afterAll(() => RendererRuntime.dispose());
 
 it("retains Detail across a Game wrapper change without replaying a historical Space reset", async () => {
-	const { game, readControl, render, playSfxEventFn } = await renderProvider({
+	const { game, readControl, render, playSfxEventFn, publishViewFn } = await renderProvider({
 		config: prepareGameConfigFn(studioTestPayload.config),
 	});
-	const resetFx = game.runFx(
-		resetSpaceFx({
-			spaceUid: "initial",
+	const board = {
+		boardEpoch: 1,
+		space: "space",
+		spaceUid: "initial",
+		actors: [],
+		deliveries: [],
+		environment: {
+			atmosphereUid: null,
+			assignmentRevision: 0,
+		},
+	};
+	await act(async () =>
+		publishViewFn({
+			...game.getViewFn().view,
+			board,
 		}),
 	);
-	await act(async () => {
-		await Effect.runPromise(resetFx);
-	});
-	const item = game.getSnapshotFn().items[0];
-	if (item === undefined) throw new Error("Space item is missing.");
-	await act(async () => {
+	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: item.id,
-		});
-	});
+			itemId: "item",
+		}),
+	);
 	const entering = readControl().state;
 	if (entering.phase !== "entering") throw new Error("Detail did not enter.");
 	await act(async () => completeEnter(readControl(), entering.generation));
@@ -58,9 +63,15 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 	);
 	expect(readControl().state).toBe(opened);
 	expect(playSfxEventFn).not.toHaveBeenCalled();
-	await act(async () => {
-		await Effect.runPromise(resetFx);
-	});
+	await act(async () =>
+		publishViewFn({
+			...game.getViewFn().view,
+			board: {
+				...board,
+				boardEpoch: 2,
+			},
+		}),
+	);
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
 		restoreFocus: false,

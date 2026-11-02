@@ -1,17 +1,15 @@
 import { RegistryContext, useAtom } from "@effect/atom-react";
-import { Effect, Equal } from "effect";
+import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
-import { match } from "ts-pattern";
+import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineWorkController {
@@ -32,17 +30,14 @@ export namespace useItemLineWorkController {
 	}
 }
 
-type WorkCommand =
-	| {
-			readonly type: "clear";
-			readonly target: clearItemJobQueueFx.Props;
-	  }
-	| {
-			readonly type: "abort";
-			readonly target: cancelItemJobFx.Props;
-	  };
+type WorkCommand = Extract<
+	GameWorkerProtocolSchema.Operation,
+	{
+		op: "production.clearQueue" | "production.removeQueuedRequest" | "production.cancelJob";
+	}
+>;
 
-/** Clears one line's pending work and cancels only the displayed active job identity. */
+/** Queue removal and Stop address the exact displayed request or job, never a replacement. */
 export const useItemLineWorkController = ({
 	ownerItemId,
 	executionUid,
@@ -53,77 +48,23 @@ export const useItemLineWorkController = ({
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
 	const intent = useContext(ItemDetailIntentContext);
-	const selectorFn = useCallback(
-		(runtime: RuntimeSchema.Type) => {
-			const owner = runtime.items.find((item) => item.id === ownerItemId);
-			return {
-				lastRequestId: runtime.jobQueue.findLast(
-					(request) =>
-						request.ownerItemId === ownerItemId &&
-						request.executionUid === executionUid,
-				)?.id,
-				present: runtime.jobs.some(
-					(job) =>
-						job.id === jobId &&
-						job.ownerItemId === ownerItemId &&
-						job.executionUid === executionUid,
-				),
-				controllable: owner !== undefined && owner.location.scope === "board",
-			};
-		},
-		[
-			ownerItemId,
-			executionUid,
-			jobId,
-		],
-	);
-	const state = useRuntimeSelector(game, selectorFn, Equal.equals);
+	const detail = useContext(ItemDetailProjectionContext);
 	const commandAtom = useMemo(
 		() =>
-			Atom.fn((command: WorkCommand) =>
-				game.runFx(
-					Effect.gen(function* () {
-						if (
-							!(yield* readItemLineControlEnabledFx({
-								ownerItemId: command.target.ownerItemId,
-								executionUid,
-								jobId: match(command)
-									.with(
-										{
-											type: "abort",
-										},
-										({ target }) => target.jobId,
-									)
-									.otherwise(() => undefined),
-							}))
-						)
-							return;
-						return yield* match(command)
-							.with(
-								{
-									type: "clear",
-								},
-								({ target }) => clearItemJobQueueFx(target).pipe(Effect.asVoid),
-							)
-							.with(
-								{
-									type: "abort",
-								},
-								({ target }) => cancelItemJobFx(target).pipe(Effect.asVoid),
-							)
-							.exhaustive();
-					}),
-				),
+			Atom.fn((request: WorkCommand) =>
+				requestGameWorkerFx({
+					game,
+					request,
+				}),
 			),
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 			ownerItemId,
 			executionUid,
 		],
 	);
 	const [result, submitFn] = useAtom(commandAtom);
 	Effect.runSync(readSettledAsyncResultErrorFx(result));
-	// Retiring a displayed job's callbacks must not retire an accepted line command's settlement.
 	const admission = useMemo(
 		() => ({
 			active: false,
@@ -143,9 +84,20 @@ export const useItemLineWorkController = ({
 	}, [
 		admission,
 	]);
-	const unavailable = disabled || !state.controllable || result.waiting;
-	const clearDisabled = unavailable || state.lastRequestId === undefined;
-	const cancelJobDisabled = unavailable || !state.present;
+	const canCancelFn = (projection: GameViewSchema.Detail | null | undefined) =>
+		projection?.target.kind === "live" &&
+		projection.target.itemId === ownerItemId &&
+		jobId !== undefined &&
+		(projection.lines.some(
+			(line) =>
+				line.executionUid === executionUid &&
+				line.work.jobId === jobId &&
+				line.controls.canCancel,
+		) ||
+			projection.detachedJobs.some(
+				(job) => job.executionUid === executionUid && job.jobId === jobId && job.canCancel,
+			));
+	const line = detail?.lines.find((line) => line.executionUid === executionUid);
 	const clearQueueFn = (one: boolean) => {
 		if (!admission.active || disabled || ownerItemId === undefined) return;
 		if (
@@ -153,29 +105,41 @@ export const useItemLineWorkController = ({
 				ownerItemId,
 				executionUid,
 				defaultOnly,
-			})
+			}) ||
+			registry.get(commandAtom).waiting
 		)
 			return;
-		if (registry.get(commandAtom).waiting) return;
-		const current = selectorFn(game.getSnapshotFn());
-		if (!current.controllable || current.lastRequestId === undefined) return;
-		submitFn({
-			type: "clear",
-			target: {
-				ownerItemId,
-				executionUid,
-				...(one
-					? {
-							requestId: current.lastRequestId,
-						}
-					: {}),
-			},
-		});
+		const current = game
+			.getViewFn()
+			.view.detail?.lines.find((line) => line.executionUid === executionUid);
+		if (current === undefined) return;
+		if (one) {
+			const queueRequestId = current.work.lastQueueRequestId;
+			if (!current.controls.canRemoveLast || queueRequestId === undefined) return;
+			submitFn({
+				op: "production.removeQueuedRequest",
+				payload: {
+					origin: intent.origin,
+					ownerItemId,
+					queueRequestId,
+				},
+			});
+		} else {
+			if (!current.controls.canClear) return;
+			submitFn({
+				op: "production.clearQueue",
+				payload: {
+					origin: intent.origin,
+					ownerItemId,
+					executionUid,
+				},
+			});
+		}
 	};
 	return {
 		pending: result.waiting,
-		clearDisabled,
-		cancelJobDisabled,
+		clearDisabled: disabled || result.waiting || !line?.controls.canClear,
+		cancelJobDisabled: disabled || result.waiting || !canCancelFn(detail),
 		clearFn: () => clearQueueFn(false),
 		removeOneFn: () => clearQueueFn(true),
 		cancelJobFn: () => {
@@ -187,15 +151,15 @@ export const useItemLineWorkController = ({
 					executionUid,
 					defaultOnly,
 					jobId,
-				})
+				}) ||
+				registry.get(commandAtom).waiting
 			)
 				return;
-			if (registry.get(commandAtom).waiting) return;
-			const current = selectorFn(game.getSnapshotFn());
-			if (!current.controllable || !current.present) return;
+			if (!canCancelFn(game.getViewFn().view.detail)) return;
 			submitFn({
-				type: "abort",
-				target: {
+				op: "production.cancelJob",
+				payload: {
+					origin: intent.origin,
 					ownerItemId,
 					jobId,
 				},
