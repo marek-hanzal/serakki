@@ -56,7 +56,7 @@ export const useItemLineDefaultController = ({
 							op: "production.setDefault",
 							payload,
 						},
-					}),
+					}).pipe(Effect.uninterruptible),
 			),
 		[
 			game.sessionId,

@@ -21,6 +21,11 @@ beforeAll(async () => {
 			forceCloseFn: () => undefined,
 			requestCloseFn: async () => undefined,
 			waitUntilVisibleFn: async () => 0,
+			readSimulationPauseFn: async () => ({
+				revision: 0,
+				paused: false,
+			}),
+			onSimulationPauseFn: () => () => undefined,
 			onCloseFailedFn: () => () => undefined,
 			onSystemPauseFn: (listenerFn) => {
 				pauseListeners.add(listenerFn);

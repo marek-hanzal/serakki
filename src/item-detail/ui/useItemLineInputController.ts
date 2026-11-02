@@ -47,7 +47,7 @@ export const useItemLineInputController = ({
 					requestGameWorkerFx({
 						game,
 						request,
-					}),
+					}).pipe(Effect.uninterruptible),
 			),
 		[
 			game.sessionId,

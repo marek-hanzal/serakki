@@ -10,9 +10,11 @@ import type { Game } from "~/installed-game/type/Game";
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
+const releases: Deferred.Deferred<void>[] = [];
 const failStop = vi.fn<Game["failStopFn"]>();
 
 afterEach(() => {
+	for (const release of releases.splice(0)) Effect.runSync(Deferred.succeed(release, undefined));
 	for (const registry of registries.splice(0)) registry.dispose();
 	failStop.mockReset();
 	vi.restoreAllMocks();
@@ -50,11 +52,15 @@ const runCommand = <Value, Error, Input>(
 describe("game menu command atoms", () => {
 	it("replaces one Game command owner without leaking its save into the next Game", async () => {
 		const entered = Effect.runSync(Deferred.make<void>());
-		const interrupted = Effect.runSync(Deferred.make<void>());
+		const release = Effect.runSync(Deferred.make<void>());
+		const settled = Effect.runSync(Deferred.make<void>());
+		const interruptedFn = vi.fn();
+		releases.push(release);
 		const firstGame = createGame(
 			Deferred.succeed(entered, undefined).pipe(
-				Effect.andThen(Effect.never),
-				Effect.onInterrupt(() => Deferred.succeed(interrupted, undefined)),
+				Effect.andThen(Deferred.await(release)),
+				Effect.tap(() => Deferred.succeed(settled, undefined)),
+				Effect.onInterrupt(() => Effect.sync(interruptedFn)),
 			),
 		);
 		const secondSave = vi.fn();
@@ -68,14 +74,17 @@ describe("game menu command atoms", () => {
 		const secondAtom = gameMenuCommandAtom(secondGame);
 		registry.mount(secondAtom);
 		unmountFirst();
-		await Effect.runPromise(Deferred.await(interrupted));
-		expect(registry.getNodes().has(firstAtom)).toBe(false);
+		await vi.waitFor(() => expect(registry.getNodes().has(firstAtom)).toBe(false));
+		expect(interruptedFn).not.toHaveBeenCalled();
 		expect(await runCommand(registry, secondAtom, "save")).toMatchObject(
 			Exit.succeed({
 				command: "save",
 				exit: Exit.succeed(undefined),
 			}),
 		);
+		Effect.runSync(Deferred.succeed(release, undefined));
+		await Effect.runPromise(Deferred.await(settled));
+		expect(interruptedFn).not.toHaveBeenCalled();
 		expect(secondSave).toHaveBeenCalledOnce();
 		expect(failStop).not.toHaveBeenCalled();
 	});

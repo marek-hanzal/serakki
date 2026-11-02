@@ -48,7 +48,7 @@ export const useItemLineMakeController = ({
 							op: "production.enqueue",
 							payload,
 						},
-					}),
+					}).pipe(Effect.uninterruptible),
 			),
 		[
 			game.sessionId,

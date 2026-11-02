@@ -207,10 +207,7 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	const firstSettledFn = vi.fn();
 	state.enqueueFx
 		.mockReturnValueOnce(
-			Deferred.await(first).pipe(
-				Effect.tap(() => Effect.sync(firstSettledFn)),
-				Effect.uninterruptible,
-			),
+			Deferred.await(first).pipe(Effect.tap(() => Effect.sync(firstSettledFn))),
 		)
 		.mockReturnValueOnce(Deferred.await(second));
 	const { readFn, renderFn } = await renderController();

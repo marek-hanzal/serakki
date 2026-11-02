@@ -1,6 +1,4 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
@@ -9,8 +7,6 @@ import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngi
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import type { Game } from "~/installed-game/type/Game";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
-import { testGameRead } from "~test/support/testGameRead";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const createGame = ({
@@ -19,58 +15,22 @@ const createGame = ({
 }: {
 	readonly packageId?: string;
 	readonly disposeWithoutSaveFx?: Game["disposeWithoutSaveFx"];
-} = {}): Game => ({
-	diagnosticSessionId: crypto.randomUUID(),
-	directory: {
-		packageId,
-		contentHash: "content:acquire",
-		title: testGameDirectoryConfig.meta.title,
-		version: "1.0",
-		serakki: SerakkiAppVersion,
-		projectRevision: 1,
-		source: "user",
-	},
-	config: prepareGameConfigFn(testGameDirectoryConfig),
-	disposeFx: Effect.void,
-	disposeWithoutSaveFx,
-	flushSaveFx: Effect.void,
-	manualSaveFx: Effect.void,
-	listSavesFx: Effect.succeed([]),
-	prepareRestoreFx: () => Effect.succeed(Effect.void),
-	resources: [],
-	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(
-		makeTestGameTransitionFieldsFx(
-			RuntimeSchema.parse({
-				cheats: {
-					enabled: false,
-					everEnabled: false,
-					speedUpGameplay: false,
-				},
-				time: 720,
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "initial",
-				}),
-				spaceUidByInstance: {
-					[readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					})]: "initial",
-				},
-				items: [],
-				jobs: [],
-				jobQueue: [],
-				defaultProductionByOwnerItemId: {},
-			}),
-		),
-	),
-	readFn: testGameRead,
-	runFn: () => Promise.reject(new Error("Not used by this test.")),
-	saveKey: {
-		packageId,
-	},
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn: () => () => undefined,
-});
+} = {}): Game =>
+	createInstalledGameFixture({
+		directory: {
+			packageId,
+			contentHash: "content:acquire",
+			title: testGameDirectoryConfig.meta.title,
+			version: "1.0",
+			serakki: SerakkiAppVersion,
+			projectRevision: 1,
+			source: "user",
+		},
+		disposeWithoutSaveFx,
+		saveKey: {
+			packageId,
+		},
+	}).game;
 
 describe("acquireGameEngineResourceFx", () => {
 	it.effect("lets caller interruption cancel Effect-native creation before a Game exists", () =>

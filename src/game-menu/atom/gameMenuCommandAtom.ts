@@ -21,6 +21,7 @@ export const gameMenuCommandAtom = Effect.runSync(
 				.exhaustive();
 
 			return commandFx.pipe(
+				Effect.uninterruptible,
 				Effect.exit,
 				Effect.flatMap((exit) =>
 					Effect.gen(function* () {

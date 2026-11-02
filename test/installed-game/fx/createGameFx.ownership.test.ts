@@ -1,3 +1,8 @@
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
@@ -6,11 +11,10 @@ import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorag
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { Effect } from "effect";
-import { expect, it, vi } from "vitest";
+import { Effect, Exit, Scope } from "effect";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -20,6 +24,19 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+
+let transportScope: Scope.Closeable;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+});
+afterEach(async () => {
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
+	vi.unstubAllGlobals();
+});
 
 it("rejects a cyclic selected save without discarding the live Game or replacing Current", async () => {
 	const config = createJobTestConfig();
@@ -138,6 +155,22 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 					writeFx: () => Effect.void,
 				}),
 				Effect.provideService(GameSaveStorage, saveStorage),
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
+				Effect.provideService(GameOnboardingPreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+					readWriteRevisionFn: () => 0,
+					acknowledgeIfUnchangedFx: () => Effect.void,
+				}),
+				Effect.tap((game) =>
+					requestGameWorkerFx({
+						game,
+						request: {
+							op: "session.activate",
+							payload: {},
+						},
+					}),
+				),
 			)
 			.pipe(Effect.flatMap(createGameEngineResourceFx)),
 	);
@@ -149,7 +182,10 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 		await Effect.runPromise(resource.game.flushSaveFx);
 		const saved = current;
 		expect(saved).not.toBeNull();
-		const snapshot = resource.game.getSnapshotFn();
+		const snapshot = await resource.game.requestFn({
+			op: "board.read",
+			payload: {},
+		});
 		await expect(
 			harness.runtime.runPromise(
 				GameEngineResourceFx.pipe(
@@ -162,42 +198,44 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				),
 			),
 		).rejects.toMatchObject({
-			_tag: "RuntimeInvalidError",
-			result: {
-				issues: [
-					{
-						type: "item:ownership-cycle",
-						itemIds: [
-							"runtime:cycle",
-						],
-					},
-				],
-			},
+			code: "admission-rejected",
 		});
 		expect(await harness.current()).toBe(resource);
-		expect(resource.game.getSnapshotFn()).toBe(snapshot);
+		expect(
+			await resource.game.requestFn({
+				op: "board.read",
+				payload: {},
+			}),
+		).toEqual(snapshot);
 		expect(resource.game.getFatalErrorFn()).toBeNull();
 		expect(restoreFx).not.toHaveBeenCalled();
 		expect(current).toEqual(saved);
-		await Effect.runPromise(
-			resource.game.runFx(
-				spawnItemFx({
-					id: "runtime:after-invalid-restore",
-					itemUid: "forge",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				}),
-			),
-		);
-		expect(resource.game.getSnapshotFn().items).toHaveLength(1);
+		await resource.game.requestFn({
+			op: "cheat.setEnabled",
+			payload: {
+				enabled: true,
+			},
+		});
+		await resource.game.requestFn({
+			op: "cheat.spawnItem",
+			payload: {
+				itemUid: "forge",
+			},
+		});
+		const board = await resource.game.requestFn({
+			op: "board.read",
+			payload: {},
+		});
+		expect(board.value).toMatchObject({
+			kind: "ready",
+			board: {
+				actors: [
+					expect.objectContaining({
+						itemUid: "forge",
+					}),
+				],
+			},
+		});
 	} finally {
 		await harness.release(resource);
 		await owner.close();

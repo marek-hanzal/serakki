@@ -116,7 +116,7 @@ export const useStudioBoardGameplayControlsController = ({
 								time: next,
 							},
 						},
-					}).pipe(Effect.asVoid),
+					}).pipe(Effect.asVoid, Effect.uninterruptible),
 				);
 		},
 		[
@@ -142,7 +142,7 @@ export const useStudioBoardGameplayControlsController = ({
 							space: game.getStatusFn().currentSpace,
 						},
 					},
-				}).pipe(Effect.asVoid),
+				}).pipe(Effect.asVoid, Effect.uninterruptible),
 			);
 		},
 		[
@@ -187,7 +187,7 @@ export const useStudioBoardGameplayControlsController = ({
 						undefined,
 						game,
 					)
-					.pipe(Effect.asVoid),
+					.pipe(Effect.asVoid, Effect.uninterruptible),
 			);
 		},
 	};

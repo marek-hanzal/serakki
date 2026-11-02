@@ -43,6 +43,44 @@ afterEach(async () => {
 });
 
 describe("exact-Game Cheat command result", () => {
+	it("keeps an accepted flag request alive when the screen and registry retire", async () => {
+		const { registry, atom, game, unmountFn } = await createProbeFn();
+		const pending = Promise.withResolvers<{
+			enabled: boolean;
+			everEnabled: boolean;
+			speedUpGameplay: boolean;
+		}>();
+		const requestFn = vi.spyOn(game, "requestFn").mockReturnValueOnce(pending.promise);
+		try {
+			registry.set(CheatAvailabilityAtom, true);
+			registry.set(atom, {
+				action: "cheat-mode",
+				enabled: true,
+			});
+			await vi.waitFor(() => expect(requestFn).toHaveBeenCalledOnce());
+			const signal = requestFn.mock.calls[0]?.[1];
+			if (signal === undefined)
+				throw new Error("Expected the real Effect adapter's AbortSignal.");
+			unmountFn();
+			registry.dispose();
+			await Promise.resolve();
+			expect(signal.aborted).toBe(false);
+			pending.resolve({
+				enabled: true,
+				everEnabled: true,
+				speedUpGameplay: false,
+			});
+			await pending.promise;
+			expect(signal.aborted).toBe(false);
+		} finally {
+			pending.resolve({
+				enabled: true,
+				everEnabled: true,
+				speedUpGameplay: false,
+			});
+		}
+	});
+
 	it("refuses new revoked mutations without marking the save and still admits Studio control commands", async () => {
 		const { registry, atom, game } = await createProbeFn();
 		const admittedFn = vi.spyOn(game, "requestFn");

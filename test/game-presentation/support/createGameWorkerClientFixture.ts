@@ -109,9 +109,6 @@ export const createGameWorkerClientFixture = ({
 		};
 		for (const listenerFn of statusListeners) listenerFn();
 	};
-	const requestFn = vi.fn<GameWorkerClient["requestFn"]>(() =>
-		Promise.reject(new Error("Unexpected test Worker request.")),
-	);
 	const client: GameWorkerClient = {
 		sessionId: `test-session-${++nextSessionId}`,
 		contentKey: "test-content",
@@ -120,7 +117,7 @@ export const createGameWorkerClientFixture = ({
 			maxPendingRequests: 64,
 			maxPresentationHints: 128,
 		},
-		requestFn,
+		requestFn: () => Promise.reject(new Error("Unexpected test Worker request.")),
 		getViewFn: () => view,
 		getStatusFn: () => status,
 		getFatalErrorFn: () => null,
@@ -164,6 +161,7 @@ export const createGameWorkerClientFixture = ({
 		failStopFn: vi.fn(),
 		closeFn: vi.fn(() => Promise.resolve()),
 	};
+	const requestFn = vi.spyOn(client, "requestFn");
 	return {
 		client,
 		requestFn,

@@ -1,4 +1,5 @@
 import { RegistryContext, useAtom } from "@effect/atom-react";
+import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useContext, useLayoutEffect, useMemo } from "react";
 
@@ -51,7 +52,7 @@ export const useItemSimpleDefaultController = ({
 							op: "production.enqueue",
 							payload,
 						},
-					}),
+					}).pipe(Effect.uninterruptible),
 			),
 		[
 			game.sessionId,

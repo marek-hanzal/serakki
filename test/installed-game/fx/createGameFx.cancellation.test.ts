@@ -1,3 +1,7 @@
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { Cause, Effect, Exit, Fiber, Tracer } from "effect";
 import { TestClock } from "effect/testing";
@@ -8,8 +12,6 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
-import type { GameSession } from "~/game-session/type/GameSession";
-import { TickFx } from "~/game-tick/service/TickFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -19,6 +21,8 @@ it.effect(
 	"discards the session and stops Tick when interrupted at successful session acquisition",
 	() =>
 		Effect.gen(function* () {
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
 			const config = createJobTestConfig();
 			const file: GameDirectoryStorage.InstalledFile = {
 				packageId: config.meta.id,
@@ -55,9 +59,7 @@ it.effect(
 				clearFx: () => Effect.void,
 			};
 			let caller: Fiber.Fiber<unknown, unknown> | undefined;
-			let capturedSession: GameSession | undefined;
-			let performanceSamples = 0;
-			let unsubscribeFn: (() => void) | undefined;
+			let clientCreated = false;
 			const tracer = Tracer.make({
 				span(options) {
 					const span = new Tracer.NativeSpan(options);
@@ -65,19 +67,11 @@ it.effect(
 					span.end = (endTime, exit) => {
 						endFn(endTime, exit);
 						if (
-							capturedSession === undefined &&
-							options.name === "createGameSessionFx" &&
+							!clientCreated &&
+							options.name === "createGameWorkerClientFx" &&
 							Exit.isSuccess(exit)
 						) {
-							// Tracer erases the value type; this exact public factory span returns GameSession.
-							// biome-ignore lint/nursery/noUnsafeTypeAssertion: Observe the successful factory result without replacing its real session construction.
-							capturedSession = exit.value as GameSession;
-							const tick = capturedSession.readFn(TickFx);
-							if (Exit.isSuccess(tick)) {
-								unsubscribeFn = tick.value.subscribePerformanceFn(() => {
-									performanceSamples += 1;
-								});
-							}
+							clientCreated = true;
 							caller?.interruptUnsafe();
 						}
 					};
@@ -98,6 +92,13 @@ it.effect(
 					writeFx: () => Effect.void,
 				}),
 				Effect.provideService(GameSaveStorage, save),
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
+				Effect.provideService(GameOnboardingPreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+					readWriteRevisionFn: () => 0,
+					acknowledgeIfUnchangedFx: () => Effect.void,
+				}),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					yield* createTestApplicationDiagnosticsFx(() => undefined),
@@ -109,13 +110,9 @@ it.effect(
 				Effect.forkChild,
 			);
 			const bootstrapExit = yield* Fiber.await(creating);
-			const session = capturedSession;
-			if (session === undefined)
-				return yield* Effect.die(new Error("Expected completed session acquisition."));
 			try {
-				const commandExit = yield* Effect.exit(session.runFx(Effect.void));
 				yield* TestClock.adjust(2_100);
-				expect(unsubscribeFn).toBeTypeOf("function");
+				expect(clientCreated).toBe(true);
 				expect(
 					Exit.isFailure(bootstrapExit) && Cause.hasInterruptsOnly(bootstrapExit.cause),
 				).toBe(true);
@@ -123,24 +120,15 @@ it.effect(
 					"installation:cancelled-bootstrap",
 				]);
 				expect(writeFx).not.toHaveBeenCalled();
-				expect(performanceSamples).toBe(0);
-				expect(commandExit).toMatchObject({
-					_tag: "Failure",
-					cause: {
-						reasons: [
-							{
-								_tag: "Fail",
-								error: {
-									_tag: "GameSessionNotRunningError",
-									state: "disposed",
-								},
-							},
-						],
-					},
-				});
+				expect(transport.workers).toHaveLength(1);
+				expect(transport.workers[0]?.terminated).toBe(true);
+				expect(
+					transport.workers[0]?.toHost.filter(
+						(message) => message.kind === "host-request",
+					),
+				).toEqual([]);
 			} finally {
-				unsubscribeFn?.();
-				yield* session.disposeWithoutSaveFx;
+				vi.unstubAllGlobals();
 			}
 		}),
 );

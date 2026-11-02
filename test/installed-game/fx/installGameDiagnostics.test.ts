@@ -1,386 +1,191 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
+import { Deferred, Effect, Exit, Scope } from "effect";
+import { expect, it } from "vitest";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { TickFx } from "~/game-tick/service/TickFx";
-import type { TickPerformance } from "~/game-tick/type/TickPerformance";
-import { Cause, Effect } from "effect";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
-import type { GameSession } from "~/game-session/type/GameSession";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
-import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
+import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
+import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { startFx } from "~/game-start/fx/startFx";
+import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
-const originalWindow = globalThis.window;
-const runRendererEffectFn = <Value>(effect: Effect.Effect<Value>) => Effect.runSync(effect);
-
-const testGameDirectory = {
-	packageId: "package:test",
-	contentHash: "0".repeat(64),
-	title: "Test",
-	version: "1.0",
-	serakki: "1",
-	projectRevision: 1,
-	source: "bundled",
-} satisfies GameDirectoryDescriptor;
-
-afterEach(() => {
-	Object.defineProperty(globalThis, "window", {
-		configurable: true,
-		value: originalWindow,
-	});
-});
-
-const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
-	({
-		sequence,
-		previousRuntime: null,
-		events: [],
-		runtime: {
-			cheats: {
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
-			items: [],
-			jobs: [],
-			jobQueue: [],
-			defaultProductionByOwnerItemId: {},
-		},
-	}) satisfies CommittedTransitionSchema.Type;
-
-describe("Game diagnostics", () => {
-	it("keeps tick-only commits quiet while preserving semantic, delivery, and fatal context", () => {
-		const write = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>((record) => {
-			DiagnosticRecordSchema.parse(record);
-			return Promise.resolve();
-		});
-		Object.defineProperty(globalThis, "window", {
-			configurable: true,
-			value: {
-				serakki: {
-					diagnostics: {
-						writeFn: write,
-						writeApplicationFn: () => Promise.resolve(),
-						openDirectoryFn: () => Promise.resolve(),
-						exportFn: () => Promise.resolve(false),
-					},
-					incident: {
-						writeFn: () => Promise.resolve(),
-					},
+it("archives the exact terminal capture and settles its write before the host receipt, then records one end", async () => {
+	const scope = Effect.runSync(Scope.make());
+	const config = prepareGameConfigFn(startTestConfig);
+	const session = await Effect.runPromise(
+		createGameSessionFx({
+			config,
+			startPaused: true,
+		}),
+	);
+	const records: DiagnosticRecordSchema.Type[] = [];
+	const incidents: GameIncidentWriteSchema.Type[] = [];
+	const entered = Deferred.makeUnsafe<void>();
+	const release = Deferred.makeUnsafe<void>();
+	try {
+		const canonical = Effect.runSync(
+			createGameWorkerDiagnosticsFx({
+				config,
+				session,
+				sessionId: "archive:test",
+				identity: {
+					packageId: "package:test",
+					contentHash: "0".repeat(64),
+					gameVersion: "1.0",
+					serakkiVersion: SerakkiAppVersion,
 				},
-			},
-		});
-		let transitionListener: ((transition: CommittedTransitionSchema.Type) => void) | undefined;
-		let performanceListener: ((sample: TickPerformance) => void) | undefined;
-		let fatalListener: (() => void) | undefined;
-		let fatal: GameSessionFatalError | null = null;
-		const session = {
-			subscribeTransitionsFn: (
-				listener: Parameters<GameSession["subscribeTransitionsFn"]>[0],
-			) => {
-				transitionListener = listener;
-				listener(createTransition(0));
-				return () => {
-					transitionListener = undefined;
-				};
-			},
-			subscribeFatalErrorFn: (
-				listener: Parameters<GameSession["subscribeFatalErrorFn"]>[0],
-			) => {
-				fatalListener = listener;
-				return () => {
-					fatalListener = undefined;
-				};
-			},
-			readFn: <Value, Error, Requirements extends GameSession.Services>(
-				effect: Effect.Effect<Value, Error, Requirements>,
-			) => {
-				const withTick = effect.pipe(
-					Effect.provideService(TickFx, {
-						rebaseWallClock: Effect.void,
-						advanceRuntime: Effect.succeed(100),
-						subscribePerformanceFn: (listenerFn) => {
-							performanceListener = listenerFn;
-							return () => {
-								performanceListener = undefined;
-							};
-						},
-					}),
-				);
-				// biome-ignore lint/nursery/noUnsafeTypeAssertion: This fixture executes only the Tick read used by diagnostics; the GameSession signature also permits unrelated services.
-				return Effect.runSyncExit(withTick as Effect.Effect<Value, Error>);
-			},
-			getFatalErrorFn: () => fatal,
-			getTransitionSnapshotFn: () => createTransition(5),
-		} satisfies Pick<
-			GameSession,
-			| "readFn"
-			| "getFatalErrorFn"
-			| "getTransitionSnapshotFn"
-			| "subscribeFatalErrorFn"
-			| "subscribeTransitionsFn"
-		>;
-		const diagnostics = Effect.runSync(
-			installGameDiagnosticsFx({
-				...{
-					directory: testGameDirectory,
-					config: prepareGameConfigFn(createJobTestConfig()),
-					restored: true,
-					runRendererEffectFn,
-					session,
-				},
-				incidentStorage: Effect.runSync(
-					createTestGameIncidentStorageFx(() =>
-						typeof window === "undefined"
-							? undefined
-							: readTestRendererApiFn()?.incident,
-					),
-				),
-			}).pipe(
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-			),
+				restored: true,
+			}).pipe(Scope.provide(scope)),
 		);
-
-		expect(write.mock.calls.map(([record]) => record.event)).toEqual([
-			"session-started",
-			"runtime-committed",
-		]);
-		transitionListener?.(createTransition(1));
-		expect(write).toHaveBeenCalledTimes(2);
-
-		const queuedTransition = {
-			...createTransition(2),
-			previousRuntime: createTransition(1).runtime,
-			runtime: {
-				...createTransition(2).runtime,
-				jobQueue: [
-					{
-						id: "request:water:1",
-						ownerItemId: "runtime:item:well",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:water",
+		const host = Effect.runSync(
+			installGameDiagnosticsFx({
+				sessionId: "archive:test",
+				config,
+				restored: true,
+				runRendererEffectFn: Effect.runSync,
+				directory: {
+					packageId: "package:test",
+					contentHash: "0".repeat(64),
+					title: "Test",
+					version: "1.0",
+					serakki: SerakkiAppVersion,
+					projectRevision: 1,
+					source: "bundled",
+				},
+				incidentStorage: {
+					writeFx: (incident) =>
+						Effect.gen(function* () {
+							incidents.push(GameIncidentWriteSchema.parse(incident));
+							yield* Deferred.succeed(entered, undefined);
+							yield* Deferred.await(release);
 						}),
-					},
-				],
-			},
-		} satisfies CommittedTransitionSchema.Type;
-		transitionListener?.(queuedTransition);
-		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
-			event: "runtime-committed",
-			data: {
-				sequence: 2,
-				history: {
-					queueAdded: [
-						{
-							requestId: "request:water:1",
-							executionUid: readItemLineUseUidFn({
-								type: "production",
-								uid: "line:water",
-							}),
-							owner: {
-								runtimeItemId: "runtime:item:well",
-							},
-						},
-					],
 				},
-			},
-		});
-
-		const defaultProductionTransition = {
-			...queuedTransition,
-			sequence: 3,
-			previousRuntime: queuedTransition.runtime,
-			runtime: {
-				...queuedTransition.runtime,
-				defaultProductionByOwnerItemId: {
-					"runtime:item:well": "line:water",
-				},
-			},
-		} satisfies CommittedTransitionSchema.Type;
-		transitionListener?.(defaultProductionTransition);
-		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
-			event: "runtime-committed",
-			data: {
-				sequence: 3,
-				history: {
-					defaultProductionsChanged: [
-						{
-							owner: {
-								runtimeItemId: "runtime:item:well",
-							},
-							productionUid: "line:water",
-						},
-					],
-				},
-			},
-		});
-		transitionListener?.({
-			...defaultProductionTransition,
-			sequence: 4,
-		});
-		expect(write).toHaveBeenCalledTimes(4);
-
-		transitionListener?.({
-			...defaultProductionTransition,
-			sequence: 5,
-			events: [
-				{
-					type: "current-space:changed",
-					previousSpace: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					currentSpace: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-				},
-			],
-		} satisfies CommittedTransitionSchema.Type);
-		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
-			event: "runtime-committed",
-			data: {
-				eventTypes: [
-					"current-space:changed",
-				],
-				sequence: 5,
-			},
-		});
-
-		fatal = new GameSessionFatalError({
-			source: "tick",
-			cause: Cause.fail(
-				new RuntimeInvalidError({
-					result: {
-						issues: [
-							{
-								type: "job:owner-not-on-grid",
-								jobId: "job:stuck",
-								ownerItemId: "runtime:item:worker",
-								location: {
-									scope: "delivery",
-									phase: "outbound",
-									generation: 0,
-									remainingDurationMs: 500,
-									origin: {
-										scope: "board",
-										space: readSpaceInstanceIdFn({
-											spaceUid: "home",
-										}),
-										position: {
-											x: 2,
-											y: 3,
-										},
-									},
-									target: {
-										kind: "line-input",
-										ownerItemId: "runtime:item:upgrade",
-										executionUid: readItemLineUseUidFn({
-											type: "production",
-											uid: "line:upgrade",
-										}),
-										inputIndex: 0,
-									},
-								},
-							},
-						],
-					},
+			}).pipe(
+				Effect.provideService(ApplicationDiagnostics, {
+					writeApplicationLogFx: () => Effect.void,
+					writeDiagnosticRecordFx: (record) =>
+						Effect.sync(() => {
+							records.push(DiagnosticRecordSchema.parse(record));
+						}),
 				}),
 			),
+		);
+		await session.runFn(startFx());
+		session.failStopFn("tick", new Error("Original engine failure"));
+		const capture = canonical.captureFn();
+		let accepted = false;
+		const accepting = host.acceptFn(structuredClone(capture)).then(() => {
+			accepted = true;
 		});
-		fatalListener?.();
-		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
+		await Effect.runPromise(Deferred.await(entered));
+		expect(accepted).toBe(false);
+		const incident = incidents[0];
+		if (incident === undefined) throw new Error("Missing accepted archive.");
+		expect(GameIncidentSnapshotSchema.parse(JSON.parse(incident.gameJson))).toMatchObject({
+			config: startTestConfig,
+			version: "1.0",
+			serakki: SerakkiAppVersion,
+		});
+		expect(Effect.runSync(decodeSerakkiSaveFx(incident.saveBytes)).state).toEqual(
+			capture.state,
+		);
+		expect(incident.text).toEqual(capture.text);
+		expect(incident.text.failure).toContain("Original engine failure");
+		expect(records.at(-1)).toMatchObject({
 			event: "session-failed",
 			level: "fatal",
-			data: {
-				error: {
-					cause: {
-						reasons: [
-							{
-								error: {
-									_tag: "RuntimeInvalidError",
-									result: {
-										issues: [
-											{
-												type: "job:owner-not-on-grid",
-												jobId: "job:stuck",
-												ownerItemId: "runtime:item:worker",
-											},
-										],
-									},
-								},
-							},
-						],
-					},
+			sessionId: "archive:test",
+		});
+		Effect.runSync(Deferred.succeed(release, undefined));
+		await accepting;
+		const sequence = session.getTransitionSnapshotFn().sequence;
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+		Effect.runSync(host.closeFx("discarded", sequence));
+		Effect.runSync(host.closeFx("discarded", sequence));
+		expect(records.filter((record) => record.event === "session-ended")).toEqual([
+			expect.objectContaining({
+				data: {
+					reason: "discarded",
+					lastPublishedSequence: sequence,
 				},
-				source: "tick",
-				sequence: 5,
-			},
-		});
+			}),
+		]);
+	} finally {
+		Effect.runSync(Deferred.succeed(release, undefined));
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+	}
+});
 
-		const sample: TickPerformance = {
-			windowMs: 1200,
-			wakes: 20,
-			advances: 20,
-			failedAdvances: 0,
-			simulationBudgetMs: 2000,
-			advanceMs: 900,
-			maxAdvanceMs: 200,
-			maxWakeGapMs: 250,
-			droppedWallMs: 1100,
-			speedMultiplier: 20,
-			items: 187,
-			jobs: 180,
-			queuedJobs: 0,
-			reactionEvaluations: 12,
-			reactionAttempts: 3,
-			reactionWaves: 2,
-			reactionRejections: 0,
-		};
-		const retainedPerformanceListener = performanceListener;
-		performanceListener?.(sample);
-		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
-			event: "tick-performance",
-			sessionId: diagnostics.sessionId,
-			data: sample,
+it("keeps an archive defect ancillary to the original captured failure", async () => {
+	const scope = Effect.runSync(Scope.make());
+	const config = prepareGameConfigFn(startTestConfig);
+	const session = await Effect.runPromise(
+		createGameSessionFx({
+			config,
+			startPaused: true,
+		}),
+	);
+	const records: DiagnosticRecordSchema.Type[] = [];
+	try {
+		const canonical = Effect.runSync(
+			createGameWorkerDiagnosticsFx({
+				config,
+				session,
+				sessionId: "archive:failed",
+				identity: {
+					projectId: "project:test",
+					projectRevision: 1,
+				},
+				restored: false,
+			}).pipe(Scope.provide(scope)),
+		);
+		const host = Effect.runSync(
+			installGameDiagnosticsFx({
+				sessionId: "archive:failed",
+				config,
+				restored: false,
+				runRendererEffectFn: Effect.runSync,
+				directory: {
+					packageId: "package:test",
+					contentHash: "0".repeat(64),
+					title: "Test",
+					version: "1.0",
+					serakki: SerakkiAppVersion,
+					projectRevision: 1,
+					source: "bundled",
+				},
+				incidentStorage: {
+					writeFx: () => Effect.die(new Error("Archive unavailable")),
+				},
+			}).pipe(
+				Effect.provideService(ApplicationDiagnostics, {
+					writeApplicationLogFx: () => Effect.void,
+					writeDiagnosticRecordFx: (record) =>
+						Effect.sync(() => {
+							records.push(record);
+						}),
+				}),
+			),
+		);
+		const failure = new Error("Original engine failure");
+		session.failStopFn("tick", failure);
+		await host.acceptFn(canonical.captureFn());
+		expect(session.getFatalErrorFn()?.cause).toBe(failure);
+		expect(records.at(-1)).toMatchObject({
+			event: "fatal-capture-failed",
 		});
-		diagnostics.close("saved");
-		expect(performanceListener).toBeUndefined();
-		const recordsAfterClose = write.mock.calls.length;
-		retainedPerformanceListener?.(sample);
-		expect(write).toHaveBeenCalledTimes(recordsAfterClose);
-		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+		Effect.runSync(host.closeFx("discarded", 0));
+		expect(records.at(-1)).toMatchObject({
 			event: "session-ended",
-			data: {
-				reason: "saved",
-				sequence: 5,
-			},
 		});
-	});
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+	}
 });

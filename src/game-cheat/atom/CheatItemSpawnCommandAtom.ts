@@ -47,8 +47,8 @@ type AdmittedSpawnCommand = SpawnCommand & {
  * Immediately admits every spawn request for one mounted exact-Game provider.
  *
  * Worker revalidates accepted commands against canonical state. Presentation
- * retains only the newest reply; Provider teardown interrupts local waiters,
- * without claiming to cancel a command already accepted by the Worker.
+ * retains only the newest reply; an accepted Worker request survives Provider
+ * teardown even when its local result is no longer observed.
  */
 export const CheatItemSpawnCommandAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game: PlayableGame) => {
@@ -71,7 +71,7 @@ export const CheatItemSpawnCommandAtom = Effect.runSync(
 									itemUid: command.itemUid,
 								},
 							},
-						}),
+						}).pipe(Effect.uninterruptible),
 					);
 					if (Exit.isFailure(exit)) {
 						return yield* settleRendererCommandFailureFx({

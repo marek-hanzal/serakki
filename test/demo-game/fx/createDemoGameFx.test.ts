@@ -1,6 +1,21 @@
-import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
-import { expect, it, vi } from "vitest";
+// @vitest-environment jsdom
+import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
+
+let transportScope: Scope.Closeable;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+});
+afterEach(async () => {
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
+	vi.unstubAllGlobals();
+});
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {
@@ -29,22 +44,21 @@ it("retires the exact demo presentation before closing its session", async () =>
 		}),
 	);
 	const readerClosedFn = vi.fn(() => {
-		expect(demo.game.readFn(Effect.void)._tag).toBe("Success");
+		expect(demo.game.getStatusFn().lifecycle).toBe("prepared");
 	});
 	Effect.runSync(demo.game.presentation.registerFx(Effect.sync(readerClosedFn)));
 	try {
 		await Effect.runPromise(demo.closeFx);
 		expect(readerClosedFn).toHaveBeenCalledOnce();
 		expect(demo.game.presentation.isRetirementCompleteFn()).toBe(true);
-		const afterClose = demo.game.readFn(Effect.void);
-		expect(Exit.isFailure(afterClose)).toBe(true);
-		if (Exit.isFailure(afterClose))
-			expect(Cause.findErrorOption(afterClose.cause)).toMatchObject({
-				_tag: "Some",
-				value: {
-					state: "disposed",
-				},
-			});
+		await expect(
+			demo.game.requestFn({
+				op: "board.read",
+				payload: {},
+			}),
+		).rejects.toMatchObject({
+			code: "outcome-unknown",
+		});
 	} finally {
 		await Effect.runPromiseExit(demo.closeFx);
 	}
@@ -78,7 +92,7 @@ it("joins pending presentation retirement and retains its complete failed receip
 		expect(closing.pollUnsafe()).toBeUndefined();
 		expect(demo.game.presentation.isRetiredFn()).toBe(true);
 		expect(demo.game.presentation.isRetirementCompleteFn()).toBe(false);
-		expect(demo.game.readFn(Effect.void)._tag).toBe("Success");
+		expect(demo.game.getStatusFn().lifecycle).toBe("prepared");
 		Effect.runSync(Deferred.succeed(release, undefined));
 		const exit = await Effect.runPromise(Fiber.await(closing));
 		expect(Exit.isFailure(exit)).toBe(true);
@@ -97,15 +111,14 @@ it("joins pending presentation retirement and retains its complete failed receip
 		}
 		expect(readerClosedFn).toHaveBeenCalledOnce();
 		expect(demo.game.presentation.isRetirementCompleteFn()).toBe(true);
-		const afterClose = demo.game.readFn(Effect.void);
-		expect(Exit.isFailure(afterClose)).toBe(true);
-		if (Exit.isFailure(afterClose))
-			expect(Cause.findErrorOption(afterClose.cause)).toMatchObject({
-				_tag: "Some",
-				value: {
-					state: "disposed",
-				},
-			});
+		await expect(
+			demo.game.requestFn({
+				op: "board.read",
+				payload: {},
+			}),
+		).rejects.toMatchObject({
+			code: "outcome-unknown",
+		});
 	} finally {
 		Effect.runSync(Deferred.succeed(release, undefined));
 		await Effect.runPromise(Fiber.await(retiring));

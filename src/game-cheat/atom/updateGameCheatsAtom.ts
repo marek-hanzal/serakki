@@ -47,7 +47,7 @@ export namespace updateGameCheatsAtom {
 
 /**
  * Owns synchronous admission, execution and settlement for one exact Game's Cheat surface.
- * Its runner is a read dependency, so leaving the surface interrupts the local reply waiter.
+ * Leaving the surface retires its result; accepted Worker mutations retain settlement.
  * The registry remains the sole pending/result truth.
  */
 export const updateGameCheatsAtom = Effect.runSync(
@@ -76,7 +76,7 @@ export const updateGameCheatsAtom = Effect.runSync(
 										enabled,
 									},
 								},
-							}),
+							}).pipe(Effect.uninterruptible),
 					)
 					.with(
 						{
@@ -91,7 +91,7 @@ export const updateGameCheatsAtom = Effect.runSync(
 										enabled,
 									},
 								},
-							}),
+							}).pipe(Effect.uninterruptible),
 					)
 					.with(
 						{

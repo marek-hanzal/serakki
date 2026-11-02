@@ -257,6 +257,13 @@ export const createTestRendererRuntime = ({
 	const atomRegistry = AtomRegistry.make({
 		scheduleTask,
 	});
+	const lifecycleLayer = Layer.effect(
+		RendererLifecycle,
+		(rendererLifecycle === undefined
+			? createRendererLifecycleFx(() => readTestRendererApiFn().lifecycle)
+			: Effect.succeed(rendererLifecycle)
+		).pipe(Effect.tap((owner) => Atom.set(RendererLifecycleOwnerAtom, owner))),
+	).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry)));
 	const studioCoreLayer = (
 		studioBoardGameResource === undefined
 			? StudioLayer
@@ -297,6 +304,7 @@ export const createTestRendererRuntime = ({
 				Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
 				Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
 				Layer.succeed(ProjectResourceUrls, projectResourceUrls),
+				lifecycleLayer,
 			),
 		),
 	);
@@ -329,13 +337,7 @@ export const createTestRendererRuntime = ({
 					: Effect.succeed(directoryCatalog)
 				).pipe(Effect.tap((owner) => Atom.set(GameDirectoryCatalogOwnerAtom, owner))),
 			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
-			Layer.effect(
-				RendererLifecycle,
-				(rendererLifecycle === undefined
-					? createRendererLifecycleFx(() => readTestRendererApiFn().lifecycle)
-					: Effect.succeed(rendererLifecycle)
-				).pipe(Effect.tap((owner) => Atom.set(RendererLifecycleOwnerAtom, owner))),
-			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
+			lifecycleLayer,
 			Layer.succeed(SoundPreferences, soundPreferences),
 			Layer.succeed(CheatAvailabilityPreferences, cheatAvailabilityPreferences),
 			Layer.succeed(SimpleModePreferences, simpleModePreferences),
