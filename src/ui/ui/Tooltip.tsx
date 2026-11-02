@@ -1,11 +1,21 @@
-import { FloatingPortal } from "@floating-ui/react";
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { FloatingPortal, useMergeRefs } from "@floating-ui/react";
+import {
+	cloneElement,
+	type HTMLAttributes,
+	type ReactElement,
+	type ReactNode,
+	type Ref,
+} from "react";
 import { twMerge } from "tailwind-merge";
 import { useTooltipController } from "./useTooltipController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 interface TooltipProps extends useTooltipController.Props {
-	readonly children: ReactElement;
+	readonly children: ReactElement<
+		HTMLAttributes<Element> & {
+			readonly ref?: Ref<Element>;
+		}
+	>;
 	readonly content: ReactNode;
 	readonly contentClassName?: string;
 	readonly disabled?: boolean;
@@ -28,13 +38,18 @@ const ActiveTooltip = ({
 	} = useTooltipController({
 		placement,
 	});
+	const mergedReferenceRefFn = useMergeRefs([
+		referenceRefFn,
+		children.props.ref,
+	]);
 
 	return (
 		<>
 			{cloneElement(
 				children,
 				getReferencePropsFn({
-					ref: referenceRefFn,
+					...children.props,
+					ref: mergedReferenceRefFn,
 				}),
 			)}
 			{mounted ? (

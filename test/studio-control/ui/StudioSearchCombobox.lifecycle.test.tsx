@@ -12,9 +12,21 @@ import {
 } from "./StudioSearchCombobox.lifecycle.test/fixture";
 
 it("retires an old result cursor through catalog shrink and return to an earlier result set", async () => {
-	const picker = await mountFn();
+	const picker = await mountFn({
+		renderOptionHintFn: (option) => <span>{option.label}</span>,
+	});
 	await act(async () => picker.input.click());
-	await keyFn(picker.input, "ArrowUp");
+	await act(async () =>
+		optionButtonsFn()[1]?.dispatchEvent(
+			new MouseEvent("mouseover", {
+				bubbles: true,
+			}),
+		),
+	);
+	expect(
+		optionButtonsFn().find((option) => option.dataset.uiActive === "true")?.textContent,
+	).toBe("Beta");
+	await keyFn(picker.input, "ArrowDown");
 	expect(
 		optionButtonsFn().find((option) => option.dataset.uiActive === "true")?.textContent,
 	).toBe("Gamma");

@@ -4,7 +4,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { Tooltip } from "~/ui/ui/Tooltip";
 import { GitBranch } from "lucide-react";
 import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 
@@ -44,37 +43,22 @@ export const ConditionControl = ({
 			conditions,
 		],
 	);
-	const renderConditionOptionFn = useCallback(
+	const renderConditionHintFn = useCallback(
 		(option: StudioSearchOption) => {
-			const title = (
-				<span className="block min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
-					{option.label}
-				</span>
-			);
 			const condition = conditions.find(({ uid }) => uid === option.id);
-			if (condition === undefined) return title;
+			if (condition === undefined) return null;
 			return (
-				<Tooltip
-					placement="right-start"
-					contentClassName="z-60 w-128"
-					content={
-						<div
-							className="grid gap-2"
-							data-ui="ConditionOptionPreview"
-						>
-							<p className="text-sm font-semibold text-foreground">
-								{condition.title}
-							</p>
-							<RuleSummary
-								ownerItem={ownerItem}
-								condition={condition}
-								wrap
-							/>
-						</div>
-					}
+				<div
+					className="grid gap-2"
+					data-ui="ConditionOptionPreview"
 				>
-					{title}
-				</Tooltip>
+					<p className="text-sm font-semibold text-foreground">{condition.title}</p>
+					<RuleSummary
+						ownerItem={ownerItem}
+						condition={condition}
+						wrap
+					/>
+				</div>
 			);
 		},
 		[
@@ -105,7 +89,7 @@ export const ConditionControl = ({
 			}
 			placeholder="Choose a Condition…"
 			renderPreviewFn={() => null}
-			renderOptionContentFn={renderConditionOptionFn}
+			renderOptionHintFn={renderConditionHintFn}
 			onBlurFn={onBlurFn}
 			onChangeFn={onChangeFn}
 		/>
