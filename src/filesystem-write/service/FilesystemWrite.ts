@@ -26,15 +26,6 @@ export interface FilesystemWrite {
 			  }
 		),
 	) => Effect.Effect<void, FilesystemWriteError, never>;
-	/** Writes independent files under one lock without aggregate rollback. */
-	readonly replaceIndependentFilesFx: (props: {
-		readonly lock: string;
-		readonly files: ReadonlyArray<{
-			readonly target: string;
-			readonly bytes: Uint8Array;
-		}>;
-		readonly concurrency: number;
-	}) => Effect.Effect<void, FilesystemWriteError, never>;
 	readonly removeFileFx: (props: {
 		readonly lock: string;
 		readonly target: string;

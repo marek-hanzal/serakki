@@ -1,6 +1,6 @@
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Cause, Deferred, Effect, Exit, FileSystem, PlatformError } from "effect";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -78,94 +78,5 @@ describe("FilesystemWrite Cause boundaries", () => {
 		rejectWrite = false;
 		await expect(Effect.runPromise(replaceFx)).resolves.toBeUndefined();
 		await expect(readFile(target, "utf8")).resolves.toBe("new");
-	});
-	it("retains a batch write failure and sibling cleanup defect until accepted work settles", async () => {
-		const native = await readNativeFn();
-		const first = join(root, "first.json"),
-			second = join(root, "second.json"),
-			lock = join(root, ".batch.lock");
-		await writeFile(first, "old first");
-		await writeFile(second, "old second");
-		const bothEntered = Effect.runSync(Deferred.make<void>()),
-			finishSecond = Effect.runSync(Deferred.make<void>());
-		const firstFailure = failureFn("first write"),
-			secondFailure = new Error("Accepted peer cleanup defect");
-		let entered = 0,
-			settled = false;
-		const owner = await createWriteFn({
-			...native,
-			writeFile: (path, bytes, options) =>
-				Effect.gen(function* () {
-					entered++;
-					if (entered === 2) yield* Deferred.succeed(bothEntered, undefined);
-					yield* Deferred.await(bothEntered);
-					if (String(path).endsWith("first.json"))
-						return yield* Effect.fail(firstFailure);
-					yield* Deferred.await(finishSecond);
-					yield* native.writeFile(path, bytes, options);
-				}).pipe(
-					Effect.uninterruptible,
-					Effect.ensuring(
-						String(path).endsWith("second.json")
-							? Effect.die(secondFailure)
-							: Effect.void,
-					),
-				),
-		});
-		const result = Effect.runPromiseExit(
-			owner.replaceIndependentFilesFx({
-				lock,
-				concurrency: 2,
-				files: [
-					{
-						target: first,
-						bytes: encoder.encode("new first"),
-					},
-					{
-						target: second,
-						bytes: encoder.encode("accepted second"),
-					},
-				],
-			}),
-		).then((exit) => {
-			settled = true;
-			return exit;
-		});
-		await Effect.runPromise(Deferred.await(bothEntered));
-		await new Promise<void>((resolveFn) => setTimeout(resolveFn, 0));
-		const settledBeforeRelease = settled,
-			lockHeldBeforeRelease = await Effect.runPromise(native.exists(lock));
-		Effect.runSync(Deferred.succeed(finishSecond, undefined));
-		const exit = await result;
-		expect(settledBeforeRelease).toBe(false);
-		expect(lockHeldBeforeRelease).toBe(true);
-		const original = fatalCauseFn(exit);
-		expect(original.reasons).toHaveLength(2);
-		expect(original.reasons).toMatchObject([
-			{
-				_tag: "Fail",
-				error: {
-					_tag: "FilesystemWriteError",
-					cause: firstFailure,
-				},
-			},
-			{
-				_tag: "Die",
-				defect: secondFailure,
-			},
-		]);
-
-		await expect(readFile(first, "utf8")).resolves.toBe("old first");
-		await expect(readFile(second, "utf8")).resolves.toBe("accepted second");
-		expect(await Effect.runPromise(native.exists(lock))).toBe(false);
-		const healthy = await createWriteFn(native);
-		await Effect.runPromise(
-			healthy.replaceFileFx({
-				lock,
-				target: first,
-				bytes: encoder.encode("retry"),
-			}),
-		);
-		await expect(readFile(first, "utf8")).resolves.toBe("retry");
 	});
 });

@@ -308,32 +308,6 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 				),
 			),
 		);
-	const replaceIndependentLockedFilesFx: FilesystemWrite["replaceIndependentFilesFx"] = (props) =>
-		provideFx(
-			readFilesystemWritePathsFx(props.lock).pipe(
-				Effect.catchCause((cause) => failInternalFx("replace-file", cause)),
-				Effect.flatMap((paths) =>
-					underLockFx(
-						paths,
-						Effect.forEach(
-							props.files,
-							(file) =>
-								replaceFileFx({
-									paths,
-									props: {
-										lock: props.lock,
-										...file,
-									},
-								}),
-							{
-								concurrency: props.concurrency,
-								discard: true,
-							},
-						).pipe(Effect.catchCause((cause) => failInternalFx("replace-file", cause))),
-					),
-				),
-			),
-		);
 	const removeLockedFileFx: FilesystemWrite["removeFileFx"] = (props) =>
 		provideFx(
 			readFilesystemWritePathsFx(props.lock).pipe(
@@ -353,6 +327,5 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 		withLockFx,
 		removeFileFx: removeLockedFileFx,
 		replaceFileFx: replaceLockedFileFx,
-		replaceIndependentFilesFx: replaceIndependentLockedFilesFx,
 	} satisfies FilesystemWrite;
 });
