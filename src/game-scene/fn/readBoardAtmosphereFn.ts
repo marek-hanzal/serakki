@@ -1,3 +1,4 @@
+import { readAtmosphereBlendFn } from "~/atmosphere/fn/readAtmosphereBlendFn";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import type { AtmosphereTransitionBlendSchema } from "~/atmosphere/schema/AtmosphereTransitionBlendSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -18,7 +19,6 @@ export const readBoardAtmosphereFn = ({
 	const transition = environment.transition;
 	const blend =
 		transition?.source.kind === "blend" ? (blendSource ?? transition.source.blend) : undefined;
-	const front = blend?.front;
 	return {
 		atmosphereUid: environment.atmosphereUid ?? undefined,
 		lighting: readLightingFn(environment.atmosphereUid),
@@ -32,30 +32,10 @@ export const readBoardAtmosphereFn = ({
 								: undefined,
 						progress: transition.progress,
 						sweep: transition.sweep,
-						blend:
-							blend === undefined
-								? undefined
-								: {
-										source: blend,
-										atmospheres: blend.atmospheres.map(
-											({ atmosphereUid, weight }) => ({
-												lighting: readLightingFn(atmosphereUid),
-												weight,
-											}),
-										),
-										front:
-											front === undefined
-												? undefined
-												: {
-														from: readLightingFn(
-															front.fromAtmosphereUid,
-														),
-														to: readLightingFn(front.atmosphereUid),
-														progress: front.progress,
-														sweep: front.sweep,
-														weight: front.weight,
-													},
-									},
+						blend: readAtmosphereBlendFn({
+							atmospheres: config.atmospheres,
+							blend,
+						}),
 					},
 				}),
 	};

@@ -1,3 +1,4 @@
+import { readAtmosphereBlendFn } from "~/atmosphere/fn/readAtmosphereBlendFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
@@ -21,7 +22,6 @@ export const readSpaceAtmosphereFn = ({
 	const lighting = readLightingFn(atmosphereUid);
 	const transition = state?.transition;
 	const blend = transition?.blend;
-	const front = blend?.front;
 	return {
 		atmosphereUid,
 		lighting,
@@ -29,30 +29,10 @@ export const readSpaceAtmosphereFn = ({
 			? {}
 			: {
 					transition: {
-						blend:
-							blend === undefined
-								? undefined
-								: {
-										source: blend,
-										atmospheres: blend.atmospheres.map(
-											({ atmosphereUid, weight }) => ({
-												lighting: readLightingFn(atmosphereUid),
-												weight,
-											}),
-										),
-										front:
-											front === undefined
-												? undefined
-												: {
-														from: readLightingFn(
-															front.fromAtmosphereUid,
-														),
-														to: readLightingFn(front.atmosphereUid),
-														progress: front.progress,
-														sweep: front.sweep,
-														weight: front.weight,
-													},
-									},
+						blend: readAtmosphereBlendFn({
+							atmospheres: config.atmospheres,
+							blend,
+						}),
 						from: readLightingFn(transition.fromAtmosphereUid),
 						progress: transition.elapsed / transition.duration,
 						sweep: transition.sweep,

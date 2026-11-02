@@ -9,21 +9,25 @@ export interface AtmosphereEnvironment {
 	readonly lighting?: AtmosphereLightingSchema.Type;
 	readonly transition?: {
 		readonly from?: AtmosphereLightingSchema.Type;
-		readonly blend?: {
-			readonly source: AtmosphereTransitionBlendSchema.Type;
-			readonly atmospheres: readonly {
-				readonly lighting?: AtmosphereLightingSchema.Type;
-				readonly weight: number;
-			}[];
-			readonly front?: {
-				readonly from?: AtmosphereLightingSchema.Type;
-				readonly to?: AtmosphereLightingSchema.Type;
-				readonly progress: number;
-				readonly sweep: AtmosphereSweepSchema.Type;
-				readonly weight: number;
-			};
-		};
+		readonly blend?: AtmosphereEnvironment.Blend;
 		readonly progress: number;
 		readonly sweep: AtmosphereSweepSchema.Type;
 	};
+}
+
+export namespace AtmosphereEnvironment {
+	export interface Blend {
+		readonly source: AtmosphereTransitionBlendSchema.Type;
+		readonly atmospheres: readonly {
+			readonly lighting?: AtmosphereLightingSchema.Type;
+			readonly weight: number;
+		}[];
+		readonly front?: {
+			readonly from?: AtmosphereLightingSchema.Type;
+			readonly to?: AtmosphereLightingSchema.Type;
+			readonly progress: number;
+			readonly sweep: AtmosphereSweepSchema.Type;
+			readonly weight: number;
+		};
+	}
 }
