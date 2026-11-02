@@ -106,6 +106,7 @@ export const createGameViewFrameFn = ({
 	throughSequence,
 	simulationStep,
 	reset,
+	liveCurrentSpaceChanged = null,
 }: {
 	readonly previous: GameWorkerClient.View | null;
 	readonly view: GameViewSchema.Type;
@@ -115,6 +116,7 @@ export const createGameViewFrameFn = ({
 	readonly throughSequence: number;
 	readonly simulationStep: number;
 	readonly reset: boolean;
+	readonly liveCurrentSpaceChanged?: GameWorkerProtocolSchema.Frame["liveCurrentSpaceChanged"];
 }): GameWorkerProtocolSchema.Frame => {
 	const base = {
 		publicationId,
@@ -123,6 +125,7 @@ export const createGameViewFrameFn = ({
 		simulationStep,
 		session,
 		presentation: reset ? ("reset" as const) : ("continue" as const),
+		liveCurrentSpaceChanged,
 		hints: reset ? [] : view.hints,
 	};
 	if (previous === null)

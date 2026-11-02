@@ -13,7 +13,7 @@ type View = Extract<
 	}
 >;
 
-it("retains only the latest live navigation receipt across held ACK and reset, then retires it on navigation or Board departure", async () => {
+it("coalesces live navigation cues and notices across held ACKs while silencing resync and retired Board observations", async () => {
 	const fixture = await Effect.runPromise(
 		createGameWorkerServerFixtureFx({
 			autoAck: false,
@@ -63,6 +63,31 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 			},
 		});
 	};
+	const removeOwnerFn = async (itemId: string) => {
+		const read = await fixture.requestFn({
+			op: "studio.instances",
+			payload: {
+				itemIds: [
+					itemId,
+				],
+			},
+		});
+		if (read.op !== "studio.instances") throw new Error("Missing owner query.");
+		const owner = read.value.value.instances.find((item) => item.itemId === itemId);
+		if (owner === undefined) throw new Error("Missing room owner.");
+		await fixture.requestFn({
+			op: "cheat.removeItem",
+			payload: {
+				origin: {
+					kind: "tool",
+				},
+				item: {
+					itemId: owner.itemId,
+					revision: owner.revision,
+				},
+			},
+		});
+	};
 	const selectFn = (viewRevision: number, board: boolean) =>
 		fixture.requestFn({
 			op: "view.set",
@@ -84,10 +109,10 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 			op: "session.activate",
 			payload: {},
 		});
-		await nextFrameFn();
+		const initial = await nextFrameFn();
 		await selectFn(1, true);
 		acknowledgeFn();
-		await nextFrameFn();
+		const observed = await nextFrameFn();
 		expect(boardFn().navigationNotice).toBeNull();
 		const home = boardFn().space;
 		await enterFn("first");
@@ -104,27 +129,11 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 				spaceUid: "room-7",
 			},
 		});
-		const homeRead = await fixture.requestFn({
-			op: "studio.instances",
-			payload: {
-				itemIds: [
-					"first",
-				],
-			},
-		});
-		if (homeRead.op !== "studio.instances") throw new Error("Missing home query.");
-		const first = homeRead.value.value.instances.find(({ itemId }) => itemId === "first");
-		if (first === undefined) throw new Error("Missing room owner.");
+		await removeOwnerFn("first");
 		await fixture.requestFn({
-			op: "cheat.removeItem",
+			op: "game.setSimpleMode",
 			payload: {
-				origin: {
-					kind: "tool",
-				},
-				item: {
-					itemId: first.itemId,
-					revision: first.revision,
-				},
+				enabled: true,
 			},
 		});
 		expect(fixture.messages.filter(({ kind }) => kind === "view")).toHaveLength(2);
@@ -140,16 +149,38 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 			destinationSpaceUid: "home",
 			home: true,
 		});
+		if (receipt === null) throw new Error("Missing navigation receipt.");
+		expect(evacuated.liveCurrentSpaceChanged).toEqual({
+			sequence: receipt.sequence,
+		});
+		expect(applied.liveCurrentSpaceChanged).toEqual(evacuated.liveCurrentSpaceChanged);
+		expect(initial.liveCurrentSpaceChanged).toBeNull();
+		expect(observed.liveCurrentSpaceChanged).toBeNull();
 		fixture.receiveFn({
 			...fixture.header,
 			kind: "view-resync",
 			failedPublicationId: applied.publicationId,
 		});
-		expect((await nextFrameFn()).mode).toBe("snapshot");
+		expect(await nextFrameFn()).toMatchObject({
+			mode: "snapshot",
+			liveCurrentSpaceChanged: null,
+		});
 		expect(boardFn().navigationNotice).toEqual(receipt);
 		await enterFn("second");
+		// Resync retires the sent cue, but cannot erase a newer unpublished live navigation.
+		fixture.receiveFn({
+			...fixture.header,
+			kind: "view-resync",
+			failedPublicationId: applied.publicationId,
+		});
+		expect(await nextFrameFn()).toMatchObject({
+			mode: "snapshot",
+			liveCurrentSpaceChanged: null,
+		});
 		acknowledgeFn();
-		await nextFrameFn();
+		const entered = await nextFrameFn();
+		expect(entered.liveCurrentSpaceChanged?.sequence).toBeGreaterThan(receipt.sequence);
+		expect(applied.liveCurrentSpaceChanged).toEqual(entered.liveCurrentSpaceChanged);
 		expect(boardFn().navigationNotice).toBeNull();
 		const room = boardFn().space;
 		await fixture.requestFn({
@@ -160,7 +191,7 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 			},
 		});
 		acknowledgeFn();
-		await nextFrameFn();
+		expect((await nextFrameFn()).liveCurrentSpaceChanged).toBeNull();
 		expect(boardFn().space).toBe(room);
 		expect(boardFn().navigationNotice).toMatchObject({
 			reason: "rebuilt",
@@ -172,6 +203,7 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 		const reobserved = await nextFrameFn();
 		expect(reobserved).toMatchObject({
 			mode: "update",
+			liveCurrentSpaceChanged: null,
 			board: {
 				kind: "patch",
 				navigationNotice: null,
@@ -191,8 +223,20 @@ it("retains only the latest live navigation receipt across held ACK and reset, t
 		});
 		await selectFn(5, true);
 		acknowledgeFn();
-		await nextFrameFn();
+		expect((await nextFrameFn()).liveCurrentSpaceChanged).toBeNull();
 		expect(boardFn().spaceUid).toBe("room");
+		expect(boardFn().navigationNotice).toBeNull();
+		await selectFn(6, false);
+		acknowledgeFn();
+		await nextFrameFn();
+		await removeOwnerFn("second");
+		acknowledgeFn();
+		expect((await nextFrameFn()).liveCurrentSpaceChanged).toBeNull();
+		expect(applied.session.currentSpace).toBe(home);
+		expect(applied.view.board).toBeNull();
+		await selectFn(7, true);
+		acknowledgeFn();
+		expect((await nextFrameFn()).liveCurrentSpaceChanged).toBeNull();
 		expect(boardFn().navigationNotice).toBeNull();
 	} finally {
 		await fixture.disposeFn();

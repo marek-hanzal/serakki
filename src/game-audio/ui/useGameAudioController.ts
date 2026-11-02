@@ -8,6 +8,7 @@ import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
+import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -298,22 +299,31 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 			const frame = game.getViewFn();
 			if (frame.publicationId <= publicationId) return;
 			publicationId = frame.publicationId;
-			if (
-				game.presentation.isRetiredFn() ||
-				frame.presentation === "reset" ||
-				activeAudioAtomsRef.current !== audioAtoms
-			)
+			if (game.presentation.isRetiredFn() || activeAudioAtomsRef.current !== audioAtoms)
 				return;
-			const cues = frame.view.hints.flatMap((hint) =>
-				hint.kind === "audio"
-					? [
-							{
-								event: hint.event,
-								strength: hint.strength,
-							},
-						]
-					: [],
-			);
+			const cues: GameAudioCue[] =
+				frame.presentation === "reset"
+					? []
+					: frame.view.hints.flatMap((hint) =>
+							hint.kind === "audio"
+								? [
+										{
+											event: hint.event,
+											strength: hint.strength,
+										},
+									]
+								: [],
+						);
+			const observationRevision = game.getBoardObservationRevisionFn();
+			if (
+				frame.liveCurrentSpaceChanged !== null &&
+				observationRevision !== null &&
+				frame.viewRevision >= observationRevision
+			)
+				cues.push({
+					event: GameEventEnumSchema.enum.CurrentSpaceChanged,
+					strength: 1,
+				});
 			if (cues.length > 0) playBatchFn(cues);
 		});
 	}, [

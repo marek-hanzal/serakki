@@ -49,6 +49,8 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	};
 	let subject: GameDetailSubject | null = null;
 	let navigationNotice: GameViewSchema.NavigationNotice | null = null;
+	let pendingNavigation: GameWorkerProtocolSchema.Frame["liveCurrentSpaceChanged"] = null;
+	let navigationBaselinePending = true;
 	let boardObservedAfterSequence = current.sequence;
 	let facts: readonly captureGamePresentationFactsFn.Fact[] = [];
 	let reset = true;
@@ -75,12 +77,17 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		if (
 			selection.boardObservationRevision !== null &&
 			transition.sequence > boardObservedAfterSequence
-		)
+		) {
 			navigationNotice = readGameNavigationNoticeFn({
 				transition,
 				previous: navigationNotice,
 				homeSpaceUid: config.start.currentSpaceUid,
 			});
+			if (transition.events.some((event) => event.type === "current-space:changed"))
+				pendingNavigation = {
+					sequence: transition.sequence,
+				};
+		}
 		const retired =
 			runtime.currentSpace !== old.currentSpace ||
 			runtime.spaceUidByInstance[runtime.currentSpace] !==
@@ -146,6 +153,8 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			reset = true;
 			facts = [];
 			navigationNotice = null;
+			pendingNavigation = null;
+			navigationBaselinePending = true;
 			// A queued transition from the offscreen interval is not a live notice.
 			boardObservedAfterSequence = session.getTransitionSnapshotFn().sequence;
 		}
@@ -165,6 +174,8 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		previous = null;
 		reset = true;
 		facts = [];
+		// A failed frame is never replayed. A newer unsent navigation follows the silent snapshot.
+		navigationBaselinePending = true;
 		dirtyFn();
 	};
 	const publishFx = Effect.gen(function* () {
@@ -184,6 +195,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const step = simulationStep;
 			const capturedFacts = facts;
 			const capturedNavigationNotice = navigationNotice;
+			const liveCurrentSpaceChanged = navigationBaselinePending ? null : pendingNavigation;
 			const shouldReset = reset;
 			const sessionView = readSessionFn(snapshot.runtime);
 			const interactionFx = readInteractionFx(snapshot.runtime);
@@ -252,7 +264,12 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 				throughSequence: snapshot.sequence,
 				simulationStep: step,
 				reset: shouldReset,
+				liveCurrentSpaceChanged,
 			});
+			// Consume only the published receipt; a commit during projection may have replaced it.
+			navigationBaselinePending = false;
+			if (pendingNavigation === liveCurrentSpaceChanged) pendingNavigation = null;
+			if (pendingNavigation !== null) dirty = true;
 			inFlight = {
 				publicationId,
 				viewRevision: selected.viewRevision,
@@ -260,6 +277,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 				simulationStep: step,
 				session: sessionView,
 				presentation: frame.presentation,
+				liveCurrentSpaceChanged,
 				view,
 			};
 			lastPublishedAt = Number(yield* Clock.monotonicTimeNanos) / 1_000_000;
@@ -275,6 +293,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		inFlight = null;
 		previous = null;
 		facts = [];
+		pendingNavigation = null;
 		signalFn();
 		Deferred.doneUnsafe(advanced, Effect.void);
 	};

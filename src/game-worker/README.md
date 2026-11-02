@@ -118,6 +118,12 @@ always changes it, even if close/reopen coalesces. The shell admits a notice onl
 whose view revision covers the client's current observation; older valid frames still apply
 and ACK normally.
 
+Live Space navigation has a separate `{ sequence }` frame cue, independent of visual reset
+and the navigation notice. Only the current Board observation captures it; pending changes
+coalesce to one cue and publication consumes it once. Initial observation and resync snapshots
+are silent. A newer unpublished navigation survives resync and follows its snapshot ACK;
+the failed frame's cue is never replayed. Reopening Board retires the previous observation's cue.
+
 An interaction captures one exact source and owns its transient movement hold, independently
 of the input method and displayed Board. `interaction.start` carries a UI/tool origin for
 one-time admission; the pending operation retains no view epoch. Navigation does not release

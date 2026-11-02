@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -22,6 +23,7 @@ const eventState = (() => {
 	const statusListeners = new Set<() => void>();
 	let view = fixture.client.getViewFn();
 	let status = fixture.client.getStatusFn();
+	let boardObservationRevision: number | null = 0;
 	const state = {
 		get listener() {
 			const captured = [
@@ -32,11 +34,20 @@ const eventState = (() => {
 				: (
 						hints: GameViewSchema.Hint[],
 						presentation: "continue" | "reset" = "continue",
+						{
+							liveCurrentSpaceChanged = null,
+							viewRevision = boardObservationRevision ?? view.viewRevision,
+						}: {
+							readonly liveCurrentSpaceChanged?: GameWorkerClient.View["liveCurrentSpaceChanged"];
+							readonly viewRevision?: number;
+						} = {},
 					) => {
 						view = {
 							...view,
 							publicationId: view.publicationId + 1,
+							viewRevision,
 							presentation,
+							liveCurrentSpaceChanged,
 							view: {
 								...view.view,
 								hints,
@@ -50,6 +61,13 @@ const eventState = (() => {
 			statusListeners.clear();
 			view = fixture.client.getViewFn();
 			status = fixture.client.getStatusFn();
+			boardObservationRevision = 0;
+		},
+		notifyViewFn: () => {
+			for (const listenerFn of listeners) listenerFn();
+		},
+		setBoardObservationRevisionFn: (revision: number | null) => {
+			boardObservationRevision = revision;
 		},
 		publishFn: (playlistUid: string) => {
 			status = {
@@ -66,6 +84,7 @@ const eventState = (() => {
 				itemById: new Map(),
 			},
 			getViewFn: () => view,
+			getBoardObservationRevisionFn: () => boardObservationRevision,
 			getStatusFn: () => status,
 			subscribeViewFn: (listenerFn: () => void) => {
 				listeners.add(listenerFn);
@@ -299,7 +318,7 @@ describe("GameAudio", () => {
 		expect(harness.close).not.toHaveBeenCalled();
 	});
 
-	it("selects live playlists and plays bounded audio hints once, excluding projection reset history", async () => {
+	it("selects live playlists and plays live navigation once across visual resets without replaying history", async () => {
 		eventState.publishFn("forest");
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
@@ -327,6 +346,36 @@ describe("GameAudio", () => {
 				},
 			]),
 		);
+		listener(jobStartedBatch, "reset", {
+			liveCurrentSpaceChanged: {
+				sequence: 3,
+			},
+		});
+		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(2));
+		expect(harness.play).toHaveBeenLastCalledWith([
+			{
+				event: GameEventEnumSchema.enum.CurrentSpaceChanged,
+				strength: 1,
+			},
+		]);
+		eventState.notifyViewFn();
+		expect(harness.play).toHaveBeenCalledTimes(2);
+		eventState.setBoardObservationRevisionFn(3);
+		listener([], "reset", {
+			viewRevision: 2,
+			liveCurrentSpaceChanged: {
+				sequence: 4,
+			},
+		});
+		expect(harness.play).toHaveBeenCalledTimes(2);
+		listener([], "reset", {
+			liveCurrentSpaceChanged: {
+				sequence: 5,
+			},
+		});
+		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(3));
+		listener([], "reset");
+		expect(harness.play).toHaveBeenCalledTimes(3);
 	});
 
 	it("rejects a retained detail-music control after unmount", async () => {

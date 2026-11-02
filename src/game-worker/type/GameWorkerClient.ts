@@ -11,6 +11,7 @@ export namespace GameWorkerClient {
 		readonly simulationStep: number;
 		readonly session: GameWorkerProtocolSchema.Session;
 		readonly presentation: "continue" | "reset";
+		readonly liveCurrentSpaceChanged: GameWorkerProtocolSchema.Frame["liveCurrentSpaceChanged"];
 		readonly view: GameViewSchema.Type;
 	}
 	export interface DetailWatch {

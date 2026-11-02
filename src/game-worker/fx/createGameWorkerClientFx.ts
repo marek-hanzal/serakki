@@ -447,6 +447,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			simulationStep: 0,
 			session: frame.session,
 			presentation: "reset" as const,
+			liveCurrentSpaceChanged: null,
 			view: {
 				board: null,
 				detail: null,
@@ -809,6 +810,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		simulationStep: 0,
 		session: opened.session,
 		presentation: "reset",
+		liveCurrentSpaceChanged: null,
 		view: {
 			board: null,
 			detail: null,

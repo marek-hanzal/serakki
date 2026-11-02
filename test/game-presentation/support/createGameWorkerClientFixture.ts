@@ -74,6 +74,7 @@ export const createGameWorkerClientFixture = ({
 		simulationStep: 0,
 		session: status,
 		presentation: "reset",
+		liveCurrentSpaceChanged: null,
 		view: {
 			board: null,
 			detail: null,
@@ -91,6 +92,7 @@ export const createGameWorkerClientFixture = ({
 			publicationId: view.publicationId + 1,
 			throughSequence: view.throughSequence + 1,
 			presentation,
+			liveCurrentSpaceChanged: null,
 			view: next,
 		};
 		for (const listenerFn of viewListeners) listenerFn();

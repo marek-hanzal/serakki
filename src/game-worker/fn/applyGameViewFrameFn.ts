@@ -30,6 +30,7 @@ export const applyGameViewFrameFn = ({
 		simulationStep: frame.simulationStep,
 		session: frame.session,
 		presentation: frame.presentation,
+		liveCurrentSpaceChanged: frame.liveCurrentSpaceChanged,
 	};
 	return match(frame)
 		.returnType<applyGameViewFrameFn.Result>()

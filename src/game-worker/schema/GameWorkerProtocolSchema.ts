@@ -1089,6 +1089,12 @@ const frameFields = {
 		"continue",
 		"reset",
 	]),
+	liveCurrentSpaceChanged: z
+		.object({
+			sequence: counterSchema,
+		})
+		.strict()
+		.nullable(),
 	hints: GameViewSchema.shape.hints,
 };
 const frameSchema = z.discriminatedUnion("mode", [
