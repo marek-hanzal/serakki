@@ -1,11 +1,10 @@
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
+import { readTileActorFromViewFx } from "~/tile-presentation/fx/readTileActorFromViewFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
@@ -20,7 +19,6 @@ import { MainSurface } from "~/game-scene/service/MainSurface";
 import type { ActorPose } from "~/game-scene/type/ActorPose";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
@@ -34,15 +32,9 @@ interface CreateMainReconcilerProps {
 }
 
 interface MainReconciler {
-	readonly hydrateFx: (
-		transition: CommittedTransitionSchema.Type,
-	) => Effect.Effect<void, never, never>;
-	readonly reconcileFx: (
-		transition: CommittedTransitionSchema.Type,
-	) => Effect.Effect<void, never, never>;
-	readonly boardArriveFx: (
-		transition: CommittedTransitionSchema.Type,
-	) => Effect.Effect<void, never, never>;
+	readonly hydrateFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
+	readonly reconcileFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
+	readonly boardArriveFx: (transition: GameSceneFrame) => Effect.Effect<void, never, never>;
 	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
@@ -139,7 +131,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;
 	let latestItems: readonly TileActorItem[] = [];
-	let latestTransition: CommittedTransitionSchema.Type | undefined;
+	let latestTransition: GameSceneFrame | undefined;
 	// Engine commits can arrive during a flight; keep its visual impact pending across reconciles.
 	const pendingMoveContactsBySource = new Map<string, PendingMoveSource>();
 	const pendingMoveIncomingByTarget = new Map<string, Map<number, MoveContact>>();
@@ -148,13 +140,14 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const pendingTravel = new WeakMap<PixiTileActor, PixiTileActor | null>();
 	const readSlotKeyFn = (item: TileActorItem) =>
 		`${item.location.space}:${item.location.position.x}:${item.location.position.y}`;
-	const readItemsFn = (transition: CommittedTransitionSchema.Type) =>
-		game.readOrThrowFn(
-			readTileActorsFx({
+	const readItemsFx = (frame: GameSceneFrame) =>
+		Effect.forEach(frame.board.actors, (actor) =>
+			readTileActorFromViewFx({
 				game,
-				runtime: transition.runtime,
+				actor,
+				space: frame.board.space,
 			}),
-		);
+		).pipe(Effect.orDie);
 
 	const updateActorFx = Effect.fnUntraced(function* ({
 		actor,
@@ -473,19 +466,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const target = flight.target;
 		flight.target = undefined;
 		if (target !== undefined) yield* settleTargetFx(target);
-		const canonical = latestTransition?.runtime.items.find((item) => item.id === actor.item.id);
-		const stillInTransit = match(canonical)
-			.with(
-				{
-					location: {
-						scope: "delivery",
-						generation: flight.generation,
-						phase: flight.phase,
-					},
-				},
-				() => true,
-			)
-			.otherwise(() => false);
+		const canonical = latestTransition?.board.deliveries.find(
+			(item) => item.itemId === actor.item.id,
+		);
+		const stillInTransit =
+			canonical?.generation === flight.generation && canonical.phase === flight.phase;
 		if (stillInTransit) return;
 		pendingDeliveries.delete(actor.item.id);
 		if (!actorStore.exitingActors.has(actor)) return;
@@ -588,11 +573,12 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		transition,
 	}: {
 		readonly present: boolean;
-		readonly transition: CommittedTransitionSchema.Type;
+		readonly transition: GameSceneFrame;
 	}) {
 		if (closed) return;
 		latestTransition = transition;
-		const nextItems = readItemsFn(transition);
+		const nextItems = yield* readItemsFx(transition);
+		const previousById = new Map(actorStore.canonicalItems);
 		latestItems = nextItems;
 		if (!present) yield* rebasePresentationFx;
 		yield* actorStore.replaceCanonicalItemsFx(nextItems);
@@ -640,38 +626,23 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		>();
 		const popAtDestination = new Set<string>();
 		if (present) {
-			// One visual order prevents two departing actors waiting on each other's later contact.
-			// Same-commit Move contacts precede newly admitted delivery departures.
-			for (const event of transition.events) {
-				match(event)
-					.with(
-						{
-							type: GameEventEnumSchema.enum.ItemInteracted,
-							via: "move",
-						},
-						(event) => {
-							const targets =
-								moveInteractionTargetsBySource.get(event.sourceItemId) ?? [];
-							targets.push({
-								order: nextMoveContactOrder++,
-								targetId: event.targetItemId,
-								targetLocation: event.targetLocation,
-							});
-							moveInteractionTargetsBySource.set(event.sourceItemId, targets);
-						},
-					)
-					.otherwise(() => undefined);
+			// Contacts precede delivery departures; only actors already visible can anchor a hint.
+			for (const hint of transition.hints) {
+				if (hint.kind !== "move-contact" || hint.space !== transition.board.space) continue;
+				const source = actorStore.actors.get(hint.source.itemId);
+				if (source?.item.itemUid !== hint.source.appearance.itemUid) continue;
+				const targets = moveInteractionTargetsBySource.get(hint.source.itemId) ?? [];
+				targets.push({
+					order: nextMoveContactOrder++,
+					targetId: hint.target.itemId,
+					targetLocation: hint.target.location,
+				});
+				moveInteractionTargetsBySource.set(hint.source.itemId, targets);
 			}
-			const runtimeById = new Map(
-				transition.runtime.items.map((item) => [
-					item.id,
-					item,
-				]),
-			);
-			const previousById = new Map(
-				(transition.previousRuntime?.items ?? []).map((item) => [
-					item.id,
-					item,
+			const deliveryById = new Map(
+				transition.board.deliveries.map((delivery) => [
+					delivery.itemId,
+					delivery,
 				]),
 			);
 			for (const flight of [
@@ -688,111 +659,64 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						pendingTravel.set(flight.actor, null);
 					continue;
 				}
-				const item = runtimeById.get(flight.actor.item.id);
-				const delivery = match(item)
-					.with(
-						{
-							location: {
-								scope: "delivery",
-							},
-						},
-						(item) => item,
-					)
-					.otherwise(() => undefined);
-				if (flight.arrived && delivery === undefined) {
-					yield* finishDeliveryFx(flight);
-					continue;
-				}
-				const otherBoard = match(item)
-					.with(
-						{
-							location: {
-								scope: "board",
-							},
-						},
-						() => true,
-					)
-					.otherwise(() => false);
+				const delivery = deliveryById.get(flight.actor.item.id);
+				const endedElsewhere = transition.hints.some(
+					(hint) =>
+						hint.kind === "delivery-ended" &&
+						hint.flight.itemId === flight.actor.item.id &&
+						hint.flight.generation === flight.generation &&
+						hint.result.kind !== "removed",
+				);
 				if (
-					otherBoard ||
+					endedElsewhere ||
 					(delivery === undefined && flight.phase === "returning") ||
-					(item !== undefined && item.item.uid !== flight.actor.item.itemUid)
-				)
+					(delivery !== undefined && delivery.itemUid !== flight.actor.item.itemUid)
+				) {
 					yield* destroyReleasedActorFx(flight.actor);
+				} else if (flight.arrived && delivery === undefined)
+					yield* finishDeliveryFx(flight);
 			}
-			for (const item of transition.runtime.items) {
-				const location = match(item.location)
-					.with(
-						{
-							scope: "delivery",
-						},
-						(location) => location,
-					)
-					.otherwise(() => undefined);
-				if (location === undefined) continue;
-				const existing = pendingDeliveries.get(item.id);
+			for (const delivery of transition.board.deliveries) {
+				const existing = pendingDeliveries.get(delivery.itemId);
 				if (
-					existing?.generation === location.generation &&
-					existing.phase === location.phase
+					existing?.generation === delivery.generation &&
+					existing.phase === delivery.phase
 				)
 					continue;
-				const previous = previousById.get(item.id);
-				const actor = existing?.actor ?? actorStore.actors.get(item.id);
-				if (actor === undefined || actor.item.itemUid !== item.item.uid) continue;
+				const previous = previousById.get(delivery.itemId);
+				const actor = existing?.actor ?? actorStore.actors.get(delivery.itemId);
+				if (actor === undefined || actor.item.itemUid !== delivery.itemUid) continue;
 				if (
 					existing === undefined &&
-					(previous?.location.scope !== "board" ||
-						previous.item.uid !== item.item.uid ||
-						!isSameTileActorLocationFn(previous.location, location.origin) ||
+					(previous?.itemUid !== delivery.itemUid ||
+						!isSameTileActorLocationFn(previous.location, delivery.origin) ||
 						!isSameTileActorLocationFn(actor.item.location, previous.location))
 				)
 					continue;
-				const destination = match(location)
-					.with(
-						{
-							phase: "returning",
-						},
-						({ origin }) => ({
-							destination: origin,
-							targetId: undefined,
-						}),
-					)
-					.with(
-						{
-							phase: "outbound",
-						},
-						({ target }) => ({
-							destination: nextById.get(target.ownerItemId)?.location,
-							targetId: target.ownerItemId,
-						}),
-					)
-					.exhaustive();
-				if (
-					destination.destination === undefined ||
-					destination.destination.space !== actor.item.location.space
-				)
+				const destination = delivery.destination;
+				if (destination === null || destination.space !== actor.item.location.space)
 					continue;
 				if (existing !== undefined) {
-					pendingDeliveries.delete(item.id);
+					pendingDeliveries.delete(delivery.itemId);
 					yield* presentation.cancelActorFx(actor);
 					if (existing.target !== undefined)
 						supersededDeliveryTargets.push(existing.target);
 				}
 				const targetActor =
-					destination.targetId === undefined
+					delivery.targetItemId === undefined
 						? undefined
-						: actorStore.actors.get(destination.targetId);
-				pendingDeliveries.set(item.id, {
+						: actorStore.actors.get(delivery.targetItemId);
+				pendingDeliveries.set(delivery.itemId, {
 					actor,
 					order: existing?.order ?? nextMoveContactOrder++,
-					generation: location.generation,
-					phase: location.phase,
-					destination: destination.destination,
+					generation: delivery.generation,
+					phase: delivery.phase,
+					destination,
 					target:
-						destination.targetId === undefined
+						delivery.targetItemId === undefined
 							? undefined
 							: {
-									targetId: destination.targetId,
+									targetId: delivery.targetItemId,
 									impactActor: targetActor,
 									impactSlotKey:
 										targetActor === undefined
@@ -803,45 +727,39 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					arrived: false,
 				});
 			}
-			for (const event of transition.events) {
+			for (const hint of transition.hints) {
+				if (hint.kind !== "placement-origin" || hint.space !== transition.board.space)
+					continue;
+				const item = nextById.get(hint.item.itemId);
+				const origin =
+					hint.origin === undefined
+						? undefined
+						: actorStore.actors.get(hint.origin.itemId);
 				if (
-					event.type === GameEventEnumSchema.enum.ItemSpawned ||
-					event.type === GameEventEnumSchema.enum.ItemPlaced
-				) {
-					const item = nextById.get(event.itemId);
-					const origin =
-						event.originItemId === undefined
-							? undefined
-							: actorStore.actors.get(event.originItemId);
-					if (
-						item === undefined ||
-						item.itemUid !== event.itemUid ||
-						!isSameTileActorLocationFn(item.location, event.location) ||
-						actorStore.actors.has(item.id)
-					)
-						continue;
-					if (
-						origin === undefined ||
-						origin.item.location.space !== item.location.space
-					) {
-						popAtDestination.add(item.id);
-						continue;
-					}
-					// A departing owner still anchors its outputs; its own slot keeps the replacement crossfade.
-					if (
-						event.originItemId !== undefined &&
-						!nextById.has(event.originItemId) &&
-						isSameTileActorLocationFn(origin.item.location, item.location)
-					)
-						continue;
-					spawnOriginByItem.set(item.id, {
-						actor: origin,
-						pose: readContactPoseFn({
-							moving: null,
-							target: origin,
-						}),
-					});
+					item === undefined ||
+					item.itemUid !== hint.item.appearance.itemUid ||
+					!isSameTileActorLocationFn(item.location, hint.item.location) ||
+					actorStore.actors.has(item.id)
+				)
+					continue;
+				if (origin === undefined || origin.item.location.space !== item.location.space) {
+					popAtDestination.add(item.id);
+					continue;
 				}
+				// A departing owner still anchors outputs; its own former cell crossfades in place.
+				if (
+					hint.origin !== undefined &&
+					!nextById.has(hint.origin.itemId) &&
+					isSameTileActorLocationFn(origin.item.location, item.location)
+				)
+					continue;
+				spawnOriginByItem.set(item.id, {
+					actor: origin,
+					pose: readContactPoseFn({
+						moving: null,
+						target: origin,
+					}),
+				});
 			}
 		}
 		const priorBySlot = new Map<string, PixiTileActor>();
@@ -900,11 +818,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const latestContact = targets.at(-1);
 				if (latestContact === undefined) continue;
 				const { order, targetId, targetLocation } = latestContact;
-				const target = transition.previousRuntime?.items.find(
-					(item) => item.id === targetId,
-				);
-				const location =
-					target?.location.scope === "board" ? target.location : targetLocation;
+				const location = targetLocation;
 				const pose =
 					location !== undefined ? yield* surface.readBoardPoseFx(location) : null;
 				if (pose === null) continue;
@@ -1227,7 +1141,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	});
 
 	const boardArriveFx = Effect.fn("MainReconciler.boardArriveFx")(function* (
-		transition: CommittedTransitionSchema.Type,
+		transition: GameSceneFrame,
 	) {
 		if (closed) return;
 		latestTransition = transition;
@@ -1240,7 +1154,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			...actorStore.exitingActors,
 		])
 			yield* destroyReleasedActorFx(actor);
-		const items = readItemsFn(transition);
+		const items = yield* readItemsFx(transition);
 		latestItems = items;
 		yield* actorStore.replaceCanonicalItemsFx(items);
 		yield* drag.refreshAssistanceFx;
@@ -1278,12 +1192,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	) {
 		const canvas = application.app.canvas;
 		if (closed || !canvas.isConnected) return null;
-		const runtime = game.getTransitionSnapshotFn().runtime;
-		if (
-			runtime.currentSpace !== query.space ||
-			runtime.spaceUidByInstance[query.space] !== query.spaceUid
-		)
-			return null;
+		const board = latestTransition?.board;
+		if (board?.space !== query.space || board.spaceUid !== query.spaceUid) return null;
 		let selected:
 			| {
 					readonly actor: PixiTileActor;

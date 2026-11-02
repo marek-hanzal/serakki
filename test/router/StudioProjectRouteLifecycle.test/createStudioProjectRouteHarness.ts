@@ -1,3 +1,7 @@
+import { vi } from "vitest";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -7,7 +11,7 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { Deferred, Effect } from "effect";
+import { Deferred, Effect, Exit, Scope } from "effect";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
@@ -27,6 +31,7 @@ import {
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
+const scopes: Scope.Closeable[] = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 
@@ -53,6 +58,8 @@ export const setUpStudioProjectRouteTest = () => {
 
 export const tearDownStudioProjectRouteTest = async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
+	for (const scope of scopes.splice(0)) await Effect.runPromise(Scope.close(scope, Exit.void));
+	vi.unstubAllGlobals();
 	for (const registry of registries.splice(0)) registry.dispose();
 	Reflect.deleteProperty(window, "serakki");
 };
@@ -97,6 +104,12 @@ const createRepository = (
 });
 
 export const createStudioProjectRouteHarness = async () => {
+	const scope = Effect.runSync(Scope.make());
+	scopes.push(scope);
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
 	const projectA = createProject("project-a");
 	const projectB = createProject("project-b");
 	const projects = new Map([
@@ -121,6 +134,7 @@ export const createStudioProjectRouteHarness = async () => {
 					const game = yield* createStudioBoardGameFx({
 						project,
 					}).pipe(
+						Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 						Effect.provideService(
 							ProjectResourceUrls,
 							Effect.runSync(
@@ -159,6 +173,7 @@ export const createStudioProjectRouteHarness = async () => {
 					} satisfies GameEngineResource<StudioBoardGame>;
 				}),
 		}).pipe(
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(
 				ProjectResourceUrls,
 				Effect.runSync(

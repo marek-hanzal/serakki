@@ -1,4 +1,4 @@
-import { Cause, Clock, Deferred, Effect, SubscriptionRef } from "effect";
+import { Cause, Deferred, Effect, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
 import { createFixtureFn } from "./createClientStudioMcpRequestBridgeFx.board.test/fixture";
 import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
@@ -81,20 +81,16 @@ it("reports a real Board defect as unknown execution while retaining its exact C
 it("confirms cancellation only after admitted playback settles and never executes its tail", async () => {
 	const entered = Deferred.makeUnsafe<void>();
 	const release = Deferred.makeUnsafe<void>();
-	let holdRebase = false;
-	const fixture = await createFixtureFn(
-		Effect.gen(function* () {
-			if (holdRebase) {
-				holdRebase = false;
-				yield* Deferred.succeed(entered, undefined);
-				yield* Deferred.await(release);
-			}
-			return yield* Clock.currentTimeMillis;
-		}),
-	);
+	const fixture = await createFixtureFn();
 	try {
 		const before = SubscriptionRef.getUnsafe(fixture.owner.state);
-		holdRebase = true;
+		if (before.type !== "ready") throw new Error("Board unavailable.");
+		const setModeFn = before.resource.game.setSimulationModeFn;
+		vi.spyOn(before.resource.game, "setSimulationModeFn").mockImplementation((mode) =>
+			Effect.runPromise(
+				Deferred.succeed(entered, undefined).pipe(Effect.andThen(Deferred.await(release))),
+			).then(() => setModeFn(mode)),
+		);
 		fixture.requestFn({
 			kind: "board",
 			id: "cancelled",

@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
-import { Effect, Layer, SubscriptionRef } from "effect";
+import { Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, useContext, useLayoutEffect, type PropsWithChildren, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
@@ -19,7 +21,6 @@ import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { failedCreationProject } from "../fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { GameLanguageContext } from "~/game-language/ui/GameLanguageContext";
@@ -108,13 +109,26 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 import { StudioProjectIdBoardView } from "~/studio-entry/ui/StudioProjectIdBoardView";
 
+let transportScope: Scope.Closeable;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+});
+afterEach(async () => {
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
+	vi.unstubAllGlobals();
+});
+
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("settles Detail close when publication replaces the Board and retires the next Detail on reset", async () => {
 	Effect.runSync(RendererRuntime.installFx(Layer.empty));
-	let identity = 0;
 	const owner = await Effect.runPromise(
 		createStudioBoardGameResourceFx().pipe(
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(ProjectResourceUrls, {
 				openSessionFx: Effect.succeed({
 					readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
@@ -124,17 +138,25 @@ it("settles Detail close when publication replaces the Board and retires the nex
 				writeApplicationLogFx: () => Effect.void,
 				writeDiagnosticRecordFx: () => Effect.void,
 			}),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `board-route:${++identity}`),
-			),
 		),
 	);
 	await Effect.runPromise(owner.syncFx(project));
 	await Effect.runPromise(owner.setModeFx("manual"));
 	const first = Effect.runSync(SubscriptionRef.get(owner.state));
 	if (first.type !== "ready") throw new Error("Initial Board is missing.");
-	const firstItem = first.resource.game.getSnapshotFn().items[0];
+	const stopBoards = [
+		first.resource.game.observeBoardFn(),
+	];
+	await first.resource.game.requestFn({
+		op: "session.activate",
+		payload: {},
+	});
+	const initialBoard = await first.resource.game.requestFn({
+		op: "board.read",
+		payload: {},
+	});
+	const firstItem =
+		initialBoard.value.kind === "ready" ? initialBoard.value.board.actors[0] : undefined;
 	const spaceUid = project.config.start.initialSpaceUids[0];
 	if (firstItem === undefined || spaceUid === undefined)
 		throw new Error("Initial Board is incomplete.");
@@ -156,7 +178,7 @@ it("settles Detail close when publication replaces the Board and retires the nex
 			),
 		);
 		await act(async () => {
-			Effect.runSync(
+			await Effect.runPromise(
 				readControlFn().openItemDetailFx({
 					itemId: firstItem.id,
 				}),
@@ -166,7 +188,7 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		if (opened.phase !== "entering") throw new Error("Detail did not enter.");
 		await act(async () => Effect.runSync(readControlFn().completeEnterFx(opened.generation)));
 		const detailOwner = readControlFn();
-		const runtime = first.resource.game.getSnapshotFn();
+		const view = first.resource.game.getViewFn();
 		const sourceProject = project;
 		expect(previewLanguage).toBe("en");
 		await act(async () => {
@@ -178,18 +200,18 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		expect(toolbarLanguage).toBe("en");
 		expect(registry.get(GameLanguageAtom)).toBe("zh-Hans");
 		expect(Effect.runSync(SubscriptionRef.get(owner.state))).toBe(first);
-		expect(first.resource.game.getSnapshotFn()).toBe(runtime);
+		expect(first.resource.game.getViewFn()).toBe(view);
 		expect(project).toBe(sourceProject);
 		expect(readControlFn()).toBe(detailOwner);
 		expect(providerMounts).toBe(1);
 		await act(async () => {
-			await Effect.runPromise(
-				first.resource.game.runFx(
-					resetSpaceFx({
-						spaceUid,
-					}),
-				),
-			);
+			await first.resource.game.requestFn({
+				op: "studio.resetSpace",
+				payload: {
+					space: first.resource.game.getStatusFn().currentSpace,
+					spaceUid,
+				},
+			});
 		});
 		expect(readControlFn().state).toMatchObject({
 			phase: "exiting",
@@ -240,11 +262,25 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		expect(readControlFn().state).toEqual({
 			phase: "closed",
 		});
-		const nextItem = published.resource.game.getSnapshotFn().items[0];
+		stopBoards.push(published.resource.game.observeBoardFn());
+		await act(async () =>
+			published.resource.game.requestFn({
+				op: "session.activate",
+				payload: {},
+			}),
+		);
+		const publishedBoard = await published.resource.game.requestFn({
+			op: "board.read",
+			payload: {},
+		});
+		const nextItem =
+			publishedBoard.value.kind === "ready"
+				? publishedBoard.value.board.actors[0]
+				: undefined;
 		if (nextItem === undefined) throw new Error("Published Board item is missing.");
 		expect(nextItem.id).not.toBe(firstItem.id);
 		await act(async () => {
-			Effect.runSync(
+			await Effect.runPromise(
 				readControlFn().openItemDetailFx({
 					itemId: nextItem.id,
 				}),
@@ -267,6 +303,7 @@ it("settles Detail close when publication replaces the Board and retires the nex
 			phase: "closed",
 		});
 	} finally {
+		for (const stopBoard of stopBoards) stopBoard();
 		await act(async () => root.unmount());
 		registry.dispose();
 		await Effect.runPromise(owner.shutdownFx);

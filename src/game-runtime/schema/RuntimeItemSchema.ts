@@ -46,12 +46,12 @@ export const RuntimeItemSchema = z
 			"Successful interactions owned by this surviving identity; omitted means zero.",
 		),
 		movementHoldId: IdSchema.optional().describe(
-			"Transient player hold suppressing only this identity's own Move; never persisted.",
+			"Transient interaction hold suppressing only this identity's own Move; never persisted.",
 		),
 		/**
 		 * Opaque optimistic-concurrency token replaced after command-relevant mutations.
 		 *
-		 * Passive lifetime aging preserves the token so a pointer gesture does not become
+		 * Passive lifetime aging preserves the token so a pending semantic intent does not become
 		 * stale every fixed tick. Lifecycle Outcomes still mutate the exact identity atomically.
 		 */
 		revision: RevisionSchema.describe(

@@ -14,7 +14,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 const baseItem = (id: string) => ({
@@ -176,15 +176,15 @@ describe("line-owner delivery settlement boundary", () => {
 			Effect.gen(function* () {
 				const ids = yield* spawnScenarioFx();
 				const request = yield* enqueueLineFx(ids);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: SimulationStepMs,
 				});
 				const traveling = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: SimulationStepMs * 2,
 				});
 				const approaching = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: SimulationStepMs,
 				});
 				return {

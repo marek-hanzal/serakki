@@ -1,3 +1,4 @@
+import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -8,6 +9,7 @@ export const RuntimeInstancesSchema = z
 			z
 				.object({
 					itemId: IdSchema,
+					revision: RevisionSchema,
 					itemUid: IdSchema,
 					title: z.string(),
 					location: LocationSchema,

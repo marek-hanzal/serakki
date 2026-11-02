@@ -43,21 +43,27 @@ it("preserves opaque incident bytes through native RPC and isolates its rejectio
 			fetchFn,
 		}),
 	);
-	const exit = Effect.runSyncExit(
+	let settled = false;
+	const result = Effect.runPromiseExit(
 		Effect.fail(productFailure).pipe(Effect.ensuring(storage.writeFx(incident))),
-	);
-	if (Exit.isSuccess(exit)) throw new Error("Expected product failure");
-	expect(Cause.hasDies(exit.cause)).toBe(false);
-	expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(productFailure));
-	expect(diagnosticsIncidentFn).toHaveBeenCalledOnce();
+	).then((exit) => {
+		settled = true;
+		return exit;
+	});
+	await vi.waitFor(() => expect(diagnosticsIncidentFn).toHaveBeenCalledOnce());
+	expect(settled).toBe(false);
 	const sent = vi.mocked(diagnosticsIncidentFn).mock.calls[0]?.[0]?.data;
 	expect(sent).toEqual(incident);
 	expect(sent?.saveBytes).not.toBe(incident.saveBytes);
 	rejectFn(transportFailure);
-	await vi.waitFor(() =>
-		expect(warning).toHaveBeenCalledWith(
-			"Serakki could not write the latest game incident.",
-			transportFailure,
-		),
+	const exit = await result;
+	if (Exit.isSuccess(exit)) throw new Error("Expected product failure");
+	expect(Cause.hasDies(exit.cause)).toBe(false);
+	expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(productFailure));
+	expect(warning).toHaveBeenCalledWith(
+		"Serakki could not write the latest game incident.",
+		expect.objectContaining({
+			cause: transportFailure,
+		}),
 	);
 });

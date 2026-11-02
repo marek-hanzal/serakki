@@ -10,7 +10,7 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
 	config,
 	state,
@@ -91,7 +91,7 @@ it.each([
 					ownerItemId: "owner",
 					executionUid,
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const started = yield* readRuntimeFx();
@@ -114,11 +114,14 @@ it.each([
 				]) {
 					const blocker = (yield* readRuntimeFx()).items.find((item) => item.id === id)!;
 					yield* removeCheatItemFx({
-						itemId: id,
-						revision: blocker.revision,
+						kind: "exact",
+						item: {
+							itemId: id,
+							revision: blocker.revision,
+						},
 					});
 				}
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				const completed = yield* readRuntimeFx();

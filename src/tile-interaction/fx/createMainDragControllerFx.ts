@@ -5,7 +5,7 @@ import { match } from "ts-pattern";
 import type { FederatedPointerEvent } from "pixi.js";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -15,8 +15,6 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
 import type { DropSubmission } from "~/tile-interaction/type/DropSubmission";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
-import { createDragMovementHoldFx } from "~/tile-interaction/fx/createDragMovementHoldFx";
-import type { DragMovementHold } from "~/tile-interaction/type/DragMovementHold";
 import { createMainDragPreviewFx } from "~/tile-interaction/fx/createMainDragPreviewFx";
 import { createPointerFrameSamplerFx } from "~/tile-interaction/fx/createPointerFrameSamplerFx";
 import { readPointerOffsetFn } from "~/tile-interaction/fn/readPointerOffsetFn";
@@ -57,7 +55,6 @@ interface ActiveDrag extends createMainDragPreviewFx.State {
 	lastPointerX: number;
 	lastPointerY: number;
 	phase: "dragging" | "pressed";
-	movementHold: DragMovementHold | null;
 }
 
 /** Hover previews a left press using the same modifier precedence as actual activation. */
@@ -103,9 +100,8 @@ const readActivationIntentFn = (
 /**
  * Owns one main-scene pointer gesture from press through activation or drop release.
  *
- * Press-time identity anchors the gesture, while the release command rebases to the latest
- * canonical revision of that same actor at that same location. This lets an engine-committed
- * revision update a held item without turning the eventual drop into a stale command.
+ * Press-time identity anchors the gesture. The Worker owns the pending item interaction, movement hold and canonical validation;
+ * the scene retains its interaction ID and the local pointer/pixel state.
  * Geometry drives presentation only; the engine preview and command remain the authority for
  * every drop outcome. A submitted drop retains only its exact source actor and immediately
  * releases the scene-wide gesture slot.
@@ -129,10 +125,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	let activeDrag: ActiveDrag | null = null;
 	const assistance = yield* createMainDragAssistanceFx({
 		game,
-		readDraggedItemFn: () =>
-			activeDrag?.phase === "dragging"
-				? (actorStore.canonicalItems.get(activeDrag.actor.item.id) ?? null)
-				: null,
+		readInteractionIdFn: () =>
+			activeDrag?.phase === "dragging" ? activeDrag.interactionId : null,
 	});
 	const clearActiveDragFx = Effect.sync(() => {
 		const dragging = activeDrag?.phase === "dragging";
@@ -152,7 +146,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			}
 		}
 	});
-	const movementHolds = new Set<DragMovementHold>();
 	let closed = false;
 	let interactionBlocked = false;
 	let thresholdCrossed = false;
@@ -279,14 +272,24 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		}
 	};
 
-	const releaseMovementHoldFn = (drag: ActiveDrag) => {
-		if (drag.movementHold !== null) void runPromiseFn(drag.movementHold.releaseFx);
+	const cancelGestureFn = (drag: ActiveDrag) => {
+		if (drag.interactionId === null) return;
+		// The Worker owns hold release even after this scene retires. Fatal transport failures
+		// are supervised by the session; a retired gesture is an ordinary cancellation result.
+		void game
+			.requestFn({
+				op: "interaction.cancel",
+				payload: {
+					interactionId: drag.interactionId,
+				},
+			})
+			.catch(() => undefined);
 	};
 
 	const cancelDragFn = (drag: ActiveDrag) => {
 		setHoveredActorFn(null);
 		runSyncFn(clearActiveDragFx);
-		releaseMovementHoldFn(drag);
+		cancelGestureFn(drag);
 		runSyncFn(dragPreview.clearTargetFx);
 		runSyncFn(pointerSampler.cancelFx);
 		releaseDragPointerFn(drag.pointerId);
@@ -344,7 +347,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		runSyncFn(pointerSampler.cancelFx);
 		const drag = activeDrag;
 		runSyncFn(clearActiveDragFx);
-		releaseMovementHoldFn(drag);
+		cancelGestureFn(drag);
 		runSyncFn(dragPreview.clearTargetFx);
 		releaseDragPointerFn(drag.pointerId);
 		runSyncFn(surface.renderDropFeedbackFx(null, null));
@@ -365,7 +368,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		const pointer = readPointerOffsetFn(event, activeDrag);
 		if (pointer === null) return;
 		const { drag } = pointer;
-		// Acquiring the engine hold can request a refresh before this pointer sample finishes.
+		// Keep the latest pixel sample while Worker admission and semantic preview settle.
 		drag.lastPointerX = sample.x;
 		drag.lastPointerY = sample.y;
 		const previousPhase = drag.phase;
@@ -390,36 +393,36 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				return;
 			}
 			drag.actor.dragging = true;
-			const movementHold = runSyncFn(
-				createDragMovementHoldFx({
-					game,
-					onReleasedFn: () => movementHolds.delete(movementHold),
-					sourceItem,
-				}),
-			);
-			drag.movementHold = movementHold;
-			movementHolds.add(movementHold);
-			void runPromiseFn(
-				movementHold.readyFx.pipe(
-					Effect.tap((hold) =>
-						Effect.sync(() => {
-							if (!closed && activeDrag === drag && hold === null) cancelDragFn(drag);
-						}),
-					),
-					Effect.catchCause((cause) =>
-						Effect.sync(() => {
-							if (closed) return;
-							if (activeDrag === drag) recoverPointerFailureFn(cause, drag);
-							else game.reportCriticalFailureFn("game-presentation", cause);
-						}),
-					),
-				),
-			);
-			// Acquisition fail-stop and an already unavailable hold can both retire us synchronously.
-			if (closed || activeDrag !== drag) {
-				releaseMovementHoldFn(drag);
+			const board = game.getViewFn().view.board;
+			if (board === null) {
+				cancelDragFn(drag);
 				return;
 			}
+			drag.interactionId = game.allocateInteractionIdFn();
+			void game
+				.requestFn({
+					op: "interaction.start",
+					payload: {
+						interactionId: drag.interactionId,
+						origin: {
+							kind: "board",
+							boardEpoch: board.boardEpoch,
+						},
+						source: {
+							itemId: sourceItem.id,
+							itemUid: sourceItem.itemUid,
+							location: sourceItem.location,
+						},
+					},
+				})
+				.then(
+					({ accepted }) => {
+						if (!closed && activeDrag === drag && !accepted) cancelDragFn(drag);
+					},
+					() => {
+						if (!closed && activeDrag === drag) cancelDragFn(drag);
+					},
+				);
 			runSyncFn(dragOriginGhosts.beginFx(drag.actor));
 			drag.actor.container.cursor = "grabbing";
 			surface.transientActorLayer.addChild(drag.actor.container);
@@ -439,9 +442,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		const facts = runSyncFn(surface.readTargetFactsFx(sample.x, sample.y));
 		const targetFacts: MainInteractionSurface.TargetFacts = isTargetMovingFn(facts)
 			? {
-					commandTarget: {
-						kind: "unsupported",
-					},
+					commandTarget: null,
 					occupant: null,
 					stableKey: `moving:${facts.stableKey}`,
 					target: null,
@@ -579,7 +580,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		}
 		try {
 			const targetFacts = runSyncFn(surface.readTargetFactsFx(point.x, point.y));
-			if (isTargetMovingFn(targetFacts)) {
+			if (isTargetMovingFn(targetFacts) || targetFacts.commandTarget === null) {
 				cancelDragFn(drag);
 				return;
 			}
@@ -588,11 +589,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			const sourceItem = runSyncFn(
 				dragPreview.previewTargetFx({
 					drag,
-					force: true,
 					targetFacts,
 				}),
 			);
-			if (sourceItem === null) {
+			if (sourceItem === null || drag.interactionId === null) {
 				cancelDragFn(drag);
 				return;
 			}
@@ -601,7 +601,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			runSyncFn(
 				dropSubmission.submitFx({
 					actor: drag.actor,
-					movementHold: drag.movementHold ?? undefined,
+					interactionId: drag.interactionId,
 					commandTarget: targetFacts.commandTarget,
 					onReturnSettledFn: () => {
 						runSyncFn(dragOriginGhosts.settleFx(drag.actor));
@@ -633,7 +633,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			event.target.closest("input, textarea, select, [contenteditable]")
 		)
 			return;
-		if (!game.getSnapshotFn().cheats.enabled) return;
+		if (!game.getStatusFn().cheats.enabled) return;
 		runSyncFn(pointerSampler.flushFx());
 		const drag = activeDrag;
 		if (drag === null || drag.phase !== "dragging") {
@@ -641,18 +641,29 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		}
 		const sourceItem = runSyncFn(dragPreview.readCurrentSourceFx(drag));
 		if (sourceItem === null) return;
+		const board = game.getViewFn().view.board;
+		if (board === null) return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 		cancelDragFn(drag);
 		void runPromiseFn(
-			game
-				.runFx(
-					removeCheatItemFx({
-						itemId: sourceItem.id,
-						revision: sourceItem.revision,
-					}),
-				)
-				.pipe(Effect.exit),
+			requestGameWorkerFx({
+				game,
+				request: {
+					op: "cheat.removeItem",
+					payload: {
+						origin: {
+							kind: "board",
+							boardEpoch: board.boardEpoch,
+						},
+						item: {
+							itemId: sourceItem.id,
+							itemUid: sourceItem.itemUid,
+							location: sourceItem.location,
+						},
+					},
+				},
+			}).pipe(Effect.exit),
 		).then((exit) => {
 			if (closed || Exit.isSuccess(exit) || Cause.hasInterruptsOnly(exit.cause)) return;
 			if (Option.isSome(readExactCauseFailureFn(exit.cause))) return;
@@ -694,7 +705,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			hoveredActor = null;
 			runSyncFn(publishHoverFx(null));
 			hoverPointer = null;
-			// Retire callbacks before joining holds; accepted drops keep their own settlement owner.
+			// Retire local callbacks; accepted drops and gesture cancellation settle in their session.
 			const cleanupEffects = [
 				pointerSampler.cancelFx,
 				Effect.sync(() => {
@@ -732,7 +743,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						Effect.ensuring(dragOriginGhosts.settleFx(actor)),
 					),
 				),
-				...Array.from(movementHolds, (hold) => hold.releaseFx),
+				Effect.sync(() => {
+					if (drag !== null) cancelGestureFn(drag);
+				}),
 			];
 			return cleanupEffects.reduce(
 				(cleanupFx, retireFx) => cleanupFx.pipe(Effect.ensuring(retireFx)),
@@ -775,9 +788,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						lastPointerX: point.x,
 						lastPointerY: point.y,
 						previewKind: null,
-						previewSource: null,
+						interactionId: null,
+						targetRevision: 0,
 						phase: "pressed",
-						movementHold: null,
 						sourceItem: actor.item,
 						startX: actor.container.x,
 						startY: actor.container.y,
@@ -823,8 +836,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		requestRefreshFx: Effect.gen(function* () {
 			const drag = activeDrag;
 			if (drag === null || drag.phase !== "dragging") return;
-			// Delivery leases can change empty-slot admission without revising either actor.
-			drag.previewSource = null;
+			// A publication can update preview semantics without any pixel movement.
 			yield* pointerSampler.scheduleFallbackFx({
 				pointerId: drag.pointerId,
 				x: drag.lastPointerX,

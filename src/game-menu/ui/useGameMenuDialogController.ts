@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
-import type { GameSession } from "~/game-session/type/GameSession";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
 
 const visibleDialog = {
@@ -28,7 +28,7 @@ interface DialogLifetime {
 
 export namespace useGameMenuDialogController {
 	export interface Props {
-		readonly game: GameSession;
+		readonly game: Pick<GameWorkerClient, "sessionId">;
 		readonly phase: Exclude<GameMenuControl.Phase, "closed">;
 		readonly panel?: GameMenuControl.Panel;
 	}
@@ -72,7 +72,7 @@ export const useGameMenuDialogController = ({
 			shell: null,
 		}),
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 		],
 	);
 	useLayoutEffect(() => {

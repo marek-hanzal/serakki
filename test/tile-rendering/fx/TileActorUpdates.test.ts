@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 // @vitest-environment jsdom
 
@@ -62,7 +61,6 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	expect(outgoing.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
 	const pendingItem = {
 		...item,
-		revision: "pending",
 		material: createTestArtworkMaterial("resource:pending"),
 	};
 	updateFn(pendingItem, 100);
@@ -70,6 +68,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	if (incoming === null) throw new Error("Missing pending face");
 	const latest = {
 		...pendingItem,
+		itemUid: "transformed",
 		running: true,
 	};
 	updateFn(latest, 200);
@@ -97,29 +96,14 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	const direct = {
 		...latest,
 		running: false,
-		primaryAction: {
-			kind: "enqueue-default-line" as const,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:enter",
-			}),
-			canEnqueue: true,
-			queue: {
-				available: true,
-				capacity: 1,
-				used: 0,
-			},
-		},
+		shortcutAvailable: true,
 	};
 	updateFn(direct, 300);
 	expect(actor.container.cursor).toBe("pointer");
 	updateFn(
 		{
 			...direct,
-			primaryAction: {
-				...direct.primaryAction,
-				canEnqueue: false,
-			},
+			shortcutAvailable: false,
 		},
 		300,
 	);
@@ -127,9 +111,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	updateFn(
 		{
 			...direct,
-			primaryAction: {
-				kind: "none",
-			},
+			shortcutAvailable: false,
 		},
 		300,
 	);

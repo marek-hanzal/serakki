@@ -36,7 +36,7 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 						Option.isNone(readExactCauseFailureFn(exit.cause)) &&
 						!Cause.hasInterruptsOnly(exit.cause)
 					)
-						game.failStopFn("ui", exit.cause);
+						game.failStopFn("presentation", exit.cause);
 					return yield* exit;
 				}),
 			).pipe(Atom.setIdleTTL(0)),

@@ -1,3 +1,4 @@
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -17,13 +18,10 @@ import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLi
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
-import { testGameRead } from "~test/support/testGameRead";
-import { testGameRuntime } from "~test/support/testGameRuntime";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -57,14 +55,11 @@ const createGame = ({
 	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
-	readFn: testGameRead,
-	runFn: () => Promise.reject(new Error("Not used by this test.")),
+	...createGameWorkerClientFixture().client,
+	acknowledgeEntryFx: Effect.succeed(false),
 	saveKey: {
 		packageId,
 	},
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn: () => () => undefined,
 });
 
 const installElectronApi = (clear: () => Promise<void> = () => Promise.resolve()) => {

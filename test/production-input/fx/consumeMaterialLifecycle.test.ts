@@ -16,7 +16,7 @@ import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const base = (id: string) => ({
 	uid: id,
@@ -298,7 +298,7 @@ describe("consume material lifecycle", () => {
 					return yield* Effect.die(new Error("Expected the converter job to start."));
 				}
 				const running = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				const completed = yield* readRuntimeFx();

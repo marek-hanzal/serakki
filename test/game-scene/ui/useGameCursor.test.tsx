@@ -12,7 +12,6 @@ import {
 	createHarness,
 	makeResource,
 } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
-import { createTestGameSession } from "~test/support/createTestGameSession";
 
 const ports = vi.hoisted(() => ({
 	createFn: vi.fn(),
@@ -47,16 +46,10 @@ it("joins failed cursor cleanup after unmount and blocks installed successors wh
 	const seed = makeResource({
 		packageId: "cursor-owner",
 	});
-	const session = await createTestGameSession({
-		config: seed.game.config,
-		startPaused: true,
-		tickIntervalMs: 60_000,
-	});
 	const resource = Effect.runSync(
 		createGameEngineResourceFx({
 			...seed.game,
-			...session,
-			disposeFx: session.disposeFx.pipe(Effect.tap(() => Effect.sync(disposedFn))),
+			disposeFx: Effect.sync(disposedFn),
 		}),
 	);
 	const reportFn = vi.spyOn(resource.game, "reportCriticalFailureFn");
@@ -103,7 +96,7 @@ it("joins failed cursor cleanup after unmount and blocks installed successors wh
 			}),
 		];
 		expect(cause.reasons).toEqual(reasons);
-		expect(resource.game.getFatalErrorFn()?.cause).toBe(cause);
+		expect(resource.getCriticalFailureFn()?.cause).toBe(cause);
 		const retirement = await Effect.runPromiseExit(resource.game.presentation.retireFx);
 		if (!Exit.isFailure(retirement)) throw new Error("Cursor retirement lost its failure.");
 		expect(retirement.cause.reasons).toEqual(reasons);
@@ -122,6 +115,5 @@ it("joins failed cursor cleanup after unmount and blocks installed successors wh
 		if (!unmounted) await act(async () => root.unmount());
 		host.remove();
 		await owner.close();
-		await Effect.runPromise(session.disposeWithoutSaveFx);
 	}
 });

@@ -1,266 +1,186 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
-import { Deferred, Effect } from "effect";
 import { act } from "react";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
+import { detail, line, renderItemControlFixture } from "../support/renderItemControlFixture";
 
-import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-
-import { base, runtime, state, renderController } from "./useItemLineWorkController.test/fixture";
+const base: useItemLineWorkController.Props = {
+	ownerItemId: "owner:a",
+	executionUid: line.executionUid,
+	jobId: "first",
+	disabled: false,
+};
+const renderController = () => renderItemControlFixture(useItemLineWorkController, base);
 
 it.each([
-	"clear",
-	"one",
-	"abort",
-] as const)(
-	"excludes duplicate and opposite commands in the same stack after %s",
-	async (first) => {
-		const ready = Effect.runSync(Deferred.make<void>());
-		const interruptedFn = vi.fn();
-		const firstFx = first === "abort" ? state.cancelFx : state.clearFx;
-		const otherFx = first === "abort" ? state.clearFx : state.cancelFx;
-		firstFx.mockReturnValue(
-			Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
-		);
-		const { readFn } = await renderController();
-		await act(async () => {
-			const output = readFn();
-			if (first === "one") output.removeOneFn();
-			else (first === "clear" ? output.clearFn : output.cancelJobFn)();
-			output.clearFn();
-			output.removeOneFn();
-			output.cancelJobFn();
-		});
-		expect(firstFx).toHaveBeenCalledTimes(1);
-		expect(otherFx).not.toHaveBeenCalled();
-		expect(interruptedFn).not.toHaveBeenCalled();
-		expect(readFn().clearDisabled).toBe(true);
-		expect(readFn().cancelJobDisabled).toBe(true);
-		await act(async () => {
-			Effect.runSync(Deferred.succeed(ready, undefined));
-		});
-		await act(async () => (first === "abort" ? readFn().clearFn : readFn().cancelJobFn)());
-		expect(otherFx).toHaveBeenCalledTimes(1);
-	},
-);
-
-it("reads canonical eligibility before React catches up and keeps Clear-only Simple controls", async () => {
-	const { readFn, publishFn, renderFn } = await renderController();
+	"clearFn",
+	"removeOneFn",
+	"cancelJobFn",
+] as const)("excludes same-stack duplicate and opposite work commands after %s", async (first) => {
+	const fixture = await renderController();
+	const ready = Promise.withResolvers<{
+		removed: boolean;
+	}>();
+	fixture.fixture.requestFn.mockReturnValueOnce(ready.promise);
 	await act(async () => {
-		const old = readFn();
-		publishFn({
-			...runtime,
-			jobQueue: [
-				...runtime.jobQueue,
-				{
-					id: "latest",
-					ownerItemId: "owner:a",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "production:a",
-					}),
-				},
-				{
-					id: "foreign-owner",
-					ownerItemId: "owner:b",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "production:a",
-					}),
-				},
-				{
-					id: "other-line",
-					ownerItemId: "owner:a",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "production:b",
-					}),
-				},
-			],
-		});
-		old.removeOneFn();
+		const controls = fixture.readFn();
+		controls[first]();
+		controls.clearFn();
+		controls.removeOneFn();
+		controls.cancelJobFn();
 	});
-	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:a",
+	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(1);
+	expect(fixture.readFn().pending).toBe(true);
+	await act(async () =>
+		ready.resolve({
+			removed: true,
 		}),
-		requestId: "latest",
-	});
-	state.clearFx.mockClear();
-	await act(async () => publishFn(runtime));
-	await act(async () => readFn().cancelJobFn());
-	expect(state.cancelFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
-		jobId: "first",
+	);
+	expect(fixture.readFn().pending).toBe(false);
+});
+
+it("uses the latest exact request and refuses to cancel a replacement job before React renders", async () => {
+	const fixture = await renderController();
+	fixture.fixture.requestFn.mockResolvedValue({
+		removed: true,
 	});
 	await act(async () => {
-		const old = readFn();
-		publishFn({
-			...runtime,
-			jobs: [
+		const old = fixture.readFn();
+		fixture.publishFn({
+			...detail,
+			lines: [
 				{
-					...runtime.jobs[0]!,
-					id: "next",
-				},
-			],
-			jobQueue: [],
-		});
-		old.clearFn();
-		old.removeOneFn();
-		old.cancelJobFn();
-	});
-	expect(state.clearFx).not.toHaveBeenCalled();
-	expect(state.cancelFx).toHaveBeenCalledTimes(1);
-	await act(async () => publishFn(runtime));
-	await act(async () => {
-		const old = readFn();
-		publishFn({
-			...runtime,
-			jobs: runtime.jobs.map((job) => ({
-				...job,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "other",
-				}),
-			})),
-			jobQueue: runtime.jobQueue.map((request) => ({
-				...request,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "other",
-				}),
-			})),
-		});
-		old.clearFn();
-		old.removeOneFn();
-		old.cancelJobFn();
-	});
-	expect(state.clearFx).not.toHaveBeenCalled();
-	expect(state.cancelFx).toHaveBeenCalledTimes(1);
-	await act(async () => publishFn(runtime));
-	await act(async () => {
-		const old = readFn();
-		publishFn({
-			...runtime,
-			items: [
-				{
-					id: "owner:a",
-					location: {
-						scope: "job",
+					...line,
+					work: {
+						...line.work,
+						lastQueueRequestId: "latest",
 					},
 				},
 			],
 		});
+		old.removeOneFn();
+	});
+	expect(fixture.fixture.requestFn.mock.calls[0]?.[0]).toEqual({
+		op: "production.removeQueuedRequest",
+		payload: {
+			origin: {
+				kind: "detail",
+				watchId: 1,
+			},
+			ownerItemId: "owner:a",
+			queueRequestId: "latest",
+		},
+	});
+	await act(async () => {
+		const old = fixture.readFn();
+		fixture.publishFn({
+			...detail,
+			lines: [
+				{
+					...line,
+					work: {
+						...line.work,
+						jobId: "replacement",
+					},
+					controls: {
+						...line.controls,
+						canClear: false,
+						canRemoveLast: false,
+					},
+				},
+			],
+		});
+		old.cancelJobFn();
 		old.clearFn();
 		old.removeOneFn();
-		old.cancelJobFn();
 	});
-	expect(state.clearFx).not.toHaveBeenCalled();
-	expect(state.cancelFx).toHaveBeenCalledTimes(1);
-	await act(async () => publishFn(runtime));
-	await renderFn({
+	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(1);
+	await act(async () => fixture.publishFn(detail));
+	await fixture.renderFn({
 		...base,
 		jobId: undefined,
 	});
 	await act(async () => {
-		readFn().clearFn();
-		readFn().cancelJobFn();
+		fixture.readFn().clearFn();
+		fixture.readFn().cancelJobFn();
 	});
-	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:a",
-		}),
+	expect(fixture.fixture.requestFn.mock.calls[1]?.[0]).toEqual({
+		op: "production.clearQueue",
+		payload: {
+			origin: {
+				kind: "detail",
+				watchId: 1,
+			},
+			ownerItemId: "owner:a",
+			executionUid: line.executionUid,
+		},
 	});
-	expect(state.cancelFx).toHaveBeenCalledTimes(1);
 });
 
-it("retains exact Abort settlement and mutual admission across job, metadata and disabled changes", async () => {
-	const ready = Effect.runSync(Deferred.make<void, ItemNotOnBoardError>());
-	const interruptedFn = vi.fn();
-	state.cancelFx.mockReturnValue(
-		Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
-	);
-	const { game, readFn, renderFn, publishFn } = await renderController();
-	await act(async () => readFn().cancelJobFn());
+it("retains an exact accepted Stop across job/metadata/disabled changes and allows a rejected command to retry", async () => {
+	const fixture = await renderController();
+	const ready = Promise.withResolvers<{
+		cancelled: boolean;
+	}>();
+	fixture.fixture.requestFn.mockReturnValueOnce(ready.promise).mockResolvedValue({
+		removedQueueRequestIds: [],
+	});
+	await act(async () => fixture.readFn().cancelJobFn());
 	await act(async () =>
-		publishFn({
-			...runtime,
-			jobs: [
+		fixture.publishFn({
+			...detail,
+			lines: [
 				{
-					...runtime.jobs[0]!,
-					id: "next",
+					...line,
+					work: {
+						...line.work,
+						jobId: "next",
+					},
 				},
 			],
 		}),
 	);
-	state.game = {
-		...game,
-	};
-	await renderFn({
+	fixture.wrapMetadataFn();
+	await fixture.renderFn({
 		...base,
 		jobId: "next",
 		disabled: true,
 	});
-	await renderFn({
+	await fixture.renderFn({
 		...base,
 		jobId: "next",
 	});
-	expect(readFn().clearDisabled).toBe(true);
-	expect(readFn().cancelJobDisabled).toBe(true);
 	await act(async () => {
-		readFn().clearFn();
-		readFn().cancelJobFn();
+		fixture.readFn().clearFn();
+		fixture.readFn().cancelJobFn();
 	});
-	expect(state.clearFx).not.toHaveBeenCalled();
-	expect(state.cancelFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
-		jobId: "first",
+	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(1);
+	expect(fixture.fixture.requestFn.mock.calls[0]?.[0]).toMatchObject({
+		op: "production.cancelJob",
+		payload: {
+			jobId: "first",
+		},
 	});
-	expect(interruptedFn).not.toHaveBeenCalled();
-	await act(async () => {
-		Effect.runSync(
-			Deferred.fail(
-				ready,
-				new ItemNotOnBoardError({
-					itemId: "owner:a",
-					location: {
-						scope: "job",
-						jobId: "first",
-						inputIndex: 0,
-					},
-				}),
-			),
-		);
-	});
-	expect(readFn().clearDisabled).toBe(false);
-	await act(async () => readFn().clearFn());
-	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:a",
+	await act(async () =>
+		ready.reject({
+			code: "owner-unavailable",
+			message: "Owner moved.",
 		}),
-	});
-	expect(interruptedFn).not.toHaveBeenCalled();
+	);
+	await act(async () => fixture.readFn().clearFn());
+	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(2);
 });
 
-it("retires stored callbacks on owner, line, job, disabled and session replacement and unmount", async () => {
-	const { game, createGameFn, readFn, renderFn, unmountFn } = await renderController();
+it("retires stored callbacks on owner, line, job, disabled, session changes and unmount", async () => {
+	const fixture = await renderController();
 	for (const props of [
 		{
 			...base,
-			ownerItemId: "owner:b",
+			ownerItemId: "other",
 		},
 		{
 			...base,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "production:b",
-			}),
+			executionUid: "other",
 		},
 		{
 			...base,
@@ -275,75 +195,63 @@ it("retires stored callbacks on owner, line, job, disabled and session replaceme
 			ownerItemId: undefined,
 		},
 	]) {
-		const retired = readFn();
-		await renderFn(props);
+		const old = fixture.readFn();
+		await fixture.renderFn(props);
 		await act(async () => {
-			retired.clearFn();
-			retired.removeOneFn();
-			retired.cancelJobFn();
+			old.clearFn();
+			old.removeOneFn();
+			old.cancelJobFn();
 		});
-		expect(state.clearFx).not.toHaveBeenCalled();
-		expect(state.cancelFx).not.toHaveBeenCalled();
-		await renderFn(base);
+		expect(fixture.fixture.requestFn).not.toHaveBeenCalled();
+		await fixture.renderFn(base);
 	}
-	const retired = readFn();
-	state.game = createGameFn();
-	await renderFn();
-	game.getSnapshotFn.mockClear().mockImplementation(() => {
-		throw new Error("Disposed Game read");
-	});
+	const old = fixture.readFn();
+	const previous = fixture.fixture;
+	fixture.replaceGameFn();
+	await fixture.renderFn();
 	await act(async () => {
-		retired.clearFn();
-		retired.removeOneFn();
-		retired.cancelJobFn();
+		old.clearFn();
+		old.cancelJobFn();
 	});
-	expect(game.getSnapshotFn).not.toHaveBeenCalled();
-	expect(state.clearFx).not.toHaveBeenCalled();
-	expect(state.cancelFx).not.toHaveBeenCalled();
-	await act(async () => readFn().clearFn());
-	expect(state.clearFx).toHaveBeenCalledTimes(1);
-	const last = readFn();
-	await unmountFn();
+	expect(previous.requestFn).not.toHaveBeenCalled();
+	const last = fixture.readFn();
+	await fixture.unmountFn();
 	await act(async () => {
 		last.clearFn();
 		last.removeOneFn();
 		last.cancelJobFn();
 	});
-	expect(state.clearFx).toHaveBeenCalledTimes(1);
-	expect(state.cancelFx).not.toHaveBeenCalled();
+	expect(fixture.fixture.requestFn).not.toHaveBeenCalled();
 });
 
-it("does not let late old-session settlement unlock a successor command", async () => {
-	const oldReady = Effect.runSync(Deferred.make<void>());
-	const newReady = Effect.runSync(Deferred.make<void>());
-	const settledFn = vi.fn();
-	state.cancelFx.mockReturnValueOnce(
-		Deferred.await(oldReady).pipe(
-			Effect.tap(() => Effect.sync(settledFn)),
-			Effect.uninterruptible,
-		),
+it("does not let a late old-session reply unlock a successor command", async () => {
+	const fixture = await renderController();
+	const oldReady = Promise.withResolvers<{
+		cancelled: boolean;
+	}>();
+	const nextReady = Promise.withResolvers<{
+		removedQueueRequestIds: string[];
+	}>();
+	fixture.fixture.requestFn.mockReturnValueOnce(oldReady.promise);
+	await act(async () => fixture.readFn().cancelJobFn());
+	fixture.replaceGameFn().requestFn.mockReturnValueOnce(nextReady.promise);
+	await fixture.renderFn();
+	await act(async () => fixture.readFn().clearFn());
+	await act(async () =>
+		oldReady.resolve({
+			cancelled: true,
+		}),
 	);
-	state.clearFx.mockReturnValueOnce(Deferred.await(newReady));
-	const { createGameFn, readFn, renderFn } = await renderController();
-	await act(async () => readFn().cancelJobFn());
-	state.game = createGameFn();
-	await renderFn();
-	await act(async () => readFn().clearFn());
+	expect(fixture.readFn().pending).toBe(true);
 	await act(async () => {
-		Effect.runSync(Deferred.succeed(oldReady, undefined));
+		fixture.readFn().clearFn();
+		fixture.readFn().cancelJobFn();
 	});
-	expect(settledFn).toHaveBeenCalledTimes(1);
-	expect(readFn().clearDisabled).toBe(true);
-	expect(readFn().cancelJobDisabled).toBe(true);
-	await act(async () => {
-		readFn().cancelJobFn();
-		readFn().clearFn();
-		readFn().removeOneFn();
-	});
-	expect(state.cancelFx).toHaveBeenCalledTimes(1);
-	expect(state.clearFx).toHaveBeenCalledTimes(1);
-	await act(async () => {
-		Effect.runSync(Deferred.succeed(newReady, undefined));
-	});
-	expect(readFn().clearDisabled).toBe(false);
+	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(1);
+	await act(async () =>
+		nextReady.resolve({
+			removedQueueRequestIds: [],
+		}),
+	);
+	expect(fixture.readFn().pending).toBe(false);
 });

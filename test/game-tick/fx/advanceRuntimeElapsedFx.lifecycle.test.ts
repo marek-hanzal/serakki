@@ -16,7 +16,7 @@ import {
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -134,7 +134,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				let sequence = (yield* transitions.read).sequence;
 				const commits: CommittedTransitionSchema.Type[] = [];
 				for (const elapsedMs of steps) {
-					yield* runTickRuntimeByFx({
+					yield* advanceRuntimeElapsedFx({
 						elapsedMs,
 					});
 					const transition = yield* transitions.read;

@@ -2,6 +2,11 @@
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import {
 	createDragActor,
 	createItem,
@@ -10,6 +15,7 @@ import {
 import {
 	closeControl,
 	createFx,
+	sceneConfig,
 	frames,
 	state,
 	transition,
@@ -24,9 +30,46 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+const createWorkerGameFx = Effect.fnUntraced(function* () {
+	const transport = yield* createGameWorkerTransportFixtureFx();
+	const client = yield* createGameWorkerClientFx({
+		sessionId: crypto.randomUUID(),
+		createWorkerFn: transport.createWorkerFn,
+		open: {
+			contentKey: "scene-activation",
+			config: serializeGameConfigFn(sceneConfig),
+			initial: {
+				kind: "new",
+				simpleMode: false,
+			},
+			simulation: {
+				mode: "automatic",
+				speedUpMultiplier: 1,
+				enableCheats: false,
+			},
+			persistence: {
+				kind: "none",
+			},
+		},
+	});
+	const disposeFx = Effect.promise(() => client.closeFn("discard"));
+	return yield* createGameEngineResourceFx({
+		...client,
+		config: sceneConfig,
+		resources: [],
+		disposeFx,
+		disposeWithoutSaveFx: disposeFx,
+		flushSaveFx: Effect.void,
+		getResourceUrlFn: () => {
+			throw new Error("This empty Board has no media.");
+		},
+	});
+});
+
 const teardownOrder = [
 	"submission",
 	"transitions",
+	"board-view",
 	"appearance",
 	"resize",
 	"transition-presenter",
@@ -49,23 +92,146 @@ const teardownOrder = [
 ];
 
 describe("main scene ownership", () => {
-	it("admits one replay clock epoch and preserves every receipt while Background preparation is cold", async () => {
+	it("activates a prepared automatic Worker before releasing scene pause and advances on its clock", async () => {
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const { game } = yield* createWorkerGameFx();
+				expect(game.getStatusFn().lifecycle).toBe("prepared");
+				expect(game.getStatusFn().playback.running).toBe(false);
+				yield* Effect.acquireRelease(
+					createFx(undefined, game),
+					(runtime) => runtime.closeFx,
+				);
+				expect(game.getStatusFn().lifecycle).toBe("active");
+				expect(game.getStatusFn().playback.running).toBe(true);
+				const step = game.getViewFn().simulationStep;
+				yield* Effect.promise(() =>
+					vi.waitFor(() => expect(game.getViewFn().simulationStep).toBeGreaterThan(step)),
+				);
+			}).pipe(Effect.scoped),
+		);
+	});
+	it("keeps the Worker paused when scene acquisition retires before a pending route release settles", async () => {
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const { game } = yield* createWorkerGameFx();
+				const entered = Promise.withResolvers<void>();
+				const release = Promise.withResolvers<void>();
+				const setPauseReasonFn = game.setPauseReasonFn;
+				let routeReply: Promise<void> | undefined;
+				const pause = vi
+					.spyOn(game, "setPauseReasonFn")
+					.mockImplementation((reason, paused) => {
+						if (reason === "route" && !paused) {
+							routeReply = (async () => {
+								entered.resolve();
+								await release.promise;
+								await setPauseReasonFn(reason, paused);
+							})();
+							return routeReply;
+						}
+						return setPauseReasonFn(reason, paused);
+					});
+				const pending = yield* Effect.forkChild(createFx(undefined, game));
+				try {
+					yield* Effect.promise(() => entered.promise);
+					expect(game.getStatusFn().lifecycle).toBe("active");
+					expect(game.getStatusFn().playback.running).toBe(false);
+					yield* Fiber.interrupt(pending);
+					expect(state.closed).toContain("application");
+					release.resolve();
+					if (routeReply === undefined)
+						throw new Error("Missing admitted route release.");
+					const settledRoute = routeReply;
+					yield* Effect.promise(() => settledRoute);
+					expect(pause).not.toHaveBeenCalledWith("board", false);
+					expect(game.getStatusFn().playback.running).toBe(false);
+				} finally {
+					release.resolve();
+				}
+			}).pipe(Effect.scoped),
+		);
+	});
+
+	it("pins lighting to committed steps and preserves a cloned blend only within its assignment revision", async () => {
+		const environment = GameViewSchema.shape.board.unwrap().shape.environment.parse({
+			atmosphereUid: "atmosphere:default",
+			assignmentRevision: 4,
+			transition: {
+				source: {
+					kind: "blend",
+					blend: {
+						atmospheres: [
+							{
+								atmosphereUid: "atmosphere:default",
+								weight: 1,
+							},
+						],
+					},
+				},
+				progress: 0.2,
+				sweep: {
+					angle: null,
+					irregularity: 0,
+					softness: 1,
+				},
+			},
+		});
+		const initial = {
+			...transition,
+			simulationStep: 3,
+			board: {
+				...transition.board,
+				environment,
+			},
+		};
+		snapshotControl.current = initial;
+		const runtime = await Effect.runPromise(createFx());
+		const source = preparationControl.readEnvironmentFn().transition?.blend?.source;
+		preparationControl.setLightingTimeFn.mockClear();
+		const next = {
+			...initial,
+			publicationId: 1,
+			simulationStep: 5,
+			worldTime: 45,
+			board: {
+				...initial.board,
+				environment: structuredClone(environment),
+			},
+		};
+		preparationControl.applyTransitionFn(next, "present");
+		expect(preparationControl.setLightingTimeFn).toHaveBeenLastCalledWith(45, 200);
+		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).toBe(source);
+		const reset = {
+			...next,
+			publicationId: 2,
+			simulationStep: 90,
+			worldTime: 90,
+			presentation: "reset" as const,
+			board: {
+				...next.board,
+				environment: {
+					...structuredClone(environment),
+					assignmentRevision: 5,
+				},
+			},
+		};
+		preparationControl.applyTransitionFn(reset, "hydrate");
+		expect(preparationControl.setLightingTimeFn).toHaveBeenLastCalledWith(90, 0);
+		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).not.toBe(source);
+		await Effect.runPromise(runtime.closeFx);
+	});
+	it("starts cold acquisition from the latest pinned clock without replaying elapsed history", async () => {
 		snapshotControl.current = {
 			...transition,
-			runtime: {
-				...transition.runtime,
-				time: 1439.9625,
-			},
+			worldTime: 1439.9625,
 		};
 		const epoch = {
 			...transition,
-			sequence: 1,
-			previousRuntime: snapshotControl.current.runtime,
-			simulationElapsedMs: 100,
-			runtime: {
-				...transition.runtime,
-				time: 0,
-			},
+			publicationId: 1,
+			throughSequence: 1,
+			simulationStep: 1,
+			worldTime: 0,
 		};
 		preparationControl.beforeLightingFn = () => {
 			snapshotControl.current = epoch;
@@ -76,33 +242,17 @@ describe("main scene ownership", () => {
 		await vi.waitFor(() =>
 			expect(preparationControl.initialLightingFn).toHaveBeenCalledWith(0),
 		);
-		const next = {
-			...epoch,
-			sequence: 2,
-			previousRuntime: epoch.runtime,
-			runtime: {
-				...epoch.runtime,
-				time: 0.0375,
-			},
-		};
 		const latest = {
-			...next,
-			sequence: 3,
-			previousRuntime: next.runtime,
-			simulationElapsedMs: 6400,
-			runtime: {
-				...next.runtime,
-				time: 2.4375,
-			},
+			...epoch,
+			publicationId: 3,
+			throughSequence: 3,
+			simulationStep: 66,
+			worldTime: 2.4375,
 		};
-		snapshotControl.current = next;
-		state.transitionFn(next);
-		snapshotControl.current = latest;
 		state.transitionFn(latest);
 		Effect.runSync(Deferred.succeed(ready, undefined));
 		const runtime = await Effect.runPromise(Fiber.join(pending));
-		expect(preparationControl.setLightingTimeFn).toHaveBeenCalledWith(2.4375, 6500);
-		expect(preparationControl.setLightingTimeFn).toHaveBeenCalledTimes(1);
+		expect(preparationControl.setLightingTimeFn).toHaveBeenCalledExactlyOnceWith(2.4375, 0);
 		expect(preparationControl.initialPresenterFn).toHaveBeenCalledWith(latest);
 		await Effect.runPromise(runtime.closeFx);
 	});
@@ -208,7 +358,7 @@ describe("main scene ownership", () => {
 				const interrupted = yield* Effect.forkChild(Fiber.interrupt(closer));
 				const joined = yield* Effect.forkChild(runtime.closeFx);
 				yield* Effect.yieldNow;
-				expect(state.closed).toEqual(teardownOrder.slice(0, 5));
+				expect(state.closed).toEqual(teardownOrder.slice(0, 6));
 				expect(closer.pollUnsafe()).toBeUndefined();
 				expect(joined.pollUnsafe()).toBeUndefined();
 				yield* Deferred.succeed(release, undefined);
@@ -287,6 +437,7 @@ describe("main scene ownership", () => {
 		const result = await Effect.runPromiseExit(createFx());
 		expect(Exit.isFailure(result)).toBe(true);
 		expect(state.closed).toEqual([
+			"board-view",
 			"feedback",
 			"animator",
 			"driver",
@@ -314,7 +465,8 @@ describe("main scene ownership", () => {
 		expect(state.closed).toEqual([
 			"submission",
 			"transitions",
-			...teardownOrder.slice(6),
+			"board-view",
+			...teardownOrder.slice(7),
 		]);
 		state.failAt = "";
 		state.closed = [];

@@ -1,40 +1,20 @@
 import { Effect } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
-import { type Game } from "~/installed-game/type/Game";
-import { type GameSession } from "~/game-session/type/GameSession";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 type CloseListener = () => Promise<void>;
 
-const sessions: GameSession[] = [];
-
 export const createResource = async (
 	packageId: string,
 	saveError?: Error,
 ): Promise<InstalledGameEngineResource> => {
-	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testGameDirectoryConfig),
-		tickIntervalMs: 60_000,
-		save: {
-			intervalMs: 60_000,
-			writeFx: () => (saveError === undefined ? Effect.void : Effect.fail(saveError)),
-		},
-	});
-	sessions.push(session);
-	const game = {
-		diagnosticSessionId: crypto.randomUUID(),
-		...session,
-		config: prepareGameConfigFn(testGameDirectoryConfig),
-		resources: [],
-		getResourceUrlFn: (id: string) => id,
-		manualSaveFx: Effect.void,
-		listSavesFx: Effect.succeed([]),
-		prepareRestoreFx: () => Effect.succeed(Effect.void),
+	const { game } = createInstalledGameFixture({
+		disposeFx: saveError === undefined ? Effect.void : Effect.fail(saveError),
+		disposeWithoutSaveFx: Effect.void,
 		directory: {
 			packageId,
 			contentHash: `content:${packageId}`,
@@ -47,7 +27,7 @@ export const createResource = async (
 		saveKey: {
 			packageId,
 		},
-	} satisfies Game;
+	});
 	return Effect.runSync(createGameEngineResourceFx(game));
 };
 
@@ -106,6 +86,5 @@ beforeEach(() => {
 afterEach(async () => {
 	vi.useRealTimers();
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
-	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
 	vi.restoreAllMocks();
 });

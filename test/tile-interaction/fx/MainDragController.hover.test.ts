@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -20,19 +19,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		...item,
 
 		running: false,
-		primaryAction: {
-			kind: "enqueue-default-line",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:default",
-			}),
-			canEnqueue: true,
-			queue: {
-				available: true,
-				capacity: 3,
-				used: 1,
-			},
-		},
+		shortcutAvailable: true,
 	} satisfies TileActorItem;
 	mounted.setItem(direct);
 	mounted.setOccupant(direct);
@@ -93,10 +80,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	mounted.setItem({
 		...normal,
 		running: true,
-		primaryAction: {
-			...normal.primaryAction,
-			canEnqueue: false,
-		},
+		shortcutAvailable: false,
 	});
 	mounted.keyboardTarget.emit(ctrl);
 	expect(hoverKindFn()).toBe("wait");
@@ -113,10 +97,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	expect(hoverKindFn()).toBe("queue");
 	mounted.setItem({
 		...normal,
-		primaryAction: {
-			...normal.primaryAction,
-			canEnqueue: false,
-		},
+		shortcutAvailable: false,
 	});
 	Effect.runSync(mounted.controller.refreshHoverFx);
 	expect(hoverKindFn()).toBe("grab");
@@ -153,10 +134,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	mounted.stage.emit("pointerup", pointer(10, 20));
 	mounted.setItem({
 		...direct,
-		primaryAction: {
-			...direct.primaryAction,
-			canEnqueue: false,
-		},
+		shortcutAvailable: false,
 	});
 	Effect.runSync(mounted.controller.refreshHoverFx);
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(

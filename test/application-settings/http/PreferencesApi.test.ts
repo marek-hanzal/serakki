@@ -39,6 +39,8 @@ it("retires all departed preference reads before the next write acquires backend
 				writeFx: () => Effect.void,
 			},
 			gameOnboardingPreferences: {
+				readWriteRevisionFn: () => 0,
+				acknowledgeIfUnchangedFx: () => Effect.void,
 				readFx: Effect.suspend(() =>
 					tutorialSnapshotReady
 						? Effect.succeed(writes.at(-1) === "tutorial:true")
@@ -168,4 +170,45 @@ it("retires all departed preference reads before the next write acquires backend
 			app.backend.clients.closeFn();
 		}
 	}
+});
+
+it("does not overwrite an explicit tutorial reset with an older automatic acknowledgement", async () => {
+	const writes: boolean[] = [];
+	const release = Promise.withResolvers<void>();
+	const entered = Promise.withResolvers<void>();
+	const app = createDataApiTestFn({
+		gameOnboardingPreferences: {
+			readFx: Effect.succeed(false),
+			writeFx: (seen) =>
+				Effect.sync(() => {
+					writes.push(seen);
+				}),
+			readWriteRevisionFn: () => 0,
+			acknowledgeIfUnchangedFx: () => Effect.void,
+		},
+	});
+	const tutorial = await Effect.runPromise(
+		createHttpGameOnboardingPreferencesFx({
+			baseUrl: "http://localhost/api",
+			readyFx: Effect.void,
+			subscribeSessionReplacedFn: () => () => undefined,
+			fetchFn: async (input, init) => {
+				entered.resolve();
+				await release.promise;
+				return app.fetch(new Request(input, init));
+			},
+		}),
+	);
+	const revision = tutorial.readWriteRevisionFn();
+	const reset = Effect.runPromise(tutorial.writeFx(false));
+	await entered.promise;
+	const automatic = Effect.runPromise(tutorial.acknowledgeIfUnchangedFx(revision));
+	release.resolve();
+	await Promise.all([
+		reset,
+		automatic,
+	]);
+	expect(writes).toEqual([
+		false,
+	]);
 });

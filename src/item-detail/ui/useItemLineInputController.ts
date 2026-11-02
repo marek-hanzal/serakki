@@ -6,9 +6,8 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
-import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
-import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineInputController {
@@ -38,24 +37,20 @@ export const useItemLineInputController = ({
 		() =>
 			Atom.fn(
 				(
-					props: autofillLineInputFx.Props & {
-						readonly action: "autofill" | "withdraw";
-					},
+					request: Extract<
+						GameWorkerProtocolSchema.Operation,
+						{
+							op: "input.autofill" | "input.withdraw";
+						}
+					>,
 				) =>
-					game.runFx(
-						Effect.gen(function* () {
-							if (!(yield* readItemLineControlEnabledFx(props))) return;
-							if (props.action === "autofill") yield* autofillLineInputFx(props);
-							else
-								yield* withdrawLineInputFx({
-									...props,
-									amount: "one",
-								});
-						}),
-					),
+					requestGameWorkerFx({
+						game,
+						request,
+					}).pipe(Effect.uninterruptible),
 			),
 		[
-			game.committedTransitionAtom,
+			game.sessionId,
 			ownerItemId,
 			executionUid,
 		],
@@ -94,12 +89,26 @@ export const useItemLineInputController = ({
 			)
 				return;
 			if (registry.get(commandAtom).waiting) return;
-			activateFn({
+			const payload = {
+				origin: intent.origin,
 				ownerItemId,
 				executionUid,
 				inputIndex,
-				action,
-			});
+			};
+			activateFn(
+				action === "autofill"
+					? {
+							op: "input.autofill",
+							payload,
+						}
+					: {
+							op: "input.withdraw",
+							payload: {
+								...payload,
+								amount: "one",
+							},
+						},
+			);
 		},
 		pending: result.waiting,
 	};

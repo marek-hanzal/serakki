@@ -26,9 +26,12 @@ describe("dropItemFx / interaction identity", () => {
 					location: occupiedLocation,
 				});
 				const outcome = yield* dropItemFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: sourceLocation,
+					},
 					target: {
 						kind: "slot",
 						location: occupiedLocation,

@@ -13,7 +13,7 @@ import {
 	enterInventoryFx,
 	removeInventoryItemFx,
 } from "~test/space/support/inventoryTestConfig";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
@@ -78,12 +78,12 @@ describe("Inventory settlement", () => {
 				yield* enqueueDefaultLineFx({
 					ownerItemId: worker.id,
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				const working = yield* readRuntimeFx();
 				const removed = yield* removeInventoryItemFx("first");
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,
 				});
 				return {
@@ -168,7 +168,7 @@ describe("Inventory settlement", () => {
 		};
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return yield* readRuntimeFx();

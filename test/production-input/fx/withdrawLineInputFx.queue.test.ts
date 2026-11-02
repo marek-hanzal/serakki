@@ -10,7 +10,7 @@ import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
@@ -77,7 +77,7 @@ describe("line input withdrawal queue contract", () => {
 					amount: "one",
 				});
 				const after = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				return {
@@ -164,7 +164,7 @@ describe("line input withdrawal queue contract", () => {
 					location: sourceLocation(1),
 				});
 				expect(yield* autofillLineInputFx(target)).toBe(1);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
 				});
 				for (let index = 2; index <= 3; index++) {
@@ -176,7 +176,7 @@ describe("line input withdrawal queue contract", () => {
 				}
 				if (admission === "queue") {
 					yield* enqueueLineFx(target);
-					yield* runTickRuntimeByFx({
+					yield* advanceRuntimeElapsedFx({
 						elapsedMs: 100,
 					});
 				} else expect(yield* autofillLineInputFx(target)).toBe(2);
@@ -187,7 +187,7 @@ describe("line input withdrawal queue contract", () => {
 				});
 				const after = yield* readRuntimeFx();
 				const withdrawal = yield* (yield* CommittedTransitionsFx).read;
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
 				});
 				return {

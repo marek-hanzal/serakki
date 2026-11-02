@@ -99,8 +99,11 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 				const before = yield* readRuntimeFx();
 				const attempt = yield* Effect.result(
 					removeCheatItemFx({
-						itemId: owner.id,
-						revision: owner.revision,
+						kind: "exact",
+						item: {
+							itemId: owner.id,
+							revision: owner.revision,
+						},
 					}),
 				);
 				const after = yield* readRuntimeFx();
@@ -142,8 +145,11 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 					enabled: true,
 				});
 				const removed = yield* removeCheatItemFx({
-					itemId: owner.id,
-					revision: owner.revision,
+					kind: "exact",
+					item: {
+						itemId: owner.id,
+						revision: owner.revision,
+					},
 				});
 				const transition = yield* (yield* CommittedTransitionsFx).read;
 				const runtime = yield* readRuntimeFx();
@@ -220,14 +226,20 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 					[
 						Effect.result(
 							removeCheatItemFx({
-								itemId: item.id,
-								revision: item.revision,
+								kind: "exact",
+								item: {
+									itemId: item.id,
+									revision: item.revision,
+								},
 							}),
 						),
 						Effect.result(
 							removeCheatItemFx({
-								itemId: item.id,
-								revision: item.revision,
+								kind: "exact",
+								item: {
+									itemId: item.id,
+									revision: item.revision,
+								},
 							}),
 						),
 					],
@@ -312,8 +324,11 @@ it("keeps the owner and every buffered input when one released item cannot be pl
 			const before = yield* readRuntimeFx();
 			const attempt = yield* Effect.result(
 				removeCheatItemFx({
-					itemId: owner.id,
-					revision: owner.revision,
+					kind: "exact",
+					item: {
+						itemId: owner.id,
+						revision: owner.revision,
+					},
 				}),
 			);
 			const after = yield* readRuntimeFx();

@@ -13,15 +13,15 @@ type RuntimeAdvanceFx = Effect.Effect<
 >;
 
 interface TickFxService {
-	/** Advances due simulation work and returns milliseconds until the next wake. */
+	/** Advances at most one due fixed step and returns milliseconds until the next wake. */
 	readonly advanceRuntime: RuntimeAdvanceFx;
-	/** Discards elapsed simulation-clock time when a Studio session enters or leaves manual mode. */
+	/** Restarts the local cadence when automatic playback pauses or resumes. */
 	readonly rebaseWallClock: Effect.Effect<void, never, never>;
 	/** Observes aggregated costs at most once per second; unsubscribe releases the listener. */
 	readonly subscribePerformanceFn: (listenerFn: (sample: TickPerformance) => void) => () => void;
 }
 
-/** Owns one failure-safe, at-most-once simulation-time budget for a game session. */
+/** Owns failure-safe automatic pacing without real-time catch-up or simulation debt. */
 export class TickFx extends Context.Service<TickFx, TickFxService>()("TickFx") {
 	//
 }

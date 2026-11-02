@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
@@ -172,11 +172,11 @@ it("room destruction during first material admission discards later allocations 
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "producer",
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const settled = yield* readRuntimeFx();
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 1000,
 			});
 			return {

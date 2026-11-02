@@ -5,12 +5,10 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { readItemReactionsFx } from "~/item-detail-read/fx/readItemReactionsFx";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { GameMarkdown } from "~/game-presentation/ui/GameMarkdown";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
-import { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
@@ -26,7 +24,7 @@ const ReactionItemReference = ({ itemUid }: { readonly itemUid: string }) => {
 			data-action={`open item ${itemUid}`}
 			className="font-semibold text-accent hover:underline"
 			onClick={(event) =>
-				RendererRuntime.runSync(
+				RendererRuntime.runFork(
 					openItemDefinitionDetailFx({
 						itemUid,
 						origin: event.currentTarget,
@@ -44,7 +42,7 @@ const ReactionInputs = ({
 	candidate,
 	itemUid,
 }: {
-	readonly candidate: readItemReactionsFx.Candidate;
+	readonly candidate: useItemDetailSceneController.ReactionCandidate;
 	readonly itemUid: string;
 }) => {
 	const game = useGameEngine();
@@ -56,7 +54,7 @@ const ReactionInputs = ({
 			data-ui="ItemReactionInputs"
 		>
 			{candidate.line.input.map((input, index) => {
-				const resolution = candidate.requirements?.input[index]?.resolution;
+				const resolution = candidate.inputs.find((input) => input.inputIndex === index);
 				const content = match(input)
 					.with(
 						{
@@ -230,18 +228,12 @@ const ReactionCandidate = ({
 	candidate,
 	itemUid,
 }: {
-	readonly candidate: readItemReactionsFx.Candidate;
+	readonly candidate: useItemDetailSceneController.ReactionCandidate;
 	readonly itemUid: string;
 }) => {
 	const { translate } = useGameTranslation();
 	const { translateLineFn, translateHintFn } = useGamePackTranslation();
-	const hint =
-		candidate.requirements === undefined
-			? undefined
-			: readLineBlockingHintFn({
-					gate: candidate.requirements.availability,
-					visible: true,
-				});
+	const hint = candidate.blockingHint;
 	return (
 		<div
 			className="grid gap-2 rounded-lg border border-line bg-secondary p-4"
@@ -277,12 +269,10 @@ const ReactionCandidate = ({
 				candidate={candidate}
 				itemUid={itemUid}
 			/>
-			{candidate.requirements === undefined ? null : (
+			{candidate.requirementsMet === undefined ? null : (
 				<p className="text-sm text-muted">
 					{translate(
-						candidate.requirements.plan === undefined
-							? "Requirements missing"
-							: "Requirements met",
+						!candidate.requirementsMet ? "Requirements missing" : "Requirements met",
 					)}
 				</p>
 			)}
@@ -367,8 +357,8 @@ export const ItemDetailReaction = ({
 								<p className="text-sm text-muted">
 									{translateHintFn(
 										detail.itemUid,
-										reaction.observation.ruleSetUid,
-										reaction.observation.hint,
+										reaction.observation.hint.ruleSetUid,
+										reaction.observation.hint.hint,
 									)}
 								</p>
 							)}

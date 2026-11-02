@@ -22,6 +22,41 @@ import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 
 describe("GameLoopLayerFx", () => {
+	it("yields a real host turn between automatic wakes even when Tick requests no delay", async () => {
+		let wakes = 0;
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const hostTurn = yield* Deferred.make<void>();
+				yield* Effect.gen(function* () {
+					const loop = yield* GameLoopFx;
+					yield* Effect.promise(
+						() => new Promise<void>((resolveFn) => setTimeout(resolveFn, 0)),
+					);
+					expect(wakes).toBeLessThan(4);
+					yield* Deferred.succeed(hostTurn, undefined);
+					yield* loop.stop;
+				}).pipe(
+					Effect.provide(GameLoopLayerFx()),
+					Effect.provideService(TickFx, {
+						rebaseWallClock: Effect.void,
+						subscribePerformanceFn: () => () => undefined,
+						advanceRuntime: Effect.suspend(() => {
+							wakes++;
+							// Bound a broken busy loop so the host timer can expose the failure.
+							return wakes === 4
+								? Deferred.await(hostTurn).pipe(Effect.as(0))
+								: Effect.succeed(0);
+						}),
+					}),
+					Effect.provide(
+						GameRuntimeLayerFx({
+							config: prepareGameConfigFn(createTickFailureTestConfig()),
+						}),
+					),
+				);
+			}),
+		);
+	});
 	it.effect("manual pause discards elapsed wall time before resuming automatic Tick", () =>
 		Effect.gen(function* () {
 			const owner = yield* spawnItemFx({

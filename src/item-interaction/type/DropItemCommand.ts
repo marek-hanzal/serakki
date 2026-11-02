@@ -1,24 +1,42 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
+import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 
-/** Captured renderer intent shared by drop preview and authoritative commit dispatch. */
-export interface DropItemCommand {
-	/** Exact transient hold to release atomically with this drop, when submitted by a drag. */
-	readonly movementHoldId?: IdSchema.Type;
-	readonly sourceItemId: IdSchema.Type;
-	readonly sourceRevision: RevisionSchema.Type;
-	readonly sourceLocation: BoardLocationSchema.Type;
-	readonly target:
-		| {
-				readonly kind: "slot";
+/** Player identity intent and strict tool CAS remain distinct through preview and atomic application. */
+export type DropItemCommand =
+	| {
+			readonly kind: "semantic";
+			readonly movementHoldId?: IdSchema.Type;
+			readonly source: BoardItemReference;
+			readonly target: DropItemCommand.SemanticTarget;
+	  }
+	| {
+			readonly kind: "exact";
+			readonly movementHoldId?: IdSchema.Type;
+			readonly source: {
+				readonly itemId: IdSchema.Type;
+				readonly revision: RevisionSchema.Type;
 				readonly location: BoardLocationSchema.Type;
-				readonly occupant: {
-					readonly itemId: IdSchema.Type;
-					readonly revision: RevisionSchema.Type;
-				} | null;
-		  }
-		| {
-				readonly kind: "unsupported";
-		  };
+			};
+			readonly target: DropItemCommand.ExactTarget;
+	  };
+
+export namespace DropItemCommand {
+	export type SemanticTarget = {
+		readonly kind: "slot";
+		readonly location: BoardLocationSchema.Type;
+		readonly occupant: {
+			readonly itemId: IdSchema.Type;
+			readonly itemUid: IdSchema.Type;
+		} | null;
+	};
+	export type ExactTarget = {
+		readonly kind: "slot";
+		readonly location: BoardLocationSchema.Type;
+		readonly occupant: {
+			readonly itemId: IdSchema.Type;
+			readonly revision: RevisionSchema.Type;
+		} | null;
+	};
 }

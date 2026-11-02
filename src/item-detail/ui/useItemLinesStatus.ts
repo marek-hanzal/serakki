@@ -1,32 +1,30 @@
-import { Equal, Exit } from "effect";
-import { useCallback } from "react";
+import { useContext } from "react";
 
-import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
-import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
+import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
 
-/** Projects exact-line work from the latest committed runtime without delaying its identities. */
-export const useItemLinesStatus = (ownerItemId?: IdSchema.Type) => {
-	const game = useGameEngine();
-	const selectorFn = useCallback(
-		(runtime: RuntimeSchema.Type) => {
-			if (ownerItemId === undefined) return [];
-			const result = game.readFn(
-				readItemDetailQueueFx({
-					itemId: ownerItemId,
-					runtime,
-				}),
-			);
-			if (Exit.isFailure(result)) throw result.cause;
-			return readItemLineStatusesFn(result.value);
-		},
-		[
-			game,
-			ownerItemId,
-		],
-	);
-	return useRuntimeSelector(game, selectorFn, Equal.equals);
+/** Work identities belong to the displayed Detail, including its retained visual handoff. */
+export const useItemLinesStatus = (
+	ownerItemId?: IdSchema.Type,
+): readonly readItemLineStatusesFn.Status[] => {
+	const detail = useContext(ItemDetailProjectionContext);
+	if (detail?.target.kind !== "live" || detail.target.itemId !== ownerItemId) return [];
+	return [
+		...detail.lines.map((line) => ({
+			executionUid: line.executionUid,
+			lineUid: line.lineUid,
+			state: line.work.status,
+			queued: line.work.queuedCount,
+			jobId: line.work.jobId,
+			requestId: line.work.firstQueueRequestId,
+		})),
+		...detail.detachedJobs.map((job) => ({
+			executionUid: job.executionUid,
+			lineUid: job.lineUid,
+			state: job.status,
+			queued: 0,
+			jobId: job.jobId,
+		})),
+	];
 };

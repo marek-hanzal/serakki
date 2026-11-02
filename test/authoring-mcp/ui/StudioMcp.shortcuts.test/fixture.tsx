@@ -86,7 +86,11 @@ export const createFixtureFn = async ({
 	const readOverviewFn = vi.fn(async () => overview);
 	vi.stubGlobal("serakki", {
 		lifecycle: {
-			readTickTimeFn: async () => performance.now(),
+			readSimulationPauseFn: async () => ({
+				revision: 0,
+				paused: false,
+			}),
+			onSimulationPauseFn: () => () => undefined,
 		},
 		studio: {
 			awaitIdleFn,

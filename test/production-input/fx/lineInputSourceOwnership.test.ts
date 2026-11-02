@@ -16,7 +16,7 @@ import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const baseItem = (id: string) =>
 	({
@@ -319,7 +319,7 @@ describe("line input source ownership", () => {
 	it("lets an earlier active job win without invalidating the later upgrade request", () => {
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				return yield* readRuntimeFx();

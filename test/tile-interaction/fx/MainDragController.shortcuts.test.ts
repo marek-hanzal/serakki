@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Deferred, Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import {
 	flushMicrotasks,
 	item,
 	keyboard,
 	mountController,
-	movementHoldTestState,
+	gestureTestState,
 	pointer,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
@@ -36,7 +36,7 @@ describe("main drag controller: shortcuts", () => {
 		mounted.flushFrame();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			revision: "revision:current",
+			badgeCount: 2,
 		});
 		for (const key of [
 			"d",
@@ -90,17 +90,24 @@ describe("main drag controller: shortcuts", () => {
 		await flushMicrotasks();
 		expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
 		expect(mounted.removeDraggedItem).toHaveBeenCalledExactlyOnceWith({
-			itemId: item.id,
-			revision: "revision:current",
+			origin: {
+				kind: "board",
+				boardEpoch: 1,
+			},
+			item: {
+				itemId: item.id,
+				itemUid: item.itemUid,
+				location: item.location,
+			},
 		});
-		expect(movementHoldTestState.release).toHaveBeenCalledExactlyOnceWith(item.id);
+		expect(gestureTestState.release).toHaveBeenCalledExactlyOnceWith(item.id);
 		expect(mounted.onDrop).not.toHaveBeenCalled();
 		expect(mounted.actor.dragging).toBe(false);
 		expect(keyEvent.preventDefault).toHaveBeenCalledOnce();
 		expect(keyEvent.stopImmediatePropagation).toHaveBeenCalledOnce();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			revision: "revision:next-drag",
+			badgeCount: 3,
 		});
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(35, 20));
@@ -111,18 +118,32 @@ describe("main drag controller: shortcuts", () => {
 		expect(mounted.removeDraggedItem.mock.calls).toEqual([
 			[
 				{
-					itemId: item.id,
-					revision: "revision:current",
+					origin: {
+						kind: "board",
+						boardEpoch: 1,
+					},
+					item: {
+						itemId: item.id,
+						itemUid: item.itemUid,
+						location: item.location,
+					},
 				},
 			],
 			[
 				{
-					itemId: item.id,
-					revision: "revision:next-drag",
+					origin: {
+						kind: "board",
+						boardEpoch: 1,
+					},
+					item: {
+						itemId: item.id,
+						itemUid: item.itemUid,
+						location: item.location,
+					},
 				},
 			],
 		]);
-		expect(movementHoldTestState.release).toHaveBeenCalledTimes(2);
+		expect(gestureTestState.release).toHaveBeenCalledTimes(2);
 		expect(mounted.onDrop).not.toHaveBeenCalled();
 		expect(mounted.actor.dragging).toBe(false);
 		Effect.runSync(mounted.controller.closeFx);
@@ -158,55 +179,15 @@ describe("main drag controller: shortcuts", () => {
 		await flushMicrotasks();
 
 		expect(mounted.actor.dragging).toBe(false);
-		expect(movementHoldTestState.release).toHaveBeenCalledExactlyOnceWith(item.id);
+		expect(gestureTestState.release).toHaveBeenCalledExactlyOnceWith(item.id);
 		expect(mounted.onDrop).not.toHaveBeenCalled();
 		expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
 		Effect.runSync(mounted.controller.closeFx);
 	});
 
-	it.each([
-		"rejection-and-defect",
-	] as const)("reports the exact %s Cause of a live Cheat removal", async (kind) => {
-		const failure = new Error("Cheat removal failed");
-		const rejection = new Error("Item has active work");
-		const defect = Cause.die(failure);
-		const cause = {
-			defect,
-			mixed: Cause.combine(Cause.interrupt(12), defect),
-			"rejection-and-defect": Cause.combine(Cause.fail(rejection), defect),
-		}[kind];
-		const mounted = mountController({
-			cheatsEnabled: true,
-			removeResultFx: Effect.failCause(cause),
-		});
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-		mounted.stage.emit("globalpointermove", pointer(30, 20));
-		mounted.flushFrame();
-		mounted.keyboardTarget.emit(keyboard("Delete"));
-		await flushMicrotasks();
-
-		expect(mounted.reportCriticalFailureFn).toHaveBeenCalledExactlyOnceWith(
-			"game-presentation",
-			expect.anything(),
-		);
-		const reported = mounted.reportCriticalFailureFn.mock.calls[0]?.[1];
-		if (!Cause.isCause(reported)) throw new Error("Expected the native Effect Cause");
-		// Effect.fn adds stack annotations; retain every original reason and defect identity.
-		expect(reported.reasons.map((reason) => reason._tag)).toEqual(
-			cause.reasons.map((reason) => reason._tag),
-		);
-		expect(reported.reasons.find(Cause.isDieReason)?.defect).toBe(failure);
-		expect(reported.reasons.find(Cause.isFailReason)?.error).toBe(
-			kind === "rejection-and-defect" ? rejection : undefined,
-		);
-		Effect.runSync(mounted.controller.closeFx);
-	});
-
-	it("settles an accepted removal and joins its hold during close without reporting a late failure into a successor", async () => {
+	it("settles an accepted removal independently after close without reporting into a successor", async () => {
 		const removalGate = Effect.runSync(Deferred.make<void>());
-		const releaseGate = Effect.runSync(Deferred.make<void>());
 		const removed = vi.fn();
-		const released = vi.fn();
 		const old = mountController({
 			cheatsEnabled: true,
 			removeResultFx: Deferred.await(removalGate).pipe(
@@ -214,24 +195,20 @@ describe("main drag controller: shortcuts", () => {
 				Effect.ensuring(Effect.sync(removed)),
 			),
 		});
-		movementHoldTestState.releaseEffects.set(
-			item.id,
-			Deferred.await(releaseGate).pipe(Effect.andThen(Effect.sync(released))),
-		);
 		old.actorEvents.emit("pointerdown", pointer(10, 20));
 		old.stage.emit("globalpointermove", pointer(30, 20));
 		old.flushFrame();
 		old.keyboardTarget.emit(keyboard("Delete"));
 		await flushMicrotasks();
 		expect(old.removeDraggedItem).toHaveBeenCalledOnce();
-		expect(movementHoldTestState.release).toHaveBeenCalledExactlyOnceWith(item.id);
+		expect(gestureTestState.release).toHaveBeenCalledExactlyOnceWith(item.id);
 
 		let closed = false;
 		const closing = Effect.runPromise(old.controller.closeFx).then(() => {
 			closed = true;
 		});
 		await flushMicrotasks();
-		expect(closed).toBe(false);
+		expect(closed).toBe(true);
 		const next = mountController({
 			cheatsEnabled: true,
 		});
@@ -244,14 +221,11 @@ describe("main drag controller: shortcuts", () => {
 		expect(next.reportCriticalFailureFn).not.toHaveBeenCalled();
 		expect(next.removeDraggedItem).not.toHaveBeenCalled();
 		expect(old.onDrop).not.toHaveBeenCalled();
-		expect(released).not.toHaveBeenCalled();
 
-		Effect.runSync(Deferred.succeed(releaseGate, undefined));
 		await closing;
-		expect(released).toHaveBeenCalledOnce();
 		next.canonicalItems.set(item.id, {
 			...item,
-			revision: "revision:successor",
+			badgeCount: 4,
 		});
 		next.actorEvents.emit("pointerdown", pointer(10, 20));
 		next.stage.emit("globalpointermove", pointer(30, 20));
@@ -259,11 +233,17 @@ describe("main drag controller: shortcuts", () => {
 		next.keyboardTarget.emit(keyboard("Delete"));
 		await flushMicrotasks();
 		expect(next.removeDraggedItem).toHaveBeenCalledExactlyOnceWith({
-			itemId: item.id,
-			revision: "revision:successor",
+			origin: {
+				kind: "board",
+				boardEpoch: 1,
+			},
+			item: {
+				itemId: item.id,
+				itemUid: item.itemUid,
+				location: item.location,
+			},
 		});
 		expect(next.reportCriticalFailureFn).not.toHaveBeenCalled();
 		Effect.runSync(next.controller.closeFx);
-		expect(released).toHaveBeenCalledOnce();
 	});
 });

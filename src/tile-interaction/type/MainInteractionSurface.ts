@@ -1,8 +1,8 @@
 import type { Effect } from "effect";
 import type { Container } from "pixi.js";
 
-import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
-import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
@@ -15,7 +15,7 @@ export namespace MainInteractionSurface {
 	}
 
 	export interface TargetFacts {
-		readonly commandTarget: DropItemCommand["target"];
+		readonly commandTarget: GameWorkerProtocolSchema.InteractionDestination | null;
 		readonly occupant: TileActorItem | null;
 		readonly stableKey: string;
 		readonly target: DropTarget | null;
@@ -40,6 +40,6 @@ export interface MainInteractionSurface {
 	) => Effect.Effect<MainInteractionSurface.TargetFacts, never, never>;
 	readonly renderDropFeedbackFx: (
 		target: MainInteractionSurface.DropTarget | null,
-		kind: readDropItemPreviewFx.Result["kind"] | null,
+		kind: GameViewSchema.InteractionPreview["kind"] | null,
 	) => Effect.Effect<void, never, never>;
 }

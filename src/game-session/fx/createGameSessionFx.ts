@@ -39,7 +39,10 @@ export namespace createGameSessionFx {
 		save?: {
 			intervalMs?: number;
 			isEnabledFn?: () => boolean;
-			writeFx: (state: StateSchema.Type) => Effect.Effect<void, SaveError, never>;
+			writeFx: (
+				state: StateSchema.Type,
+				metadata: RuntimeSaveFx.Metadata,
+			) => Effect.Effect<void, SaveError, never>;
 		};
 	}
 }
@@ -145,7 +148,7 @@ const createGameSessionFatalSignalFx = Effect.fnUntraced(
 );
 
 /**
- * Creates one long-lived renderer session shared by React, Tick, save and event consumers.
+ * Creates one long-lived engine session shared by commands, Tick, save and event consumers.
  * The session owns its child runtime and scopes from bootstrap through joined disposal.
  */
 export const createGameSessionFx = Effect.fn("createGameSessionFx")(
@@ -260,10 +263,11 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 					const stopCommandsFx = Scope.close(commandScope, Exit.void);
 					const stopTransitionSubscriptionsFx = Scope.close(sessionScope, Exit.void);
 					const releaseSessionFx = Scope.close(ownerScope, Exit.void);
+					let fatalQuiescenceFiber: Fiber.Fiber<void, unknown> | null = null;
 					quiesceFatalSessionFn = () => {
 						if (fatalQuiesceStarted) return;
 						fatalQuiesceStarted = true;
-						managed.runFork(
+						fatalQuiescenceFiber = managed.runFork(
 							// Freeze and first-failure publication stay synchronous. Defer Scope
 							// closure out of the failing callback so an already-committed sibling
 							// notification can settle without reentrant listener teardown.
@@ -467,6 +471,11 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						committedTransitionAtom,
 						failStopFn,
 						getFatalErrorFn: fatalSignal.getSnapshotFn,
+						awaitFatalQuiescenceFx: Effect.suspend(() =>
+							fatalQuiescenceFiber === null
+								? Effect.void
+								: Fiber.await(fatalQuiescenceFiber).pipe(Effect.asVoid),
+						),
 						getSnapshotFn: () => committedTransitions.readUnsafeFn().runtime,
 						getTransitionSnapshotFn: committedTransitions.readUnsafeFn,
 						readFn,

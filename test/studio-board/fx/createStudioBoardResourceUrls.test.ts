@@ -7,50 +7,28 @@ import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGame
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
-import type { GameSession } from "~/game-session/type/GameSession";
+import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
 
-const state = vi.hoisted(
-	(): {
-		session: GameSession | undefined;
-		bootstrapError: Error | undefined;
-	} => ({
-		session: undefined,
-		bootstrapError: undefined,
-	}),
-);
-vi.mock("~/game-session/fx/createGameSessionFx", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~/game-session/fx/createGameSessionFx")>();
-	return {
-		createGameSessionFx: (...args: Parameters<typeof original.createGameSessionFx>) =>
-			original.createGameSessionFx(...args).pipe(
-				Effect.tap((session) =>
-					Effect.sync(() => {
-						state.session = session;
-					}),
-				),
-			),
-	};
-});
-vi.mock("~/game-start/fx/startFx", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~/game-start/fx/startFx")>();
-	return {
-		startFx: () =>
-			state.bootstrapError === undefined
-				? original.startFx()
-				: Effect.fail(state.bootstrapError),
-	};
-});
-
 const diagnostics = Effect.runSync(createTestApplicationDiagnosticsFx(() => undefined));
-const games: GameSession[] = [];
-beforeEach(() => {
-	state.session = undefined;
-	state.bootstrapError = undefined;
+const games: StudioBoardGame[] = [];
+let transportScope: Scope.Closeable;
+let transport: Effect.Success<ReturnType<typeof createGameWorkerTransportFixtureFx>>;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
 });
 afterEach(async () => {
 	for (const game of games.splice(0)) await Effect.runPromise(game.disposeWithoutSaveFx);
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
+	vi.unstubAllGlobals();
 });
 
 it.each([
@@ -105,6 +83,7 @@ it.each([
 			}).pipe(
 				Effect.provideService(ProjectResourceUrls, urls),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			),
 		);
 		games.push(game);
@@ -134,9 +113,8 @@ it.each([
 	},
 );
 
-it("rolls back the URL lease after failed Board bootstrap and retains the original failure", async () => {
-	const failure = new Error("Board bootstrap rejected");
-	state.bootstrapError = failure;
+it("rolls back the URL lease after failed host binding and retains the original failure", async () => {
+	const failure = new Error("Board host binding rejected");
 	let releases = 0;
 	let childStopped = false;
 	const urls: ProjectResourceUrls = {
@@ -145,11 +123,9 @@ it("rolls back the URL lease after failed Board bootstrap and retains the origin
 				readUrlFn: () => "test:unused",
 			}),
 			() =>
-				Effect.gen(function* () {
-					if (state.session === undefined) throw new Error("Child was never acquired");
-					childStopped = Exit.isFailure(
-						yield* Effect.exit(state.session.runFx(Effect.void)),
-					);
+				Effect.sync(() => {
+					if (transport.workers.length !== 1) throw new Error("Child was never acquired");
+					childStopped = transport.workers[0]?.terminated === true;
 					releases++;
 				}),
 		),
@@ -160,6 +136,10 @@ it("rolls back the URL lease after failed Board bootstrap and retains the origin
 		}).pipe(
 			Effect.provideService(ProjectResourceUrls, urls),
 			Effect.provideService(ApplicationDiagnostics, diagnostics),
+			Effect.provideService(RendererLifecycle, {
+				...IdleRendererLifecycle,
+				subscribeSimulationPauseFx: () => Effect.die(failure),
+			}),
 		),
 	);
 	expect(Exit.isFailure(exit)).toBe(true);
@@ -181,10 +161,8 @@ it("joins interrupted disposal until the stopped game releases its URL lease exa
 			}),
 			() =>
 				Effect.gen(function* () {
-					if (state.session === undefined) throw new Error("Child was never acquired");
-					childStopped = Exit.isFailure(
-						yield* Effect.exit(state.session.runFx(Effect.void)),
-					);
+					if (transport.workers.length !== 1) throw new Error("Child was never acquired");
+					childStopped = transport.workers[0]?.terminated === true;
 					yield* Deferred.succeed(entered, undefined);
 					yield* Deferred.await(gate);
 					releases++;
@@ -197,6 +175,7 @@ it("joins interrupted disposal until the stopped game releases its URL lease exa
 		}).pipe(
 			Effect.provideService(ProjectResourceUrls, urls),
 			Effect.provideService(ApplicationDiagnostics, diagnostics),
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 		),
 	);
 	const closing = Effect.runFork(game.disposeWithoutSaveFx);

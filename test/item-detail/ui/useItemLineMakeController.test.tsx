@@ -1,6 +1,7 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -16,22 +17,27 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => ({
 	enqueueFx: vi.fn(),
 	game: {
-		runFx: vi.fn(),
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	},
 }));
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
-vi.mock("~/production-job/fx/enqueueLineFx", () => ({
-	enqueueLineFx: state.enqueueFx,
+vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
+	requestGameWorkerFx: ({
+		request,
+	}: {
+		readonly request: GameWorkerProtocolSchema.Operation;
+	}) => {
+		if (request.op !== "production.enqueue") throw new Error("Unexpected request.");
+		return state.enqueueFx(request.payload);
+	},
 }));
 
 beforeEach(() => {
 	state.enqueueFx.mockReset().mockReturnValue(Effect.void);
 	state.game = {
-		runFx: vi.fn((effect) => effect),
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	};
 });
 const cleanups: Array<() => Promise<void>> = [];
@@ -63,6 +69,10 @@ const renderController = async (initial = base) => {
 					<ItemDetailIntentContext.Provider
 						value={{
 							canSubmitFn: () => true,
+							origin: {
+								kind: "detail",
+								watchId: 1,
+							},
 						}}
 					>
 						<Probe {...props} />
@@ -142,7 +152,7 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	const retiredFn = readFn().makeFn;
 	state.game = {
 		...state.game,
-		committedTransitionAtom: {},
+		sessionId: crypto.randomUUID(),
 	};
 	await renderFn(base);
 	await act(async () => retiredFn());
@@ -150,10 +160,14 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	await act(async () => readFn().makeFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:a",
-		}),
+		origin: {
+			kind: "detail",
+			watchId: 1,
+		},
+		selection: {
+			kind: "execution",
+			executionUid: base.executionUid,
+		},
 	});
 	const lastFn = readFn().makeFn;
 	await unmountFn();
@@ -193,10 +207,7 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	const firstSettledFn = vi.fn();
 	state.enqueueFx
 		.mockReturnValueOnce(
-			Deferred.await(first).pipe(
-				Effect.tap(() => Effect.sync(firstSettledFn)),
-				Effect.uninterruptible,
-			),
+			Deferred.await(first).pipe(Effect.tap(() => Effect.sync(firstSettledFn))),
 		)
 		.mockReturnValueOnce(Deferred.await(second));
 	const { readFn, renderFn } = await renderController();
@@ -221,10 +232,17 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	});
 	expect(readFn().pending).toBe(false);
 	expect(state.enqueueFx).toHaveBeenLastCalledWith({
+		origin: {
+			kind: "detail",
+			watchId: 1,
+		},
 		ownerItemId: "owner:a",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:b",
-		}),
+		selection: {
+			kind: "execution",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "production:b",
+			}),
+		},
 	});
 });

@@ -5,6 +5,8 @@ import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage
 import { type GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 /** One loaded game instance exclusively owned by its package route resource. */
 export interface Game extends PlayableGame {
+	/** Accepted entry owns its preference acknowledgement and durable save through close. */
+	readonly acknowledgeEntryFx: Effect.Effect<boolean, unknown>;
 	/** Identifies this exact installed session across presentation reads and command diagnostics. */
 	readonly diagnosticSessionId: string;
 	readonly manualSaveFx: Effect.Effect<void, unknown>;

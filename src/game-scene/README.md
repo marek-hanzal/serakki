@@ -1,25 +1,27 @@
 # Game Scene
 
-Game Scene owns the visible Pixi Board. The Engine publishes canonical Runtime and ordered events;
-scene code projects them, never decides gameplay. [ARCHITECTURE.md](../../wiki/_internal/engineering/architecture.md)
+Game Scene owns the visible Pixi Board. A standalone Worker publishes value-only Board views and
+bounded cosmetic hints through [`GameWorkerClient`](../game-worker/type/GameWorkerClient.ts);
+scene code renders those values, never reads Runtime or decides gameplay. [ARCHITECTURE.md](../../wiki/_internal/engineering/architecture.md)
 defines that direction.
 
 Scene, tile rendering, and pointer owners capture their acquisition Effect context
 for native callbacks. They do not import the desktop `RendererRuntime`; desktop
 and website callers supply their own execution root. The website uses the exact
-scene and canonical session with local artwork and no save capability. Desktop
+scene and Worker client with local artwork and no save capability. Desktop
 Item Detail, menu, audio and cheat bindings remain in their application owners.
 
 `createMainRuntimeFx` provides the exact scene-local [`DemandFrameLoop`](../tile-rendering/service/DemandFrameLoop.ts), [`AnimationDriver`](../tile-rendering/service/AnimationDriver.ts), [`ActorAnimator`](../tile-rendering/service/ActorAnimator.ts), [`MainActorStore`](../tile-rendering/service/MainActorStore.ts), [`MainSurface`](service/MainSurface.ts) and [`PresentationRuntime`](service/PresentationRuntime.ts) during lower-owner acquisition. Native callbacks retain that acquisition Context. These services are neither process singletons nor a second gameplay store. Game, host, textures, gesture policy and callback ports stay explicit.
 
 The scene owns one disposal Scope and an explicitly ordered cleanup list. An acquired owner is registered before interruption can escape; retained actors and their animator close before their parent surface even though they were acquired earlier. Every cleanup is attempted in dependency order, retaining its exact Cause together with any earlier acquisition or cleanup failure. Concurrent closes join one masked disposal, including cleanup after failed initialization. The native application separately owns its admitted frame and DOM resources, so partial initialization also retires them. Destruction before native initialization succeeds is best effort and cannot replace the original initialization failure. Late callbacks cannot restart a closed scene. TextureStore and gameplay interaction admission remain caller-owned across canvas remounts and are never closed by this scene Scope.
 
-Scene retirement closes drop admission before joining ordered cleanup. A release still waiting for
-its movement hold cannot submit into the Game afterward. The drop owner calls its captured Game
-through the native Effect command; command failures retain their complete Cause and reach that
-Game before hold cleanup or presentation. Scene closure retires UI settlement, while accepted
-commands still finish and report against their original Game. Hold cleanup joins acquisition and
-releases once.
+Scene retirement closes drop admission before joining ordered cleanup. A pointer drag maps to one
+input-independent interaction ID. The Worker owns its exact source and movement hold; the scene owns
+pointer pixels and optimistic choreography. Drop sends its final semantic target explicitly and
+settles after the client applies the command's publication barrier. Closing the scene retires UI
+settlement and cancels its current interaction; an already accepted command still finishes against
+its original session. Finite command failures and fatal session failures belong to the client,
+while renderer cleanup retains its complete local Effect Cause.
 
 Mounted Board acquisition belongs to one renderer-supervised Scope and is interrupted
 on surface retirement. Native Pixi initialization cannot be cancelled, so its owner
@@ -27,6 +29,10 @@ joins settlement before rollback can destroy late allocations. The Game provider
 interaction and textures have their own supervised mount lifetime, with one microtask
 of retirement grace for development remounts; process disposal joins their cleanup
 without admitting a new command into the closing renderer.
+
+After the first Board view and native scene are ready, the scene activates its prepared
+Worker session before releasing route and Board pause reasons. It checks retirement again
+after activation and each pause reply before dispatching the next operation.
 
 Installed-player Boards opt into a one-shot reveal. The scene holds its canvas invisible until an owned after-render callback sees all current artwork ready, then waits for the active route snapshot to finish and fades the live canvas into view. The scene Scope owns the frame callback, transition wait and native animation; retirement cancels them together. Camera geometry, command admission and gameplay time are unchanged. Studio and practice Boards do not opt into this reveal.
 
@@ -42,7 +48,7 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 
 | Concern | Public owner |
 | --- | --- |
-| Acquisition, teardown, transition subscription | [createMainRuntimeFx.ts](fx/createMainRuntimeFx.ts) |
+| Acquisition, teardown, Board subscription and activation | [createMainRuntimeFx.ts](fx/createMainRuntimeFx.ts) |
 | Board geometry, layers, mask and canonical hit testing | [createMainSurfaceFx.ts](fx/createMainSurfaceFx.ts) |
 | Current-space actor identity and visual reconciliation | [createMainReconcilerFx.ts](fx/createMainReconcilerFx.ts) |
 | Space navigation and explicit reset native image transition and admission | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
@@ -50,7 +56,9 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 | Playable-shell cursor and native suppression across Board and overlays | [useGameCursor.ts](ui/useGameCursor.ts), [createGameCursorFx.ts](fx/createGameCursorFx.ts) |
 | Built-in cursor artwork and hotspot shared with Studio preview | [BuiltinGameCursors.ts](constant/BuiltinGameCursors.ts) |
 | Camera fit, pan, zoom, WASD and edge navigation | [createBoardCameraFx.ts](fx/createBoardCameraFx.ts) |
-| Semantic visible actors | [readTileActorsFx.ts](../tile-presentation/fx/readTileActorsFx.ts) |
+| Semantic Board projection in the Worker | [readGameBoardViewFx.ts](../game-view/fx/readGameBoardViewFx.ts) |
+| Host media hydration from compact actor values | [readTileActorFromViewFx.ts](../tile-presentation/fx/readTileActorFromViewFx.ts) |
+| Pinned publication time and Board environment | [GameSceneFrame.ts](type/GameSceneFrame.ts), [readBoardAtmosphereFn.ts](fn/readBoardAtmosphereFn.ts) |
 | Committed-time ambient light and physical source/caster selection | [createBoardLightingFx.ts](fx/createBoardLightingFx.ts), [readAtmosphereLightingFn.ts](../atmosphere/fn/readAtmosphereLightingFn.ts) |
 | Board radiance, merged shadow coverage and GPU lifetime | [createLightFieldFx.ts](../tile-rendering/fx/createLightFieldFx.ts) |
 | Direct light sampling, common display response and shadow pose | [readPointLightingFn.ts](../lighting/fn/readPointLightingFn.ts), [readLightColorFn.ts](../lighting/fn/readLightColorFn.ts), [readShadowPoseFn.ts](../lighting/fn/readShadowPoseFn.ts) |
@@ -68,7 +76,13 @@ authored Material or Engine state.
 
 ## Flow
 
-- An ordinary commit updates canonical actor identities and presentation requests. The reconciler
+- Acquisition observes the Board before initializing Pixi. Once the scene is ready, it clears its
+  route/Board pause reasons and activates a prepared session. Releasing its exact observation
+  pauses an unmounted Board. Control status never supplies the time of a rendered frame:
+  [`readGameSceneFrameFn`](fn/readGameSceneFrameFn.ts) pins Board, world time, simulation step and
+  hints from one applied publication. Continued publications grant lighting only the difference
+  in committed simulation steps × 100 ms; hydration/reset establishes a new baseline.
+- An ordinary publication updates canonical actor identities and presentation requests. The reconciler
   requests pop on arrival, fade and shrink on departure, crossfade for different identities
   replacing one another in a slot, or travel toward a live target. Artwork
   replacement waits for a complete texture and then
@@ -79,7 +93,7 @@ authored Material or Engine state.
   physical face or actor; retained and loading faces still receive resize and palette updates.
   Texture readiness, animated pose and alpha keep their existing owners.
 - Item `progress: "hidden"` omits Board progress from the actor projection; `"default"` shows it. Item Detail keeps its own progress and timer presentation.
-- Committed `item:spawned` and `item:placed` facts give new Board items a visible origin when that
+- Bounded `placement-origin` hints give new Board items a visible origin when that
   origin has a live actor in the same Space at commit admission. They pop while moving away from
   its captured pose, fly to their live destination, then settle, even when that commit removes
   the origin. If the origin leaves the Board in that commit, an output in its
@@ -90,7 +104,7 @@ authored Material or Engine state.
   A same-slot replacement without
   that birth relationship also crossfades. Newly
   admitted outbound deliveries pull their existing Board actor toward
-  the live input owner, using the exact previous and final Runtime identities. A changed canonical
+  the live input owner, using the last displayed actors and current projected delivery identities. A changed canonical
   delivery generation replaces that same actor's flight from its visible pose, including a return
   after the input owner disappears. Landing before canonical settlement keeps the exact actor
   available for that retarget; returning to the Board transfers its existing physical actor back
@@ -100,7 +114,7 @@ authored Material or Engine state.
   A surviving actor then travels to its canonical relocation cell. Each source retains its active
   contact and at most the newest queued contact. Faster commits replace older queued destinations
   and immediately release their stale targets; completed contacts are removed rather than archived.
-  Move contacts within one commit precede newly admitted delivery departures. An outgoing actor
+  `move-contact` hints precede newly observed delivery departures. An outgoing actor
   waits only for earlier incoming contacts, so a later contact cannot form a visual dependency cycle.
   Both Move and delivery contacts retain their exact visible target until arrival when needed;
   canonical retargeting or coalescing releases the obsolete dependency instead of waiting for it.
@@ -115,30 +129,31 @@ authored Material or Engine state.
   Scene close uses the same retirement boundary before disposing its other owners.
 - Space navigation and explicit reset use one native same-document View Transition with a roughly 200 ms crossfade.
   The browser retains outgoing pixels. Its update callback replaces the single live Board from
-  the latest committed snapshot and fits the camera immediately. Cold artwork settles before
+  the latest applied Board view and fits the camera immediately. Cold artwork settles before
   the exact demand frame owner flushes synchronously; waiting for rAF here would deadlock against
   native rendering suppression. There is no retained outgoing actor set or Board animation clock.
   A routed transition already owning the document, a hidden document or unavailable native support
   uses the same replacement without starting another animation. Native skips still join update
   settlement. Close skips animation and invalidates callbacks without waiting for a frame.
-- The shared [Game Shell notice](../game-shell/ui/SpaceTransitionNotice.tsx) explains committed destruction of the viewed room and surviving current-instance rebuilds. It names the actual final destination, clears on later navigation and expires without blocking gameplay. It observes only live committed transitions, ignoring replay and offscreen work; no notification history is persisted. Board transitions, admission and Item Detail retirement retain their existing owners.
-- Tick and jobs continue in the Engine while a Board is hidden. Their completed results are
-  projected from the latest snapshot when shown; hidden feedback is not replayed. Commits received
-  during native animation coalesce; a new Space navigation or reset gets a subsequent transition, while
-  same-Board changes hydrate when the current transition settles. Drop replay refreshes only the
-  applied receipt, leaving unseen reset events to ordered commit delivery.
-- Interaction is blocked until the Board has settled. Pointer drag, target preview, camera
-  gestures and exact drop commands retain their own owners and remain available during ordinary
-  item feedback. A pending drop is keyed by its exact generation; late results cannot claim a
-  different actor. A travel request blocks grabbing its actor even while artwork is loading.
-  Dragged items keep their live pose through canonical updates.
-  An actual drag acquires an engine movement hold and joins acquisition during cancellation,
-  drop and teardown. Incoming Move contacts still target the held item's canonical cell;
-  Replace and removal retire the held identity and end the gesture
-  even when contact presentation temporarily retains the departing actor.
-  The hold owner reports acquisition failure once with its exact Cause; gesture and drop
-  consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition
-  and owns release failures without reporting the acquisition again.
+- The shared [Game Shell notice](../game-shell/ui/SpaceTransitionNotice.tsx) explains committed destruction of the viewed room and surviving current-instance rebuilds. It names the actual final destination, clears on later navigation and expires without blocking gameplay. Replay and offscreen work produce no notice, and no notification history is persisted. Board transitions, admission and Item Detail retirement retain their existing owners.
+- During native animation, publications coalesce to the newest Board. A changed `boardEpoch`
+  starts a subsequent transition; a continued publication of the same epoch hydrates after the
+  current transition settles. A presentation reset immediately rebases cosmetic choreography.
+  Missing or overflowed hints never change essential actor/delivery state and are never replayed.
+- Interaction is blocked until the Board has settled. Pointer drag, camera gestures and exact
+  pending-drop generations keep their local owners during ordinary Item feedback. A travel
+  request blocks grabbing its actor even while artwork loads. Dragged items keep their visible
+  pose through canonical updates.
+  Threshold crossing maps this UI gesture to `interaction.start`; changed semantic destinations
+  use the coalesced `interaction-target` control, with null clearing the current destination.
+  The matching interaction ID and target revision supply preview and candidate Item IDs.
+  Release at a destination sends active `interaction.execute` with the final target, without
+  waiting for preview. Release without a destination, cancellation and teardown send
+  `interaction.cancel`. Other input methods may use the same domain contract or direct execution.
+  The Worker captures source ID, definition UID and cell; it retains no gesture or Board epoch.
+  Replacement, removal, movement or a changed definition invalidates the pending operation;
+  Counter, progress and material changes do not rewrite its intent.
+  No hold token, gameplay matcher, local preview evaluator or Runtime crosses into this owner.
 
 During an active Atmosphere handoff, ordinary committed updates coalesce to one latest endpoint. Ordinary interpolation uses 100 ms. An explicit clock assignment immediately retargets from the displayed appearance through a 300 ms handoff; later ordinary receipts do not restart it. These bounded presentation handoffs never delay or change canonical environment selection.
 
@@ -154,10 +169,10 @@ rectangle, and panning/zooming transforms the mask with its Board. Canonical
 pixels never decide whether a cell exists. [`readTileLightingFx`](../lighting/fx/readTileLightingFx.ts)
 rejects excluded coordinates with `LightingLocationError`. A hole is no wall: light may still
 reach an enabled region across it.
-[`readSpaceAtmosphereFn`](../atmosphere/fn/readSpaceAtmosphereFn.ts) resolves the Space default or canonical Space override.
+[`readBoardAtmosphereFn`](fn/readBoardAtmosphereFn.ts) hydrates the Worker-selected Atmosphere UID from the exact immutable config catalog. The Board environment `assignmentRevision` preserves the local blend source identity across unchanged publications; changed assignments retarget the bounded handoff.
 [`sampleAtmosphereEnvironmentFn`](../atmosphere/fn/sampleAtmosphereEnvironmentFn.ts) samples both cycle and explicit transition fronts at a Board-relative physical point; independent ground/Item ambient, saturation and environment exposure share that sample.
 [`createBoardLightingFx`](fx/createBoardLightingFx.ts) interpolates committed clock and transition progress for at most 100 ms, never extrapolating. It refreshes aspect-dependent samples before rendering a resized Board, including while paused. One 66×33 half-float atmosphere texture holds adjacent 33×33 planes for ground energy/exposure and spatial saturation, shadow-fill capacity and Atmosphere bloom intensity. A grading-only change invalidates that shared upload. Camera movement cannot move the front.
-Ready artwork uses the same ambient sample through [createArtworkLightingFx](../tile-rendering/fx/createArtworkLightingFx.ts), preserving original alpha. [readTileActorVisualFx](../tile-presentation/fx/readTileActorVisualFx.ts) selects the first active authored Material alternative for the exact live subject over the committed Runtime (base Material for definition/reference reads), then resolves its Material UID against the exact admitted config and its versioned Artwork resources; missing Material is an explicit failure, never a raw-asset fallback.
+Ready artwork uses the same ambient sample through [createArtworkLightingFx](../tile-rendering/fx/createArtworkLightingFx.ts), preserving original alpha. The Worker selects the conditional Material UID. [readTileActorFromViewFx](../tile-presentation/fx/readTileActorFromViewFx.ts) resolves that UID and static Item presentation from the exact admitted catalog and versioned resources. It evaluates no gameplay condition; missing Material is an explicit failure.
 
 [ArtworkMaterial](../artwork-material/type/ArtworkMaterial.ts) carries the immutable definition plus resolved base/normal/roughness/metallic/specular/emissive/glow media capabilities. [TextureStore](../tile-rendering/fx/createTextureStoreFx.ts) leases the selected bundle, rather than associating a material with its albedo. Two definitions can share base Artwork and differ in maps or factors. A face publishes all textures atomically; replacement faces and late loads keep their own generation and leases. Map versions and definition identity participate in face equality. The normal convention is +X right, +Y up, +Z toward the viewer. Full original-image coordinates survive atlas trimming and face rotation; base alpha owns the silhouette.
 
@@ -230,17 +245,17 @@ Zero energy retains ambient saturation. This keeps overlapping grades independen
 order without another target or pass. Application code never walks SDK caches.
 [DEVELOPMENT.md](../../wiki/_internal/engineering/development.md) records the version-bound patch boundary.
 
-Simple mode is a presentation-only drag hint owned by [`createMainDragAssistanceFx`](../tile-interaction/fx/createMainDragAssistanceFx.ts). Targets selected by the source’s Apply selectors and targets with a matching Receive selector remain clear; unrelated items approach `lifecycleLayer.alpha = 0.5` through ActorAnimator’s independent `assistance-opacity` channel. Its 180 ms ease-in-out transition retargets from the visible alpha, independently multiplying lifecycle and drop-target fades. Unchanged targets do not restart the tween; channel cancellation retires its target receipt. Reconciliation refreshes from the new canonical source before actor updates and prepares every newborn at its intended alpha before scene publication. Actual drag admission and central retirement apply/clear the hint; each committed save-local setting change refreshes the scene through its ordinary reconciliation. Contact shadows fade to zero through the same visible assistance opacity, without another tween or geometry updates for opacity alone. Directional cast membership switches discretely at fade entry and full restoration; intermediate opacity never changes caster alpha or source energy. No matching runs in per-pixel pointer work.
+Simple mode assistance arrives as the active interaction's selector-based `candidateItemIds` and `sourceItemId`. [`createMainDragAssistanceFx`](../tile-interaction/fx/createMainDragAssistanceFx.ts) keeps the source and candidate actors clear and eases unrelated actors toward `lifecycleLayer.alpha = 0.5` through the independent 180 ms `assistance-opacity` channel. Updated projected assistance retargets from visible alpha; unchanged values do not restart the tween. Newborn actors receive their intended alpha before publication. Contact shadows use that same visible opacity; directional cast membership changes discretely at fade entry/restoration. The Worker alone evaluates Apply and Receive selectors and setting changes; pointer pixels never run matching.
 
 Before canvas acquisition, `useBoardRuntime` registers its exact scoped lifetime with `GameInteractionControl`. Parent retirement aborts and joins both pending acquisition rollback and complete scene teardown before the existing provider unloads shared textures. The registration remains live until that scope settles; a retired parent rejects new acquisition. React cleanup and renderer shutdown join the same boundary.
 
-`PlayableGameShell` retains the action's menu while the exact Game resource retires its renderer readers through `GamePresentation`. Board, Detail and cheat Spotlight read `GameMenuControl.isInteractionBlockedFn` synchronously, so closed-menu F9 also blocks new gestures/details while its action settles; a rejected lookup unblocks the same scene. Admission closes before asynchronous teardown; scene removal waits for completed retirement. The shell captures only its current canvas before scene cleanup and may retain that still behind pending controls until the prepared destination commits. It never clones UI or borrows released media URLs. Audio, cursor and playback join the same exact resource receipt, independently of accepted menu/navigation commands. Replacement Game providers remount by diagnostic session identity.
+`PlayableGameShell` retains the action's menu while the exact Game resource retires its renderer readers through `GamePresentation`. Board, Detail and cheat Spotlight read `GameMenuControl.isInteractionBlockedFn` synchronously, so closed-menu F9 also blocks new gestures/details while its action settles; a rejected lookup unblocks the same scene. Admission closes before asynchronous teardown; scene removal waits for completed retirement. The shell captures only its current canvas before scene cleanup and may retain that still behind pending controls until the prepared destination commits. It never clones UI or borrows released media URLs. Audio, cursor and playback join the same exact resource receipt, independently of accepted menu/navigation commands. Replacement Game providers remount by exact session identity.
 
 ## Interaction and lifetime
 
 `useGameCursor` binds `createGameCursorFx` to `PlayableGameShell`, independently of the Pixi canvas lifetime. One pointer-transparent 384px capture anchor contains a centered 192px artwork layer with preloaded 48px cursor images, each offset so its own hotspot stays at the pointer. The injected AtomRegistry projects the accepted CursorSizeAtom preference by scaling that artwork layer from 0.5 to 2; image-relative hotspots, shadows, crossfades and Wait rotation share that transform without reloading artwork. The capture margin covers the maximum 96px display size. Settings and persistence remain owned by application-settings; no size enters Engine state or Serapack configuration. The padding contains every admitted 0–100% hotspot, including a rotating corner hotspot sweeping the artwork diagonal, and its soft dark-plum alpha shadow during native View Transition capture. The image filter derives the shadow from ordinary Artwork transparency and shares its opacity, so authored cursor images and crossfades need no separate shadow assets. It loads application assets or the exact per-slot `cursors` Artwork through the Game’s media URL capability. The shell and its descendants permanently suppress native cursors; the active root mask also covers portals and native transition pseudo-elements.
 
-`createBoardCameraFx` alone admits the pan phase. Its canvas emits [`BoardPanEvent`](constant/BoardPanEvent.ts) after crossing the right-drag threshold and clears it on release, cancellation, blocking and teardown. The shell cursor listens only to its descendant canvas signals and projects the selected image; it does not infer gesture state from mouse buttons. The Item gesture owner emits [`ItemDragEvent`](../tile-interaction/constant/ItemDragEvent.ts) with its engine-owned drop-preview kind after actual drag admission and each changed preview. It clears that projection at release, cancellation, source removal, blocking and teardown. Accepted drop settlement releases Drag immediately. The canonical DropPresentation generation map emits `ItemDropPendingEvent` only when it becomes non-empty or empty; the cursor shows Wait only over that exact canvas until settlement or map retirement, while a new drag or pan retains priority. DOM overlays keep their own cursor. Apply/Receive, Swap and Reject select full-size symbols; Move and Ignored keep the pinch. The camera emits [`BoardEdgePanEvent`](constant/BoardEdgePanEvent.ts) from its admitted movement, clearing it at limits and every edge-navigation stop. It chooses the stronger moving axis at corners, with horizontal ties. The existing Item hover owner publishes [`ItemHoverEvent`](../tile-interaction/constant/ItemHoverEvent.ts) for the canonical Item at the pointer. Cursor selection remains independent of physical hover growth and input admission, which still wait for movement and pending-drop ownership. [`readItemHoverKindFn`](../tile-interaction/fn/readItemHoverKindFn.ts) classifies an available explicit Shift/Ctrl shortcut as Action/Fill Queue before running-job Wait; ordinary running-job hover still waits, followed by idle Default Production Action or Open/Grab. Hover and press share the same modifier-to-activation decision, including Ctrl+Shift queue precedence and Alt/Meta suppression. Keydown/keyup repaint a stationary pointer; native pointer events synchronize entry with modifiers already held, and blur clears the preview. A pressed gesture keeps its captured click intent until release; actual drag and pan retain cursor priority. Native idle cursor presentation reuses the ordinary unmodified classification. Same-actor metadata refresh republishes a changed kind; camera refresh reprojects a stationary pointer. A short press retains hover until actual drag. Admission publishes Drag before clearing hover; release refreshes canonical hover before clearing Drag. The cursor therefore crossfades directly between variants while artwork settles, without a Default interlude. Idle pointer movement also refreshes that target; exit, blocked interaction, actor departure and close clear it. Priority is right-button Pan, Item drag/preview, the current DOM surface/control, edge navigation, Item hover, then Default. The image opacity values crossfade for 75 ms without an animation scheduler or delayed input. While an authored gesture image is loading, the ready default image remains available.
+`createBoardCameraFx` alone admits the pan phase. Its canvas emits [`BoardPanEvent`](constant/BoardPanEvent.ts) after crossing the right-drag threshold and clears it on release, cancellation, blocking and teardown. The shell cursor listens only to its descendant canvas signals and projects the selected image; it does not infer gesture state from mouse buttons. The Item gesture owner emits [`ItemDragEvent`](../tile-interaction/constant/ItemDragEvent.ts) with its engine-owned drop-preview kind after actual drag admission and each changed preview. It clears that projection at release, cancellation, source removal, blocking and teardown. Accepted drop settlement releases Drag immediately. The local DropPresentation generation map emits `ItemDropPendingEvent` only when it becomes non-empty or empty; the cursor shows Wait only over that exact canvas until settlement or map retirement, while a new drag or pan retains priority. DOM overlays keep their own cursor. Apply/Receive, Swap and Reject select full-size symbols; Move and Ignored keep the pinch. The camera emits [`BoardEdgePanEvent`](constant/BoardEdgePanEvent.ts) from its admitted movement, clearing it at limits and every edge-navigation stop. It chooses the stronger moving axis at corners, with horizontal ties. The existing Item hover owner publishes [`ItemHoverEvent`](../tile-interaction/constant/ItemHoverEvent.ts) for the canonical Item at the pointer. Cursor selection remains independent of physical hover growth and input admission, which still wait for movement and pending-drop ownership. [`readItemHoverKindFn`](../tile-interaction/fn/readItemHoverKindFn.ts) classifies an available explicit Shift/Ctrl shortcut as Action/Fill Queue before running-job Wait; ordinary running-job hover still waits, followed by idle Default Production Action or Open/Grab. Hover and press share the same modifier-to-activation decision, including Ctrl+Shift queue precedence and Alt/Meta suppression. Keydown/keyup repaint a stationary pointer; native pointer events synchronize entry with modifiers already held, and blur clears the preview. A pressed gesture keeps its captured click intent until release; actual drag and pan retain cursor priority. Native idle cursor presentation reuses the ordinary unmodified classification. Same-actor metadata refresh republishes a changed kind; camera refresh reprojects a stationary pointer. A short press retains hover until actual drag. Admission publishes Drag before clearing hover; release refreshes canonical hover before clearing Drag. The cursor therefore crossfades directly between variants while artwork settles, without a Default interlude. Idle pointer movement also refreshes that target; exit, blocked interaction, actor departure and close clear it. Priority is right-button Pan, Item drag/preview, the current DOM surface/control, edge navigation, Item hover, then Default. The image opacity values crossfade for 75 ms without an animation scheduler or delayed input. While an authored gesture image is loading, the ready default image remains available.
 
 Pointer visibility uses shell viewport bounds. [GameMenuPanel](../game-menu/ui/GameMenuPanel.tsx) exposes an explicit `data-ui-portal-root` DOM boundary; [StudioSelect](../studio-control/ui/StudioSelect.tsx) binds its FloatingPortal to the nearest such ancestor through [useStudioSelectController](../studio-control/ui/useStudioSelectController.ts). The dropdown stays inside the exact shell and its cursor observer, while unrelated Studio selects retain body portals. Inside those bounds, native `elementFromPoint` selects the current DOM surface: enabled buttons/links and explicit `data-ui-cursor="pointer"` controls use Action; exact backdrop targets marked `data-ui-cursor="back"` use Back while dismissal is admitted, even if the picker’s interior is waiting. That intent never inherits into panel content; disabled controls, inert ancestors and `data-ui-cursor="not-allowed"` use the shared Blocked slot. Shared Button/LinkButton/anchor primitives publish their existing resolved CursorSemantic through typed `data-ui-cursor`. `wait` and `progress` select Wait before disabled-state fallback; inert ancestors remain blocked. Item and Menu command owners project their existing AsyncResult waiting value, while save-slot reads include their initial state. Board hover independently selects Wait from its existing live running-job projection. Primary Board activations expose their canonical per-owner admission Set through `TileItemActivationAtom`; concurrent settlement cannot clear another owner’s waiting cursor. Closed-menu F5/F9 use the existing menu action claim. Explicit `data-ui-cursor-scope="wait"` on a waiting Board surface overrides its descendant controls (including disabled inputs and canvas), after inert rejection and without changing admission. The Board’s cheat picker uses that same scope intent for search and spawning. Presentation animation alone never selects Wait. A nested control owns its own state before a parent control intent; non-interactive DOM areas mask Board hover. The scoped MutationObserver and captured scroll events refresh this projection for a stationary pointer. The dedicated Game save view stays inside its own GameShell, retaining that cursor and observation lifetime. DOM reads never decide Pixi gameplay admission. Pointer movement writes screen coordinates directly without React state or a second animation clock. The named native transition group follows the same coordinates above snapshots. Capture listeners attach before image I/O, while the child Pixi application is still initializing; camera propagation cannot starve pointer motion. Loading replays the latest pointer. A scoped lifetime cleans up all images, listeners and root mask on failed/interrupted acquisition or shell retirement. Leaving the viewport, pointer cancellation, window blur and document hiding hide the anchor; permanent shell suppression remains until shell unmount. Cursor presentation owns no gesture or command admission.
 
@@ -360,9 +375,13 @@ command. Text editing, Ctrl/Alt/Meta, key repeat and an ordinary press never adm
 Pixi hit testing and camera gestures share Tile Rendering's live client-to-canvas mapping,
 including ancestor 2D CSS rotation and scale; the canvas is borderless and scroll stays in client space.
 
-A short left click follows the exact live Item's required `trigger`, independently of its `ui`. Open shows the authored interface; Default Production uses canonical enqueue with an owner-revision guard and opens that same interface on a missing Default or expected rejection. Shift/middle click follow the trigger; Ctrl fills only Default Production. An Open trigger grants no modifier production shortcut. References bypass activation and always open UI. Accepted queue work may wait for material/Autofill; it never becomes a second click attempt or fallback. Before delayed Open, `TileItemActivationAtom` verifies the same live revision and current Board identity. Stale results retire; unexpected failures retain fail-stop semantics. Per-owner pending admission and Game lifetime remain unchanged. Right drag remains camera pan.
+A short left click follows the observed Item's required `trigger`, independently of its `ui`. Board activation, drag admission and cheat removal identify that Item by runtime ID, definition UID and cell within the observed `boardEpoch`. Counter and job changes do not retire the player's intent; a replaced, transformed or moved Item does. The Worker validates that reference at canonical admission and uses its current internal revision. Drop targets likewise identify the observed occupant and cell; a held gesture keeps its existing Worker source ownership. No canonical Item revision crosses the ordinary Board or Detail stream.
 
-Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index. Badge and Default admission probes also share one lazy [`createLineAdmissionSnapshotFx`](../production-job/fx/createLineAdmissionSnapshotFx.ts) for exact owner/line reads, outbound delivery claims and expired input roots. Active-job status shares one lazy [`createJobRunnableSnapshotFx`](../production-job/fx/createJobRunnableSnapshotFx.ts) for owner, terminal and expired held-material lookups. These contexts belong to this exact Runtime projection; live rules still read its complete contents, and input plans remain uncached. Standalone production and status calls retain ordinary authoritative reads.
+Open shows the authored interface; Default Production uses canonical enqueue and opens that same interface on a missing Default or expected rejection. Shift/middle click follow the trigger; Ctrl fills only Default Production. An Open trigger grants no modifier production shortcut. References bypass activation and always open UI. Accepted queue work may wait for material/Autofill; it never becomes a second click attempt or fallback. `TileItemActivationAtom` retains an admitted mutable request through UI unmount, while its interruptible continuation retires any delayed Open. A live continuation also verifies the same observed identity, definition, cell and captured `boardEpoch`. Stale results retire; unexpected failures retain fail-stop semantics. Per-owner pending admission and Game lifetime remain unchanged. Right drag remains camera pan.
+
+[`readGameBoardViewFx`](../game-view/fx/readGameBoardViewFx.ts) owns semantic activity, progress, badges and primary-action availability in the Worker. UI receives compact values and hydrates only static presentation/media. Shared config identity (`contentKey`) pins the same immutable definitions on both sides; no live rule, job index, admission snapshot or canonical Runtime is reconstructed in the renderer.
+
+[`readTileActorFromViewFx`](../tile-presentation/fx/readTileActorFromViewFx.ts) hydrates the Worker-selected Material. Definition-only authored previews use [`readTileActorVisualFx`](../tile-presentation/fx/readTileActorVisualFx.ts) with the definition's base Material; live conditional selection remains exclusively in [`readGameItemMaterialFx`](../game-view/fx/readGameItemMaterialFx.ts).
 
 The scene owns one actor per visible runtime identity. A transported identity receives a fresh
 Pixi actor in its destination Space. Animation requests can be replaced or cancelled without
@@ -373,10 +392,10 @@ second animation clock.
 
 ## Changing this island
 
-Likely affected: Game Shell mount/teardown, Tile Presentation actor values, Tile Rendering
+Likely affected: Game Shell mount/teardown, Game View/Worker publication values, Tile Presentation media hydration, Tile Rendering
 visuals/animation channels, Tile Interaction gestures, and focused `test/game-scene` or
 `test/tile-*` behavior.
 
 Usually not affected: Engine Tick, production outcomes, project persistence, Studio authoring,
-Graph queries and Electron IPC. Follow an Engine owner only if canonical Runtime or command
+Graph queries and Electron IPC. Follow the Game View/Worker contract for DTO changes and an Engine owner only if canonical command
 semantics change.

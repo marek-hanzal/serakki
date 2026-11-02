@@ -1,21 +1,23 @@
 import type { Effect } from "effect";
 import type * as Atom from "effect/reactivity/Atom";
-import type { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 
 export namespace ItemDetailControl {
 	export type Target =
 		| {
 				readonly kind: "runtime";
 				readonly itemId: string;
+				readonly itemUid: string;
+				readonly watchId: number;
 				readonly origin: HTMLElement | null;
 				/** Automatic following keeps the open Detail's scroll instead of realigning to Lines. */
 				readonly preserveScroll?: boolean;
 				/** Terminal facts retained for presentation, never a live gameplay owner. */
-				readonly removal?: readItemDetailRemovalFn.Snapshot;
+				readonly removedAtSequence?: number;
 		  }
 		| {
 				readonly kind: "definition";
 				readonly itemUid: string;
+				readonly watchId: number;
 				readonly origin: HTMLElement | null;
 		  };
 

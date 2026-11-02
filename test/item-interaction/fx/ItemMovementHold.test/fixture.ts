@@ -1,5 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
@@ -126,12 +127,16 @@ export const configFn = () =>
 	});
 
 export const acquireFx = (itemId: string, x: number) =>
-	holdItemMovementFx({
-		itemId,
-		location: locationFn(x),
-	}).pipe(
-		Effect.map((hold) => {
-			if (hold === null) throw new Error("Expected an admitted hold.");
-			return hold;
-		}),
-	);
+	Effect.gen(function* () {
+		const item = yield* readBoardRuntimeItemByIdFx({
+			itemId,
+			runtime: yield* readRuntimeFx(),
+		});
+		const hold = yield* holdItemMovementFx({
+			itemId,
+			itemUid: item.item.uid,
+			location: locationFn(x),
+		});
+		if (hold === null) throw new Error("Expected an admitted hold.");
+		return hold;
+	});

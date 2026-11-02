@@ -1,12 +1,13 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useState } from "react";
-import { isMatching } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
-import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
+import type { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
+import { canSubmitItemDetailLineFn } from "~/item-detail/fn/canSubmitItemDetailLineFn";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 
 export namespace useProductionDemoController {
@@ -15,13 +16,18 @@ export namespace useProductionDemoController {
 	}
 	export interface Output {
 		readonly session?: DemoGame;
-		readonly ownerItemId?: string;
+		readonly target?: Extract<
+			ItemDetailControl.Target,
+			{
+				kind: "runtime";
+			}
+		>;
 		readonly failed: boolean;
 		readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
 	}
 }
 
-/** Holds one in-memory production session; unmount disposes its command scope. */
+/** Owns one demo Worker and watched Detail; teardown closes their exact observation and host scope. */
 export const useProductionDemoController = ({
 	onStartFn,
 }: useProductionDemoController.Props): useProductionDemoController.Output => {
@@ -29,6 +35,12 @@ export const useProductionDemoController = ({
 		readonly session: DemoGame;
 		/** Closes new intent before asynchronous session cleanup retires presentation. */
 		readonly signal: AbortSignal;
+		readonly target: Extract<
+			ItemDetailControl.Target,
+			{
+				kind: "runtime";
+			}
+		>;
 	}>();
 	const session = current?.session;
 	const [failed, setFailedFn] = useState(false);
@@ -53,9 +65,54 @@ export const useProductionDemoController = ({
 							interruptible: true,
 						},
 					);
+					const board = yield* requestGameWorkerFx({
+						game: created.game,
+						request: {
+							op: "board.read",
+							payload: {},
+						},
+					});
+					const owner =
+						board.value.kind === "ready"
+							? board.value.board.actors.find(
+									(item) => item.itemUid === binding.itemUid,
+								)
+							: undefined;
+					if (owner === undefined)
+						return yield* Effect.fail(
+							new Error("Production demo owner is unavailable."),
+						);
+					const watch = yield* Effect.acquireRelease(
+						Effect.sync(() =>
+							created.game.observeDetailFn({
+								kind: "instance",
+								itemId: owner.id,
+							}),
+						),
+						(watch) => Effect.sync(watch.closeFn),
+					);
+					yield* Effect.tryPromise(() => watch.ready);
+					yield* requestGameWorkerFx({
+						game: created.game,
+						request: {
+							op: "session.activate",
+							payload: {},
+						},
+					});
+					yield* Effect.tryPromise(() => created.game.setPauseReasonFn("board", false));
+					yield* Effect.addFinalizer(() =>
+						Effect.promise(() => created.game.setPauseReasonFn("board", true)),
+					);
 					setCurrentFn({
 						session: created,
 						signal: controller.signal,
+						target: {
+							kind: "runtime",
+							itemId: owner.id,
+							itemUid: owner.itemUid,
+							watchId: watch.watchId,
+							origin: null,
+						},
 					});
 					yield* Effect.never;
 				}),
@@ -80,72 +137,73 @@ export const useProductionDemoController = ({
 	}, [
 		binding?.boardUid,
 	]);
-	const ownerItemId = session?.game
-		.getSnapshotFn()
-		.items.find((item) => item.item.uid === binding?.itemUid)?.id;
+	const target = current?.target;
 	const canSubmitFn = useCallback(
 		(props: readItemLinePresentationFx.Props) => {
-			const requestedOwnerItemId = props.ownerItemId;
 			if (
 				current === undefined ||
 				current.signal.aborted ||
-				requestedOwnerItemId !== ownerItemId
+				props.ownerItemId !== current.target.itemId
 			)
 				return false;
 			const { game } = current.session;
 			if (game.presentation.isRetiredFn() || game.getFatalErrorFn() !== null) return false;
-			const runtime = game.getSnapshotFn();
-			const owner = runtime.items.find((item) => item.id === requestedOwnerItemId);
+			const detail = game.getViewFn().view.detail;
 			if (
-				owner?.item.uid !== binding?.itemUid ||
-				owner?.location.scope !== "board" ||
-				owner.location.space !== runtime.currentSpace
+				detail?.watchId !== current.target.watchId ||
+				detail.target.kind !== "live" ||
+				detail.target.itemId !== props.ownerItemId ||
+				detail.target.itemUid !== binding?.itemUid
 			)
 				return false;
-			const presentation = game.readFn(readItemLinePresentationFx(props));
-			if (Exit.isFailure(presentation)) throw presentation.cause;
-			return presentation.value;
+			return canSubmitItemDetailLineFn({
+				detail,
+				executionUid: props.executionUid,
+				defaultOnly: props.defaultOnly,
+				jobId: props.jobId,
+			});
 		},
 		[
 			current,
-			ownerItemId,
 			binding?.itemUid,
 		],
 	);
 	useEffect(() => {
-		if (
-			binding?.startProductionUid === undefined ||
-			session === undefined ||
-			ownerItemId === undefined
-		)
-			return;
-		const executionUid = readItemLineUseUidFn({
-			type: "production",
-			uid: binding.startProductionUid,
-		});
-		return session.game.subscribeEventsFn(({ events }) => {
-			// A started job confirms the engine consumed the kit; rejected clicks cannot change the animal pose.
+		if (binding?.startProductionUid === undefined || current === undefined) return;
+		const { game } = current.session;
+		let publicationId = game.getViewFn().publicationId;
+		return game.subscribeViewFn(() => {
+			if (current.signal.aborted) return;
+			const frame = game.getViewFn();
+			if (frame.publicationId === publicationId) return;
+			publicationId = frame.publicationId;
+			if (frame.presentation === "reset") return;
+			const detail = frame.view.detail;
+			if (detail?.watchId !== current.target.watchId) return;
+			const executionUid = detail.lines.find(
+				(line) => line.productionUid === binding.startProductionUid,
+			)?.executionUid;
+			// Cosmetic starts survive a zero-duration job; reset/overflow may intentionally omit this history.
 			if (
-				events.some(
-					isMatching({
-						type: "job:started",
-						ownerItemId,
-						executionUid,
-					}),
+				executionUid !== undefined &&
+				frame.view.hints.some(
+					(hint) =>
+						hint.kind === "production-started" &&
+						hint.ownerItemId === current.target.itemId &&
+						hint.executionUid === executionUid,
 				)
 			)
 				onStartFn?.();
 		});
 	}, [
 		binding?.startProductionUid,
-		session,
-		ownerItemId,
+		current,
 		onStartFn,
 	]);
 	if (cause !== undefined) throw cause;
 	return {
 		session,
-		ownerItemId,
+		target,
 		failed,
 		canSubmitFn,
 	};

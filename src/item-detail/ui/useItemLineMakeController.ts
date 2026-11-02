@@ -1,13 +1,8 @@
-import { Effect } from "effect";
-import { RegistryContext, useAtom } from "@effect/atom-react";
-import * as Atom from "effect/reactivity/Atom";
 import { useContext, useLayoutEffect, useMemo } from "react";
 
-import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
+import { useItemProductionEnqueue } from "~/item-detail/ui/useItemProductionEnqueue";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useItemLineMakeController {
 	export interface Props {
@@ -27,27 +22,21 @@ export const useItemLineMakeController = ({
 	executionUid,
 	disabled,
 }: useItemLineMakeController.Props): useItemLineMakeController.Output => {
-	const game = useGameEngine();
-	const registry = useContext(RegistryContext);
 	const intent = useContext(ItemDetailIntentContext);
-	const commandAtom = useMemo(
-		() => Atom.fn((props: enqueueLineFx.Props) => game.runFx(enqueueLineFx(props))),
-		[
-			game.committedTransitionAtom,
-			ownerItemId,
+	const { enqueueFn, pending } = useItemProductionEnqueue({
+		ownerItemId,
+		selection: {
+			kind: "execution",
 			executionUid,
-		],
-	);
-	const [result, enqueueFn] = useAtom(commandAtom);
-	// Admission can race a Tick; typed rejection leaves the queue unchanged and shows no message.
-	Effect.runSync(readSettledAsyncResultErrorFx(result));
+		},
+	});
 	// Input retirement never changes the accepted exact-line command's settlement owner.
 	const admission = useMemo(
 		() => ({
 			active: false,
 		}),
 		[
-			commandAtom,
+			enqueueFn,
 			disabled,
 		],
 	);
@@ -69,12 +58,8 @@ export const useItemLineMakeController = ({
 				})
 			)
 				return;
-			if (registry.get(commandAtom).waiting) return;
-			enqueueFn({
-				ownerItemId,
-				executionUid,
-			});
+			enqueueFn(intent.origin);
 		},
-		pending: result.waiting,
+		pending,
 	};
 };

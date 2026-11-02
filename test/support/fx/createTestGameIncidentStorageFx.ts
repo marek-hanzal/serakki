@@ -14,19 +14,17 @@ export const createTestGameIncidentStorageFx = Effect.fn("createTestGameIncident
 	) =>
 		Effect.succeed({
 			writeFx: (incident) =>
-				Effect.sync(() => {
-					try {
-						const api = readApiFn();
-						if (api === undefined) return;
-						void api.writeFn(incident).catch((cause) => {
+				Effect.tryPromise(async () => {
+					await readApiFn()?.writeFn(incident);
+				}).pipe(
+					Effect.catch((cause) =>
+						Effect.sync(() => {
 							console.warn(
 								"Serakki could not write the latest game incident.",
 								cause,
 							);
-						});
-					} catch (cause) {
-						console.warn("Serakki could not write the latest game incident.", cause);
-					}
-				}),
+						}),
+					),
+				),
 		} satisfies GameIncidentStorage),
 );

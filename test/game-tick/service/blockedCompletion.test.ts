@@ -1,6 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { TickTestClockLayer } from "~test/game-tick/support/runTickRuntimeByFx";
+import { TickTestClockLayer } from "~test/game-tick/support/wakeTickAfterFx";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -12,7 +12,8 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import {
 	blockedCompletionOwnerId,
 	createBlockedCompletionTestConfig,
@@ -26,7 +27,7 @@ describe("blocked job completion", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareBlockedCompletionRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
 				});
 				const blocked = yield* readRuntimeFx();
@@ -40,7 +41,7 @@ describe("blocked job completion", () => {
 					});
 				}
 
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return {
@@ -126,20 +127,23 @@ describe("blocked job completion", () => {
 						uid: "line:forge:run",
 					}),
 				});
+				yield* wakeTickAfterFx({
+					elapsedMs: 100,
+				});
 				catalog.delete("completionOutput");
 				const before = yield* readRuntimeFx();
 				const attempt = yield* Effect.result(
-					runTickRuntimeByFx({
+					wakeTickAfterFx({
 						elapsedMs: 200,
 					}),
 				);
 				const afterFailure = yield* readRuntimeFx();
 				catalog.set("completionOutput", outcome);
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 0,
 				});
 				const afterNoRetry = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 100,
 				});
 				return {
@@ -160,6 +164,9 @@ describe("blocked job completion", () => {
 		});
 		expect(result.afterFailure).toEqual(result.before);
 		expect(result.afterNoRetry).toEqual(result.before);
-		expect(result.recovered.jobs[0]?.remainingMs).toBe(100);
+		expect(result.recovered.jobs).toEqual([]);
+		expect(result.recovered.items.some((item) => item.item.uid === "completionOutput")).toBe(
+			true,
+		);
 	});
 });

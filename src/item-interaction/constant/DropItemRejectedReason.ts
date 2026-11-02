@@ -1,5 +1,4 @@
 export const DropItemRejectedReason = {
-	UnsupportedTarget: "unsupported-target",
 	Occupied: "occupied",
 	Blocked: "blocked",
 	StaleSource: "stale-source",

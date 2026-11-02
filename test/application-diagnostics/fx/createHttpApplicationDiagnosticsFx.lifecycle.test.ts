@@ -1,3 +1,4 @@
+import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
 import { fromJSON } from "seroval";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -130,15 +131,27 @@ it.effect(
 					startPaused: true,
 				});
 				yield* Effect.addFinalizer(() => session.disposeWithoutSaveFx.pipe(Effect.orDie));
-				const installed = yield* installGameDiagnosticsFx({
+				const canonical = yield* createGameWorkerDiagnosticsFx({
 					config,
 					session,
+					sessionId: "http:diagnostics",
+					restored: false,
+					identity: {
+						projectId: "project:test",
+						projectRevision: 17,
+					},
+				});
+				const installed = yield* installGameDiagnosticsFx({
+					config,
+					sessionId: "http:diagnostics",
 					projectId: "project:test",
 					projectRevision: 17,
 					restored: false,
 					runRendererEffectFn: Effect.runSync,
 				}).pipe(Effect.provideService(ApplicationDiagnostics, diagnostics));
-				yield* Effect.addFinalizer(() => Effect.sync(() => installed.close("discarded")));
+				yield* Effect.addFinalizer(() =>
+					installed.closeFx("discarded", session.getTransitionSnapshotFn().sequence),
+				);
 				yield* TestClock.adjust(0);
 				expect(fetchFn).toHaveBeenCalledOnce();
 				expect(batches[0]?.records).toEqual([
@@ -161,6 +174,7 @@ it.effect(
 					});
 				expect(fetchFn).toHaveBeenCalledOnce();
 				session.failStopFn("ui", new Error("Board failure"));
+				yield* Effect.promise(() => installed.acceptFn(canonical.captureFn()));
 				yield* TestClock.adjust(0);
 				expect(fetchFn).toHaveBeenCalledTimes(2);
 				expect(batches[1]?.records).toHaveLength(diagnosticBatchRecordLimit);

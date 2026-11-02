@@ -1,49 +1,38 @@
+import { match } from "ts-pattern";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Exit, Option } from "effect";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { match } from "ts-pattern";
-
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
-
-import type { GameSession } from "~/game-session/type/GameSession";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResultSchema } from "~/studio-board/schema/BoardCommandBatchResultSchema";
-import { readBoardSnapshotTextFn } from "~/studio-board/fn/readBoardSnapshotTextFn";
-import { readRuntimeSnapshotFn } from "~/studio-board/fn/readRuntimeSnapshotFn";
-import { readRuntimeInstancesFn } from "~/studio-board/fn/readRuntimeInstancesFn";
-import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
 import { formatBoardLineStatusFn } from "~/studio-board/fn/formatBoardLineStatusFn";
-import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
-import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
-import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace runBoardCommandBatchFx {
+	export type Session = Pick<GameWorkerClient, "sessionId" | "getStatusFn" | "requestFn">;
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly session: GameSession;
+		readonly session: runBoardCommandBatchFx.Session;
 		readonly commands: BoardCommandSchema.Type["commands"];
 		readonly requestId?: string;
 		readonly writeDiagnosticRecordFx?: ApplicationDiagnostics["writeDiagnosticRecordFx"];
 		readonly readModeFn: () => StudioBoardModeSchema.Type;
-		readonly resetSessionFx: () => Effect.Effect<GameSession, unknown, never>;
+		readonly resetSessionFx: () => Effect.Effect<
+			runBoardCommandBatchFx.Session,
+			unknown,
+			never
+		>;
 		readonly setModeFx: (
 			mode: StudioBoardModeSchema.Type,
 		) => Effect.Effect<void, unknown, never>;
-		readonly captureBoardFx?: (session: GameSession) => Effect.Effect<string, unknown, never>;
+		readonly captureBoardFx?: (
+			session: runBoardCommandBatchFx.Session,
+		) => Effect.Effect<string, unknown, never>;
 	}
 }
 
@@ -60,6 +49,34 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	writeDiagnosticRecordFx,
 }: runBoardCommandBatchFx.Props) {
 	let session = initialSession;
+	const requestFx = <Operation extends GameWorkerProtocolSchema.Operation>(request: Operation) =>
+		requestGameWorkerFx({
+			game: session,
+			request,
+		});
+	const readInstanceFx = (itemId: string) =>
+		requestFx({
+			op: "studio.instances",
+			payload: {
+				itemIds: [
+					itemId,
+				],
+			},
+		}).pipe(
+			Effect.flatMap(({ value }) => {
+				const item = value.instances[0];
+				return item === undefined
+					? Effect.fail(new Error(`Item instance ${itemId} does not exist.`))
+					: Effect.succeed(item);
+			}),
+		);
+	const requireManualFx = Effect.suspend(() =>
+		readModeFn() === "manual"
+			? Effect.void
+			: Effect.fail(
+					new Error("Switch the Board to manual mode before changing simulation state."),
+				),
+	);
 	const steps: Array<BoardCommandBatchResultSchema.Type["steps"][number]> = [];
 	const screenshots: Array<{
 		id: string;
@@ -113,6 +130,11 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					},
 				}) ?? Effect.void,
 		).pipe(Effect.catchCause(() => Effect.void));
+	// An admitted tool batch owns readiness without requiring a mounted Pixi scene.
+	yield* requestFx({
+		op: "session.activate",
+		payload: {},
+	});
 	for (const [index, command] of commands.entries()) {
 		yield* recordStepFx(command, index, "started");
 		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One ordered dispatcher keeps each Board operation, typed result and human summary beside the shared stop/skip boundary.
@@ -121,12 +143,14 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			switch (command.type) {
 				case "reset":
 					session = yield* resetSessionFx();
+					yield* requestFx({
+						op: "session.activate",
+						payload: {},
+					});
 					return {
 						type: "reset" as const,
 						result: {
-							currentSpace: (yield* session.runFx(
-								RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-							)).currentSpace,
+							currentSpace: session.getStatusFn().currentSpace,
 						},
 						text: "Board reset to its authored start state.",
 					};
@@ -140,11 +164,11 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						text: `Mode: ${readModeFn()}`,
 					};
 				case "reset_space":
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before rebuilding a Space."),
-						);
-					yield* session.runFx(resetSpaceFx(command.data));
+					yield* requireManualFx;
+					yield* requestFx({
+						op: "studio.resetSpace",
+						payload: command.data,
+					});
 					return {
 						type: "reset_space" as const,
 						result: {
@@ -153,13 +177,11 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						text: `Rebuilt Space from definition ${command.data.spaceUid} to Space ${command.data.space}.`,
 					};
 				case "spawn_item": {
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before spawning an item."),
-						);
+					yield* requireManualFx;
 					const { itemUid, space, x, y } = command.data;
-					const plan = yield* session.runFx(
-						spawnCheatItemFx({
+					const created = yield* requestFx({
+						op: "cheat.spawnItem",
+						payload: {
 							itemUid,
 							exactLocation: {
 								scope: "board",
@@ -169,145 +191,139 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 									y,
 								},
 							},
-						}),
-					);
-					const created = plan.spawn[0];
-					if (created === undefined)
-						return yield* Effect.die("A successful cheat spawn created no item.");
+						},
+					});
 					return {
 						type: "spawn_item" as const,
 						result: {
-							itemId: created.id,
-							itemUid: created.item.uid,
+							itemId: created.itemId,
+							itemUid: created.itemUid,
 							location: created.location,
 						},
-						text: `Spawned item ${itemUid} [instance:${created.id}] at Space ${space} (${x}, ${y}).`,
+						text: `Spawned item ${itemUid} [instance:${created.itemId}] at Space ${space} (${x}, ${y}).`,
 					};
 				}
 				case "remove_item": {
-					if (readModeFn() !== "manual")
+					yield* requireManualFx;
+					const item = yield* readInstanceFx(command.data.itemId);
+					const result = yield* requestFx({
+						op: "cheat.removeItem",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: item.itemId,
+								revision: item.revision,
+							},
+						},
+					});
+					if (!result.removed)
 						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before removing an item."),
+							new Error(`Item instance ${item.itemId} changed before removal.`),
 						);
-					const runtime = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const item = runtime.items.find((item) => item.id === command.data.itemId);
-					if (item === undefined)
-						return yield* Effect.fail(
-							new Error(`Item instance ${command.data.itemId} does not exist.`),
-						);
-					const removed = yield* session.runFx(
-						removeCheatItemFx({
-							itemId: item.id,
-							revision: item.revision,
-						}),
-					);
 					return {
 						type: "remove_item" as const,
 						result: {
-							itemId: removed.id,
-							itemUid: removed.item.uid,
-							previousLocation: removed.location,
+							itemId: item.itemId,
+							itemUid: item.itemUid,
+							previousLocation: item.location,
 						},
-						text: `Removed item ${removed.item.uid} [instance:${removed.id}].`,
+						text: `Removed item ${item.itemUid} [instance:${item.itemId}].`,
 					};
 				}
 				case "enqueue_line": {
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before enqueuing a line."),
-						);
+					yield* requireManualFx;
 					const { ownerItemId, executionUid } = command.data;
-					const request = yield* session.runFx(
-						executionUid === undefined
-							? enqueueDefaultLineFx({
-									ownerItemId,
-								})
-							: enqueueLineFx({
-									ownerItemId,
-									executionUid,
-								}),
-					);
-					const runtime = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const coverage = yield* session
-						.runFx(
-							readLineInputAutofillCoverageFx({
-								ownerItemId,
-								executionUid: request.executionUid,
-								runtime,
-							}),
-						)
-						.pipe(Effect.option);
+					const request = yield* requestFx({
+						op: "production.enqueue",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId,
+							selection:
+								executionUid === undefined
+									? {
+											kind: "default",
+										}
+									: {
+											kind: "execution",
+											executionUid,
+										},
+						},
+					});
+					const status = yield* requestFx({
+						op: "studio.productionStatus",
+						payload: {
+							ownerItemId,
+						},
+					}).pipe(Effect.option);
+					const coverage = Option.isSome(status)
+						? status.value.value.lines.find(
+								(line) => line.executionUid === request.executionUid,
+							)?.autofill
+						: undefined;
 					const materialStatus = match(coverage)
+						.with(undefined, () => "Material coverage could not be read.")
 						.with(
 							{
-								_tag: "None",
+								complete: true,
 							},
-							() => "Material coverage could not be read.",
+							(value) =>
+								`Material coverage now: complete; ${value.selectedItemCount} Board source item(s) available for Autofill.`,
 						)
 						.with(
 							{
-								_tag: "Some",
-								value: {
-									type: "complete",
-								},
+								complete: false,
 							},
-							({ value }) =>
-								`Material coverage now: complete; ${value.plan.entry.length} Board source item(s) available for Autofill.`,
-						)
-						.with(
-							{
-								_tag: "Some",
-								value: {
-									type: "incomplete",
-								},
-							},
-							({ value }) =>
-								`Material coverage now: incomplete; ${value.plan.remainingMissingQuantity} material item(s) missing after available Autofill sources.`,
+							(value) =>
+								`Material coverage now: incomplete; ${value.missingQuantity} material item(s) missing after available Autofill sources.`,
 						)
 						.exhaustive();
 					return {
 						type: "enqueue_line" as const,
 						result: {
-							requestId: request.id,
+							requestId: request.queueRequestId,
 							ownerItemId,
 							executionUid: request.executionUid,
 						},
-						text: `Queued request ${request.id} for item instance ${ownerItemId}, line ${request.executionUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
+						text: `Queued request ${request.queueRequestId} for item instance ${ownerItemId}, line ${request.executionUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
 					};
 				}
 				case "autofill_input": {
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before filling an input."),
-						);
-					const scheduled = yield* session.runFx(autofillLineInputFx(command.data));
+					yield* requireManualFx;
+					const { scheduledItemCount } = yield* requestFx({
+						op: "input.autofill",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							...command.data,
+						},
+					});
 					return {
 						type: "autofill_input" as const,
 						result: {
 							...command.data,
-							scheduledItemCount: scheduled,
+							scheduledItemCount,
 						},
-						text: `Autofill scheduled ${scheduled} item(s) for input ${command.data.inputIndex} of line ${command.data.executionUid} on item instance ${command.data.ownerItemId}. No Job was enqueued or started; use tick to advance delivery.`,
+						text: `Autofill scheduled ${scheduledItemCount} item(s) for input ${command.data.inputIndex} of line ${command.data.executionUid} on item instance ${command.data.ownerItemId}. No Job was enqueued or started; use tick to advance delivery.`,
 					};
 				}
 				case "withdraw_input": {
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error(
-								"Switch the Board to manual mode before withdrawing an input.",
-							),
-						);
+					yield* requireManualFx;
 					const { amount = "one", ...target } = command.data;
-					const result = yield* session.runFx(
-						withdrawLineInputFx({
+					const result = yield* requestFx({
+						op: "input.withdraw",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
 							...target,
 							amount,
-						}),
-					);
+						},
+					});
 					return {
 						type: "withdraw_input" as const,
 						result: {
@@ -318,28 +334,36 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					};
 				}
 				case "clear_queue": {
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error(
-								"Switch the Board to manual mode before clearing queued work.",
-							),
-						);
-					const cleared = yield* session.runFx(clearItemJobQueueFx(command.data));
+					yield* requireManualFx;
+					const { removedQueueRequestIds: cleared } = yield* requestFx({
+						op: "production.clearQueue",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							...command.data,
+						},
+					});
 					return {
 						type: "clear_queue" as const,
 						result: {
 							ownerItemId: command.data.ownerItemId,
-							clearedRequestIds: cleared.map((request) => request.id),
+							clearedRequestIds: cleared,
 						},
-						text: `Cleared ${cleared.length} pending request(s) for item instance ${command.data.ownerItemId}${cleared.length === 0 ? "." : `: ${cleared.map((request) => request.id).join(", ")}.`} Active Jobs were not cancelled.`,
+						text: `Cleared ${cleared.length} pending request(s) for item instance ${command.data.ownerItemId}${cleared.length === 0 ? "." : `: ${cleared.join(", ")}.`} Active Jobs were not cancelled.`,
 					};
 				}
 				case "cancel_job": {
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before cancelling a Job."),
-						);
-					const cancelled = yield* session.runFx(cancelItemJobFx(command.data));
+					yield* requireManualFx;
+					const { cancelled } = yield* requestFx({
+						op: "production.cancelJob",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							...command.data,
+						},
+					});
 					return {
 						type: "cancel_job" as const,
 						result: {
@@ -352,75 +376,72 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					};
 				}
 				case "move": {
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before moving an item."),
-						);
+					yield* requireManualFx;
 					const { itemId, space, x, y } = command.data;
-					const runtime = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const source = runtime.items.find((item) => item.id === itemId);
-					if (source === undefined || source.location.scope !== "board")
+					// One pinned tool read supplies both exact revisions; Board projections carry UI identity only.
+					const {
+						value: { instances },
+					} = yield* requestFx({
+						op: "studio.instances",
+						payload: {},
+					});
+					const source = instances.find((item) => item.itemId === itemId);
+					if (source?.location.scope !== "board")
 						return yield* Effect.fail(
 							new Error(`Board item instance ${itemId} does not exist.`),
 						);
-					const location = {
-						scope: "board" as const,
-						space,
-						position: {
-							x,
-							y,
-						},
-					};
-					const claim = readGridLocationClaimAtFn({
-						claims: readGridLocationClaimsFn({
-							runtime,
-						}),
-						location,
-					});
-					const occupant =
-						claim?.kind === "occupant"
-							? runtime.items.find((item) => item.id === claim.itemId)
-							: undefined;
-					if (claim?.kind === "occupant" && occupant === undefined)
-						return yield* Effect.die("A claimed Board cell has no runtime occupant.");
-					const result = yield* session.runFx(
-						dropItemFx({
-							sourceItemId: source.id,
-							sourceRevision: source.revision,
-							sourceLocation: source.location,
+					const occupant = instances.find(
+						({ location }) =>
+							location.scope === "board" &&
+							location.space === space &&
+							location.position.x === x &&
+							location.position.y === y,
+					);
+					const result = yield* requestFx({
+						op: "interaction.execute",
+						payload: {
+							kind: "exact",
+							source: {
+								itemId: source.itemId,
+								revision: source.revision,
+								location: source.location,
+							},
 							target: {
 								kind: "slot",
-								location,
+								location: {
+									scope: "board",
+									space,
+									position: {
+										x,
+										y,
+									},
+								},
 								occupant:
 									occupant === undefined
 										? null
 										: {
-												itemId: occupant.id,
+												itemId: occupant.itemId,
 												revision: occupant.revision,
 											},
 							},
-						}),
-					);
+						},
+					});
 					if (result.kind === DropItemResultKind.Reject)
 						return yield* Effect.fail(new Error(`Move rejected: ${result.reason}.`));
 					return {
 						type: "move" as const,
-						result: result,
+						result,
 						text: `Player drop result: ${result.kind}.`,
 					};
 				}
 				case "tick":
-					if (readModeFn() !== "manual")
-						return yield* Effect.fail(
-							new Error("Switch the Board to manual mode before ticking."),
-						);
-					yield* session.runFx(
-						advanceRuntimeElapsedFx({
-							elapsedMs: command.data.elapsedMs,
-						}),
-					);
+					yield* requireManualFx;
+					yield* requestFx({
+						op: "simulation.advance",
+						payload: {
+							steps: command.data.elapsedMs / 100,
+						},
+					});
 					return {
 						type: "tick" as const,
 						result: {
@@ -430,33 +451,31 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						text: `Advanced ${command.data.elapsedMs} ms (${command.data.elapsedMs / 100} simulation steps).`,
 					};
 				case "board": {
-					const runtime = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const text = readBoardSnapshotTextFn({
-						config: project.config,
-						runtime,
-						space: command.data.space ?? runtime.currentSpace,
+					const { space, text } = yield* requestFx({
+						op: "studio.boardText",
+						payload: command.data,
 					});
 					return {
 						type: "board" as const,
 						result: {
-							space: command.data.space ?? runtime.currentSpace,
+							space,
 							text,
 						},
 						text,
 					};
 				}
 				case "line_status": {
-					const runtime = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const status = yield* session.runFx(
-						readBoardLineStatusFx({
-							ownerItemId: command.data.ownerItemId,
-							runtime,
-						}),
-					);
+					const { value } = yield* requestFx({
+						op: "studio.productionStatus",
+						payload: command.data,
+					});
+					const status = {
+						...value,
+						requests: value.requests.map(({ queueRequestId, ...request }) => ({
+							...request,
+							requestId: queueRequestId,
+						})),
+					};
 					return {
 						type: "line_status" as const,
 						result: status,
@@ -464,28 +483,38 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					};
 				}
 				case "runtime": {
-					const runtime = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const snapshot = readRuntimeSnapshotFn(runtime, command.data?.itemId);
-					if (snapshot === undefined)
+					const { value } = yield* requestFx({
+						op: "studio.inspectState",
+						payload: {
+							focus:
+								command.data?.itemId === undefined
+									? {
+											kind: "world",
+										}
+									: {
+											kind: "item",
+											itemId: command.data.itemId,
+										},
+						},
+					});
+					if (value.kind === "not-found")
 						return yield* Effect.fail(
 							new Error(`Live item instance ${command.data?.itemId} does not exist.`),
 						);
 					return {
 						type: "runtime" as const,
-						result: snapshot,
+						result: value.value,
 						text:
 							command.data?.itemId === undefined
-								? "Complete runtime snapshot is in this step’s structured result."
+								? "Complete runtime state is in this step’s structured result."
 								: `Runtime details for live item instance ${JSON.stringify(command.data.itemId)} are in this step’s structured result.`,
 					};
 				}
 				case "instances": {
-					const runtime = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const result = readRuntimeInstancesFn(runtime, command.data ?? {});
+					const { value: result } = yield* requestFx({
+						op: "studio.instances",
+						payload: command.data ?? {},
+					});
 					return {
 						type: "instances" as const,
 						result,
@@ -520,7 +549,8 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			const failure = readExactCauseFailureFn(result.cause);
 			// Only an isolated rejection has a settled step result; preserve every other Cause.
 			if (Option.isNone(failure)) return yield* Effect.failCause(result.cause);
-			const error = String(failure.value);
+			const workerError = GameWorkerErrorSchema.safeParse(failure.value);
+			const error = workerError.success ? workerError.data.message : String(failure.value);
 			steps.push({
 				id: command.id,
 				type: command.type,

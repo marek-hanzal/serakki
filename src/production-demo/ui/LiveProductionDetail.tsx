@@ -7,47 +7,65 @@ import { useProductionDemoController } from "~/production-demo/ui/useProductionD
 import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 import { useMemo } from "react";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
+import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { ItemDetailArtworkProvider } from "~/item-detail/ui/ItemDetailArtworkProvider";
 
 /** Mounts the exact production section used by Item Detail, with the same engine commands. */
-const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
+const ProductionLines = ({
+	target,
+	canSubmitFn,
+}: {
+	readonly target: Extract<
+		ItemDetailControl.Target,
+		{
+			kind: "runtime";
+		}
+	>;
+	readonly canSubmitFn: useProductionDemoController.Output["canSubmitFn"];
+}) => {
 	const { detail, stale } = useItemDetailSceneController({
-		target: {
-			kind: "runtime",
-			itemId: ownerItemId,
-			origin: null,
-		},
+		target,
 	});
+	const intent = useMemo(
+		() => ({
+			canSubmitFn,
+			origin: {
+				kind: "detail" as const,
+				watchId: target.watchId,
+			},
+		}),
+		[
+			canSubmitFn,
+			target.watchId,
+		],
+	);
 	return detail === undefined ? null : (
-		<ItemLines
-			lines={detail.lines}
-			ownerItemUid={detail.itemUid}
-			detachedJobs={detail.detachedJobs}
-			allowDefaultSelection={detail.ui === "production"}
-			disabledLineUids={detail.disabledLineUids}
-			lineRuntimeMs={detail.lineRuntimeMs}
-			lineBlockingHints={detail.lineBlockingHints}
-			materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
-			queueReadyLineUids={detail.queueReadyLineUids}
-			playReadyLineUids={detail.playReadyLineUids}
-			ownerItemId={ownerItemId}
-			disabled={stale}
-			makeDisabled={!detail.canMake}
-		/>
+		<ItemDetailIntentContext.Provider value={intent}>
+			<ItemDetailProjectionContext value={detail.projection}>
+				<ItemLines
+					lines={detail.lines}
+					ownerItemUid={detail.itemUid}
+					detachedJobs={detail.detachedJobs}
+					allowDefaultSelection={detail.ui === "production"}
+					disabledLineUids={detail.disabledLineUids}
+					lineRuntimeMs={detail.lineRuntimeMs}
+					lineBlockingHints={detail.lineBlockingHints}
+					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
+					queueReadyLineUids={detail.queueReadyLineUids}
+					playReadyLineUids={detail.playReadyLineUids}
+					ownerItemId={target.itemId}
+					disabled={stale}
+					makeDisabled={!detail.canMake}
+				/>
+			</ItemDetailProjectionContext>
+		</ItemDetailIntentContext.Provider>
 	);
 };
 
 export default function LiveProductionDetail(props: useProductionDemoController.Props) {
-	const { session, ownerItemId, failed, canSubmitFn } = useProductionDemoController(props);
-	const intent = useMemo(
-		() => ({
-			canSubmitFn,
-		}),
-		[
-			canSubmitFn,
-		],
-	);
+	const { session, target, failed, canSubmitFn } = useProductionDemoController(props);
 	const owner = websitePlayground.production?.item;
 	let content = (
 		<div
@@ -66,14 +84,15 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 				This workshop couldn’t start. Reload the page to try again.
 			</div>
 		);
-	else if (session !== undefined && ownerItemId !== undefined)
+	else if (session !== undefined && target !== undefined)
 		content = (
 			<GameEngineProvider game={session.game}>
-				<ItemDetailIntentContext.Provider value={intent}>
-					<ItemDetailArtworkProvider>
-						<ProductionLines ownerItemId={ownerItemId} />
-					</ItemDetailArtworkProvider>
-				</ItemDetailIntentContext.Provider>
+				<ItemDetailArtworkProvider>
+					<ProductionLines
+						target={target}
+						canSubmitFn={canSubmitFn}
+					/>
+				</ItemDetailArtworkProvider>
 			</GameEngineProvider>
 		);
 	return (

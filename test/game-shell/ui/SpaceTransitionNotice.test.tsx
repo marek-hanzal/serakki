@@ -2,40 +2,59 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Effect } from "effect";
-import { expect, it } from "vitest";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { TickTestClockLayer } from "~test/game-tick/support/runTickRuntimeByFx";
-import {
-	inventoryTestConfigFn,
-	inventoryStateFn,
-	enterInventoryFx,
-	removeInventoryItemFx,
-} from "~test/space/support/inventoryTestConfig";
+import { expect, it, vi } from "vitest";
+import { inventoryTestConfigFn } from "~test/space/support/inventoryTestConfig";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { SpaceTransitionNotice } from "~/game-shell/ui/SpaceTransitionNotice";
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("announces live evacuation and retained-identity reset, clears on navigation and never replays after remount", async () => {
-	const config = prepareGameConfigFn(inventoryTestConfigFn());
-	const session = await Effect.runPromise(
-		createGameSessionFx({
-			config,
-			state: inventoryStateFn(),
-			startPaused: true,
-		}).pipe(Effect.provide(TickTestClockLayer)),
-	);
+it("baselines applied receipts, expires each new notice once and clears navigation without replay after remount", async () => {
+	vi.useFakeTimers();
+	const fixture = createGameWorkerClientFixture();
 	const { game } = Effect.runSync(
 		createGameEngineResourceFx({
-			...session,
-			config,
+			...fixture.client,
+			config: prepareGameConfigFn(inventoryTestConfigFn()),
 			resources: [],
 			getResourceUrlFn: (uid) => uid,
+			disposeFx: Effect.void,
+			disposeWithoutSaveFx: Effect.void,
+			flushSaveFx: Effect.void,
 		}),
 	);
+	const publishFn = (navigationNotice: GameViewSchema.NavigationNotice | null) =>
+		fixture.publishViewFn(
+			{
+				board: {
+					boardEpoch: 1,
+					space: "home",
+					spaceUid: "home",
+					navigationNotice,
+					actors: [],
+					deliveries: [],
+					environment: {
+						atmosphereUid: null,
+						assignmentRevision: 0,
+					},
+				},
+				detail: null,
+				interaction: null,
+				hints: [],
+			},
+			"reset",
+		);
+	const receiptFn = (sequence: number): GameViewSchema.NavigationNotice => ({
+		sequence,
+		reason: "destroyed",
+		destroyedSpaceUid: "room",
+		destinationSpaceUid: "home",
+		home: true,
+	});
 	const container = document.createElement("div");
 	document.body.append(container);
 	let root = createRoot(container);
@@ -46,37 +65,35 @@ it("announces live evacuation and retained-identity reset, clears on navigation 
 			</GameEngineProvider>,
 		);
 	try {
-		// Mount after historical initialization/reset; its replay must stay silent.
-		await Effect.runPromise(game.runFx(enterInventoryFx("first")));
+		publishFn(receiptFn(1));
 		await act(async () => renderFn());
 		expect(container.children).toHaveLength(0);
-		await act(async () => {
-			await Effect.runPromise(game.runFx(removeInventoryItemFx("first")));
-		});
-		expect(container.querySelector('[data-ui="SpaceTransitionNotice"]')).not.toBeNull();
-		await act(async () => {
-			await Effect.runPromise(game.runFx(enterInventoryFx("second")));
-		});
+		await act(async () => publishFn(receiptFn(2)));
+		expect(container.children).toHaveLength(1);
+		await act(async () => vi.advanceTimersByTime(3000));
+		// Resync repeats the same reliable receipt; it cannot restart the UI timer.
+		await act(async () => publishFn(receiptFn(2)));
+		await act(async () => vi.advanceTimersByTime(3000));
 		expect(container.children).toHaveLength(0);
-		const identity = game.getSnapshotFn().currentSpace;
-		await act(async () => {
-			await Effect.runPromise(
-				game.runFx(
-					resetSpaceFx({
-						spaceUid: "room-7",
-					}),
-				),
-			);
-		});
-		expect(game.getSnapshotFn().currentSpace).toBe(identity);
-		expect(container.querySelector('[data-ui="SpaceTransitionNotice"]')).not.toBeNull();
+		await act(async () => publishFn(receiptFn(3)));
+		expect(container.children).toHaveLength(1);
+		await act(async () => publishFn(null));
+		expect(container.children).toHaveLength(0);
+		await act(async () =>
+			publishFn({
+				sequence: 4,
+				reason: "rebuilt",
+				destinationSpaceUid: "home",
+			}),
+		);
+		expect(container.children).toHaveLength(1);
 		await act(async () => root.unmount());
 		root = createRoot(container);
 		await act(async () => renderFn());
 		expect(container.children).toHaveLength(0);
 	} finally {
 		await act(async () => root.unmount());
-		await Effect.runPromise(session.disposeWithoutSaveFx);
 		container.remove();
+		vi.useRealTimers();
 	}
 });

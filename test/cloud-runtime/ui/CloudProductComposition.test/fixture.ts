@@ -26,7 +26,7 @@ import { MyCatalog } from "~/my/service/MyCatalog";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
 export const createCloudHostFixtureFn = () => {
-	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx);
+	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx());
 	const sound = {
 		master: 42,
 		music: 23,
@@ -106,6 +106,8 @@ export const createCloudHostFixtureFn = () => {
 		}),
 		// This player has finished the tutorial; the fixture pack has no letter to acknowledge.
 		Layer.succeed(GameOnboardingPreferences, {
+			readWriteRevisionFn: () => 0,
+			acknowledgeIfUnchangedFx: () => Effect.void,
 			readFx: Effect.succeed(true),
 			writeFx: () => Effect.die("Product navigation must not acknowledge the tutorial."),
 		}),

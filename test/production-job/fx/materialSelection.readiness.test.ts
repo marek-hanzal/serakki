@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -79,7 +79,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 			});
 			yield* spawnWaterFx("selected");
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			yield* modifyRuntimeFx((runtime) =>
@@ -104,7 +104,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 					},
 				] as const),
 			);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 600,
 			});
 			yield* modifyRuntimeFx((runtime) =>
@@ -160,7 +160,7 @@ it("reports accepted Jobs after their owner's entire Production capability is re
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const before = yield* readRuntimeFx();

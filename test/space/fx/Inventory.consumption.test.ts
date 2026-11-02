@@ -12,7 +12,7 @@ import {
 	inventoryStateFn,
 	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -168,12 +168,12 @@ it("consuming a container destroys its interior producer and detached job reserv
 	];
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const settled = yield* readRuntimeFx();
 			const transition = yield* (yield* CommittedTransitionsFx).read;
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 1000,
 			});
 			return {

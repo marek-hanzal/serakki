@@ -1,4 +1,3 @@
-import { startFx } from "~/game-start/fx/startFx";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -7,7 +6,7 @@ import {
 	createRouter,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { Context, Deferred, Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -20,16 +19,15 @@ import { SettingsGame } from "~/application-settings/ui/SettingsGame";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { EnteredGameBoard } from "~/game-onboarding/ui/EnteredGameBoard";
-import type { GameSession } from "~/game-session/type/GameSession";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
+import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
+import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";
 
 const probes = vi.hoisted(
 	(): {
 		readyFn?: () => () => void;
-		game?: GameSession;
+		game?: PackageGameEngine;
 	} => ({}),
 );
 vi.mock("~/game-presentation/ui/usePackageGameEngine", () => ({
@@ -50,7 +48,7 @@ vi.mock("~/game-shell/ui/PlayableBoard", () => ({
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("publishes the first ready Board to mounted Settings, settles its save after retirement and preserves a manual reset across remount and restore", async () => {
+it("refreshes Settings after accepted entry survives Board retirement and preserves a manual reset across remount and an acknowledged session", async () => {
 	const writeSeenFn = vi.fn<(seen: boolean) => void>();
 	Effect.runSync(
 		RendererRuntime.installFx(
@@ -61,6 +59,11 @@ it("publishes the first ready Board to mounted Settings, settles its save after 
 						writeFx: () => Effect.void,
 					});
 					return Context.make(GameOnboardingPreferences, {
+						...preferences.gameOnboardingPreferences,
+						acknowledgeIfUnchangedFx: (revision) =>
+							preferences.gameOnboardingPreferences
+								.acknowledgeIfUnchangedFx(revision)
+								.pipe(Effect.tap(() => Effect.sync(() => writeSeenFn(true)))),
 						readFx: preferences.gameOnboardingPreferences.readFx,
 						writeFx: (seen) =>
 							preferences.gameOnboardingPreferences
@@ -102,26 +105,38 @@ it("publishes the first ready Board to mounted Settings, settles its save after 
 				{mounted ? <EnteredGameBoard /> : null}
 			</RegistryContext>,
 		);
-	const releaseSave = Deferred.makeUnsafe<void>();
-	const saved: StateSchema.Type[] = [];
-	let persisted: StateSchema.Type | undefined;
-	const config = prepareGameConfigFn(testGameDirectoryConfig);
-	const first = await createTestGameSession({
-		config,
-		startPaused: true,
-		tickIntervalMs: 60_000,
-		save: {
-			intervalMs: 60_000,
-			writeFx: (state) =>
-				Effect.gen(function* () {
-					saved.push(state);
-					yield* Deferred.await(releaseSave);
-					persisted = state;
-				}),
+	const releaseSave = Promise.withResolvers<GameWorkerProtocolSchema.SaveReceipt>();
+	const saveReceipt: GameWorkerProtocolSchema.SaveReceipt = {
+		coveredSequence: 1,
+		status: "written",
+		writeId: "test-write",
+		slot: "current",
+		savedAtUnixMs: 1,
+	};
+	const fixture = createInstalledGameFixture();
+	fixture.publishStatusFn({
+		...fixture.game.getStatusFn(),
+		persistence: {
+			...fixture.game.getStatusFn().persistence,
+			enabled: true,
 		},
 	});
-	await Effect.runPromise(first.runFx(startFx()));
-	let restored: GameSession | undefined;
+	fixture.requestFn
+		.mockResolvedValueOnce({
+			changed: true,
+		})
+		.mockImplementationOnce(() => releaseSave.promise);
+	const entryOwner = Effect.runSync(
+		createGameEntryAcknowledgementFx({
+			game: fixture.game,
+			preferences,
+		}),
+	);
+	const first = {
+		...fixture.game,
+		acknowledgeEntryFx: entryOwner.acknowledgeFx,
+	};
+	let restored: PackageGameEngine | undefined;
 	probes.game = first;
 	let cleanupFn: (() => void) | undefined;
 	const readyFn = () => {
@@ -138,24 +153,27 @@ it("publishes the first ready Board to mounted Settings, settles its save after 
 		await vi.waitFor(() => expect(checkbox.disabled).toBe(false));
 		expect(checkbox.checked).toBe(false);
 		expect(writeSeenFn).not.toHaveBeenCalled();
-		expect(saved).toHaveLength(0);
-		expect(first.getSnapshotFn().entrySeen).toBe(false);
+		expect(fixture.requestFn).not.toHaveBeenCalled();
+
 		await act(async () => readyFn());
-		await vi.waitFor(() => expect(checkbox.checked).toBe(true));
-		expect(container.querySelector('[data-ui="SettingsTutorialSeen"] input')).toBe(checkbox);
+		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(2));
+		expect(fixture.requestFn.mock.calls.map(([request]) => request.op)).toEqual([
+			"game.acknowledgeEntry",
+			"save.flush",
+		]);
 		expect(await Effect.runPromise(preferences.readFx)).toBe(true);
 		expect(writeSeenFn).toHaveBeenCalledExactlyOnceWith(true);
-		expect(first.getSnapshotFn().entrySeen).toBe(true);
-		expect(persisted).toBeUndefined();
+
 		await act(async () => {
 			cleanupFn?.();
 			renderBoardFn(false);
 		});
 		await act(async () => {
-			Effect.runSync(Deferred.succeed(releaseSave, undefined));
+			releaseSave.resolve(saveReceipt);
 		});
-		await vi.waitFor(() => expect(persisted?.entrySeen).toBe(true));
-		expect(saved).toHaveLength(1);
+		await vi.waitFor(() => expect(checkbox.checked).toBe(true));
+		expect(container.querySelector('[data-ui="SettingsTutorialSeen"] input')).toBe(checkbox);
+		expect(fixture.requestFn).toHaveBeenCalledTimes(2);
 		await vi.waitFor(() => expect(checkbox.disabled).toBe(false));
 		await act(async () => checkbox.click());
 		await vi.waitFor(() => expect(checkbox.checked).toBe(false));
@@ -172,13 +190,20 @@ it("publishes the first ready Board to mounted Settings, settles its save after 
 			cleanupFn?.();
 			renderBoardFn(false);
 		});
-		if (persisted === undefined) throw new Error("Entry acknowledgement was not saved.");
-		restored = await createTestGameSession({
-			config,
-			state: persisted,
-			startPaused: true,
-			tickIntervalMs: 60_000,
+		const restoredFixture = createInstalledGameFixture();
+		restoredFixture.requestFn.mockResolvedValue({
+			changed: false,
 		});
+		const restoredOwner = Effect.runSync(
+			createGameEntryAcknowledgementFx({
+				game: restoredFixture.game,
+				preferences,
+			}),
+		);
+		restored = {
+			...restoredFixture.game,
+			acknowledgeEntryFx: restoredOwner.acknowledgeFx,
+		};
 		probes.game = restored;
 		await act(async () => renderBoardFn(true));
 		await act(async () => readyFn());
@@ -186,15 +211,16 @@ it("publishes the first ready Board to mounted Settings, settles its save after 
 			true,
 			false,
 		]);
-		expect(restored.getSnapshotFn().entrySeen).toBe(true);
+
 		expect(await Effect.runPromise(preferences.readFx)).toBe(false);
 		expect(checkbox.checked).toBe(false);
 		expect(container.querySelector('[data-ui="SettingsTutorialSeen"] input')).toBe(checkbox);
 	} finally {
-		Effect.runSync(Deferred.succeed(releaseSave, undefined));
+		releaseSave.resolve(saveReceipt);
 		cleanupFn?.();
 		await act(async () => root.unmount());
 		container.remove();
+		await Effect.runPromise(entryOwner.retireFx);
 		await Effect.runPromise(first.disposeWithoutSaveFx);
 		if (restored !== undefined) await Effect.runPromise(restored.disposeWithoutSaveFx);
 		await RendererRuntime.dispose();

@@ -1,66 +1,59 @@
-import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
-import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
-import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
 import { act } from "react";
 import { expect, it } from "vitest";
-
-import { applyOutcomeRollFx } from "~/outcome/fx/applyOutcomeRollFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-
-import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { setup } from "./ItemLineControlAdmission.test/fixture";
+import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
+import { alternateLine, board, mainLine, setup } from "./ItemLineControlAdmission.test/fixture";
 
 it.each([
-	{
-		ui: "simple-production",
-		blocker: "disable",
-	},
-	{
-		ui: "simple-production",
-		blocker: "hide",
-	},
+	"disable",
+	"hide",
 ] as const)(
-	"retires the Simple-line action when $ui Default becomes $blocker, preserving only visible blocking hints",
-	async ({ ui, blocker }) => {
-		const hint = "Find the missing flag first.";
+	"retires a connected Simple action when the Worker projects %s and shows only the supplied hint",
+	async (blocker) => {
 		const f = await setup({
-			ui,
-			blocker,
+			ui: "simple-production",
 			lineUi: "simple",
-			hint,
 		});
 		await f.renderFn();
-		const button = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
-		expect(button.textContent).toBe("Main");
-		expect(f.container.querySelector('[data-ui="ItemProductionRow"]')).toBeNull();
-		expect(f.container.textContent).not.toContain("Alternate");
+		const action = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
+		const disabled = {
+			...mainLine,
+			enabled: false,
+			queueReady: false,
+			playReady: false,
+			blockingHint:
+				blocker === "disable"
+					? {
+							hint: "Find the missing flag first.",
+							ruleSetUid: "hint",
+						}
+					: undefined,
+		};
 		await act(async () => {
-			const blocked = f.activateRuleFn();
-			button.click();
-			expect(f.game.getSnapshotFn()).toBe(blocked);
+			f.publishDetailFn({
+				...f.readDetailFn(),
+				defaultLine: disabled,
+				lines:
+					blocker === "hide"
+						? []
+						: [
+								disabled,
+							],
+			});
+			expect(action.disabled).toBe(false);
+			action.click();
 		});
-		const action = f.container.querySelector<HTMLButtonElement>(
+		expect(f.requestFn).not.toHaveBeenCalled();
+		const current = f.container.querySelector<HTMLButtonElement>(
 			'[data-ui="ItemSimpleDefaultAction"]',
 		);
-		if (blocker === "hide") {
-			expect(action).toBeNull();
-		} else {
-			expect(action?.disabled).toBe(true);
-		}
+		if (blocker === "hide") expect(current).toBeNull();
+		else expect(current?.disabled).toBe(true);
 		expect(
 			f.container.querySelector('[data-ui="ItemSimpleDefaultBlockingHint"]')?.textContent,
-		).toBe(blocker === "hide" ? undefined : hint);
-		expect(f.game.getSnapshotFn().jobQueue).toHaveLength(0);
+		).toBe(blocker === "hide" ? undefined : "Find the missing flag first.");
 	},
 );
 
@@ -68,489 +61,290 @@ it.each([
 	"default",
 	"job",
 ] as const)(
-	"rejects a retained Simple start after %s supersession before React publication",
+	"rejects a retained Simple start after projected %s changes before React publication",
 	async (supersession) => {
 		const f = await setup({
 			ui: "simple-production",
 			lineUi: "simple",
 		});
 		await f.renderFn();
-		const button = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
+		const action = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
 		await act(async () => {
-			Effect.runSync(
-				f.game.runFx(
-					supersession === "default"
-						? setLineSelectionFx({
-								ownerItemId: f.ownerId,
-								productionUid: "production:alternate",
-								selection: "default",
-							}).pipe(Effect.asVoid)
-						: startLineFx({
-								ownerItemId: f.ownerId,
-								executionUid: readItemLineUseUidFn({
-									type: "production",
-									uid: "production:main",
-								}),
-							}).pipe(Effect.asVoid),
-				),
+			const detail = f.readDetailFn();
+			f.publishDetailFn(
+				supersession === "default"
+					? {
+							...detail,
+							defaultExecutionUid: alternateLine.executionUid,
+							defaultLine: alternateLine,
+							lines: [
+								alternateLine,
+							],
+						}
+					: {
+							...detail,
+							activeJob: {
+								jobId: "job:new",
+								remainingMs: 800,
+								durationMs: 1000,
+							},
+						},
 			);
-			const superseded = f.game.getSnapshotFn();
-			expect(button.isConnected).toBe(true);
-			expect(button.disabled).toBe(false);
-			button.click();
-			expect(f.game.getSnapshotFn()).toBe(superseded);
+			expect(action.disabled).toBe(false);
+			action.click();
 		});
-		expect(f.game.getSnapshotFn().jobQueue).toHaveLength(0);
-		if (supersession === "default") {
-			expect(f.buttonFn('[data-ui="ItemSimpleDefaultAction"]').textContent).toBe("Alternate");
-			expect(
-				f.container
-					.querySelector('[data-ui="ItemSimpleDefaultLine"]')
-					?.getAttribute("data-line-uid"),
-			).toBe(
-				readItemLineUseUidFn({
-					type: "production",
-					uid: "production:alternate",
-				}),
-			);
-		} else {
-			expect(f.game.getSnapshotFn().jobs).toHaveLength(1);
-			expect(
-				f.container.querySelector<HTMLButtonElement>('[data-ui="ItemSimpleDefaultAction"]')
-					?.disabled,
-			).toBe(true);
-		}
+		expect(f.requestFn).not.toHaveBeenCalled();
 	},
 );
 
-it("rejects connected Make, Input, Default and Clear intents superseded before React publication", async () => {
-	for (const supersession of [
-		"disable",
-		"hide",
-		"default",
-	] as const) {
-		const f = await setup(
-			supersession === "default"
-				? {
-						ui: "simple-production",
-					}
-				: {
-						blocker: supersession,
-					},
-		);
-		await Effect.runPromise(
-			f.game.runFx(
-				enqueueLineFx({
-					ownerItemId: f.ownerId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "production:main",
-					}),
-				}),
-			),
-		);
+it.each([
+	"disable",
+	"hide",
+	"watch",
+] as const)(
+	"rejects connected Make, Input, Default and Clear after %s supersedes their displayed projection",
+	async (supersession) => {
+		const queued = {
+			...mainLine,
+			controls: {
+				...mainLine.controls,
+				canClear: true,
+				canRemoveLast: true,
+			},
+			work: {
+				status: "queued" as const,
+				queuedCount: 1,
+				firstQueueRequestId: "q1",
+				lastQueueRequestId: "q1",
+			},
+		};
+		const f = await setup({
+			detail: {
+				...createDetailProjectionFn("owner", "owner:1"),
+				materialUid: "asset-water",
+				canMake: true,
+				defaultExecutionUid: queued.executionUid,
+				defaultLine: queued,
+				lines: [
+					queued,
+				],
+			},
+		});
 		await f.renderFn();
 		const input = f.buttonFn('[data-ui="ItemLineInputControl"]');
-		const select =
-			supersession === "default"
-				? undefined
-				: f.buttonFn('[data-action="toggle default production line"]');
-		const clear =
-			supersession === "default" ? undefined : f.buttonFn('[data-ui="ItemLineClear"]');
-		const make =
-			supersession === "default"
-				? f.buttonFn('[data-ui="ItemSimpleDefaultAction"]')
-				: input.closest<HTMLElement>('[data-ui="ItemProductionRow"]')!;
+		const select = f.buttonFn('[data-action="toggle default production line"]');
+		const clear = f.buttonFn('[data-ui="ItemLineClear"]');
+		const row = f.container.querySelector<HTMLElement>('[data-ui="ItemProductionRow"]');
 		await act(async () => {
-			if (supersession === "default")
-				Effect.runSync(
-					f.game.runFx(
-						setLineSelectionFx({
-							ownerItemId: f.ownerId,
-							productionUid: "production:alternate",
-							selection: "default",
-						}),
-					),
-				);
-			else f.activateRuleFn();
-			const superseded = f.game.getSnapshotFn();
-			for (const control of [
-				input,
-				select,
-				clear,
-			]) {
-				if (control === undefined) continue;
-				expect(control.isConnected).toBe(true);
-				expect(control.disabled).toBe(false);
-			}
+			const detail = f.readDetailFn();
+			f.publishDetailFn({
+				...detail,
+				watchId: supersession === "watch" ? detail.watchId + 1 : detail.watchId,
+				lines:
+					supersession === "hide"
+						? []
+						: [
+								{
+									...queued,
+									enabled: supersession !== "disable",
+								},
+							],
+			});
 			input.click();
 			input.dispatchEvent(
 				new MouseEvent("contextmenu", {
 					bubbles: true,
 				}),
 			);
-			select?.click();
-			clear?.click();
-			clear?.dispatchEvent(
-				new MouseEvent("contextmenu", {
-					bubbles: true,
-				}),
-			);
-			make.click();
-			expect(f.game.getSnapshotFn()).toBe(superseded);
+			select.click();
+			clear.click();
+			row?.click();
 		});
-		const runtime = f.game.getSnapshotFn();
-		expect(runtime.items.some((item) => item.location.scope === "delivery")).toBe(false);
-		expect(runtime.items.find((item) => item.id === f.oreId)?.location.scope).toBe("input");
-		expect(runtime.jobQueue).toHaveLength(1);
-		expect(runtime.defaultProductionByOwnerItemId[f.ownerId]).toBe(
-			supersession === "default" ? "production:alternate" : undefined,
-		);
-	}
-});
-
-it("preserves exact accepted Job/material when connected Stop is superseded before React publication", async () => {
-	for (const supersession of [
-		"disable",
-		"hide",
-	] as const) {
-		const f = await setup({
-			blocker: supersession,
-		});
-		await Effect.runPromise(
-			f.game.runFx(
-				startLineFx({
-					ownerItemId: f.ownerId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "production:main",
-					}),
-				}),
-			),
-		);
-		const job = f.game.getSnapshotFn().jobs[0]!;
-		expect(
-			f.game.getSnapshotFn().items.find((item) => item.id === f.oreId)?.location.scope,
-		).toBe("job");
-		await f.renderFn();
-		const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
-		await act(async () => {
-			f.activateRuleFn();
-			const superseded = f.game.getSnapshotFn();
-			const validity = f.game.readFn(
-				checkRuntimeFx({
-					runtime: superseded,
-				}),
-			);
-			if (validity._tag === "Failure") throw validity.cause;
-			expect(validity.value.issues).toEqual([]);
-			expect(stop.isConnected).toBe(true);
-			expect(stop.disabled).toBe(false);
-			stop.click();
-			expect(f.game.getSnapshotFn()).toBe(superseded);
-		});
-		expect(f.game.getSnapshotFn().jobs).toEqual([
-			job,
-		]);
-		expect(
-			f.game.getSnapshotFn().items.find((item) => item.id === f.oreId)?.location.scope,
-		).toBe("job");
-		// UI supersession never changes direct exact-job cancellation semantics.
-		await act(async () => {
-			await Effect.runPromise(
-				f.game.runFx(
-					cancelItemJobFx({
-						ownerItemId: f.ownerId,
-						jobId: job.id,
-					}),
-				),
-			);
-		});
-		expect(f.game.getSnapshotFn().jobs).toEqual([]);
-		expect(f.game.getSnapshotFn().items.some((item) => item.id === f.oreId)).toBe(false);
-	}
-});
-
-it("keeps accepted Stop and Clear usable after a later Influence overflows new work duration", async () => {
-	const f = await setup({
-		blocker: "duration-overflow",
-	});
-	await Effect.runPromise(
-		f.game.runFx(
-			startLineFx({
-				ownerItemId: f.ownerId,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "production:main",
-				}),
-			}),
-		),
-	);
-	await Effect.runPromise(
-		f.game.runFx(
-			enqueueLineFx({
-				ownerItemId: f.ownerId,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "production:main",
-				}),
-			}),
-		),
-	);
-	const capturedJob = {
-		...f.game.getSnapshotFn().jobs[0]!,
-	};
-	const pendingRequest = f.game.getSnapshotFn().jobQueue[0]!;
-	expect(capturedJob).toMatchObject({
-		durationMs: 1000,
-		remainingMs: 1000,
-	});
-	await f.renderFn();
-	const row = f
-		.buttonFn('[data-ui="ItemLineAbort"]')
-		.closest<HTMLElement>('[data-ui="ItemProductionRow"]')!;
-	expect(row.getAttribute("data-ui-clickable")).toBe("true");
-	await act(async () => {
-		f.activateRuleFn();
-	});
-	const overflowed = f.game.getSnapshotFn();
-	expect(overflowed.jobs).toEqual([
-		capturedJob,
-	]);
-	expect(overflowed.jobQueue).toEqual([
-		pendingRequest,
-	]);
-	expect(row.getAttribute("data-ui-clickable")).toBe("false");
-	f.buttonFn('[data-ui="ItemLineAbort"]');
-	const clear = f.buttonFn('[data-ui="ItemLineClear"]');
-	await act(async () => {
-		row.click();
-		expect(f.game.getSnapshotFn()).toBe(overflowed);
-		clear.click();
-	});
-	expect(f.game.getSnapshotFn().jobQueue).toEqual([]);
-	expect(f.game.getSnapshotFn().jobs).toEqual([
-		capturedJob,
-	]);
-	expect(f.game.getSnapshotFn().items.find((item) => item.id === f.oreId)?.location.scope).toBe(
-		"job",
-	);
-	const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
-	await act(async () => {
-		stop.click();
-	});
-	expect(f.game.getSnapshotFn().jobs).toEqual([]);
-	expect(f.game.getSnapshotFn().items.some((item) => item.id === f.oreId)).toBe(false);
-});
-
-it("rejects connected Stop after a valid Space outcome closes Detail before React publication", async () => {
-	const f = await setup();
-	await Effect.runPromise(
-		f.game.runFx(
-			startLineFx({
-				ownerItemId: f.ownerId,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "production:main",
-				}),
-			}),
-		),
-	);
-	const job = f.game.getSnapshotFn().jobs[0]!;
-	await f.renderFn();
-	const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
-	await act(async () => {
-		Effect.runSync(
-			f.game.runFx(
-				modifyRuntimeFx((runtime) =>
-					applyOutcomeRollFx({
-						runtime,
-						ownershipRuntime: runtime,
-						roll: {
-							origin: {
-								scope: "board",
-								space: readSpaceInstanceIdFn({
-									spaceUid: "initial",
-								}),
-								position: {
-									x: 0,
-									y: 0,
-								},
-							},
-							outcome: [
-								{
-									type: "space",
-									space: readSpaceInstanceIdFn({
-										spaceUid: "elsewhere",
-									}),
-									spaceUid: "elsewhere",
-								},
-							],
-						},
-					}).pipe(
-						Effect.flatMap((result) =>
-							result.type === "block"
-								? Effect.fail(result.error)
-								: Effect.succeed([
-										undefined,
-										result.runtime,
-									] as const),
-						),
-					),
-				),
-			),
-		);
-		const navigated = f.game.getSnapshotFn();
-		expect(navigated.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "elsewhere",
-			}),
-		);
-		expect(navigated.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			})]: "initial",
-			[readSpaceInstanceIdFn({
-				spaceUid: "elsewhere",
-			})]: "elsewhere",
-		});
-		const validity = f.game.readFn(
-			checkRuntimeFx({
-				runtime: navigated,
-			}),
-		);
-		if (validity._tag === "Failure") throw validity.cause;
-		expect(validity.value.issues).toEqual([]);
-		expect(f.readControlFn().readPhaseFn()).toBe("exiting");
-		expect(stop.isConnected).toBe(true);
-		expect(stop.disabled).toBe(false);
-		stop.click();
-		expect(f.game.getSnapshotFn()).toBe(navigated);
-	});
-	expect(f.game.getSnapshotFn().jobs).toEqual([
-		job,
-	]);
-	expect(f.game.getSnapshotFn().items.find((item) => item.id === f.oreId)?.location.scope).toBe(
-		"job",
-	);
-});
-
-it.each([
-	"binding",
-	"capability",
-] as const)(
-	"keeps a hydrated accepted Job visible and stoppable after removing its %s",
-	async (detachedProduction) => {
-		const f = await setup({
-			detachedProduction,
-		});
-		const before = f.game.getSnapshotFn();
-		const job = before.jobs[0];
-		if (job === undefined) throw new Error("Expected hydrated ready Job.");
-		expect(job).toMatchObject({
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "production:main",
-			}),
-			lineUid: "main",
-			durationMs: 1000,
-			remainingMs: 0,
-		});
-		const validity = f.game.readFn(
-			checkRuntimeFx({
-				runtime: before,
-			}),
-		);
-		if (validity._tag === "Failure") throw validity.cause;
-		expect(validity.value.issues).toEqual([]);
-		const completion = f.game.readFn(
-			attemptJobCompletionFx({
-				jobId: job.id,
-				runtime: before,
-			}),
-		);
-		if (completion._tag === "Failure") throw completion.cause;
-		expect(completion.value.type).toBe("blocked");
-		expect(completion.value.runtime).toBe(before);
-		const queue = f.game.readFn(
-			readItemDetailQueueFx({
-				itemId: f.ownerId,
-				runtime: before,
-			}),
-		);
-		if (queue._tag === "Failure") throw queue.cause;
-		expect(queue.value).toMatchObject({
-			kind: "available",
-			active: [
-				{
-					jobId: job.id,
-					executionUid: job.executionUid,
-					status: "awaiting-outcome",
-				},
-			],
-		});
-		const defaultSelection = {
-			...before.defaultProductionByOwnerItemId,
-		};
-		expect(defaultSelection[f.ownerId]).toBe(
-			detachedProduction === "capability" ? undefined : "production:alternate",
-		);
-		const enqueue = await Effect.runPromiseExit(
-			f.game.runFx(
-				enqueueLineFx({
-					ownerItemId: f.ownerId,
-					executionUid: job.executionUid,
-				}),
-			),
-		);
-		expect(enqueue._tag).toBe("Failure");
-		expect(f.game.getSnapshotFn()).toBe(before);
-		await f.renderFn();
-		const stop = f.buttonFn('[data-ui="ItemDetachedJob"] [data-ui="ItemLineAbort"]');
-		const row = stop.closest<HTMLElement>('[data-ui="ItemProductionRow"]');
-		expect(row?.getAttribute("data-line-uid")).toBe(job.executionUid);
-		expect(row?.getAttribute("data-ui-clickable")).toBe("false");
-		expect(
-			row?.querySelector('[data-ui="ItemLineActiveCount"]')?.getAttribute("data-ui-running"),
-		).toBe("false");
-		expect(row?.textContent).toContain("Main");
-		expect(row?.querySelector('[data-action="toggle default production line"]')).toBeNull();
-		await act(async () => stop.click());
-		expect(f.game.getSnapshotFn().jobs).toEqual([]);
-		expect(f.game.getSnapshotFn().defaultProductionByOwnerItemId).toEqual(defaultSelection);
-		expect(f.game.getSnapshotFn().items.some((item) => item.id === f.oreId)).toBe(false);
+		expect(f.requestFn).not.toHaveBeenCalled();
 	},
 );
 
-it("keeps captured work and its paid inputs separate from a retargeted Production, including a hidden replacement", async () => {
+it("rejects Stop for a replaced Job or Board before React removes the still connected control", async () => {
+	const running = {
+		...mainLine,
+		controls: {
+			...mainLine.controls,
+			canCancel: true,
+		},
+		work: {
+			status: "running" as const,
+			queuedCount: 0,
+			jobId: "job:old",
+			durationMs: 1000,
+			remainingMs: 800,
+		},
+	};
+	for (const replacement of [
+		"job",
+		"board",
+	] as const) {
+		const f = await setup({
+			detail: {
+				...createDetailProjectionFn("owner", "owner:1"),
+				materialUid: "asset-water",
+				canMake: true,
+				defaultExecutionUid: running.executionUid,
+				defaultLine: running,
+				lines: [
+					running,
+				],
+			},
+		});
+		await f.renderFn();
+		const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
+		await act(async () => {
+			if (replacement === "board")
+				f.publishViewFn({
+					...f.game.getViewFn().view,
+					board: board(2),
+				});
+			else
+				f.publishDetailFn({
+					...f.readDetailFn(),
+					lines: [
+						{
+							...running,
+							work: {
+								...running.work,
+								jobId: "job:new",
+							},
+						},
+					],
+				});
+			expect(stop.isConnected).toBe(true);
+			stop.click();
+		});
+		expect(f.requestFn).not.toHaveBeenCalled();
+	}
+});
+
+it("keeps accepted Stop and Clear available from explicit controls even when new duration is unavailable", async () => {
+	const running = {
+		...mainLine,
+		runtimeMs: null,
+		queueReady: false,
+		playReady: false,
+		controls: {
+			...mainLine.controls,
+			canCancel: true,
+			canClear: true,
+			canRemoveLast: true,
+		},
+		work: {
+			status: "running" as const,
+			queuedCount: 1,
+			firstQueueRequestId: "q1",
+			lastQueueRequestId: "q1",
+			jobId: "job:accepted",
+			durationMs: 1000,
+			remainingMs: 800,
+		},
+	};
 	const f = await setup({
-		detachedProduction: "retarget",
+		detail: {
+			...createDetailProjectionFn("owner", "owner:1"),
+			materialUid: "asset-water",
+			canMake: true,
+			defaultExecutionUid: running.executionUid,
+			defaultLine: running,
+			lines: [
+				running,
+			],
+		},
 	});
-	const before = f.game.getSnapshotFn();
-	const job = before.jobs[0];
-	if (job === undefined) throw new Error("Expected the hydrated original Job.");
-	const validity = f.game.readFn(
-		checkRuntimeFx({
-			runtime: before,
-		}),
-	);
-	if (validity._tag === "Failure") throw validity.cause;
-	expect(validity.value.issues).toEqual([]);
-	const queue = f.game.readFn(
-		readItemDetailQueueFx({
-			itemId: f.ownerId,
-			runtime: before,
-		}),
-	);
-	if (queue._tag === "Failure") throw queue.cause;
-	expect(queue.value).toMatchObject({
-		kind: "available",
-		active: [
+	await f.renderFn();
+	f.requestFn
+		.mockResolvedValueOnce({
+			cancelled: true,
+		})
+		.mockResolvedValueOnce({
+			removedQueueRequestIds: [
+				"q1",
+			],
+		});
+	await act(async () => f.buttonFn('[data-ui="ItemLineAbort"]').click());
+	await act(async () => f.buttonFn('[data-ui="ItemLineClear"]').click());
+	expect(f.requestFn.mock.calls.map(([request]) => request)).toEqual([
+		{
+			op: "production.cancelJob",
+			payload: {
+				origin: {
+					kind: "detail",
+					watchId: 1,
+				},
+				ownerItemId: "owner:1",
+				jobId: "job:accepted",
+			},
+		},
+		{
+			op: "production.clearQueue",
+			payload: {
+				origin: {
+					kind: "detail",
+					watchId: 1,
+				},
+				ownerItemId: "owner:1",
+				executionUid: "opaque:main",
+			},
+		},
+	]);
+});
+
+it("renders captured paid inputs separately from a retargeted Default and retains Stop when the replacement is hidden", async () => {
+	const replacement = {
+		...alternateLine,
+		executionUid: mainLine.executionUid,
+		productionUid: mainLine.productionUid,
+	};
+	const detached = {
+		jobId: "accepted",
+		executionUid: mainLine.executionUid,
+		lineUid: "main",
+		durationMs: 1000,
+		remainingMs: 800,
+		status: "running" as const,
+		ruleDisabled: false,
+		canCancel: true,
+		inputs: [
 			{
-				jobId: job.id,
-				lineUid: "main",
+				type: "materials" as const,
+				inputIndex: 0,
+				filled: 1,
+				available: false,
+				availableQuantity: 0,
+				committed: true,
+				canWithdraw: false,
+				canAutofill: false,
+			},
+			{
+				type: "counter" as const,
+				inputIndex: 1,
+				available: 18,
+				ready: true,
+				paid: true,
 			},
 		],
+	};
+	const f = await setup({
+		retarget: true,
+		detail: {
+			...createDetailProjectionFn("owner", "owner:1"),
+			materialUid: "asset-water",
+			canMake: true,
+			defaultExecutionUid: replacement.executionUid,
+			defaultLine: replacement,
+			lines: [
+				replacement,
+			],
+			detachedJobs: [
+				detached,
+			],
+		},
 	});
 	await f.renderFn();
 	const retained = f.container.querySelector('[data-ui="ItemDetachedJob"]');
@@ -558,135 +352,44 @@ it("keeps captured work and its paid inputs separate from a retargeted Productio
 	expect(
 		retained?.querySelector('[data-ui="ItemCounterInput"][data-ui-paid="true"]')?.textContent,
 	).toContain("−2");
+	const next = f.container.querySelector('[data-ui="ItemLinePresence"]');
+	expect(next?.textContent).toContain("Alternate");
 	expect(
-		f.container.querySelector(
-			`[data-ui="ItemLinePresence"] [data-line-uid='${job.executionUid}']`,
-		),
-	).toBeNull();
-	const setReplacementHiddenFn = (hidden: boolean) =>
-		act(async () => {
-			await f.game.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							items: runtime.items.map((item) =>
-								item.id === f.ownerId && item.item.production !== undefined
-									? {
-											...item,
-											item: {
-												...item.item,
-												production: {
-													...item.item.production,
-													lines: item.item.production.lines.map((line) =>
-														line.uid === "production:main"
-															? {
-																	...line,
-																	hide: hidden
-																		? "condition:always"
-																		: "condition:never",
-																}
-															: line,
-													),
-												},
-											},
-										}
-									: item,
-							),
-						},
-					] as const),
-				),
-			);
-		});
-	await setReplacementHiddenFn(false);
-	const runtime = f.game.getSnapshotFn();
-	const owner = runtime.items.find((item) => item.id === f.ownerId);
-	if (owner === undefined) throw new Error("Expected the original owner.");
-	const line = readItemLineUsesFn({
-		item: owner.item,
-	}).find((line) => line.uid === job.executionUid);
-	if (line === undefined) throw new Error("Expected the retargeted Production.");
-	expect(line.lineUid).toBe("alternate");
-	const inputs = f.game.readFn(
-		readItemLineInputsFx({
-			ownerItemId: owner.id,
-			line,
-			runtime,
+		next?.querySelector('[data-ui="ItemCounterInput"][data-ui-paid="false"]')?.textContent,
+	).toContain("−7");
+	expect(next?.querySelector('[data-ui="ItemLineAbort"]')).toBeNull();
+	await act(async () =>
+		f.publishDetailFn({
+			...f.readDetailFn(),
+			lines: [],
 		}),
 	);
-	if (inputs._tag === "Failure") throw inputs.cause;
-	expect(inputs.value).toMatchObject([
-		{
-			type: "counter",
-			counterUid: "charge",
-			cost: 7,
-			available: 18,
-			ready: true,
-			paid: false,
-		},
-	]);
-	const replacement = f.container.querySelector(
-		`[data-ui="ItemLinePresence"] [data-line-uid='${job.executionUid}']`,
+	await act(async () =>
+		f.buttonFn('[data-ui="ItemDetachedJob"] [data-ui="ItemLineAbort"]').click(),
 	);
-	expect(replacement?.textContent).toContain("Alternate");
-	expect(
-		replacement?.querySelector('[data-ui="ItemCounterInput"]')?.getAttribute("data-ui-paid"),
-	).toBe("false");
-	expect(
-		replacement?.querySelector('[data-ui="ItemLineBackdrop"]')?.getAttribute("data-ui-idle"),
-	).toBe("true");
-	expect(replacement?.querySelector('[data-ui="ItemLineAbort"]')).toBeNull();
-	await act(async () => {
-		await f.game.runFn(
-			enqueueLineFx({
-				ownerItemId: owner.id,
-				executionUid: job.executionUid,
-			}),
-		);
+	expect(f.requestFn.mock.calls[0]?.[0]).toEqual({
+		op: "production.cancelJob",
+		payload: {
+			origin: {
+				kind: "detail",
+				watchId: 1,
+			},
+			ownerItemId: "owner:1",
+			jobId: "accepted",
+		},
 	});
-	expect(replacement?.querySelector('[data-ui="ItemLineClear"]')?.textContent).toContain("x1");
-	expect(replacement?.querySelector('[data-ui="ItemLineAbort"]')).toBeNull();
-	await setReplacementHiddenFn(true);
-	expect(
-		f.game
-			.getSnapshotFn()
-			.items.find((item) => item.id === f.ownerId)
-			?.item.production?.lines.find((line) => line.uid === "production:main")?.hide,
-	).toBe("condition:always");
-	const stop = f.buttonFn('[data-ui="ItemDetachedJob"] [data-ui="ItemLineAbort"]');
-	await act(async () => stop.click());
-	expect(f.game.getSnapshotFn().jobs).toEqual([]);
-	expect(f.game.getSnapshotFn().jobQueue).toHaveLength(1);
-	expect(
-		f.game.getSnapshotFn().items.find((item) => item.id === f.ownerId)?.counters?.charge?.value,
-	).toBe(18);
 });
 
-it("reference and explicit live opening never activate an Item's Default Production trigger", async () => {
-	const f = await setup({
-		ui: "simple-production",
-		trigger: "default-production",
-		lineUi: "simple",
-	});
+it("opens live and definition observations without submitting an authored Default trigger", async () => {
+	const f = await setup();
 	await f.renderFn();
-	const before = f.game.getSnapshotFn();
-	await act(async () => {
-		const opened = Effect.runSync(
+	await act(async () =>
+		Effect.runPromise(
 			f.readControlFn().openItemDefinitionDetailFx({
 				itemUid: "owner",
 			}),
-		);
-		expect(opened).toBe(true);
-	});
-	expect(f.game.getSnapshotFn()).toBe(before);
-	await act(async () => {
-		Effect.runSync(
-			f.readControlFn().openItemDetailFx({
-				itemId: f.ownerId,
-			}),
-		);
-	});
-	expect(f.game.getSnapshotFn()).toBe(before);
-	expect(before.jobQueue).toHaveLength(0);
+		),
+	);
+	expect(f.game.observeDetailFn).toHaveBeenCalledTimes(2);
+	expect(f.requestFn).not.toHaveBeenCalled();
 });

@@ -4,6 +4,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
+import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { configInput, occupiedLocation, run, sourceLocation } from "../support/dropItemFixture";
 
@@ -81,18 +82,21 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 					location: occupiedLocation,
 				});
 				const command = {
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					sourceLocation,
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: sourceLocation,
+					},
 					target: {
-						kind: "slot" as const,
+						kind: "slot",
 						location: occupiedLocation,
 						occupant: {
 							itemId: target.id,
 							revision: target.revision,
 						},
 					},
-				};
+				} satisfies DropItemCommand;
 				const before = yield* readRuntimeFx();
 				const preview = yield* readDropItemPreviewFx(command);
 				const result = yield* dropItemFx(command);

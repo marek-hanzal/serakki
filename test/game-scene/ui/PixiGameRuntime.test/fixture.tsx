@@ -6,6 +6,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
@@ -64,10 +66,13 @@ beforeAll(async () => {
 		RendererRuntime.installFx(
 			studio.pipe(
 				Layer.provideMerge(
-					Layer.succeed(ApplicationDiagnostics, {
-						writeApplicationLogFx: () => Effect.void,
-						writeDiagnosticRecordFx: () => Effect.void,
-					}),
+					Layer.mergeAll(
+						Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx()),
+						Layer.succeed(ApplicationDiagnostics, {
+							writeApplicationLogFx: () => Effect.void,
+							writeDiagnosticRecordFx: () => Effect.void,
+						}),
+					),
 				),
 			),
 		),
@@ -122,7 +127,7 @@ export const createSurfaceFn = () => {
 				<StrictMode>
 					{games.map((game) => (
 						<GameEngineProvider
-							key={game.diagnosticSessionId}
+							key={game.sessionId}
 							game={game}
 						>
 							<PixiGameProvider>

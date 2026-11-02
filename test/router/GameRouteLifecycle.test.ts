@@ -1,4 +1,6 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 // @vitest-environment jsdom
@@ -13,30 +15,21 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "~/_route";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
-import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
-import { testGameRead } from "~test/support/testGameRead";
-import { testGameRuntime } from "~test/support/testGameRuntime";
 
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
-const createGame = (
-	disposeFx: Game["disposeFx"] = Effect.void,
-	subscribeEventsFn: Game["subscribeEventsFn"] = () => () => undefined,
-): Game => ({
+const createGame = (disposeFx: Game["disposeFx"] = Effect.void): Game => ({
 	diagnosticSessionId: crypto.randomUUID(),
 	directory: {
 		packageId: "package-route",
@@ -56,14 +49,11 @@ const createGame = (
 	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
-	readFn: testGameRead,
-	runFn: () => Promise.reject(new Error("Not used by this test.")),
+	...createGameWorkerClientFixture().client,
+	acknowledgeEntryFx: Effect.succeed(false),
 	saveKey: {
 		packageId: "package-route",
 	},
-	subscribeFn: () => () => undefined,
-	subscribeEventsFn,
 });
 
 const createHarness = async (
@@ -117,21 +107,18 @@ afterEach(async () => {
 
 describe("game route lifecycle", () => {
 	it.each([
-		false,
-		true,
-	])("preserves composite departure failures (composite=%s)", async (composite) => {
-		const disposed = new GameSessionNotRunningError({
-			message: "Disposed",
-			state: "disposed",
-		});
-		const rejection = Cause.fail(disposed);
-		const defect = new Error("Clock failed");
-		const cause = composite ? Cause.combine(rejection, Cause.die(defect)) : rejection;
+		"active",
+		"closed",
+	] as const)("handles a failed departure pause for a %s session", async (lifecycle) => {
 		const base = createGame();
 		const failStopFn = vi.fn(base.failStopFn);
 		const game: Game = {
 			...base,
-			runFx: () => Effect.failCause(cause),
+			getStatusFn: () => ({
+				...base.getStatusFn(),
+				lifecycle,
+			}),
+			setPauseReasonFn: () => Promise.reject(new Error("Pause request failed")),
 			failStopFn,
 		};
 		const { router } = await createHarness("/desktop/game/package-route/board", game);
@@ -139,21 +126,15 @@ describe("game route lifecycle", () => {
 		await router.navigate({
 			to: "/desktop/settings",
 		});
-		if (composite) {
-			expect(failStopFn).toHaveBeenCalledTimes(1);
-			// The operation may attach Effect tracing; both original reasons must survive in order.
+		if (lifecycle === "closed") expect(failStopFn).not.toHaveBeenCalled();
+		else {
+			expect(failStopFn).toHaveBeenCalledOnce();
 			const [source, published] = failStopFn.mock.calls[0] ?? [];
-			expect(source).toBe("ui");
+			expect(source).toBe("presentation");
 			expect(Cause.isCause(published)).toBe(true);
-			if (Cause.isCause(published)) {
-				expect(published.reasons).toHaveLength(2);
-				const [failure, died] = published.reasons;
-				expect(failure && Cause.isFailReason(failure) ? failure.error : undefined).toBe(
-					disposed,
-				);
-				expect(died && Cause.isDieReason(died) ? died.defect : undefined).toBe(defect);
-			}
-		} else expect(failStopFn).not.toHaveBeenCalled();
+			if (Cause.isCause(published))
+				expect(Cause.pretty(published)).toContain("Pause request failed");
+		}
 	});
 
 	it("preserves the current Game while standalone Settings is open", async () => {
@@ -190,31 +171,46 @@ describe("game route lifecycle", () => {
 	});
 
 	effectIt.effect(
-		"pauses the exact session across independent Settings routes after leaving Board",
+		"pauses the exact Worker across independent Settings routes after leaving Board",
 		() =>
 			Effect.gen(function* () {
-				const config = prepareGameConfigFn(createJobTestConfig());
-				const session = yield* createGameSessionFx({
-					config,
+				const config = createJobTestConfig();
+				const transport = yield* createGameWorkerTransportFixtureFx();
+				const client = yield* createGameWorkerClientFx({
+					sessionId: "route-worker",
+					createWorkerFn: transport.createWorkerFn,
+					open: {
+						contentKey: "route-worker",
+						config,
+						initial: {
+							kind: "new",
+							simpleMode: false,
+						},
+						simulation: {
+							mode: "automatic",
+							speedUpMultiplier: 25,
+							enableCheats: true,
+						},
+						persistence: {
+							kind: "none",
+						},
+					},
 				});
 				const game: Game = {
 					...createGame(),
-					...session,
-					config,
+					...client,
+					config: prepareGameConfigFn(config),
+					disposeFx: Effect.promise(() => client.closeFn("discard")),
+					disposeWithoutSaveFx: Effect.promise(() => client.closeFn("discard")),
 				};
 				yield* Effect.gen(function* () {
-					yield* game.runFx(
-						Effect.gen(function* () {
-							yield* prepareJobLineFx();
-							yield* startLineFx({
-								ownerItemId: "runtime:forge",
-								executionUid: readItemLineUseUidFn({
-									type: "production",
-									uid: "line:forge:run",
-								}),
-							});
+					yield* Effect.promise(() =>
+						client.requestFn({
+							op: "session.activate",
+							payload: {},
 						}),
 					);
+					yield* Effect.promise(() => client.setPauseReasonFn("board", false));
 					const { router } = yield* Effect.promise(() =>
 						createHarness("/desktop/game/package-route/board", game, {
 							cheatsAvailable: true,
@@ -222,14 +218,29 @@ describe("game route lifecycle", () => {
 					);
 					yield* Effect.promise(() => router.load());
 					yield* TestClock.adjust(100);
-					expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+					const readTimeFn = async () => {
+						const snapshot = await client.requestFn({
+							op: "studio.inspectState",
+							payload: {
+								focus: {
+									kind: "world",
+								},
+							},
+						});
+						if (snapshot.value.kind !== "world")
+							throw new Error("Missing world snapshot.");
+						return snapshot.value.value.time;
+					};
+					const advancedTime = yield* Effect.promise(readTimeFn);
+					expect(advancedTime).toBeGreaterThan(config.start.time);
 					yield* Effect.promise(() =>
 						router.navigate({
 							to: "/desktop/settings",
 						}),
 					);
+					const pausedTime = yield* Effect.promise(readTimeFn);
 					yield* TestClock.adjust(3_600_000);
-					expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+					expect(yield* Effect.promise(readTimeFn)).toBe(pausedTime);
 					yield* Effect.promise(() =>
 						router.navigate({
 							to: "/desktop/settings/game",
@@ -241,10 +252,10 @@ describe("game route lifecycle", () => {
 						}),
 					);
 					yield* TestClock.adjust(3_600_000);
-					expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+					expect(yield* Effect.promise(readTimeFn)).toBe(pausedTime);
 					expect(game.getFatalErrorFn()).toBeNull();
 				}).pipe(Effect.ensuring(game.disposeWithoutSaveFx.pipe(Effect.orDie)));
-			}),
+			}).pipe(Effect.scoped),
 	);
 
 	it("releases the active Game before opening Your games", async () => {

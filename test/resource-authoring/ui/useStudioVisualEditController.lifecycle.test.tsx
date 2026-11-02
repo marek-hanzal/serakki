@@ -4,6 +4,8 @@ import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
@@ -97,6 +99,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	);
 	const board = Effect.runSync(
 		createStudioBoardGameResourceFx().pipe(
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			EffectModule.provideService(
 				ProjectResourceUrls,
 				EffectModule.runSync(

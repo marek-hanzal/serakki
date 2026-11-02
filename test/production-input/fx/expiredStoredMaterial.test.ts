@@ -105,8 +105,11 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 			yield* replaceBlockerWithFreshMaterialFx;
 			const blocker = (yield* readRuntimeFx()).items.find((item) => item.id === "blocker:2")!;
 			yield* removeCheatItemFx({
-				itemId: blocker.id,
-				revision: blocker.revision,
+				kind: "exact",
+				item: {
+					itemId: blocker.id,
+					revision: blocker.revision,
+				},
 			});
 			yield* spawnItemFx({
 				id: "other",

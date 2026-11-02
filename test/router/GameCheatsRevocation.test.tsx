@@ -1,4 +1,3 @@
-import { startFx } from "~/game-start/fx/startFx";
 import { GameMenuCheats } from "~/game-menu/ui/GameMenuCheats";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
@@ -11,10 +10,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import {
 	createGame,
+	createLiveGameFn,
 	createGameFxMock,
 	createHarness,
 	packageId,
@@ -166,28 +164,18 @@ it.each([
 ])(
 	"refuses new $action writes during an accepted departure, including retained callbacks",
 	async (scenario) => {
-		const base = createGame();
-		const session = await createTestGameSession({
-			config: base.config,
-			startPaused: true,
-		});
-		await session.runFn(startFx());
+		const game = await createLiveGameFn();
 		if (scenario.enabled)
-			await Effect.runPromise(
-				session.runFx(
-					setCheatEnabledFx({
-						enabled: true,
-					}),
-				),
-			);
-		const game = {
-			...base,
-			...session,
-		};
-		const admittedFn = vi.spyOn(game, "runFx");
+			await game.requestFn({
+				op: "cheat.setEnabled",
+				payload: {
+					enabled: true,
+				},
+			});
+		const admittedFn = vi.spyOn(game, "requestFn");
 		const f = await mountCheatsFn(game);
 		const retainedFn = scenario.enabled ? f.model.setSpeedUpGameplayFn : f.model.setEnabledFn;
-		const before = game.getSnapshotFn().cheats;
+		const before = game.getStatusFn().cheats;
 		const settings = f.router.routesById["/desktop/_launcher/settings/game"];
 		const previous = settings.options.beforeLoad;
 		const gate = Promise.withResolvers<void>();
@@ -210,7 +198,7 @@ it.each([
 				retainedFn(true);
 			});
 			expect(admittedFn).not.toHaveBeenCalled();
-			expect(game.getSnapshotFn().cheats).toBe(before);
+			expect(game.getStatusFn().cheats).toEqual(before);
 		} finally {
 			settings.options.beforeLoad = previous;
 			gate.resolve();

@@ -7,7 +7,7 @@ import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
 	createLine,
@@ -238,7 +238,7 @@ export const spawnClockItemFx = (itemId = "clock", x = 0, y = 0) =>
 		},
 	});
 export const tickClockFx = Effect.fn("tickClockFx")(function* (elapsedMs: number) {
-	yield* runTickRuntimeByFx({
+	yield* advanceRuntimeElapsedFx({
 		elapsedMs,
 	});
 	return yield* readRuntimeFx();

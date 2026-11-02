@@ -1,9 +1,6 @@
-import { Equal } from "effect";
-import { useCallback } from "react";
+import { useContext } from "react";
 
-import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemLineProgress {
@@ -14,38 +11,27 @@ export namespace useItemLineProgress {
 	}
 }
 
-/** Projects current work for one owner's line independently of its command receipts. */
+/** Formats the displayed work clock; command receipts never supply gameplay progress. */
 export const useItemLineProgress = ({
 	ownerItemId,
 	executionUid,
 	lineUid,
 }: useItemLineProgress.Props) => {
-	const game = useGameEngine();
-	const selectorFn = useCallback(
-		(runtime: RuntimeSchema.Type) => {
-			const job = runtime.jobs.find(
-				(job) =>
-					job.ownerItemId === ownerItemId &&
-					job.executionUid === executionUid &&
-					job.lineUid === lineUid,
-			);
-			let progress: number | undefined;
-			if (job !== undefined)
-				progress = job.durationMs === 0 ? 1 : 1 - job.remainingMs / job.durationMs;
-			return {
-				progress,
-				queued: runtime.jobQueue.some(
-					(request) =>
-						request.ownerItemId === ownerItemId &&
-						request.executionUid === executionUid,
-				),
-			};
-		},
-		[
-			ownerItemId,
-			executionUid,
-			lineUid,
-		],
-	);
-	return useRuntimeSelector(game, selectorFn, Equal.equals);
+	const detail = useContext(ItemDetailProjectionContext);
+	const line =
+		detail?.target.kind === "live" && detail.target.itemId === ownerItemId
+			? detail.lines.find(
+					(candidate) =>
+						candidate.executionUid === executionUid && candidate.lineUid === lineUid,
+				)
+			: undefined;
+	const remainingMs = line?.work.remainingMs;
+	const durationMs = line?.work.durationMs;
+	let progress: number | undefined;
+	if (durationMs !== undefined && remainingMs !== undefined)
+		progress = durationMs === 0 ? 1 : 1 - remainingMs / durationMs;
+	return {
+		progress,
+		queued: (line?.work.queuedCount ?? 0) > 0,
+	};
 };

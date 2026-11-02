@@ -199,9 +199,12 @@ const dropOntoFx = Effect.fn("dropOntoFx")(function* ({
 		return yield* Effect.die(new Error("Portal drop test actor is missing from the grid."));
 	}
 	return yield* dropItemFx({
-		sourceItemId: source.id,
-		sourceRevision: source.revision,
-		sourceLocation: source.location,
+		kind: "exact",
+		source: {
+			itemId: source.id,
+			revision: source.revision,
+			location: source.location,
+		},
 		target: {
 			kind: "slot",
 			location: target.location,

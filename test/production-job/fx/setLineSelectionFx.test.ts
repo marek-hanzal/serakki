@@ -126,6 +126,44 @@ const config = GameConfigSchema.parse({
 });
 
 describe("setLineSelectionFx", () => {
+	it("clears only the expected effective Default, including an authored fallback", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const started = yield* startFx();
+				const owner = started.items[0];
+				if (owner === undefined) throw new Error("Missing producer.");
+				const clearFirst = setLineSelectionFx({
+					ownerItemId: owner.id,
+					selection: "default",
+					productionUid: null,
+					expectedProductionUid: "line:first",
+				});
+				yield* clearFirst;
+				const clearedFallback = yield* readRuntimeFx();
+				yield* setLineSelectionFx({
+					ownerItemId: owner.id,
+					selection: "default",
+					productionUid: "line:second",
+				});
+				const beforeStaleClear = yield* readRuntimeFx();
+				const receipt = yield* clearFirst;
+				return {
+					owner,
+					clearedFallback,
+					beforeStaleClear,
+					afterStaleClear: yield* readRuntimeFx(),
+					receipt,
+				};
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(result.clearedFallback.defaultProductionByOwnerItemId[result.owner.id]).toBeNull();
+		expect(result.afterStaleClear).toBe(result.beforeStaleClear);
+		expect(result.receipt.productionUid).toBe("line:second");
+	});
 	it("reads the authored fallback without creating runtime state", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {

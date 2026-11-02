@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { configFn as baseConfigFn, tableFn, spaceFn } from "../OutcomeSettlement.test/fixture";
@@ -138,7 +138,7 @@ export const navigateOwnerFx = Effect.gen(function* () {
 				uid,
 			}),
 		});
-		yield* runTickRuntimeByFx({
+		yield* advanceRuntimeElapsedFx({
 			elapsedMs: 100,
 		});
 	}

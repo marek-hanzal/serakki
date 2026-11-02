@@ -6,7 +6,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -62,7 +62,7 @@ describe("autofillLineInputsFx transition", () => {
 						}),
 					});
 				else
-					yield* runTickRuntimeByFx({
+					yield* advanceRuntimeElapsedFx({
 						elapsedMs: 100,
 					});
 				const committed = Array.from(yield* Fiber.join(nextFiber));
@@ -103,7 +103,7 @@ describe("autofillLineInputsFx transition", () => {
 					).toBe(0);
 					expect((yield* transitions.read).sequence).toBe(beforeRetry.sequence);
 				} else {
-					yield* runTickRuntimeByFx({
+					yield* advanceRuntimeElapsedFx({
 						elapsedMs: 100,
 					});
 					expect((yield* transitions.read).events).not.toContainEqual(

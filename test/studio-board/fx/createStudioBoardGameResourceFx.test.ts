@@ -1,26 +1,26 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Clock, Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
+import { Deferred, Effect, Exit, Fiber, Scope, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { TestClock } from "effect/testing";
 
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
-import type { GameSession } from "~/game-session/type/GameSession";
 import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
 	studioTestResources,
 	studioTestPayload,
@@ -40,25 +40,27 @@ const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	resources: studioTestResources,
 });
 
-afterEach(() => {
+let transportScope: Scope.Closeable;
+beforeEach(async () => {
+	transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+});
+afterEach(async () => {
+	await Effect.runPromise(Scope.close(transportScope, Exit.void));
+	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });
 
 describe("Board Scenario createStudioBoardGameResourceFx", () => {
 	it("pins selected host services across deferred Board creation, reset and release", async () => {
-		const decoyClock = Effect.runSync(Clock.Clock);
-		const clock: Clock.Clock = {
-			currentTimeMillis: decoyClock.currentTimeMillis,
-			currentTimeMillisUnsafe: () => decoyClock.currentTimeMillisUnsafe(),
-			currentTimeNanos: decoyClock.currentTimeNanos,
-			currentTimeNanosUnsafe: () => decoyClock.currentTimeNanosUnsafe(),
-			monotonicTimeNanos: decoyClock.monotonicTimeNanos,
-			monotonicTimeNanosUnsafe: () => decoyClock.monotonicTimeNanosUnsafe(),
-			sleep: (duration) => decoyClock.sleep(duration),
+		const subscribeSimulationPauseFx = vi.fn(IdleRendererLifecycle.subscribeSimulationPauseFx);
+		const lifecycle = {
+			...IdleRendererLifecycle,
+			subscribeSimulationPauseFx,
 		};
-		let sequence = 0;
-		const identityFx = Effect.sync(() => `board-host:${++sequence}`);
-		const tickClockFx = Effect.succeed(0);
 		const records: DiagnosticRecordSchema.Type[] = [];
 		const diagnostics: ApplicationDiagnostics = {
 			writeApplicationLogFx: () => Effect.die("Unused application log"),
@@ -81,9 +83,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			createStudioBoardGameResourceFx().pipe(
 				Effect.provideService(ProjectResourceUrls, urls),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
-				Effect.provideService(Clock.Clock, clock),
-				Effect.provideService(RuntimeIdentityFx, identityFx),
-				Effect.provideService(TickClockFx, tickClockFx),
+				Effect.provideService(RendererLifecycle, lifecycle),
 			),
 		);
 		const decoy: ApplicationDiagnostics = {
@@ -97,29 +97,19 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					Effect.provideService(ProjectResourceUrls, {
 						openSessionFx: Effect.die("Wrong URL host"),
 					}),
-					Effect.provideService(Clock.Clock, decoyClock),
-					Effect.provideService(RuntimeIdentityFx, Effect.die("Wrong identity host")),
-					Effect.provideService(TickClockFx, Effect.die("Wrong Tick clock host")),
+					Effect.provideService(RendererLifecycle, {
+						...IdleRendererLifecycle,
+						subscribeSimulationPauseFx: () => Effect.die("Wrong lifecycle host"),
+					}),
 				),
 			);
-		const assertSelectedServicesFn = (game: GameSession) => {
-			const selectedTickClock = game.readFn(TickClockFx);
-			if (Exit.isFailure(selectedTickClock)) throw new Error("Board Tick clock is missing");
-			expect(selectedTickClock.value).toBe(tickClockFx);
-			const selectedClock = game.readFn(Clock.Clock);
-			if (Exit.isFailure(selectedClock)) throw new Error("Board Clock is missing");
-			expect(selectedClock.value).toBe(clock);
-			const selectedIdentity = game.readFn(RuntimeIdentityFx);
-			if (Exit.isFailure(selectedIdentity)) throw new Error("Board identity is missing");
-			expect(selectedIdentity.value).toBe(identityFx);
-			expect(game.getSnapshotFn().items[0]?.revision).toMatch(/^revision:board-host:/);
-		};
 		const project = createProject(1);
 		await runFn(owner.syncFx(project));
 		const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
 		expect(state.type).toBe("ready");
 		if (state.type !== "ready") throw new Error("Board is missing");
-		assertSelectedServicesFn(state.resource.game);
+		expect(state.resource.game.contentKey).toBe("studio-board:1");
+		expect(state.resource.game.getStatusFn().lifecycle).toBe("prepared");
 		expect(identities).toEqual([]);
 		expect(state.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
 		expect(identities).toEqual([
@@ -133,7 +123,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		const reset = await Effect.runPromise(SubscriptionRef.get(owner.state));
 		if (reset.type !== "ready") throw new Error("Reset Board is missing");
 		expect(reset.resource.game).not.toBe(state.resource.game);
-		assertSelectedServicesFn(reset.resource.game);
+		expect(reset.resource.game.contentKey).toBe("studio-board:1");
+		expect(reset.resource.game.sessionId).not.toBe(state.resource.game.sessionId);
+		expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
 		expect(reset.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
 		await runFn(owner.shutdownFx);
 		expect(records.filter((record) => record.event === "session-started")).toHaveLength(2);
@@ -143,6 +135,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 	it("waits for the newly rendered Board scene before capturing after reset", async () => {
 		const owner = await Effect.runPromise(
 			createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(
@@ -187,7 +180,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				},
 			]),
 		);
-		let refreshedGame: GameSession | undefined;
+		let refreshedGame: StudioBoardGame | undefined;
 		await vi.waitFor(async () => {
 			const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
 			expect(state.type).toBe("ready");
@@ -218,6 +211,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		() =>
 			Effect.gen(function* () {
 				const owner = yield* createStudioBoardGameResourceFx().pipe(
+					Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 					Effect.provideService(
 						ProjectResourceUrls,
 						Effect.runSync(
@@ -290,6 +284,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 	it.effect("stops a batch at its first failed step without undoing its earlier template", () =>
 		Effect.gen(function* () {
 			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(
@@ -371,19 +366,30 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			]);
 			const state = yield* SubscriptionRef.get(owner.state);
 			if (state.type !== "ready") throw new Error("Board is missing.");
-			expect(
-				state.resource.game.getSnapshotFn().spaceUidByInstance[
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					})
-				],
-			).toBe("initial");
+			const remote = yield* requestGameWorkerFx({
+				game: state.resource.game,
+				request: {
+					op: "board.read",
+					payload: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+					},
+				},
+			});
+			expect(remote.value).toMatchObject({
+				kind: "ready",
+				board: {
+					spaceUid: "initial",
+				},
+			});
 			yield* owner.releaseCurrentFx;
 		}),
 	);
 	it.effect("resets inside a batch and continues against the fresh Board in manual mode", () =>
 		Effect.gen(function* () {
 			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(
@@ -446,13 +452,18 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");
 			expect(after.resource.game).not.toBe(before.resource.game);
-			expect(
-				after.resource.game.getSnapshotFn().spaceUidByInstance[
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					})
-				],
-			).toBeUndefined();
+			const remote = yield* requestGameWorkerFx({
+				game: after.resource.game,
+				request: {
+					op: "board.read",
+					payload: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+					},
+				},
+			});
+			expect(remote.value.kind).toBe("not-initialized");
 			expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 			yield* owner.releaseCurrentFx;
 		}),
@@ -460,6 +471,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 	it.effect("reset restores authored start and ignores requests from the discarded game", () =>
 		Effect.gen(function* () {
 			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(
@@ -484,35 +496,71 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const before = yield* SubscriptionRef.get(owner.state);
 			if (before.type !== "ready") throw new Error("Initial game is missing.");
 			const oldGame = before.resource.game;
-			const startItems = oldGame.getSnapshotFn().items.map(({ item, location }) => ({
-				item,
+			yield* requestGameWorkerFx({
+				game: oldGame,
+				request: {
+					op: "session.activate",
+					payload: {},
+				},
+			});
+			const start = yield* requestGameWorkerFx({
+				game: oldGame,
+				request: {
+					op: "studio.instances",
+					payload: {},
+				},
+			});
+			const startItems = start.value.instances.map(({ itemUid, location }) => ({
+				itemUid,
 				location,
 			}));
-			yield* oldGame.runFx(
-				spawnItemFx({
-					id: "runtime:reset-probe",
-					itemUid: "water",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
-						position: {
-							x: 0,
-							y: 0,
+			yield* requestGameWorkerFx({
+				game: oldGame,
+				request: {
+					op: "cheat.spawnItem",
+					payload: {
+						itemUid: "water",
+						exactLocation: {
+							scope: "board",
+							space: oldGame.getStatusFn().currentSpace,
+							position: {
+								x: 1,
+								y: 0,
+							},
 						},
 					},
-				}),
-			);
-			expect(oldGame.getSnapshotFn().items).toHaveLength(startItems.length + 1);
+				},
+			});
+			const populated = yield* requestGameWorkerFx({
+				game: oldGame,
+				request: {
+					op: "studio.instances",
+					payload: {},
+				},
+			});
+			expect(populated.value.instances).toHaveLength(startItems.length + 1);
 
 			yield* owner.resetFx(project, oldGame);
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset game is missing.");
 			expect(after.resource.game).not.toBe(oldGame);
+			yield* requestGameWorkerFx({
+				game: after.resource.game,
+				request: {
+					op: "session.activate",
+					payload: {},
+				},
+			});
+			const restored = yield* requestGameWorkerFx({
+				game: after.resource.game,
+				request: {
+					op: "studio.instances",
+					payload: {},
+				},
+			});
 			expect(
-				after.resource.game.getSnapshotFn().items.map(({ item, location }) => ({
-					item,
+				restored.value.instances.map(({ itemUid, location }) => ({
+					itemUid,
 					location,
 				})),
 			).toEqual(startItems);
@@ -537,6 +585,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					const game = yield* createStudioBoardGameFx({
 						project,
 					}).pipe(
+						Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 						Effect.provideService(
 							ProjectResourceUrls,
 							Effect.runSync(
@@ -589,6 +638,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const owner = yield* createStudioBoardGameResourceFx({
 				createResourceFx,
 			}).pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(
@@ -660,6 +710,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 						const game = yield* createStudioBoardGameFx({
 							project,
 						}).pipe(
+							Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 							Effect.provideService(
 								ProjectResourceUrls,
 								Effect.runSync(
@@ -700,6 +751,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				const owner = yield* createStudioBoardGameResourceFx({
 					createResourceFx,
 				}).pipe(
+					Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 					Effect.provideService(
 						ProjectResourceUrls,
 						Effect.runSync(
@@ -769,6 +821,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					const game = yield* createStudioBoardGameFx({
 						project,
 					}).pipe(
+						Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 						Effect.provideService(
 							ProjectResourceUrls,
 							Effect.runSync(
@@ -793,6 +846,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const owner = yield* createStudioBoardGameResourceFx({
 				createResourceFx,
 			}).pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(

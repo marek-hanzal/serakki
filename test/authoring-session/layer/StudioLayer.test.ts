@@ -1,8 +1,11 @@
-import { Effect, Layer, ManagedRuntime, SubscriptionRef } from "effect";
+import { Effect, Exit, Layer, ManagedRuntime, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
 import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
@@ -16,6 +19,11 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 
 it("owns host-injected Board resources and exact UI projections until the Studio scope closes", async () => {
+	const transportScope = Effect.runSync(Scope.make());
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
 	const registry = AtomRegistry.make();
 	const events: string[] = [];
 	const resourceUrls: ProjectResourceUrls = {
@@ -45,6 +53,7 @@ it("owns host-injected Board resources and exact UI projections until the Studio
 			Layer.provide(
 				Layer.mergeAll(
 					Layer.succeed(AtomRegistry.AtomRegistry, registry),
+					Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 					Layer.succeed(ApplicationDiagnostics, diagnostics),
 					Layer.succeed(ProjectResourceUrls, resourceUrls),
 				),
@@ -87,5 +96,7 @@ it("owns host-injected Board resources and exact UI projections until the Studio
 	} finally {
 		await runtime.dispose();
 		registry.dispose();
+		await Effect.runPromise(Scope.close(transportScope, Exit.void));
+		vi.unstubAllGlobals();
 	}
 });

@@ -181,9 +181,12 @@ const attemptFx = (drop = false) =>
 		const attempt = drop
 			? yield* Effect.result(
 					dropItemFx({
-						sourceItemId: source.id,
-						sourceRevision: source.revision,
-						sourceLocation: source.location,
+						kind: "exact",
+						source: {
+							itemId: source.id,
+							revision: source.revision,
+							location: source.location,
+						},
 						target: {
 							kind: "slot",
 							location: target.location,

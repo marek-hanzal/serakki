@@ -33,8 +33,11 @@ describe("removeItemRuntimeTransitionFx job scope", () => {
 				const before = yield* readRuntimeFx();
 				const removed = yield* Effect.result(
 					removeCheatItemFx({
-						itemId: reserved.id,
-						revision: reserved.revision,
+						kind: "exact",
+						item: {
+							itemId: reserved.id,
+							revision: reserved.revision,
+						},
 					}),
 				);
 				return {

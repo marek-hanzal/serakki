@@ -12,7 +12,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import {
 	clearItemJobQueueConfig,
@@ -64,7 +64,7 @@ it("cancels exact active work without refunding consumed material or cancelling 
 					uid: "line:forge:run",
 				}),
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			yield* enqueueLineFx({

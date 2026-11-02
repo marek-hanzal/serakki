@@ -8,6 +8,21 @@ export const createHttpGameOnboardingPreferencesFx = Effect.fn(
 	"createHttpGameOnboardingPreferencesFx",
 )(function* (connection: BackendConnection) {
 	const requests = yield* Semaphore.make(1);
+	let writeRevision = 0;
+	const writeFx = (seen: boolean) =>
+		connection.readyFx.pipe(
+			Effect.andThen(
+				Effect.tryPromise({
+					try: async () => {
+						await preferencesTutorialWriteFn({
+							data: seen,
+							fetch: connection.fetchFn,
+						});
+					},
+					catch: (cause) => cause,
+				}),
+			),
+		);
 	return {
 		readFx: requests.withPermits(1)(
 			connection.readyFx.pipe(
@@ -24,21 +39,18 @@ export const createHttpGameOnboardingPreferencesFx = Effect.fn(
 			),
 		),
 		writeFx: (seen) =>
-			requests.withPermits(1)(
-				connection.readyFx.pipe(
-					Effect.andThen(
-						Effect.tryPromise({
-							try: async () => {
-								await preferencesTutorialWriteFn({
-									data: seen,
-									fetch: connection.fetchFn,
-								});
-							},
-							catch: (cause) => cause,
-						}),
+			Effect.suspend(() => {
+				writeRevision += 1;
+				return requests.withPermits(1)(writeFx(seen)).pipe(Effect.uninterruptible);
+			}),
+		readWriteRevisionFn: () => writeRevision,
+		acknowledgeIfUnchangedFx: (expectedWriteRevision) =>
+			requests
+				.withPermits(1)(
+					Effect.suspend(() =>
+						expectedWriteRevision === writeRevision ? writeFx(true) : Effect.void,
 					),
-					Effect.uninterruptible,
-				),
-			),
+				)
+				.pipe(Effect.uninterruptible),
 	} satisfies GameOnboardingPreferences;
 });

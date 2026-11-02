@@ -6,7 +6,7 @@ import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import type { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 
 import {
@@ -938,16 +938,15 @@ describe("main reconciliation / external visible identity", () => {
 	it("locates only live canonical actors, pins an exact identity and retires its listener", () => {
 		const item = createItem("runtime:bird", boardLocation);
 		const actor = createActor(item);
-		const snapshot: CommittedTransitionSchema.Type = transition(1);
-		snapshot.runtime.spaceUidByInstance[
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})
-		] = "press-scene";
+		projectionState.main = [
+			item,
+		];
+		const snapshot: GameSceneFrame = transition(1);
+		snapshot.board.spaceUid = "press-scene";
 		const harness = createReconcilerHarness({
 			actor,
-			readSnapshotFn: () => snapshot,
 		});
+		Effect.runSync(harness.reconciler.hydrateFx(snapshot));
 		// The visible center includes the actual parent transform and grab pivot.
 		harness.layer.position.set(100, 50);
 		harness.layer.scale.set(2);

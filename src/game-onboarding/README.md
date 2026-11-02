@@ -15,11 +15,12 @@ owns player behavior; [CONFIG.md](../../wiki/_internal/engine/config.md) owns au
 | [`readGameEntryStateFx`](fx/readGameEntryStateFx.ts) | Save/preference entry decision without returning package media; route preparation uses this decision before publishing welcome. |
 | [`prepareGameEntryFx`](fx/prepareGameEntryFx.ts), [`GameEntry`](type/GameEntry.ts) | Scoped static package config, player tutorial preference and typed letter media resolver; no selected-game Runtime or save capability. |
 | [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions and artwork. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
-| [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent scoped engine session, initial world creation and discard-only release for each practice example. |
+| [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent prepared Worker session and discard-only release for each practice example. |
 | [`TutorialExample`](ui/TutorialExample.tsx), [`TutorialControls`](ui/TutorialControls.tsx) | Real embedded Pixi Boards, ordinary Item details/jobs, default cursors and visible control hints. |
 | [`usePracticeBoardController`](ui/usePracticeBoardController.ts), [`frameTutorialBoardFx`](fx/frameTutorialBoardFx.ts) | Exact ready practice canvas lifetime, one-shot camera framing and scoped native listeners. |
-| [`EnteredGameBoard`](ui/EnteredGameBoard.tsx), [`useEnteredGameBoardController`](ui/useEnteredGameBoardController.ts), [`acknowledgeEnteredGameBoardFx`](fx/acknowledgeEnteredGameBoardFx.ts) | First installed Board readiness admits the exact Game's acknowledgement, preference write and durable save settlement. |
-| [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | Player-wide tutorial preference capability; Settings cannot alter a save's acknowledgement. |
+| [`EnteredGameBoard`](ui/EnteredGameBoard.tsx), [`useEnteredGameBoardController`](ui/useEnteredGameBoardController.ts), [`acknowledgeEnteredGameBoardFx`](fx/acknowledgeEnteredGameBoardFx.ts) | First installed Board readiness invokes the installed entry owner and refreshes Settings after settlement. |
+| [`createGameEntryAcknowledgementFx`](fx/createGameEntryAcknowledgementFx.ts) | One accepted installed entry receipt; retirement closes admission and joins canonical acknowledgement → guarded preference write → durable flush before Worker close. |
+| [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | Player-wide tutorial preference capability; explicit writes advance a revision so automatic acknowledgement cannot overwrite a newer Settings reset. |
 | [`TutorialSeenAtom`](atom/TutorialSeenAtom.ts), [`setTutorialSeenAtom`](atom/setTutorialSeenAtom.ts) | Fresh Settings read and accepted bidirectional preference command, without a second bootstrap projection. |
 
 The desktop [`enter-game` route](../@routes/desktop/enter-game/$packageId.tsx)
@@ -45,8 +46,8 @@ authorizes deletion.
   one composition; `serakki-tutorial` retains page-level animation. Accepted Enter
   retains a prepared static letter and media with controls locked until the host is ready.
   Tutorial content becomes inert while the accepted host operation settles; isolated practice stays in its own Scope until route departure. There is no intermediary splash or minimum loading hold. Prepared route replacement resets the exact entry state and retires delayed callbacks from its predecessor.
-- **Behavior:** practice borrows `game-session`, `game-start`, `playable-game`,
-  `game-shell` and `game-scene`. Every example has its own Runtime and owns no
+- **Behavior:** practice borrows `game-worker`, `playable-game`, `game-shell` and
+  `game-scene`. Every example has its own Worker Runtime and owns no
   installed singleton or save writer. Page change, practice reset and actual welcome departure retire
   those practice scopes; accepted entry may retain them inert until the prepared destination commits. Portal destinations share one practice Runtime, preserving
   their actual state while travelling.
@@ -59,16 +60,18 @@ authorizes deletion.
   with Settings; accepted writes settle before refreshing that read. Native editions share it within the same
   system/Steam player preferences, while hosted uses its account preferences.
   There is no added cross-host synchronization.
-  The HTTP capability serializes reads and writes, so Settings observes a prior
-  automatic acknowledgement and a later manual reset cannot be overwritten by it.
-- **Behavior:** `EnteredGameBoard` admits the monotonic
-  [`acknowledgeGameEntryFx`](../game-runtime/fx/acknowledgeGameEntryFx.ts) only after
-  real Board readiness. The accepted Game command updates the global preference
-  and flushes the existing save owner. Scene cleanup interrupts its waiter; the
-  accepted Game command retains settlement under the exact Game session.
-  Already acknowledged saves make no further global write, preserving manual
-  resets across Settings, Board remounts and restore. A failed ancillary preference
-  receipt is diagnosed; save failure uses the exact Game's fatal save boundary.
+  Native and HTTP preference owners serialize reads and writes. An explicit Settings
+  write increments its revision at admission; automatic acknowledgement captures
+  that revision at entry admission and rechecks it inside the write gate.
+- **Behavior:** `EnteredGameBoard` invokes the installed Game's accepted entry owner
+  only after real Board readiness. Its `game.acknowledgeEntry` request changes the
+  canonical flag; the host then conditionally acknowledges the global preference
+  and requests `save.flush`. Board cleanup cannot abandon that receipt or its
+  Settings refresh. Installed retirement closes entry admission and joins it before
+  closing the Worker and save host, including discard cleanup. Already acknowledged
+  saves make no further global write, preserving manual resets across Settings,
+  Board remounts and restore. A failed ancillary preference receipt is diagnosed;
+  save failure uses the exact Game's fatal save boundary.
 
 The exact save's `entrySeen` acknowledges tutorial and letter together. Settings
 cannot clear it; replay requires New Game or hard reset, with the global preference

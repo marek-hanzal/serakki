@@ -154,7 +154,11 @@ export const mountIdentityRenameFn = async (
 	);
 	vi.stubGlobal("serakki", {
 		lifecycle: {
-			readTickTimeFn: async () => performance.now(),
+			readSimulationPauseFn: async () => ({
+				revision: 0,
+				paused: false,
+			}),
+			onSimulationPauseFn: () => () => undefined,
 		},
 		studio: {
 			replaceConfigFn,

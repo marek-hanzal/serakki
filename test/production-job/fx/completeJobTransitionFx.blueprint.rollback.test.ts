@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import {
 	runBlueprint,
@@ -63,7 +63,7 @@ describe("blueprint completion rollback", () => {
 						uid: "line:blueprint:outcome",
 					}),
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return yield* readRuntimeFx();
@@ -149,7 +149,7 @@ describe("blueprint completion rollback", () => {
 						uid: "line:blueprint:reserve",
 					}),
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return yield* readRuntimeFx();

@@ -4,7 +4,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemMovementHoldConflictError } from "~/item-interaction/error/ItemMovementHoldConflictError";
 
-/** Releases the exact gesture inside a drop candidate, before its outcomes execute. */
+/** Releases the exact movement hold inside an item operation candidate, before its outcomes execute. */
 export const releaseItemMovementHoldRuntimeFx = Effect.fn("releaseItemMovementHoldRuntimeFx")(
 	function* ({
 		runtime,

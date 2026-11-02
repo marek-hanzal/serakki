@@ -27,7 +27,7 @@ export namespace GameSession {
 }
 
 /**
- * Stable renderer-facing owner of one loaded game's Effect services and resources.
+ * Internal engine owner of one loaded game's Effect services and resources.
  * The transition Atom projects session truth without owning its execution lifetime.
  */
 export interface GameSession {
@@ -43,6 +43,8 @@ export interface GameSession {
 	readonly getTransitionSnapshotFn: () => CommittedTransitionSchema.Type;
 	/** The exact first background failure that permanently froze this session. */
 	readonly getFatalErrorFn: () => GameSessionFatalError | null;
+	/** Joins the existing fatal shutdown of Tick and commands before terminal evidence is captured. */
+	readonly awaitFatalQuiescenceFx: Effect.Effect<void>;
 	/** Synchronously freezes this exact session on its first unrecoverable failure. */
 	readonly failStopFn: (
 		source: GameSessionFatalError.Source,

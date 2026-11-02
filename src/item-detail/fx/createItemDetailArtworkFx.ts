@@ -5,7 +5,7 @@ import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisualFx";
+import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 
 export namespace createItemDetailArtworkFx {
 	export interface Owner {
@@ -110,10 +110,11 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 			// Live readers supply the shared committed projection; reference icons use the base face.
 			const material =
 				selectedMaterial ??
-				(yield* readTileActorVisualFx({
-					game,
-					item,
-				})).material;
+				(yield* resolveArtworkMaterialFx({
+					materialUid: item.artwork.materialUid,
+					config: game.config,
+					getResourceUrlFn: game.getResourceUrlFn,
+				}));
 			const definition = material.definition;
 			if (
 				[

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import { act } from "react";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
+import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 
 import { useItemDetailMotion } from "~/item-detail/ui/useItemDetailMotion";
@@ -19,7 +20,7 @@ import {
 	renderProvider,
 } from "../support/ItemDetailProviderFixture";
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 afterAll(() => RendererRuntime.dispose());
 
 it("retires retained and pre-created open, close and motion operations on Game replacement", async () => {
@@ -48,7 +49,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 		<Probe />,
 	);
 	await act(async () => {
-		openItemDetail(readControl(), {
+		await openItemDetail(readControl(), {
 			itemId: "runtime:first",
 		});
 	});
@@ -65,7 +66,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 	await act(async () => render(successor));
 	expect(readControl().state.phase).toBe("closed");
 	await act(async () => {
-		openItemDetail(readControl(), {
+		await openItemDetail(readControl(), {
 			itemId: "runtime:successor",
 		});
 	});
@@ -76,7 +77,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 		expect(Effect.runSync(deferredOpen)).toBe(false);
 		expect(Effect.runSync(deferredDefinition)).toBe(false);
 		expect(
-			openItemDetail(retired, {
+			await openItemDetail(retired, {
 				itemId: "runtime:retired",
 			}),
 		).toBe(false);
@@ -95,7 +96,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 it("settles the departed Game's accepted close and ignores its late exit completion", async () => {
 	const { readControl, render, createGameFn } = await renderProvider();
 	await act(async () => {
-		openItemDetail(readControl(), {
+		await openItemDetail(readControl(), {
 			itemId: "runtime:first",
 		});
 	});
@@ -111,7 +112,7 @@ it("settles the departed Game's accepted close and ignores its late exit complet
 	await vi.waitFor(() => expect(settled).toBe(true));
 	await pending;
 	await act(async () => {
-		openItemDetail(readControl(), {
+		await openItemDetail(readControl(), {
 			itemId: "runtime:new",
 		});
 	});
@@ -123,4 +124,63 @@ it("settles the departed Game's accepted close and ignores its late exit complet
 	expect(readControl().state.phase).toBe("exiting");
 	await act(async () => completeExit(readControl(), entering.generation));
 	await successorClose;
+});
+
+it("keeps the latest accepted Detail watch when an older initial projection arrives late", async () => {
+	const first = Promise.withResolvers<GameViewSchema.Detail>();
+	const second = Promise.withResolvers<GameViewSchema.Detail>();
+	const closeFirstFn = vi.fn(),
+		closeSecondFn = vi.fn();
+	let call = 0;
+	const { readControl, playSfxEventFn, publishDetailFn } = await renderProvider({
+		observeDetailFn: () =>
+			++call === 1
+				? {
+						watchId: 1,
+						ready: first.promise,
+						closeFn: closeFirstFn,
+					}
+				: {
+						watchId: 2,
+						ready: second.promise,
+						closeFn: closeSecondFn,
+					},
+	});
+	let firstOpen: Promise<boolean> | undefined, secondOpen: Promise<boolean> | undefined;
+	await act(async () => {
+		firstOpen = openItemDetail(readControl(), {
+			itemId: "old",
+		});
+		secondOpen = openItemDetail(readControl(), {
+			itemId: "new",
+		});
+	});
+	expect(readControl().state.phase).toBe("closed");
+	expect(closeFirstFn).toHaveBeenCalledOnce();
+	await act(async () => {
+		const latest = {
+			...createDetailProjectionFn("water", "new-successor"),
+			watchId: 2,
+		};
+		publishDetailFn(latest);
+		second.resolve({
+			...createDetailProjectionFn("water", "new"),
+			watchId: 2,
+		});
+		expect(await secondOpen).toBe(true);
+	});
+	const current = readControl().state;
+	await act(async () => {
+		first.resolve(createDetailProjectionFn("water", "old"));
+		expect(await firstOpen).toBe(false);
+	});
+	expect(readControl().state).toBe(current);
+	expect(readControl().state).toMatchObject({
+		target: {
+			itemId: "new-successor",
+			watchId: 2,
+		},
+	});
+	expect(closeSecondFn).not.toHaveBeenCalled();
+	expect(playSfxEventFn).toHaveBeenCalledOnce();
 });

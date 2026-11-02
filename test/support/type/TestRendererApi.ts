@@ -237,7 +237,13 @@ export namespace TestRendererApi {
 		};
 		readonly lifecycle: {
 			/** Unlocked awake milliseconds for simulation only; never a persisted timestamp. */
-			readonly readTickTimeFn: () => Promise<number>;
+			readonly readSimulationPauseFn: () => Promise<{
+				revision: number;
+				paused: boolean;
+			}>;
+			readonly onSimulationPauseFn: (
+				listenerFn: (state: { revision: number; paused: boolean }) => void,
+			) => () => void;
 			readonly onSystemPauseFn: (listenerFn: () => void) => () => void;
 			readonly waitUntilVisibleFn: () => Promise<number>;
 			readonly onBeforeCloseFn: (listenerFn: () => Promise<void>) => () => void;
