@@ -1,7 +1,7 @@
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import { match, NonExhaustiveError, P } from "ts-pattern";
 import { z } from "zod";
 import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
@@ -13,6 +13,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
@@ -187,13 +188,19 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 							reason: "missing-origin",
 						}),
 					)
-				: Effect.succeed(
-						matchesPatternFn({
+				: Effect.gen(function* () {
+						const prepared = Option.getOrUndefined(
+							yield* Effect.serviceOption(ItemQueryCandidatesFx),
+						);
+						return matchesPatternFn({
 							cells: rule.cells,
 							origin,
-							items: runtime.items,
-						}),
-					);
+							items:
+								prepared?.runtime === runtime
+									? yield* prepared.readNearbyBoardFx(origin)
+									: runtime.items,
+						});
+					});
 		case "illumination":
 		case "light-color":
 			return yield* Effect.gen(function* () {

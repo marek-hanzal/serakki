@@ -1,3 +1,6 @@
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { ownerDefinition } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { itemFn, inputFn } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
@@ -13,12 +16,25 @@ import {
 
 // Directional puzzles must observe exact Board cells, never a nearby physical/held identity or a later context draft.
 it("requires every configured cell in the pinned Board and keeps empty guards after positive matches", () => {
+	const prepared = Effect.runSync(createItemQueryCandidatesFx(world));
 	Effect.runSync(
 		Effect.gen(function* () {
 			expect(yield* readPatternFx()).toMatchObject({
 				active: true,
 				hint: "Aligned",
 			});
+			const duplicateCell = {
+				...world,
+				items: [
+					itemFn("wrong-first", boardAtFn(3, 2), ownerDefinition),
+					...world.items,
+				],
+			};
+			const duplicatePreparation = yield* createItemQueryCandidatesFx(duplicateCell);
+			const duplicateResult = yield* readPatternFx({
+				runtime: duplicateCell,
+			}).pipe(Effect.provideService(ItemQueryCandidatesFx, duplicatePreparation));
+			expect(duplicateResult.active).toBe(true);
 			const withoutRight = {
 				...world,
 				items: world.items.filter(({ id }) => id !== "right"),
@@ -102,14 +118,19 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					itemFn("late-blocker", boardAtFn(3, 3)),
 				],
 			};
-			expect(
-				yield* readPatternFx({
-					runtime: filledLast,
-				}),
-			).toMatchObject({
-				active: false,
-				hint: "Not aligned",
-			});
+			for (const preparation of [
+				prepared,
+				yield* createItemQueryCandidatesFx(filledLast),
+			]) {
+				expect(
+					yield* readPatternFx({
+						runtime: filledLast,
+					}).pipe(Effect.provideService(ItemQueryCandidatesFx, preparation)),
+				).toMatchObject({
+					active: false,
+					hint: "Not aligned",
+				});
+			}
 			const leftItem = [
 				{
 					dx: -1,
@@ -147,11 +168,15 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					}),
 				],
 			};
-			expect(
-				(yield* readPatternFx({
+			for (const preparation of [
+				prepared,
+				yield* createItemQueryCandidatesFx(delivery),
+			]) {
+				const result = yield* readPatternFx({
 					runtime: delivery,
-				})).active,
-			).toBe(true);
+				}).pipe(Effect.provideService(ItemQueryCandidatesFx, preparation));
+				expect(result.active).toBe(true);
+			}
 			const context = {
 				...filledLast,
 				items: filledLast.items.filter(({ id }) => id !== "right"),
@@ -266,6 +291,6 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					),
 				),
 			).toBe("invalid-origin");
-		}),
+		}).pipe(Effect.provideService(ItemQueryCandidatesFx, prepared)),
 	);
 });
