@@ -145,11 +145,11 @@ A one-time payment can turn an Item into a temporary producer. In Serakki, dragg
 
 ## Autonomous Behavior
 
-Hint: Interval, Move Outcome, Directional Apply/Receive interaction, Target Selector
+Hint: Interval, Move Outcome, Lock Outcome, Directional Apply/Receive interaction, Target Selector
 
 Author a Move Outcome directly on a local Line. Omit its target to Wander, or select Sheep to approach the nearest reachable Sheep in the same exact Space. Put enable/disable Conditions on the Line, Outcome set or Move Outcome and bind the Line through `interval.lines`. A wolf remains the same instance and takes one neighboring step/contact per invocation. Contact can trigger the Wolf’s matching Apply rule to produce bones or meat. Other Lines can react to nearby Items without contact.
 
-Tune encounters through Interval timing, candidate-reference weights, Outcome weights/chance, target selectors and Board layout. Self keeps its Destination/Target value until Move Reroll clears it. Every step searches again for a concrete matching Item from the current cell, with diagonal corner checks and stable row/column ties. A blocked paid Job waits without charging again; Interval consumes that pulse. Check the scenario on a live Board, including unreachable targets and rejected contact.
+Tune encounters through Interval timing, candidate-reference weights, Outcome weights/chance, target selectors and Board layout. Use a Lock Outcome to keep the selected movement Line in its consumer pool until its unlock Condition passes. Every Move uses its own authored destination. Every step searches again for a concrete matching Item from the current cell, with diagonal corner checks and stable row/column ties. A blocked paid Job waits without charging again; Interval consumes that pulse. Check the scenario on a live Board, including unreachable targets and rejected contact.
 
 ## Temporary Containment
 

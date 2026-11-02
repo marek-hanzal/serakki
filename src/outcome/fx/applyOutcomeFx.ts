@@ -1,5 +1,5 @@
+import { applyLockOutcomeFx } from "./applyLockOutcomeFx";
 import type { OutcomeBlock } from "~/outcome/type/OutcomeBlock";
-import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { applyOrderOutcomeFx } from "./applyOrderOutcomeFx";
 import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
@@ -35,7 +35,6 @@ export namespace applyOutcomeFx {
 				readonly type: "success" | "noop";
 				readonly runtime: RuntimeSchema.Type;
 				readonly effects: readonly EngineFact.AppliedOutcome[];
-				readonly moveSelectionChanges?: readonly string[];
 		  }
 		| {
 				readonly type: "block";
@@ -54,7 +53,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 	return yield* Effect.gen(function* () {
 		let draft = runtime;
 		const effects: EngineFact.AppliedOutcome[] = [];
-		const moveSelectionChanges: string[] = [];
+
 		if (!Object.hasOwn(runtime.spaceUidByInstance, origin.space))
 			return {
 				type: "noop",
@@ -62,6 +61,19 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 				effects,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
+
+			.with(
+				{
+					type: "lock",
+				},
+				(outcome) =>
+					Effect.gen(function* () {
+						draft = yield* applyLockOutcomeFx({
+							outcome,
+							runtime: draft,
+						});
+					}),
+			)
 			.with(
 				{
 					type: "order",
@@ -239,27 +251,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			)
 			.with(
 				{
-					type: "move-reroll",
-				},
-				({ ownerItemId }) =>
-					Effect.gen(function* () {
-						const owner = draft.items.find(({ id }) => id === ownerItemId);
-						if (owner?.selectedMoveDestination === undefined) return;
-						const { selectedMoveDestination: _, ...unselected } = owner;
-						const revised = yield* reviseRuntimeItemFx({
-							item: unselected,
-						});
-						draft = {
-							...draft,
-							items: draft.items.map((item) =>
-								item.id === ownerItemId ? revised : item,
-							),
-						};
-						moveSelectionChanges.push(ownerItemId);
-					}),
-			)
-			.with(
-				{
 					type: "move",
 				},
 				(move) =>
@@ -270,7 +261,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 							visitedInteractions,
 						});
 						draft = applied.runtime;
-						moveSelectionChanges.push(...(applied.moveSelectionChanges ?? []));
+
 						if (applied.facts.length > 0)
 							effects.push({
 								type: "move",
@@ -297,15 +288,14 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 							const ownerItemId = destination.ownerItemId;
 							if (!draft.items.some(({ id }) => id === ownerItemId)) return;
 						}
-						const [placement, next, facts, selectionChanges] =
-							yield* applyItemOutcomeFx({
-								drop,
-								origin: origin,
-								runtime: draft,
-								visitedInteractions,
-							});
+						const [placement, next, facts] = yield* applyItemOutcomeFx({
+							drop,
+							origin: origin,
+							runtime: draft,
+							visitedInteractions,
+						});
 						draft = next;
-						moveSelectionChanges.push(...selectionChanges);
+
 						effects.push({
 							type: "item",
 							placement,
@@ -386,12 +376,16 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			.exhaustive();
 		return {
 			type: draft === runtime && effects.length === 0 ? "noop" : "success",
-			moveSelectionChanges,
 			runtime: draft,
 			effects,
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({
+			LineSelectionLockConflictError: (error) =>
+				Effect.succeed({
+					type: "block" as const,
+					error,
+				}),
 			MoveBlockedError: (error) =>
 				Effect.succeed({
 					type: "block",

@@ -1,4 +1,4 @@
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -181,21 +181,13 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 					},
 					(plan) =>
 						Effect.gen(function* () {
-							const [attempt, nextRuntime, facts] = yield* applyReceiveItemsRuntimeFx(
-								{
+							const [interaction, nextRuntime, facts] =
+								yield* applyReceiveItemsRuntimeFx({
 									runtime,
-									rollbackRuntime: currentRuntime,
 									source: plan.source,
 									target: plan.target,
-								},
-							);
-							if (Result.isFailure(attempt))
-								return [
-									rejectedFn("blocked"),
-									nextRuntime,
-									facts,
-								] as const;
-							const interaction = attempt.success;
+								});
+
 							return [
 								{
 									kind: "interaction",
@@ -231,6 +223,9 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 						rejectedFn(error.itemId === targetItemId ? "stale-target" : "stale-source"),
 					),
 				OrderUnavailableError: blockedFx,
+				MoveBlockedError: blockedFx,
+				ItemOutcomeInteractionUnavailableError: blockedFx,
+				LineSelectionLockConflictError: blockedFx,
 				InteractionUnavailableError: blockedFx,
 				InputRunPlanInvalidError: blockedFx,
 				DropDestinationUnavailableError: blockedFx,

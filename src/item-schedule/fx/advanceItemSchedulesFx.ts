@@ -4,7 +4,6 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
-import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 
@@ -96,17 +95,8 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				runtime: draft,
 			});
 			const randomSeed = `serakki:${type}:v2:${item.id}:${item.item.uid}:${state.pulseSequence ?? 0}`;
-			const line = yield* selectItemLineFx({
-				item: current,
-				type,
-				origin,
-				runtime: draft,
-				randomSeed,
-			});
-			if (line === undefined) continue;
 			const attempted = yield* attemptItemTimerLineFx({
 				item: current,
-				line,
 				type,
 				origin,
 				runtime: draft,

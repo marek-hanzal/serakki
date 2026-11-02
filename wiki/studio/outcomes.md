@@ -10,7 +10,6 @@
 | **Remove** | Remove the exact Item running this Outcome. | A consumed key or burned-out torch. |
 | **Drop - Local** | Create selected Items near the placement anchor. | Fruit beside a tree. |
 | **Drop - Random** | Create selected Items near random cells on this Board. | Scatter seeds. |
-| **Move Reroll** | Clear Self’s destination lock without moving. The next Move locks its authored Target or Wander. | Change a creature’s goal. |
 | **Move** | Wander or approach a selected target by one neighboring step/contact. A blocked Move blocks the attempt. It preserves identity. | Wandering creatures. |
 
 For Drop, **Place → Self** relocates the existing Item instead of creating copies. **Destination** can select a global Space, an Inventory, or the Previous Space. Transporting an Item does not move the player’s view.
@@ -46,7 +45,17 @@ An Atmosphere selection survives leaving and saving; **Reset Space** restores th
 
 ## Outcomes on a Space
 
-Space Lines can **drop new Items**, change **Counters on selected Items**, **Order selected Items**, set **Time, Atmosphere, or Playlist**, travel, and reset a Space. Self changes, Move, Move Reroll, Drop Self, and Inventory destinations need an Item and are unavailable here.
+Space Lines can **drop new Items**, change **Counters on selected Items**, **Order selected Items**, set **Time, Atmosphere, or Playlist**, travel, and reset a Space. Self changes, Move, Drop Self, and Inventory destinations need an Item and are unavailable here.
+
+## Keep a Line selected
+
+**Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. The Line’s own Conditions and Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
+
+Interval, Lifetime, each Reaction and each Apply / Receive participant pool keep separate choices, even when they share a Line. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
+
+Unlock is checked before the next ordinary Line choice. When it passes, the pool makes one normal selection; it may choose the same Line. Unlock does not restart a completed Lifetime or Reaction. If the Condition already passes when Lock runs, no lock is stored. Repeating the same Lock makes no additional change; conflicting active Locks block the complete attempt.
+
+Lock keeps the **Line**, not its Outcome set, chance result, Move target Item or route. Those resolve normally on every attempt. Apply / Receive stores the choice on its author, while unlock uses the current participant and origin. Saving preserves the choice; Remove, Replace and Space reset discard that owner’s choices. A blocked attempt undoes new locks and unlocks together with its other changes.
 
 ## Control the result
 

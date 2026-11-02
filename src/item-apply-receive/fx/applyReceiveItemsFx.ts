@@ -33,7 +33,7 @@ export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 				itemId: sourceItemId,
 			}),
 		);
-	const committed = yield* modifyRuntimeFx((currentRuntime) =>
+	return yield* modifyRuntimeFx((currentRuntime) =>
 		Effect.gen(function* () {
 			const runtime = yield* releaseItemMovementHoldRuntimeFx({
 				runtime: currentRuntime,
@@ -76,11 +76,9 @@ export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 				);
 			return yield* applyReceiveItemsRuntimeFx({
 				runtime,
-				rollbackRuntime: currentRuntime,
 				source,
 				target,
 			});
 		}),
 	);
-	return yield* Effect.fromResult(committed);
 });

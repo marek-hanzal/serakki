@@ -1,3 +1,5 @@
+import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
+import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { Effect } from "effect";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -20,8 +22,27 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;
 }) {
+	const pool: LineSelectionPool = {
+		owner: {
+			type: "item",
+			itemId: item.id,
+			itemUid: item.item.uid,
+		},
+		source: {
+			type,
+		},
+	};
+	const prepared = yield* prepareLineSelectionFx({
+		pool,
+		definitions: item.item,
+		references: item.item[type]?.lines ?? [],
+		origin,
+		runtime,
+		subjectItemId: item.id,
+		subject: item,
+	});
 	const lines: selectLineFx.Candidate[] = [];
-	for (const { lineUid, weight } of item.item[type]?.lines ?? []) {
+	for (const { lineUid, weight } of prepared.references) {
 		const line = readItemLineFn({
 			item: item.item,
 			lineUid,
@@ -38,12 +59,19 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 			weight,
 		});
 	}
-	return yield* selectLineFx({
+	const line = yield* selectLineFx({
 		definitions: item.item,
 		lines,
 		origin,
 		subjectItemId: item.id,
-		runtime,
+		runtime: prepared.runtime,
 		randomSeed,
 	});
+	return line === undefined
+		? undefined
+		: {
+				line,
+				pool,
+				runtime: prepared.runtime,
+			};
 });

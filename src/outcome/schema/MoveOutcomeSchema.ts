@@ -15,7 +15,7 @@ export const MoveOutcomeSchema = z
 	.meta({
 		id: "MoveOutcomeSchema",
 		description:
-			"Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. The first Move locks its optional target selector or Wander until Move Reroll; each step resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op.",
+			"Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. Every invocation uses its authored target selector or Wander and resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op.",
 	});
 export type MoveOutcomeSchema = typeof MoveOutcomeSchema;
 export namespace MoveOutcomeSchema {

@@ -70,7 +70,6 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 			const attempted = yield* attemptItemTimerLineFx({
 				item: owner,
 				type: "lifetime",
-				line,
 				origin,
 				runtime,
 				randomSeed: "entry-ancestry",

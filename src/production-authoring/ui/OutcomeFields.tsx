@@ -1,3 +1,4 @@
+import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
@@ -947,13 +948,21 @@ export const OutcomeFields = ({
 				)
 				.with(
 					{
-						type: "move-reroll",
+						type: "lock",
 					},
-					() => (
-						<Markdown>
-							Clear Self’s selected movement destination without moving. The next Move
-							uses its authored destination.
-						</Markdown>
+					(outcome) => (
+						<ConditionControl
+							label="Unlock when"
+							value={outcome.unlock}
+							description="Before the next ordinary choice, this Condition releases this pool's Line. Other pools keep their own choices. Production cannot use Lock."
+							error={readStudioFormValidationErrorFn(validationIssues, "unlock")}
+							onChangeFn={(unlock) =>
+								onChangeFn({
+									...outcome,
+									unlock,
+								})
+							}
+						/>
 					),
 				)
 				.with(

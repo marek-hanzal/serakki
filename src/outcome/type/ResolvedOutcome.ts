@@ -1,3 +1,4 @@
+import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -15,7 +16,7 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.SelfDrop
 	| ResolvedOutcome.Replace
 	| ResolvedOutcome.Move
-	| ResolvedOutcome.MoveReroll
+	| ResolvedOutcome.Lock
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
 	| ResolvedOutcome.SpaceReset
@@ -26,6 +27,12 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Counter
 	| ResolvedOutcome.Order;
 export namespace ResolvedOutcome {
+	export interface Lock {
+		readonly type: "lock";
+		readonly pool: LineSelectionPool;
+		readonly lineUid: IdSchema.Type;
+		readonly unlockConditionUid: IdSchema.Type;
+	}
 	export interface DropTarget {
 		readonly itemId: IdSchema.Type;
 		readonly itemUid: IdSchema.Type;
@@ -102,10 +109,6 @@ export namespace ResolvedOutcome {
 		readonly ownerItemId: IdSchema.Type;
 		readonly ownerItemUid: IdSchema.Type;
 		readonly target?: MoveOutcomeSchema.Type["target"];
-	}
-	export interface MoveReroll {
-		readonly type: "move-reroll";
-		readonly ownerItemId: IdSchema.Type;
 	}
 
 	export interface Inventory {

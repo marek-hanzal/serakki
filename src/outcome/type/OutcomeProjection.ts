@@ -75,8 +75,9 @@ export namespace OutcomeProjection {
 		readonly enable?: IdSchema.Type;
 		readonly disable?: IdSchema.Type;
 	}
-	export interface MoveReroll extends Omit<Remove, "type"> {
-		readonly type: "move-reroll";
+	export interface Lock extends Omit<Remove, "type"> {
+		readonly type: "lock";
+		readonly unlock: IdSchema.Type;
 	}
 
 	export interface Item {
@@ -142,7 +143,7 @@ export namespace OutcomeProjection {
 				readonly outcome: readonly (
 					| Item
 					| Move
-					| MoveReroll
+					| Lock
 					| Space
 					| SpaceReset
 					| Playlist
@@ -161,7 +162,7 @@ export namespace OutcomeProjection {
 				readonly outcome: readonly (
 					| Item
 					| Move
-					| MoveReroll
+					| Lock
 					| Space
 					| SpaceReset
 					| Playlist

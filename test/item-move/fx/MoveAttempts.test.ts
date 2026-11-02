@@ -38,10 +38,6 @@ const move = {
 	},
 	...constantOutcomeConditions,
 };
-const reroll = {
-	type: "move-reroll" as const,
-	...constantOutcomeConditions,
-};
 const configFn = (width: number) => {
 	const config = createInteractionTestConfig({
 		board: {
@@ -256,47 +252,40 @@ describe("Move Outcome routing and atomic attempts", () => {
 		);
 	});
 
-	it("keeps the chosen destination across invocations and clears it only with Reroll", () =>
+	it("uses the current Move selector on every invocation without retaining a destination", () =>
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnFx(5);
 				yield* attemptFx([
 					move,
 				]);
-				yield* attemptFx([
-					{
-						...move,
-						target: {
-							type: "any",
-						},
-					},
-				]);
-				const before = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
-				expect(before.location).toEqual(locationFn(2));
-				expect(before.selectedMoveDestination).toEqual({
-					type: "item",
-					itemUid: "target",
-				});
-				yield* attemptFx([
-					reroll,
-				]);
-				const cleared = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover")!;
-				expect(cleared.location).toEqual(before.location);
-				expect(cleared.selectedMoveDestination).toBeUndefined();
-				yield* attemptFx([
-					{
-						...move,
-						target: {
-							type: "any",
-						},
-					},
-				]);
 				expect(
-					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")
-						?.selectedMoveDestination,
-				).toEqual({
-					type: "any",
+					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")?.location,
+				).toEqual(locationFn(1));
+				yield* spawnItemFx({
+					id: "nearby",
+					itemUid: "output",
+					location: locationFn(0),
 				});
+				const before = yield* readRuntimeFx();
+				const changed = yield* attemptFx([
+					{
+						...move,
+						target: {
+							type: "any",
+						},
+					},
+				]);
+				expect(changed.type).toBe("block");
+				expect(changed.runtime).toBe(before);
+				expect(
+					(yield* attemptFx([
+						move,
+					])).type,
+				).toBe("success");
+				expect(
+					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")?.location,
+				).toEqual(locationFn(2));
 			}).pipe(
 				useGameFx({
 					config: configFn(6),
@@ -311,7 +300,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 				outcomes: [
 					move,
 				],
-				retain: true,
 			},
 			{
 				targetX: 2,
@@ -329,31 +317,27 @@ describe("Move Outcome routing and atomic attempts", () => {
 						...constantOutcomeConditions,
 					},
 				],
-				retain: false,
 			},
 			{
 				targetX: 2,
 				outcomes: [
 					move,
-					reroll,
 					move,
 				],
-				retain: false,
 			},
 		])
 			Effect.runSync(
 				Effect.gen(function* () {
 					yield* spawnFx(scenario.targetX);
+					const before = yield* readRuntimeFx();
 					const result: attemptImmediateLineFx.Result = yield* attemptFx(
 						scenario.outcomes,
 					);
 					expect(result.type).toBe("block");
+					expect(result.runtime).toBe(before);
 					expect(result.facts).toEqual([]);
 					const mover = result.runtime.items.find(({ id }) => id === "mover")!;
 					expect(mover.location).toEqual(locationFn(0));
-					expect(mover.selectedMoveDestination).toEqual(
-						scenario.retain ? move.target : undefined,
-					);
 					expect(result.runtime.items.some(({ item }) => item.uid === "output")).toBe(
 						false,
 					);
@@ -387,6 +371,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 					},
 				]);
 				expect(result.type).toBe("block");
+				expect(result.runtime).toBe(before);
 				expect(result.runtime).toBe(before);
 				expect(result.facts).toEqual([]);
 			}).pipe(

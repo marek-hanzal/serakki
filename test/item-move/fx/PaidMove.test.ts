@@ -127,7 +127,6 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			const first = yield* readRuntimeFx();
 			const firstMover = first.items.find(({ id }) => id === mover.id);
 			assert.ok(firstMover);
-			expect(firstMover.selectedMoveDestination).toBe("wander");
 			assert.equal(
 				first.jobs.find(({ ownerItemId }) => ownerItemId === mover.id)?.remainingMs,
 				0,

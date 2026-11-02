@@ -60,6 +60,7 @@ export const compileGraphAuditFn = (
 					"line-influence",
 					"outcome-set-condition",
 					"outcome-condition",
+					"lock-unlock-condition",
 					() => true,
 				)
 				.otherwise(() => false)

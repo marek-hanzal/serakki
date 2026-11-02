@@ -1,4 +1,4 @@
-import { MoveDestinationSchema } from "~/item-move/schema/MoveDestinationSchema";
+import { LineSelectionLockSchema } from "~/production-line/schema/LineSelectionLockSchema";
 import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
@@ -30,12 +30,12 @@ export const RuntimeItemSchema = z
 		 */
 		location: LocationSchema.describe("The current concrete location owned by this item."),
 		schedule: ScheduleStateSchema.optional(),
+		lineSelectionLocks: z.record(IdSchema, LineSelectionLockSchema).optional(),
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
 		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
 		reactionSequence: NonNegativeIntegerSchema.optional().describe(
 			"Identity-owned Reaction random cursor, retained only while this exact identity survives independently of local observations.",
 		),
-		selectedMoveDestination: MoveDestinationSchema.optional(),
 		inventories: z
 			.record(IdSchema, IdSchema)
 			.optional()

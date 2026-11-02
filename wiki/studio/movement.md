@@ -18,13 +18,13 @@ Each invocation searches again from Self’s current cell. No path or concrete t
 
 ## Conditions and probability
 
-The calling Line, Outcome set and Move Outcome own their Enable / Disable Conditions. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. The first invoked Move locks that choice on Self; later Moves reuse it. **Move Reroll** clears the lock without moving, so the next Move uses its own authored destination. Apply/Receive uses its explicit actual Self, including a counterparty.
+The calling Line, Outcome set and Move Outcome own their Enable / Disable Conditions. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. To keep choosing one Line, add a **Lock** Outcome with an **Unlock when** Condition; see [Line selection](outcomes.md#keep-a-line-selected). Apply/Receive uses its explicit actual Self, including a counterparty.
 
 ## Blocked attempts
 
 No legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
 
-A blocked attempt rolls back earlier sibling movement, payments and world changes together. Only the first choice made by a directly blocked Move may remain. A successful choice followed by later rejection rolls back; earlier Reroll and selection changes cannot leak through a later blocked result. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
+A blocked attempt rolls back earlier sibling movement, payments and world changes together. New Locks and prepared unlocks roll back with the complete failed attempt too. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
 
 ## Drop placement is different
 

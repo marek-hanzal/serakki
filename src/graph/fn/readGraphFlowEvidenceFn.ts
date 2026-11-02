@@ -334,9 +334,10 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
-						type: "move-reroll",
+						type: "lock",
 					},
-					() => "Outcome: clear Self's destination lock; no step",
+					() =>
+						"Outcome: keep this pool's selected Line until its unlock Condition passes",
 				)
 				.with(
 					{

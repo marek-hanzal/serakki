@@ -227,13 +227,28 @@ const validateConditionReferencesFn = ({
 	source,
 }: {
 	item: Pick<ItemSchema.Type, "conditions">;
-	gates: OutcomeConditionsSchema.Type;
+	gates: OutcomeConditionsSchema.Type & {
+		readonly unlock?: string;
+	};
 	label?: string;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type =>
-	OutcomeConditionFields.flatMap((field) =>
-		item.conditions.some(({ uid }) => uid === gates[field])
+	[
+		...OutcomeConditionFields.map((field) => ({
+			field,
+			uid: gates[field],
+		})),
+		...(gates.unlock === undefined
+			? []
+			: [
+					{
+						field: "unlock",
+						uid: gates.unlock,
+					},
+				]),
+	].flatMap(({ field, uid: conditionUid }) =>
+		item.conditions.some(({ uid }) => uid === conditionUid)
 			? []
 			: [
 					{
@@ -244,9 +259,9 @@ const validateConditionReferencesFn = ({
 							field,
 						],
 						source,
-						message: `${label} ${field} references missing Condition ${gates[field]}.`,
+						message: `${label} ${field} references missing Condition ${conditionUid}.`,
 						reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-						referenceId: gates[field],
+						referenceId: conditionUid,
 					} satisfies GameDiagnosticSchema.Type,
 				],
 	);

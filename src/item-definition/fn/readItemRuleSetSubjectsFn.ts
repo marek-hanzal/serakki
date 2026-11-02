@@ -11,6 +11,11 @@ const readLineConditionUidsFn = (line: LineSchema.Type): readonly string[] => [
 			roll.outcome.flatMap((outcome) => [
 				outcome.enable,
 				outcome.disable,
+				...(outcome.type === "lock"
+					? [
+							outcome.unlock,
+						]
+					: []),
 			]),
 		),
 	]),

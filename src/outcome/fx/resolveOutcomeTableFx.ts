@@ -1,3 +1,5 @@
+import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
+import { resolveLockOutcomeFx } from "./resolveLockOutcomeFx";
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -37,6 +39,7 @@ export namespace resolveOutcomeTableFx {
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
 		readonly outcome: OutcomeTableSchema.Type;
+		readonly selection?: Pick<ResolvedOutcome.Lock, "pool" | "lineUid">;
 	}
 	export interface Result {
 		readonly roll: readonly ResolvedOutcomeRoll[];
@@ -46,6 +49,7 @@ export namespace resolveOutcomeTableFx {
 /** Resolves each complete roll against the caller's pinned snapshot without applying it. */
 export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	definitions,
+	selection,
 	spaceExecution,
 	origin,
 	contextRuntime,
@@ -55,6 +59,10 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	placementOrigin = origin,
 	interactionTargetItemId,
 }: resolveOutcomeTableFx.Props) {
+	if (selection === undefined && requiresLineSelectionFn(outcome))
+		return yield* new OutcomeContextError({
+			reason: "missing-line-selection",
+		});
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
 		const selected = yield* selectRollSetFx({
@@ -88,6 +96,21 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)
+						.with(
+							{
+								type: "lock",
+							},
+							(outcome) =>
+								resolveLockOutcomeFx({
+									outcome,
+									selection,
+									definitions,
+									origin,
+									subjectItemId: ownerItemId,
+									subject,
+									contextRuntime,
+								}),
+						)
 						.with(
 							{
 								type: "move",
@@ -137,9 +160,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 							{
 								type: "remove",
 							},
-							{
-								type: "move-reroll",
-							},
 							(outcome) =>
 								Effect.gen(function* () {
 									if (ownerItemId === undefined)
@@ -161,16 +181,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 									)
 										return undefined;
 									return match(outcome)
-										.with(
-											{
-												type: "move-reroll",
-											},
-											() =>
-												({
-													type: "move-reroll",
-													ownerItemId,
-												}) satisfies ResolvedOutcome.MoveReroll,
-										)
 										.with(
 											{
 												type: "replace",

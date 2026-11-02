@@ -653,8 +653,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		readonly rollAnnotations: GraphEdge["annotations"];
 		readonly outcomeIndex: number;
 	}) => {
-		// Clock and world-time assignments have no entity edge; their bodies stay on the operation.
-		if (outcome.type === "time" || outcome.type === "move-reroll") {
+		if (outcome.type === "time") {
 			outcomeConditionsFn(owner, operationId, outcome, outcomePath, "outcome-condition", {
 				...rollAnnotations,
 				outcomeIndex,
@@ -713,6 +712,21 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				});
 		}
 		const target = match(outcome)
+			.with(
+				{
+					type: "lock",
+				},
+				({ unlock }) => ({
+					kind: "condition" as const,
+					ownerUid: owner.slice(
+						owner.startsWith("space:") ? "space:".length : "item:".length,
+					),
+					ownerKind: owner.startsWith("space:") ? ("space" as const) : ("item" as const),
+					key: unlock,
+					field: "unlock",
+					edgeKind: "lock-unlock-condition" as const,
+				}),
+			)
 			.with(
 				{
 					type: "item",
@@ -927,6 +941,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			edgeFn(
 				owner,
 				match(edgeTarget)
+					.with(
+						{
+							kind: "condition",
+						},
+						({ ownerUid, ownerKind, key }) =>
+							logicNodeFn("condition", ownerUid, key, source, ownerKind),
+					)
 					.with(
 						{
 							kind: "counter",

@@ -97,7 +97,7 @@ export const readSpaceExecutionContextIssuesFn = (
 					const unsupported = match(outcome)
 						.with(
 							{
-								type: P.union("move", "move-reroll", "remove", "replace"),
+								type: P.union("move", "remove", "replace"),
 							},
 							{
 								type: "item",

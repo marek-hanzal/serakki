@@ -1,10 +1,10 @@
+import { LockOutcomeSchema } from "./LockOutcomeSchema";
 import { SpaceResetOutcomeSchema } from "./SpaceResetOutcomeSchema";
 import { OrderOutcomeSchema } from "./OrderOutcomeSchema";
 import { AtmosphereOutcomeSchema } from "./AtmosphereOutcomeSchema";
 import { z } from "zod";
 import { ItemOutcomeSchema } from "./ItemOutcomeSchema";
 import { SpaceOutcomeSchema } from "./SpaceOutcomeSchema";
-import { MoveRerollOutcomeSchema } from "./MoveRerollOutcomeSchema";
 import { MoveOutcomeSchema } from "./MoveOutcomeSchema";
 import { PlaylistOutcomeSchema } from "./PlaylistOutcomeSchema";
 import { TimeOutcomeSchema } from "./TimeOutcomeSchema";
@@ -17,7 +17,7 @@ export const OutcomeSchema = z
 		OrderOutcomeSchema,
 		ItemOutcomeSchema,
 		MoveOutcomeSchema,
-		MoveRerollOutcomeSchema,
+		LockOutcomeSchema,
 		SpaceOutcomeSchema,
 		SpaceResetOutcomeSchema,
 		PlaylistOutcomeSchema,
@@ -29,7 +29,7 @@ export const OutcomeSchema = z
 	.meta({
 		id: "OutcomeSchema",
 		description:
-			"One authored item, counter, order, move, move-reroll, remove, replace, space, space-reset, time, atmosphere or playlist outcome.",
+			"One authored item, counter, order, move, lock, remove, replace, space, space-reset, time, atmosphere or playlist outcome.",
 	});
 export type OutcomeSchema = typeof OutcomeSchema;
 export namespace OutcomeSchema {

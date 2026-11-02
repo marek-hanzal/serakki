@@ -1,4 +1,5 @@
-import { discardChangedMoveSelectionFx } from "~/item-move/fx/discardChangedMoveSelectionFx";
+import type { LineSelectionLockConflictError } from "~/outcome/error/LineSelectionLockConflictError";
+
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { match } from "ts-pattern";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
@@ -51,6 +52,7 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
 	| MoveBlockedError
+	| LineSelectionLockConflictError
 	| AtmosphereTransitionError
 	| InteractionUnavailableError
 	| DropTargetReferenceError
@@ -86,16 +88,13 @@ import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesF
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 
-interface MoveOutcomeResult extends RuntimeFactResult {
-	readonly moveSelectionChanges?: readonly string[];
-}
-/** One invocation locks a destination, plans once, then admits one step or one captured interaction. */
+/** One invocation uses its authored destination and plans once, then admits one step or one captured interaction. */
 export const applyMoveOutcomeFx: (props: {
 	readonly outcome: ResolvedOutcome.Move;
 	readonly runtime: RuntimeSchema.Type;
 	readonly visitedInteractions?: ReadonlySet<string>;
 }) => Effect.Effect<
-	MoveOutcomeResult,
+	RuntimeFactResult,
 	MoveOutcomeError,
 	GameConfigFx | RuntimeFx | InteractionRuntimeFx
 > = Effect.fnUntraced(function* ({
@@ -145,37 +144,10 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [],
 		};
-	const destination = source.selectedMoveDestination ?? outcome.target ?? "wander";
-	const targetSelector = destination === "wander" ? undefined : destination;
+	const targetSelector = outcome.target;
 	const ticket = yield* Random.next;
-	const choice = {
-		selection:
-			source.selectedMoveDestination === undefined
-				? {
-						destination,
-					}
-				: undefined,
-		stepSeed: `serakki:move-step:v1:${ticket}`,
-	};
-	const movedSource =
-		choice.selection === undefined
-			? source
-			: yield* reviseRuntimeItemFx({
-					item: {
-						...source,
-						selectedMoveDestination: destination,
-					},
-				});
-	let draft = runtime;
-	if (movedSource !== source) {
-		const items = runtime.items.slice();
-		items[ownerIndex] = movedSource;
-		runtimeItemIndex?.shareTopologyFn(runtime.items, items);
-		draft = {
-			...runtime,
-			items,
-		};
-	}
+	const stepSeed = `serakki:move-step:v1:${ticket}`;
+	const draft = runtime;
 	const geometry = yield* readBoardGeometryFx({
 		runtime: draft,
 		space: source.location.space,
@@ -267,7 +239,7 @@ export const applyMoveOutcomeFx: (props: {
 							halfOpen: true,
 						}).pipe(
 							Effect.map((index) => steps[index]),
-							Random.withSeed(choice.stepSeed),
+							Random.withSeed(stepSeed),
 						),
 		)
 		.with(
@@ -283,7 +255,6 @@ export const applyMoveOutcomeFx: (props: {
 				itemId: source.id,
 				itemUid: source.item.uid,
 				reason,
-				selection: choice.selection,
 			}),
 		);
 	if (
@@ -299,20 +270,14 @@ export const applyMoveOutcomeFx: (props: {
 		space: source.location.space,
 		position: step.position,
 	};
-	const selectionChanges =
-		choice.selection === undefined
-			? []
-			: [
-					source.id,
-				];
 	if (step.contactItemId === undefined) {
 		const moved = yield* reviseRuntimeItemFx({
 			item: {
-				...movedSource,
+				...source,
 				location,
 			},
 		});
-		// Destination selection and route reads preserve this exact draft's Item slots.
+		// Route reads preserve this exact draft's Item slots.
 		const items = draft.items.slice();
 		items[ownerIndex] = moved;
 		runtimeItemIndex?.shareTopologyFn(draft.items, items);
@@ -321,7 +286,6 @@ export const applyMoveOutcomeFx: (props: {
 				...draft,
 				items,
 			},
-			moveSelectionChanges: selectionChanges,
 			facts: [
 				{
 					type: GameEventEnumSchema.enum.ItemMoved,
@@ -349,7 +313,7 @@ export const applyMoveOutcomeFx: (props: {
 	});
 	if (selected === undefined) return yield* blockedFx("no-interaction");
 	const visit = readInteractionVisitKeyFn({
-		source: movedSource,
+		source: source,
 		target,
 		rule: selected.rule,
 		ruleIndex: selected.index,
@@ -364,7 +328,7 @@ export const applyMoveOutcomeFx: (props: {
 	const interacted = yield* makeInteractionRandomFx({
 		program: (yield* InteractionRuntimeFx).applyFx({
 			runtime: draft,
-			source: movedSource,
+			source: source,
 			target,
 			rule: selected.rule,
 			ruleIndex: selected.index,
@@ -373,24 +337,13 @@ export const applyMoveOutcomeFx: (props: {
 				visit,
 			]),
 		}),
-		source: movedSource,
+		source: source,
 		target,
 		rule: selected.rule,
 		ruleIndex: selected.index,
-	}).pipe(
-		Effect.catchTags({
-			MoveBlockedError: (error) =>
-				Effect.flatMap(discardChangedMoveSelectionFx(error, selectionChanges), Effect.fail),
-			ItemOutcomeInteractionUnavailableError: (error) =>
-				Effect.flatMap(discardChangedMoveSelectionFx(error, selectionChanges), Effect.fail),
-		}),
-	);
+	});
 	return {
 		runtime: interacted.runtime,
-		moveSelectionChanges: [
-			...selectionChanges,
-			...(interacted.moveSelectionChanges ?? []),
-		],
 		facts: [
 			{
 				type: GameEventEnumSchema.enum.ItemMoved,

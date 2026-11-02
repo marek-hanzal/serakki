@@ -1,3 +1,4 @@
+import type { LineSelectionLockConflictError } from "~/outcome/error/LineSelectionLockConflictError";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
@@ -12,6 +13,7 @@ import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/Ite
 /** Expected rejection of an atomic Outcome attempt; configuration failures retain their own channel. */
 export type OutcomeBlock =
 	| MoveBlockedError
+	| LineSelectionLockConflictError
 	| OrderUnavailableError
 	| PlacementUnavailableError
 	| InteractionUnavailableError

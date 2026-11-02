@@ -32,7 +32,7 @@ export const MoveOutcomeFields = ({
 						label: "Target",
 					},
 				]}
-				description="Self keeps its first destination until Move Reroll clears it. Each invocation makes at most one neighboring step; the calling Line owns timing and costs."
+				description="Each invocation uses this destination and makes at most one neighboring step. The calling Line owns timing and costs."
 				onChangeFn={(mode) =>
 					match(mode)
 						.with("wander", () => {

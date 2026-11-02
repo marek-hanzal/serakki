@@ -1,4 +1,3 @@
-import { retainBlockedMoveSelectionFx } from "~/item-move/fx/retainBlockedMoveSelectionFx";
 import type { OutcomeBlock } from "~/outcome/type/OutcomeBlock";
 import { Effect } from "effect";
 
@@ -49,29 +48,10 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
+			LineSelectionLockConflictError: (error) => Effect.succeed(blockedFn(error)),
 			OrderUnavailableError: (error) => Effect.succeed(blockedFn(error)),
-			ItemOutcomeInteractionUnavailableError: (error) =>
-				Effect.map(
-					retainBlockedMoveSelectionFx({
-						runtime,
-						error,
-					}),
-					(selected) => ({
-						...blockedFn(error),
-						runtime: selected,
-					}),
-				),
-			MoveBlockedError: (error) =>
-				Effect.map(
-					retainBlockedMoveSelectionFx({
-						runtime,
-						error,
-					}),
-					(selected) => ({
-						...blockedFn(error),
-						runtime: selected,
-					}),
-				),
+			ItemOutcomeInteractionUnavailableError: (error) => Effect.succeed(blockedFn(error)),
+			MoveBlockedError: (error) => Effect.succeed(blockedFn(error)),
 			PlacementUnavailableError: (error) => Effect.succeed(blockedFn(error)),
 			SpaceNotFoundError: (error) => Effect.succeed(blockedFn(error)),
 			InteractionUnavailableError: (error) => Effect.succeed(blockedFn(error)),

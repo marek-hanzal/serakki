@@ -2497,7 +2497,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/MoveRerollOutcomeSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/LockOutcomeSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
@@ -2521,7 +2521,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
 			],
-			"description": "One authored item, counter, order, move, move-reroll, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
+			"description": "One authored item, counter, order, move, lock, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -3052,14 +3052,18 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. The first Move locks its optional target selector or Wander until Move Reroll; each step resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op."
+			"description": "Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. Every invocation uses its authored target selector or Wander and resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op."
 		},
-		"MoveRerollOutcomeSchema": {
+		"LockOutcomeSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
 					"type": "string",
-					"const": "move-reroll"
+					"const": "lock"
+				},
+				"unlock": {
+					"description": "Owner-local Condition checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"enable": {
 					"description": "The Condition that must pass for this outcome or roll set to be available.",
@@ -3072,11 +3076,12 @@
 			},
 			"required": [
 				"type",
+				"unlock",
 				"enable",
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Clear exact Self's movement destination lock in authored order without taking a step or changing other random streams. The next Move locks its authored Target or Wander destination."
+			"description": "Lock only the current weighted Line pool. Other pools remain independent. Outcomes and chance resolve anew on every ordinary attempt; Production has no selection pool."
 		},
 		"SpaceOutcomeSchema": {
 			"type": "object",

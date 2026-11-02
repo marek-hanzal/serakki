@@ -1,4 +1,4 @@
-import { checkMoveStatesFn } from "~/item-move/fn/checkMoveStatesFn";
+import { checkLineSelectionStatesFn } from "~/production-line/fn/checkLineSelectionStatesFn";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionStatesFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -179,7 +179,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRun
 		issues: [
 			...checkCounterStatesFn(runtime),
 			...checkReactionStatesFn(runtime),
-			...checkMoveStatesFn({
+			...checkLineSelectionStatesFn({
 				runtime,
 				config,
 			}),

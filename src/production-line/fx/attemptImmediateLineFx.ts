@@ -1,4 +1,5 @@
-import { retainBlockedMoveSelectionFx } from "~/item-move/fx/retainBlockedMoveSelectionFx";
+import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
+
 import { Effect, Random } from "effect";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -25,6 +26,7 @@ export namespace attemptImmediateLineFx {
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly randomSeed: string;
+		readonly selectionPool?: LineSelectionPool;
 	} & (
 		| {
 				readonly definitions: ConditionDefinitions;
@@ -46,7 +48,7 @@ export namespace attemptImmediateLineFx {
 	}
 }
 
-/** One pinned attempt commits payments and Outcomes together; a blocked Move may retain only its selection. */
+/** One pinned attempt commits payments and Outcomes together; a block publishes no candidate state. */
 export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 	definitions,
 	subjectItemId,
@@ -56,6 +58,7 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 	origin,
 	runtime,
 	randomSeed,
+	selectionPool,
 }: attemptImmediateLineFx.Props) {
 	const unchangedFn = (type: "unavailable" | "block"): attemptImmediateLineFx.Result => ({
 		type,
@@ -98,6 +101,13 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 						contextRuntime: runtime,
 						outcome: line.outcome,
 						spaceExecution,
+						selection:
+							selectionPool === undefined
+								? undefined
+								: {
+										pool: selectionPool,
+										lineUid: line.uid,
+									},
 					});
 		const paid = yield* applyImmediateLineInputsFx({
 			lines: [
@@ -118,14 +128,7 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 			outcome: resolved,
 			runtime: paid.runtime,
 		});
-		if (applied.type === "block")
-			return {
-				...unchangedFn("block"),
-				runtime: yield* retainBlockedMoveSelectionFx({
-					runtime,
-					error: applied.error,
-				}),
-			};
+		if (applied.type === "block") return unchangedFn("block");
 		return {
 			type: applied.runtime === runtime ? "noop" : "success",
 			runtime: applied.runtime,

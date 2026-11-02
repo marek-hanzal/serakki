@@ -4,6 +4,7 @@ import {
 	Gauge,
 	ListMusic,
 	ListOrdered,
+	LockKeyhole,
 	Map as MapIcon,
 	Trash2,
 } from "lucide-react";
@@ -24,6 +25,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const times: string[] = [];
 	const atmospheres: string[] = [];
 	const orders: string[] = [];
+	const locks: string[] = [];
 	for (const { outcome, label, summary } of entries) {
 		match(outcome)
 			.with(
@@ -85,8 +87,13 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			)
 			.with(
 				{
-					type: "move-reroll",
+					type: "lock",
 				},
+				() => {
+					locks.push(`${label} · ${summary}`);
+				},
+			)
+			.with(
 				{
 					type: "move",
 				},
@@ -135,6 +142,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 		times,
 		atmospheres,
 		orders,
+		locks,
 	};
 };
 
@@ -160,6 +168,15 @@ export const OutcomeOption = ({
 				)
 			}
 		>
+			{previews.locks.map((label, index) => (
+				<span
+					key={`lock:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<LockKeyhole className="size-4" />
+					{label}
+				</span>
+			))}
 			{previews.orders.map((label, index) => (
 				<span
 					key={`order:${index}`}

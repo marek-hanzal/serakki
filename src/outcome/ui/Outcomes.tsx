@@ -15,7 +15,7 @@ type OutcomesVariant = "compact" | "studio-tree";
 type NonItemOutcome =
 	| OutcomeProjection.Order
 	| OutcomeProjection.Move
-	| OutcomeProjection.MoveReroll
+	| OutcomeProjection.Lock
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Atmosphere
@@ -269,9 +269,9 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 			)
 			.with(
 				{
-					type: "move-reroll",
+					type: "lock",
 				},
-				() => <>{translate("Move Reroll")}</>,
+				() => <>{translate("Lock")}</>,
 			)
 			.with(
 				{

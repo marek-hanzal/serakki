@@ -1,3 +1,5 @@
+import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
+import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -64,9 +66,32 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 		] as const) {
 			if (!(type === "interval" ? advanced.pulse : advanced.lifetimeDue)) continue;
 			if (draft.spaceExecutionByInstance?.[space]?.generation !== state.generation) break;
-			const references = definition[type]?.lines ?? [];
+			const pool: LineSelectionPool = {
+				owner: {
+					type: "space",
+					execution: {
+						space,
+						generation: state.generation,
+					},
+					spaceUid: definition.uid,
+				},
+				source: {
+					type,
+				},
+			};
+			const origin = readSpaceExecutionOriginFn({
+				definition,
+				space,
+			});
+			const prepared = yield* prepareLineSelectionFx({
+				pool,
+				definitions: definition,
+				references: definition[type]?.lines ?? [],
+				runtime: draft,
+				origin,
+			});
 			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight } of references) {
+			for (const { lineUid, weight } of prepared.references) {
 				const line = definition.lines.find(({ uid }) => uid === lineUid);
 				if (line === undefined)
 					return yield* new LineNotFoundError({
@@ -88,11 +113,9 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 					space,
 					generation: state.generation,
 				},
-				origin: readSpaceExecutionOriginFn({
-					definition,
-					space,
-				}),
-				runtime: draft,
+				origin,
+				runtime: prepared.runtime,
+				selectionPool: pool,
 				candidates,
 				randomSeed: JSON.stringify([
 					"space-timer",
@@ -102,7 +125,8 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 					state.schedule.pulseSequence ?? 0,
 				]),
 			});
-			draft = attempted.runtime;
+			if (attempted.type === "success" || attempted.type === "noop")
+				draft = attempted.runtime;
 			facts.push(...attempted.facts);
 		}
 	}

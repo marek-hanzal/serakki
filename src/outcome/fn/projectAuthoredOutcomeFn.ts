@@ -28,7 +28,7 @@ const projectOutcomeFn = (
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
-	| OutcomeProjection.MoveReroll
+	| OutcomeProjection.Lock
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Replace
@@ -43,7 +43,7 @@ const projectOutcomeFn = (
 		.returnType<
 			| OutcomeProjection.AuthoredItem
 			| OutcomeProjection.Move
-			| OutcomeProjection.MoveReroll
+			| OutcomeProjection.Lock
 			| OutcomeProjection.Space
 			| OutcomeProjection.SpaceReset
 			| OutcomeProjection.Replace
@@ -172,7 +172,7 @@ const projectOutcomeFn = (
 		)
 		.with(
 			{
-				type: "move-reroll",
+				type: "lock",
 			},
 			(outcome) => ({
 				...outcome,

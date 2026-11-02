@@ -1,4 +1,6 @@
-import { discardChangedMoveSelectionFx } from "~/item-move/fx/discardChangedMoveSelectionFx";
+import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
+import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
+
 import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
@@ -59,12 +61,36 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 					"target",
 					"dragged",
 				] as const);
+	let selectionRuntime = runtime;
 	for (const branch of order) {
 		const references = branch === "dragged" ? rule.dragged : rule.receiver;
 		if (references === undefined) continue;
 		const subject = branch === "dragged" ? source : target;
+		const pool: LineSelectionPool = {
+			owner: {
+				type: "item",
+				itemId: owner.id,
+				itemUid: owner.item.uid,
+			},
+			source: {
+				type: "interaction",
+				uid: rule.uid,
+				branch,
+			},
+		};
+		const selection = yield* prepareLineSelectionFx({
+			pool,
+			definitions: owner.item,
+			references,
+			runtime: selectionRuntime,
+			conditionRuntime,
+			origin: subject.location,
+			subjectItemId: subject.id,
+			subject,
+		});
+		selectionRuntime = selection.runtime;
 		const candidates: selectImmediateLineFx.Candidate[] = [];
-		for (const { lineUid, weight } of references) {
+		for (const { lineUid, weight } of selection.references) {
 			const line = owner.item.lines.find(({ uid }) => uid === lineUid);
 			if (line === undefined)
 				return yield* new LineNotFoundError({
@@ -87,7 +113,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 			subjectItemId: subject.id,
 			candidates,
 			origin: subject.location,
-			runtime,
+			runtime: selectionRuntime,
 			conditionRuntime,
 			conditionSubject: subject,
 			priorInput: prepared.flatMap(({ input }) => input),
@@ -115,6 +141,10 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 							subject,
 							interactionTargetItemId: target.id,
 							outcome: selected.line.outcome,
+							selection: {
+								pool,
+								lineUid: selected.line.uid,
+							},
 						}),
 		});
 	}
@@ -125,11 +155,11 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 			executionUid,
 			input,
 		})),
-		runtime,
+		runtime: selectionRuntime,
 	});
 	let draft = paid.runtime;
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
-	const moveSelectionChanges: string[] = [];
+
 	const facts: EngineFact[] = [
 		...paid.facts,
 	];
@@ -171,11 +201,8 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 			runtime: draft,
 			visitedInteractions,
 		});
-		if (applied.type === "block")
-			return yield* Effect.fail(
-				yield* discardChangedMoveSelectionFx(applied.error, moveSelectionChanges),
-			);
-		moveSelectionChanges.push(...(applied.moveSelectionChanges ?? []));
+		if (applied.type === "block") return yield* Effect.fail(applied.error);
+
 		draft = applied.runtime;
 		if (applied.effects.length > 0)
 			facts.push({
@@ -185,7 +212,6 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 			});
 	}
 	return {
-		moveSelectionChanges,
 		runtime: draft,
 		facts,
 	};

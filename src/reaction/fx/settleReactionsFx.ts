@@ -1,3 +1,5 @@
+import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
+import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
@@ -5,7 +7,7 @@ import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { Effect, Option } from "effect";
 import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -529,8 +531,48 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 			const reaction = owner.definitions.reactions?.find(
 				({ uid }) => uid === activation.reactionUid,
 			);
+			const pool: LineSelectionPool = {
+				source: {
+					type: "reaction",
+					uid: activation.reactionUid,
+				},
+				owner: match(activation.owner)
+					.with(
+						{
+							type: "item",
+						},
+						({ itemId, itemUid }) => ({
+							type: "item" as const,
+							itemId,
+							itemUid,
+						}),
+					)
+					.with(
+						{
+							type: "space",
+						},
+						({ space, generation }) => ({
+							type: "space" as const,
+							execution: {
+								space,
+								generation,
+							},
+							spaceUid: owner.definitions.uid,
+						}),
+					)
+					.exhaustive(),
+			};
+			const prepared = yield* prepareLineSelectionFx({
+				pool,
+				definitions: owner.definitions,
+				references: reaction?.lines ?? [],
+				origin: owner.origin,
+				runtime: draft,
+				subject: owner.subject,
+				subjectItemId: owner.subject?.id,
+			});
 			const candidates: attemptImmediateLineFx.Candidate[] = [];
-			for (const { lineUid, weight } of reaction?.lines ?? []) {
+			for (const { lineUid, weight } of prepared.references) {
 				const line = owner.definitions.lines.find(({ uid }) => uid === lineUid);
 				if (line === undefined)
 					return yield* new ReactionEvaluationError({
@@ -590,8 +632,9 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 					)
 					.exhaustive(),
 				candidates,
+				selectionPool: pool,
 				origin: owner.origin,
-				runtime: draft,
+				runtime: prepared.runtime,
 				randomSeed: match(activation.owner)
 					.with(
 						{
@@ -621,15 +664,10 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 					)
 					.exhaustive(),
 			});
-			changed ||= applied.runtime !== draft;
-			draft = yield* match(applied)
-				.with(
-					{
-						type: P.union("success", "noop"),
-					},
-					({ runtime }) => markActivationFx(runtime, activation, "fired"),
-				)
-				.otherwise(({ runtime }) => Effect.succeed(runtime));
+			if (applied.type === "success" || applied.type === "noop") {
+				changed ||= applied.runtime !== draft;
+				draft = yield* markActivationFx(applied.runtime, activation, "fired");
+			}
 			facts.push(...applied.facts);
 		}
 		if (!changed) break;

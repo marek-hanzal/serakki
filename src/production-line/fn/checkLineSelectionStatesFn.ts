@@ -1,0 +1,115 @@
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelectionPoolUidFn";
+import type { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
+import type { LineSelectionLockSchema } from "~/production-line/schema/LineSelectionLockSchema";
+import type { LineSelectionStateIssueSchema } from "~/production-line/schema/LineSelectionStateIssueSchema";
+
+/** Hydration and commit validate references without evaluating or expiring saved locks. */
+export const checkLineSelectionStatesFn = ({
+	runtime,
+	config,
+}: {
+	readonly runtime: RuntimeSchema.Type;
+	readonly config: GameConfig;
+}): LineSelectionStateIssueSchema.Type[] => {
+	const issues: LineSelectionStateIssueSchema.Type[] = [];
+	const inspectFn = (
+		owner: LineSelectionStateIssueSchema.Type["owner"],
+		definition: Pick<
+			ItemSchema.Type,
+			"lines" | "conditions" | "interval" | "lifetime" | "reactions" | "interactions"
+		>,
+		locks: Readonly<Record<string, LineSelectionLockSchema.Type>> | undefined,
+	) => {
+		if (locks === undefined) return;
+		const pools = new Map<string, readonly LineReferenceSchema.Type[]>();
+		for (const type of [
+			"interval",
+			"lifetime",
+		] as const) {
+			const timer = definition[type];
+			if (timer !== undefined)
+				pools.set(
+					readLineSelectionPoolUidFn({
+						type,
+					}),
+					timer.lines,
+				);
+		}
+		for (const reaction of definition.reactions ?? [])
+			pools.set(
+				readLineSelectionPoolUidFn({
+					type: "reaction",
+					uid: reaction.uid,
+				}),
+				reaction.lines,
+			);
+		for (const interaction of definition.interactions ?? []) {
+			if (interaction.dragged !== undefined)
+				pools.set(
+					readLineSelectionPoolUidFn({
+						type: "interaction",
+						uid: interaction.uid,
+						branch: "dragged",
+					}),
+					interaction.dragged,
+				);
+			if (interaction.receiver !== undefined)
+				pools.set(
+					readLineSelectionPoolUidFn({
+						type: "interaction",
+						uid: interaction.uid,
+						branch: "target",
+					}),
+					interaction.receiver,
+				);
+		}
+		for (const [poolUid, lock] of Object.entries(locks)) {
+			const pool = pools.get(poolUid);
+			let reason: LineSelectionStateIssueSchema.Type["reason"] | undefined;
+			if (pool === undefined) reason = "missing-pool";
+			else if (
+				!pool.some(({ lineUid }) => lineUid === lock.lineUid) ||
+				!definition.lines.some(({ uid }) => uid === lock.lineUid)
+			)
+				reason = "missing-line";
+			else if (!definition.conditions.some(({ uid }) => uid === lock.unlockConditionUid))
+				reason = "missing-condition";
+			if (reason !== undefined)
+				issues.push({
+					type: "line:selection-lock",
+					owner,
+					poolUid,
+					...lock,
+					reason,
+				});
+		}
+	};
+	for (const item of runtime.items)
+		inspectFn(
+			{
+				type: "item",
+				itemId: item.id,
+			},
+			item.item,
+			item.lineSelectionLocks,
+		);
+	for (const [space, state] of Object.entries(runtime.spaceExecutionByInstance ?? {})) {
+		if (state.lineSelectionLocks === undefined) continue;
+		const definition = config.spaces.find(
+			({ uid }) => uid === runtime.spaceUidByInstance[space],
+		);
+		if (definition !== undefined)
+			inspectFn(
+				{
+					type: "space",
+					space,
+				},
+				definition,
+				state.lineSelectionLocks,
+			);
+	}
+	return issues;
+};

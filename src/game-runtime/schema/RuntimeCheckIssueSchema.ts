@@ -4,7 +4,7 @@ import { CounterStateIssueSchema } from "~/counter/schema/CounterStateIssueSchem
 import { ReactionStateIssueSchema } from "~/reaction/schema/ReactionStateIssueSchema";
 import { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
 import { z } from "zod";
-import { MoveStateIssueSchema } from "~/item-move/schema/MoveStateIssueSchema";
+import { LineSelectionStateIssueSchema } from "~/production-line/schema/LineSelectionStateIssueSchema";
 import { ItemScheduleIssueSchema } from "~/item-schedule/schema/ItemScheduleIssueSchema";
 
 import { DeliveryTargetIssueSchema } from "~/production-delivery/schema/DeliveryTargetIssueSchema";
@@ -37,7 +37,7 @@ import { CurrentPlaylistMissingIssueSchema } from "./CurrentPlaylistMissingIssue
  */
 export const RuntimeCheckIssueSchema = z
 	.discriminatedUnion("type", [
-		MoveStateIssueSchema,
+		LineSelectionStateIssueSchema,
 		CounterStateIssueSchema,
 		ReactionStateIssueSchema,
 		InventoryIssueSchema,

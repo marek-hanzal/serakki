@@ -22,7 +22,7 @@ export const RuntimeCheckIssueEnumSchema = z
 		ItemSchedule: "item:schedule",
 		CounterState: "item:counter",
 		ReactionState: "item:reaction",
-		MoveState: "item:move",
+		LineSelectionLock: "line:selection-lock",
 		InputOwnerMissing: "input:owner-missing",
 		InputLineMissing: "input:line-missing",
 		InputSlotInvalid: "input:slot-invalid",

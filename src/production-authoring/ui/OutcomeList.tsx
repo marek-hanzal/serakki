@@ -11,6 +11,7 @@ import {
 	CloudSun,
 	ListOrdered,
 	Footprints,
+	LockKeyhole,
 	Gauge,
 	Layers,
 	History,
@@ -159,14 +160,15 @@ const readOutcomeAddOptionsFn = (
 				}),
 		},
 		{
-			id: "move-reroll",
-			label: "Move Reroll",
+			id: "lock",
+			label: "Lock",
 			description:
-				"Clear Self’s destination lock. The next Move uses its authored Target or Wander; this action makes no step.",
-			icon: <Footprints className="size-5" />,
+				"Keep this weighted pool’s selected Line until its unlock Condition passes.",
+			icon: <LockKeyhole className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
-					type: "move-reroll",
+					type: "lock",
+					unlock: conditions.disable,
 					...conditions,
 				}),
 		},
@@ -270,7 +272,6 @@ const readOutcomeAddOptionsFn = (
 				"replace",
 				"remove",
 				"move",
-				"move-reroll",
 				"space-inventory",
 			].includes(id),
 	);

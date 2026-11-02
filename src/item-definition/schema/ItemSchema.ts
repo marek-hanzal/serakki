@@ -1,3 +1,4 @@
+import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { ItemProgressEnumSchema } from "~/item-definition/schema/ItemProgressEnumSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
@@ -184,6 +185,21 @@ export const ItemSchema = z
 					});
 				groups.add(group.uid);
 			}
+		for (const [index, production] of (item.production?.lines ?? []).entries()) {
+			const line = item.lines.find(({ uid }) => uid === production.lineUid);
+			if (requiresLineSelectionFn(line?.outcome))
+				context.addIssue({
+					code: "custom",
+					path: [
+						"production",
+						"lines",
+						index,
+						"lineUid",
+					],
+					message:
+						"Lock requires a weighted Line pool. Production schedules a fixed Line and cannot use Lock.",
+				});
+		}
 		for (const consumer of [
 			"interval",
 			"lifetime",

@@ -174,7 +174,6 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 		interactionTarget === undefined
 			? {
 					runtime: draft,
-					moveSelectionChanges: [],
 					facts: [],
 				}
 			: yield* applyPositionedItemInteractionsFx({
@@ -191,6 +190,5 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 			...destination.facts,
 			...interacted.facts,
 		],
-		interacted.moveSelectionChanges,
 	] as const;
 });

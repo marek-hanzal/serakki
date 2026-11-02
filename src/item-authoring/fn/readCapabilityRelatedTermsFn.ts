@@ -90,7 +90,14 @@ export const readCapabilityRelatedTermsFn = (
 	const conditionUids = new Set([
 		...lines.flatMap((line) => LineConditionFields.map((field) => line[field])),
 		...sets.flatMap((set) => OutcomeConditionFields.map((field) => set[field])),
-		...outcomes.flatMap((outcome) => OutcomeConditionFields.map((field) => outcome[field])),
+		...outcomes.flatMap((outcome) => [
+			...OutcomeConditionFields.map((field) => outcome[field]),
+			...(outcome.type === "lock"
+				? [
+						outcome.unlock,
+					]
+				: []),
+		]),
 	]);
 	const spaceTerms = logic.conditions
 		.filter(({ uid }) => conditionUids.has(uid))

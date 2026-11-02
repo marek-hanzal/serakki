@@ -26,7 +26,7 @@ const fromStateItemFx = Effect.fnUntraced(function* (state: StateItemSchema.Type
 		counters: state.counters,
 		reactions: state.reactions,
 		reactionSequence: state.reactionSequence,
-		selectedMoveDestination: state.selectedMoveDestination,
+		lineSelectionLocks: state.lineSelectionLocks,
 		revision: yield* createRevisionFx(),
 	} satisfies RuntimeItemSchema.Type;
 });

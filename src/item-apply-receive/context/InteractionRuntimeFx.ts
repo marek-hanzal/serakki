@@ -1,3 +1,4 @@
+import type { LineSelectionLockConflictError } from "~/outcome/error/LineSelectionLockConflictError";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
@@ -45,13 +46,13 @@ interface InteractionRuntimeProps {
 }
 
 interface InteractionRuntimeResult {
-	readonly moveSelectionChanges?: readonly string[];
 	readonly facts: readonly EngineFact[];
 	readonly runtime: RuntimeSchema.Type;
 }
 
 export type InteractionRuntimeError =
 	| MoveBlockedError
+	| LineSelectionLockConflictError
 	| InteractionUnavailableError
 	| AtmosphereTransitionError
 	| DropTargetReferenceError

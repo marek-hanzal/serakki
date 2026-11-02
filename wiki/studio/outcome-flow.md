@@ -17,7 +17,7 @@ Rolls resolve before the first change. A targeted Drop into a global Space absen
 | Stays fixed for this attempt | Reads the changes made so far |
 | --- | --- |
 | Outcome Conditions, Order recipient requirements and duration Influence Conditions, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
-| Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board, route and destination lock |
+| Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board and route; application of prepared pool Locks |
 
 The [first-use remote Drop](movement.md#first-use-of-a-remote-space) is the target-selection exception: it uses the real room after initialization, including earlier results there. Existing-room and local targets stay fixed.
 
@@ -54,7 +54,7 @@ Missing authored references are configuration errors, not an invitation to try a
 
 Space timers and Reactions also roll back their immediate material and Counter payments. Consumed timer events and elapsed simulation time are not an input refund.
 
-A blocked Move may retain only its first destination choice on original Self. Earlier sibling movement and payments roll back; a successful selection or Reroll cannot leak through a later rejected sibling. See [Movement](movement.md).
+New Locks and prepared unlocks roll back with a failed attempt too. If unlocking leads to an unavailable Line or blocked result, the old lock remains. Both Apply / Receive branches commit together. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
 
 ## Production already paid at start
 

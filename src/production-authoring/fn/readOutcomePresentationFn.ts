@@ -269,15 +269,15 @@ export const readOutcomePresentationFn = ({
 		)
 		.with(
 			{
-				type: "move-reroll",
+				type: "lock",
 			},
-			() => ({
-				label: "Move Reroll",
+			(value) => ({
+				label: "Lock",
 				searchTerms: [
-					"move",
-					"reroll",
+					"lock",
+					value.unlock,
 				],
-				summary: "Clear movement destination · No step",
+				summary: `Keep this Line until ${conditions.find(({ uid }) => uid === value.unlock)?.title ?? "Condition not found"}`,
 			}),
 		)
 		.with(

@@ -47,7 +47,7 @@ describe("weighted Clock admission", () => {
 					randomSeed: "single-eligible-pulse",
 					runtime,
 					item: owner,
-				}))?.uid;
+				}))?.line.uid;
 			}).pipe(
 				useGameFx({
 					config: createClockConfig({
@@ -121,17 +121,16 @@ describe("weighted Clock admission", () => {
 						},
 					});
 					if (line !== undefined) {
-						draws.push(line.uid);
+						draws.push(line.line.uid);
 						const attempted = yield* attemptItemTimerLineFx({
 							item: owner,
-							line,
 							type: "interval",
 							origin: owner.location,
 							runtime,
 							randomSeed,
 						});
 						outcomeDraws.push({
-							lineUid: line.uid,
+							lineUid: line.line.uid,
 							passed: attempted.runtime.items.length > runtime.items.length,
 						});
 					}
@@ -142,7 +141,7 @@ describe("weighted Clock admission", () => {
 						runtime,
 						item: owner,
 					});
-					if (lifetimeLine !== undefined) lifetimeDraws.push(lifetimeLine.uid);
+					if (lifetimeLine !== undefined) lifetimeDraws.push(lifetimeLine.line.uid);
 				}
 				const first = yield* replayRuntimeStepsFx({
 					runtime,
@@ -266,7 +265,7 @@ describe("weighted Clock admission", () => {
 							item: {
 								...owner.item,
 								lines: owner.item.lines.map((line) =>
-									line.uid === selected.uid
+									line.uid === selected.line.uid
 										? {
 												...line,
 												outcome: createOutput(
