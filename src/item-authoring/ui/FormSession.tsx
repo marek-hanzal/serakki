@@ -12,6 +12,8 @@ import { useItemFormNavigation } from "~/item-authoring/ui/useItemFormNavigation
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
 import { SectionNavigation } from "~/item-authoring/ui/SectionNavigation";
@@ -148,6 +150,9 @@ export const FormSession = ({
 		],
 	);
 	const sections = readSectionsFn("form");
+	const section = sections.find(({ id }) => id === sectionId);
+	const sectionTitle =
+		sectionId === "identity" ? "Item details" : (section?.label ?? "Item details");
 	const help = ItemSectionHelp[sectionId];
 	const params = {
 		projectId: project.projectId,
@@ -247,6 +252,10 @@ export const FormSession = ({
 						</StudioSectionBar>
 					}
 				>
+					<StudioFormSectionDivider
+						title={sectionTitle}
+						icon={ItemSectionIcons[sectionId]}
+					/>
 					{children}
 				</StudioFormSectionPage>
 			</section>

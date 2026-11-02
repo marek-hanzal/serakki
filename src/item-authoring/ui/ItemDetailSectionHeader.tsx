@@ -3,6 +3,7 @@ import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFi
 import { ArrowRight, Pencil } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -31,6 +32,7 @@ export const ItemDetailSectionHeader = ({
 		<div data-ui="StudioItemDetailSectionHeader">
 			<StudioFormSectionDivider
 				title={title}
+				icon={sectionId === undefined ? undefined : ItemSectionIcons[sectionId]}
 				description={description}
 				action={
 					sectionId === undefined ? undefined : (

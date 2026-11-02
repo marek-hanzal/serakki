@@ -37,23 +37,6 @@ export const CounterRuleFields = ({
 		/>
 		<div className="grid grid-cols-2 items-start gap-4">
 			<div className="grid grid-cols-2 items-start gap-3">
-				<StudioNumberControl
-					label="Minimum value"
-					value={value.min ?? Number.NaN}
-					step={0.01}
-					min={-1_000_000}
-					max={1_000_000}
-					required={false}
-					clearLabel="Clear"
-					description="The lower comparison value. Leave empty to use only a maximum. At least one comparison bound is required."
-					error={readStudioFormValidationErrorFn(validationIssues, "min")}
-					onChangeFn={(min) =>
-						onChangeFn({
-							...value,
-							min: Number.isNaN(min) ? undefined : min,
-						})
-					}
-				/>
 				<StudioChoiceControl
 					label="Lower comparison"
 					disabled={value.min === undefined}
@@ -76,25 +59,25 @@ export const CounterRuleFields = ({
 						})
 					}
 				/>
-			</div>
-			<div className="grid grid-cols-2 items-start gap-3">
 				<StudioNumberControl
-					label="Maximum value"
-					value={value.max ?? Number.NaN}
+					label="Minimum value"
+					value={value.min ?? Number.NaN}
 					step={0.01}
 					min={-1_000_000}
 					max={1_000_000}
 					required={false}
 					clearLabel="Clear"
-					description="The upper comparison value. Leave empty to use only a minimum. Equal included bounds require that exact value."
-					error={readStudioFormValidationErrorFn(validationIssues, "max")}
-					onChangeFn={(max) =>
+					description="The lower comparison value. Leave empty to use only a maximum. At least one comparison bound is required."
+					error={readStudioFormValidationErrorFn(validationIssues, "min")}
+					onChangeFn={(min) =>
 						onChangeFn({
 							...value,
-							max: Number.isNaN(max) ? undefined : max,
+							min: Number.isNaN(min) ? undefined : min,
 						})
 					}
 				/>
+			</div>
+			<div className="grid grid-cols-2 items-start gap-3">
 				<StudioChoiceControl
 					label="Upper comparison"
 					disabled={value.max === undefined}
@@ -114,6 +97,23 @@ export const CounterRuleFields = ({
 						onChangeFn({
 							...value,
 							maxInclusive: comparison === "inclusive",
+						})
+					}
+				/>
+				<StudioNumberControl
+					label="Maximum value"
+					value={value.max ?? Number.NaN}
+					step={0.01}
+					min={-1_000_000}
+					max={1_000_000}
+					required={false}
+					clearLabel="Clear"
+					description="The upper comparison value. Leave empty to use only a minimum. Equal included bounds require that exact value."
+					error={readStudioFormValidationErrorFn(validationIssues, "max")}
+					onChangeFn={(max) =>
+						onChangeFn({
+							...value,
+							max: Number.isNaN(max) ? undefined : max,
 						})
 					}
 				/>

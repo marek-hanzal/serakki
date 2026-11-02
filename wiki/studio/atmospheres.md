@@ -45,7 +45,7 @@ The **Background** controls add a color and optional repeating Material behind t
 
 ## Make a lamp
 
-Edit an Item’s **Visuals → Lighting**. Enable **Emit light**, choose a **Starting preset** such as Torch, then adjust **Color**, **Power**, and **Radius (cells)**. Save and place it in a dim Space.
+Edit an Item’s **Visuals → Lighting**. Enable **Emit light**, then set **Color**, **Power**, and **Radius (cells)** manually. Save and place it in a dim Space.
 
 - **Light saturation** and **Nearby Item artwork → Tint / Artwork response** shape nearby pictures.
 - **Cast shadows** controls the Item’s shadow; **Contact shadow** grounds its picture.

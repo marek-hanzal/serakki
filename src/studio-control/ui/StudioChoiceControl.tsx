@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
-import { SegmentedControl } from "~/ui/ui/SegmentedControl";
-import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
+import { StudioSelect } from "~/studio-control/ui/StudioSelect";
+import type { useStudioSelectController } from "~/studio-control/ui/useStudioSelectController";
 
 import type { StudioValueControlProps } from "~/studio-control/type/StudioValueControlProps";
 
@@ -19,18 +18,11 @@ export const StudioChoiceControl = <Value extends string>({
 	readonly disabled?: boolean;
 	readonly labelVisible?: boolean;
 	readonly onChangeFn: (value: Value) => void;
-	readonly options: ReadonlyArray<{
-		readonly icon?: ReactNode;
-		readonly description?: ReactNode;
-		readonly disabled?: boolean;
-		readonly label: string;
-		readonly menuOptions?: readonly ActionMenuOption[];
-		readonly value: Value;
-	}>;
+	readonly options: ReadonlyArray<useStudioSelectController.Option<Value>>;
 	readonly value: Value | undefined;
 } & StudioValueControlProps) => (
 	<StudioValueField
-		as="fieldset"
+		as="div"
 		dataUi="StudioChoiceControl"
 		description={description}
 		error={error}
@@ -38,12 +30,13 @@ export const StudioChoiceControl = <Value extends string>({
 		labelVisible={labelVisible}
 		required={required}
 	>
-		<SegmentedControl
-			dataUi="StudioChoiceControlOptions"
+		<StudioSelect
+			fill
+			label={label}
+			size="control"
 			disabled={disabled}
 			invalid={error !== undefined}
 			onChangeFn={onChangeFn}
-			optionDataUi="StudioChoiceControlOption"
 			options={options}
 			value={value}
 		/>

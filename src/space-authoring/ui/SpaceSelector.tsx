@@ -38,6 +38,8 @@ export const SpaceSelector = ({
 			labelVisible={density !== "compact"}
 			placeholder={density === "compact" ? label : "Search spaces..."}
 			emptyLabel="No matching spaces"
+			emptyIcon={MapIcon}
+			emptyDescription="Create a Space in Game → Spaces, then return here to choose it."
 			displaySelectedLabel
 			value={value}
 			error={error}

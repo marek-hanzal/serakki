@@ -25,6 +25,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 				<StudioSearchCombobox
 					displaySelectedLabel
 					emptyLabel="No configured Space matches this search."
+					emptyDescription="Create a Space in Game → Spaces, then return here to choose it."
 					label="Space"
 					options={options}
 					renderPreviewFn={() => null}

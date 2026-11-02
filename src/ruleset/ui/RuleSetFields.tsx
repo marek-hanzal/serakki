@@ -2,7 +2,12 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ArrowDown, ArrowUp, ListChecks } from "lucide-react";
 import { useState } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { RuleFields, readRuleAddOptionsFn, readRuleLabelFn } from "~/rule/ui/RuleFields";
+import {
+	RuleFields,
+	readRuleAddOptionsFn,
+	readRuleIconFn,
+	readRuleLabelFn,
+} from "~/rule/ui/RuleFields";
 import { readRuleSentenceFn } from "~/rule/ui/RuleSummary";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { RuleSetHelp } from "~/ruleset/ui/RuleSetHelp";
@@ -81,6 +86,7 @@ export const RuleSetFields = ({
 				navigationHeader={
 					<StudioFormSectionDivider
 						title="Rules"
+						icon={ListChecks}
 						description={RuleSetHelp.rules.content}
 						variant="secondary"
 					/>
@@ -149,6 +155,7 @@ export const RuleSetFields = ({
 						<StudioFormCard>
 							<StudioFormSectionDivider
 								title={`Rule ${index + 1} — ${readRuleLabelFn(rule)}`}
+								icon={readRuleIconFn(rule)}
 								variant="secondary"
 								action={
 									<div className="flex gap-1">

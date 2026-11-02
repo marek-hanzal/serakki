@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { StudioBooleanToggleBadge } from "~/studio-control/ui/StudioBooleanToggleBadge";
 import { StudioFormContexts } from "~/studio-control/ui/StudioFormContexts";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import type { useStudioSelectController } from "~/studio-control/ui/useStudioSelectController";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
 import { StudioTextAreaControl } from "~/studio-control/ui/StudioTextAreaControl";
@@ -181,10 +182,7 @@ const StudioSecondsField = ({
 interface StudioChoiceFieldProps {
 	readonly description?: ReactNode;
 	readonly label: string;
-	readonly options: ReadonlyArray<{
-		readonly label: string;
-		readonly value: string;
-	}>;
+	readonly options: ReadonlyArray<useStudioSelectController.Option<string>>;
 }
 
 const StudioChoiceField = ({ description, label, options }: StudioChoiceFieldProps) => {

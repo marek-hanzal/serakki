@@ -1,7 +1,7 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
-import { Search } from "lucide-react";
+import { Search, SearchX, type LucideIcon } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
@@ -10,6 +10,7 @@ import { useStudioSearchComboboxController } from "~/studio-control/ui/useStudio
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { StudioDisabledInputClassName } from "~/studio-control/constant/StudioDisabledInputClassName";
+import { Status } from "~/ui/ui/Status";
 
 interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Props {
 	readonly clearLabel?: string;
@@ -18,6 +19,9 @@ interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Pr
 	readonly labelVisible?: boolean;
 	readonly description?: ReactNode;
 	readonly emptyLabel: string;
+	readonly emptyDescription?: ReactNode;
+	readonly emptyIcon?: LucideIcon;
+	readonly emptyAction?: ReactNode;
 	readonly error?: string;
 	readonly placeholder?: string;
 	readonly required?: boolean;
@@ -35,6 +39,9 @@ export const StudioSearchCombobox = ({
 	disabled = false,
 	displaySelectedLabel = false,
 	emptyLabel,
+	emptyDescription,
+	emptyIcon = SearchX,
+	emptyAction,
 	error,
 	label,
 	labelVisible = true,
@@ -243,7 +250,7 @@ export const StudioSearchCombobox = ({
 			{open && !disabled ? (
 				<FloatingPortal>
 					<Scrollable
-						as="span"
+						as="div"
 						ref={menuRefFn}
 						style={floatingStyles}
 						className={`${ModalStyle.panel} z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 p-1.5 data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0`}
@@ -256,9 +263,26 @@ export const StudioSearchCombobox = ({
 						{...getFloatingPropsFn()}
 					>
 						{matches.length === 0 && !searchPending ? (
-							<span className="px-3 py-4 text-center text-xs text-muted">
-								{emptyLabel}
-							</span>
+							<Status
+								dataUi="StudioSearchComboboxEmpty"
+								variant="flat"
+								icon={options.length === 0 ? emptyIcon : SearchX}
+								iconTone="primary"
+								title={options.length === 0 ? emptyLabel : "No matches found"}
+								description={
+									options.length === 0
+										? emptyDescription
+										: "Try a different name or clear the search."
+								}
+								action={
+									options.length === 0 && emptyAction !== undefined ? (
+										// Keep the input focused until the action receives its click.
+										<div onMouseDown={(event) => event.preventDefault()}>
+											{emptyAction}
+										</div>
+									) : undefined
+								}
+							/>
 						) : null}
 						{virtualized ? (
 							<span

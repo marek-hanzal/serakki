@@ -1,9 +1,9 @@
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
+import { ChartNoAxesColumnIncreasing, EyeOff } from "lucide-react";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 
 export const IdentitySection = () => {
@@ -14,7 +14,6 @@ export const IdentitySection = () => {
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ItemIdentitySection"
 		>
-			<StudioFormSectionDivider title="Item details" />
 			<div className="grid grid-cols-2 items-stretch gap-4">
 				<div className="grid min-w-0 items-start gap-3">
 					<form.AppField name="title">
@@ -42,28 +41,32 @@ export const IdentitySection = () => {
 						)}
 					</form.AppField>
 				</div>
-				<div className="flex items-start justify-between gap-4">
-					<div className="grid content-start gap-4">
-						<ItemInterfaceField />
-						<form.AppField name="progress">
-							{(field) => (
-								<field.ChoiceField
-									label="Board progress"
-									description="Show or hide this Item's progress on the Board."
-									options={[
-										{
-											label: "Default",
-											value: "default",
-										},
-										{
-											label: "Hidden",
-											value: "hidden",
-										},
-									]}
-								/>
-							)}
-						</form.AppField>
-					</div>
+				<div className="grid min-w-0 content-start gap-4">
+					<ItemInterfaceField />
+					<form.AppField name="progress">
+						{(field) => (
+							<field.ChoiceField
+								label="Board progress"
+								description="Show or hide this Item's progress on the Board."
+								options={[
+									{
+										label: "Default",
+										icon: ChartNoAxesColumnIncreasing,
+										value: "default",
+										description:
+											"Show current Production or Lifetime progress on the Board.",
+									},
+									{
+										label: "Hidden",
+										icon: EyeOff,
+										value: "hidden",
+										description:
+											"Hide the Board progress indicator. Work and timers continue normally.",
+									},
+								]}
+							/>
+						)}
+					</form.AppField>
 				</div>
 				<form.AppField name="music">
 					{(field) => (

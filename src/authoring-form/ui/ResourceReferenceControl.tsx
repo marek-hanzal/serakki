@@ -2,6 +2,7 @@ import { useResourceReferenceController } from "~/authoring-form/ui/useResourceR
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { match } from "ts-pattern";
 
 interface ResourceReferenceControlProps extends useResourceReferenceController.Props {
 	readonly clearLabel?: string;
@@ -43,6 +44,23 @@ export const ResourceReferenceControl = ({
 			label={label}
 			description={description}
 			emptyLabel={emptyLabel}
+			emptyDescription={match(resourceType)
+				.with(
+					"artwork",
+					() => "Import Artwork in Visuals → Artwork, then return here to choose it.",
+				)
+				.with(
+					"image",
+					() => "Import an Image in Visuals → Images, then return here to choose it.",
+				)
+				.with(
+					"music",
+					() => "Import music in Audio → Tracks, then return here to choose a track.",
+				)
+				.with("sfx", () => "Import a sound in Audio → SFX, then return here to choose it.")
+				.otherwise(
+					() => "Import resources in Visuals or Audio, then return here to choose one.",
+				)}
 			error={error}
 			options={options}
 			searchFn={searchFn}

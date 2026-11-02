@@ -8,6 +8,7 @@ interface StudioItemReferenceControlProps {
 	readonly clearLabel?: string;
 	readonly description?: ReactNode;
 	readonly emptyLabel?: string;
+	readonly emptyDescription?: ReactNode;
 	readonly error?: string;
 	readonly includeItemFn?: (item: ItemSchema.Type) => boolean;
 	readonly currentItem?: Pick<ItemSchema.Type, "uid" | "title">;
@@ -23,6 +24,7 @@ export const StudioItemReferenceControl = ({
 	clearLabel,
 	description,
 	emptyLabel,
+	emptyDescription = "Create or configure an Item in Game → Items, then return here to choose it.",
 	error,
 	includeItemFn,
 	currentItem,
@@ -71,6 +73,7 @@ export const StudioItemReferenceControl = ({
 			label={label}
 			labelVisible={labelVisible}
 			emptyLabel={emptyLabel ?? "No items match this search."}
+			emptyDescription={emptyDescription}
 			error={error}
 			options={currentOptions}
 			searchFn={currentItem === undefined ? searchFn : undefined}

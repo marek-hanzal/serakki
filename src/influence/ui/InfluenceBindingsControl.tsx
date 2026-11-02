@@ -13,6 +13,7 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
+import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 
 interface InfluenceBindingsControlProps {
 	readonly value?: readonly IdSchema.Type[];
@@ -39,6 +40,7 @@ export const InfluenceBindingsControl = ({
 	const { form } = useFormSession();
 	const influences = useStore(form.store, ({ values }) => values.influences);
 	const conditions = useStore(form.store, ({ values }) => values.conditions);
+	const itemUid = useStore(form.store, ({ values }) => values.uid);
 	const references = value ?? [];
 	const validationIssues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
@@ -145,6 +147,20 @@ export const InfluenceBindingsControl = ({
 								displaySelectedLabel
 								required
 								emptyLabel="No available Influences found."
+								emptyIcon={Sparkles}
+								emptyDescription={
+									consumer.type === "duration"
+										? "Add a duration Influence in Logic → Influences. Each Influence can be added here once."
+										: "Add an Influence for a configured Counter bound in Logic → Influences. Each Influence can be added here once."
+								}
+								emptyAction={
+									<ItemFormSectionLink
+										itemUid={itemUid}
+										sectionId="influences"
+									>
+										Open Influences
+									</ItemFormSectionLink>
+								}
 								placeholder="Choose an Influence…"
 								renderPreviewFn={() => (
 									<Sparkles className="size-4 shrink-0 text-accent" />

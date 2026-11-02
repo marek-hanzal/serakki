@@ -24,6 +24,7 @@ export const StudioItemAutocompleteField = ({
 			label={label}
 			description={description}
 			emptyLabel="No items match this search."
+			emptyDescription="Create an Item in Game → Items, then return here to choose it."
 			error={error}
 			options={options}
 			searchFn={searchFn}

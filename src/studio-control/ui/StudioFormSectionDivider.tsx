@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 
 interface StudioFormSectionDividerProps {
 	readonly action?: ReactNode;
 	readonly description?: ReactNode;
+	readonly icon?: LucideIcon;
 	readonly required?: boolean;
 	readonly title: string;
 	readonly variant?: "primary" | "secondary";
@@ -14,6 +16,7 @@ interface StudioFormSectionDividerProps {
 export const StudioFormSectionDivider = ({
 	action,
 	description,
+	icon: Icon,
 	required = false,
 	title,
 	variant = "primary",
@@ -24,6 +27,7 @@ export const StudioFormSectionDivider = ({
 		data-variant={variant}
 	>
 		<div className="flex shrink-0 items-center gap-1">
+			{Icon === undefined ? null : <Icon className="mr-1 size-5 shrink-0 text-accent" />}
 			{variant === "primary" ? (
 				<h2 className="text-xl font-semibold">{title}</h2>
 			) : (

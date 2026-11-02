@@ -4,14 +4,12 @@ import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
 /** A timer owns only its duration and references to the Item's local Lines. */
 export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" }) => {
 	const { form, enableLifetimeFn, enableIntervalFn, lineUid } = useFormSession();
 	const lifetime = kind === "lifetime";
-	const title = lifetime ? "Lifetime" : "Interval";
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -35,7 +33,6 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 					) : (
 						<>
 							<StudioFormCard>
-								<StudioFormSectionDivider title={title} />
 								{lifetime ? (
 									<form.AppField name="lifetime.durationMs">
 										{(field) => (

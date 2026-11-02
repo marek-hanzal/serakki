@@ -5,6 +5,8 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
+import { Workflow } from "lucide-react";
+import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 
 interface LineReferenceControlProps {
 	readonly value: string;
@@ -60,7 +62,17 @@ export const LineReferenceControl = ({
 			options={options}
 			displaySelectedLabel
 			required
-			emptyLabel="No local Lines found."
+			emptyLabel="No available Lines"
+			emptyIcon={Workflow}
+			emptyDescription="Each Line can be added here once. Create another in the Lines section, then return here to choose it."
+			emptyAction={
+				<ItemFormSectionLink
+					itemUid={ownerItem?.uid}
+					sectionId="lines"
+				>
+					Open Lines
+				</ItemFormSectionLink>
+			}
 			placeholder="Choose a Line…"
 			renderPreviewFn={() => null}
 			renderOptionContentFn={(option) => {

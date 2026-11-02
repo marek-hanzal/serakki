@@ -5,10 +5,12 @@ import {
 	Gauge,
 	Grid3X3,
 	Hash,
+	ListChecks,
 	Map as MapIcon,
 	MoveHorizontal,
 	SearchCheck,
 	Sun,
+	type LucideIcon,
 } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
@@ -38,73 +40,73 @@ const ruleTypes = [
 		value: "in-space",
 		label: "In Space",
 		description: "Require the action's physical room to use a selected Space definition.",
-		icon: <MapIcon className="size-5" />,
+		icon: MapIcon,
 	},
 	{
 		value: "counter-self",
 		label: "Counter Value — Self",
 		description: "Check a Counter on the exact Item running the action.",
-		icon: <Gauge className="size-5" />,
+		icon: Gauge,
 	},
 	{
 		value: "counter-item",
 		label: "Counter Value — Item",
 		description: "Find a matching Item whose Counter meets the requirement.",
-		icon: <Gauge className="size-5" />,
+		icon: Gauge,
 	},
 	{
 		value: "constant",
 		label: "Fixed result",
 		description: "Make this requirement always met or never met.",
-		icon: <CircleCheck className="size-5" />,
+		icon: CircleCheck,
 	},
 	{
 		value: "exists",
 		label: "Item exists",
 		description: "Check whether the selected Item is in the search area.",
-		icon: <SearchCheck className="size-5" />,
+		icon: SearchCheck,
 	},
 	{
 		value: "count",
 		label: "Exact item count",
 		description: "Require an exact number of selected Items.",
-		icon: <Hash className="size-5" />,
+		icon: Hash,
 	},
 	{
 		value: "range",
 		label: "Item count range",
 		description: "Require a minimum or maximum number of selected Items.",
-		icon: <MoveHorizontal className="size-5" />,
+		icon: MoveHorizontal,
 	},
 	{
 		value: "pattern",
 		label: "Pattern",
 		description: "Match a fixed arrangement of Items and empty cells around the origin.",
-		icon: <Grid3X3 className="size-5" />,
+		icon: Grid3X3,
 	},
 	{
 		value: "illumination",
 		label: "Illumination",
 		description: "Check how much light reaches the starting cell.",
-		icon: <Sun className="size-5" />,
+		icon: Sun,
 	},
 	{
 		value: "light-color",
 		label: "Light color",
 		description: "Require a color of incident light within a chosen tolerance.",
-		icon: <Sun className="size-5" />,
+		icon: Sun,
 	},
 	{
 		value: "time-fact",
 		label: "Time fact",
 		description: "Read day, night or a special phase using a chosen Atmosphere's cycle.",
-		icon: <Clock className="size-5" />,
+		icon: Clock,
 	},
 	{
 		value: "time",
 		label: "Time of day range",
 		description: "Require a time window, including windows that cross midnight.",
-		icon: <Clock className="size-5" />,
+		icon: Clock,
 	},
 ] as const;
 
@@ -202,7 +204,7 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 		.exhaustive();
 };
 
-export const readRuleLabelFn = (rule: RuleSchema.Type): string => {
+const readRulePresentationFn = (rule: RuleSchema.Type) => {
 	const type = match(rule)
 		.with(
 			{
@@ -223,8 +225,14 @@ export const readRuleLabelFn = (rule: RuleSchema.Type): string => {
 			() => "counter-item" as const,
 		)
 		.otherwise(({ type }) => type);
-	return ruleTypes.find(({ value }) => value === type)?.label ?? "Rule";
+	return ruleTypes.find(({ value }) => value === type);
 };
+
+export const readRuleLabelFn = (rule: RuleSchema.Type): string =>
+	readRulePresentationFn(rule)?.label ?? "Rule";
+
+export const readRuleIconFn = (rule: RuleSchema.Type): LucideIcon =>
+	readRulePresentationFn(rule)?.icon ?? ListChecks;
 
 /** The creation menu owns type choice; an existing Rule keeps its primitive type. */
 export const readRuleAddOptionsFn = (
@@ -235,11 +243,11 @@ export const readRuleAddOptionsFn = (
 		.filter(
 			({ value }) => owner === "item" || (value !== "counter-self" && value !== "in-space"),
 		)
-		.map(({ value, label, description, icon }) => ({
+		.map(({ value, label, description, icon: Icon }) => ({
 			id: value,
 			label,
 			description,
-			icon,
+			icon: <Icon className="size-5 text-accent" />,
 			onSelectFn: () => onSelectFn(createRuleFn(value)),
 		}));
 
@@ -655,6 +663,7 @@ export const RuleFields = ({
 			</div>
 			<StudioFormSectionDivider
 				title={readRuleLabelFn(value)}
+				icon={readRuleIconFn(value)}
 				variant="secondary"
 			/>
 			<RulePredicateFields

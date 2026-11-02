@@ -131,8 +131,13 @@ it("retains partial origin edits until both coordinates validate and removes the
 
 		await changeFn("Drop origin X", "0");
 		await changeFn("Drop origin Y", "0");
-		const anchor = container.querySelector<HTMLButtonElement>(
-			'[data-action="select placement anchor"]',
+		const destination = container.querySelector<HTMLButtonElement>(
+			'[data-action="choose destination"]',
+		);
+		if (destination === null) throw new Error("Missing Destination choice.");
+		await act(async () => destination.click());
+		const anchor = document.querySelector<HTMLButtonElement>(
+			'[data-action="select destination origin"]',
 		);
 		if (anchor === null) throw new Error("Missing Placement anchor choice.");
 		await act(async () => anchor.click());

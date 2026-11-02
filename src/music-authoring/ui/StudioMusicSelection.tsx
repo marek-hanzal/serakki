@@ -1,6 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { Pause, Play } from "lucide-react";
+import { Music, Pause, Play } from "lucide-react";
 import { StudioAudioPreviewPlayer } from "~/audio-authoring/ui/StudioAudioPreviewPlayer";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
@@ -83,13 +83,15 @@ export const StudioMusicSelection = ({
 					description={<Markdown>{musicHelp}</Markdown>}
 					placeholder="Global playlist"
 					emptyLabel="No matching music"
+					emptyIcon={Music}
+					emptyDescription="Import music in Audio → Tracks, then return here to choose a track."
 					displaySelectedLabel
 					value={resourceUid ?? ""}
 					options={options}
 					searchFn={searchFn}
 					error={error}
 					onChangeFn={chooseMusicFn}
-					renderPreviewFn={() => null}
+					renderPreviewFn={() => <Music className="size-4 shrink-0 text-accent" />}
 					renderOptionContentFn={(option) => (
 						<span className="flex min-w-0 flex-1 items-center gap-3">
 							<span className="min-w-0 flex-1 truncate text-sm font-semibold">

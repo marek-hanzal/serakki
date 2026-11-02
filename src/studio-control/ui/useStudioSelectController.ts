@@ -18,6 +18,7 @@ import {
 	type CSSProperties,
 	type KeyboardEvent,
 	type RefObject,
+	type ReactNode,
 } from "react";
 import type { LucideIcon } from "lucide-react";
 import { match } from "ts-pattern";
@@ -25,7 +26,7 @@ import { match } from "ts-pattern";
 export namespace useStudioSelectController {
 	export interface Option<Value extends string> {
 		readonly disabled?: boolean;
-		readonly description?: string;
+		readonly description?: ReactNode;
 		readonly icon?: LucideIcon;
 		readonly label: string;
 		readonly trailingLabel?: string;
@@ -36,7 +37,7 @@ export namespace useStudioSelectController {
 		readonly disabled?: boolean;
 		readonly onChangeFn: (value: Value) => void;
 		readonly options: ReadonlyArray<Option<Value>>;
-		readonly value: Value;
+		readonly value: Value | undefined;
 	}
 
 	export interface Output<Value extends string> {
@@ -65,6 +66,7 @@ export const useStudioSelectController = <Value extends string>({
 }: useStudioSelectController.Props<Value>): useStudioSelectController.Output<Value> => {
 	const [open, setOpenFn] = useState(false);
 	const [cursor, setCursorFn] = useState<Value>();
+	const scrollToActiveRef = useRef(false);
 	const selectedOption = options.find((option) => option.value === value);
 	const enabledOptions = options.filter((option) => !option.disabled);
 	const activeOption =
@@ -72,6 +74,7 @@ export const useStudioSelectController = <Value extends string>({
 		enabledOptions.find((option) => option.value === value) ??
 		enabledOptions[0];
 	const handleOpenChangeFn = useCallback((nextOpen: boolean) => {
+		scrollToActiveRef.current = nextOpen;
 		setOpenFn(nextOpen);
 		if (!nextOpen) setCursorFn(undefined);
 	}, []);
@@ -81,7 +84,7 @@ export const useStudioSelectController = <Value extends string>({
 		disabled,
 		handleOpenChangeFn,
 	]);
-	const { context, floatingStyles, refs } = useFloating({
+	const { context, floatingStyles, refs, isPositioned } = useFloating({
 		middleware: [
 			offset(4),
 			flip(),
@@ -90,8 +93,9 @@ export const useStudioSelectController = <Value extends string>({
 			}),
 			size({
 				padding: 8,
-				apply: ({ elements, rects }) => {
-					elements.floating.style.width = `${rects.reference.width}px`;
+				apply: ({ availableHeight, availableWidth, elements, rects }) => {
+					elements.floating.style.width = `${Math.min(rects.reference.width, availableWidth)}px`;
+					elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
 				},
 			}),
 		],
@@ -100,6 +104,25 @@ export const useStudioSelectController = <Value extends string>({
 		placement: "bottom-end",
 		whileElementsMounted: autoUpdate,
 	});
+	useLayoutEffect(() => {
+		if (!open || !isPositioned || !scrollToActiveRef.current) return;
+		const menu = refs.floating.current;
+		const active = menu?.querySelector<HTMLElement>(
+			'[data-ui="StudioSelectOption"][data-ui-active="true"]',
+		);
+		if (menu === null || active === undefined || active === null) return;
+		scrollToActiveRef.current = false;
+		const menuBounds = menu.getBoundingClientRect();
+		const activeBounds = active.getBoundingClientRect();
+		if (activeBounds.top < menuBounds.top) menu.scrollTop -= menuBounds.top - activeBounds.top;
+		else if (activeBounds.bottom > menuBounds.bottom)
+			menu.scrollTop += activeBounds.bottom - menuBounds.bottom;
+	}, [
+		activeOption?.value,
+		isPositioned,
+		open,
+		refs.floating,
+	]);
 	const { getFloatingProps: getFloatingPropsFn, getReferenceProps: getReferencePropsFn } =
 		useInteractions([
 			useClick(context, {
@@ -128,6 +151,20 @@ export const useStudioSelectController = <Value extends string>({
 	// The trigger keeps focus; Tab closes the portal and follows the form's native order.
 	const keyDownFn = (event: KeyboardEvent<HTMLButtonElement>) => {
 		if (disabled) return;
+		if (
+			open &&
+			/^[1-9]$/.test(event.key) &&
+			!event.altKey &&
+			!event.ctrlKey &&
+			!event.metaKey &&
+			!event.shiftKey
+		) {
+			event.preventDefault();
+			event.stopPropagation();
+			const option = options[Number(event.key) - 1];
+			if (option !== undefined) chooseFn(option.value);
+			return;
+		}
 		match(event.key)
 			.with("Tab", () => handleOpenChangeFn(false))
 			.with("Escape", () => {
@@ -163,7 +200,10 @@ export const useStudioSelectController = <Value extends string>({
 		getReferencePropsFn,
 		getFloatingPropsFn,
 		chooseFn,
-		hoverOptionFn: setCursorFn,
+		hoverOptionFn: (value) => {
+			scrollToActiveRef.current = false;
+			setCursorFn(value);
+		},
 		keyDownFn,
 		blurFn: () => handleOpenChangeFn(false),
 	};

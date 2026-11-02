@@ -347,6 +347,7 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 					label="Item brush"
 					placeholder="Choose an Item…"
 					emptyLabel="No matching Items."
+					emptyDescription="Create or configure an Item in Game → Items, then return here to choose it."
 					options={search.options}
 					searchFn={search.searchFn}
 					value={itemUid ?? ""}

@@ -1,4 +1,5 @@
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { Factory, Info, MousePointer2, Play, Radar } from "lucide-react";
 
 /** Presentation and primary activation are independent, explicit authored choices. */
 export const ItemInterfaceField = () => {
@@ -13,19 +14,30 @@ export const ItemInterfaceField = () => {
 						options={[
 							{
 								label: "Detail",
+								icon: Info,
 								value: "detail",
+								description: "Show Item information without Production controls.",
 							},
 							{
 								label: "Reaction",
+								icon: Radar,
 								value: "reaction",
+								description:
+									"Show Reactions, their requirements and current readiness.",
 							},
 							{
 								label: "Simple Production",
+								icon: Play,
 								value: "simple-production",
+								description:
+									"Show the visible Default Production as a single action.",
 							},
 							{
 								label: "Production",
+								icon: Factory,
 								value: "production",
+								description:
+									"Show all visible Productions with their work and queue controls.",
 							},
 						]}
 					/>
@@ -39,11 +51,16 @@ export const ItemInterfaceField = () => {
 						options={[
 							{
 								label: "Open",
+								icon: MousePointer2,
 								value: "open",
+								description: "Open the selected Item interface when clicked.",
 							},
 							{
 								label: "Default Production",
+								icon: Play,
 								value: "default-production",
+								description:
+									"Queue the Default Production on click, or open the interface when it cannot be queued.",
 							},
 						]}
 					/>

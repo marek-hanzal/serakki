@@ -1,5 +1,3 @@
-import { PointLightPresets } from "~/lighting/constant/PointLightPresets";
-import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -114,36 +112,6 @@ export const LightingSection = () => {
 						</StudioFormCard>
 						<StudioFormCard>
 							<StudioFormSectionDivider title="Light source" />
-							<StudioValueField
-								label="Starting preset"
-								description="Applies editable power, range and colors. The same presets are used in the lighting laboratory."
-							>
-								<StudioSelect
-									label="Light preset"
-									size="control"
-									value="custom"
-									options={[
-										{
-											label: "Custom settings",
-											value: "custom",
-										},
-										...PointLightPresets.map((preset) => ({
-											label: preset.title,
-											value: preset.title,
-										})),
-									]}
-									onChangeFn={(title) => {
-										const preset = PointLightPresets.find(
-											(p) => p.title === title,
-										);
-										if (preset !== undefined)
-											form.setFieldValue("lighting", {
-												...lighting,
-												source: structuredClone(preset.source),
-											});
-									}}
-								/>
-							</StudioValueField>
 							<StudioBooleanToggleGroup
 								options={[
 									{

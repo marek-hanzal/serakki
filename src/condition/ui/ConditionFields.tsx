@@ -1,5 +1,5 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ArrowDown, ArrowUp, GitBranch } from "lucide-react";
+import { ArrowDown, ArrowUp, GitBranch, ListChecks } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
@@ -15,6 +15,7 @@ import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
 import { Status } from "~/ui/ui/Status";
+import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 
 /** Edits local RuleSet references without creating a second form or draft lifetime. */
 export const ConditionFields = ({
@@ -149,6 +150,7 @@ export const ConditionFields = ({
 						<StudioFormCard>
 							<StudioFormSectionDivider
 								title={`Group ${index + 1}`}
+								icon={GitBranch}
 								variant="secondary"
 								action={
 									<div className="flex gap-1">
@@ -184,7 +186,17 @@ export const ConditionFields = ({
 								options={options}
 								displaySelectedLabel
 								required
-								emptyLabel="No RuleSets found in this owner."
+								emptyLabel="No RuleSets yet"
+								emptyIcon={ListChecks}
+								emptyDescription="Create a RuleSet in the RuleSets section, then return here to add it to this group."
+								emptyAction={
+									<ItemFormSectionLink
+										itemUid={ownerItem?.uid}
+										sectionId="rulesets"
+									>
+										Open RuleSets
+									</ItemFormSectionLink>
+								}
 								placeholder="Choose a RuleSet…"
 								renderPreviewFn={() => null}
 								onChangeFn={(ruleSetUid) =>

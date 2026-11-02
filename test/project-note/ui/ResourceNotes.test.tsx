@@ -192,7 +192,7 @@ const setContentFn = async (container: HTMLElement, value: string) => {
 const selectLinkFn = async (container: HTMLElement, kind: "Item" | "Resource", title: string) => {
 	await clickFn(
 		container.querySelector(
-			`[data-ui="StudioNoteLinkPickers"] input[placeholder="Search link ${kind.toLowerCase()}…"]`,
+			`[data-ui="StudioNoteLinkPickers"] input[placeholder="${kind === "Item" ? "Choose an Item…" : "Search link resource…"}"]`,
 		),
 	);
 	await clickFn(

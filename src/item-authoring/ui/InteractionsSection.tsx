@@ -12,7 +12,6 @@ import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFoc
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
-import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Status } from "~/ui/ui/Status";
 
 /** Direction filters presentation; every edit still addresses the complete canonical collection. */
@@ -44,7 +43,6 @@ export const InteractionsSection = ({
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="StudioItemInteractionsForm"
 		>
-			<StudioFormSectionDivider title={label} />
 			<StudioCollectionSelector
 				key={direction}
 				count={entries.length}

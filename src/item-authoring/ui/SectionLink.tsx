@@ -5,57 +5,8 @@ import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor";
-import type { SectionId } from "~/item-authoring/type/SectionId";
-import {
-	Factory,
-	ClipboardCheck,
-	Gauge,
-	GitBranch,
-	Hourglass,
-	Image,
-	Lightbulb,
-	Link2,
-	ListChecks,
-	Inbox,
-	Network,
-	Package,
-	Radar,
-	Repeat2,
-	Route,
-	Send,
-	Sparkles,
-	StickyNote,
-	Tags,
-	Trash2,
-	Workflow,
-	type LucideIcon,
-} from "lucide-react";
+import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-
-const SectionIcons = {
-	identity: Package,
-	groups: Tags,
-	artwork: Image,
-	lighting: Lightbulb,
-	rulesets: ListChecks,
-	conditions: GitBranch,
-	influences: Sparkles,
-	counters: Gauge,
-	lines: Workflow,
-	apply: Send,
-	receive: Inbox,
-	production: Factory,
-	interval: Repeat2,
-	lifetime: Hourglass,
-	reactions: Radar,
-	moves: Route,
-	chain: Link2,
-	paths: Route,
-	connections: Network,
-	diagnostics: ClipboardCheck,
-	notes: StickyNote,
-	delete: Trash2,
-} as const satisfies Record<SectionId, LucideIcon>;
 
 const activeProps = {
 	"data-ui-selected": true,
@@ -96,7 +47,7 @@ export const SectionLink = ({
 	const studioEntry = useStudioEntry();
 
 	const label = section.label;
-	const Icon = SectionIcons[section.id];
+	const Icon = ItemSectionIcons[section.id];
 	return (
 		<LinkButtonLink
 			data-action={`${destination === "form" ? "edit" : "open"} item ${itemUid} ${section.id}`}

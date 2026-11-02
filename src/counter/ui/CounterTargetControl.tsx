@@ -10,6 +10,7 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
+import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 
 export namespace CounterTargetControl {
 	export interface Value {
@@ -125,6 +126,7 @@ export const CounterTargetControl = ({
 							value={selfDefinitionUid}
 							currentItem={ownerItem}
 							description="Choose the subject definition that declares this local Counter UID. This picker does not change Self. Save validates the UID against every actual consumer subject, including all Group members."
+							emptyDescription="Add a Counter to an Item in Logic → Counters, then return here to choose that Item."
 							includeItemFn={(item) => (item.counters?.length ?? 0) > 0}
 							onChangeFn={(itemUid) => {
 								if (onSelfItemUidChangeFn === undefined)
@@ -220,7 +222,21 @@ export const CounterTargetControl = ({
 				}
 				required
 				placeholder="Choose a Counter…"
-				emptyLabel="No Counters found on this Item."
+				emptyLabel={item === undefined ? "Choose an Item first" : "No Counters yet"}
+				emptyIcon={Gauge}
+				emptyDescription={
+					item === undefined
+						? "Choose the Item whose Counter you want to use."
+						: "Add a Counter in this Item’s Logic → Counters section, then return here to choose it."
+				}
+				emptyAction={
+					<ItemFormSectionLink
+						itemUid={itemUid}
+						sectionId="counters"
+					>
+						Open Counters
+					</ItemFormSectionLink>
+				}
 				renderPreviewFn={() => <Gauge className="size-4 shrink-0 text-accent" />}
 				onChangeFn={(uid) =>
 					onChangeFn({

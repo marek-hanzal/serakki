@@ -10,6 +10,7 @@ import { useStudioSelectController } from "./useStudioSelectController";
 interface StudioSelectProps<Value extends string> extends useStudioSelectController.Props<Value> {
 	readonly label: string;
 	readonly actionLabel?: string;
+	readonly fill?: boolean;
 	readonly invalid?: boolean;
 	readonly size?: "compact" | "control" | "large";
 }
@@ -19,6 +20,7 @@ export const StudioSelect = <Value extends string>({
 	label,
 	actionLabel = label,
 	disabled = false,
+	fill = false,
 	invalid = false,
 	onChangeFn,
 	options,
@@ -46,6 +48,9 @@ export const StudioSelect = <Value extends string>({
 		onChangeFn,
 	});
 	const SelectedIcon = selectedOption?.icon;
+	const empty = value === undefined || value === "";
+	const selectedLabel =
+		selectedOption?.label ?? (empty ? "Choose an option…" : "Missing selection");
 
 	return (
 		<>
@@ -53,7 +58,7 @@ export const StudioSelect = <Value extends string>({
 				disabled={disabled}
 				data-action={`choose ${actionLabel.toLowerCase()}`}
 				ref={referenceRefFn}
-				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-studio-background)] px-4 text-sm shadow-none data-[ui-invalid=true]:border-control-invalid data-[ui-size=compact]:h-9 data-[ui-size=compact]:min-h-9 data-[ui-size=compact]:py-1 data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
+				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-studio-background)] px-4 text-sm shadow-none data-[ui-invalid=true]:border-control-invalid data-[ui-fill=true]:w-full data-[ui-fill=true]:min-w-0 data-[ui-size=compact]:h-9 data-[ui-size=compact]:min-h-9 data-[ui-size=compact]:py-1 data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
 				title={label}
 				{...getReferencePropsFn({
 					onKeyDown: keyDownFn,
@@ -62,6 +67,7 @@ export const StudioSelect = <Value extends string>({
 				{...readDataUiFn({
 					dataUi: "StudioSelectTrigger",
 					state: {
+						fill,
 						size,
 						invalid,
 					},
@@ -69,9 +75,9 @@ export const StudioSelect = <Value extends string>({
 			>
 				<span className="flex min-w-0 items-center gap-2">
 					{SelectedIcon === undefined ? null : (
-						<SelectedIcon className="size-4 shrink-0" />
+						<SelectedIcon className="size-4 shrink-0 text-accent" />
 					)}
-					<span>{selectedOption?.label ?? value}</span>
+					<span className="truncate">{selectedLabel}</span>
 				</span>
 				{selectedOption?.trailingLabel === undefined ? null : (
 					<span className="ml-auto text-subtle tabular-nums">
@@ -84,12 +90,12 @@ export const StudioSelect = <Value extends string>({
 				<FloatingPortal root={portalRoot}>
 					<div
 						ref={menuRefFn}
-						className={`${ModalStyle.panel} z-50 grid gap-1 p-1.5`}
+						className={`${ModalStyle.panel} z-50 grid gap-1 overflow-y-auto overscroll-contain p-1.5`}
 						data-ui="StudioSelectMenu"
 						style={floatingStyles}
 						{...getFloatingPropsFn()}
 					>
-						{options.map((option) => {
+						{options.map((option, index) => {
 							const Icon = option.icon;
 							return (
 								<button
@@ -112,7 +118,7 @@ export const StudioSelect = <Value extends string>({
 								>
 									<span className="flex min-w-0 items-start gap-3">
 										{Icon === undefined ? null : (
-											<Icon className="mt-0.5 size-4 shrink-0" />
+											<Icon className="mt-0.5 size-4 shrink-0 text-accent" />
 										)}
 										<span className="grid min-w-0 gap-0.5">
 											<span>{option.label}</span>
@@ -128,6 +134,11 @@ export const StudioSelect = <Value extends string>({
 											{option.trailingLabel}
 										</span>
 									)}
+									{index < 9 ? (
+										<kbd className="ml-auto shrink-0 font-sans text-xs font-normal tabular-nums text-muted">
+											{index + 1}
+										</kbd>
+									) : null}
 								</button>
 							);
 						})}

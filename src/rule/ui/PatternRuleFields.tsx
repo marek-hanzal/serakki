@@ -194,6 +194,7 @@ export const PatternRuleFields = ({
 				<div className="grid min-w-0 gap-3">
 					<StudioFormSectionDivider
 						title={selectedLabel}
+						icon={MapPin}
 						variant="secondary"
 						action={
 							<StudioClearButton

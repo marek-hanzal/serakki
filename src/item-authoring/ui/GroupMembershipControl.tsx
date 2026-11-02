@@ -59,7 +59,9 @@ export const GroupMembershipControl = ({
 				key={JSON.stringify(groups)}
 				label="Groups"
 				description="Membership applies to every instance of this Item. Group names are case-sensitive."
-				emptyLabel="No existing groups match. Enter a name and choose Create group."
+				emptyLabel="No available Groups"
+				emptyIcon={Tags}
+				emptyDescription="Enter a name in this field and choose Create group to add a new Group."
 				error={error}
 				options={options}
 				searchFn={searchFn}
@@ -75,6 +77,9 @@ export const GroupMembershipControl = ({
 				}}
 				renderPreviewFn={() => <Tags className="size-5 shrink-0 text-accent" />}
 			/>
+			<p className="text-xs text-muted">
+				To create a Group, enter its name above and choose Create group.
+			</p>
 			{newGroup === undefined ? null : (
 				<Button
 					data-action={`create item group ${newGroup}`}

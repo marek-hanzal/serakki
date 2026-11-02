@@ -5,6 +5,8 @@ import { RuleSummary } from "~/rule/ui/RuleSummary";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { Tooltip } from "~/ui/ui/Tooltip";
+import { GitBranch } from "lucide-react";
+import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
 
 interface ConditionControlProps {
 	readonly label: string;
@@ -92,7 +94,17 @@ export const ConditionControl = ({
 			displaySelectedLabel
 			required
 			clearLabel="Clear"
-			emptyLabel="No Conditions found."
+			emptyLabel="No Conditions yet"
+			emptyIcon={GitBranch}
+			emptyDescription="Create a Condition in the Conditions section, then return here to choose it."
+			emptyAction={
+				<ItemFormSectionLink
+					itemUid={ownerItem?.uid}
+					sectionId="conditions"
+				>
+					Open Conditions
+				</ItemFormSectionLink>
+			}
 			placeholder="Choose a Condition…"
 			renderPreviewFn={() => null}
 			renderOptionContentFn={renderConditionOptionFn}

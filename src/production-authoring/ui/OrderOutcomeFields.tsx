@@ -131,6 +131,7 @@ export const OrderOutcomeFields = ({
 									"selector",
 									"itemUid",
 								)}
+								emptyDescription="Bind a Line in the Item’s Behavior → Production section, then return here to choose that Item."
 								includeItemFn={(item) => {
 									const current = item.uid === selfItem?.uid ? selfItem : item;
 									return (
@@ -204,6 +205,8 @@ export const OrderOutcomeFields = ({
 				required
 				placeholder="Choose a Production…"
 				emptyLabel="No bound Productions on this target."
+				emptyIcon={ListOrdered}
+				emptyDescription="Choose an Item with a bound Production, or add one in that Item’s Behavior → Production section."
 				renderPreviewFn={() => <ListOrdered className="size-4 shrink-0 text-accent" />}
 				onChangeFn={(productionUid) =>
 					onChangeFn({

@@ -34,6 +34,7 @@ export const ConnectionsSection = ({
 							displaySelectedLabel
 							placeholder={`Choose a counterpart to inspect its relationships… (${controller.countLabel})`}
 							emptyLabel="No matching items"
+							emptyDescription="Create an Item in Game → Items to inspect its relationships here."
 							value={controller.counterpart}
 							options={controller.searchOptions}
 							renderPreviewFn={() => null}

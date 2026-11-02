@@ -13,6 +13,7 @@ import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavig
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { NotFound } from "~/item-authoring/ui/NotFound";
@@ -25,19 +26,9 @@ import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShort
 
 const showSectionHeadingFn = (sectionId: SectionId) => {
 	return match(sectionId)
-		.with(
-			"production",
-			"lifetime",
-			"interval",
-			"chain",
-			"paths",
-			"connections",
-			"notes",
-			"delete",
-			() => {
-				return false;
-			},
-		)
+		.with("notes", "delete", () => {
+			return false;
+		})
 		.otherwise(() => {
 			return true;
 		});
@@ -93,7 +84,10 @@ export const Detail = ({
 		.with("delete", () => "Delete item")
 		.otherwise(() => section?.label ?? "Item details");
 	const sectionHeading = !showSectionHeadingFn(sectionId) ? null : (
-		<StudioFormSectionDivider title={sectionTitle} />
+		<StudioFormSectionDivider
+			title={sectionTitle}
+			icon={ItemSectionIcons[sectionId]}
+		/>
 	);
 	return (
 		<StudioSectionPage
@@ -170,9 +164,10 @@ export const Detail = ({
 				))
 				.with("connections", () => (
 					<div
-						className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)]"
+						className="grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-[var(--ak-viewport-gap)]"
 						data-ui="StudioItemDetailPageContent"
 					>
+						{sectionHeading}
 						{children}
 					</div>
 				))
