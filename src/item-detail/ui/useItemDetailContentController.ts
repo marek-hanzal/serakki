@@ -5,6 +5,7 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
+import { canSubmitItemDetailLineFn } from "~/item-detail/fn/canSubmitItemDetailLineFn";
 
 export namespace useItemDetailContentController {
 	export interface Props {
@@ -50,24 +51,12 @@ export const useItemDetailContentController = ({
 				detail.target.itemId !== props.ownerItemId
 			)
 				return false;
-			if (props.defaultOnly && detail.defaultExecutionUid !== props.executionUid)
-				return false;
-			if (
-				props.jobId !== undefined &&
-				detail.detachedJobs.some(
-					(job) =>
-						job.jobId === props.jobId &&
-						job.executionUid === props.executionUid &&
-						job.canCancel,
-				)
-			)
-				return true;
-			const line = detail.lines.find((line) => line.executionUid === props.executionUid);
-			return (
-				line !== undefined &&
-				line.enabled &&
-				(props.jobId === undefined || line.work.jobId === props.jobId)
-			);
+			return canSubmitItemDetailLineFn({
+				detail,
+				executionUid: props.executionUid,
+				defaultOnly: props.defaultOnly,
+				jobId: props.jobId,
+			});
 		},
 		[
 			game,

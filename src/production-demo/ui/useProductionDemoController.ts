@@ -5,6 +5,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
 import type { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
+import { canSubmitItemDetailLineFn } from "~/item-detail/fn/canSubmitItemDetailLineFn";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
@@ -155,24 +156,12 @@ export const useProductionDemoController = ({
 				detail.target.itemUid !== binding?.itemUid
 			)
 				return false;
-			if (props.defaultOnly && detail.defaultExecutionUid !== props.executionUid)
-				return false;
-			if (
-				props.jobId !== undefined &&
-				detail.detachedJobs.some(
-					(job) =>
-						job.jobId === props.jobId &&
-						job.executionUid === props.executionUid &&
-						job.canCancel,
-				)
-			)
-				return true;
-			const line = detail.lines.find((line) => line.executionUid === props.executionUid);
-			return (
-				line !== undefined &&
-				line.enabled &&
-				(props.jobId === undefined || props.jobId === line.work.jobId)
-			);
+			return canSubmitItemDetailLineFn({
+				detail,
+				executionUid: props.executionUid,
+				defaultOnly: props.defaultOnly,
+				jobId: props.jobId,
+			});
 		},
 		[
 			current,
