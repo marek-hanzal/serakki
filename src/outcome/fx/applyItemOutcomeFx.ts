@@ -174,6 +174,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 		interactionTarget === undefined
 			? {
 					runtime: draft,
+					moveSelectionChanges: [],
 					facts: [],
 				}
 			: yield* applyPositionedItemInteractionsFx({
@@ -190,5 +191,6 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 			...destination.facts,
 			...interacted.facts,
 		],
+		interacted.moveSelectionChanges,
 	] as const;
 });

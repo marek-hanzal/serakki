@@ -26,6 +26,7 @@ const fromStateItemFx = Effect.fn("fromStateItemFx")(function* (state: StateItem
 		counters: state.counters,
 		reactions: state.reactions,
 		reactionSequence: state.reactionSequence,
+		selectedMoveUid: state.selectedMoveUid,
 		revision: yield* createRevisionFx(),
 	} satisfies RuntimeItemSchema.Type;
 });

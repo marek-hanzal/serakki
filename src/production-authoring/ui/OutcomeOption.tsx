@@ -85,6 +85,9 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			)
 			.with(
 				{
+					type: "move-reroll",
+				},
+				{
 					type: "move",
 				},
 				() => {

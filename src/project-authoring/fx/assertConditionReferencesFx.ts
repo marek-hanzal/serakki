@@ -23,6 +23,18 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 			.with(
 				{
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					path: [
+						"items",
+						P.string,
+						"moves",
+						...P.array(),
+					],
+				},
+				() => true,
+			)
+			.with(
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
 					path: [
 						...P.array(),
@@ -43,6 +55,7 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 						DiagnosticRecordEntityEnumSchema.enum.Line,
 						DiagnosticRecordEntityEnumSchema.enum.Production,
 						DiagnosticRecordEntityEnumSchema.enum.Counter,
+						DiagnosticRecordEntityEnumSchema.enum.Move,
 						DiagnosticRecordEntityEnumSchema.enum.Group,
 						DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
 					),

@@ -1,5 +1,6 @@
 import { ItemLogicDetail } from "~/item-authoring/ui/ItemLogicDetail";
 import { CountersDetail } from "~/item-authoring/ui/CountersDetail";
+import { MovesDetail } from "~/item-authoring/ui/MovesDetail";
 import { ReactionsDetail } from "~/item-authoring/ui/ReactionsDetail";
 import { LinesDetail } from "~/item-authoring/ui/LinesDetail";
 import { ItemDiagnostics } from "~/item-authoring/ui/ItemDiagnostics";
@@ -133,6 +134,12 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 						<CountersDetail
 							item={item}
 							selectedUid={search.counterUid}
+						/>
+					))
+					.with("moves", () => (
+						<MovesDetail
+							item={item}
+							selectedUid={search.moveUid}
 						/>
 					))
 					.with("reactions", () => (

@@ -1,12 +1,10 @@
 import { ListOrdered } from "lucide-react";
 import { match } from "ts-pattern";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
-import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
-import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
+import { useLineAuthoringItems } from "~/production-authoring/ui/useLineAuthoringItems";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
@@ -22,39 +20,8 @@ export const OrderOutcomeFields = ({
 	readonly value: OrderOutcomeSchema.Type;
 	readonly onChangeFn: (outcome: OrderOutcomeSchema.Type) => void;
 }) => {
-	const project = useStudioProject();
-	const { selfItem, lineUid } = useLineAuthoring();
+	const { items, selfItem, selfSubjects } = useLineAuthoringItems();
 	const issues = useFormValidationIssues(value);
-	const definitions = [
-		...project.config.itemById.values(),
-	]
-		.filter(({ uid }) => uid !== selfItem?.uid)
-		.map((item) => {
-			const groups = selfItem?.groupMembershipChanges?.[item.uid];
-			return groups === undefined
-				? item
-				: {
-						...item,
-						groups: [
-							...groups,
-						],
-					};
-		});
-	const items =
-		selfItem === undefined
-			? definitions
-			: [
-					...definitions,
-					selfItem,
-				];
-	const selfSubjects =
-		selfItem === undefined || lineUid === undefined
-			? []
-			: readItemLineSubjectsFn({
-					item: selfItem,
-					lineUid,
-					items,
-				});
 	const selfProductions = (selfSubjects[0]?.production?.lines ?? []).filter((production) =>
 		selfSubjects.every((subject) =>
 			subject.production?.lines.some(

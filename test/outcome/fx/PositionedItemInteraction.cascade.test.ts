@@ -61,7 +61,6 @@ const cascadeConfigFn = (moves = false) =>
 											? [
 													{
 														type: "move",
-														distance: "close",
 														...constantOutcomeConditions,
 													} satisfies OutcomeSchema.Type,
 												]
@@ -99,7 +98,7 @@ it.each([
 	false,
 	true,
 ])(
-	"bounds fresh-identity recursion with shared Move allowance=%s and fresh retry budgets",
+	"bounds fresh-identity recursion with retired Self Move=%s and fresh retry budgets",
 	async (moves) => {
 		const result = await Effect.runPromise(
 			Effect.gen(function* () {
@@ -134,13 +133,14 @@ it.each([
 				Effect.timeout(5000),
 			),
 		);
+		// A Move on retired Self is non-admission and spends none of the shared allowance.
 		for (const transition of [
 			result.first,
 			result.second,
 		]) {
 			expect(
 				transition.events.filter((event) => event.type === "item:interacted"),
-			).toHaveLength(moves ? 64 : 128);
+			).toHaveLength(128);
 			expect(transition.runtime.currentSpace).toBe(
 				readSpaceInstanceIdFn({
 					spaceUid: "room-7",

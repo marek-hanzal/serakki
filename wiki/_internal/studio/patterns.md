@@ -145,11 +145,11 @@ A one-time payment can turn an Item into a temporary producer. In Serakki, dragg
 
 ## Autonomous Behavior
 
-Hint: Interval, Move Outcome, Directional Apply/Receive interaction, Distance Query
+Hint: Interval, Move Profile, Move Outcome, Move Reroll, Directional Apply/Receive interaction, Target Selector
 
-Use a weighted pool of local Lines in `interval.lines`, Move Outcomes, named Conditions and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger the Wolf's matching Apply rule to produce bones or meat. Other Lines can react to nearby Items without a collision.
+Author an Item-local Move profile with named enable/disable Conditions. Leave its target absent to Wander, or select Sheep to approach the nearest reachable Sheep in the same exact Space. Invoke it through ordinary Move Outcomes in a weighted pool of local Lines in `interval.lines`. A wolf remains the same instance and takes one neighboring step/contact per invocation. Contact can trigger the Wolf’s matching Apply rule to produce bones or meat. Other Lines can react to nearby Items without contact.
 
-Tune encounters through Interval, candidate-reference weights, Move distance, and Board layout. A Move randomly chooses among eligible cells; weighting its Interval reference does not favor a particular target, and it may find no destination at all. Check the scenario on a live Board, and give essential encounters a deliberate route or player action instead of relying on a lucky collision.
+Tune encounters through Interval timing, candidate-reference weights, profile selection weights, target selectors and Board layout. Automatic Move keeps its eligible profile even when a route is blocked; Move Reroll clears the choice without moving. A targeted profile uses a shortest reachable route, with diagonal corner checks and stable row/column ties. A blocked paid Job waits without charging again; Interval consumes that pulse. Check the scenario on a live Board, including unreachable targets and rejected contact.
 
 ## Temporary Containment
 

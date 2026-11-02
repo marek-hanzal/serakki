@@ -10952,8 +10952,8 @@
 						"lineUid": "l3f6h2x0e8n4k5c7b2c2tb1d",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -11195,8 +11195,8 @@
 						"lineUid": "or4sjiay8oppp3dez4bpixkq",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -13391,8 +13391,8 @@
 						"lineUid": "ah8hiruxrppgpcenjqhbd2go",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -14382,8 +14382,8 @@
 						"lineUid": "o0jxgdgrqepxquu7c8igdglz",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -18918,8 +18918,8 @@
 						"lineUid": "jqtwvmk1h3qvp1lwt9bd2a7j",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -22392,8 +22392,8 @@
 						"lineUid": "eelkv43eukor9n81xzal7mth",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -26370,8 +26370,8 @@
 						"lineUid": "cj5cznz57032mnxmr0gi0hsm",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -26640,8 +26640,8 @@
 						"lineUid": "hjulzvkl3bn6hj66c39ybx38",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "Neklidný duch poskočí o dvě políčka dál."
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "Neklidný duch poskočí na sousední políčko."
 				},
 				{
 					"target": {
@@ -27184,8 +27184,8 @@
 						"lineUid": "l3f6h2x0e8n4k5c7b2c2tb1d",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -27427,8 +27427,8 @@
 						"lineUid": "or4sjiay8oppp3dez4bpixkq",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -29623,8 +29623,8 @@
 						"lineUid": "ah8hiruxrppgpcenjqhbd2go",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -30614,8 +30614,8 @@
 						"lineUid": "o0jxgdgrqepxquu7c8igdglz",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -35150,8 +35150,8 @@
 						"lineUid": "jqtwvmk1h3qvp1lwt9bd2a7j",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -38624,8 +38624,8 @@
 						"lineUid": "eelkv43eukor9n81xzal7mth",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -42602,8 +42602,8 @@
 						"lineUid": "cj5cznz57032mnxmr0gi0hsm",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -42872,8 +42872,8 @@
 						"lineUid": "hjulzvkl3bn6hj66c39ybx38",
 						"field": "description"
 					},
-					"value": "The restless ghost hops two tiles away.",
-					"translation": "不安分的幽灵跳到两格之外。"
+					"value": "The restless ghost hops to a neighboring tile.",
+					"translation": "不安分的幽灵跳到相邻的格子。"
 				},
 				{
 					"target": {
@@ -44445,7 +44445,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -44586,7 +44585,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:a7m7tvdey3hdwtobjezx30d1",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"a8k60mog1be37jr3fnxmzf0a": {
 				"uid": "a8k60mog1be37jr3fnxmzf0a",
@@ -44919,7 +44927,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -44935,7 +44942,7 @@
 					{
 						"uid": "l3f6h2x0e8n4k5c7b2c2tb1d",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -44947,7 +44954,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -45309,7 +45315,16 @@
 						},
 						"radius": 2.5
 					}
-				}
+				},
+				"moves": [
+					{
+						"uid": "move:wander:adn0xqd6xibh0xnk6h10opvk",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"ael4yrdwu2duf8knnjp2rott": {
 				"uid": "ael4yrdwu2duf8knnjp2rott",
@@ -46385,7 +46400,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -46401,7 +46415,7 @@
 					{
 						"uid": "or4sjiay8oppp3dez4bpixkq",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -46413,7 +46427,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -47058,7 +47071,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:am94qd89s6t40uvvbafeqq5a",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"aqnntcj7ul3ny14prf4jnmo0": {
 				"uid": "aqnntcj7ul3ny14prf4jnmo0",
@@ -47319,7 +47341,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -47513,7 +47534,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:as67f0wzbiuzdx7eopl49rk8",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"at95z9mo4049r1lliifqf0ux": {
 				"uid": "at95z9mo4049r1lliifqf0ux",
@@ -48203,7 +48233,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -48415,7 +48444,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:b2o6d6tqwi717z6zcuhf246f",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"b54m10bpto2i8hsmwoglsh92": {
 				"uid": "b54m10bpto2i8hsmwoglsh92",
@@ -49378,7 +49416,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -49618,7 +49655,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:bkpd9o8sjzr2naiql7fawnsu",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"blonqufh4804i2z3eafi8jel": {
 				"uid": "blonqufh4804i2z3eafi8jel",
@@ -51337,7 +51383,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -51663,7 +51708,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:cgmj1aeeufe4l2a4o7zsm40z",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"ci5ksjwmemsprkjymxpshcpp": {
 				"uid": "ci5ksjwmemsprkjymxpshcpp",
@@ -51720,7 +51774,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -51787,7 +51840,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:cigmpwl6grwu2rcu1gmij9o3",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"cja8zrniyjg1y9t6t3eop9jm": {
 				"uid": "cja8zrniyjg1y9t6t3eop9jm",
@@ -56357,7 +56419,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -56639,7 +56700,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:e4cmll2a8hb91nl3sq6hhk2e",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"e4du6r9fd0iwylhhp3itvvo2": {
 				"uid": "e4du6r9fd0iwylhhp3itvvo2",
@@ -57228,7 +57298,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -57244,7 +57313,7 @@
 					{
 						"uid": "ah8hiruxrppgpcenjqhbd2go",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -57256,7 +57325,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -57618,7 +57686,16 @@
 						},
 						"radius": 2.5
 					}
-				}
+				},
+				"moves": [
+					{
+						"uid": "move:wander:eec8h1a1xdzxoqwlsa0yw2yi",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"egf37xymbw2fgbuz36zdqgvl": {
 				"uid": "egf37xymbw2fgbuz36zdqgvl",
@@ -58790,7 +58867,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -58808,7 +58884,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -58826,7 +58901,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "far",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -58941,7 +59015,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:exa84c3jroaoteil8jl66ttx",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"exf9niinqvdb9gox8v48orx4": {
 				"uid": "exf9niinqvdb9gox8v48orx4",
@@ -59664,7 +59747,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -59877,7 +59959,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:f9hcssm2sn2sm70mv6sagmff",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"fa31d4zg0w334lq0o3utsdi6": {
 				"uid": "fa31d4zg0w334lq0o3utsdi6",
@@ -62557,7 +62648,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -62573,7 +62663,7 @@
 					{
 						"uid": "o0jxgdgrqepxquu7c8igdglz",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -62585,7 +62675,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -62991,7 +63080,16 @@
 						},
 						"radius": 2.5
 					}
-				}
+				},
+				"moves": [
+					{
+						"uid": "move:wander:futmqfyc3283m9u0bxmg4zx3",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"fvhsxc1kh39b8vkm1n9mps5w": {
 				"uid": "fvhsxc1kh39b8vkm1n9mps5w",
@@ -67656,7 +67754,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -67674,7 +67771,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -67692,7 +67788,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "far",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -68094,7 +68189,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:hr8p0fx87k74vpru36vb5re3",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"hrrj5g8k7g7gev7cvtm28g4h": {
 				"uid": "hrrj5g8k7g7gev7cvtm28g4h",
@@ -69428,7 +69532,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -69640,7 +69743,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:ibo334vkdpjrmh3rq7kltx8x",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"ic7wolywej890rccqr55s1k4": {
 				"uid": "ic7wolywej890rccqr55s1k4",
@@ -70298,7 +70410,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -70511,7 +70622,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:ilk3rbmkcgsjnvslf9wgoca1",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"im1d496nd0ckfh7audexats8": {
 				"uid": "im1d496nd0ckfh7audexats8",
@@ -77174,7 +77294,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -77186,7 +77305,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -77326,7 +77444,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:k55bangjscx7y142v9tq8ij6",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"k66vbs56cq7u9qsmffssmfri": {
 				"uid": "k66vbs56cq7u9qsmffssmfri",
@@ -77683,7 +77810,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -77973,7 +78099,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:kc7fnovnspe3jgu30ah18bit",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"kddoim5y7kk40kqiyjjnmb6q": {
 				"uid": "kddoim5y7kk40kqiyjjnmb6q",
@@ -80231,7 +80366,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -80425,7 +80559,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:l31vckd67yxxcnk8wtks1ffc",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"l4kssd52l5x4uu5ey9uqtd9d": {
 				"uid": "l4kssd52l5x4uu5ey9uqtd9d",
@@ -82377,7 +82520,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -82571,7 +82713,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:lnc0uhgopzli54qppyiztd68",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"lnlmfg4l71xyu09fksbmd6mq": {
 				"uid": "lnlmfg4l71xyu09fksbmd6mq",
@@ -84360,7 +84511,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -84572,7 +84722,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:mm8i12065kmvlu062gzo6ja8",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"mmesut3linfsrsvm4j55gr1y": {
 				"uid": "mmesut3linfsrsvm4j55gr1y",
@@ -87038,7 +87197,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -87056,7 +87214,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -87074,7 +87231,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "far",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -87409,7 +87565,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:ne8x68xsxv4ioy613xnhhg8p",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"ne8z2hi76dvd6j772g2qdu27": {
 				"uid": "ne8z2hi76dvd6j772g2qdu27",
@@ -88326,7 +88491,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -88342,7 +88506,7 @@
 					{
 						"uid": "jqtwvmk1h3qvp1lwt9bd2a7j",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -88354,7 +88518,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -88716,7 +88879,16 @@
 						},
 						"radius": 2.5
 					}
-				}
+				},
+				"moves": [
+					{
+						"uid": "move:wander:ng5orsarpsxvgla02ms1r94i",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"ni1njyqjqgv73ccxau8i2xk1": {
 				"uid": "ni1njyqjqgv73ccxau8i2xk1",
@@ -93360,7 +93532,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -93378,7 +93549,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -93396,7 +93566,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "far",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -93509,7 +93678,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:oli70x83yd4f4t7c5abu1m9v",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"omfco2p3qzskyd22d1b9xlzf": {
 				"uid": "omfco2p3qzskyd22d1b9xlzf",
@@ -97204,7 +97382,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -97494,7 +97671,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:pf0eeialqvunfhp5pr484j90",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"pfndyvwhrd8aedrrbhxinnld": {
 				"uid": "pfndyvwhrd8aedrrbhxinnld",
@@ -104717,7 +104903,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -105043,7 +105228,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:sfmybw9fccsej21856u3rz1x",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"sgcvul5yf3bvz8hm92qjnao5": {
 				"uid": "sgcvul5yf3bvz8hm92qjnao5",
@@ -108616,7 +108810,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -108632,7 +108825,7 @@
 					{
 						"uid": "eelkv43eukor9n81xzal7mth",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -108644,7 +108837,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -109006,7 +109198,16 @@
 						},
 						"radius": 2.5
 					}
-				}
+				},
+				"moves": [
+					{
+						"uid": "move:wander:tms8z8o8v1zqae3jxjf0ybfc",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"tn84hjsqq8n0ed5nohdhbq2g": {
 				"uid": "tn84hjsqq8n0ed5nohdhbq2g",
@@ -109195,7 +109396,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -109407,7 +109607,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:toli4omgpi65l94ofhchfsuv",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"tp2czz8817ofrev1taxyho6f": {
 				"uid": "tp2czz8817ofrev1taxyho6f",
@@ -113044,7 +113253,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -113334,7 +113542,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:u6sdobbolsu213fq4war3g78",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"u86p15s87t25x512z45cqm0x": {
 				"uid": "u86p15s87t25x512z45cqm0x",
@@ -116486,7 +116703,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -116726,7 +116942,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:vksw9p7erelocgby14908eug",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"vlb7bq62jnn34nacugeo1whs": {
 				"uid": "vlb7bq62jnn34nacugeo1whs",
@@ -117121,7 +117346,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -117334,7 +117558,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:vqf0in2ddckjmascje0twrid",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"vs26wfydiexp3hlibssq6j98": {
 				"uid": "vs26wfydiexp3hlibssq6j98",
@@ -119162,7 +119395,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -119402,7 +119634,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:wzetx9bku6z5hftfah9s55i2",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"x1jt8wyr3usj0mwhfurkkhjs": {
 				"uid": "x1jt8wyr3usj0mwhfurkkhjs",
@@ -120665,7 +120906,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near-close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -120947,7 +121187,16 @@
 						]
 					}
 				],
-				"influences": []
+				"influences": [],
+				"moves": [
+					{
+						"uid": "move:wander:xlrs1ydj0c01xmg3a1ikzmjc",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"xm569hznkb5sfikreur3s2be": {
 				"uid": "xm569hznkb5sfikreur3s2be",
@@ -127896,7 +128145,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -127912,7 +128160,7 @@
 					{
 						"uid": "cj5cznz57032mnxmr0gi0hsm",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -127924,7 +128172,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -128286,7 +128533,16 @@
 						},
 						"radius": 2.5
 					}
-				}
+				},
+				"moves": [
+					{
+						"uid": "move:wander:zl72r4e42l6ksj4ii10lo5eh",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"znonuex9nhzo9jqlbu1w4udq": {
 				"uid": "znonuex9nhzo9jqlbu1w4udq",
@@ -129229,7 +129485,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "close",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -129245,7 +129500,7 @@
 					{
 						"uid": "hjulzvkl3bn6hj66c39ybx38",
 						"title": "Hop",
-						"description": "The restless ghost hops two tiles away.",
+						"description": "The restless ghost hops to a neighboring tile.",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"input": [],
 						"outcome": [
@@ -129257,7 +129512,6 @@
 										"outcome": [
 											{
 												"type": "move",
-												"distance": "near",
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
 											}
@@ -129619,7 +129873,16 @@
 						},
 						"radius": 2.5
 					}
-				}
+				},
+				"moves": [
+					{
+						"uid": "move:wander:zvw7q6ohwlqbcp9j4uwuusb2",
+						"title": "Wander",
+						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
+						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+						"weight": 1
+					}
+				]
 			},
 			"zwxu23fv2js37w321sgxevss": {
 				"uid": "zwxu23fv2js37w321sgxevss",

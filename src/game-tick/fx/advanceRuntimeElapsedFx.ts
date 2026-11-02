@@ -1,3 +1,4 @@
+import type { MoveReferenceError } from "~/item-move/error/MoveReferenceError";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -41,6 +42,7 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| MoveReferenceError
 		| DropTargetReferenceError
 		| OrderReferenceError
 		| OrderUnavailableError

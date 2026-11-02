@@ -18,5 +18,6 @@ export const readSectionForPathFn = (path: ReadonlyArray<PropertyKey>): SectionI
 		.with("lines", () => "lines")
 		.with("production", () => "production")
 		.with("reactions", () => "reactions")
+		.with("moves", () => "moves")
 		.otherwise(() => "identity");
 };

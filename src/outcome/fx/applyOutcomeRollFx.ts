@@ -1,3 +1,4 @@
+import { discardChangedMoveSelectionFx } from "~/item-move/fx/discardChangedMoveSelectionFx";
 import { Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -23,6 +24,7 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 }: applyOutcomeRollFx.Props) {
 	let draft = runtime;
 	const effects: EngineFact.AppliedOutcome[] = [];
+	const moveSelectionChanges: string[] = [];
 	let type: "success" | "noop" = "noop";
 	for (const outcome of roll.outcome) {
 		if (!Object.hasOwn(draft.spaceUidByInstance, roll.origin.space)) break;
@@ -39,13 +41,19 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 			ownershipRuntime,
 			visitedInteractions,
 		});
-		if (applied.type === "block") return applied;
+		if (applied.type === "block")
+			return {
+				...applied,
+				error: yield* discardChangedMoveSelectionFx(applied.error, moveSelectionChanges),
+			};
 		if (applied.type === "success") type = "success";
+		moveSelectionChanges.push(...(applied.moveSelectionChanges ?? []));
 		draft = applied.runtime;
 		effects.push(...applied.effects);
 	}
 	return {
 		type,
+		moveSelectionChanges,
 		runtime: draft,
 		effects,
 	} satisfies applyOutcomeFx.Result;

@@ -1,3 +1,5 @@
+import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
+import type { MoveReferenceError } from "~/item-move/error/MoveReferenceError";
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
@@ -83,10 +85,25 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					| CounterEvaluationError
 					| OutcomeContextError
 					| OrderReferenceError
+					| MoveReferenceError
 					| DropTargetReferenceError,
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)
+						.with(
+							{
+								type: "move",
+							},
+							(outcome) =>
+								resolveMoveOutcomeFx({
+									outcome,
+									definitions,
+									origin,
+									contextRuntime,
+									subject,
+									subjectItemId: ownerItemId,
+								}),
+						)
 						.with(
 							{
 								type: "order",
@@ -123,7 +140,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 								type: "remove",
 							},
 							{
-								type: "move",
+								type: "move-reroll",
 							},
 							(outcome) =>
 								Effect.gen(function* () {
@@ -148,14 +165,13 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									return match(outcome)
 										.with(
 											{
-												type: "move",
+												type: "move-reroll",
 											},
-											({ distance }) =>
+											() =>
 												({
-													type: "move",
+													type: "move-reroll",
 													ownerItemId,
-													distance,
-												}) satisfies ResolvedOutcome.Move,
+												}) satisfies ResolvedOutcome.MoveReroll,
 										)
 										.with(
 											{

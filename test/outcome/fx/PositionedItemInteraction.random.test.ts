@@ -54,7 +54,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 								},
 								{
 									type: "move",
-									distance: "close",
 									...constantOutcomeConditions,
 								},
 							]).map((set) => ({
@@ -145,6 +144,14 @@ it("replays nested Move interaction randomness against two fresh participants ac
 		],
 		2,
 	);
+	config.items.source.moves = [
+		{
+			uid: "wander",
+			title: "Wander",
+			weight: 1,
+			...constantOutcomeConditions,
+		},
+	];
 	for (const uid of [
 		"room-7",
 		"room-8",

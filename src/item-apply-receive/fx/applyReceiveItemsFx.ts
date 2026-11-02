@@ -1,5 +1,10 @@
+import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
+import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { EngineFact } from "~/game-event/type/EngineFact";
+import { retainBlockedMoveSelectionFx } from "~/item-move/fx/retainBlockedMoveSelectionFx";
 import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
-import { Effect, Option } from "effect";
+import { Effect, Option, Result } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -43,6 +48,15 @@ interface ApplyReceiveItemsResult {
 	readonly targetAfter?: BoardRuntimeItemSchema.Type;
 }
 
+type InteractionAttemptReceipt = readonly [
+	Result.Result<
+		ApplyReceiveItemsResult,
+		MoveBlockedError | ItemOutcomeInteractionUnavailableError
+	>,
+	RuntimeSchema.Type,
+	readonly EngineFact[],
+];
+
 /** Commits one directional interaction and returns exact before/after actor identities. */
 export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 	sourceItemId,
@@ -59,7 +73,7 @@ export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 		);
 	}
 
-	return yield* modifyRuntimeFx((currentRuntime) =>
+	const committed = yield* modifyRuntimeFx((currentRuntime) =>
 		Effect.gen(function* () {
 			const runtime = yield* releaseItemMovementHoldRuntimeFx({
 				runtime: currentRuntime,
@@ -181,6 +195,44 @@ export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 					...interactionTransition.facts,
 				],
 			] as const;
-		}),
+		}).pipe(
+			Effect.map(
+				([value, next, facts]): InteractionAttemptReceipt =>
+					[
+						Result.succeed(value),
+						next,
+						facts,
+					] as const,
+			),
+			Effect.catchTags({
+				MoveBlockedError: (error) =>
+					Effect.map(
+						retainBlockedMoveSelectionFx({
+							runtime: currentRuntime,
+							error,
+						}),
+						(selected): InteractionAttemptReceipt =>
+							[
+								Result.fail(error),
+								selected,
+								[],
+							] as const,
+					),
+				ItemOutcomeInteractionUnavailableError: (error) =>
+					Effect.map(
+						retainBlockedMoveSelectionFx({
+							runtime: currentRuntime,
+							error,
+						}),
+						(selected): InteractionAttemptReceipt =>
+							[
+								Result.fail(error),
+								selected,
+								[],
+							] as const,
+					),
+			}),
+		),
 	);
+	return yield* Effect.fromResult(committed);
 });

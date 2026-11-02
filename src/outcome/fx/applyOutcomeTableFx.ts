@@ -1,3 +1,4 @@
+import { discardChangedMoveSelectionFx } from "~/item-move/fx/discardChangedMoveSelectionFx";
 import { Effect } from "effect";
 import type { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -25,6 +26,7 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 }: applyOutcomeTableFx.Props) {
 	let draft = runtime;
 	const effects: EngineFact.AppliedOutcome[] = [];
+	const moveSelectionChanges: string[] = [];
 	let type: "success" | "noop" = "noop";
 	for (const roll of outcome.roll) {
 		const result = yield* applyOutcomeRollFx({
@@ -33,13 +35,19 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 			ownershipRuntime,
 			visitedInteractions,
 		});
-		if (result.type === "block") return result;
+		if (result.type === "block")
+			return {
+				...result,
+				error: yield* discardChangedMoveSelectionFx(result.error, moveSelectionChanges),
+			};
 		if (result.type === "success") type = "success";
+		moveSelectionChanges.push(...(result.moveSelectionChanges ?? []));
 		draft = result.runtime;
 		effects.push(...result.effects);
 	}
 	return {
 		type,
+		moveSelectionChanges,
 		runtime: draft,
 		effects,
 	} satisfies applyOutcomeFx.Result;

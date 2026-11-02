@@ -17,7 +17,6 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
 export const move = {
 	type: "move",
-	distance: "close",
 	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const createCascadeConfig = (branches = 1, renewTarget = true) => {
@@ -71,6 +70,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 		]),
 	});
 	const base = createInteractionTestConfig({
+		withMoves: true,
 		board: {
 			width: 2,
 			height: 1,

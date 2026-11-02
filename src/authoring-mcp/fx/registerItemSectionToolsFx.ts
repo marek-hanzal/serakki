@@ -90,7 +90,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item section or one exact local definition as compact JSON {itemUid,revision,section,uid?,value}. No unrelated fields or peer definitions for a UID read. Sections: counters, ruleSets, conditions, influences, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null; an unknown UID fails. Use item_line_json for standalone Lines, edit_item_sections for focused edits.",
+				"Read one Item section or one exact local definition as compact JSON {itemUid,revision,section,uid?,value}. No unrelated fields or peer definitions for a UID read. Sections: moves, counters, ruleSets, conditions, influences, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null; an unknown UID fails. Use item_line_json for standalone Lines, edit_item_sections for focused edits.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemSectionReadInputSchema),
 		},
 		async (input) =>

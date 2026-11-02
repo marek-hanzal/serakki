@@ -1,3 +1,4 @@
+import { discardChangedMoveSelectionFx } from "~/item-move/fx/discardChangedMoveSelectionFx";
 import { Effect } from "effect";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -126,6 +127,7 @@ export const applyInteractionRuntimeFx = Effect.fn("applyInteractionRuntimeFx")(
 		runtime,
 	});
 	let draft = paid.runtime;
+	const moveSelectionChanges: string[] = [];
 	const facts: EngineFact[] = [
 		...paid.facts,
 	];
@@ -158,7 +160,11 @@ export const applyInteractionRuntimeFx = Effect.fn("applyInteractionRuntimeFx")(
 			runtime: draft,
 			visitedInteractions,
 		});
-		if (applied.type === "block") return yield* applied.error;
+		if (applied.type === "block")
+			return yield* Effect.fail(
+				yield* discardChangedMoveSelectionFx(applied.error, moveSelectionChanges),
+			);
+		moveSelectionChanges.push(...(applied.moveSelectionChanges ?? []));
 		draft = applied.runtime;
 		if (applied.effects.length > 0)
 			facts.push({
@@ -168,6 +174,7 @@ export const applyInteractionRuntimeFx = Effect.fn("applyInteractionRuntimeFx")(
 			});
 	}
 	return {
+		moveSelectionChanges,
 		runtime: draft,
 		facts,
 	};

@@ -15,7 +15,6 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const move = {
 	type: "move",
-	distance: "close",
 	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 export const output = {
@@ -30,6 +29,7 @@ export const output = {
 	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
 const base = createInteractionTestConfig({
+	withMoves: true,
 	lines: [
 		{
 			uid: "interaction-line:51abcb9704d700cd711e5d49:target",

@@ -27,7 +27,7 @@ export namespace readOutcomePresentationFn {
 	export interface Props {
 		readonly outcome: OutcomeSchema.Type;
 		readonly selfItemUid?: string | null;
-		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters" | "production"> & {
+		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters" | "production" | "moves"> & {
 			readonly lines?: readonly Pick<LineSchema.Type, "uid" | "title">[];
 		};
 		readonly items?: GameConfig["itemById"];
@@ -245,21 +245,35 @@ export const readOutcomePresentationFn = ({
 		)
 		.with(
 			{
-				type: "move",
+				type: "move-reroll",
 			},
-			(value) => ({
-				label: "Move",
+			() => ({
+				label: "Move Reroll",
 				searchTerms: [
 					"move",
-					value.distance,
+					"reroll",
 				],
-				summary: `Move · ${match(value.distance)
-					.with("close", () => "1 cell away")
-					.with("near-close", () => "1–2 cells away")
-					.with("near", () => "2 cells away")
-					.with("far", () => "Any other cell")
-					.exhaustive()}`,
+				summary: "Clear automatic profile · No step",
 			}),
+		)
+		.with(
+			{
+				type: "move",
+			},
+			(value) => {
+				const subject =
+					selfItemUid === ownerItem?.uid ? ownerItem : items?.get(selfItemUid ?? "");
+				const title = subject?.moves?.find(({ uid }) => uid === value.moveUid)?.title;
+				return {
+					label: "Move",
+					searchTerms: [
+						"move",
+						value.moveUid ?? "automatic",
+						title ?? "",
+					],
+					summary: `Move · ${title ?? value.moveUid ?? "Automatic profile"} · One neighboring step/contact`,
+				};
+			},
 		)
 
 		.with(

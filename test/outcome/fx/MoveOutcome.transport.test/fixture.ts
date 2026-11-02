@@ -14,6 +14,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
+import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
@@ -32,7 +33,6 @@ export const createConfigFn = (
 		tableFn([
 			{
 				type: "move",
-				distance: "close",
 				...constantOutcomeConditions,
 			},
 		]),
@@ -50,6 +50,14 @@ export const createConfigFn = (
 		items: {
 			...base.items,
 			owner: {
+				moves: [
+					{
+						uid: "wander",
+						title: "Wander",
+						weight: 1,
+						...constantOutcomeConditions,
+					},
+				],
 				...constantConditions,
 				...base.items.owner,
 				lines: [
@@ -224,13 +232,19 @@ export const saveFx = Effect.gen(function* () {
 });
 export const applyFx = modifyRuntimeFx((runtime) =>
 	Effect.gen(function* () {
+		const subject = yield* readBoardRuntimeItemByIdFx({
+			itemId: "moving",
+			runtime,
+		});
 		const moved = yield* applyMoveOutcomeFx({
+			runtime,
 			outcome: {
 				type: "move",
-				ownerItemId: "moving",
-				distance: "close",
+				ownerItemId: subject.id,
+				subject,
+				origin: subject.location,
+				contextRuntime: runtime,
 			},
-			runtime,
 		});
 		return [
 			moved,

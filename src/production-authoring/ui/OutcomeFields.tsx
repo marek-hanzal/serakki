@@ -22,11 +22,10 @@ import type { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
-import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import { MoveOutcomeFields } from "~/production-authoring/ui/MoveOutcomeFields";
 import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { ListMusic } from "lucide-react";
-import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { OutcomeConditionsControl } from "~/production-authoring/ui/OutcomeConditionsControl";
@@ -733,39 +732,6 @@ const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcom
 	);
 };
 
-const MoveOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<MoveOutcomeSchema.Type>) => {
-	const descriptions = {
-		close: "Choose a cell exactly 1 step away, including diagonals.",
-		"near-close": "Choose a cell 1 or 2 steps away, including diagonals.",
-		near: "Choose a cell exactly 2 steps away, including diagonals.",
-		far: "Choose any other cell on this Board.",
-	} as const;
-	return (
-		<StudioChoiceControl
-			label="Move range"
-			value={value.distance}
-			options={(
-				[
-					"close",
-					"near-close",
-					"near",
-					"far",
-				] as const
-			).map((distance) => ({
-				value: distance,
-				label: BoardDistancePresentation[distance].label,
-				description: <Markdown>{descriptions[distance]}</Markdown>,
-			}))}
-			onChangeFn={(distance) =>
-				onChangeFn({
-					...value,
-					distance,
-				})
-			}
-		/>
-	);
-};
-
 const SpaceResetOutcomeFields = ({
 	onChangeFn,
 	value,
@@ -977,6 +943,17 @@ export const OutcomeFields = ({
 							value={outcome}
 							onChangeFn={onChangeFn}
 						/>
+					),
+				)
+				.with(
+					{
+						type: "move-reroll",
+					},
+					() => (
+						<Markdown>
+							Clear Self’s automatic Move profile without moving. The next automatic
+							Move chooses again.
+						</Markdown>
 					),
 				)
 				.with(

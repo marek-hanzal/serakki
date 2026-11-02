@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
@@ -19,7 +20,7 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 import { locationFn, moveFx, configFn, acquireFx } from "./ItemMovementHold.test/fixture";
 
 describe("player movement hold", () => {
-	it("keeps the canonical cell while Clock production continues and resumes Move after release", () => {
+	it("keeps the canonical cell, skips the whole held Move pulse and resumes after release", () => {
 		const config = configFn();
 		config.items.source.interval = {
 			intervalMs: 100,
@@ -48,7 +49,6 @@ describe("player movement hold", () => {
 								outcome: [
 									{
 										type: "move",
-										distance: "close",
 										...constantOutcomeConditions,
 									},
 									{
@@ -91,21 +91,11 @@ describe("player movement hold", () => {
 				expect(held.items.find((item) => item.id === source.id)?.location).toEqual(
 					source.location,
 				);
-				expect(held.items.some((item) => item.item.uid === "output")).toBe(true);
+				expect(held.items.some((item) => item.item.uid === "output")).toBe(false);
 				expect(held.items.find((item) => item.id === source.id)?.movementHoldId).toBe(
 					hold.holdId,
 				);
 				yield* releaseItemMovementFx(hold);
-				// Free the output cell so the next Move has an exact executable destination.
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							items: runtime.items.filter((item) => item.id === source.id),
-						},
-					] as const),
-				);
 				yield* moveFx(source.id);
 				expect((yield* (yield* RuntimeFx).read).items[0]?.location).toEqual(locationFn(1));
 			}).pipe(
@@ -136,6 +126,14 @@ describe("player movement hold", () => {
 					location: locationFn(1),
 				});
 				const hold = yield* acquireFx(target.id, 1);
+				const captured = yield* (yield* RuntimeFx).read;
+				const pending = {
+					type: "move" as const,
+					ownerItemId: target.id,
+					subject: captured.items.find(({ id }) => id === target.id)!,
+					origin: locationFn(1),
+					contextRuntime: captured,
+				};
 				yield* moveFx("incoming");
 				const transition = yield* (yield* CommittedTransitionsFx).read;
 				const replaced = transition.runtime.items.find(
@@ -157,7 +155,22 @@ describe("player movement hold", () => {
 						via: "move",
 					}),
 				);
-				yield* moveFx(target.id);
+				// A resolved Self keeps its original identity after the earlier interaction retired it.
+				yield* modifyRuntimeFx((runtime) =>
+					applyMoveOutcomeFx({
+						runtime,
+						outcome: pending,
+					}).pipe(
+						Effect.map(
+							(moved) =>
+								[
+									undefined,
+									moved.runtime,
+									moved.facts,
+								] as const,
+						),
+					),
+				);
 				expect((yield* (yield* RuntimeFx).read).items[0]).toBe(replaced);
 				yield* releaseItemMovementFx(hold);
 				if (replaced === undefined) throw new Error("Expected a fresh successor.");
@@ -173,6 +186,7 @@ describe("player movement hold", () => {
 
 	it("does not protect a held target from interaction removal or resurrect it during cleanup", () => {
 		const config = createInteractionTestConfig({
+			withMoves: true,
 			lines: [
 				{
 					uid: "interaction-line:a651187b1dc52798f0747d50:target",

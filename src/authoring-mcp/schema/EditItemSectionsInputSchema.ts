@@ -6,6 +6,7 @@ import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
+import { MoveSchema } from "~/item-move/schema/MoveSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { LineReferenceSchema } from "~/production-line/schema/LineReferenceSchema";
@@ -30,6 +31,11 @@ const writeOperation = z.enum([
 ]);
 
 const definitionWrite = z.discriminatedUnion("section", [
+	z.strictObject({
+		operation: writeOperation,
+		section: z.literal("moves"),
+		value: MoveSchema,
+	}),
 	z.strictObject({
 		operation: writeOperation,
 		section: z.literal("counters"),

@@ -1,4 +1,5 @@
-import type { applyOutcomeFx } from "~/outcome/fx/applyOutcomeFx";
+import { retainBlockedMoveSelectionFx } from "~/item-move/fx/retainBlockedMoveSelectionFx";
+import type { OutcomeBlock } from "~/outcome/type/OutcomeBlock";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -15,7 +16,7 @@ export namespace attemptJobCompletionFx {
 	export type Result =
 		| {
 				type: "blocked";
-				error: applyOutcomeFx.Block;
+				error: OutcomeBlock;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -25,12 +26,12 @@ export namespace attemptJobCompletionFx {
 		  };
 }
 
-/** Resolves one live ready job and keeps only expected delivery failures local. */
+/** Resolves one live ready Job; expected output blocks retain its already paid work. */
 export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(function* ({
 	jobId,
 	runtime,
 }: attemptJobCompletionFx.Props) {
-	const blockedFn = (error: applyOutcomeFx.Block): attemptJobCompletionFx.Result => ({
+	const blockedFn = (error: OutcomeBlock): attemptJobCompletionFx.Result => ({
 		type: "blocked",
 		error,
 		runtime,
@@ -49,7 +50,28 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 		),
 		Effect.catchTags({
 			OrderUnavailableError: (error) => Effect.succeed(blockedFn(error)),
-			ItemOutcomeInteractionUnavailableError: (error) => Effect.succeed(blockedFn(error)),
+			ItemOutcomeInteractionUnavailableError: (error) =>
+				Effect.map(
+					retainBlockedMoveSelectionFx({
+						runtime,
+						error,
+					}),
+					(selected) => ({
+						...blockedFn(error),
+						runtime: selected,
+					}),
+				),
+			MoveBlockedError: (error) =>
+				Effect.map(
+					retainBlockedMoveSelectionFx({
+						runtime,
+						error,
+					}),
+					(selected) => ({
+						...blockedFn(error),
+						runtime: selected,
+					}),
+				),
 			PlacementUnavailableError: (error) => Effect.succeed(blockedFn(error)),
 			SpaceNotFoundError: (error) => Effect.succeed(blockedFn(error)),
 			InteractionUnavailableError: (error) => Effect.succeed(blockedFn(error)),

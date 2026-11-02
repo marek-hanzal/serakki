@@ -1,13 +1,9 @@
+import type { OutcomeBlock } from "~/outcome/type/OutcomeBlock";
+import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { applyOrderOutcomeFx } from "./applyOrderOutcomeFx";
-import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
-import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
-import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 import { replaceOutcomeSelfFx } from "./replaceOutcomeSelfFx";
-import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
-import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
-import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
@@ -16,9 +12,6 @@ import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
-import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
@@ -36,25 +29,17 @@ export namespace applyOutcomeFx {
 		readonly ownershipRuntime?: RuntimeSchema.Type;
 		readonly visitedInteractions?: ReadonlySet<string>;
 	}
-	export type Block =
-		| OrderUnavailableError
-		| PlacementUnavailableError
-		| InteractionUnavailableError
-		| InputRunPlanInvalidError
-		| ItemStatefulError
-		| JobOwnerBusyError
-		| DropDestinationUnavailableError
-		| SpaceNotFoundError
-		| ItemOutcomeInteractionUnavailableError;
+
 	export type Result =
 		| {
 				readonly type: "success" | "noop";
 				readonly runtime: RuntimeSchema.Type;
 				readonly effects: readonly EngineFact.AppliedOutcome[];
+				readonly moveSelectionChanges?: readonly string[];
 		  }
 		| {
 				readonly type: "block";
-				readonly error: Block;
+				readonly error: OutcomeBlock;
 		  };
 }
 
@@ -69,6 +54,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 	return yield* Effect.gen(function* () {
 		let draft = runtime;
 		const effects: EngineFact.AppliedOutcome[] = [];
+		const moveSelectionChanges: string[] = [];
 		if (!Object.hasOwn(runtime.spaceUidByInstance, origin.space))
 			return {
 				type: "noop",
@@ -253,6 +239,27 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 			)
 			.with(
 				{
+					type: "move-reroll",
+				},
+				({ ownerItemId }) =>
+					Effect.gen(function* () {
+						const owner = draft.items.find(({ id }) => id === ownerItemId);
+						if (owner?.selectedMoveUid === undefined) return;
+						const { selectedMoveUid: _, ...unselected } = owner;
+						const revised = yield* reviseRuntimeItemFx({
+							item: unselected,
+						});
+						draft = {
+							...draft,
+							items: draft.items.map((item) =>
+								item.id === ownerItemId ? revised : item,
+							),
+						};
+						moveSelectionChanges.push(ownerItemId);
+					}),
+			)
+			.with(
+				{
 					type: "move",
 				},
 				(move) =>
@@ -263,6 +270,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							visitedInteractions,
 						});
 						draft = applied.runtime;
+						moveSelectionChanges.push(...(applied.moveSelectionChanges ?? []));
 						if (applied.facts.length > 0)
 							effects.push({
 								type: "move",
@@ -289,13 +297,15 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							const ownerItemId = destination.ownerItemId;
 							if (!draft.items.some(({ id }) => id === ownerItemId)) return;
 						}
-						const [placement, next, facts] = yield* applyItemOutcomeFx({
-							drop,
-							origin: origin,
-							runtime: draft,
-							visitedInteractions,
-						});
+						const [placement, next, facts, selectionChanges] =
+							yield* applyItemOutcomeFx({
+								drop,
+								origin: origin,
+								runtime: draft,
+								visitedInteractions,
+							});
 						draft = next;
+						moveSelectionChanges.push(...selectionChanges);
 						effects.push({
 							type: "item",
 							placement,
@@ -376,11 +386,17 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 			.exhaustive();
 		return {
 			type: draft === runtime && effects.length === 0 ? "noop" : "success",
+			moveSelectionChanges,
 			runtime: draft,
 			effects,
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({
+			MoveBlockedError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
 			OrderUnavailableError: (error) =>
 				Effect.succeed({
 					type: "block",

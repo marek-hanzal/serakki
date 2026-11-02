@@ -82,7 +82,6 @@ export const fillBoardFx = Effect.fn(function* () {
 export const laterSelfOutcomes = [
 	{
 		type: "move",
-		distance: "close",
 		...constantOutcomeConditions,
 	},
 	{

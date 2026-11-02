@@ -54,7 +54,7 @@ CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(
  FROM graph_operations WHERE execution_uid IS NOT NULL;
 CREATE INDEX line_uses_line ON line_uses(line_uid);
 CREATE TABLE line_use_subjects AS SELECT o.id AS operation_id, s.value AS subject_item_uid
- FROM graph_operations o,json_each(o.json,'$.selfItemUids') s WHERE o.execution_uid IS NOT NULL;
+ FROM graph_operations o,json_each(o.json,'$.selfItemUids') s WHERE o.kind='line';
 CREATE UNIQUE INDEX line_use_subjects_uid ON line_use_subjects(operation_id,subject_item_uid);
 CREATE TABLE reactions AS SELECT i.owner_item_uid, i.owner_space_uid, i.owner_id, r.key AS reaction_index,
  json_extract(r.value,'$.uid') AS uid, json_extract(r.value,'$.title') AS title,
@@ -114,6 +114,7 @@ CREATE TABLE outcomes AS SELECT r.operation_id, r.owner_item_uid, r.owner_space_
  json_extract(o.value,'$.type') AS type, json_extract(o.value,'$.subject') AS subject, json_extract(o.value,'$.itemUid') AS item_uid,
  json_extract(o.value,'$.placement') AS placement, json_extract(o.value,'$.destination') AS destination_json,
  json_extract(o.value,'$.quantity.min') AS quantity_min, json_extract(o.value,'$.quantity.max') AS quantity_max,
+ json_extract(o.value,'$.moveUid') AS move_uid,
  json_extract(o.value,'$.productionUid') AS production_uid,
  CASE WHEN json_extract(o.value,'$.type')='order' THEN json_extract(o.value,'$.target.query.selector.itemUid') END AS order_owner_item_uid,
  CASE WHEN json_extract(o.value,'$.type')='order' THEN json_extract(o.value,'$.target.type') END AS order_target_type,
@@ -147,6 +148,17 @@ CREATE TABLE influences AS SELECT i.uid AS owner_item_uid, j.key AS influence_in
  json_array('items',i.uid,'influences',j.key) AS source_json, j.value AS json
  FROM items i,json_each(i.json,'$.influences') j;
 CREATE UNIQUE INDEX influences_owner_uid ON influences(owner_item_uid,uid);
+CREATE TABLE moves AS SELECT i.uid AS owner_item_uid, m.key AS move_index,
+ json_extract(m.value,'$.uid') AS uid, json_extract(m.value,'$.title') AS title,
+ json_extract(m.value,'$.enable') AS enable_condition_uid,
+ json_extract(m.value,'$.disable') AS disable_condition_uid,
+ json_extract(m.value,'$.weight') AS weight,
+ json_extract(m.value,'$.target.type') AS selector_type,
+ json_extract(m.value,'$.target.itemUid') AS selector_item_uid,
+ json_extract(m.value,'$.target.group') AS selector_group_name,
+ json_array('items',i.uid,'moves',m.key) AS source_json, m.value AS json
+ FROM items i,json_each(i.json,'$.moves') m;
+CREATE UNIQUE INDEX moves_owner_uid ON moves(owner_item_uid,uid);
 CREATE TABLE counters AS SELECT i.uid AS owner_item_uid, j.key AS counter_index,
  json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.name') AS name,
  json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.initial') AS initial_value,
@@ -206,7 +218,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		outcome_rolls:
 			"One roll in a set, keyed by (operation_id,set_index,roll_index); join outcome_sets on BOTH operation_id and set_index. Every roll in the selected set is attempted. chance is 0..1 for chance rolls; NULL for guaranteed rolls.",
 		outcomes:
-			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). Join outcome_rolls on ALL three parent keys. item_uid -> items.uid when present. Reused Lines repeat once per use; unbound definitions also have a graph operation. Restrict graph_operations.execution_uid IS NOT NULL to bound Line uses. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. owner_id qualifies enable/disable references into conditions; item_uid is the separate output target. game_time is the absolute world-time assignment in game minutes [0,1440) for type=time; NULL for other types, never a duration or evaluated runtime clock. Order uses production_uid plus order_owner_item_uid for a query target; Self leaves its owner NULL and binds through line_use_subjects, never the author. order_target_type and order_distance retain selection scope. Join line_uses with use_type=production, owner_item_uid=order_owner_item_uid and source_uid=production_uid; the referenced Line UID alone is insufficient. Order is one queue intent, never an authored Item output. Some Outcome types have no item_uid or quantity bounds; inspect json.",
+			"owner_id qualifies Item- or Space-local gates; owner_item_uid and owner_space_uid are mutually exclusive. One leaf occurrence, keyed by (operation_id,set_index,roll_index,outcome_index). Join outcome_rolls on ALL three parent keys. item_uid -> items.uid when present. Reused Lines repeat once per use; unbound definitions also have a graph operation. Restrict graph_operations.execution_uid IS NOT NULL to bound Line uses. Zero chance/quantity and disabled guards remain authored facts. quantity_min/max are authored output bounds, never expected yields. owner_id qualifies enable/disable references into conditions; item_uid is the separate output target. game_time is the absolute world-time assignment in game minutes [0,1440) for type=time; NULL for other types, never a duration or evaluated runtime clock. Order uses production_uid plus order_owner_item_uid for a query target; Self leaves its owner NULL and binds through line_use_subjects, never the author. order_target_type and order_distance retain selection scope. Join line_uses with use_type=production, owner_item_uid=order_owner_item_uid and source_uid=production_uid; the referenced Line UID alone is insufficient. Order is one queue intent, never an authored Item output. Move uses nullable move_uid (NULL means automatic); resolve named profiles through line_use_subjects.subject_item_uid plus moves.uid, never the Line author. Move Reroll clears automatic selection without movement or an Item output. Some Outcome types have no item_uid or quantity bounds; inspect json.",
 		spaces: "One Space definition, uid -> authored destinations; atmosphere_uid -> atmospheres.uid. lifetime_ms/interval_ms are authored schedules; origin_x/y are optional zero-based coordinates (NULL means conventional geometry center). No live room instances, timer phase or occupancy.",
 		space_items:
 			"One initial placement, keyed by (space_uid,placement_index). space_uid -> spaces.uid; item_uid -> items.uid. x/y are zero-based authored coordinates. Counts are placements, not production.",
@@ -216,6 +228,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 			"One Item- or Space-local Condition, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. Join every gate using BOTH owner_id and condition UID. json.ruleSets contains local RuleSet UID references and independent NOT flags; source_json preserves its exact authored position.",
 		influences:
 			"One Item-local Influence, keyed by (owner_item_uid,uid). condition_uid resolves to conditions using BOTH owner_item_uid and uid. Production and Counter Influence references use the same owner. json.modifier retains the compatible duration or Counter-bound change. No effective runtime value or limit is computed.",
+		moves: "One passive Item-local movement profile keyed by (owner_item_uid,uid). No target means Wander (NULL selector_type); explicit Any retains selector_type=any with NULL Item/group columns. Gates join conditions on owner_id='item:'||moves.owner_item_uid plus UID. A profile is neither an operation nor a scheduler. Weight is authored, with no evaluated Conditions, path, target instance or saved automatic lock. outcomes.move_uid binds through line_use_subjects.subject_item_uid, never the Line author.",
 		counters:
 			"One Item-local Counter definition, keyed by (owner_item_uid,uid). name is an editable technical label, never a value-transfer key; title is the English translatable player label. initial_value is an explicit fresh-instance value, never an inferred capacity. minimum/maximum are authored optional bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
 		counter_influences:
@@ -246,6 +259,7 @@ Examples:
 SELECT uid,title FROM items WHERE title LIKE ? ORDER BY title,uid LIMIT 20; params=["%wood%"]
 SELECT i.uid,i.title,COUNT(l.uid) AS definition_count FROM items i LEFT JOIN lines l ON l.item_uid=i.uid GROUP BY i.uid,i.title ORDER BY definition_count DESC,i.uid LIMIT 20;
 SELECT use_type,COUNT(*) AS uses FROM line_uses GROUP BY use_type ORDER BY use_type;
+SELECT o.operation_id,s.subject_item_uid,m.uid,m.title FROM outcomes o JOIN line_use_subjects s ON s.operation_id=o.operation_id JOIN moves m ON m.owner_item_uid=s.subject_item_uid AND m.uid=o.move_uid WHERE o.type='move';
 SELECT g.group_name,i.uid,i.title FROM item_groups g JOIN items i ON i.uid=g.item_uid ORDER BY g.group_name,i.uid;
 SELECT r.owner_item_uid,r.uid AS rule_set_uid,q.key AS rule_index,c.key AS cell_index,json_extract(c.value,'$.dx') AS dx,json_extract(c.value,'$.dy') AS dy,json_extract(c.value,'$.expect') AS expectation FROM rule_sets r,json_each(r.json,'$.rules') q,json_each(q.value,'$.cells') c WHERE json_extract(q.value,'$.type')='pattern' ORDER BY r.owner_item_uid,r.uid,q.key,c.key;
 SELECT kind,COUNT(*) AS occurrences FROM graph_edges GROUP BY kind ORDER BY occurrences DESC,kind;

@@ -159,6 +159,7 @@ export const commitInteractionDropFx = Effect.fn("commitInteractionDropFx")(func
 		Effect.catchTags({
 			OrderUnavailableError: rejectBlockedFx,
 			InteractionUnavailableError: rejectBlockedFx,
+			MoveBlockedError: rejectBlockedFx,
 			InputRunPlanInvalidError: rejectBlockedFx,
 			DropDestinationUnavailableError: rejectBlockedFx,
 			SpaceNotFoundError: rejectBlockedFx,

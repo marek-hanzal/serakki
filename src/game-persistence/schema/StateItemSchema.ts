@@ -16,6 +16,9 @@ export const StateItemSchema = z
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
 		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
 		reactionSequence: NonNegativeIntegerSchema.optional(),
+		selectedMoveUid: IdSchema.optional().describe(
+			"The automatically selected local Move profile retained by this exact Item identity.",
+		),
 		inventories: z
 			.record(IdSchema, IdSchema)
 			.optional()

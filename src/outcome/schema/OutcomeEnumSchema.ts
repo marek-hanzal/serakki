@@ -6,6 +6,7 @@ export const OutcomeEnumSchema = z
 		Counter: "counter",
 		Order: "order",
 		Move: "move",
+		MoveReroll: "move-reroll",
 		Space: "space",
 		SpaceReset: "space-reset",
 		Playlist: "playlist",

@@ -65,6 +65,7 @@ export const Form = ({
 	conditionUid,
 	counterUid,
 	reactionUid,
+	moveUid,
 	influenceUid,
 	productionUid,
 	resourceUid,
@@ -105,6 +106,7 @@ export const Form = ({
 			conditionUid={conditionUid}
 			counterUid={counterUid}
 			reactionUid={reactionUid}
+			moveUid={moveUid}
 			influenceUid={influenceUid}
 			productionUid={productionUid}
 			resourceUid={resourceUid}
