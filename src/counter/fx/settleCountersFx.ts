@@ -9,11 +9,15 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
+import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
+import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
+import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 
 /** All limit decisions read one post-step snapshot. Applying them never re-enters evaluation. */
-export const settleCountersFx = Effect.fn("settleCountersFx")(function* (
-	runtime: RuntimeSchema.Type,
-) {
+const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 	const replacements = new Map<
 		string,
 		{
@@ -43,11 +47,7 @@ export const settleCountersFx = Effect.fn("settleCountersFx")(function* (
 					definitions: item.item,
 					subjectItemId: item.id,
 					origin: physical?.origin,
-				}).pipe(
-					Effect.provideService(RuntimeFx, {
-						read: Effect.succeed(runtime),
-					}),
-				),
+				}),
 			);
 		}
 		for (const counter of counters) {
@@ -125,4 +125,21 @@ export const settleCountersFx = Effect.fn("settleCountersFx")(function* (
 		},
 		facts,
 	};
+});
+
+/** Fresh preparations belong to this post-Reaction snapshot, not to the preceding wave or next Tick. */
+export const settleCountersFx = Effect.fn("settleCountersFx")(function* (
+	runtime: RuntimeSchema.Type,
+) {
+	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
+	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
+	const lightingSources = yield* createLightingSourcesFx(runtime);
+	return yield* settleSnapshotCountersFx(runtime).pipe(
+		Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
+		Effect.provideService(ItemPhysicalContextFx, physicalContext),
+		Effect.provideService(LightingSourcesFx, lightingSources),
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(runtime),
+		}),
+	);
 });
