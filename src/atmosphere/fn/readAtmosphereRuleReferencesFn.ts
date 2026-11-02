@@ -14,6 +14,10 @@ export const readAtmosphereRuleReferencesFn = (
 			ownerKind: "item" as const,
 			owner,
 		})),
+		...(config.spaces ?? []).map((owner) => ({
+			ownerKind: "space" as const,
+			owner,
+		})),
 	];
 	return owners.flatMap(({ ownerKind, owner }) =>
 		owner.ruleSets.flatMap((ruleSet) =>

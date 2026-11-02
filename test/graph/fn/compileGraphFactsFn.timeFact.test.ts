@@ -6,7 +6,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { configFn, itemFn } from "./compileGraphFactsFn.test/fixtures";
 
 // Repeated calendar references must preserve exact Rule and owner identity without inventing executable operations.
-it("retains each Item Rule-to-Atmosphere occurrence with fact, NOT and exact source", () => {
+it("retains each Item/Space Rule-to-Atmosphere occurrence with fact, NOT and exact source", () => {
 	const ruleSet = {
 		uid: "calendar",
 		title: "Calendar",
@@ -32,9 +32,30 @@ it("retains each Item Rule-to-Atmosphere occurrence with fact, NOT and exact sou
 			],
 		}),
 	});
-	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
+	const space = config.spaces?.[0];
+	if (space === undefined) throw new Error("Missing Space");
+	const parsed = configFn(
+		{
+			A: itemFn("A", {
+				ruleSets: [
+					ruleSet,
+				],
+			}),
+		},
+		{
+			spaces: [
+				{
+					...space,
+					ruleSets: [
+						ruleSet,
+					],
+				},
+			],
+		},
+	);
+	const facts = compileGraphFactsFn(prepareGameConfigFn(parsed));
 	const references = facts.edges.filter(({ kind }) => kind === "rule-atmosphere");
-	expect(references).toHaveLength(2);
+	expect(references).toHaveLength(4);
 	for (const [owner, prefix] of [
 		[
 			{
@@ -43,6 +64,15 @@ it("retains each Item Rule-to-Atmosphere occurrence with fact, NOT and exact sou
 			[
 				"items",
 				"A",
+			],
+		],
+		[
+			{
+				ownerSpaceUid: space.uid,
+			},
+			[
+				"spaces",
+				0,
 			],
 		],
 	] as const) {
@@ -73,6 +103,6 @@ it("retains each Item Rule-to-Atmosphere occurrence with fact, NOT and exact sou
 			);
 		}
 	}
-	expect(new Set(references.map(({ id }) => id)).size).toBe(2);
+	expect(new Set(references.map(({ id }) => id)).size).toBe(4);
 	expect(compileGraphOperationIndexFn(facts).operations).toHaveLength(0);
 });

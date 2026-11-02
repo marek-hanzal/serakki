@@ -286,26 +286,50 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 										Outcome {reference.outcomeIndex + 1}
 									</div>
 								))}
-								{ruleBlockers.map((reference) => (
-									<ButtonLink
-										key={`item:${reference.ownerUid}:${reference.ruleSetUid}:${reference.ruleIndex}`}
-										data-action={`edit item ruleset ${reference.ownerUid} ${reference.ruleSetUid}`}
-										from={studioEntry}
-										to="./items/$itemUid/form/$sectionId"
-										params={{
-											projectId: project.projectId,
-											itemUid: reference.ownerUid,
-											sectionId: "rulesets",
-										}}
-										search={{
-											ruleSetUid: reference.ruleSetUid,
-										}}
-										className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
-									>
-										{reference.ownerTitle} · {reference.ruleSetTitle} · Rule{" "}
-										{reference.ruleIndex + 1}
-									</ButtonLink>
-								))}
+								{ruleBlockers.map((reference) =>
+									match(reference.ownerKind)
+										.with("item", () => (
+											<ButtonLink
+												key={`item:${reference.ownerUid}:${reference.ruleSetUid}:${reference.ruleIndex}`}
+												data-action={`edit item ruleset ${reference.ownerUid} ${reference.ruleSetUid}`}
+												from={studioEntry}
+												to="./items/$itemUid/form/$sectionId"
+												params={{
+													projectId: project.projectId,
+													itemUid: reference.ownerUid,
+													sectionId: "rulesets",
+												}}
+												search={{
+													ruleSetUid: reference.ruleSetUid,
+												}}
+												className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
+											>
+												{reference.ownerTitle} · {reference.ruleSetTitle} ·
+												Rule {reference.ruleIndex + 1}
+											</ButtonLink>
+										))
+										.with("space", () => (
+											<ButtonLink
+												key={`space:${reference.ownerUid}:${reference.ruleSetUid}:${reference.ruleIndex}`}
+												data-action={`edit space ruleset ${reference.ownerUid} ${reference.ruleSetUid}`}
+												from={studioEntry}
+												to="./spaces/$spaceUid/form/$sectionId"
+												params={{
+													projectId: project.projectId,
+													spaceUid: reference.ownerUid,
+													sectionId: "rulesets",
+												}}
+												search={{
+													ruleSetUid: reference.ruleSetUid,
+												}}
+												className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
+											>
+												{reference.ownerTitle} · {reference.ruleSetTitle} ·
+												Rule {reference.ruleIndex + 1}
+											</ButtonLink>
+										))
+										.exhaustive(),
+								)}
 							</section>
 						))
 						.otherwise((lightingSection) => (
