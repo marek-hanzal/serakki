@@ -1,4 +1,3 @@
-import type { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 
@@ -11,5 +10,5 @@ export interface TileActorItem extends TileActorVisual {
 	readonly progressRatio?: number;
 	/** Waiting-cursor presentation; instant jobs never flash a wait. */
 	readonly running: boolean;
-	readonly primaryAction: readRuntimeItemPrimaryActionFx.Result;
+	readonly shortcutAvailable: boolean;
 }

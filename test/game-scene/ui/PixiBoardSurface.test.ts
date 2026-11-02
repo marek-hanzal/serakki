@@ -267,9 +267,7 @@ describe("PixiBoardSurface", () => {
 					y: 0,
 				},
 			},
-			primaryAction: {
-				kind: "none",
-			},
+			shortcutAvailable: false,
 			revision: "revision:producer:running",
 			running: true,
 			artworkScale: 0.8,

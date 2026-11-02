@@ -129,9 +129,7 @@ export const createItem = (
 
 	location,
 
-	primaryAction: {
-		kind: "none",
-	},
+	shortcutAvailable: false,
 	revision: `revision:${id}`,
 	running: false,
 

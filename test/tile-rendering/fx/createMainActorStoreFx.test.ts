@@ -45,9 +45,7 @@ const item = (
 
 	location,
 
-	primaryAction: {
-		kind: "none",
-	},
+	shortcutAvailable: false,
 	revision,
 	running: false,
 	artworkScale: 0.8,

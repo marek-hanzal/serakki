@@ -76,9 +76,7 @@ const createItem = ({
 			},
 		},
 
-		primaryAction: {
-			kind: "none",
-		},
+		shortcutAvailable: false,
 		revision,
 		running: false,
 

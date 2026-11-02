@@ -30,9 +30,7 @@ describe("main drag controller: pointer", () => {
 		const mounted = mountController();
 		mounted.actor.item = {
 			...mounted.actor.item,
-			primaryAction: {
-				kind: "none",
-			},
+			shortcutAvailable: false,
 		};
 		const press = {
 			...pointer(10, 20, button),

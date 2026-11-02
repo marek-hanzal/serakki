@@ -23,9 +23,7 @@ export const item = {
 		},
 	},
 
-	primaryAction: {
-		kind: "none",
-	},
+	shortcutAvailable: false,
 	revision: "revision:log",
 	running: false,
 

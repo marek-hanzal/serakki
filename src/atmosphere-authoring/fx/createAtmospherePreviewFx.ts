@@ -278,9 +278,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						},
 					},
 					running: false,
-					primaryAction: {
-						kind: "none",
-					},
+					shortcutAvailable: false,
 				};
 				const actor = yield* Effect.acquireRelease(
 					createTileActorFx({
