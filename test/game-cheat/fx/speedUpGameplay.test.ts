@@ -10,7 +10,7 @@ import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 
@@ -31,7 +31,7 @@ describe("Speed up", () => {
 					enabled: true,
 				});
 				yield* startLineFx(startProps);
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: SimulationStepMs,
 				});
 				const disabled = yield* readRuntimeFx();
@@ -40,7 +40,7 @@ describe("Speed up", () => {
 				});
 				const enabled = yield* readRuntimeFx();
 				for (let step = 0; step < 4; step++) {
-					yield* runTickRuntimeByFx({
+					yield* wakeTickAfterFx({
 						elapsedMs: SimulationStepMs / 4,
 					});
 				}
@@ -48,7 +48,7 @@ describe("Speed up", () => {
 				yield* setSpeedUpGameplayFx({
 					enabled: false,
 				});
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: SimulationStepMs,
 				});
 				const normal = yield* readRuntimeFx();
@@ -57,7 +57,7 @@ describe("Speed up", () => {
 				});
 				const reenabled = yield* readRuntimeFx();
 				for (let step = 0; step < 4; step++) {
-					yield* runTickRuntimeByFx({
+					yield* wakeTickAfterFx({
 						elapsedMs: SimulationStepMs / 4,
 					});
 				}
@@ -98,15 +98,15 @@ describe("Speed up", () => {
 					enabled: true,
 				});
 				yield* startLineFx(startProps);
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 3,
 				});
 				const before = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 1,
 				});
 				const boundary = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 9000,
 				});
 				const delayed = yield* readRuntimeFx();
@@ -114,14 +114,14 @@ describe("Speed up", () => {
 				expect(samples[0]).toMatchObject({
 					simulationBudgetMs: 200,
 				});
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 0,
 				});
 				const repeated = yield* readRuntimeFx();
 				yield* setSpeedUpGameplayFx({
 					enabled: false,
 				});
-				yield* runTickRuntimeByFx({
+				yield* wakeTickAfterFx({
 					elapsedMs: 100,
 				});
 				const normal = yield* readRuntimeFx();

@@ -13,7 +13,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const outcome = [
 	{
@@ -278,7 +278,7 @@ describe("job completion removal", () => {
 		} satisfies StateSchema.Type;
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
 				return yield* readRuntimeFx();

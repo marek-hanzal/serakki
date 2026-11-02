@@ -32,17 +32,17 @@ const makeTickTestClockFx = Effect.fn("makeTickTestClockFx")(function* () {
 
 export const TickTestClockLayer = Layer.effect(Clock.Clock, makeTickTestClockFx());
 
-interface RunTickRuntimeByProps {
+interface WakeTickAfterProps {
 	readonly elapsedMs: number;
 }
 
-/** Advances one deterministic local Tick through the same failure-safe protocol. */
-export const runTickRuntimeByFx = Effect.fn("runTickRuntimeByFx")(function* ({
+/** Delays one automatic wake; it never requests an explicit simulation-time replay. */
+export const wakeTickAfterFx = Effect.fn("wakeTickAfterFx")(function* ({
 	elapsedMs,
-}: RunTickRuntimeByProps) {
+}: WakeTickAfterProps) {
 	const clock = yield* Clock.Clock;
 	if (!isTickTestClock(clock)) {
-		throw new Error("runTickRuntimeByFx requires the test-owned Tick clock.");
+		throw new Error("wakeTickAfterFx requires the test-owned Tick clock.");
 	}
 	yield* clock[TickTestClockAdvance](elapsedMs);
 	yield* (yield* TickFx).advanceRuntime;

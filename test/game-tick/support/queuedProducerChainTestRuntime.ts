@@ -13,7 +13,7 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const simpleItem = (id: string) => ({
 	...constantConditions,
@@ -260,7 +260,7 @@ export const runChain = (
 			const queued = yield* readRuntimeFx();
 			let settledSteps = 0;
 			for (; settledSteps < 100; settledSteps += 1) {
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const settled = yield* readRuntimeFx();

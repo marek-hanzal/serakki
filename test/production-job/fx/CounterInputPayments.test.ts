@@ -7,7 +7,7 @@ import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineS
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import {
@@ -45,7 +45,7 @@ it("pays the last Counter point only at start and preserves paid work through bl
 			const queued = yield* readRuntimeFx();
 			expect(queued.jobQueue).toHaveLength(2);
 			expect(queued.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(1);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const started = yield* readRuntimeFx();
@@ -57,13 +57,13 @@ it("pays the last Counter point only at start and preserves paid work through bl
 			expect(admission.events.filter(({ type }) => type === "counter:changed")).toHaveLength(
 				1,
 			);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const blocked = yield* readRuntimeFx();
 			expect(blocked.jobs[0].remainingMs).toBe(0);
 			expect(blocked.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(0);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 300,
 			});
 			const retried = yield* readRuntimeFx();
@@ -72,7 +72,7 @@ it("pays the last Counter point only at start and preserves paid work through bl
 			const retries = yield* (yield* CommittedTransitionsFx).read;
 			expect(retries.events.some(({ type }) => type === "counter:changed")).toBe(false);
 			yield* removeBoardItemFx("blocker");
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const completed = yield* readRuntimeFx();
@@ -116,7 +116,7 @@ it("replans one solvent payer per input against applied bounds and one shared st
 				itemUid: "water",
 				location: locationFn(2),
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const before = yield* readRuntimeFx();
@@ -175,7 +175,7 @@ it("replans one solvent payer per input against applied bounds and one shared st
 				spentElsewhere.items.find(({ id }) => id === "payer:b")?.counters?.charge.value,
 			).toBe(5.4);
 			yield* changePayerCounterFx("payer:a", 0.1);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const started = yield* readRuntimeFx();
@@ -221,7 +221,7 @@ it("replans one solvent payer per input against applied bounds and one shared st
 					available: undefined,
 				},
 			]);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const completed = yield* readRuntimeFx();

@@ -71,6 +71,8 @@ export const GameLoopLayerFx = ({
 					),
 				),
 			);
+			// A positive timer yields the worker event loop to incoming commands;
+			// a fiber-only yield cannot provide that host scheduling boundary.
 			const fiber = yield* advance.pipe(
 				Effect.flatMap((step) =>
 					step.type === "paused"

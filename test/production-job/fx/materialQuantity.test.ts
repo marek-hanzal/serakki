@@ -2,7 +2,7 @@ import { constantConditions } from "~test/condition/support/constantConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -19,7 +19,7 @@ it("starts an empty optional material input without consuming unrelated Board st
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const runtime = yield* readRuntimeFx();
@@ -81,7 +81,7 @@ it("allocates mandatory material before an earlier unlimited optional input", ()
 			yield* spawnWaterFx("optional:a", 2);
 			yield* spawnWaterFx("optional:b", 3);
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 800,
 			});
 			const runtime = yield* readRuntimeFx();
@@ -117,7 +117,7 @@ it("keeps matching Board stock untouched for an explicit zero maximum", () => {
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("untouched");
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const runtime = yield* readRuntimeFx();

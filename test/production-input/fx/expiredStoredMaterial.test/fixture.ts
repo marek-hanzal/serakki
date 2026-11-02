@@ -19,7 +19,7 @@ import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
 	createSimpleItem,
 	createLine,
@@ -260,7 +260,7 @@ export const expireStoredMaterialFx = Effect.gen(function* () {
 			runtime: yield* readRuntimeFx(),
 		})).issues,
 	).toEqual([]);
-	yield* runTickRuntimeByFx({
+	yield* advanceRuntimeElapsedFx({
 		elapsedMs: 100,
 	});
 	const expired = yield* readRuntimeFx();

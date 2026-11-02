@@ -1,7 +1,7 @@
 import { configFn, drop, navigateOwnerFx } from "./SelfDropOwnership.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -42,7 +42,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "owner-live",
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const blocked = yield* readRuntimeFx();
@@ -73,7 +73,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 				}),
 			).toEqual(snapshot);
 			expect(yield* transitions.read).toBe(committed);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const retried = yield* readRuntimeFx();
@@ -82,7 +82,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "guest-live",
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const legal = yield* readRuntimeFx();
@@ -172,7 +172,7 @@ it("retains a reservation when a busy producer reaches the reserved owner's room
 				!staged.jobs.some(({ ownerItemId }) => ownerItemId === "producer-live");
 				ticks++
 			) {
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				staged = yield* readRuntimeFx();
@@ -217,7 +217,7 @@ it("retains a reservation when a busy producer reaches the reserved owner's room
 				ticks < 30 && ready.jobs.find(({ id }) => id === job.id)?.remainingMs !== 0;
 				ticks++
 			) {
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				ready = yield* readRuntimeFx();
@@ -238,7 +238,7 @@ it("retains a reservation when a busy producer reaches the reserved owner's room
 				},
 			});
 			expect(completion.runtime).toBe(ready);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const retried = yield* readRuntimeFx();

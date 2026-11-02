@@ -19,7 +19,7 @@ import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
 describe("Order Outcome transaction", () => {
@@ -285,7 +285,7 @@ describe("Order Outcome transaction", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareFx();
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const accepted = yield* readRuntimeFx();

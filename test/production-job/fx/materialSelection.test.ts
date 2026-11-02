@@ -2,7 +2,7 @@ import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
@@ -42,7 +42,7 @@ it.each([
 				yield* spawnOwnerFx();
 				yield* spawnWaterFx("selected");
 				yield* enqueueLineFx(target);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const selected = yield* readRuntimeFx();
@@ -85,7 +85,7 @@ it.each([
 					type: "materials",
 					canAutofill: false,
 				});
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 600,
 				});
 				const running = yield* readRuntimeFx();
@@ -101,11 +101,11 @@ it.each([
 						runtime: running,
 					})).issues,
 				).toEqual([]);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2_000,
 				});
 				yield* enqueueLineFx(target);
-				yield* runTickRuntimeByFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				expect(
@@ -131,12 +131,12 @@ it.each([
 			yield* spawnWaterFx("selected");
 			expect(yield* autofillLineInputFx(target)).toBe(1);
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			expect((yield* readRuntimeFx()).jobQueue[0].materialSelected).toBe(true);
 			yield* spawnWaterFx("late", 4);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 600,
 			});
 			const runtime = yield* readRuntimeFx();
@@ -158,7 +158,7 @@ it("preserves partial staging until the first complete minimum, then excludes la
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("first");
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const partial = yield* readRuntimeFx();
@@ -167,12 +167,12 @@ it("preserves partial staging until the first complete minimum, then excludes la
 				"delivery",
 			);
 			yield* spawnWaterFx("second", 2);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			expect((yield* readRuntimeFx()).jobQueue[0].materialSelected).toBe(true);
 			yield* spawnWaterFx("late", 4);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 600,
 			});
 			const running = yield* readRuntimeFx();
@@ -202,7 +202,7 @@ it("keeps a lost selected minimum blocked and prevents a later same-line request
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("selected");
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			// Represents a selected identity's completed expiry; new stock must not replace its cohort.
@@ -217,7 +217,7 @@ it("keeps a lost selected minimum blocked and prevents a later same-line request
 			);
 			yield* spawnWaterFx("late", 4);
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 600,
 			});
 			const blocked = yield* readRuntimeFx();
@@ -226,7 +226,7 @@ it("keeps a lost selected minimum blocked and prevents a later same-line request
 			expect(blocked.items.find((item) => item.id === "late")?.location.scope).toBe("board");
 			yield* clearItemJobQueueFx(target);
 			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 800,
 			});
 			expect((yield* readRuntimeFx()).jobs).toHaveLength(1);

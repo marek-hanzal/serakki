@@ -3,7 +3,7 @@ import { it as effectIt } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { removeInventoryItemFx } from "~test/space/support/inventoryTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -34,7 +34,7 @@ describe("Inventory destruction during material return", () => {
 				Effect.gen(function* () {
 					const before = yield* prepareReturningInventoryMaterialFx;
 					if (mode === "expire")
-						yield* runTickRuntimeByFx({
+						yield* advanceRuntimeElapsedFx({
 							elapsedMs: 100,
 						});
 					else yield* removeInventoryItemFx("first");

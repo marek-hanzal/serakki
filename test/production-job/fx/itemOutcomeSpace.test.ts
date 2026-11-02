@@ -3,7 +3,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -84,7 +84,7 @@ it("remote output drops around a present return portal while navigation and rule
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "first",
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			return yield* readRuntimeFx();
@@ -147,7 +147,7 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "first",
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const blocked = yield* readRuntimeFx();
@@ -261,7 +261,7 @@ it("places random output on the addressed Board after navigation while rules kee
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "first",
 			});
-			yield* runTickRuntimeByFx({
+			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			return yield* readRuntimeFx();
