@@ -153,7 +153,8 @@ const readOutcomeAddOptionsFn = (
 		{
 			id: "move",
 			label: "Move",
-			description: "Move this item to a random nearby cell, merging with eligible occupants.",
+			description:
+				"Move this item to a random nearby cell, interacting with eligible occupants.",
 			icon: <Footprints className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({

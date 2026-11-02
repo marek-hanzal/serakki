@@ -7,7 +7,7 @@ An **Item** is a reusable design. Each copy you place on a Board has its own sta
 1. Open **Items**, create an Item, and enter its **Title**.
 2. Choose a picture in **Visuals → Artwork**.
 3. Use **Logic** for requirements, values, and reusable Lines.
-4. Use **Behavior** for Merges, Production, timers, and Reactions.
+4. Use **Behavior** for Apply / Receive rules, Production, timers, and Reactions.
 5. **Save** before testing.
 
 Create separate Item designs for forms such as **Lever off / Lever on** or **Dry pipe / Wet pipe**. A [Replace Outcome](outcomes.md#change-items) can switch between them.
@@ -45,3 +45,5 @@ Add shared group names through the Item’s **Explore → Group** section. A Rul
 Items can belong to several groups. Names are case-sensitive, so **wood** and **Wood** are different groups. Groups select designs; they do not combine placed Items into one object.
 
 [Try the pipe example.](examples/water-pipe.md)
+
+General Item selectors offer **Item**, **Group** and explicit **Any**. Any matches a present Item in the selected population; it does not expand reach or include empty Pattern cells. Material inputs keep each identity in at most one slot even when selectors overlap. Spawn and Replace still choose one exact output Item; Counter queries and Order keep their exact definition namespace.

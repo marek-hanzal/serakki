@@ -68,7 +68,7 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 		.array(
 			z.enum([
 				"line",
-				"merge",
+				"interaction",
 				"lifetime",
 				"interval",
 			]),
@@ -81,6 +81,7 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 	role: z
 		.enum([
 			"owner",
+			"source",
 			"target",
 			"input",
 			"output",
@@ -112,8 +113,8 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			hasOutcomes: z.boolean().optional(),
 			on: z
 				.enum([
-					"dragged",
-					"received",
+					"apply",
+					"receive",
 				])
 				.optional(),
 			first: z
@@ -122,14 +123,14 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 					"target",
 				])
 				.optional(),
-			mergeBranch: z
+			interactionBranch: z
 				.enum([
 					"dragged",
 					"target",
 				])
 				.optional(),
 			outcomeType: OutcomeEnumSchema.optional().describe(
-				"Presence of an authored Outcome object of this type in any set or roll, including disabled and zero-chance branches. Merge replacement alone is not an Item outcome.",
+				"Presence of an authored Outcome object of this type in any set or roll, including disabled and zero-chance branches. Interaction replacement alone is not an Item outcome.",
 			),
 			ownership: z
 				.enum([

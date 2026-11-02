@@ -106,10 +106,13 @@ export const configFn = () => {
 				outcome: drop,
 			},
 		],
-		merge: [
+		interactions: [
 			{
 				uid: "receive-previous",
-				on: "received",
+				on: "receive",
+				selector: {
+					type: "any",
+				},
 				first: "dragged",
 				dragged: [
 					{

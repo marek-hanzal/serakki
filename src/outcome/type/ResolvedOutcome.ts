@@ -64,7 +64,7 @@ export namespace ResolvedOutcome {
 		  }
 		| {
 				readonly type: "inventory";
-				readonly owner: "self" | "merge-target";
+				readonly owner: "self" | "interaction-target";
 				readonly spaceUid: IdSchema.Type;
 				readonly ownerItemId: IdSchema.Type;
 		  }

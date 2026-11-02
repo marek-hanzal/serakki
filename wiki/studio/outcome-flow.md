@@ -25,7 +25,7 @@ For example, **Time → Midnight** does not make a later Night-gated Outcome bec
 
 Counter changes still accumulate in order and clip after each change. At Health **2**, with Minimum **0**, **Subtract 5 → Add 2** leaves **2**; **Add 2 → Subtract 5** leaves **0**.
 
-Nested Merges keep the outer attempt’s query population and facts. Their exact Self and physical context can still be the actual newly placed Item; a new Item does not suddenly join earlier query results.
+Nested Apply / Receive rules keep the outer attempt’s query population and facts. Their exact Self and physical context can still be the actual newly placed Item; a new Item does not suddenly join earlier query results.
 
 ## A skipped result is different from a block
 
@@ -36,7 +36,7 @@ Nested Merges keep the outer attempt’s query population and facts. Their exact
 | Self was retired by an earlier Remove or Replace | Later Self results do nothing; they do not affect the replacement. |
 | Previous Space navigation has no history | Accepted without travel. |
 | Transport to Previous Space has no history | Blocks the attempt. |
-| Required placement cannot fit, selected Merge rejects, or nobody accepts an Order | Blocks the attempt. |
+| Required placement cannot fit, selected Apply / Receive rejects, or nobody accepts an Order | Blocks the attempt. |
 
 > **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Line’s Enable or the Reaction’s Condition instead of only gating its results.
 
@@ -46,7 +46,7 @@ Missing authored references are configuration errors, not an invitation to try a
 
 | Caller | What remains and what happens next |
 | --- | --- |
-| **Manual Merge** | Undo the whole interaction and its immediate payments. The player can retry. |
+| **Manual Apply / Receive** | Undo the whole interaction and its immediate payments. The player can retry. |
 | **Reaction** | Undo the attempt and keep waiting while its Condition is true. False rearms it. |
 | **Interval** | Undo the attempt, consume this pulse, and try a new attempt at the next pulse. |
 | **Lifetime** | Undo the attempt and consume the single event. No automatic retry or removal. |
@@ -64,8 +64,8 @@ This also applies to **zero-duration Production**: it can start, pay, and remain
 
 Unchanged Production retries retain their random choices, as does a waiting Reaction activation. Changing eligibility can change the next resolved attempt. Interval’s next pulse is a fresh attempt. Repeated blocked retries are not free rerolls.
 
-Move and targeted Drop Merges share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped and spawned Items keep their placement without another Merge; other results continue.
+Move and targeted Drop Apply / Receive rules share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped and spawned Items keep their placement without another Apply / Receive; other results continue.
 
 A runaway Reaction cascade has a different policy: its entire Reaction phase rolls back and its entry activations stay faulted until observed false. Earlier simulation phases are outside that rollback.
 
-[Manual Merges](merges.md) · [Movement](movement.md) · [Item lifecycle](item-lifecycle.md) · [Orders](orders.md)
+[Manual Apply / Receive rules](interactions.md) · [Movement](movement.md) · [Item lifecycle](item-lifecycle.md) · [Orders](orders.md)

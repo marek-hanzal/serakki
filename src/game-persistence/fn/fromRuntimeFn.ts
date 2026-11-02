@@ -26,10 +26,10 @@ const fromRuntimeItemFn = ({ item }: { readonly item: RuntimeItemSchema.Type }) 
 		: {
 				inventories: item.inventories,
 			}),
-	...(item.mergeSequence === undefined
+	...(item.interactionSequence === undefined
 		? {}
 		: {
-				mergeSequence: item.mergeSequence,
+				interactionSequence: item.interactionSequence,
 			}),
 	...(item.schedule === undefined
 		? {}

@@ -22,6 +22,12 @@ const selectorFn = (selector: SelectorSchema.Type, nodes: ReadonlyMap<string, Gr
 	match(selector)
 		.with(
 			{
+				type: "any",
+			},
+			() => "Any",
+		)
+		.with(
+			{
 				type: "item",
 			},
 			({ itemUid }) => labelFn(nodes, `item:${itemUid}`),
@@ -113,10 +119,10 @@ export const readGraphFlowEvidenceFn = (
 					)
 					.with(
 						{
-							type: "merge",
+							type: "interaction",
 						},
 						(use) => [
-							`Merge branch=${use.mergeBranch}; mergeUid=${use.sourceUid}; weight=${use.weight}; immediate atomic interaction`,
+							`Interaction branch=${use.interactionBranch}; interactionUid=${use.sourceUid}; weight=${use.weight}; immediate atomic interaction`,
 						],
 					)
 					.with(
@@ -210,13 +216,11 @@ export const readGraphFlowEvidenceFn = (
 		)
 		.with(
 			{
-				kind: "merge",
+				kind: "interaction",
 			},
 			({ data }) => [
-				`Merge on=${data.on}; first=${data.first}; two exact Self branches settle atomically`,
-				data.on === "received"
-					? "Incoming Item definition is unspecified"
-					: `Target: ${selectorFn(data.target, nodes)}`,
+				`${data.on === "apply" ? "Apply" : "Receive"}; first=${data.first}; two exact Self branches settle atomically`,
+				`${data.on === "apply" ? "Target" : "Incoming"}: ${selectorFn(data.selector, nodes)}`,
 				`Dragged Lines=${data.dragged?.length ?? 0}; Target Lines=${data.receiver?.length ?? 0}; effects belong to the referenced Lines`,
 			],
 		)
@@ -307,7 +311,7 @@ export const readGraphFlowEvidenceFn = (
 					{
 						type: "remove",
 					},
-					() => "Outcome: remove the exact owner; no Item is produced",
+					() => "Outcome: remove exact Self; no Item is produced",
 				)
 				.with(
 					{

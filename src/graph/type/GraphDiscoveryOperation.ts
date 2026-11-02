@@ -1,4 +1,4 @@
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
 import type { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
 
@@ -14,9 +14,9 @@ export type GraphDiscoveryOperation = {
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly executionUid?: string;
-			readonly consumer?: "production" | "interval" | "lifetime" | "reaction" | "merge";
-			readonly mergeUid?: string;
-			readonly mergeBranch?: "dragged" | "target";
+			readonly consumer?: "production" | "interval" | "lifetime" | "reaction" | "interaction";
+			readonly interactionUid?: string;
+			readonly interactionBranch?: "dragged" | "target";
 			readonly reactionTitle?: string;
 			readonly reactionConditionUid?: string;
 			readonly runtimeSeconds?: number;
@@ -30,12 +30,13 @@ export type GraphDiscoveryOperation = {
 			readonly disableConditionUid: string;
 	  }
 	| {
-			readonly kind: "merge";
-			readonly on: MergeSchema.Type["on"];
-			readonly first: MergeSchema.Type["first"];
+			readonly kind: "interaction";
+			readonly on: InteractionSchema.Type["on"];
+			readonly first: InteractionSchema.Type["first"];
 			readonly draggedLineCount: number;
 			readonly targetLineCount: number;
 			readonly ownership: "source" | "receiver";
+			readonly selectorType: "item" | "group" | "any";
 			readonly target?: string;
 			readonly targetGroup?: string;
 	  }

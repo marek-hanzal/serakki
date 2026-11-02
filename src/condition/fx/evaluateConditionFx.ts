@@ -495,6 +495,8 @@ export const evaluateConditionFx = Effect.fn("evaluateConditionFx")(function* ({
 			for (const selector of selectors) {
 				// biome-ignore lint/plugin/no-switch: Profiled Condition preflight: selectors are admitted without per-selector matcher allocation.
 				switch (selector.type) {
+					case "any":
+						break;
 					case "item":
 						yield* resolveItemFx({
 							itemUid: selector.itemUid,

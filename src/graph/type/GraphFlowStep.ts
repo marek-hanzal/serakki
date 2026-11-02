@@ -8,7 +8,7 @@ export interface GraphFlowStep {
 	readonly kind: GraphOperation["kind"];
 	readonly owner: string;
 	readonly evidence: {
-		readonly fromRole: "owner" | "input" | "target";
+		readonly fromRole: "owner" | "source" | "input" | "target";
 		readonly output: "replacement" | "outcome";
 		readonly participants: readonly string[];
 		/** Authored owner timing only; the operation reference is snapshot-bound. */

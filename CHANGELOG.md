@@ -12,7 +12,7 @@ New content, game mechanics and tools for making your own worlds.
   closing its scene before releasing shared artwork. Loading a save also retires
   the old Board before closing its game, preventing renderer failures.
 
-- **See where an item can merge.** Optional Simple mode keeps merge targets clear
+- **See where an Item can Apply or Receive.** Optional Simple mode keeps interaction targets clear
   while smoothly dimming unrelated items during a drag, including newly arriving
   items. Quick grabs and releases reverse the fade without a jump.
   Enable it independently for each saved game in Settings → Game.

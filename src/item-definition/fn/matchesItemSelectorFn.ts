@@ -11,6 +11,8 @@ export const matchesItemSelectorFn = ({
 }): boolean => {
 	// biome-ignore lint/plugin/no-switch: Profiled query hot path: avoid ts-pattern matcher allocation for every candidate.
 	switch (selector.type) {
+		case "any":
+			return true;
 		case "item":
 			return selector.itemUid === item.uid;
 		case "group":

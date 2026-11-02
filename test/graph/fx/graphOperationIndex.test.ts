@@ -203,13 +203,13 @@ it("combines scalar filters without treating missing fields as false and applies
 	expect(manual.operations.map((operation) => operation.title)).toEqual([
 		"Plague Exposure",
 	]);
-	const merge = await Effect.runPromise(
+	const interaction = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						on: "dragged",
+						on: "apply",
 						first: "target",
 						ownership: "source",
 						hasOutcomes: false,
@@ -218,8 +218,8 @@ it("combines scalar filters without treating missing fields as false and applies
 			),
 		),
 	);
-	expect(merge.operations.map((operation) => operation.kind)).toEqual([
-		"merge",
+	expect(interaction.operations.map((operation) => operation.kind)).toEqual([
+		"interaction",
 	]);
 	const lifetime = await Effect.runPromise(
 		graph.publishFx(project).pipe(

@@ -6,10 +6,11 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistanceDimAlpha";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
-import { match } from "ts-pattern";
+import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 
 interface Hint {
 	readonly sourceId: string;
+	readonly sourceItemUid: string;
 	readonly targets: ReadonlySet<string>;
 }
 
@@ -31,33 +32,17 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 		const definitions = [
 			...game.config.itemById.values(),
 		];
-		for (const rule of game.config.itemById.get(source.itemUid)?.merge ?? []) {
-			if (rule.on === "received") continue;
-			match(rule.target)
-				.with(
-					{
-						type: "item",
-					},
-					({ itemUid }) => {
-						targets.add(itemUid);
-					},
-				)
-				.with(
-					{
-						type: "group",
-					},
-					(selector) => {
-						for (const target of selectItemsFn({
-							items: definitions,
-							selector,
-						}))
-							targets.add(target.uid);
-					},
-				)
-				.exhaustive();
+		for (const rule of game.config.itemById.get(source.itemUid)?.interactions ?? []) {
+			if (rule.on === "receive") continue;
+			for (const target of selectItemsFn({
+				items: definitions,
+				selector: rule.selector,
+			}))
+				targets.add(target.uid);
 		}
 		return {
 			sourceId: source.id,
+			sourceItemUid: source.itemUid,
 			targets,
 		};
 	});
@@ -65,14 +50,22 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 		Effect.gen(function* () {
 			if (actor.container.destroyed) return;
 			const item = actors.canonicalItems.get(actor.item.id) ?? actor.item;
-			const receivesTransport = game.config.itemById
-				.get(item.itemUid)
-				?.merge?.some((rule) => rule.on === "received");
+			const source = hint === null ? undefined : game.config.itemById.get(hint.sourceItemUid);
+			const receives =
+				source !== undefined &&
+				game.config.itemById.get(item.itemUid)?.interactions?.some(
+					(rule) =>
+						rule.on === "receive" &&
+						matchesItemSelectorFn({
+							item: source,
+							selector: rule.selector,
+						}),
+				);
 			const alpha =
 				hint === null ||
 				hint.sourceId === item.id ||
 				hint.targets.has(item.itemUid) ||
-				receivesTransport
+				receives
 					? 1
 					: dragAssistanceDimAlpha;
 			// Canonical refreshes must not restart a transition already headed to this target.

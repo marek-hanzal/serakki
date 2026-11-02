@@ -52,13 +52,13 @@ export const projectFn = (
 		},
 		items: Object.fromEntries(
 			ids.map((uid) => {
-				const merges = links
+				const interactions = links
 					.filter(([from]) => from === uid)
 					.map(([, to], index) => ({
-						uid: `merge:${uid}:${index}`,
-						on: "dragged",
+						uid: `interaction:${uid}:${index}`,
+						on: "apply",
 						first: "dragged",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: to,
 						},
@@ -75,9 +75,9 @@ export const projectFn = (
 							materialUid: "art",
 							scale: 1,
 						},
-						...(merges.length
+						...(interactions.length
 							? {
-									merge: merges,
+									interactions: interactions,
 								}
 							: {}),
 					},

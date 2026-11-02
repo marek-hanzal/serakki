@@ -11,7 +11,7 @@ import { LifetimeDetail } from "~/item-authoring/ui/LifetimeDetail";
 import { IntervalDetail } from "~/item-authoring/ui/IntervalDetail";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ItemChain } from "~/item-chain/ui/ItemChain";
-import { MergesCollectionDetail } from "~/item-authoring/ui/MergesCollectionDetail";
+import { InteractionsCollectionDetail } from "~/item-authoring/ui/InteractionsCollectionDetail";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useStudioCatalogNavigation } from "~/studio-entry/ui/useStudioCatalogNavigation";
@@ -144,8 +144,8 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					.with("production", () => {
 						return <ProductionDetail item={item} />;
 					})
-					.with("merges", () => {
-						return <MergesCollectionDetail item={item} />;
+					.with("interactions", () => {
+						return <InteractionsCollectionDetail item={item} />;
 					})
 					.with("chain", () => {
 						return <ItemChain itemUid={item.uid} />;

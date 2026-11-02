@@ -13,7 +13,7 @@ interface DropActorState {
 	readonly location: BoardLocationSchema.Type;
 }
 
-interface DropMergedActor {
+interface DropInteractionActor {
 	readonly itemId: IdSchema.Type;
 	readonly previousRevision: RevisionSchema.Type;
 	readonly previousLocation: BoardLocationSchema.Type;
@@ -41,12 +41,12 @@ interface DropSwappedResult {
 	readonly target: DropSwappedActor;
 }
 
-interface DropMergedResult {
-	readonly kind: typeof DropItemResultKind.Merge;
-	readonly mergeUid: IdSchema.Type;
-	readonly on: "dragged" | "received";
-	readonly source: DropMergedActor;
-	readonly target: DropMergedActor & {
+interface DropInteractionResult {
+	readonly kind: typeof DropItemResultKind.Interaction;
+	readonly interactionUid: IdSchema.Type;
+	readonly on: "apply" | "receive";
+	readonly source: DropInteractionActor;
+	readonly target: DropInteractionActor & {
 		readonly itemUid: IdSchema.Type;
 	};
 }
@@ -69,6 +69,6 @@ interface DropRejectedResult {
 export type DropItemResult =
 	| DropMovedResult
 	| DropSwappedResult
-	| DropMergedResult
+	| DropInteractionResult
 	| DropIgnoredResult
 	| DropRejectedResult;

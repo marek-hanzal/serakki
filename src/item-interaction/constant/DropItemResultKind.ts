@@ -1,7 +1,7 @@
 export const DropItemResultKind = {
 	Move: "move",
 	Swap: "swap",
-	Merge: "merge",
+	Interaction: "interaction",
 	Ignored: "ignored",
 	Reject: "reject",
 } as const;

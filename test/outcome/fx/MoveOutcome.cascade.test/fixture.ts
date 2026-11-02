@@ -5,7 +5,7 @@ import {
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -70,16 +70,16 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 			},
 		]),
 	});
-	const base = createMergeTestConfig({
+	const base = createInteractionTestConfig({
 		board: {
 			width: 2,
 			height: 1,
 		},
 		rule: {
 			uid: "cascade",
-			on: "dragged",
+			on: "apply",
 			first: "target",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "target",
 			},

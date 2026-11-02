@@ -98,7 +98,7 @@ const coerceSelfDropDestinationFn = (destination: ItemOutcomeSchema.Type["destin
 			},
 			(destination) => ({
 				...destination,
-				owner: "merge-target",
+				owner: "interaction-target",
 			}),
 		)
 		.otherwise((destination) => destination);
@@ -187,7 +187,7 @@ const DropTargetFields = ({
 			</Markdown>
 			<Markdown>
 				{
-					"The complete quantity must fit before only its first new Item attempts ordinary Merge with this exact target. No rule leaves an ordinary spawn. Missing, moved or changed targets and rejected Merges roll back the complete attempt. Siblings do not retry. See Lines help for details."
+					"The complete quantity must fit before only its first new Item attempts ordinary Apply/Receive interaction with this exact target. No rule leaves an ordinary spawn. Missing, moved or changed targets and rejected interactions roll back the complete attempt. Siblings do not retry. See Lines help for details."
 				}
 			</Markdown>
 		</>
@@ -570,10 +570,10 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 													},
 												]),
 										{
-											value: "merge-target",
-											label: "Merge Target Item",
+											value: "interaction-target",
+											label: "Target Item",
 											description:
-												"Requires a Merge Line use. The captured receiver owns this exact room.",
+												"Requires an Apply/Receive Line use. The captured target owns this exact room.",
 										},
 									]}
 									onChangeFn={(owner) =>

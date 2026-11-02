@@ -9,8 +9,8 @@ export const readItemConnectionCountsFn = (
 ): Readonly<Record<ItemConnectionFilterSchema.Type, number>> => {
 	const counts: Record<ItemConnectionFilterSchema.Type, number> = {
 		all: 0,
-		"merges-into": 0,
-		"accepts-merge": 0,
+		"applies-to": 0,
+		"receives-from": 0,
 		"required-by": 0,
 		inputs: 0,
 		produces: 0,

@@ -33,7 +33,7 @@ const readSchedulerFn = (
 				type: "reaction",
 			},
 			{
-				type: "merge",
+				type: "interaction",
 			},
 			() => undefined,
 		)

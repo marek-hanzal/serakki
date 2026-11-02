@@ -1,4 +1,4 @@
-import { Tags } from "lucide-react";
+import { Asterisk, Tags } from "lucide-react";
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
@@ -13,6 +13,19 @@ export const StudioSelectorThumbnail = ({
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 }) =>
 	match(selector)
+		.with(
+			{
+				type: "any",
+			},
+			() => (
+				<span
+					className="grid size-18 shrink-0 place-items-center rounded-md bg-canvas/70 text-accent"
+					data-ui="StudioAnyThumbnail"
+				>
+					<Asterisk className="size-9" />
+				</span>
+			),
+		)
 		.with(
 			{
 				type: "item",

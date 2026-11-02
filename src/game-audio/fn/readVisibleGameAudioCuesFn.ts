@@ -60,7 +60,7 @@ export const readVisibleGameAudioCuesFn = (
 					type: GameEventEnumSchema.enum.ItemConsumed,
 				},
 				{
-					type: GameEventEnumSchema.enum.ItemMerged,
+					type: GameEventEnumSchema.enum.ItemInteracted,
 				},
 				{
 					type: GameEventEnumSchema.enum.LineInputAutofillStarted,

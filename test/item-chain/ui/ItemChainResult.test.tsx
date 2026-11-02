@@ -208,11 +208,11 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		from: "item:B",
 		to: "item:A",
 		kind: "replace-outcome",
-		operationId: "merge",
+		operationId: "interaction",
 		source: [
 			"items",
 			"C",
-			"merge",
+			"interaction",
 			0,
 			"result",
 		],
@@ -310,20 +310,20 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 				},
 			},
 			{
-				id: "merge",
-				kind: "merge",
+				id: "interaction",
+				kind: "interaction",
 				owner: "item:C",
 				source: [
 					"items",
 					"C",
-					"merge",
+					"interaction",
 					0,
 				],
 				data: {
-					uid: "merge",
-					on: "dragged",
+					uid: "interaction",
+					on: "apply",
 					first: "target",
-					target: {
+					selector: {
 						type: "item",
 						itemUid: "B",
 					},
@@ -369,9 +369,9 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	expect(sets[0].querySelectorAll('[data-ui="StudioChainRelationship"]')).toHaveLength(2);
 	expect(sets[0].textContent).toContain("0% chance");
 	expect(sets[1].textContent).toContain("50% chance");
-	expect(sources[1].textContent).toContain("Merge · When dragged");
+	expect(sources[1].textContent).toContain("Apply");
 	expect(sources[1].textContent).toContain("Target first");
-	expect(sources[1].querySelector('[data-operation-id="merge"]')).not.toBeNull();
+	expect(sources[1].querySelector('[data-operation-id="interaction"]')).not.toBeNull();
 	expect(
 		[
 			...container.querySelectorAll("[data-node-id]"),

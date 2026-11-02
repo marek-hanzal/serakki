@@ -25,6 +25,12 @@ export const resolveDropTargetFx = Effect.fn("resolveDropTargetFx")(function* ({
 	const referenceError = match(selector)
 		.with(
 			{
+				type: "any",
+			},
+			() => undefined,
+		)
+		.with(
+			{
 				type: "item",
 			},
 			({ itemUid }) =>

@@ -239,11 +239,11 @@ export const factualAuditProjectFn = () => ({
 					},
 				}),
 				templateOnly: itemFn("templateOnly"),
-				mergeSource: itemFn("mergeSource", {
+				interactionSource: itemFn("interactionSource", {
 					lines: [
 						{
-							uid: "merge-line:6f94c3f46e9cf1747a900628:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -270,30 +270,30 @@ export const factualAuditProjectFn = () => ({
 							],
 						},
 					],
-					merge: [
+					interactions: [
 						{
-							uid: "merge:6f94c3f46e9cf1747a900628",
-							on: "dragged" as const,
+							uid: "interaction:6f94c3f46e9cf1747a900628",
+							on: "apply" as const,
 							first: "target",
-							target: {
+							selector: {
 								type: "item",
-								itemUid: "mergeTarget",
+								itemUid: "interactionTarget",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:6f94c3f46e9cf1747a900628:dragged",
+									lineUid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
 									weight: 1,
 								},
 							],
 						},
 					],
 				}),
-				mergeTarget: itemFn("mergeTarget"),
+				interactionTarget: itemFn("interactionTarget"),
 				receiver: itemFn("receiver", {
 					lines: [
 						{
-							uid: "merge-line:d4255aaced5772b59784e2ce:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -324,14 +324,18 @@ export const factualAuditProjectFn = () => ({
 							],
 						},
 					],
-					merge: [
+					interactions: [
 						{
-							uid: "merge:d4255aaced5772b59784e2ce",
-							on: "received" as const,
+							uid: "interaction:d4255aaced5772b59784e2ce",
+							on: "receive" as const,
+							selector: {
+								type: "item",
+								itemUid: "interactionSource",
+							},
 							first: "dragged",
 							dragged: [
 								{
-									lineUid: "merge-line:d4255aaced5772b59784e2ce:dragged",
+									lineUid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
 									weight: 1,
 								},
 							],

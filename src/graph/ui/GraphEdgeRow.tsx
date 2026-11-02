@@ -186,12 +186,12 @@ const GraphOperationDetails = ({
 						)
 						.with(
 							{
-								type: "merge",
+								type: "interaction",
 							},
 							(use) => (
 								<DetailFact
-									label="Merge branch"
-									value={`${use.mergeBranch} · Weight ${use.weight}`}
+									label="Interaction branch"
+									value={`${use.interactionBranch} · Weight ${use.weight}`}
 								/>
 							),
 						)
@@ -231,24 +231,20 @@ const GraphOperationDetails = ({
 		)
 		.with(
 			{
-				kind: "merge",
+				kind: "interaction",
 			},
 			({ data }) => (
 				<DetailFacts>
 					<DetailFact
 						label="Interaction"
-						value={
-							data.on === "received"
-								? "When receiving an incoming Item"
-								: "When dragged onto the selector"
-						}
+						value={data.on === "receive" ? "Receive" : "Apply"}
 					/>
-					{data.on === "dragged" ? (
+					{
 						<DetailFact
-							label="Target"
-							value={<SelectorDetail selector={data.target} />}
+							label={data.on === "apply" ? "Apply to" : "Receive from"}
+							value={<SelectorDetail selector={data.selector} />}
 						/>
-					) : null}
+					}
 					<DetailFact
 						label="Run first"
 						value={data.first === "dragged" ? "Dragged Item" : "Target Item"}

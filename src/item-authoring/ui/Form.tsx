@@ -56,7 +56,7 @@ export const Form = ({
 	inputIndex,
 	ruleIndex,
 	whenIndex,
-	mergeIndex,
+	interactionIndex,
 	outcomeSetIndex,
 	outcomeRollIndex,
 	outcomeIndex,
@@ -96,7 +96,7 @@ export const Form = ({
 			inputIndex={inputIndex}
 			ruleIndex={ruleIndex}
 			whenIndex={whenIndex}
-			mergeIndex={mergeIndex}
+			interactionIndex={interactionIndex}
 			outcomeSetIndex={outcomeSetIndex}
 			outcomeRollIndex={outcomeRollIndex}
 			outcomeIndex={outcomeIndex}

@@ -28,7 +28,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly input?: number;
 		readonly rule?: number;
 		readonly when?: number;
-		readonly merge?: number;
+		readonly interaction?: number;
 		readonly outcomeSet?: number;
 		readonly outcomeRoll?: number;
 		readonly outcomeIndex?: number;
@@ -39,7 +39,10 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			defaultTitle: readTextFn(search.defaultTitle),
 			enable: match(search.enable)
 				.returnType<OptionalCapability | undefined>()
-				.with(P.union("merges", "lifetime", "interval", "production"), (value) => value)
+				.with(
+					P.union("interactions", "lifetime", "interval", "production"),
+					(value) => value,
+				)
 				.otherwise(() => undefined),
 			create: search.create === true ? true : undefined,
 			lineUid: readTextFn(search.lineUid),
@@ -52,7 +55,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			input: readIndexFn(search.input),
 			rule: readIndexFn(search.rule),
 			when: readIndexFn(search.when),
-			merge: readIndexFn(search.merge),
+			interaction: readIndexFn(search.interaction),
 			outcomeSet: readIndexFn(search.outcomeSet),
 			outcomeRoll: readIndexFn(search.outcomeRoll),
 			outcomeIndex: readIndexFn(search.outcomeIndex),

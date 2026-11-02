@@ -77,9 +77,9 @@ export const SfxEventPresentation = [
 		description: "When an item cannot be delivered and is discarded.",
 	},
 	{
-		event: GameEventEnumSchema.enum.ItemMerged,
+		event: GameEventEnumSchema.enum.ItemInteracted,
 		group: "Item",
-		label: "Items merged",
+		label: "Apply / Receive",
 		description: "When one item is applied to another.",
 	},
 	{
@@ -104,7 +104,7 @@ export const SfxEventPresentation = [
 		event: GameEventEnumSchema.enum.ItemMoved,
 		group: "Item",
 		label: "Item moved",
-		description: "When a Move outcome moves an item, including into a merge.",
+		description: "When a Move outcome moves an item, including into a interaction.",
 	},
 	{
 		event: GameEventEnumSchema.enum.ItemConsumed,

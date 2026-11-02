@@ -22,15 +22,15 @@ Place two chests on a test Board. Open each: they use the same layout but have i
 
 Define the receiving interaction on **Chest**:
 
-1. Add a **Store item** Line with a Guaranteed **Drop - Local** Outcome. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Merge Target Item**.
-2. In **Behavior → Merges**, add a binding with **Interaction owner → When receiving**.
+1. Add a **Store item** Line with a Guaranteed **Drop - Local** Outcome. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Interaction Target Item**.
+2. In **Behavior → Apply / Receive**, add a binding with **Interaction → Receive**, then **Receive from → Any**.
 3. Choose **Branch → Dragged Item**, click **Configure branch**, and add **Store item**. Leave the Target Item branch unconfigured. Save.
 
 **Try it:** drag an ordinary Fruit onto Chest, then open Chest. The same Fruit has moved into its room. The storage interaction itself does not navigate there.
 
-The dragged Item’s own matching Merge takes priority over a receiver binding. Test with an Item that has no competing interaction first.
+The first matching Apply on the dragged Item takes priority over Receive. Apply Any shadows all Receive rules. Test with an Item that has no competing interaction first.
 
-[Check branch order, captured locations, and rollback.](merges.md)
+[Check branch order, captured locations, and rollback.](interactions.md)
 
 ## Keep identity and contents in mind
 
@@ -44,3 +44,5 @@ For portals, use a **Space** Outcome on an ordinary Line. For automatic movement
 Previous Space is one remembered room, not a stack of visits. Without history, Previous navigation does nothing; Previous transport blocks its whole attempt. A global or Inventory transport uses the exact chosen destination and does not fall back to another room.
 
 [Control which rooms start immediately.](project.md#choose-the-beginning)
+
+A Drop without an explicit destination uses its captured placement anchor. An explicit Global Space, Inventory or Previous destination without coordinates starts nearest-free placement at the actual destination center. Portal Items and their Lines do not influence this origin; arriving there does not run Receive again. Capacity, masks and claims still apply.

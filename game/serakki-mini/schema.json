@@ -315,7 +315,7 @@
 				"wait",
 				"pan",
 				"drag",
-				"drag-merge",
+				"drag-apply-receive",
 				"drag-swap",
 				"blocked",
 				"edge-left",
@@ -926,6 +926,10 @@
 				}
 			]
 		},
+		"AtmosphereColorSchema": {
+			"type": "string",
+			"pattern": "^#[\\da-fA-F]{6}$"
+		},
 		"AtmosphereBackgroundSchema": {
 			"type": "object",
 			"properties": {
@@ -979,10 +983,6 @@
 				"saturation"
 			],
 			"additionalProperties": false
-		},
-		"AtmosphereColorSchema": {
-			"type": "string",
-			"pattern": "^#[\\da-fA-F]{6}$"
 		},
 		"AtmosphereAmbientSchema": {
 			"type": "object",
@@ -1269,7 +1269,7 @@
 				"job:completed",
 				"job:aborted",
 				"item:discarded",
-				"item:merged",
+				"item:interacted",
 				"item:expired",
 				"item:spawned",
 				"item:placed",
@@ -1661,6 +1661,19 @@
 					"properties": {
 						"type": {
 							"type": "string",
+							"const": "any"
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
 							"const": "group"
 						},
 						"group": {
@@ -1674,7 +1687,7 @@
 					"additionalProperties": false
 				}
 			],
-			"description": "Selects one exact Item UID or one group name. Groups match definition membership; the consumer still owns population, visibility, distance, order and eligibility. A selector never chooses an output definition."
+			"description": "Selects one exact Item UID, one group name, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition."
 		},
 		"ItemSelectorSchema": {
 			"type": "object",
@@ -2743,7 +2756,7 @@
 							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
 						},
 						"position": {
-							"description": "Explicit global drop origin; only the first newly placed Item attempts ordinary Merge at this address after complete quantity placement.",
+							"description": "Explicit global drop origin; only the first newly placed Item attempts ordinary Apply/Receive at this address after complete quantity placement.",
 							"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
 						},
 						"target": {
@@ -2859,7 +2872,7 @@
 										},
 										"owner": {
 											"type": "string",
-											"const": "merge-target"
+											"const": "interaction-target"
 										}
 									},
 									"required": [
@@ -2946,9 +2959,9 @@
 							"type": "string",
 							"enum": [
 								"self",
-								"merge-target"
+								"interaction-target"
 							],
-							"description": "The exact Self or captured Merge receiver owns the room. merge-target requires a Merge Line use."
+							"description": "The exact Self or captured interaction target owns the room. interaction-target requires an Apply/Receive Line use."
 						}
 					},
 					"required": [
@@ -3058,7 +3071,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Move the existing outcome owner to a random eligible Board cell at the selected Chebyshev distance. An occupied cell may trigger a matching source-owned merge or receiver-owned Space transport; the source-owned match takes precedence and transport can carry the same instance to another Space or Inventory. No eligible cell means no movement."
+			"description": "Move the existing outcome owner to a random eligible Board cell at the selected Chebyshev distance. An occupied cell may trigger a matching source-owned interaction or receiver-owned Space transport; the source-owned match takes precedence and transport can carry the same instance to another Space or Inventory. No eligible cell means no movement."
 		},
 		"SpaceOutcomeSchema": {
 			"type": "object",
@@ -3283,7 +3296,7 @@
 				"disable"
 			],
 			"additionalProperties": false,
-			"description": "Remove the exact Outcome owner and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation."
+			"description": "Remove exact Self and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation."
 		},
 		"ReplaceOutcomeSchema": {
 			"type": "object",
@@ -3773,31 +3786,18 @@
 						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
 					}
 				},
-				"merge": {
-					"description": "Ordered source-owned Merge selectors and at most one receiver-owned fallback, executing two weighted Line branches atomically.",
+				"interactions": {
+					"description": "Ordered Apply and Receive rules. First matching Apply on the source wins, then first matching Receive on the target. Apply Any shadows every Receive. A selected rejection never tries another rule or Swap.",
 					"type": "array",
 					"prefixItems": [
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
+							"$ref": "urn:serakki:schema:project#/$defs/InteractionSchema"
 						}
 					],
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/MergeSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/InteractionSchema"
 					},
-					"minItems": 1,
-					"contains": {
-						"type": "object",
-						"properties": {
-							"on": {
-								"const": "received"
-							}
-						},
-						"required": [
-							"on"
-						]
-					},
-					"minContains": 0,
-					"maxContains": 1
+					"minItems": 1
 				},
 				"lifetime": {
 					"$ref": "urn:serakki:schema:project#/$defs/LifetimeSchema"
@@ -4176,82 +4176,48 @@
 			"additionalProperties": false,
 			"description": "An Item-local named Influence with one local Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay."
 		},
-		"MergeSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"uid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"first": {
-							"type": "string",
-							"enum": [
-								"dragged",
-								"target"
-							],
-							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
-						},
-						"dragged": {
-							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"receiver": {
-							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"on": {
-							"type": "string",
-							"const": "dragged"
-						},
-						"target": {
-							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-						}
-					},
-					"required": [
-						"uid",
-						"first",
-						"on",
+		"InteractionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"first": {
+					"type": "string",
+					"enum": [
+						"dragged",
 						"target"
 					],
-					"additionalProperties": false
+					"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
 				},
-				{
-					"type": "object",
-					"properties": {
-						"uid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"first": {
-							"type": "string",
-							"enum": [
-								"dragged",
-								"target"
-							],
-							"description": "Selection, shared input allocation and Outcome application order. Both branches commit together."
-						},
-						"dragged": {
-							"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"receiver": {
-							"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this Merge's Item.",
-							"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-						},
-						"on": {
-							"type": "string",
-							"const": "received",
-							"description": "Receiver-owned fallback when no source selector matches. Receives any incoming Item; never swaps after rejection."
-						}
-					},
-					"required": [
-						"uid",
-						"first",
-						"on"
+				"dragged": {
+					"description": "Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+				},
+				"receiver": {
+					"description": "Lines executed with the exact receiving identity as Self. Definitions remain owned by this interaction's Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
+				},
+				"on": {
+					"type": "string",
+					"enum": [
+						"apply",
+						"receive"
 					],
-					"additionalProperties": false
+					"description": "Apply selects the target from the dragged Item; Receive selects the incoming Item from the target. First matching Apply wins before Receive; selected rejection never falls through."
+				},
+				"selector": {
+					"description": "The opposite participant. Apply Any intentionally shadows every Receive rule on the target.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				}
+			},
+			"required": [
+				"uid",
+				"first",
+				"on",
+				"selector"
 			],
+			"additionalProperties": false,
 			"description": "One atomic immediate interaction with two exact Self subjects and weighted local Line pools. No implicit participant effects."
 		},
 		"ProductionSchema": {

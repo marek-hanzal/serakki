@@ -48,8 +48,8 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	materials: [
 		"log",
 		"blocker",
-		"mergeSource",
-		"mergeTarget",
+		"interactionSource",
+		"interactionTarget",
 		"worker",
 		"temporary",
 	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
@@ -98,23 +98,23 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			}),
 			lines: [],
 		},
-		mergeSource: {
+		interactionSource: {
 			...constantConditions,
 			...baseItem({
-				id: "mergeSource",
+				id: "interactionSource",
 			}),
-			merge: [
+			interactions: [
 				{
-					uid: "merge:d7d0caee3bc39f74b1222d8c",
-					on: "dragged" as const,
+					uid: "interaction:d7d0caee3bc39f74b1222d8c",
+					on: "apply" as const,
 					first: "dragged",
-					target: {
+					selector: {
 						type: "item",
-						itemUid: "mergeTarget",
+						itemUid: "interactionTarget",
 					},
 					dragged: [
 						{
-							lineUid: "merge-line:d7d0caee3bc39f74b1222d8c:dragged",
+							lineUid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
 							weight: 1,
 						},
 					],
@@ -123,8 +123,8 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			lines: [
 				...[],
 				{
-					uid: "merge-line:d7d0caee3bc39f74b1222d8c:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -150,10 +150,10 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				},
 			],
 		},
-		mergeTarget: {
+		interactionTarget: {
 			...constantConditions,
 			...baseItem({
-				id: "mergeTarget",
+				id: "interactionTarget",
 			}),
 			lines: [],
 		},

@@ -10,9 +10,9 @@ A **Line** says what an action needs and what it does. The place you assign it d
 | **Interval** | Repeated attempts, separated by the chosen duration. | Grow fruit or make a creature wander. |
 | **Lifetime** | One attempt when its countdown reaches zero. | Turn a burning torch into ash. |
 | **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
-| **Merge** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](merges.md) |
+| **Apply / Receive** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](interactions.md) |
 
-On **Items**, Interval and Lifetime use Lines without Inputs. Use Production, Reactions, or Merges when an Item action needs materials.
+On **Items**, Interval and Lifetime use Lines without Inputs. Use Production, Reactions, or Apply / Receive rules when an Item action needs materials.
 
 ## Let the Space act
 

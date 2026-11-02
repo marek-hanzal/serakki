@@ -14,7 +14,7 @@ const edgeId = JSON.stringify([
 		"target",
 		"itemUid",
 	],
-	"merge-target",
+	"interaction-selector",
 ]);
 const resultFn = (): GraphDiscoveryResult => ({
 	projectId: "project",
@@ -46,7 +46,7 @@ const resultFn = (): GraphDiscoveryResult => ({
 			id: edgeId,
 			from: owner,
 			to: target,
-			kind: "merge-target",
+			kind: "interaction-selector",
 			operationId,
 			metadata: {},
 		},
@@ -54,13 +54,14 @@ const resultFn = (): GraphDiscoveryResult => ({
 	operations: [
 		{
 			id: operationId,
-			kind: "merge",
-			title: "Puppy · Merge",
+			kind: "interaction",
+			selectorType: "item",
+			title: "Puppy · Apply/Receive",
 			owner,
 			target,
 			ownership: "source",
 			hasOutcomes: true,
-			on: "dragged" as const,
+			on: "apply" as const,
 			first: "dragged",
 			draggedLineCount: 1,
 			targetLineCount: 1,
@@ -179,8 +180,10 @@ it("keeps reverse paths in traversal order while displaying authored edge direct
 			from: target,
 		},
 	});
-	expect(text).toContain(`Fawn [${target}] <--merge-target-- Puppy [${JSON.stringify(owner)}]`);
-	expect(text).toContain("on=dragged; first=dragged");
+	expect(text).toContain(
+		`Fawn [${target}] <--interaction-selector-- Puppy [${JSON.stringify(owner)}]`,
+	);
+	expect(text).toContain("on=apply; first=dragged");
 	expect(text).not.toContain("edgeId=");
 	expect(text).not.toContain(JSON.stringify(edgeId));
 	expect(readTokenFn(text, "operationId")).toBe(operationId);

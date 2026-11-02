@@ -9,16 +9,16 @@ import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
 
-it("returns a blocked public Merge drop when no Order target accepts, without publishing the attempt", () => {
+it("returns a blocked public Apply/Receive drop when no Order target accepts, without publishing the attempt", () => {
 	const config = configFn();
 	config.items.water.reactions = undefined;
 	config.items.water.lines[0]!.input = [];
-	config.items.water.merge = [
+	config.items.water.interactions = [
 		{
-			uid: "merge:order-drop",
-			on: "dragged",
+			uid: "interaction:order-drop",
+			on: "apply",
 			first: "dragged",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "tool",
 			},
@@ -70,7 +70,7 @@ it("returns a blocked public Merge drop when no Order target accepts, without pu
 			}),
 		),
 	);
-	expect(result.preview.kind).toBe(DropItemResultKind.Merge);
+	expect(result.preview.kind).toBe(DropItemResultKind.Interaction);
 	expect(result.drop).toMatchObject({
 		kind: DropItemResultKind.Reject,
 		reason: DropItemRejectedReason.Blocked,

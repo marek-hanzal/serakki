@@ -113,7 +113,7 @@ it("keeps named Item references small when another bundle registers the same sch
 		"urn:serakki:schema:mcp:create-item-input",
 		"ItemPatchSchema",
 		"McpLineAuthoringSchema",
-		"MergeSchema",
+		"InteractionSchema",
 		"RuleSetSchema",
 		"ConditionSchema",
 		"InfluenceSchema",
@@ -147,9 +147,9 @@ it("keeps named Item references small when another bundle registers the same sch
 	for (const id of ids) expect(await readSchemaFn(afterClient, id)).toBe(documents.get(id));
 	expect(
 		JSON.parse(await readSchemaFn(afterClient, "urn:serakki:schema:mcp:create-item-input"))
-			.properties.merge.prefixItems[0],
+			.properties.interactions.prefixItems[0],
 	).toEqual({
-		$ref: "MergeSchema",
+		$ref: "InteractionSchema",
 	});
 	expect(
 		JSON.parse(await readSchemaFn(afterClient, "McpLineAuthoringSchema")).properties.outcome,

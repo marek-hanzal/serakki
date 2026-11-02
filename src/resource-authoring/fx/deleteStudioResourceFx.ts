@@ -23,9 +23,7 @@ export const deleteStudioResourceFx = Effect.fn("deleteStudioResourceFx")(functi
 				// Depart before publication can unmount detail readers. Refresh owns navigation while draining this command.
 				yield* Effect.tryPromise({
 					try: () =>
-						admission.isNavigationBlockedFn()
-							? Promise.resolve()
-							: onDeletedFn(),
+						admission.isNavigationBlockedFn() ? Promise.resolve() : onDeletedFn(),
 					catch: (cause) => cause,
 				}).pipe(
 					Effect.onExit(() =>

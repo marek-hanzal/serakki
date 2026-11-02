@@ -623,7 +623,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			yield* destroyReleasedActorFx(actor);
 		}
 		const supersededDeliveryTargets: ContactTarget[] = [];
-		const moveMergeTargetsBySource = new Map<
+		const moveInteractionTargetsBySource = new Map<
 			string,
 			{
 				readonly order: number;
@@ -646,17 +646,18 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				match(event)
 					.with(
 						{
-							type: GameEventEnumSchema.enum.ItemMerged,
+							type: GameEventEnumSchema.enum.ItemInteracted,
 							via: "move",
 						},
 						(event) => {
-							const targets = moveMergeTargetsBySource.get(event.sourceItemId) ?? [];
+							const targets =
+								moveInteractionTargetsBySource.get(event.sourceItemId) ?? [];
 							targets.push({
 								order: nextMoveContactOrder++,
 								targetId: event.targetItemId,
 								targetLocation: event.targetLocation,
 							});
-							moveMergeTargetsBySource.set(event.sourceItemId, targets);
+							moveInteractionTargetsBySource.set(event.sourceItemId, targets);
 						},
 					)
 					.otherwise(() => undefined);
@@ -884,14 +885,14 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		// Source contact must be scheduled before a removed target can leave the scene.
 		departures.sort(
 			(left, right) =>
-				Number(moveMergeTargetsBySource.has(right.item.id)) -
-				Number(moveMergeTargetsBySource.has(left.item.id)),
+				Number(moveInteractionTargetsBySource.has(right.item.id)) -
+				Number(moveInteractionTargetsBySource.has(left.item.id)),
 		);
 		const contactsBySource = new Map<string, MoveContact[]>();
 		const freshMoveSources = new Set<string>();
 		const supersededContacts: MoveContact[] = [];
 		if (present) {
-			for (const [sourceId, targets] of moveMergeTargetsBySource) {
+			for (const [sourceId, targets] of moveInteractionTargetsBySource) {
 				const sourceActor = actorStore.actors.get(sourceId);
 				if (sourceActor === undefined) continue;
 				const existing = pendingMoveContactsBySource.get(sourceId);

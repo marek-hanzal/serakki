@@ -17,7 +17,7 @@ const ConditionUid = {
 
 const toolReturnLineFn = (uid: string): ItemSchema.Type["lines"][number] => ({
 	uid,
-	title: "dragged Merge",
+	title: "Dragged interaction",
 	enable: ConditionUid.always,
 	disable: ConditionUid.never,
 	input: [],
@@ -127,8 +127,8 @@ const items = {
 		lines: [
 			...[],
 			{
-				uid: "merge-line:cb70162a8ae3194597d9d417:target",
-				title: "target Merge",
+				uid: "interaction-line:cb70162a8ae3194597d9d417:target",
+				title: "Target interaction",
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
@@ -153,26 +153,26 @@ const items = {
 					},
 				],
 			},
-			toolReturnLineFn("merge-line:cb70162a8ae3194597d9d417:dragged"),
+			toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
 		],
-		merge: [
+		interactions: [
 			{
-				uid: "merge:cb70162a8ae3194597d9d417",
-				on: "dragged",
+				uid: "interaction:cb70162a8ae3194597d9d417",
+				on: "apply",
 				first: "target",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: ItemUid.log,
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:cb70162a8ae3194597d9d417:dragged",
+						lineUid: "interaction-line:cb70162a8ae3194597d9d417:dragged",
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "merge-line:cb70162a8ae3194597d9d417:target",
+						lineUid: "interaction-line:cb70162a8ae3194597d9d417:target",
 						weight: 1,
 					},
 				],
@@ -222,8 +222,8 @@ const items = {
 		lines: [
 			...[],
 			{
-				uid: "merge-line:11f39633032b9647763d383b:target",
-				title: "target Merge",
+				uid: "interaction-line:11f39633032b9647763d383b:target",
+				title: "Target interaction",
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
@@ -248,26 +248,26 @@ const items = {
 					},
 				],
 			},
-			toolReturnLineFn("merge-line:11f39633032b9647763d383b:dragged"),
+			toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
 		],
-		merge: [
+		interactions: [
 			{
-				uid: "merge:11f39633032b9647763d383b",
-				on: "dragged",
+				uid: "interaction:11f39633032b9647763d383b",
+				on: "apply",
 				first: "target",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: ItemUid.camp,
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:11f39633032b9647763d383b:dragged",
+						lineUid: "interaction-line:11f39633032b9647763d383b:dragged",
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "merge-line:11f39633032b9647763d383b:target",
+						lineUid: "interaction-line:11f39633032b9647763d383b:target",
 						weight: 1,
 					},
 				],
@@ -369,8 +369,8 @@ const items = {
 		lines: [
 			...[],
 			{
-				uid: "merge-line:c03080739c523d3eaea168ba:target",
-				title: "target Merge",
+				uid: "interaction-line:c03080739c523d3eaea168ba:target",
+				title: "Target interaction",
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
@@ -396,8 +396,8 @@ const items = {
 				],
 			},
 			{
-				uid: "merge-line:c03080739c523d3eaea168ba:dragged",
-				title: "dragged Merge",
+				uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
+				title: "Dragged interaction",
 				enable: ConditionUid.always,
 				disable: ConditionUid.never,
 				input: [],
@@ -422,24 +422,24 @@ const items = {
 				],
 			},
 		],
-		merge: [
+		interactions: [
 			{
-				uid: "merge:c03080739c523d3eaea168ba",
-				on: "dragged",
+				uid: "interaction:c03080739c523d3eaea168ba",
+				on: "apply",
 				first: "dragged",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: ItemUid.puppy,
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:c03080739c523d3eaea168ba:dragged",
+						lineUid: "interaction-line:c03080739c523d3eaea168ba:dragged",
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "merge-line:c03080739c523d3eaea168ba:target",
+						lineUid: "interaction-line:c03080739c523d3eaea168ba:target",
 						weight: 1,
 					},
 				],

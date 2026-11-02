@@ -23,7 +23,7 @@ export const CounterTargetControl = ({
 	ownerItem,
 	target,
 	counterUid,
-	description = "Self is the exact consumer subject: a Merge branch uses its Dragged or Target Item. Selected Items uses the ordinary physical query. Counter UIDs remain local to the actual subject definition.",
+	description = "Self is the exact consumer subject: an Apply/Receive branch uses its Dragged or Target Item. Selected Items uses the ordinary physical query. Counter UIDs remain local to the actual subject definition.",
 	showTargetChoice = true,
 	validationIssues = [],
 	onChangeFn,

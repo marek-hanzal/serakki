@@ -6,7 +6,7 @@ Choose a result you want, then follow its short setup.
 | --- | --- |
 | [A lever opens a door](examples/lever-door.md) | Production, a Condition, a Reaction, and Replace. |
 | [Water fills a pipe](examples/water-pipe.md) | Groups, directional Patterns, Reactions, and Replace. |
-| [A hammer builds a house](examples/hammer-house.md) | A directional Merge, material Inputs, and a Target Item branch. |
+| [A hammer builds a house](examples/hammer-house.md) | A directional Apply / Receive, material Inputs, and a Target Item branch. |
 | [A Space comes alive](examples/living-space.md) | Space Interval spawns wildlife; a Space Reaction changes the lighting. |
 | [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Line is enabled. |
 
@@ -23,7 +23,7 @@ Choose a result you want, then follow its short setup.
 - **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
 - **A floating island has a changing sky:** the [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.
 - **Tickets assign work automatically:** a [Space Interval and Order](orders.md#dispatch-tickets-to-a-machine) consume one ticket only when a machine accepts its request.
-- **A creature wanders and interacts:** [Move](movement.md#make-a-creature-wander) enters empty cells or matching Merges, with no Swap.
+- **A creature wanders and interacts:** [Move](movement.md#make-a-creature-wander) enters empty cells or matching Apply / Receive rules, with no Swap.
 - **An exhausted device resets completely:** [Replace](item-lifecycle.md) creates a fresh copy with its initial Counters and timers.
 
 ## Before combining mechanics

@@ -14,7 +14,7 @@ import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovement
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 import { locationFn, moveFx, configFn, acquireFx } from "./ItemMovementHold.test/fixture";
 
@@ -152,7 +152,7 @@ describe("player movement hold", () => {
 				expect(transition.runtime.items.some((item) => item.id === "incoming")).toBe(false);
 				expect(transition.events).toContainEqual(
 					expect.objectContaining({
-						type: "item:merged",
+						type: "item:interacted",
 						targetItemId: target.id,
 						via: "move",
 					}),
@@ -171,12 +171,12 @@ describe("player movement hold", () => {
 		);
 	});
 
-	it("does not protect a held target from merge removal or resurrect it during cleanup", () => {
-		const config = createMergeTestConfig({
+	it("does not protect a held target from interaction removal or resurrect it during cleanup", () => {
+		const config = createInteractionTestConfig({
 			lines: [
 				{
-					uid: "merge-line:a651187b1dc52798f0747d50:target",
-					title: "target Merge",
+					uid: "interaction-line:a651187b1dc52798f0747d50:target",
+					title: "target Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -201,8 +201,8 @@ describe("player movement hold", () => {
 					],
 				},
 				{
-					uid: "merge-line:a651187b1dc52798f0747d50:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -232,22 +232,22 @@ describe("player movement hold", () => {
 				height: 1,
 			},
 			rule: {
-				uid: "merge:a651187b1dc52798f0747d50",
-				on: "dragged" as const,
+				uid: "interaction:a651187b1dc52798f0747d50",
+				on: "apply" as const,
 				first: "dragged",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: "target",
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:a651187b1dc52798f0747d50:dragged",
+						lineUid: "interaction-line:a651187b1dc52798f0747d50:dragged",
 						weight: 1,
 					},
 				],
 				receiver: [
 					{
-						lineUid: "merge-line:a651187b1dc52798f0747d50:target",
+						lineUid: "interaction-line:a651187b1dc52798f0747d50:target",
 						weight: 1,
 					},
 				],

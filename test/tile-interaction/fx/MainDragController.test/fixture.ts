@@ -30,13 +30,13 @@ export const createItem = (id: string, x: number) => createTestItem(id, x);
 
 const previewState = vi.hoisted(
 	(): {
-		actorKinds: Map<string, "merge" | "move" | "reject" | "swap">;
+		actorKinds: Map<string, "interaction" | "move" | "reject" | "swap">;
 		kind: readDropItemPreviewFx.Result["kind"];
 		reads: number;
 		readsByActorId: Map<string, number>;
 		readPreviewFn: ((command: DropItemCommand) => readDropItemPreviewFx.Result) | null;
 	} => ({
-		actorKinds: new Map<string, "merge" | "move" | "reject" | "swap">(),
+		actorKinds: new Map<string, "interaction" | "move" | "reject" | "swap">(),
 		kind: "move",
 		reads: 0,
 		readsByActorId: new Map<string, number>(),

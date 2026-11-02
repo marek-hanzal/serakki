@@ -36,15 +36,35 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 	};
 	for (const operation of facts.operations) {
 		addFn(operation.id, operation.owner, "owner");
-		if (operation.kind === "merge" && operation.data.on === "received") {
-			// Space transport is receiver-owned; its incoming source has no authored identity.
-			addFn(operation.id, operation.owner, "target");
-		}
+		const on = match(operation)
+			.with(
+				{
+					kind: "interaction",
+				},
+				({ data }) => data.on,
+			)
+			.with(
+				{
+					kind: "line",
+					execution: {
+						type: "interaction",
+					},
+				},
+				({ execution }) => execution.interactionOn,
+			)
+			.otherwise(() => undefined);
+		if (on !== undefined)
+			addFn(operation.id, operation.owner, on === "apply" ? "source" : "target");
 	}
 	for (const edge of facts.edges) {
 		if (edge.operationId === undefined) continue;
-		if (edge.kind === "merge-target") {
-			addFn(edge.operationId, edge.to, "target");
+		if (edge.kind === "interaction-selector") {
+			addFn(
+				edge.operationId,
+				edge.annotations.role === "source" ? edge.from : edge.to,
+				edge.annotations.role === "source" ? "source" : "target",
+				edge.id,
+			);
 			continue;
 		}
 		const participant = match(edge.kind)

@@ -95,29 +95,29 @@ export const configInput = {
 
 export const config = GameConfigSchema.parse(configInput);
 
-export const mergeConfig = GameConfigSchema.parse({
+export const interactionConfig = GameConfigSchema.parse({
 	...configInput,
 	meta: {
 		...configInput.meta,
-		id: "game:drop-item-merge",
+		id: "game:drop-item-apply-receive",
 	},
 	items: {
 		...configInput.items,
 		water: {
 			...constantConditions,
 			...configInput.items.water,
-			merge: [
+			interactions: [
 				{
-					uid: "merge:4950228fe57ef3e319710f09",
-					on: "dragged" as const,
+					uid: "interaction:4950228fe57ef3e319710f09",
+					on: "apply" as const,
 					first: "dragged",
-					target: {
+					selector: {
 						type: "item",
 						itemUid: "stone",
 					},
 					dragged: [
 						{
-							lineUid: "merge-line:4950228fe57ef3e319710f09:dragged",
+							lineUid: "interaction-line:4950228fe57ef3e319710f09:dragged",
 							weight: 1,
 						},
 					],
@@ -125,8 +125,8 @@ export const mergeConfig = GameConfigSchema.parse({
 			],
 			lines: [
 				{
-					uid: "merge-line:4950228fe57ef3e319710f09:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:4950228fe57ef3e319710f09:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],

@@ -13,7 +13,7 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
-	delete current.items.portal.merge![0].receiver;
+	delete current.items.portal.interactions![0].receiver;
 	current.items.forbidden.lines = [
 		{
 			uid: "remove",
@@ -137,26 +137,26 @@ it("retains a strict completed job when the live moved destination cannot return
 });
 it("rejects a self-contained saved owner before its detached reservations can settle", () => {
 	const current = structuredClone(config);
-	current.items.walker.merge = [
+	current.items.walker.interactions = [
 		{
-			uid: "merge:90558a03544c8f1a78560992",
-			on: "dragged" as const,
+			uid: "interaction:90558a03544c8f1a78560992",
+			on: "apply" as const,
 			first: "dragged",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "portal",
 			},
 			dragged: [
 				{
-					lineUid: "merge-line:90558a03544c8f1a78560992:dragged",
+					lineUid: "interaction-line:90558a03544c8f1a78560992:dragged",
 					weight: 1,
 				},
 			],
 		},
 	];
 	current.items.walker.lines.push({
-		uid: "merge-line:90558a03544c8f1a78560992:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:90558a03544c8f1a78560992:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],

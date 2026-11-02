@@ -78,16 +78,20 @@ export const compileGraphAuditFn = (
 		}
 	}
 	for (const participant of operations.participants) {
-		if (participant.role === "input" || participant.role === "target")
+		if (
+			participant.role === "input" ||
+			participant.role === "target" ||
+			participant.role === "source"
+		)
 			addFn(participant.nodeId, "usage", participant.operationId);
 	}
 	for (const { operation, outputs } of operations.operations) {
 		for (const output of outputs) addFn(output.to, "producer", operation.id);
-		if (operation.kind === "merge") addFn(operation.owner, "usage", operation.id);
+		if (operation.kind === "interaction") addFn(operation.owner, "usage", operation.id);
 		const behavior = match(operation)
 			.with(
 				{
-					kind: "merge",
+					kind: "interaction",
 				},
 				() => true,
 			)

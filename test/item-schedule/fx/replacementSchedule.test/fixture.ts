@@ -141,24 +141,24 @@ export const createConfigFn = (
 		},
 		items: {
 			mover: itemFn("mover", {
-				merge: [
+				interactions: [
 					{
-						uid: "merge:26f92694327e9efd3d6b81cd",
-						on: "dragged" as const,
+						uid: "interaction:26f92694327e9efd3d6b81cd",
+						on: "apply" as const,
 						first: "dragged",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "old",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:26f92694327e9efd3d6b81cd:dragged",
+								lineUid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:26f92694327e9efd3d6b81cd:target",
+								lineUid: "interaction-line:26f92694327e9efd3d6b81cd:target",
 								weight: 1,
 							},
 						],
@@ -192,8 +192,8 @@ export const createConfigFn = (
 						}),
 					],
 					{
-						uid: "merge-line:26f92694327e9efd3d6b81cd:target",
-						title: "target Merge",
+						uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -219,8 +219,8 @@ export const createConfigFn = (
 						],
 					},
 					{
-						uid: "merge-line:26f92694327e9efd3d6b81cd:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],

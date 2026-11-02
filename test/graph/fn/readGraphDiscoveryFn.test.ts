@@ -64,7 +64,7 @@ const resultFn = (facts: GraphFacts): GraphResult => ({
 	expansions: 2,
 	nodes: facts.nodes.filter((node) => node.id === "item:A"),
 	edges: facts.edges.filter(
-		(edge) => edge.kind === "merge-target" || edge.kind === "line-material",
+		(edge) => edge.kind === "interaction-selector" || edge.kind === "line-material",
 	),
 	operations: facts.operations.filter((operation) => operation.owner === "item:A"),
 	paths: [],
@@ -100,8 +100,8 @@ const factsFn = (count: number) =>
 							}),
 						],
 						{
-							uid: "merge-line:412b3e33699ab0e2d1dcaba2:target",
-							title: "target Merge",
+							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
+							title: "target Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -141,8 +141,8 @@ const factsFn = (count: number) =>
 							),
 						},
 						{
-							uid: "merge-line:412b3e33699ab0e2d1dcaba2:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -167,24 +167,24 @@ const factsFn = (count: number) =>
 							],
 						},
 					],
-					merge: [
+					interactions: [
 						{
-							uid: "merge:412b3e33699ab0e2d1dcaba2",
-							on: "dragged" as const,
+							uid: "interaction:412b3e33699ab0e2d1dcaba2",
+							on: "apply" as const,
 							first: "dragged",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "B",
 							},
 							dragged: [
 								{
-									lineUid: "merge-line:412b3e33699ab0e2d1dcaba2:dragged",
+									lineUid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
 									weight: 1,
 								},
 							],
 							receiver: [
 								{
-									lineUid: "merge-line:412b3e33699ab0e2d1dcaba2:target",
+									lineUid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
 									weight: 1,
 								},
 							],
@@ -210,15 +210,15 @@ describe("compact graph discovery", () => {
 		expect(readGraphDiscoveryFn(resultFn(large), "snapshot", large)).toEqual(compact);
 	});
 
-	it("keeps receiver Merge headers separate from explicit Line summaries without selected edges", () => {
+	it("keeps receiver Apply/Receive headers separate from explicit Line summaries without selected edges", () => {
 		const facts = compileGraphFactsFn(
 			prepareGameConfigFn(
 				configFn({
 					A: itemFn("A", {
 						lines: [
 							{
-								uid: "merge-line:4b195fca8c3d96a94d01b49f:target",
-								title: "target Merge",
+								uid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
+								title: "target Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -244,8 +244,8 @@ describe("compact graph discovery", () => {
 								],
 							},
 							{
-								uid: "merge-line:4b195fca8c3d96a94d01b49f:dragged",
-								title: "dragged Merge",
+								uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
+								title: "dragged Apply/Receive",
 								enable: "condition:always",
 								disable: "condition:never",
 								input: [],
@@ -277,20 +277,24 @@ describe("compact graph discovery", () => {
 							},
 						],
 						title: "Portal",
-						merge: [
+						interactions: [
 							{
-								uid: "merge:4b195fca8c3d96a94d01b49f",
-								on: "received" as const,
+								uid: "interaction:4b195fca8c3d96a94d01b49f",
+								on: "receive" as const,
+								selector: {
+									type: "any",
+								},
 								first: "dragged",
 								dragged: [
 									{
-										lineUid: "merge-line:4b195fca8c3d96a94d01b49f:dragged",
+										lineUid:
+											"interaction-line:4b195fca8c3d96a94d01b49f:dragged",
 										weight: 1,
 									},
 								],
 								receiver: [
 									{
-										lineUid: "merge-line:4b195fca8c3d96a94d01b49f:target",
+										lineUid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
 										weight: 1,
 									},
 								],
@@ -308,16 +312,17 @@ describe("compact graph discovery", () => {
 			"snapshot",
 			facts,
 		);
-		expect(result.operations.find(({ kind }) => kind === "merge")).toMatchObject({
+		expect(result.operations.find(({ kind }) => kind === "interaction")).toMatchObject({
 			owner: "item:A",
 			ownership: "receiver",
-			on: "received",
+			on: "receive",
+			selectorType: "any",
 			first: "dragged",
 			draggedLineCount: 1,
 			targetLineCount: 1,
 		});
 		expect(result.nodes.map(({ id }) => id)).toContain("item:A");
-		expect(result.operations.find(({ kind }) => kind === "merge")).not.toHaveProperty(
+		expect(result.operations.find(({ kind }) => kind === "interaction")).not.toHaveProperty(
 			"replacement",
 		);
 		expect(result.operations.filter(({ kind }) => kind === "line")).toHaveLength(2);

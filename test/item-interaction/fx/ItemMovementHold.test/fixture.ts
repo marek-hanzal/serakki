@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 export const locationFn = (x: number) => ({
 	scope: "board" as const,
@@ -36,11 +36,11 @@ export const moveFx = (itemId: string) =>
 		),
 	);
 export const configFn = () =>
-	createMergeTestConfig({
+	createInteractionTestConfig({
 		lines: [
 			{
-				uid: "merge-line:64cfe5d0e36554fe9044258f:target",
-				title: "target Merge",
+				uid: "interaction-line:64cfe5d0e36554fe9044258f:target",
+				title: "target Apply/Receive",
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
@@ -66,8 +66,8 @@ export const configFn = () =>
 				],
 			},
 			{
-				uid: "merge-line:64cfe5d0e36554fe9044258f:dragged",
-				title: "dragged Merge",
+				uid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
+				title: "dragged Apply/Receive",
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
@@ -97,22 +97,22 @@ export const configFn = () =>
 			height: 1,
 		},
 		rule: {
-			uid: "merge:64cfe5d0e36554fe9044258f",
-			on: "dragged" as const,
+			uid: "interaction:64cfe5d0e36554fe9044258f",
+			on: "apply" as const,
 			first: "dragged",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "target",
 			},
 			dragged: [
 				{
-					lineUid: "merge-line:64cfe5d0e36554fe9044258f:dragged",
+					lineUid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "merge-line:64cfe5d0e36554fe9044258f:target",
+					lineUid: "interaction-line:64cfe5d0e36554fe9044258f:target",
 					weight: 1,
 				},
 			],

@@ -3,7 +3,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createConfigFn, readCheckedFx, setupFx } from "./replacementSchedule.test/fixture";
@@ -167,7 +167,7 @@ it("ages a replacement normally when it already existed before the step", () => 
 			const before = yield* setupFx;
 			const source = before.runtime.items.find((item) => item.id === "mover")!;
 			const target = before.runtime.items.find((item) => item.id === "target")!;
-			yield* mergeItemsFx({
+			yield* applyReceiveItemsFx({
 				sourceItemId: source.id,
 				sourceRevision: source.revision,
 				targetItemId: target.id,
@@ -204,7 +204,7 @@ it("ages a replacement normally when it already existed before the step", () => 
 
 it("transport still ages the preserved schedule using its step-start physical rule context", () => {
 	const config = createConfigFn({});
-	delete config.items.mover!.merge;
+	delete config.items.mover!.interactions;
 	config.items.mover!.lifetime = {
 		durationMs: 500,
 		lines: [],
@@ -213,22 +213,25 @@ it("transport still ages the preserved schedule using its step-start physical ru
 		intervalMs: 200,
 		lines: [],
 	};
-	config.items.old!.merge = [
+	config.items.old!.interactions = [
 		{
-			uid: "merge:179e7a6c0425e27175ab3ee7",
-			on: "received" as const,
+			uid: "interaction:179e7a6c0425e27175ab3ee7",
+			on: "receive" as const,
+			selector: {
+				type: "any",
+			},
 			first: "dragged",
 			dragged: [
 				{
-					lineUid: "merge-line:179e7a6c0425e27175ab3ee7:dragged",
+					lineUid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
 					weight: 1,
 				},
 			],
 		},
 	];
 	config.items.old!.lines.push({
-		uid: "merge-line:179e7a6c0425e27175ab3ee7:dragged",
-		title: "dragged Merge",
+		uid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",
+		title: "dragged Apply/Receive",
 		enable: "condition:always",
 		disable: "condition:never",
 		input: [],

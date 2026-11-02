@@ -13,7 +13,7 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
-it("blocks compiler publication and supplies field-local form errors for Line and Merge origins outside the assigned Space", async () => {
+it("blocks compiler publication and supplies field-local form errors for Line and Apply/Receive origins outside the assigned Space", async () => {
 	const outcome = OutcomeTableSchema.parse([
 		{
 			...constantOutcomeConditions,
@@ -46,12 +46,12 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 	]);
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
-		merge: [
+		interactions: [
 			{
-				uid: "merge:position",
-				on: "dragged",
+				uid: "interaction:position",
+				on: "apply",
 				first: "dragged",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: "producer",
 				},

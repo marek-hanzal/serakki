@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import {
 	inventoryStateFn,
 	inventoryTestConfigFn,
-	mergeInventoryItemsFx,
+	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
@@ -134,7 +134,7 @@ export const returningInventoryStateFn = () => {
 		},
 	]);
 	const material = state.items.find(({ id }) => id === "material")!;
-	material.mergeSequence = 4;
+	material.interactionSequence = 4;
 	material.inventories = {
 		room: readSpaceInstanceIdFn({
 			spaceUid: "room",
@@ -225,7 +225,7 @@ export const prepareReturningInventoryMaterialFx = Effect.gen(function* () {
 		}),
 		inputIndex: 0,
 	});
-	yield* mergeInventoryItemsFx("producer", "first");
+	yield* applyReceiveInventoryItemsFx("producer", "first");
 	yield* clearItemJobQueueFx({
 		ownerItemId: "producer",
 		executionUid: readItemLineUseUidFn({

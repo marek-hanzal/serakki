@@ -4,7 +4,7 @@ import {
 	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 const influencedItemFn = (
 	base: ItemSchema.Type,
@@ -87,11 +87,11 @@ const influencedItemFn = (
 });
 
 export const createCounterSettlementConfigFn = () => {
-	const base = createMergeTestConfig({
+	const base = createInteractionTestConfig({
 		lines: [
 			{
-				uid: "merge-line:143cd2ad8aa535dcbb4bd3fe:dragged",
-				title: "dragged Merge",
+				uid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+				title: "dragged Apply/Receive",
 				enable: "condition:always",
 				disable: "condition:never",
 				input: [],
@@ -119,16 +119,16 @@ export const createCounterSettlementConfigFn = () => {
 			},
 		],
 		rule: {
-			uid: "merge:143cd2ad8aa535dcbb4bd3fe",
-			on: "dragged" as const,
+			uid: "interaction:143cd2ad8aa535dcbb4bd3fe",
+			on: "apply" as const,
 			first: "target",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "target",
 			},
 			dragged: [
 				{
-					lineUid: "merge-line:143cd2ad8aa535dcbb4bd3fe:dragged",
+					lineUid: "interaction-line:143cd2ad8aa535dcbb4bd3fe:dragged",
 					weight: 1,
 				},
 			],

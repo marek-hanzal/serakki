@@ -3,7 +3,7 @@ import { ItemProgressEnumSchema } from "~/item-definition/schema/ItemProgressEnu
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
-import { MergeSchema } from "~/item-merge/schema/MergeSchema";
+import { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { ArtworkSchema } from "./ArtworkSchema";
 
 import { z } from "zod";
@@ -144,55 +144,20 @@ export const ItemSchema = z
 					"unique-item-influence-uids",
 				],
 			}),
-		/**
-		 * Optional target-specific merges initiated when this item is dropped onto another item.
-		 */
-		merge: z
+		interactions: z
 			.tuple(
 				[
-					MergeSchema,
+					InteractionSchema,
 				],
-				MergeSchema,
+				InteractionSchema,
 			)
-			.superRefine((merges, context) => {
-				if (new Set(merges.map(({ uid }) => uid)).size !== merges.length)
-					context.addIssue({
-						code: "custom",
-						message: "Merge UIDs must be unique within this Item.",
-					});
-				let hasSpace = false;
-				for (const [index, merge] of merges.entries()) {
-					if (merge.on !== "received") continue;
-					if (hasSpace)
-						context.addIssue({
-							code: "custom",
-							path: [
-								index,
-								"on",
-							],
-							message: "Only one receiver-owned Merge is allowed per Item.",
-						});
-					hasSpace = true;
-				}
-			})
-			.meta({
-				contains: {
-					type: "object",
-					properties: {
-						on: {
-							const: "received",
-						},
-					},
-					required: [
-						"on",
-					],
-				},
-				minContains: 0,
-				maxContains: 1,
-			})
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Interaction UIDs must be unique within this Item.",
+			)
 			.optional()
 			.describe(
-				"Ordered source-owned Merge selectors and at most one receiver-owned fallback, executing two weighted Line branches atomically.",
+				"Ordered Apply and Receive rules. First matching Apply on the source wins, then first matching Receive on the target. Apply Any shadows every Receive. A selected rejection never tries another rule or Swap.",
 			),
 		lifetime: LifetimeSchema.optional(),
 		interval: IntervalSchema.optional(),

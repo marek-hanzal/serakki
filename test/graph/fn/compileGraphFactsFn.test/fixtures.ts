@@ -307,8 +307,8 @@ export const adversarialConfigFn = () => {
 						expiryLineFn("A-expiry", outputFn("B")),
 					],
 					{
-						uid: "merge-line:e04830cc1ea727fee02771a5:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:e04830cc1ea727fee02771a5:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -334,8 +334,8 @@ export const adversarialConfigFn = () => {
 						),
 					},
 					{
-						uid: "merge-line:fc8c05994609f0ea31c2e446:target",
-						title: "target Merge",
+						uid: "interaction-line:fc8c05994609f0ea31c2e446:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -361,8 +361,8 @@ export const adversarialConfigFn = () => {
 						],
 					},
 					{
-						uid: "merge-line:fc8c05994609f0ea31c2e446:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:fc8c05994609f0ea31c2e446:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -387,8 +387,8 @@ export const adversarialConfigFn = () => {
 						],
 					},
 					{
-						uid: "merge-line:3e705c72bfe4f3ce3cea30d0:target",
-						title: "target Merge",
+						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -413,8 +413,8 @@ export const adversarialConfigFn = () => {
 						),
 					},
 					{
-						uid: "merge-line:3e705c72bfe4f3ce3cea30d0:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -445,56 +445,59 @@ export const adversarialConfigFn = () => {
 						],
 					},
 				],
-				merge: [
+				interactions: [
 					{
-						uid: "merge:e04830cc1ea727fee02771a5",
-						on: "dragged" as const,
+						uid: "interaction:e04830cc1ea727fee02771a5",
+						on: "apply" as const,
 						first: "target",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "B",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:e04830cc1ea727fee02771a5:dragged",
+								lineUid: "interaction-line:e04830cc1ea727fee02771a5:dragged",
 								weight: 1,
 							},
 						],
 					},
 					{
-						uid: "merge:fc8c05994609f0ea31c2e446",
-						on: "dragged" as const,
+						uid: "interaction:fc8c05994609f0ea31c2e446",
+						on: "apply" as const,
 						first: "dragged",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "B",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:fc8c05994609f0ea31c2e446:dragged",
+								lineUid: "interaction-line:fc8c05994609f0ea31c2e446:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:fc8c05994609f0ea31c2e446:target",
+								lineUid: "interaction-line:fc8c05994609f0ea31c2e446:target",
 								weight: 1,
 							},
 						],
 					},
 					{
-						uid: "merge:3e705c72bfe4f3ce3cea30d0",
-						on: "received" as const,
+						uid: "interaction:3e705c72bfe4f3ce3cea30d0",
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
 						first: "dragged",
 						dragged: [
 							{
-								lineUid: "merge-line:3e705c72bfe4f3ce3cea30d0:dragged",
+								lineUid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:3e705c72bfe4f3ce3cea30d0:target",
+								lineUid: "interaction-line:3e705c72bfe4f3ce3cea30d0:target",
 								weight: 1,
 							},
 						],

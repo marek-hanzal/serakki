@@ -11,7 +11,7 @@ import { LineConditionFields } from "~/production-line/constant/LineConditionFie
 
 /** Search follows only authored local references, never the related Items' own behavior. */
 export const readCapabilityRelatedTermsFn = (
-	capability: ProductionDraft.Line | ProductionDraft.Merge,
+	capability: ProductionDraft.Line | ProductionDraft.Interaction,
 	config: GameConfig,
 	logic: Pick<ItemSchema.Type, "conditions" | "ruleSets"> & {
 		readonly lines?: readonly ProductionDraft.Line[];
@@ -23,6 +23,14 @@ export const readCapabilityRelatedTermsFn = (
 	];
 	const selectorTermsFn = (selector: SelectorSchema.Type) =>
 		match(selector)
+			.with(
+				{
+					type: "any",
+				},
+				() => [
+					"Any",
+				],
+			)
 			.with(
 				{
 					type: "item",
@@ -47,11 +55,11 @@ export const readCapabilityRelatedTermsFn = (
 	const references = match(capability)
 		.with(
 			{
-				on: P.union("dragged", "received"),
+				on: P.union("apply", "receive"),
 			},
-			(merge) => [
-				...(merge.dragged ?? []),
-				...(merge.receiver ?? []),
+			(interaction) => [
+				...(interaction.dragged ?? []),
+				...(interaction.receiver ?? []),
 			],
 		)
 		.otherwise(() => []);
@@ -72,9 +80,9 @@ export const readCapabilityRelatedTermsFn = (
 	const target = match(capability)
 		.with(
 			{
-				on: "dragged",
+				on: P.union("apply", "receive"),
 			},
-			({ target }) => selectorTermsFn(target),
+			({ selector }) => selectorTermsFn(selector),
 		)
 		.otherwise(() => []);
 	const sets = lines.flatMap((line) => line.outcome ?? []);

@@ -3,7 +3,7 @@ const SectionIds = [
 	"groups",
 	"artwork",
 	"lighting",
-	"merges",
+	"interactions",
 	"rulesets",
 	"conditions",
 	"influences",

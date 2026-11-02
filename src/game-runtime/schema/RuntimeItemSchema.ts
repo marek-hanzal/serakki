@@ -38,9 +38,9 @@ export const RuntimeItemSchema = z
 			.record(IdSchema, IdSchema)
 			.optional()
 			.describe("Item-owned Inventory Spaces keyed by their creating Space UID."),
-		/** Persisted merge random-stream cursor; bookkeeping does not make an item impure. */
-		mergeSequence: NonNegativeIntegerSchema.optional().describe(
-			"Successful merges owned by this surviving identity; omitted means zero.",
+		/** Persisted interaction random-stream cursor; bookkeeping does not make an item impure. */
+		interactionSequence: NonNegativeIntegerSchema.optional().describe(
+			"Successful interactions owned by this surviving identity; omitted means zero.",
 		),
 		movementHoldId: IdSchema.optional().describe(
 			"Transient player hold suppressing only this identity's own Move; never persisted.",

@@ -74,15 +74,15 @@ cargo onto a portal to send it through, then activate the portal to follow it.
 The return portal leads to the workshop. The two construction plans consume
 their own single Unit when they finish, leaving permanent workshops.
 
-Wood feeds the Carpenter; two planks merge into a bed. Wool feeds the Loom;
-two yarn merge into cloth, and wool on cloth makes a teddy bear. A teddy on a
+Wood feeds the Carpenter; apply one plank to another to make a bed. Wool feeds the Loom;
+apply one yarn to another to make cloth, and wool on cloth makes a teddy bear. A teddy on a
 bed prepares it for a guest. A bare bed becomes haunted; its guest escapes
 after 18 seconds unless a teddy settles it. Each settled guest gives one key;
-two keys merge into the chest key.
+apply one key to another to make the chest key.
 
 Scissors on cloth cut wicks. Wick on wax makes an unlit candle; flint lights
 it, and the candle fills the empty lantern. The reusable lantern lights the
-chest, which then accepts the merged key. The chest pays a guaranteed Loom
+chest, which then accepts the assembled key. The chest pays a guaranteed Loom
 upgrade, three coins and a toy. Apply the upgrade to an idle Loom for twice
 the yarn per wool and faster production. Coins on the beehive buy one of two
 supply bundles; toys on settled guests earn wool.

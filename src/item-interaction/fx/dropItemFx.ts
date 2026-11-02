@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 
-import { commitMergeDropFx } from "~/item-interaction/fx/commitMergeDropFx";
+import { commitInteractionDropFx } from "~/item-interaction/fx/commitInteractionDropFx";
 import { commitMoveDropFx } from "~/item-interaction/fx/commitMoveDropFx";
 import { commitSwapDropFx } from "~/item-interaction/fx/commitSwapDropFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
@@ -83,10 +83,10 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* ({
 	return yield* match(preflight)
 		.with(
 			{
-				kind: DropItemResultKind.Merge,
+				kind: DropItemResultKind.Interaction,
 			},
 			() =>
-				commitMergeDropFx({
+				commitInteractionDropFx({
 					movementHoldId,
 					sourceItemId,
 					sourceRevision,

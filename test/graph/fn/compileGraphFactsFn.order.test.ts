@@ -6,17 +6,17 @@ import { readGraphDiscoveryFn } from "~/graph/fn/readGraphDiscoveryFn";
 import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 
-it("keeps Merge Order Self in its actual target namespace and exact Production references outside acquisition outputs", () => {
+it("keeps Apply/Receive Order Self in its actual target namespace and exact Production references outside acquisition outputs", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					merge: [
+					interactions: [
 						{
-							uid: "merge",
-							on: "dragged",
+							uid: "interaction",
+							on: "apply",
 							first: "target",
-							target: {
+							selector: {
 								type: "item",
 								itemUid: "B",
 							},

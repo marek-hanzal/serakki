@@ -20,6 +20,23 @@ export const SelectorDetail = ({
 	return match(selector)
 		.with(
 			{
+				type: "any",
+			},
+			() => (
+				<div
+					className="grid gap-1"
+					data-ui="StudioAnySelectorDetail"
+				>
+					{eyebrow}
+					<strong>Any</strong>
+					<span className="text-xs text-muted">
+						{description ?? "Any present Item in the selected population."}
+					</span>
+				</div>
+			),
+		)
+		.with(
+			{
 				type: "item",
 			},
 			({ itemUid }) => (

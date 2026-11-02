@@ -7,7 +7,7 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 import { adversarialConfigFn, lineFn } from "../fn/compileGraphFactsFn.test/fixtures";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
-it("filters authored Outcome objects across alternatives without treating Merge headers as Item outcomes", async () => {
+it("filters authored Outcome objects across alternatives without treating Apply/Receive headers as Item outcomes", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
 		...projectFn([]),
@@ -73,7 +73,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	expect(item.operations.map((operation) => operation.title)).toContain("A-expiry");
 	expect(item.operations).not.toContainEqual(
 		expect.objectContaining({
-			kind: "merge",
+			kind: "interaction",
 		}),
 	);
 	expect((await listFn("move")).operations.map((operation) => operation.title)).toEqual([
@@ -90,7 +90,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	);
 	expect(unfiltered.operations).toContainEqual(
 		expect.objectContaining({
-			kind: "merge",
+			kind: "interaction",
 		}),
 	);
 	const playlistNodes = await Effect.runPromise(

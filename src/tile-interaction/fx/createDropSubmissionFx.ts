@@ -148,7 +148,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 								result.kind !== DropItemResultKind.Reject &&
 								result.kind !== DropItemResultKind.Ignored &&
 								!(
-									result.kind === DropItemResultKind.Merge &&
+									result.kind === DropItemResultKind.Interaction &&
 									result.source.current !== null &&
 									isSameTileActorLocationFn(
 										result.source.current.location,

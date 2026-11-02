@@ -17,7 +17,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 			},
 		}),
 	);
-	const mergeId = /- merge:.*operationId=(\S+)/.exec(discovery.text)![1]!;
+	const interactionId = /- interaction:.*operationId=(\S+)/.exec(discovery.text)![1]!;
 	const lineId = /- line:.*operationId=(\S+)/.exec(discovery.text)![1]!;
 	expect(discovery.lineUids).toContain(config.items.puppy!.lines[0]!.uid);
 	const pinned = {
@@ -30,9 +30,9 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 			arguments: {
 				...pinned,
 				operationIds: [
-					mergeId,
+					interactionId,
 					lineId,
-					mergeId,
+					interactionId,
 					"absent-operation",
 				],
 			},
@@ -41,20 +41,21 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	expect(hydrated.revision).toBe(discovery.revision);
 	expect(hydrated.snapshotId).toBe(discovery.snapshotId);
 	expect(hydrated.operations.map(({ id }) => id)).toEqual([
-		mergeId,
+		interactionId,
 		lineId,
 	]);
 	expect(hydrated.operations[0]).toMatchObject({
-		kind: "merge",
+		kind: "interaction",
 		data: expect.objectContaining({
 			uid: expect.any(String),
-			on: "dragged",
+			on: "apply",
 		}),
 	});
 	expect(
-		config.items.puppy!.merge!.some(
+		config.items.puppy!.interactions!.some(
 			({ uid }) =>
-				hydrated.operations[0].kind === "merge" && hydrated.operations[0].data.uid === uid,
+				hydrated.operations[0].kind === "interaction" &&
+				hydrated.operations[0].data.uid === uid,
 		),
 	).toBe(true);
 	expect(hydrated.operations[1]).toMatchObject({
@@ -73,9 +74,9 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 			expectedRevision: discovery.revision,
 			item: {
 				...config.items.puppy!,
-				merge: [
-					config.items.puppy!.merge![1]!,
-					config.items.puppy!.merge![0]!,
+				interactions: [
+					config.items.puppy!.interactions![1]!,
+					config.items.puppy!.interactions![0]!,
 				],
 			},
 		}),
@@ -87,7 +88,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 				arguments: {
 					...pinned,
 					operationIds: [
-						mergeId,
+						interactionId,
 					],
 				},
 			})

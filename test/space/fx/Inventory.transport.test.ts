@@ -7,17 +7,17 @@ import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
 	enterInventoryFx,
-	mergeInventoryItemsFx,
+	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
 describe("Inventory transport", () => {
-	it("sends merged items into a room that an outcome created first", () => {
+	it("sends interacted items into a room that an outcome created first", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const entered = yield* enterInventoryFx("first");
-				yield* mergeInventoryItemsFx("cargo", "first");
+				yield* applyReceiveInventoryItemsFx("cargo", "first");
 				return {
 					entered,
 					transported: yield* readRuntimeFx(),
@@ -47,15 +47,15 @@ describe("Inventory transport", () => {
 		});
 	});
 
-	it("keeps transport separate when the merge references another template", () => {
+	it("keeps transport separate when the interaction references another template", () => {
 		const config = inventoryTestConfigFn();
 		config.spaces!.push({
 			...structuredClone(config.spaces![0]!),
 			uid: "hidden-room",
 		});
-		const merge = config.items.warehouse!.merge![0]!;
+		const interaction = config.items.warehouse!.interactions![0]!;
 		const line = config.items.warehouse!.lines.find(
-			({ uid }) => uid === merge.dragged?.[0].lineUid,
+			({ uid }) => uid === interaction.dragged?.[0].lineUid,
 		);
 		const drop = line?.outcome?.[0].roll[0].outcome[0];
 		if (drop?.type !== "item") throw new Error("Expected a Drop");
@@ -65,12 +65,12 @@ describe("Inventory transport", () => {
 				type: "inventory",
 			})(destination)
 		)
-			throw new Error("Expected an Inventory merge destination");
+			throw new Error("Expected an Inventory interaction destination");
 		destination.spaceUid = "hidden-room";
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const entered = yield* enterInventoryFx("first");
-				yield* mergeInventoryItemsFx("cargo", "first");
+				yield* applyReceiveInventoryItemsFx("cargo", "first");
 				return {
 					entered,
 					transported: yield* readRuntimeFx(),
@@ -111,7 +111,7 @@ describe("Inventory transport", () => {
 		config.spaces![0]!.board[0]!.y = 1;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* mergeInventoryItemsFx("cargo", "first");
+				yield* applyReceiveInventoryItemsFx("cargo", "first");
 				const transported = yield* readRuntimeFx();
 				const entered = yield* enterInventoryFx("first");
 				return {
@@ -159,7 +159,9 @@ describe("Inventory transport", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const before = yield* (yield* CommittedTransitionsFx).read;
-				const attempt = yield* mergeInventoryItemsFx("cargo", "first").pipe(Effect.result);
+				const attempt = yield* applyReceiveInventoryItemsFx("cargo", "first").pipe(
+					Effect.result,
+				);
 				return {
 					before,
 					attempt,
@@ -200,7 +202,7 @@ describe("Inventory transport", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const before = yield* enterInventoryFx("first");
-				yield* mergeInventoryItemsFx("upgrade", "first");
+				yield* applyReceiveInventoryItemsFx("upgrade", "first");
 				const retired = yield* readRuntimeFx();
 				const successor = retired.items.find(({ item }) => item.uid === "warehouse");
 				if (successor === undefined) throw new Error("Expected fresh upgraded owner.");

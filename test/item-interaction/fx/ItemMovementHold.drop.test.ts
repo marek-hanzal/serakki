@@ -8,14 +8,14 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { locationFn, configFn, acquireFx } from "./ItemMovementHold.test/fixture";
 
 describe("held item drop", () => {
 	it.each([
 		"move",
 		"swap",
-		"merge",
+		"interaction",
 	] as const)("releases the hold in the successful %s drop candidate", (kind) => {
 		Effect.runSync(
 			Effect.gen(function* () {
@@ -29,7 +29,7 @@ describe("held item drop", () => {
 						? null
 						: yield* spawnItemFx({
 								id: "receiver",
-								itemUid: kind === "merge" ? "target" : "blocker",
+								itemUid: kind === "interaction" ? "target" : "blocker",
 								location: locationFn(3),
 							});
 				const hold = yield* acquireFx(source.id, 0);
@@ -68,11 +68,11 @@ describe("held item drop", () => {
 	});
 
 	it("releases before a use-drop's nested Move runs", () => {
-		const config = createMergeTestConfig({
+		const config = createInteractionTestConfig({
 			lines: [
 				{
-					uid: "merge-line:50c5ff215b8b77397c186fc3:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -108,16 +108,16 @@ describe("held item drop", () => {
 				height: 1,
 			},
 			rule: {
-				uid: "merge:50c5ff215b8b77397c186fc3",
-				on: "dragged" as const,
+				uid: "interaction:50c5ff215b8b77397c186fc3",
+				on: "apply" as const,
 				first: "target",
-				target: {
+				selector: {
 					type: "item",
 					itemUid: "target",
 				},
 				dragged: [
 					{
-						lineUid: "merge-line:50c5ff215b8b77397c186fc3:dragged",
+						lineUid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
 						weight: 1,
 					},
 				],

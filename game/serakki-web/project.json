@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793495197902,
+	"revision": 1793577461108,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1129,12 +1129,12 @@
 					"scale": 1,
 					"materialUid": "816fa266-2fcd-4ce1-aa1b-011337691a88"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "ebed1785928848f4e3df7f61",
-						"on": "dragged",
+						"on": "apply",
 						"first": "target",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "ft14zypl6q6f7j8knx9hdwel"
 						},
@@ -1153,9 +1153,9 @@
 					},
 					{
 						"uid": "7a9500cfa1840945c8dd5d97",
-						"on": "dragged",
+						"on": "apply",
 						"first": "target",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
 						},
@@ -1204,7 +1204,7 @@
 					},
 					{
 						"uid": "94953c4c5520e64e41ecadbc",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -1248,7 +1248,7 @@
 					},
 					{
 						"uid": "fd7291bcd78113b2fbf5cbb4",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -1382,12 +1382,12 @@
 					"scale": 1,
 					"materialUid": "10623064-127d-478a-a3d8-a281fbc3627c"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "643edbe7a71881b2946a84e9",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "trimmed-dirty-brush"
 						},
@@ -1434,7 +1434,7 @@
 					},
 					{
 						"uid": "bc08931af72d40d35e75a62d",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "69ad4552d3e947465f4dab01",
 						"disable": "faadfa010577f62cd4f049c3",
 						"input": [],
@@ -1911,12 +1911,12 @@
 					"scale": 1,
 					"materialUid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "86734feaea2a018197a59e08",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
 						},
@@ -1963,7 +1963,7 @@
 					},
 					{
 						"uid": "9538c614e75f88f57c24b61f",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "49eb524ca6ea7960d388e326",
 						"disable": "0f78c837480a73bcafbdd431",
 						"input": [],
@@ -2420,12 +2420,12 @@
 					"scale": 1,
 					"materialUid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "9035ac9c301e67db7b351ff4",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "wcvyartk4ovnb7jnle6mr76h"
 						},
@@ -2472,7 +2472,7 @@
 					},
 					{
 						"uid": "bfb9a4de62de8d12b3ff908d",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "f135c7aad1ff61ec8afacf2d",
 						"disable": "99d36e46bce1d71fbf387bfd",
 						"input": [],
@@ -2934,12 +2934,12 @@
 					"scale": 1,
 					"materialUid": "96fbfb05-b7d2-4f7c-889a-822a8b603383"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "3a91dbfc69dc1cea9aa9248c",
-						"on": "dragged",
+						"on": "apply",
 						"first": "target",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
 						},
@@ -2988,7 +2988,7 @@
 					},
 					{
 						"uid": "a96e82d2df1ecacc92249782",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "1e5f575d8640f8661e920a67",
 						"disable": "c938c661e671e33f984a9db2",
 						"input": [],
@@ -3074,12 +3074,12 @@
 					"scale": 1,
 					"materialUid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "420d0922a442c79d539dd60c",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "bkfdzuejije3s3w2zebli81g"
 						},
@@ -3126,7 +3126,7 @@
 					},
 					{
 						"uid": "8a19e25b6e7bd56e489c98fd",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3267,12 +3267,12 @@
 					"scale": 1,
 					"materialUid": "55e97199-6247-42ef-8aad-2fa410b73c5c"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "5cffb6dd1cc8463d6b7759de",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "embers"
 						},
@@ -3319,7 +3319,7 @@
 					},
 					{
 						"uid": "bd1afc1ac81d9b8f8bef51b5",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -3472,17 +3472,20 @@
 					"scale": 1,
 					"materialUid": "1da40bdb-4451-498e-b670-9e0710e94f37"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "de96b5b20dc2d0f9675775e8",
-						"on": "received",
+						"on": "receive",
 						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "b8e17a230daff652da5d62ee",
 								"weight": 1
 							}
-						]
+						],
+						"selector": {
+							"type": "any"
+						}
 					}
 				],
 				"lines": [
@@ -3538,7 +3541,7 @@
 												"destination": {
 													"type": "inventory",
 													"spaceUid": "y6343qj3uogoyw7kv2ll45j8",
-													"owner": "merge-target"
+													"owner": "interaction-target"
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
@@ -3813,12 +3816,12 @@
 					"scale": 1,
 					"materialUid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "9be5ecca569134475feac481",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "ow8akld4d75sswi5wgkbcl25"
 						},
@@ -3865,7 +3868,7 @@
 					},
 					{
 						"uid": "3dc3289e1df36b0e2ab90630",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "61ce3f38304a15a190a7bfac",
 						"disable": "5946196b2a8d430a90f8ba1e",
 						"input": [],
@@ -3951,12 +3954,12 @@
 					"scale": 1,
 					"materialUid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "b9b2b75c7850cda8d0d0ab68",
-						"on": "dragged",
+						"on": "apply",
 						"first": "target",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "lypnthu2englrpiffxrq97zw"
 						},
@@ -4005,7 +4008,7 @@
 					},
 					{
 						"uid": "4c7c06cb3f2312f4d088f685",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "6ec0bc81689bcef79a832711",
 						"disable": "60d8ad5142aff2ddae3ef437",
 						"input": [],
@@ -4091,12 +4094,12 @@
 					"scale": 1,
 					"materialUid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "e34e71d156fa4e7a8015bbcf",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "iz7ee22yfrvuv7r4eaay4p6r"
 						},
@@ -4143,7 +4146,7 @@
 					},
 					{
 						"uid": "3807902f3466bd1ef72886cc",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "20081e059087a2e6a2673941",
 						"disable": "28d9a89be210cebc7bc08229",
 						"input": [],
@@ -4229,17 +4232,20 @@
 					"scale": 1,
 					"materialUid": "628e4418-fbd2-4b67-b144-f42278181464"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "e5e5da8e9de60a518e3e97ae",
-						"on": "received",
+						"on": "receive",
 						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "7e6526b1fd99fe01d33f78fb",
 								"weight": 1
 							}
-						]
+						],
+						"selector": {
+							"type": "any"
+						}
 					}
 				],
 				"lines": [
@@ -4295,7 +4301,7 @@
 												"destination": {
 													"type": "inventory",
 													"spaceUid": "ng1z600etliyugp5d98dfioq",
-													"owner": "merge-target"
+													"owner": "interaction-target"
 												},
 												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
@@ -4382,17 +4388,20 @@
 					"scale": 1,
 					"materialUid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "9d042fede838e84b636ef81a",
-						"on": "received",
+						"on": "receive",
 						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "2eb1fe74ed042caaedf42cec",
 								"weight": 1
 							}
-						]
+						],
+						"selector": {
+							"type": "any"
+						}
 					}
 				],
 				"lines": [
@@ -4534,12 +4543,12 @@
 					"scale": 1,
 					"materialUid": "5ec333ad-e86f-42f1-a039-4c091aed7776"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "b59a0946c8205d8beb37aae0",
-						"on": "dragged",
+						"on": "apply",
 						"first": "target",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "kmptk68shmkkgcm0f05jblls"
 						},
@@ -4588,7 +4597,7 @@
 					},
 					{
 						"uid": "16d530a0f6a76ee2de39c6b5",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "80a860f8da94eeb0e442f1e8",
 						"disable": "113f26e6701502b7b5437f9e",
 						"input": [],
@@ -4691,12 +4700,12 @@
 					"scale": 1,
 					"materialUid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "d07e55573f33f681d14be09e",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "prcez577by3m5hi6u4v7pe4m"
 						},
@@ -4743,7 +4752,7 @@
 					},
 					{
 						"uid": "9818c2a663b881025e59adb3",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -4883,12 +4892,12 @@
 					"scale": 1,
 					"materialUid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "823164b562b8a05e9cc9be3f",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "zoc0wtgn18a9cvfeky41caz0"
 						},
@@ -4935,7 +4944,7 @@
 					},
 					{
 						"uid": "be52622409be2eaf502a0731",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "b9a9fd7bf9bdbdab091ae9eb",
 						"disable": "05026a4061745b2419fc87ed",
 						"input": [],
@@ -5387,12 +5396,12 @@
 					"scale": 1,
 					"materialUid": "75c6a196-c2de-48a2-909f-31ec0ee651d6"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "42e38b3f6c018aa7af881225",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
 						},
@@ -5439,7 +5448,7 @@
 					},
 					{
 						"uid": "1df2ce5e25b46a2cdb8c05a2",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "8667387b462a19e6cfa51d47",
 						"disable": "b09f626d95902c2544de39bb",
 						"input": [],
@@ -5856,12 +5865,12 @@
 					"scale": 1,
 					"materialUid": "84365088-ad47-4b23-ad87-2ded99fc4738"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "f4e63514011881ddc61b53d0",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "qbv2klas87hu7auweh5evbf9"
 						},
@@ -5908,7 +5917,7 @@
 					},
 					{
 						"uid": "aac95d83b7948eecfd8a1e98",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "e21994e8c0f63fb86ab781f7",
 						"disable": "1f31624ae24bf7c405fdd466",
 						"input": [],
@@ -6010,12 +6019,12 @@
 					"scale": 1,
 					"materialUid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "c4c3740de75a516687a99366",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "burning-campfire"
 						},
@@ -6062,7 +6071,7 @@
 					},
 					{
 						"uid": "8855ceb48172d1ce8672fc64",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -6306,12 +6315,12 @@
 					"scale": 1,
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "fd882948f9d7c1d8f999ed51",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "fawn"
 						},
@@ -6358,7 +6367,7 @@
 					},
 					{
 						"uid": "a2466ac84d6e483d3c04e2e3",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "7b2d046b46116144940aafd6",
 						"disable": "a17301b66a28b6337e348230",
 						"input": [],
@@ -6444,12 +6453,12 @@
 					"scale": 1,
 					"materialUid": "2a71eee6-5865-4743-b0b3-780f83c47f21"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "a32c878299e53d73acad509b",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
 						},
@@ -6468,9 +6477,9 @@
 					},
 					{
 						"uid": "e8d314346fe7f2491c1a09ab",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "cmuyqd2cceboajekqutu9t2c"
 						},
@@ -6553,7 +6562,7 @@
 					},
 					{
 						"uid": "cf3c769b33edc675c3d5cbb7",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -6580,7 +6589,7 @@
 					},
 					{
 						"uid": "b392af9b85a911331dd2f1a0",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -6717,12 +6726,12 @@
 					"scale": 1,
 					"materialUid": "f8699b81-2ee6-4783-b383-23ccfe16365e"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "f5f00bda8a838cc338e3952f",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "qo5hsoqmfmud38gjgqnproro"
 						},
@@ -6769,7 +6778,7 @@
 					},
 					{
 						"uid": "bf9062f34ee7cb168378dda5",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "79735bb33ab945164582d94e",
 						"disable": "d3a82a34b73e629393062b9c",
 						"input": [],
@@ -7125,12 +7134,12 @@
 					"scale": 1,
 					"materialUid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "a0887e6343ead02b189edc39",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
 						},
@@ -7177,7 +7186,7 @@
 					},
 					{
 						"uid": "ff0a069dbe9bbbd337f785f1",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -7268,12 +7277,12 @@
 					"scale": 1,
 					"materialUid": "6b08925c-4692-4aa6-b576-086d7f826be8"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "4b2a71e8cf4b445bf4cfdb21",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "dirty-brush"
 						},
@@ -7320,7 +7329,7 @@
 					},
 					{
 						"uid": "1d21c724c5100dfd96988d65",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -7787,12 +7796,12 @@
 					"scale": 1,
 					"materialUid": "5a00879b-74ed-492f-9b15-8070d8d7afec"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "c827b38932d9fc54f49957d6",
-						"on": "dragged",
+						"on": "apply",
 						"first": "target",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "x6eunzy161cvuvpfgzlyigku"
 						},
@@ -7841,7 +7850,7 @@
 					},
 					{
 						"uid": "520eaa4f27f48b3ab8a1b634",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "5ea9e16c27435e72e5059d1f",
 						"disable": "f7a608bf7e23089a127e0e91",
 						"input": [],
@@ -8081,12 +8090,12 @@
 					"scale": 1,
 					"materialUid": "a193835e-1d8a-4870-a426-99f2ff03034d"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "73e82299b73cb7db449ea51c",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "empty-well"
 						},
@@ -8133,7 +8142,7 @@
 					},
 					{
 						"uid": "932cfed374418fa05c3055f4",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -8672,12 +8681,12 @@
 					"scale": 1,
 					"materialUid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "2e439c9fb8afb6e5d06c479a",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
 						},
@@ -8696,9 +8705,9 @@
 					},
 					{
 						"uid": "0fc8712ffabff4a7f1d1bad1",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "ryajbc1rounp4t93arnnljo3"
 						},
@@ -8745,7 +8754,7 @@
 					},
 					{
 						"uid": "3b14ecb2f45ae6e4a1965194",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -8772,7 +8781,7 @@
 					},
 					{
 						"uid": "8c483e808284df221a3d8c5f",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -8893,12 +8902,12 @@
 						"radius": 2.5
 					}
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "c280601341ac958bb1d05c4a",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "toe7sz9rc0eetf2gn2x196zc"
 						},
@@ -8945,7 +8954,7 @@
 					},
 					{
 						"uid": "42aa1e772de372c924db4c1e",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "8aac57e4de8cbcef7b0f0e7a",
 						"disable": "47124926fd9a3965b5d3a01a",
 						"input": [],
@@ -9048,12 +9057,12 @@
 					"scale": 1,
 					"materialUid": "b68a994c-4b30-4d45-84b1-f6a486b30df0"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "104ec783385cd7d9e8d0785b",
-						"on": "dragged",
+						"on": "apply",
 						"first": "target",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "n31j5lvwmiwct63x5ce2c54n"
 						},
@@ -9102,7 +9111,7 @@
 					},
 					{
 						"uid": "cd70f78a7e7f60d76955d1ef",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "ba9e19c41b6d01d030874f3c",
 						"disable": "04e9a01847afcdeee34d08a7",
 						"input": [],
@@ -9188,12 +9197,12 @@
 					"scale": 1,
 					"materialUid": "55e97199-6247-42ef-8aad-2fa410b73c5c"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "47f389970594480a43e146d9",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
 						},
@@ -9240,7 +9249,7 @@
 					},
 					{
 						"uid": "426d2d1066138e78d3cfb0b6",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "3679484911f3cc40700e11a3",
 						"disable": "071c9931bf4e498b21eaeae3",
 						"input": [],
@@ -9509,12 +9518,12 @@
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "790e620a04c325fced371445",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "tmh5e9x414mts48wb9xbt29u"
 						},
@@ -9533,9 +9542,9 @@
 					},
 					{
 						"uid": "bec641901c752e0c2771c157",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "vv8x88ahiux2uq0mvkhd1chz"
 						},
@@ -9582,7 +9591,7 @@
 					},
 					{
 						"uid": "39a937fef0950d9f03330cf9",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "3baeb50df13cb4f550f965bd",
 						"disable": "351ccfa9e40f51423bf7a4bc",
 						"input": [],
@@ -9609,7 +9618,7 @@
 					},
 					{
 						"uid": "a3a5b6b17095b4a7a6b80005",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "3baeb50df13cb4f550f965bd",
 						"disable": "351ccfa9e40f51423bf7a4bc",
 						"input": [],
@@ -9844,12 +9853,12 @@
 					"scale": 1,
 					"materialUid": "e679bab3-e537-4d50-9981-c4d3a5d5c017"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "348bb36b8eb15b1d4b643f1b",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "aegjbjttr0h2gylp6l52lowu"
 						},
@@ -9896,7 +9905,7 @@
 					},
 					{
 						"uid": "72a8a6a031a3ee3aaabf0f0c",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "63ad427bacbed07a92d12895",
 						"disable": "4bc66346a3e68fc5b37b3f52",
 						"input": [],
@@ -10159,12 +10168,12 @@
 					"scale": 1,
 					"materialUid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "5782c3deea485851b6496e11",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
 						},
@@ -10211,7 +10220,7 @@
 					},
 					{
 						"uid": "243b71f4ebaccf1ada851938",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "7de0b016edae826fccce238f",
 						"disable": "7d4ec5a32c51053beffb7b6d",
 						"input": [],
@@ -10296,12 +10305,12 @@
 					"scale": 1,
 					"materialUid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "011442bf9d76f9a4729a3133",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "rhgop3z9we0xkflhclq9jmig"
 						},
@@ -10348,7 +10357,7 @@
 					},
 					{
 						"uid": "f42a567d24a5e7b09b79ece9",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -10611,12 +10620,12 @@
 					"scale": 1,
 					"materialUid": "060a267f-7e60-4800-abec-af7cd42dbad3"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "92bc85685b246d53839b363e",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
 						},
@@ -10663,7 +10672,7 @@
 					},
 					{
 						"uid": "bb755fa100b4fbd47f50708a",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -11045,12 +11054,12 @@
 					"scale": 1,
 					"materialUid": "2d0ead49-8d7d-4385-9885-964287da5838"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "f75965cb9ce21cfa1a6d4bbe",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "g18kbci7lcixpzoe42rmczxf"
 						},
@@ -11097,7 +11106,7 @@
 					},
 					{
 						"uid": "32df029a831a6d0cb8fb8ff3",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "e183a968e6145005c31f7626",
 						"disable": "f19fcce2fcf2c0f62e69672c",
 						"input": [],
@@ -11230,12 +11239,12 @@
 					"scale": 0.9,
 					"materialUid": "6f56ea81-920d-4253-a357-f0b932d34650"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "7a49819528e32a397ba985d1",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "hcv9m0kr675npgyrtoi71yl0"
 						},
@@ -11282,7 +11291,7 @@
 					},
 					{
 						"uid": "85ea3d1959baa43b0fe3bc18",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "57e5017718eb3614fb9e09a4",
 						"disable": "35612f76ac10e3ba325ae21b",
 						"input": [],
@@ -11576,12 +11585,12 @@
 					"scale": 0.9,
 					"materialUid": "6f56ea81-920d-4253-a357-f0b932d34650"
 				},
-				"merge": [
+				"interactions": [
 					{
 						"uid": "e3848590ed2191eec1fedf15",
-						"on": "dragged",
+						"on": "apply",
 						"first": "dragged",
-						"target": {
+						"selector": {
 							"type": "item",
 							"itemUid": "p33k2uyh7x18nnc9z876ofys"
 						},
@@ -11628,7 +11637,7 @@
 					},
 					{
 						"uid": "13bfb99eab3837a770992330",
-						"title": "Merge target result",
+						"title": "Apply/Receive target result",
 						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
 						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
 						"input": [],
@@ -12894,7 +12903,7 @@
 	],
 	"notes": {
 		"memory--o221ba08tb-49": {
-			"content": "# Jáchymov — záměr prototypu\n\nHlavní landing Board a počáteční scéna browser Studia v jediném projektu Serakki Web. Původní Ghost Inn a ostatní ukázky zůstávají jako samostatné Spaces. Jeden Board: nález stříbra → Štěpán Šlik založí Joachimsthal → město otevře doly → stavba mincovny → tolar → loď a obchod → dolar. Pouze současné merge, Lines, Rules, Lifetime a Spaces, bez změny enginu.\n\nDřevo, kámen a ruda jsou obnovitelné, volné zásoby mají limity 3 / 2 / 2. Šlik přichází jednou. Získání dolaru atomicky přestaví současnou instanci Jáchymova podle koncové definice Space: modernější Jáchymov, původní tolar, bankovka a připomínky celé cesty. Staré identity, materiál a práce se zahodí; další výroba je vypnutá.",
+			"content": "# Jáchymov — záměr prototypu\n\nHlavní landing Board a počáteční scéna browser Studia v jediném projektu Serakki Web. Původní Ghost Inn a ostatní ukázky zůstávají jako samostatné Spaces. Jeden Board: nález stříbra → Štěpán Šlik založí Joachimsthal → město otevře doly → stavba mincovny → tolar → loď a obchod → dolar. Pouze současné Apply/Receive, Lines, Rules, Lifetime a Spaces, bez změny enginu.\n\nDřevo, kámen a ruda jsou obnovitelné, volné zásoby mají limity 3 / 2 / 2. Šlik přichází jednou. Získání dolaru atomicky přestaví současnou instanci Jáchymova podle koncové definice Space: modernější Jáchymov, původní tolar, bankovka a připomínky celé cesty. Staré identity, materiál a práce se zahodí; další výroba je vypnutá.",
 			"itemUids": [],
 			"resourceUids": [],
 			"createdAtMs": 1793052145167,
@@ -12908,7 +12917,7 @@
 			"updatedAtMs": 1793053093950
 		},
 		"memory--o221ba08tb-52": {
-			"content": "# Ověření prototypu\n\nNativní Studio, vlastní port 32419 a oddělená data .out/jachymov/native. Engine sestaven z b1f7babbf. Přes MCP prošel celý řetězec od čistého startu do dolaru, opačný směr merge bez spotřeby, jednorázový nález a limity zásob. Ověřeno i zrušení skutečně běžícího tavení: spotřebovaná ruda se nevrátí, důl dodá novou a další pokus normálně uspěje. Nezávislá strukturální revize nenašla P1/P2 ani softlock.\n\nNejde o napojení na landing, produkční publikaci ani ověření finální landing kompozice. Notes jsou pouze pro Studio a do Build se nepřibalují.",
+			"content": "# Ověření prototypu\n\nNativní Studio, vlastní port 32419 a oddělená data .out/jachymov/native. Engine sestaven z b1f7babbf. Přes MCP prošel celý řetězec od čistého startu do dolaru, opačný směr Apply/Receive bez spotřeby, jednorázový nález a limity zásob. Ověřeno i zrušení skutečně běžícího tavení: spotřebovaná ruda se nevrátí, důl dodá novou a další pokus normálně uspěje. Nezávislá strukturální revize nenašla P1/P2 ani softlock.\n\nNejde o napojení na landing, produkční publikaci ani ověření finální landing kompozice. Notes jsou pouze pro Studio a do Build se nepřibalují.",
 			"itemUids": [],
 			"resourceUids": [],
 			"createdAtMs": 1793052208780,

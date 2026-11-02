@@ -10,7 +10,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
-	mergeInventoryItemsFx,
+	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -246,24 +246,24 @@ it("removing a container releases its passive input but destroys the room after 
 		show: "condition:always",
 		hide: "condition:never",
 	});
-	config.items.upgrade!.merge = [
+	config.items.upgrade!.interactions = [
 		{
-			uid: "merge:06388f2c16350ac2ea534baf",
-			on: "dragged" as const,
+			uid: "interaction:06388f2c16350ac2ea534baf",
+			on: "apply" as const,
 			first: "dragged",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: "warehouse",
 			},
 			dragged: [
 				{
-					lineUid: "merge-line:06388f2c16350ac2ea534baf:dragged",
+					lineUid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
 					weight: 1,
 				},
 			],
 			receiver: [
 				{
-					lineUid: "merge-line:06388f2c16350ac2ea534baf:target",
+					lineUid: "interaction-line:06388f2c16350ac2ea534baf:target",
 					weight: 1,
 				},
 			],
@@ -271,8 +271,8 @@ it("removing a container releases its passive input but destroys the room after 
 	];
 	config.items.upgrade!.lines.push(
 		{
-			uid: "merge-line:06388f2c16350ac2ea534baf:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:06388f2c16350ac2ea534baf:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -297,8 +297,8 @@ it("removing a container releases its passive input but destroys the room after 
 			],
 		},
 		{
-			uid: "merge-line:06388f2c16350ac2ea534baf:target",
-			title: "target Merge",
+			uid: "interaction-line:06388f2c16350ac2ea534baf:target",
+			title: "target Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -380,7 +380,7 @@ it("removing a container releases its passive input but destroys the room after 
 	);
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* mergeInventoryItemsFx("tool", "first");
+			yield* applyReceiveInventoryItemsFx("tool", "first");
 			return yield* readRuntimeFx();
 		}).pipe(
 			useGameFx({

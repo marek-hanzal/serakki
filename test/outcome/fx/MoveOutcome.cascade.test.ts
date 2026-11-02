@@ -9,7 +9,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
 
 it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and admits later work with a fresh budget", async () => {
 	const result = await Effect.runPromise(
@@ -57,19 +57,21 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 		),
 	);
 	// The contract is a total allowance, not a wall-time timeout or a live-item cap.
-	expect(result.first.events.filter((event) => event.type === "item:merged")).toHaveLength(128);
+	expect(result.first.events.filter((event) => event.type === "item:interacted")).toHaveLength(
+		128,
+	);
 	expect(result.first.runtime.items).toHaveLength(2);
 	expect(result.first.runtime.currentSpace).toBe(
 		readSpaceInstanceIdFn({
 			spaceUid: "room-7",
 		}),
 	);
-	expect(result.first.runtime.items.find((item) => item.id === "moving")?.mergeSequence).toBe(
-		128,
-	);
-	expect(result.second.runtime.items.find((item) => item.id === "moving")?.mergeSequence).toBe(
-		256,
-	);
+	expect(
+		result.first.runtime.items.find((item) => item.id === "moving")?.interactionSequence,
+	).toBe(128);
+	expect(
+		result.second.runtime.items.find((item) => item.id === "moving")?.interactionSequence,
+	).toBe(256);
 	expect(result.second.runtime.jobs).toEqual([]);
 	expect(result.second.runtime.jobQueue).toEqual([]);
 });
@@ -92,7 +94,7 @@ it("shares one allowance across sibling nested Moves instead of bounding only re
 			Effect.timeout(5000),
 		),
 	);
-	expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(128);
+	expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(128);
 	expect(result.runtime.currentSpace).toBe(
 		readSpaceInstanceIdFn({
 			spaceUid: "room-7",
@@ -113,7 +115,7 @@ it("retains the identity-pair guard for ordinary repeated contact", () => {
 			}),
 		),
 	);
-	expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(1);
+	expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(1);
 });
 
 it("rolls back a rejected cascade and restores its invocation-local allowance for retry", async () => {
@@ -156,9 +158,9 @@ it("rolls back a rejected cascade and restores its invocation-local allowance fo
 			_tag: "PlacementUnavailableError",
 		},
 	});
-	expect(result.after.runtime.items.find((item) => item.id === "moving")?.mergeSequence).toBe(
-		128,
-	);
+	expect(
+		result.after.runtime.items.find((item) => item.id === "moving")?.interactionSequence,
+	).toBe(128);
 });
 
 it("discards a cancelled draft and its partially consumed allowance without leaking either to the next command", async () => {
@@ -167,12 +169,12 @@ it("discards a cancelled draft and its partially consumed allowance without leak
 			yield* setupFx;
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
-			const merge = yield* MergeRuntimeFx;
+			const interaction = yield* InteractionRuntimeFx;
 			const entered = yield* Deferred.make<void>();
 			const resume = yield* Deferred.make<void>();
 			let attempts = 0;
 			const blocked = yield* applyFx().pipe(
-				Effect.provideService(MergeRuntimeFx, {
+				Effect.provideService(InteractionRuntimeFx, {
 					applyFx: (props) =>
 						Effect.gen(function* () {
 							attempts += 1;
@@ -180,7 +182,7 @@ it("discards a cancelled draft and its partially consumed allowance without leak
 								yield* Deferred.succeed(entered, undefined);
 								yield* Deferred.await(resume);
 							}
-							return yield* merge.applyFx(props);
+							return yield* interaction.applyFx(props);
 						}),
 				}),
 				Effect.forkChild,
@@ -199,5 +201,7 @@ it("discards a cancelled draft and its partially consumed allowance without leak
 			Effect.timeout(5000),
 		),
 	);
-	expect(result.runtime.items.find((item) => item.id === "moving")?.mergeSequence).toBe(128);
+	expect(result.runtime.items.find((item) => item.id === "moving")?.interactionSequence).toBe(
+		128,
+	);
 });

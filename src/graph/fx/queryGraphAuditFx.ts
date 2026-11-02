@@ -16,7 +16,7 @@ const staticMatchFn = (
 	const reason = match(audit)
 		.with("dangling", () =>
 			!item.connected && countFn("behavior") === 0
-				? "No authored relationship or configured input, output or merge interaction."
+				? "No authored relationship or configured input, output or interaction interaction."
 				: undefined,
 		)
 		.with("no-producer", () =>
@@ -26,12 +26,12 @@ const staticMatchFn = (
 		)
 		.with("no-usage", () =>
 			countFn("usage") === 0
-				? "No authored material input or merge source/target participation."
+				? "No authored material input or interaction source/target participation."
 				: undefined,
 		)
 		.with("no-behavior", () =>
 			countFn("behavior") === 0
-				? "No owned operation has configured inputs, production outputs, Move outcomes or a merge interaction."
+				? "No owned operation has configured inputs, production outputs, Move outcomes or a interaction interaction."
 				: undefined,
 		)
 		.with("source-only", () =>

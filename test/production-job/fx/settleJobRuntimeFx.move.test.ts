@@ -71,7 +71,7 @@ it("destroys reservations and their nested rooms rather than rescuing them after
 });
 it("returns reservations across Spaces to a surviving owner while Item outcomes keep their captured origin", () => {
 	const current = structuredClone(config);
-	delete current.items.portal.merge![0].receiver;
+	delete current.items.portal.interactions![0].receiver;
 	current.items.walker.lines[0].outcome = tableFn([
 		{
 			type: "move",

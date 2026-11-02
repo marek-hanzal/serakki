@@ -102,7 +102,7 @@
 		"vitest": "5.0.5"
 	},
 	"main": "./.out/desktop/build/main/index.js",
-	"description": "Offline deterministic merge and production game.",
+	"description": "Offline deterministic economy and production game.",
 	"desktopName": "dev.serakki.game.desktop",
 	"author": "Marek Hanzal",
 	"engines": {

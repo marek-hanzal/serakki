@@ -23,39 +23,39 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				uid: "puppy",
 				title: "Beagle Puppy",
 				description: "PRIVATE_ITEM_DOCUMENT",
-				merge: [
+				interactions: [
 					{
-						uid: "merge:e8896fdb1d309f0310c18d43",
-						on: "dragged" as const,
+						uid: "interaction:e8896fdb1d309f0310c18d43",
+						on: "apply" as const,
 						first: "dragged",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "fawn",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:e8896fdb1d309f0310c18d43:dragged",
+								lineUid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:e8896fdb1d309f0310c18d43:target",
+								lineUid: "interaction-line:e8896fdb1d309f0310c18d43:target",
 								weight: 1,
 							},
 						],
 					},
 					{
-						uid: "merge:c6f9e7c6530937203d10bac3",
-						on: "dragged" as const,
+						uid: "interaction:c6f9e7c6530937203d10bac3",
+						on: "apply" as const,
 						first: "target",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "paired",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:c6f9e7c6530937203d10bac3:dragged",
+								lineUid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
 								weight: 1,
 							},
 						],
@@ -88,8 +88,8 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 					],
 					{
-						uid: "merge-line:e8896fdb1d309f0310c18d43:target",
-						title: "target Merge",
+						uid: "interaction-line:e8896fdb1d309f0310c18d43:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -115,8 +115,8 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						],
 					},
 					{
-						uid: "merge-line:e8896fdb1d309f0310c18d43:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:e8896fdb1d309f0310c18d43:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -141,8 +141,8 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						],
 					},
 					{
-						uid: "merge-line:c6f9e7c6530937203d10bac3:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:c6f9e7c6530937203d10bac3:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -188,24 +188,24 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				...base.items.water,
 				uid: "fawn",
 				title: "Fawn",
-				merge: [
+				interactions: [
 					{
-						uid: "merge:205d72f83b98f9f5ba712be4",
-						on: "dragged" as const,
+						uid: "interaction:205d72f83b98f9f5ba712be4",
+						on: "apply" as const,
 						first: "target",
-						target: {
+						selector: {
 							type: "item",
 							itemUid: "puppy",
 						},
 						dragged: [
 							{
-								lineUid: "merge-line:205d72f83b98f9f5ba712be4:dragged",
+								lineUid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:205d72f83b98f9f5ba712be4:target",
+								lineUid: "interaction-line:205d72f83b98f9f5ba712be4:target",
 								weight: 1,
 							},
 						],
@@ -213,8 +213,8 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				],
 				lines: [
 					{
-						uid: "merge-line:205d72f83b98f9f5ba712be4:target",
-						title: "target Merge",
+						uid: "interaction-line:205d72f83b98f9f5ba712be4:target",
+						title: "target Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],
@@ -240,8 +240,8 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						],
 					},
 					{
-						uid: "merge-line:205d72f83b98f9f5ba712be4:dragged",
-						title: "dragged Merge",
+						uid: "interaction-line:205d72f83b98f9f5ba712be4:dragged",
+						title: "dragged Apply/Receive",
 						enable: "condition:always",
 						disable: "condition:never",
 						input: [],

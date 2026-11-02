@@ -20,9 +20,9 @@ export const readDropDestinationLabelFn = (
 		.with(
 			{
 				type: "inventory",
-				owner: "merge-target",
+				owner: "interaction-target",
 			},
-			() => `${label} · Merge Target Item`,
+			() => `${label} · Target Item`,
 		)
 		.otherwise(() => label);
 };

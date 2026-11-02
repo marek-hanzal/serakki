@@ -248,7 +248,7 @@ describe("job completion removal", () => {
 				},
 				{
 					id: "runtime:buffered-material",
-					mergeSequence: 7,
+					interactionSequence: 7,
 					itemUid: "item:material",
 					location: {
 						scope: "input",
@@ -305,7 +305,7 @@ describe("job completion removal", () => {
 		});
 		expect(runtime.items.find((item) => item.id === "runtime:buffered-material")).toMatchObject(
 			{
-				mergeSequence: 7,
+				interactionSequence: 7,
 				location: {
 					scope: "board",
 					space: readSpaceInstanceIdFn({

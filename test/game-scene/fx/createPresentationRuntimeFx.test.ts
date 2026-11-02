@@ -134,7 +134,7 @@ describe("scene presentation requests", () => {
 
 	it("retargets artwork from the live blend and settles it on scene cancellation", () => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:merge");
+		const actor = scene.createActor("runtime:interaction");
 		const first = actor.currentVisual;
 		const replaceFn = () => {
 			const incoming = {

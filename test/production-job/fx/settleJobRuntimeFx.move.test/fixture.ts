@@ -155,8 +155,8 @@ export const config = GameConfigSchema.parse({
 		portal: itemFn("portal", {
 			lines: [
 				{
-					uid: "merge-line:69b7e306616b7af114d99da2:target",
-					title: "target Merge",
+					uid: "interaction-line:69b7e306616b7af114d99da2:target",
+					title: "target Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -170,8 +170,8 @@ export const config = GameConfigSchema.parse({
 					]),
 				},
 				{
-					uid: "merge-line:69b7e306616b7af114d99da2:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -202,20 +202,23 @@ export const config = GameConfigSchema.parse({
 					],
 				},
 			],
-			merge: [
+			interactions: [
 				{
-					uid: "merge:69b7e306616b7af114d99da2",
-					on: "received" as const,
+					uid: "interaction:69b7e306616b7af114d99da2",
+					on: "receive" as const,
+					selector: {
+						type: "any",
+					},
 					first: "dragged",
 					dragged: [
 						{
-							lineUid: "merge-line:69b7e306616b7af114d99da2:dragged",
+							lineUid: "interaction-line:69b7e306616b7af114d99da2:dragged",
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "merge-line:69b7e306616b7af114d99da2:target",
+							lineUid: "interaction-line:69b7e306616b7af114d99da2:target",
 							weight: 1,
 						},
 					],

@@ -103,7 +103,7 @@ it.each([
 		path: "items/$itemUid/form/$sectionId",
 		validateSearch: z.object({
 			resourceUid: z.string().optional(),
-			merge: z.number().optional(),
+			interactions: z.number().optional(),
 		}),
 		component: () => <span>{leafRoute.useParams().itemUid}</span>,
 	});
@@ -122,7 +122,7 @@ it.each([
 	};
 	const search = {
 		resourceUid: "artwork:water/blue ?#",
-		merge: 2,
+		interactions: 2,
 	};
 	await router.navigate({
 		to: leafRoute.fullPath,

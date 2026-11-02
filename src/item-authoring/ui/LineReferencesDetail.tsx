@@ -15,17 +15,17 @@ import { FactList } from "~/ui/ui/FactList";
 export const LineReferencesDetail = ({
 	item,
 	value,
-	mergeUse,
+	interactionUse,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly mergeUse?: Pick<
+	readonly interactionUse?: Pick<
 		Extract<
 			ItemLineUse,
 			{
-				type: "merge";
+				type: "interaction";
 			}
 		>,
-		"sourceUid" | "mergeBranch"
+		"sourceUid" | "interactionBranch"
 	>;
 	readonly value: readonly {
 		readonly lineUid: LineReferenceSchema.Type["lineUid"];
@@ -41,12 +41,12 @@ export const LineReferencesDetail = ({
 				...project.config.itemById.values(),
 			],
 			executionUid:
-				mergeUse === undefined
+				interactionUse === undefined
 					? undefined
 					: readItemLineUseUidFn({
-							type: "merge",
-							uid: mergeUse.sourceUid,
-							branch: mergeUse.mergeBranch,
+							type: "interaction",
+							uid: interactionUse.sourceUid,
+							branch: interactionUse.interactionBranch,
 							lineUid,
 						}),
 		});
@@ -101,12 +101,12 @@ export const LineReferencesDetail = ({
 							item={item}
 							line={line}
 							executionUid={
-								mergeUse === undefined
+								interactionUse === undefined
 									? undefined
 									: readItemLineUseUidFn({
-											type: "merge",
-											uid: mergeUse.sourceUid,
-											branch: mergeUse.mergeBranch,
+											type: "interaction",
+											uid: interactionUse.sourceUid,
+											branch: interactionUse.interactionBranch,
 											lineUid: line.uid,
 										})
 							}

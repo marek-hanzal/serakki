@@ -7,7 +7,7 @@
 | Action | What to try |
 | --- | --- |
 | Click an Item | Open its detail, or run its configured main action. |
-| Drag one Item onto another | Try a Merge. Direction matters: a key onto a lock can behave differently from a lock onto a key. |
+| Drag one Item onto another | Try an Apply / Receive. Direction matters: a key onto a lock can behave differently from a lock onto a key. |
 | Open Production | Choose a recipe and bring its ingredients into reach. |
 | Use a portal or container | Enter another Space or that container’s Inventory. |
 

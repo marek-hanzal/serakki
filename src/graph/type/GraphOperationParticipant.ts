@@ -3,5 +3,5 @@ export interface GraphOperationParticipant {
 	readonly operationId: string;
 	readonly nodeId: string;
 	readonly edgeId?: string;
-	readonly role: "owner" | "target" | "input" | "output" | "reference";
+	readonly role: "owner" | "source" | "target" | "input" | "output" | "reference";
 }

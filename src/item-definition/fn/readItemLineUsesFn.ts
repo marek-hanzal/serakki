@@ -98,31 +98,31 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 			});
 		}
 	}
-	for (const merge of item.merge ?? []) {
+	for (const interaction of item.interactions ?? []) {
 		for (const branch of [
 			"dragged",
 			"target",
 		] as const) {
 			for (const { lineUid, weight } of (branch === "dragged"
-				? merge.dragged
-				: merge.receiver) ?? []) {
+				? interaction.dragged
+				: interaction.receiver) ?? []) {
 				const line = item.lines.find(({ uid }) => uid === lineUid);
 				if (line === undefined) continue;
 				executions.push({
 					...line,
 					uid: readItemLineUseUidFn({
-						type: "merge",
-						uid: merge.uid,
+						type: "interaction",
+						uid: interaction.uid,
 						branch,
 						lineUid,
 					}),
 					lineUid,
 					weight,
-					type: "merge",
-					sourceUid: merge.uid,
-					trigger: "merge",
-					mergeOn: merge.on,
-					mergeBranch: branch,
+					type: "interaction",
+					sourceUid: interaction.uid,
+					trigger: "interaction",
+					interactionOn: interaction.on,
+					interactionBranch: branch,
 				});
 			}
 		}

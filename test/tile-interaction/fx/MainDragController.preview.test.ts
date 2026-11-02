@@ -35,7 +35,7 @@ describe("main drag controller: preview", () => {
 		const target = createItem("target", 1);
 		const reverse = createItem("reverse", 2);
 		const portal = createItem("portal", 3);
-		const definitionFn = (uid: string, merge: unknown) =>
+		const definitionFn = (uid: string, interaction: unknown) =>
 			ItemSchema.parse({
 				ui: "simple-production",
 				trigger: "open",
@@ -48,13 +48,13 @@ describe("main drag controller: preview", () => {
 					scale: 0.8,
 					materialUid: "artwork:test",
 				},
-				merge,
+				interactions: interaction,
 			});
 		const sourceRule = {
-			uid: "merge:source",
-			on: "dragged",
+			uid: "interaction:source",
+			on: "apply",
 			first: "dragged",
-			target: {
+			selector: {
 				type: "item",
 				itemUid: target.itemUid,
 			},
@@ -73,11 +73,15 @@ describe("main drag controller: preview", () => {
 					]),
 				],
 				[
+					target.itemUid,
+					definitionFn(target.itemUid, undefined),
+				],
+				[
 					reverse.itemUid,
 					definitionFn(reverse.itemUid, [
 						{
 							...sourceRule,
-							target: {
+							selector: {
 								type: "item",
 								itemUid: item.itemUid,
 							},
@@ -88,8 +92,11 @@ describe("main drag controller: preview", () => {
 					portal.itemUid,
 					definitionFn(portal.itemUid, [
 						{
-							uid: "merge:portal",
-							on: "received",
+							uid: "interaction:portal",
+							on: "receive",
+							selector: {
+								type: "any",
+							},
 							first: "dragged",
 						},
 					]),

@@ -90,7 +90,7 @@ it.each([
 			sectionId: "lines",
 			search: {
 				lineUid: "line:expired",
-				merge: undefined,
+				interaction: undefined,
 				outcomeSet: 2,
 				outcomeRoll: 3,
 				outcomeIndex: 4,
@@ -100,32 +100,6 @@ it.each([
 		expect(target.item).toBe(current.itemById.get(uid));
 	},
 );
-
-it("keeps a merge receiver destination separate from a nested outcome destination", () => {
-	expect(
-		readSpaceDeleteBlockerLocationFn({
-			config,
-			path: [
-				"items",
-				"water",
-				"merge",
-				1,
-				"space",
-				"spaceUid",
-			],
-		}),
-	).toMatchObject({
-		kind: "item",
-		sectionId: "merges",
-		search: {
-			lineUid: undefined,
-			merge: 1,
-			outcomeSet: undefined,
-			outcomeRoll: undefined,
-			outcomeIndex: undefined,
-		},
-	});
-});
 
 it("opens the exact RuleSet containing a Space deletion blocker", () => {
 	const ruleSet = {

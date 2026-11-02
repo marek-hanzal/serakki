@@ -46,8 +46,8 @@ const FormSections = [
 		shortcut: "l",
 	},
 	{
-		id: "merges",
-		label: "Merges",
+		id: "interactions",
+		label: "Apply / Receive",
 		shortcut: "m",
 	},
 	{

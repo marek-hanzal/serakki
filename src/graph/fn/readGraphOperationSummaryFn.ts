@@ -49,11 +49,11 @@ export const readGraphOperationSummaryFn = (
 					)
 					.with(
 						{
-							type: "merge",
+							type: "interaction",
 						},
-						({ sourceUid, mergeBranch }) => ({
-							mergeUid: sourceUid,
-							mergeBranch,
+						({ sourceUid, interactionBranch }) => ({
+							interactionUid: sourceUid,
+							interactionBranch,
 						}),
 					)
 					.with(
@@ -77,8 +77,8 @@ export const readGraphOperationSummaryFn = (
 						execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
 					executionUid: execution?.uid,
 					consumer: execution?.type,
-					mergeUid: executionSummary.mergeUid,
-					mergeBranch: executionSummary.mergeBranch,
+					interactionUid: executionSummary.interactionUid,
+					interactionBranch: executionSummary.interactionBranch,
 					reactionTitle: executionSummary.reactionTitle,
 					reactionConditionUid: executionSummary.reactionConditionUid,
 					default: execution?.default,
@@ -98,37 +98,42 @@ export const readGraphOperationSummaryFn = (
 		)
 		.with(
 			{
-				kind: "merge",
+				kind: "interaction",
 			},
 			({ data }) => ({
 				...base,
-				kind: "merge",
-				title: `${ownerTitle} · Merge`,
+				kind: "interaction",
+				title: `${ownerTitle} · ${data.on === "apply" ? "Apply" : "Receive"}`,
 				on: data.on,
 				first: data.first,
 				draggedLineCount: data.dragged?.length ?? 0,
 				targetLineCount: data.receiver?.length ?? 0,
-				ownership: data.on === "received" ? "receiver" : "source",
-				...(data.on === "received"
-					? {}
-					: match(data.target)
-							.with(
-								{
-									type: "item",
-								},
-								({ itemUid }) => ({
-									target: `item:${itemUid}`,
-								}),
-							)
-							.with(
-								{
-									type: "group",
-								},
-								({ group }) => ({
-									targetGroup: group,
-								}),
-							)
-							.exhaustive()),
+				ownership: data.on === "receive" ? "receiver" : "source",
+				selectorType: data.selector.type,
+				...match(data.selector)
+					.with(
+						{
+							type: "item",
+						},
+						({ itemUid }) => ({
+							target: `item:${itemUid}`,
+						}),
+					)
+					.with(
+						{
+							type: "group",
+						},
+						({ group }) => ({
+							targetGroup: group,
+						}),
+					)
+					.with(
+						{
+							type: "any",
+						},
+						() => ({}),
+					)
+					.exhaustive(),
 			}),
 		)
 		.with(

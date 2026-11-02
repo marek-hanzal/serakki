@@ -8,7 +8,7 @@ Open an Item’s **Explore** menu:
 
 | Tool | Ask it |
 | --- | --- |
-| **Connections** | Where is this Item used? What requires or produces it? What can merge in either direction? |
+| **Connections** | Where is this Item used? What requires or produces it? Which Items can Apply or Receive? |
 | **Chain** | What can follow from this Item over several steps? What are the amounts, alternatives, chances, and requirements? |
 | **Paths** | What is one shortest discovered structural route to each destination? |
 | **Diagnostics** | Are there known authoring pitfalls in the saved configuration? |
@@ -32,7 +32,7 @@ In **desktop Studio**, the **MCP** workspace connects an assistant to the curren
 
 1. Save the definitions and arrange a small starting layout.
 2. [Run it on Studio’s Board](board.md), with ordinary timing first.
-3. Try success, a missing ingredient, a full destination, and the opposite Merge direction where relevant.
+3. Try success, a missing ingredient, a full destination, and the opposite Apply / Receive direction where relevant.
 4. Check Counter limits, timer repetition, and returning to an Inventory.
 5. Test translations through **Preview language**.
 

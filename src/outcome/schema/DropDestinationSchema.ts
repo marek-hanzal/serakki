@@ -16,10 +16,10 @@ export const DropDestinationSchema = z
 				owner: z
 					.enum([
 						"self",
-						"merge-target",
+						"interaction-target",
 					])
 					.describe(
-						"The exact Self or captured Merge receiver owns the room. merge-target requires a Merge Line use.",
+						"The exact Self or captured interaction target owns the room. interaction-target requires an Apply/Receive Line use.",
 					),
 			})
 			.strict(),

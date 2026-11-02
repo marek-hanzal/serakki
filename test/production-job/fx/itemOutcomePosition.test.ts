@@ -25,22 +25,25 @@ it.each([
 		};
 		for (const space of config.spaces) Object.assign(space, config.meta.board);
 		Object.assign(config.spaces![0]!, config.meta.board);
-		config.items.warehouse!.merge = [
+		config.items.warehouse!.interactions = [
 			{
-				uid: "merge:7633afc1a10d59d458ec1123",
-				on: "received" as const,
+				uid: "interaction:7633afc1a10d59d458ec1123",
+				on: "receive" as const,
+				selector: {
+					type: "any",
+				},
 				first: "dragged",
 				dragged: [
 					{
-						lineUid: "merge-line:7633afc1a10d59d458ec1123:dragged",
+						lineUid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
 						weight: 1,
 					},
 				],
 			},
 		];
 		config.items.warehouse!.lines.push({
-			uid: "merge-line:7633afc1a10d59d458ec1123:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],

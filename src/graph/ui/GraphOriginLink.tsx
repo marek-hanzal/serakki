@@ -21,13 +21,13 @@ const readLineOriginFn = (
 	readonly sectionId: SectionId;
 	readonly productionUid?: string;
 	readonly reactionUid?: string;
-	readonly merge?: number;
+	readonly interaction?: number;
 } => {
 	const executionRoot = match(operation)
 		.with(
 			{
 				execution: {
-					type: P.union("reaction", "merge"),
+					type: P.union("reaction", "interaction"),
 				},
 			},
 			({ executionSource }) => executionSource?.slice(0, -2),
@@ -45,7 +45,7 @@ const readLineOriginFn = (
 			readonly sectionId: SectionId;
 			readonly productionUid?: string;
 			readonly reactionUid?: string;
-			readonly merge?: number;
+			readonly interaction?: number;
 		}>()
 		.with(
 			{
@@ -75,11 +75,11 @@ const readLineOriginFn = (
 		)
 		.with(
 			{
-				type: "merge",
+				type: "interaction",
 			},
 			() => ({
-				sectionId: "merges",
-				merge: Number(executionRoot[3]),
+				sectionId: "interactions",
+				interaction: Number(executionRoot[3]),
 			}),
 		)
 		.with(
@@ -180,11 +180,11 @@ export const GraphOriginLink = ({
 			)
 			.with(
 				{
-					kind: "merge",
+					kind: "interaction",
 				},
 				({ source }) => ({
-					sectionId: "merges" as const,
-					merge: Number(source[3]),
+					sectionId: "interactions" as const,
+					interaction: Number(source[3]),
 				}),
 			)
 			.with(
@@ -216,9 +216,9 @@ export const GraphOriginLink = ({
 				)
 				.with(
 					{
-						kind: "merge",
+						kind: "interaction",
 					},
-					({ source }) => `Merge ${Number(source[3]) + 1}`,
+					({ source }) => `Interaction ${Number(source[3]) + 1}`,
 				)
 				.with(
 					{
@@ -292,12 +292,12 @@ export const GraphOriginLink = ({
 							({ reactionUid }) => reactionUid,
 						)
 						.otherwise(() => undefined),
-					merge: match(target)
+					interaction: match(target)
 						.with(
 							{
-								merge: P.number,
+								interaction: P.number,
 							},
-							({ merge }) => merge,
+							({ interaction }) => interaction,
 						)
 						.otherwise(() => undefined),
 					input: annotations.inputIndex,

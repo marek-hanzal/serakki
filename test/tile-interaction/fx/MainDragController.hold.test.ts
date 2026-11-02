@@ -127,7 +127,7 @@ describe("main drag movement hold wiring", () => {
 		Effect.runSync(mounted.controller.closeFx);
 	});
 
-	it("submits the canonical merge replacement revision with the exact hold", async () => {
+	it("submits the canonical interaction replacement revision with the exact hold", async () => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));

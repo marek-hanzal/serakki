@@ -160,13 +160,13 @@ it("keeps each production input bound to its own outputs and never follows owner
 	).toBe(true);
 });
 
-it("follows merge replacement and expiry through exact operations", async () => {
+it("follows interaction replacement and expiry through exact operations", async () => {
 	const config = configFn({
 		match: itemFn("match", {
 			lines: [
 				{
-					uid: "merge-line:045b153df4c09550c2f23ad4:target",
-					title: "target Merge",
+					uid: "interaction-line:045b153df4c09550c2f23ad4:target",
+					title: "target Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -192,8 +192,8 @@ it("follows merge replacement and expiry through exact operations", async () => 
 					],
 				},
 				{
-					uid: "merge-line:045b153df4c09550c2f23ad4:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -218,24 +218,24 @@ it("follows merge replacement and expiry through exact operations", async () => 
 					],
 				},
 			],
-			merge: [
+			interactions: [
 				{
-					uid: "merge:045b153df4c09550c2f23ad4",
-					on: "dragged" as const,
+					uid: "interaction:045b153df4c09550c2f23ad4",
+					on: "apply" as const,
 					first: "dragged",
-					target: {
+					selector: {
 						type: "item",
 						itemUid: "unlit",
 					},
 					dragged: [
 						{
-							lineUid: "merge-line:045b153df4c09550c2f23ad4:dragged",
+							lineUid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "merge-line:045b153df4c09550c2f23ad4:target",
+							lineUid: "interaction-line:045b153df4c09550c2f23ad4:target",
 							weight: 1,
 						},
 					],
@@ -249,14 +249,20 @@ it("follows merge replacement and expiry through exact operations", async () => 
 			],
 			lifetime: {
 				durationMs: 1000,
+				lines: [
+					{
+						lineUid: "lit-expiry",
+						weight: 1,
+					},
+				],
 			},
 		}),
 		ash: itemFn("ash"),
 		portal: itemFn("portal", {
 			lines: [
 				{
-					uid: "merge-line:40bda70f6b034c4349e77a9b:target",
-					title: "target Merge",
+					uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+					title: "target Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -282,8 +288,8 @@ it("follows merge replacement and expiry through exact operations", async () => 
 					],
 				},
 				{
-					uid: "merge-line:40bda70f6b034c4349e77a9b:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -314,20 +320,23 @@ it("follows merge replacement and expiry through exact operations", async () => 
 					],
 				},
 			],
-			merge: [
+			interactions: [
 				{
-					uid: "merge:40bda70f6b034c4349e77a9b",
-					on: "received" as const,
+					uid: "interaction:40bda70f6b034c4349e77a9b",
+					on: "receive" as const,
+					selector: {
+						type: "any",
+					},
 					first: "dragged",
 					dragged: [
 						{
-							lineUid: "merge-line:40bda70f6b034c4349e77a9b:dragged",
+							lineUid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
 							weight: 1,
 						},
 					],
 					receiver: [
 						{
-							lineUid: "merge-line:40bda70f6b034c4349e77a9b:target",
+							lineUid: "interaction-line:40bda70f6b034c4349e77a9b:target",
 							weight: 1,
 						},
 					],
@@ -337,22 +346,74 @@ it("follows merge replacement and expiry through exact operations", async () => 
 	});
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	const result = await readFn(index, "item:unlit", "item:ash");
-	expect(result.flows[0].nodes).toEqual([
+	const chain = result.flows.find(({ nodes }) => nodes.length === 3 && nodes[1] === "item:lit");
+	if (chain === undefined) throw new Error("Missing Apply replacement and Lifetime chain.");
+	expect(chain.nodes).toEqual([
 		"item:unlit",
 		"item:lit",
 		"item:ash",
 	]);
-	expect(result.flows[0].steps.map((step) => step.kind)).toEqual([
+	expect(chain.steps.map((step) => step.kind)).toEqual([
 		"line",
 		"line",
 	]);
-	expect(result.flows[0].steps[0].evidence).toMatchObject({
+	expect(chain.steps[0].evidence).toMatchObject({
 		fromRole: "target",
 		output: "replacement",
 		participants: [
 			"item:match",
 			"item:unlit",
 		],
+	});
+	expect(
+		index.operations.find(({ operation }) => operation.id === chain.steps[0].operationId)
+			?.operation,
+	).toMatchObject({
+		owner: "item:match",
+		execution: {
+			type: "interaction",
+			interactionOn: "apply",
+			interactionBranch: "target",
+		},
+	});
+	expect(
+		index.operations.find(({ operation }) => operation.id === chain.steps[1].operationId)
+			?.operation,
+	).toMatchObject({
+		owner: "item:lit",
+		execution: {
+			type: "lifetime",
+		},
+	});
+	const direct = result.flows.find(({ nodes }) => nodes.length === 2);
+	expect(direct?.nodes).toEqual([
+		"item:unlit",
+		"item:ash",
+	]);
+	expect(direct?.steps[0]).toMatchObject({
+		owner: "item:portal",
+		evidence: {
+			fromRole: "source",
+			output: "replacement",
+		},
+	});
+	expect(
+		index.operations.find(({ operation }) => operation.id === direct?.steps[0].operationId)
+			?.operation,
+	).toMatchObject({
+		owner: "item:portal",
+		data: {
+			uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+		},
+		selfItemUids: [
+			"portal",
+		],
+		execution: {
+			type: "interaction",
+			sourceUid: "interaction:40bda70f6b034c4349e77a9b",
+			interactionOn: "receive",
+			interactionBranch: "target",
+		},
 	});
 	expect((await readFn(index, "item:match", "item:lit")).status).toBe("yes");
 	expect((await readFn(index, "item:lit", "item:unlit")).status).toBe("no");
@@ -464,7 +525,7 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 		(
 			await readFn(index, "item:A", "item:C", {
 				operationKinds: [
-					"merge",
+					"interaction",
 				],
 			})
 		).status,

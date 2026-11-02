@@ -6,7 +6,7 @@ import {
 } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -29,11 +29,11 @@ export const output = {
 	placement: "drop",
 	...constantOutcomeConditions,
 } satisfies OutcomeSchema.Type;
-const base = createMergeTestConfig({
+const base = createInteractionTestConfig({
 	lines: [
 		{
-			uid: "merge-line:51abcb9704d700cd711e5d49:target",
-			title: "target Merge",
+			uid: "interaction-line:51abcb9704d700cd711e5d49:target",
+			title: "target Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -58,8 +58,8 @@ const base = createMergeTestConfig({
 			],
 		},
 		{
-			uid: "merge-line:51abcb9704d700cd711e5d49:dragged",
-			title: "dragged Merge",
+			uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
+			title: "dragged Apply/Receive",
 			enable: "condition:always",
 			disable: "condition:never",
 			input: [],
@@ -98,22 +98,22 @@ const base = createMergeTestConfig({
 		height: 1,
 	},
 	rule: {
-		uid: "merge:51abcb9704d700cd711e5d49",
-		on: "dragged" as const,
+		uid: "interaction:51abcb9704d700cd711e5d49",
+		on: "apply" as const,
 		first: "target",
-		target: {
+		selector: {
 			type: "item",
 			itemUid: "target",
 		},
 		dragged: [
 			{
-				lineUid: "merge-line:51abcb9704d700cd711e5d49:dragged",
+				lineUid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
 				weight: 1,
 			},
 		],
 		receiver: [
 			{
-				lineUid: "merge-line:51abcb9704d700cd711e5d49:target",
+				lineUid: "interaction-line:51abcb9704d700cd711e5d49:target",
 				weight: 1,
 			},
 		],
@@ -195,14 +195,17 @@ export const config = GameConfigSchema.parse({
 		blocker: {
 			...constantConditions,
 			...base.items.blocker,
-			merge: [
+			interactions: [
 				{
-					uid: "merge:4b0b133ecb3f7dc473546282",
-					on: "received" as const,
+					uid: "interaction:4b0b133ecb3f7dc473546282",
+					on: "receive" as const,
+					selector: {
+						type: "any",
+					},
 					first: "dragged",
 					dragged: [
 						{
-							lineUid: "merge-line:4b0b133ecb3f7dc473546282:dragged",
+							lineUid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
 							weight: 1,
 						},
 					],
@@ -210,8 +213,8 @@ export const config = GameConfigSchema.parse({
 			],
 			lines: [
 				{
-					uid: "merge-line:4b0b133ecb3f7dc473546282:dragged",
-					title: "dragged Merge",
+					uid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
+					title: "dragged Apply/Receive",
 					enable: "condition:always",
 					disable: "condition:never",
 					input: [],
@@ -233,7 +236,7 @@ export const config = GameConfigSchema.parse({
 													type: "inventory",
 													spaceUid: "room",
 												},
-												owner: "merge-target",
+												owner: "interaction-target",
 											},
 											enable: "condition:always",
 											disable: "condition:never",

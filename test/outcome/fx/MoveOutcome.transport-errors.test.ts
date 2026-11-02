@@ -10,8 +10,8 @@ import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
-import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -37,7 +37,7 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 		input: [],
 	});
 	config.items.portal.lines.push(receiverLine);
-	config.items.portal.merge![0].receiver = [
+	config.items.portal.interactions![0].receiver = [
 		{
 			lineUid: receiverLine.uid,
 			weight: 1,
@@ -132,7 +132,7 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 	});
 	const blockedReceiver = result.blocked.runtime.items.find((item) => item.id === "receiver")!;
 	expect(blockedReceiver.inventories).toBeUndefined();
-	expect(blockedReceiver.mergeSequence).toBeUndefined();
+	expect(blockedReceiver.interactionSequence).toBeUndefined();
 	expect(
 		result.blocked.runtime.items.find((item) => item.id === "moving")?.location,
 	).toMatchObject({
@@ -154,7 +154,7 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 			ownerItemId: "receiver",
 		}),
 	);
-	expect(receiver.mergeSequence).toBe(1);
+	expect(receiver.interactionSequence).toBe(1);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
 		scope: "board",
 		space: receiver.inventories!.room,
@@ -182,7 +182,7 @@ it("keeps direct player transport's original placement failure and does not publ
 			const before = yield* readFx;
 			const source = before.runtime.items.find((item) => item.id === "moving")!;
 			const target = before.runtime.items.find((item) => item.id === "receiver")!;
-			const attempt = yield* mergeItemsFx({
+			const attempt = yield* applyReceiveItemsFx({
 				sourceItemId: source.id,
 				sourceRevision: source.revision,
 				targetItemId: target.id,
@@ -232,7 +232,7 @@ it("does not treat a defect with a transport rejection tag as an unavailable can
 			yield* spawnFx("receiver", "portal", 1);
 			const before = yield* readFx;
 			const exit = yield* applyFx.pipe(
-				Effect.provideService(MergeRuntimeFx, {
+				Effect.provideService(InteractionRuntimeFx, {
 					applyFx: () => Effect.die(defect),
 				}),
 				Effect.exit,

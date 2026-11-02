@@ -16,7 +16,7 @@ export const GraphEdgeKindSchema = z.enum([
 	"replace-outcome",
 	"self-drop-outcome",
 	"remove-outcome",
-	"merge-target",
+	"interaction-selector",
 	"rule-reference",
 	"rule-atmosphere",
 	"rule-space",

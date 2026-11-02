@@ -10,7 +10,7 @@ import {
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
 describe("main drag controller: commands", () => {
-	it("starts a surviving use-merge source returning before replaying the committed board", async () => {
+	it("starts a surviving use-interaction source returning before replaying the committed board", async () => {
 		const mounted = mountController();
 		const source = {
 			itemId: item.id,
@@ -24,7 +24,7 @@ describe("main drag controller: commands", () => {
 			},
 		};
 		const result: DropItemResult = {
-			kind: "merge",
+			kind: "interaction",
 			source,
 			target: {
 				...source,
@@ -35,8 +35,8 @@ describe("main drag controller: commands", () => {
 					itemId: "runtime:target",
 				},
 			},
-			on: "dragged" as const,
-			mergeUid: "merge:test",
+			on: "apply" as const,
+			interactionUid: "interaction:test",
 		};
 		mounted.onDrop.mockResolvedValueOnce(result);
 		mounted.onSettledDrop.mockImplementationOnce(() => {

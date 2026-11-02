@@ -58,7 +58,7 @@ const SectionGroups = [
 		label: "Behavior",
 		icon: Zap,
 		sections: [
-			"merges",
+			"interactions",
 			"production",
 			"interval",
 			"lifetime",

@@ -1,6 +1,6 @@
 import { applyOrderOutcomeFx } from "./applyOrderOutcomeFx";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
-import type { MergeUnavailableError } from "~/item-merge/error/MergeUnavailableError";
+import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
@@ -18,7 +18,7 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
-import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
+import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
@@ -34,18 +34,18 @@ export namespace applyOutcomeFx {
 		readonly runtime: RuntimeSchema.Type;
 		/** Live pre-settlement ancestry, independent of the pinned condition snapshot. */
 		readonly ownershipRuntime?: RuntimeSchema.Type;
-		readonly visitedMerges?: ReadonlySet<string>;
+		readonly visitedInteractions?: ReadonlySet<string>;
 	}
 	export type Block =
 		| OrderUnavailableError
 		| PlacementUnavailableError
-		| MergeUnavailableError
+		| InteractionUnavailableError
 		| InputRunPlanInvalidError
 		| ItemStatefulError
 		| JobOwnerBusyError
 		| DropDestinationUnavailableError
 		| SpaceNotFoundError
-		| ItemOutcomeMergeUnavailableError;
+		| ItemOutcomeInteractionUnavailableError;
 	export type Result =
 		| {
 				readonly type: "success" | "noop";
@@ -64,7 +64,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 	origin,
 	runtime,
 	ownershipRuntime = runtime,
-	visitedMerges,
+	visitedInteractions,
 }: applyOutcomeFx.Props) {
 	return yield* Effect.gen(function* () {
 		let draft = runtime;
@@ -260,7 +260,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 						const applied = yield* applyMoveOutcomeFx({
 							outcome: move,
 							runtime: draft,
-							visitedMerges,
+							visitedInteractions,
 						});
 						draft = applied.runtime;
 						if (applied.facts.length > 0)
@@ -293,7 +293,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 							drop,
 							origin: origin,
 							runtime: draft,
-							visitedMerges,
+							visitedInteractions,
 						});
 						draft = next;
 						effects.push({
@@ -385,7 +385,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 					type: "block",
 					error,
 				} satisfies applyOutcomeFx.Result),
-			MergeUnavailableError: (error) =>
+			InteractionUnavailableError: (error) =>
 				Effect.succeed({
 					type: "block",
 					error,
@@ -420,7 +420,7 @@ export const applyOutcomeFx = Effect.fn("applyOutcomeFx")(function* ({
 					type: "block",
 					error,
 				} satisfies applyOutcomeFx.Result),
-			ItemOutcomeMergeUnavailableError: (error) =>
+			ItemOutcomeInteractionUnavailableError: (error) =>
 				Effect.succeed({
 					type: "block",
 					error,

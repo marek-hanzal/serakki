@@ -15,7 +15,7 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
-it("blocks deleting a generated-room space referenced by a Line, merge output and receiver transport", () => {
+it("blocks deleting a generated-room space referenced by a Line, interaction output and receiver transport", () => {
 	const space = {
 		type: "inventory",
 		spaceUid: "interior",
@@ -59,20 +59,23 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 						},
 					],
 				},
-				merge: [
+				interactions: [
 					{
-						uid: "merge:80cb8a8b7408a50a86cc8549",
-						on: "received" as const,
+						uid: "interaction:80cb8a8b7408a50a86cc8549",
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
 						first: "dragged",
 						dragged: [
 							{
-								lineUid: "merge-line:80cb8a8b7408a50a86cc8549:dragged",
+								lineUid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",
 								weight: 1,
 							},
 						],
 						receiver: [
 							{
-								lineUid: "merge-line:80cb8a8b7408a50a86cc8549:target",
+								lineUid: "interaction-line:80cb8a8b7408a50a86cc8549:target",
 								weight: 1,
 							},
 						],
@@ -86,8 +89,8 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 					],
 					...[
 						{
-							uid: "merge-line:80cb8a8b7408a50a86cc8549:dragged",
-							title: "dragged Merge",
+							uid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",
+							title: "dragged Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],
@@ -109,7 +112,7 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 														space.type === "inventory"
 															? {
 																	...space,
-																	owner: "merge-target" as const,
+																	owner: "interaction-target" as const,
 																}
 															: space,
 													enable: "condition:always",
@@ -122,8 +125,8 @@ it("blocks deleting a generated-room space referenced by a Line, merge output an
 							],
 						},
 						{
-							uid: "merge-line:80cb8a8b7408a50a86cc8549:target",
-							title: "target Merge",
+							uid: "interaction-line:80cb8a8b7408a50a86cc8549:target",
+							title: "target Apply/Receive",
 							enable: "condition:always",
 							disable: "condition:never",
 							input: [],

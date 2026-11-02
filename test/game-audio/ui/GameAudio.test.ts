@@ -434,7 +434,7 @@ describe("GameAudio", () => {
 			events: [
 				moved,
 				{
-					type: GameEventEnumSchema.enum.ItemMerged,
+					type: GameEventEnumSchema.enum.ItemInteracted,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -444,8 +444,8 @@ describe("GameAudio", () => {
 					targetItemUid: "target",
 					via: "move",
 					targetLocation: moved.location,
-					on: "dragged" as const,
-					mergeUid: "merge:test",
+					on: "apply" as const,
+					interactionUid: "interaction:test",
 				},
 				{
 					...placed,
@@ -461,7 +461,7 @@ describe("GameAudio", () => {
 				strength: 1,
 			},
 			{
-				event: GameEventEnumSchema.enum.ItemMerged,
+				event: GameEventEnumSchema.enum.ItemInteracted,
 				strength: 2,
 			},
 		]);

@@ -5,7 +5,7 @@ import type { GraphDiscoveryEdge } from "~/graph/type/GraphDiscoveryEdge";
 export interface GraphDiscoveryMatch {
 	readonly operationId: string;
 	readonly nodeId: string;
-	readonly role: "owner" | "target" | "input" | "output" | "reference";
+	readonly role: "owner" | "source" | "target" | "input" | "output" | "reference";
 	readonly edgeKind?: GraphEdge["kind"];
 	readonly metadata?: GraphDiscoveryEdge["metadata"];
 }
