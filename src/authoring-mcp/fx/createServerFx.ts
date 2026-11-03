@@ -302,13 +302,14 @@ const errorTextFn = (cause: unknown) => {
 	return String(cause);
 };
 
-const readProjectTextFn = (project: ProjectPayloadSchema.Type) => {
+const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string) => {
 	const avatarResourceUids = Object.entries(project.config.resources)
 		.filter(([role]) => role.startsWith("avatar-"))
 		.map(([, resourceUid]) => resourceUid);
 	return [
 		`Title: ${project.title}`,
 		`Project ID: ${project.projectId}`,
+		`Source root: ${root}`,
 		`Game ID: ${project.config.meta.id}`,
 		`Game version: ${formatVersionFn(project.version)}`,
 		`Revision: ${project.revision}`,
@@ -1466,12 +1467,36 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the open project identity, revision, version, Board dimensions and collection sizes.",
+										"Read the open project identity, canonical local source root, revision, version, Board dimensions and collection sizes from one accepted native snapshot. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ProjectInputSchema),
 								},
 								async () =>
-									runToolFn(readProjectFx().pipe(Effect.map(readProjectTextFn))),
+									runToolFn(
+										Effect.gen(function* () {
+											const projectId =
+												yield* readCurrentProjectIdFx(readProjectContextFn);
+											const snapshot =
+												yield* repository.readProjectSnapshotFx(projectId);
+											if (
+												!isMatching(
+													{
+														status: "changed",
+													},
+													snapshot,
+												)
+											)
+												return yield* Effect.fail(
+													new Error(
+														`The open Studio project ${projectId} no longer exists.`,
+													),
+												);
+											return readProjectTextFn(
+												snapshot.project,
+												snapshot.root,
+											);
+										}),
+									),
 							);
 							server.registerTool(
 								"refresh_project",

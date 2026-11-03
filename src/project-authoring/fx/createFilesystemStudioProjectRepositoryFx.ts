@@ -169,7 +169,8 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 								operations.withPermits(1)(
 									Effect.gen(function* () {
 										const snapshot = yield* core.readSnapshotFx(projectId);
-										if (snapshot === null) return null;
+										const state = states.get(projectId);
+										if (snapshot === null || state === undefined) return null;
 										let token = publicationTokens.get(snapshot.project);
 										if (token === undefined) {
 											token = Symbol();
@@ -184,6 +185,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 													status: "changed" as const,
 													token,
 													project: cloneProjectFn(snapshot.project),
+													root: state.paths.root,
 												};
 									}),
 								),

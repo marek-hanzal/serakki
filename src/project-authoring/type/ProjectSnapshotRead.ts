@@ -10,4 +10,6 @@ export type ProjectSnapshotRead =
 			readonly status: "changed";
 			readonly token: symbol;
 			readonly project: ProjectPayloadSchema.Type;
+			/** Canonical native directory captured with this accepted publication. */
+			readonly root: string;
 	  };
