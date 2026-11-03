@@ -449,13 +449,13 @@ Cloud composition measures request-to-Response and Auth, SQL admission, Stripe a
 
 ## Canonical knowledge and wiki
 
-`wiki/` owns both the public player/Studio guides and the local technical corpus. `wiki/_internal/` retains the engine and engineering contracts and the five pinned desktop MCP topics. Root `README.md` and `AGENTS.md` remain conventional repository entry points; domain READMEs remain source-navigation maps beside their owners.
+`wiki/` owns both the public player/Studio guides and the local technical corpus. `wiki/_internal/` retains the engine and engineering contracts and the pinned desktop MCP handbook. Root `README.md` and `AGENTS.md` remain conventional repository entry points; domain READMEs remain source-navigation maps beside their owners.
 
 The `wiki` domain compiles public GFM guides into section metadata, unique heading fragments, lazy article HTML and a shared Fuse search corpus. Its import globs exclude `wiki/_internal/` before bundling; the build plugin also rejects that private path for wiki imports. The public `/wiki/$` reader, browser/Markdown search, publication and generated llms index consume only the public corpus. Technical Markdown, code ownership, repository links and development instructions are local material, absent from public routes, downloads, indexes and browser bundles. `wiki/navigation.json` owns public sentence-case labels, ordering and one group level within each primary category. It also supplies the explicit prerender paths.
 
 `GET /wiki/search.md?q=...&limit=6` returns selected public source sections as `text/markdown`, with 1–250 query characters, at most 12 results and a 16 KiB response budget. Browser search shares its candidates and ranking, settles typed queries after 250 ms and clears immediately. Published Markdown resolves public links and fragments without mapping local source paths to the private repository. Public media is co-located with its guide and published on the document origin; it does not enter the game's Artwork/Material pipeline.
 
-Desktop MCP imports its existing five topics from `wiki/_internal/studio/`, retaining its pinned-build, bounded-excerpt and offline behavior. The public wiki owns concise player-facing explanations and click-by-click examples; local contracts retain implementation invariants. Update both relevant views when the product behavior changes. Neither surface becomes a gameplay Runtime or authoring write owner.
+Desktop MCP bundles its topic indexes and focused guides from `wiki/_internal/studio/` through [`KnowledgeCatalog`](../../../src/authoring-mcp/constant/KnowledgeCatalog.ts), retaining its pinned-build, bounded-excerpt and offline behavior. The public wiki owns concise player-facing explanations and click-by-click examples; local contracts retain implementation invariants. Update both relevant views when the product behavior changes. Neither surface becomes a gameplay Runtime or authoring write owner.
 
 ## Public website and isolated demos
 
