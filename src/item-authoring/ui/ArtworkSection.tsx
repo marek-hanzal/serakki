@@ -1,4 +1,5 @@
 import { MaterialSelector } from "~/material-authoring/ui/MaterialSelector";
+import { Layers3, Paintbrush } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 
@@ -27,8 +28,9 @@ const ArtworkFields = StudioForm.withFieldGroup({
 		return (
 			<>
 				<StudioFormSectionDivider
-					title="Fallback"
-					description="Used when no alternative matches, and in reference previews without a live Item."
+					icon={Paintbrush}
+					title="Appearance"
+					description="The Item's usual look. Used when no Variant's Condition is met, and in catalogue and reference previews."
 				/>
 				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
 					<group.AppField name="materialUid">
@@ -45,7 +47,7 @@ const ArtworkFields = StudioForm.withFieldGroup({
 					<group.AppField name="scale">
 						{(field) => (
 							<StudioNumberControl
-								label="Base tile scale"
+								label="Scale"
 								description={
 									<Markdown>
 										{
@@ -87,18 +89,19 @@ const ArtworkAlternatives = () => {
 			{(field) => (
 				<StudioCollectionSelector
 					dataUi="StudioArtworkAlternatives"
-					label="Alternatives"
+					label="Variants"
 					count={alternatives.length}
 					focusRequest={validationFocus}
 					error={readStudioFieldErrorFn(field.state.meta.errors)}
 					navigationHeader={
 						<StudioFormSectionDivider
-							title="Alternatives"
-							description="First matching Condition wins for each live Item. Edit Conditions in Logic. All appearances share the scale above; Production keeps its own Conditions."
+							icon={Layers3}
+							title="Variants"
+							description="Give the Item a different look when a Condition is met. Variants are checked from top to bottom; the first match supplies the Material. Use Move up / Move down to change their order. Create Conditions in Logic. Every Variant uses the Scale above; Production has its own Conditions."
 						/>
 					}
 					itemLabelFn={(index) =>
-						`${index + 1}. ${conditions.find(({ uid }) => uid === alternatives[index]?.conditionUid)?.title || "Choose a Condition"}`
+						`Variant ${index + 1} — ${conditions.find(({ uid }) => uid === alternatives[index]?.conditionUid)?.title || "Choose a Condition"}`
 					}
 					onAddFn={() =>
 						field.handleChange([
@@ -118,41 +121,43 @@ const ArtworkAlternatives = () => {
 							data-ui="StudioArtworkAlternative"
 						>
 							<StudioFormSectionDivider
-								title={`Priority ${index + 1}`}
+								title={`Variant ${index + 1}`}
 								variant="secondary"
 							/>
-							<form.AppField name={`artwork.alternatives[${index}].conditionUid`}>
-								{(condition) => (
-									<ConditionControl
-										label="Condition"
-										value={condition.state.value ?? ""}
-										onBlurFn={condition.handleBlur}
-										onChangeFn={condition.handleChange}
-										error={readStudioFormValidationErrorFn(
-											issues,
-											"alternatives",
-											index,
-											"conditionUid",
-										)}
-									/>
-								)}
-							</form.AppField>
-							<form.AppField name={`artwork.alternatives[${index}].materialUid`}>
-								{(material) => (
-									<MaterialSelector
-										label="Material"
-										value={material.state.value ?? ""}
-										onBlurFn={material.handleBlur}
-										onChangeFn={material.handleChange}
-										error={readStudioFormValidationErrorFn(
-											issues,
-											"alternatives",
-											index,
-											"materialUid",
-										)}
-									/>
-								)}
-							</form.AppField>
+							<div className="grid grid-cols-2 items-start gap-4">
+								<form.AppField name={`artwork.alternatives[${index}].conditionUid`}>
+									{(condition) => (
+										<ConditionControl
+											label="Condition"
+											value={condition.state.value ?? ""}
+											onBlurFn={condition.handleBlur}
+											onChangeFn={condition.handleChange}
+											error={readStudioFormValidationErrorFn(
+												issues,
+												"alternatives",
+												index,
+												"conditionUid",
+											)}
+										/>
+									)}
+								</form.AppField>
+								<form.AppField name={`artwork.alternatives[${index}].materialUid`}>
+									{(material) => (
+										<MaterialSelector
+											label="Material"
+											value={material.state.value ?? ""}
+											onBlurFn={material.handleBlur}
+											onChangeFn={material.handleChange}
+											error={readStudioFormValidationErrorFn(
+												issues,
+												"alternatives",
+												index,
+												"materialUid",
+											)}
+										/>
+									)}
+								</form.AppField>
+							</div>
 						</div>
 					)}
 				</StudioCollectionSelector>

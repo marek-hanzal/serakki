@@ -32,9 +32,9 @@ Atmosphere `boardOcclusionColor` authors Board AO: directly on Off, inside Fixed
 
 Hint: Artwork, Material, Item State, Scale
 
-An Item's `artwork.materialUid` is the fallback Material. Optional ordered `artwork.alternatives: { conditionUid, materialUid }[]` use the same Item's Conditions for each exact live instance; first active wins, otherwise fallback. Static references use fallback. Board and live Detail share committed selection. This changes only presentation, including emission/Glow; identity, Counters, Jobs, Production, Inventory and physical lighting stay owned by the same Item. Production uses its own Conditions independently. That Material owns its base Artwork and optional surface, emission and Glow maps. `artwork.scale` (0.25–1) scales the image canvas inside the tile without changing Board occupancy.
+An Item's `artwork.materialUid` is its base Material, shown as **Appearance** in Studio. Optional ordered **Variants**, stored as `artwork.alternatives: { conditionUid, materialUid }[]`, use the same Item's Conditions for each exact live instance; first active wins, otherwise the base Material. Static references use the base Material. Board and live Detail share committed selection. This changes only presentation, including emission/Glow; identity, Counters, Jobs, Production, Inventory and physical lighting stay owned by the same Item. Production uses its own Conditions independently. That Material owns its base Artwork and optional surface, emission and Glow maps. `artwork.scale` (0.25–1) scales the image canvas inside the tile without changing Board occupancy.
 
-Each Item definition selects a fixed Material. An Apply/Receive replacement or lifecycle outcome producing a different Item can change what the player sees. Lifetime and production progress do not automatically select another Material. Create standalone Artwork for each distinct visual state and inspect its Material preview before assigning it.
+An Apply/Receive replacement or lifecycle Outcome producing a different Item can also change what the player sees. Lifetime and Production progress do not automatically select a Variant; author a supported Condition for each visual state. Create standalone Artwork for each distinct visual state and inspect its Material preview before assigning it.
 
 ## Spaces
 

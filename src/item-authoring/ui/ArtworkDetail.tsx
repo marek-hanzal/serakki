@@ -49,7 +49,7 @@ export const ArtworkDetail = ({
 			</div>
 			<div className="grid min-w-0 content-start gap-4">
 				<DetailFact
-					label="Base tile scale"
+					label="Scale"
 					value={item.artwork.scale}
 				/>
 			</div>

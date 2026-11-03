@@ -25,6 +25,7 @@ export const MaterialSelector = ({
 	return (
 		<StudioSearchCombobox
 			label={label}
+			clearLabel="Clear"
 			description={description}
 			displaySelectedLabel
 			emptyLabel="No materials found"

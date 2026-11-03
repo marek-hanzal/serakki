@@ -7,7 +7,7 @@
 1. Import the square picture into [Artwork](media.md).
 2. Open **Materials**, create a Material, and choose **Artwork → Base Artwork**. Enter its **Name** and Save.
 3. Edit an Item’s **Visuals → Artwork** and select that Material.
-4. Set **Base tile scale** if needed. **1** uses one tile’s image canvas; **0.5** halves it. Transparent padding counts toward the size.
+4. Set **Scale** if needed. **1** uses one tile’s image canvas; **0.5** halves it. Transparent padding counts toward the size.
 
 Scaling the picture does not change the Item’s one-cell footprint.
 
@@ -17,12 +17,12 @@ An Item can switch Materials while keeping its Counters, work, Inventory, and id
 
 1. Create **Dim crystal** and **Charged crystal** Materials.
 2. Give the crystal a [Charge Counter](counters.md) with Initial **0**, Minimum **0**, Maximum **5**. Make a **Charged** Condition using **Counter Value — Self → Charge**, **Minimum value → 1**, **Lower comparison → At least**.
-3. In **Visuals → Artwork → Fallback**, select **Dim crystal**.
-4. Under **Alternatives**, use **+**, choose **Condition → Charged** and **Material → Charged crystal**. Save.
+3. In **Visuals → Artwork → Appearance**, select **Material → Dim crystal**.
+4. Under **Variants**, use **+**, choose **Condition → Charged** and **Material → Charged crystal**. Save.
 
-Add charge on the test Board: the picture changes. Remove the charge: the fallback returns. **The first matching alternative wins**; use **Move up / Move down** to set priority. Every appearance shares **Base tile scale**.
+Add charge on the test Board: the picture changes. Remove the charge: the usual appearance returns. **The first matching Variant wins**; use **Move up / Move down** to change their order. When no Variant's Condition is met, the Item uses the Material from **Appearance**. Every Variant shares **Scale**.
 
-The complete Material changes, including its maps, Emissive, and Glow. Item Lighting and gameplay stay as authored; changing appearance does not grant permission or stop Production. Catalogue and other previews without a live instance show the fallback.
+The complete Material changes, including its maps, Emissive, and Glow. Item Lighting and gameplay stay as authored; changing appearance does not grant permission or stop Production. Catalogue and other previews without a live instance show the Material from **Appearance**.
 
 ## Choose the surface
 
