@@ -31,6 +31,7 @@ import { checkRuntimeInputLocationsFn } from "~/production-input/fn/checkRuntime
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { indexRuntimeValidationItemsFn } from "~/game-runtime/fn/indexRuntimeValidationItemsFn";
 
 export namespace checkRuntimeFx {
 	/** Internal evidence supplied only by the session's successful validation owner. */
@@ -365,14 +366,18 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 			: checkRuntimeDefaultLinesFn({
 					runtime,
 				});
+	const itemIndex = indexRuntimeValidationItemsFn(runtime);
 	const inputLocationIssues = checkRuntimeInputLocationsFn({
 		runtime,
+		itemIndex,
 	});
 	const deliveryIssues = checkRuntimeDeliveriesFn({
 		runtime,
+		itemIndex,
 	});
 	const jobIssues = checkRuntimeJobsFn({
 		runtime,
+		itemIndex,
 	});
 	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
 

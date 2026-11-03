@@ -1,5 +1,7 @@
 # Engine benchmark
 
+The latest focused 64-Space comparison is [the shared-validation-index follow-up](#shared-validation-item-indexes-64-space-follow-up). The older full matrix below predates this optimization; its 192-Space case was not rerun.
+
 Recorded: 2026-11-03T13:53:27.357Z
 
 Base HEAD: `ccbf968153eed5ccde0313835cf6705ca5f0ac38`. Engine-source/executed-workload digest: `2cb4d399ca63d9b61cc302281f6eaa1726ebd5f2e35bc58b5136b1cc6d78ae4f`. Minified runner SHA-256: `9533f8fa891c27e231e4c940c6bb4023f80afc42aac95dd3e6098510d2fee96d`.
@@ -105,3 +107,46 @@ Hub/away pairs use identical initial worlds and deterministic identity streams; 
 - **dense-192:** 192 dense 17×13 rooms; reference extreme. Block means: 566.8, 355.8, 223.5, 403.3, 345.4, 247.2, 1070.3, 189.7, 364.2, 297.6, 507.5, 196.5, 341.7, 1024.8 ms. Surviving Items: 33792, 33792, 33792, 33792, 33792, 33792, 33792, 33792, 33792, 33792, 33792, 33792, 33792, 33792.
 
 A run fails on domain errors, Reaction cascade rejection, changed population or missing Move, interaction, Job completion, delivery, expiry, Counter, Reaction or Space activity in either seven-rotation measured renewal cycle. Individual blocks may legitimately have no action of one type. Per-rotation job/queue counts, activity and timings are retained in raw JSON; an unchanged Item count alone is not considered a healthy workload. The 192-room case is an explicit extreme, not a supported latency guarantee.
+
+## Shared validation Item indexes: 64-Space follow-up
+
+Base HEAD: `7cc87e6741a26c8cbae465493f0f5301720be773`; before/after engine snapshots include working-tree changes. Before executed-source/workload digest: `e649602b8e94d61a1433ed4469feb18ae72c0e1ec63bd132a5b1561fbc2051aa`. After digest: `93505620e637baeec882ac34e264d55748e5f81debe587d879d0f81c7d25ba5c`.
+
+One fresh exact-candidate preparation now supplies first-ID lookup and ordered Input, outbound-Delivery and Job-material cohorts to all three production checkers. Owner lookup is omitted when no check needs it; empty cohorts return without preparing their former local maps. Job validation keeps actual Item references instead of allocating one indexed occurrence bucket per world Item. Malformed consumed-tree diagnostics still prepare a complete occurrence index once, only when needed, retaining duplicate identities and Runtime order.
+
+Preparation is not retained across passes and does not trust execution-topology receipts to certify their own mutations. Standalone checkers prepare their own metadata; supplied metadata for another exact Runtime is replaced. Gameplay, save format, entropy, scheduler, Space behavior and the existing atomic publication boundary are unchanged.
+
+Two fresh processes per stage/case; first order before→after, then reversed. Each has 350 warmup and 700 measured real atomic Ticks, five-second rotation, 100ms quantum and seed 998. Both stages run byte-identical input JSONs and the same benchmark harness. The worlds retain Item mechanics and the five Space Interval alternatives/five Reactions plus the previously added one-shot Lifetime. No 192-Space case was executed.
+
+Machine: Apple M3 Max, Node 24.22.1, Effect 4.0.5, AC throughout. Ordinary desktop applications remained running. These are observed two-round timings, not confidence intervals or a latency guarantee. All values below are milliseconds; percentiles pool 1400 measured Ticks per stage/case.
+
+| Scenario | Before mean | After mean | Change | Before P95 | After P95 | Before P99 | After P99 | Before >100ms | After >100ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 63.038 | 61.948 | -1.73% | 160.08 | 161.70 | 260.17 | 251.00 | 14.4% | 14.6% |
+| eight-hubs | 16.190 | 15.186 | -6.20% | 33.01 | 30.76 | 46.60 | 45.34 | 0.0% | 0.0% |
+| small-world-away | 4.249 | 3.935 | -7.38% | 13.62 | 13.31 | 26.14 | 26.12 | 0.0% | 0.0% |
+
+| Scenario | Before run means | After run means |
+| --- | --- | --- |
+| dense-64 | 61.976, 64.101 | 60.668, 63.228 |
+| eight-hubs | 16.588, 15.792 | 14.947, 15.425 |
+| small-world-away | 4.283, 4.215 | 4.089, 3.782 |
+
+All six before/after pairs retained exact world and final portable State hashes, all work counts and all 14 per-rotation Item/Job/queue/work/Space-batch/hub-batch summaries. Repeats also retain identical final State hashes. Full intermediate State/event payload equality was not recorded.
+
+### Separate diagnostic validation profiles
+
+Each instrumented profile has 700 samples and exact State/world/work/block parity with its matching uninstrumented control. These profile timings are not a throughput comparison. Production-check totals include the new shared preparation, rather than treating moved cost as removed cost. Child checker spans are inside validation; do not add them to that parent.
+
+| Scenario | Validation before | Validation after | Three checks before | Preparation + three checks after |
+| --- | ---: | ---: | ---: | ---: |
+| dense-64 | 10.906 | 9.494 | 4.831 | 3.219 |
+| small-world-away | 1.269 | 1.048 | 0.690 | 0.458 |
+
+The after profile observes 700 calls at the canonical preparation callsite per case. The source wiring and exact-Runtime guards establish reuse by the three checkers; this counter is not an instrumentation census of every standalone factory import. In these benchmark worlds the Input cohorts are empty, so Input-only time becomes nearly zero while the shared preparation still pays for owner lookup needed elsewhere.
+
+Validation: 179 affected test files / 581 tests PASS, including existing duplicate/cycle/ordered-diagnostic/collection-read proofs and one added stale-candidate regression. Selected source and test graphs compile with the actual repository tsconfig options and unused checks: 215 and 529 transitive source files, zero diagnostics. Independent read-only review found no P1/P2; native location dispatch and guard/complexity warnings were reviewed.
+
+The complete repository gate is not green: at validation time the concurrent Three renderer rewrite produced 305 TypeScript diagnostics outside this change and two unresolved renderer-test imports in Dependency Cruiser. Those files were not repaired or included in this scope. No full-suite, application packaging, hosted/UI or release validation is claimed.
+
+Frozen before/after and profile bundles, shared runner, exact input JSONs, raw samples, source hashes, before/after State snapshots, supplementary profile input/world checks, CPU telemetry and review remain under `.out/validation-index/`. The older full matrix above predates this optimization and retains its original source attribution.

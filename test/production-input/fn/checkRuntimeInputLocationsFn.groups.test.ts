@@ -7,8 +7,46 @@ import {
 } from "./checkRuntimeInputLocationsFn.groups.test/fixtures";
 import { checkRuntimeInputLocationsFn } from "~/production-input/fn/checkRuntimeInputLocationsFn";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
+import { indexRuntimeValidationItemsFn } from "~/game-runtime/fn/indexRuntimeValidationItemsFn";
 
 describe("input-buffer snapshot grouping", () => {
+	it("does not reuse a prior candidate's owner definition when its identity survives", () => {
+		const runtime = validRuntimeFn(1);
+		const itemIndex = indexRuntimeValidationItemsFn(runtime);
+		const changed = {
+			...runtime,
+			items: runtime.items.map((item) =>
+				item.location.scope === "board"
+					? {
+							...item,
+							item: {
+								...item.item,
+								production: undefined,
+							},
+						}
+					: item,
+			),
+		};
+		expect(
+			checkRuntimeInputLocationsFn({
+				runtime,
+				itemIndex,
+			}),
+		).toEqual([]);
+		expect(
+			checkRuntimeInputLocationsFn({
+				runtime: changed,
+				itemIndex,
+			}),
+		).toEqual([
+			{
+				type: RuntimeCheckIssueEnumSchema.enum.InputLineMissing,
+				itemId: runtime.items[1].id,
+				location: runtime.items[1].location,
+			},
+		]);
+	});
+
 	it("preserves exact owner/line/slot identity and first valid location order on immutable snapshots", () => {
 		const runtime = groupedRuntimeFn();
 		for (const item of runtime.items) {
