@@ -189,7 +189,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	const fieldFn = (mode: "create" | "edit") =>
 		host.querySelector<HTMLTextAreaElement>(
 			mode === "edit"
-				? '[data-ui="StudioNote"] textarea'
+				? '[data-ui="StudioNoteEditCard"] textarea'
 				: '[data-ui="StudioNotesComposer"] textarea',
 		)!;
 	const changeFn = async (mode: "create" | "edit", value: string) =>
@@ -225,7 +225,9 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 		clickNoteFn: (label: string) =>
 			act(async () => {
 				const button = Array.from(
-					host.querySelectorAll<HTMLButtonElement>('[data-ui="StudioNote"] button'),
+					host.querySelectorAll<HTMLButtonElement>(
+						'[data-ui="StudioNoteEditCard"] button',
+					),
 				).find((button) => button.textContent === label);
 				if (button === undefined) throw new Error(`Missing Note control: ${label}`);
 				button.click();

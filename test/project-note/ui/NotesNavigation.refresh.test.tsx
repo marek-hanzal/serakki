@@ -12,7 +12,7 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkItem"]',
+				'[data-ui="StudioNoteEditCard"] [data-ui="StudioNoteUnlinkItem"]',
 			)!
 			.click(),
 	);
@@ -20,11 +20,13 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	await fixture.refreshFn();
 	expect(fixture.fieldFn("edit")?.value).toBe("MY UNSAVED LOCAL WORK");
 	expect(
-		fixture.host.querySelectorAll('[data-ui="StudioNote"] [data-ui="StudioNoteItemLink"]'),
+		fixture.host.querySelectorAll(
+			'[data-ui="StudioNoteEditCard"] [data-ui="StudioNoteItemLink"]',
+		),
 	).toHaveLength(0);
 	expect(
 		fixture.host.querySelectorAll(
-			'[data-ui="StudioNote"] [data-ui="StudioNoteResourceLinks"] a',
+			'[data-ui="StudioNoteEditCard"] [data-ui="StudioNoteResourceLinks"] a',
 		),
 	).toHaveLength(1);
 	expect(fixture.host.querySelector('[data-ui="StudioNoteUnavailable"]')).not.toBeNull();
@@ -32,7 +34,9 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	state.beforeUpdateFn = beforeUpdateFn;
 	expect(
 		Array.from(
-			fixture.host.querySelectorAll<HTMLButtonElement>('[data-ui="StudioNote"] button'),
+			fixture.host.querySelectorAll<HTMLButtonElement>(
+				'[data-ui="StudioNoteEditCard"] button',
+			),
 		).find((button) => button.textContent === "Save")?.disabled,
 	).toBe(true);
 	await fixture.clickNoteFn("Save");
@@ -109,7 +113,7 @@ it("keeps the original save precondition when an external update leaves the same
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkItem"]',
+				'[data-ui="StudioNoteEditCard"] [data-ui="StudioNoteUnlinkItem"]',
 			)!
 			.click(),
 	);
@@ -137,7 +141,7 @@ it("keeps the original save precondition when an external update leaves the same
 		updated,
 	]);
 	expect(
-		fixture.host.querySelector('[data-ui="StudioNote"] [data-ui="StudioNoteItemLink"]'),
+		fixture.host.querySelector('[data-ui="StudioNoteEditCard"] [data-ui="StudioNoteItemLink"]'),
 	).toBeNull();
 	expect(fixture.fieldFn("edit").value).toBe("Local draft");
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
@@ -150,7 +154,7 @@ it("closes a successfully saved edit that removes its own scope link", async () 
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkResource"]',
+				'[data-ui="StudioNoteEditCard"] [data-ui="StudioNoteUnlinkResource"]',
 			)!
 			.click(),
 	);

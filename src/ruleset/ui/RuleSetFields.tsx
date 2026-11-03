@@ -1,7 +1,7 @@
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ListChecks } from "lucide-react";
+import { CircleCheck, CircleX, ListChecks } from "lucide-react";
 import { useRef } from "react";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -72,10 +72,12 @@ export const RuleSetFields = ({
 						{
 							value: "direct",
 							label: "Must be met",
+							icon: CircleCheck,
 						},
 						{
 							value: "not",
 							label: "Must not be met",
+							icon: CircleX,
 						},
 					]}
 					onChangeFn={(polarity) =>

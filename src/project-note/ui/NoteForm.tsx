@@ -11,7 +11,7 @@ import { NoteResourceLinks } from "~/project-note/ui/NoteResourceLinks";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 
-/** One draft editor for note creation and inline edits; callers own persistence and draft state. */
+/** One draft editor for note creation and edits; callers own persistence and draft state. */
 export const NoteForm = ({
 	content,
 	itemUids,

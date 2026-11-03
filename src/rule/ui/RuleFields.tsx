@@ -1,6 +1,7 @@
 import { match, P } from "ts-pattern";
 import {
 	CircleCheck,
+	CircleX,
 	Clock,
 	Gauge,
 	Grid3X3,
@@ -649,10 +650,12 @@ export const RuleFields = ({
 					{
 						value: "direct",
 						label: "Must be met",
+						icon: CircleCheck,
 					},
 					{
 						value: "not",
 						label: "Must not be met",
+						icon: CircleX,
 					},
 				]}
 				onChangeFn={(polarity) =>

@@ -49,7 +49,7 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkItem"]',
+				'[data-ui="StudioNoteEditCard"] [data-ui="StudioNoteUnlinkItem"]',
 			)!
 			.click(),
 	);

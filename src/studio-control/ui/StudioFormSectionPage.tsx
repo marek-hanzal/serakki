@@ -16,6 +16,7 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { StudioFormContent } from "~/studio-control/ui/StudioFormContent";
+import { StudioFormLayout } from "~/studio-control/ui/StudioFormLayout";
 
 const StudioFormActions = ({
 	discardFn,
@@ -63,7 +64,7 @@ const StudioFormActions = ({
 type Props = PropsWithChildren<
 	{
 		readonly contentMode?: "scroll" | "viewport";
-		readonly fullWidth?: boolean;
+		readonly layout?: "form" | "workspace";
 		readonly help?: StudioPageHelp.Content;
 		readonly leading?: ReactNode;
 		readonly notice?: ReactNode;
@@ -100,7 +101,7 @@ export const StudioFormSectionPage = (props: Props) => {
 	const {
 		children,
 		contentMode = "scroll",
-		fullWidth = false,
+		layout = "form",
 		help,
 		leading,
 		rootCard,
@@ -145,8 +146,30 @@ export const StudioFormSectionPage = (props: Props) => {
 		event.preventDefault();
 		event.stopPropagation();
 	};
+	const content = (
+		<>
+			{notice}
+			<StudioFormContent
+				error={error}
+				fill={contentMode === "viewport"}
+				rootCard={rootCard}
+				saveFn={saveFn}
+			>
+				<fieldset
+					className="contents"
+					disabled={locked}
+					inert={locked}
+					onClickCapture={blockSavingInteractionFn}
+					onKeyDownCapture={blockSavingInteractionFn}
+				>
+					{children}
+				</fieldset>
+			</StudioFormContent>
+		</>
+	);
 	return (
 		<StudioSectionPage
+			contentClassName="data-[ui-content-mode=scroll]:py-0"
 			contentMode={contentMode}
 			secondaryNavigation={secondaryNavigation}
 			header={
@@ -176,44 +199,31 @@ export const StudioFormSectionPage = (props: Props) => {
 			{/* This decision settles the pending Save, so it must stay outside the locked body. */}
 			<StudioDraftConflictDialog confirmation={confirmation} />
 			<Scrollable
-				axis={contentMode === "viewport" && !fullWidth ? "vertical" : "none"}
-				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:p-3 data-[ui-content-mode=viewport]:data-[ui-full-width=true]:p-4"
+				axis={contentMode === "viewport" && layout === "form" ? "vertical" : "none"}
+				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:px-3 data-[ui-layout=workspace]:overflow-hidden data-[ui-layout=workspace]:[scrollbar-gutter:stable]"
 				{...readDataUiFn({
 					dataUi: "StudioFormViewport",
 					state: {
 						contentMode,
-						fullWidth,
+						layout,
 					},
 				})}
 			>
-				<div
-					className="mx-auto grid w-3/4 min-w-0 gap-3 data-[ui-full-width=true]:w-full data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:min-h-0 data-[ui-content-mode=viewport]:flex-col"
-					{...readDataUiFn({
-						dataUi: "StudioFormContentWidth",
-						state: {
-							contentMode,
-							fullWidth,
-						},
-					})}
-				>
-					{notice}
-					<StudioFormContent
-						error={error}
-						fill={contentMode === "viewport"}
-						rootCard={rootCard}
-						saveFn={saveFn}
+				{layout === "form" ? (
+					<StudioFormLayout fill={contentMode === "viewport"}>{content}</StudioFormLayout>
+				) : (
+					<div
+						className="grid w-full min-w-0 gap-3 data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:min-h-0 data-[ui-content-mode=viewport]:flex-col"
+						{...readDataUiFn({
+							dataUi: "StudioFormContentWidth",
+							state: {
+								contentMode,
+							},
+						})}
 					>
-						<fieldset
-							className="contents"
-							disabled={locked}
-							inert={locked}
-							onClickCapture={blockSavingInteractionFn}
-							onKeyDownCapture={blockSavingInteractionFn}
-						>
-							{children}
-						</fieldset>
-					</StudioFormContent>
-				</div>
+						{content}
+					</div>
+				)}
 			</Scrollable>
 		</StudioSectionPage>
 	);

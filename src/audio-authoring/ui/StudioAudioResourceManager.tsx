@@ -1,3 +1,5 @@
+import { StudioFormLayout } from "~/studio-control/ui/StudioFormLayout";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { Markdown } from "~/ui/ui/Markdown";
@@ -25,6 +27,7 @@ import { Status } from "~/ui/ui/Status";
 
 interface StudioAudioResourceManagerProps extends useStudioAudioResourceListController.Props {
 	readonly children?: ReactNode;
+	readonly formLayout?: boolean;
 	readonly heading?: ReactNode;
 	readonly controller: useStudioAudioResourceManagerController.Output;
 	readonly extraError?: unknown;
@@ -43,6 +46,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 /** Renders the shared Music/SFX library, import controls and lazy preview rows. */
 export const StudioAudioResourceManager = ({
 	children,
+	formLayout = false,
 	heading,
 	controller,
 	extraError,
@@ -132,6 +136,85 @@ export const StudioAudioResourceManager = ({
 			</PrimaryButton>
 		);
 
+	const content = (
+		<div
+			className="flex h-full min-h-0 min-w-0"
+			data-ui={`${dataUiPrefix}Manager`}
+		>
+			{!importEnabled ? null : (
+				<input
+					ref={controller.filesInputRef}
+					className="hidden"
+					type="file"
+					accept="audio/*,.aac,.flac,.m4a,.mp3,.ogg,.opus,.wav,.webm"
+					multiple
+					data-ui={`${dataUiPrefix}ImportInput`}
+					disabled={controller.importDisabled}
+					onChange={controller.onFilesChangeFn}
+				/>
+			)}
+			<Scrollable
+				className="h-full min-h-0 min-w-0 flex-1 p-3 pb-[50dvh] data-[ui-form-layout=true]:p-0"
+				{...readDataUiFn({
+					dataUi: `${dataUiPrefix}Scroll`,
+					state: {
+						formLayout,
+					},
+				})}
+			>
+				{heading === null ? null : (
+					<div className="mb-4">
+						{heading ?? <StudioFormSectionDivider title={title} />}
+					</div>
+				)}
+				{notice}
+				{errorMessage === undefined ? null : (
+					<p
+						className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"
+						data-ui={`${dataUiPrefix}Error`}
+					>
+						{errorMessage}
+					</p>
+				)}
+				{children ??
+					(resources.length === 0 ? (
+						<Status
+							action={importButton}
+							dataUi={`${dataUiPrefix}Empty`}
+							description={
+								controller.totalResourceCount === 0
+									? (emptyDescription ?? libraryEmptyDescription)
+									: "No audio matches the current filters."
+							}
+							icon={Icon}
+							size="large"
+							title={controller.totalResourceCount === 0 ? emptyTitle : noMatchTitle}
+							variant="flat"
+						/>
+					) : (
+						<StudioAudioResourceList
+							controller={controller}
+							type={controller.type}
+							resources={resources}
+							revealedResource={revealedResource}
+							onResourceDragStartFn={onResourceDragStartFn}
+							onResourceDragEndFn={onResourceDragEndFn}
+							renderResourceActionFn={renderResourceActionFn}
+							selection={selection}
+						/>
+					))}
+			</Scrollable>
+			{sidePanel === undefined ? null : (
+				<Scrollable
+					className="h-full min-h-0 min-w-0 flex-1 border-l border-control-border p-3 pb-[50dvh]"
+					data-ui={`${dataUiPrefix}SidePanel`}
+				>
+					{sidePanel}
+				</Scrollable>
+			)}
+		</div>
+	);
+
 	return (
 		<StudioSectionPage
 			contentMode="viewport"
@@ -199,79 +282,13 @@ export const StudioAudioResourceManager = ({
 				</StudioSectionBar>
 			}
 		>
-			<div
-				className="flex h-full min-h-0 min-w-0"
-				data-ui={`${dataUiPrefix}Manager`}
-			>
-				{!importEnabled ? null : (
-					<input
-						ref={controller.filesInputRef}
-						className="hidden"
-						type="file"
-						accept="audio/*,.aac,.flac,.m4a,.mp3,.ogg,.opus,.wav,.webm"
-						multiple
-						data-ui={`${dataUiPrefix}ImportInput`}
-						disabled={controller.importDisabled}
-						onChange={controller.onFilesChangeFn}
-					/>
-				)}
-				<Scrollable
-					className="h-full min-h-0 min-w-0 flex-1 p-3 pb-[50dvh]"
-					data-ui={`${dataUiPrefix}Scroll`}
-				>
-					{heading === null ? null : (
-						<div className="mb-4">
-							{heading ?? <StudioFormSectionDivider title={title} />}
-						</div>
-					)}
-					{notice}
-					{errorMessage === undefined ? null : (
-						<p
-							className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"
-							data-ui={`${dataUiPrefix}Error`}
-						>
-							{errorMessage}
-						</p>
-					)}
-					{children ??
-						(resources.length === 0 ? (
-							<Status
-								action={importButton}
-								dataUi={`${dataUiPrefix}Empty`}
-								description={
-									controller.totalResourceCount === 0
-										? (emptyDescription ?? libraryEmptyDescription)
-										: "No audio matches the current filters."
-								}
-								icon={Icon}
-								size="large"
-								title={
-									controller.totalResourceCount === 0 ? emptyTitle : noMatchTitle
-								}
-								variant="flat"
-							/>
-						) : (
-							<StudioAudioResourceList
-								controller={controller}
-								type={controller.type}
-								resources={resources}
-								revealedResource={revealedResource}
-								onResourceDragStartFn={onResourceDragStartFn}
-								onResourceDragEndFn={onResourceDragEndFn}
-								renderResourceActionFn={renderResourceActionFn}
-								selection={selection}
-							/>
-						))}
-				</Scrollable>
-				{sidePanel === undefined ? null : (
-					<Scrollable
-						className="h-full min-h-0 min-w-0 flex-1 border-l border-control-border p-3 pb-[50dvh]"
-						data-ui={`${dataUiPrefix}SidePanel`}
-					>
-						{sidePanel}
-					</Scrollable>
-				)}
-			</div>
+			{formLayout ? (
+				<div className="h-full min-h-0 min-w-0 overflow-hidden px-3 [scrollbar-gutter:stable]">
+					<StudioFormLayout fill>{content}</StudioFormLayout>
+				</div>
+			) : (
+				content
+			)}
 		</StudioSectionPage>
 	);
 };

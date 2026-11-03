@@ -113,7 +113,7 @@ export const StudioVisualEdit = ({
 			}
 		>
 			<div
-				className="grid w-full max-w-3xl gap-6"
+				className="grid w-full min-w-0 gap-6"
 				data-ui="StudioVisualEdit"
 				ref={controller.formRef}
 			>

@@ -8,8 +8,8 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Scrollable } from "~/ui/ui/Scrollable";
+import { StudioFormLayout } from "~/studio-control/ui/StudioFormLayout";
 
 const lightingOptions = [
 	{
@@ -105,37 +105,33 @@ export const MaterialPreview = ({
 		],
 	);
 	return (
-		<div
-			className="grid min-h-0 min-w-0 flex-1 gap-8 data-[ui-preview=true]:grid-cols-2"
-			{...readDataUiFn({
-				dataUi: "MaterialEditor",
-				state: {
-					preview: enabled,
-				},
-			})}
+		<StudioFormLayout
+			fill
+			detail={
+				enabled ? (
+					<div
+						className="h-full min-h-0 min-w-0 overflow-hidden"
+						data-ui="MaterialPreview"
+					>
+						{resolved !== undefined && (mode === "dark" || validLighting) ? (
+							<ArtworkPreview
+								material={resolved}
+								scale={1}
+								atmosphere={atmosphere}
+								lights={lights}
+							/>
+						) : (
+							<div
+								className="grid size-full place-items-center text-subtle"
+								title="Preview unavailable"
+							>
+								<ImageOff className="size-12" />
+							</div>
+						)}
+					</div>
+				) : undefined
+			}
 		>
-			{enabled ? (
-				<div
-					className="min-h-0 min-w-0 overflow-hidden"
-					data-ui="MaterialPreview"
-				>
-					{resolved !== undefined && (mode === "dark" || validLighting) ? (
-						<ArtworkPreview
-							material={resolved}
-							scale={1}
-							atmosphere={atmosphere}
-							lights={lights}
-						/>
-					) : (
-						<div
-							className="grid size-full place-items-center text-subtle"
-							title="Preview unavailable"
-						>
-							<ImageOff className="size-12" />
-						</div>
-					)}
-				</div>
-			) : null}
 			<Scrollable
 				className="h-full pr-2"
 				data-ui="MaterialFields"
@@ -187,6 +183,6 @@ export const MaterialPreview = ({
 					{children}
 				</div>
 			</Scrollable>
-		</div>
+		</StudioFormLayout>
 	);
 };

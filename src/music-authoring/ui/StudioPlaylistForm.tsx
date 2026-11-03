@@ -166,6 +166,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 					data-ui="StudioPlaylistForm"
 				>
 					<StudioAudioResourceManager
+						formLayout
 						heading={
 							view === "detail" || view === "delete" ? null : (
 								<StudioFormSectionDivider
@@ -293,7 +294,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 						{match(view)
 							.with("detail", () => (
 								<div
-									className="mx-auto grid w-3/4 min-w-0 gap-6"
+									className="grid w-full min-w-0 gap-6"
 									data-ui="StudioPlaylistDetail"
 								>
 									<StudioFormSectionDivider title="Playlist details" />
@@ -315,7 +316,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 							))
 							.with("delete", () => (
 								<div
-									className="mx-auto grid w-3/4 min-w-0 gap-6"
+									className="grid w-full min-w-0 gap-6"
 									data-ui="StudioPlaylistDelete"
 								>
 									<StudioFormSection title="Delete playlist">

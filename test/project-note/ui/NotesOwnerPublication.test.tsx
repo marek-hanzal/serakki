@@ -51,7 +51,7 @@ it.each([
 			mounted.host.querySelector<HTMLButtonElement>('[data-ui="StudioNoteEdit"]')!.click(),
 		);
 		const editField = mounted.host.querySelector<HTMLTextAreaElement>(
-			'[data-ui="StudioNote"] textarea',
+			'[data-ui="StudioNoteEditCard"] textarea',
 		)!;
 		const composerField = mounted.host.querySelector<HTMLTextAreaElement>(
 			'[data-ui="StudioNotesComposer"] textarea',
@@ -59,7 +59,9 @@ it.each([
 		await changeFn(editField, "Unsaved edit");
 		await changeFn(composerField, "Unsaved composer");
 		await mounted.deleteOwnerFn();
-		expect(mounted.host.querySelector('[data-ui="StudioNote"] textarea')).toBe(editField);
+		expect(mounted.host.querySelector('[data-ui="StudioNoteEditCard"] textarea')).toBe(
+			editField,
+		);
 		expect(mounted.host.querySelector('[data-ui="StudioNotesComposer"] textarea')).toBe(
 			composerField,
 		);

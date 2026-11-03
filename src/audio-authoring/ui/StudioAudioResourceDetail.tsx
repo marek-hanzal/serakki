@@ -195,7 +195,7 @@ const StudioAudioResourceEdit = ({
 		>
 			<section
 				data-ui="StudioAudioResourceEdit"
-				className="grid w-full max-w-3xl gap-6"
+				className="grid w-full min-w-0 gap-6"
 			>
 				<StudioFormSectionDivider title={type === "music" ? "Edit track" : "Edit SFX"} />
 				{controller.missing ? <StudioDraftUnavailableNotice /> : null}

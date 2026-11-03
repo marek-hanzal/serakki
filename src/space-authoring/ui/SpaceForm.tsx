@@ -52,7 +52,6 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 	return (
 		<StudioFormSectionPage
 			contentMode={section === "board" ? "viewport" : "scroll"}
-			fullWidth={section === "board"}
 			confirmation={controller.confirmation}
 			secondaryNavigation={
 				<SpaceSectionBar

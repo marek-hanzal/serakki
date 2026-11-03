@@ -57,7 +57,7 @@ export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditCo
 		>
 			<div
 				data-ui="StudioCursorEdit"
-				className="grid w-full max-w-3xl gap-4"
+				className="grid w-full min-w-0 gap-4"
 			>
 				<ResourceReferenceControl
 					label="Artwork"
