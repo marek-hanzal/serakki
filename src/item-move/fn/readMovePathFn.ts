@@ -2,7 +2,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
-import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { match } from "ts-pattern";
 
 export namespace readMovePathFn {
@@ -66,18 +65,25 @@ export const readMovePathFn = ({
 	const { width } = geometry;
 	const indexFn = ({ x, y }: PositionSchema.Type) => y * width + x;
 	const claimed = new Set(claims.map(indexFn));
-	// Only a real search prepares all geometry. Wandering inspects its eight neighbors.
-	const playable = match(goal)
+	const isInBoundsFn = (position: PositionSchema.Type) =>
+		Number.isInteger(position.x) &&
+		Number.isInteger(position.y) &&
+		position.x >= 0 &&
+		position.y >= 0 &&
+		position.x < width &&
+		position.y < geometry.height;
+	// Search needs only blocked-cell membership; enumerating enabled cells repeats the whole Board.
+	const disabled = match(goal)
 		.with(
 			{
 				type: "nearest",
 			},
-			() =>
-				new Set(
-					readSpaceCellsFn({
-						geometry,
-					}).map(indexFn),
-				),
+			() => {
+				const cells = new Set<number>();
+				for (const position of geometry.mask)
+					if (isInBoundsFn(position)) cells.add(indexFn(position));
+				return cells;
+			},
 		)
 		.with(
 			{
@@ -87,16 +93,12 @@ export const readMovePathFn = ({
 		)
 		.exhaustive();
 	const isCellFn = (position: PositionSchema.Type) =>
-		playable === undefined
+		disabled === undefined
 			? isSpaceCellFn({
 					geometry,
 					position,
 				})
-			: Number.isInteger(position.x) &&
-				Number.isInteger(position.y) &&
-				position.x >= 0 &&
-				position.x < width &&
-				playable.has(indexFn(position));
+			: isInBoundsFn(position) && !disabled.has(indexFn(position));
 	const isFreeFn = (position: PositionSchema.Type) =>
 		isCellFn(position) && !claimed.has(indexFn(position));
 	const readNeighborsFn = (position: PositionSchema.Type) => {
