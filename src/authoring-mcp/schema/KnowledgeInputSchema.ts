@@ -23,7 +23,7 @@ const KnowledgeExcerptSchema = z
 export const KnowledgeInputSchema = z
 	.object({
 		topic: KnowledgeTopicSchema.optional().describe(
-			"Read one complete topic. Omit both topic and excerpts for the overview.",
+			"Read one complete topic. Authoring and gameplay are indexes linking focused subtopics such as authoring-spaces. Omit both topic and excerpts for the overview.",
 		),
 		excerpts: z
 			.array(KnowledgeExcerptSchema)

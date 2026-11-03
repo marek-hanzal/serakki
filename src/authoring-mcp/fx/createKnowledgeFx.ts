@@ -2,12 +2,20 @@ import { isMatching, P } from "ts-pattern";
 import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Buffer } from "node:buffer";
 import { Effect } from "effect";
+import { KnowledgeCatalog } from "~/authoring-mcp/constant/KnowledgeCatalog";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import type { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import type { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 
 const readByteLimit = 32 * 1024;
 const searchByteLimit = 8 * 1024;
+
+const readTermsFn = (text: string): ReadonlySet<string> =>
+	new Set(
+		(text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) ?? []).map((term) =>
+			term.length > 3 && term.endsWith("s") && !term.includes("_") ? term.slice(0, -1) : term,
+		),
+	);
 
 interface Section {
 	readonly topic: KnowledgeTopicSchema.Type;
@@ -238,7 +246,7 @@ const readSearchTextFn = (
 		.join("\n");
 	const blocks: string[] = [];
 	for (const section of selected) {
-		const block = `## ${section.topic} — ${section.path.join(" > ")}\nLines: ${section.startLine}–${section.endLine} (1-based, inclusive)\nMatched queries: ${matched.get(section)?.join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
+		const block = `## ${section.topic} — ${section.path.join(" > ")}\nRead: knowledge({ topic: ${JSON.stringify(section.topic)} })\nLines: ${section.startLine}–${section.endLine} (1-based, inclusive)\nMatched queries: ${matched.get(section)?.join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
 		// Reserve the bounded summary before admitting one more whole result.
 		if (
 			Buffer.byteLength(`${queryText}\n\n${blocks.join("\n\n")}\n\n${block}`, "utf8") >
@@ -251,40 +259,71 @@ const readSearchTextFn = (
 		`Knowledge search: ${matched.size} matching sections; showing ${blocks.length}. ${matched.size - blocks.length} omitted by result/8 KiB limits.`,
 		queryText,
 		...blocks,
-		"Fetch exact ranges with knowledge({ excerpts: [{ topic, startLine, endLine }] }). Addresses belong to this running handbook build.",
+		"Read a complete topic with its Read call, or fetch exact ranges with knowledge({ excerpts: [{ topic, startLine, endLine }] }). Addresses belong to this running handbook build.",
 	].join("\n\n");
 };
 
 /** One pinned handbook corpus owns both fuzzy discovery and exact line reads. */
 export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
-	(sources: Readonly<Record<KnowledgeTopicSchema.Type, string>>) =>
+	(sources: readonly createKnowledgeFx.Source[] = KnowledgeCatalog) =>
 		Effect.sync(() => {
 			const documents = new Map<KnowledgeTopicSchema.Type, Document>();
-			const topics: readonly KnowledgeTopicSchema.Type[] = [
-				"overview",
-				"authoring",
-				"gameplay",
-				"patterns",
-				"board",
-			];
-			for (const topic of topics) documents.set(topic, readDocumentFn(topic, sources[topic]));
+			for (const source of sources) {
+				const children = sources.filter(({ parent }) => parent === source.topic);
+				const text =
+					children.length === 0
+						? source.text
+						: `${source.text.trimEnd()}\n\n## Topics\n\n${children.map(({ topic, description }) => `- knowledge({ topic: ${JSON.stringify(topic)} }) — ${description}`).join("\n")}\n`;
+				documents.set(source.topic, readDocumentFn(source.topic, text));
+			}
+			const candidates = [
+				...documents.values(),
+			].flatMap((document) =>
+				document.sections.map((section) => ({
+					section,
+					heading: readTermsFn(section.title),
+					hints: readTermsFn(section.hints.join(" ")),
+					terms: readTermsFn(`${section.path.join(" ")} ${section.body}`),
+					isIndex: sources.some(({ parent }) => parent === section.topic),
+				})),
+			);
 			const searchFn = createFuzzySearchFn({
-				candidates: [
-					...documents.values(),
-				].flatMap((document) =>
-					document.sections.map((section) => ({
-						terms: [
-							section.title,
-						],
-						keywordTerms: section.hints,
-						relatedTerms: section.path.slice(0, -1),
-						descriptionTerms: [
-							section.body,
-						],
-						value: section,
-					})),
-				),
+				candidates: candidates.map(({ section }) => ({
+					terms: [
+						section.title,
+					],
+					keywordTerms: section.hints,
+					relatedTerms: section.path.slice(0, -1),
+					descriptionTerms: [
+						section.body,
+					],
+					value: section,
+				})),
 			});
+			// Task queries may span several concepts; one missing word must not hide the workflow.
+			const searchSectionsFn = (query: string): readonly Section[] => {
+				const terms = [
+					...readTermsFn(query),
+				];
+				const ranked = candidates
+					.map((candidate) => ({
+						...candidate,
+						coverage: terms.filter((term) => candidate.terms.has(term)).length,
+						headingMatches: terms.filter((term) => candidate.heading.has(term)).length,
+						hintMatches: terms.filter((term) => candidate.hints.has(term)).length,
+					}))
+					.filter(({ coverage }) => coverage > 0);
+				if (ranked.length === 0) return searchFn(query);
+				return ranked
+					.sort(
+						(first, second) =>
+							second.coverage - first.coverage ||
+							Number(first.isIndex) - Number(second.isIndex) ||
+							second.headingMatches - first.headingMatches ||
+							second.hintMatches - first.hintMatches,
+					)
+					.map(({ section }) => section);
+			};
 			return {
 				readFx: Effect.fn("readKnowledgeFx")((input: KnowledgeInputSchema.Type) =>
 					Effect.suspend(() => {
@@ -318,7 +357,7 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 							).values(),
 						];
 						return readSearchTextFn(
-							queries.map((query) => searchFn(query)),
+							queries.map((query) => searchSectionsFn(query)),
 							queries,
 							input.limit,
 						);
@@ -328,6 +367,12 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 		}),
 );
 export namespace createKnowledgeFx {
+	export interface Source {
+		readonly topic: KnowledgeTopicSchema.Type;
+		readonly parent?: KnowledgeTopicSchema.Type;
+		readonly description: string;
+		readonly text: string;
+	}
 	export interface Result {
 		readonly readFx: (input: KnowledgeInputSchema.Type) => Effect.Effect<string, Error>;
 		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<string>;

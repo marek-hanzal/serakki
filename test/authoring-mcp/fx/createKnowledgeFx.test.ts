@@ -1,40 +1,59 @@
-import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
+import { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
 import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 
-const sources: Readonly<Record<KnowledgeTopicSchema.Type, string>> = {
-	overview: "# Handbook\n\nChoose a topic.\n",
-	authoring:
-		"# Saved writes\n\n## Revision guards\n\nHint: CAS, freshness\n\nPreserve fields when replacing a value.\n",
-	gameplay: [
-		"# Engine",
-		"",
-		"## Portable containers",
-		"",
-		"Hint: bag, inventory transport",
-		"",
-		"The receiver transports the incoming Item.",
-		"",
-		"````js",
-		"const destination = { type: 'inventory', spaceUid: bagUid };",
-		"# Example heading inside fenced code",
-		"```",
-		"const stillInside = true;",
-		"````",
-		"",
-		"**Pitfall:** destroying the owner destroys its contents.",
-		"",
-		"## Motion",
-		"",
-		"Wolves can wander to eligible cells.",
-		"",
-	].join("\n"),
-	patterns: "# Economy\n\n## Resource chains\n\nConnect a mine to a foundry.\n",
-	board: "# Live Board\n\n## Dispatch\n\nA queued request needs Tick before completion.\n",
-};
+const sources: readonly createKnowledgeFx.Source[] = [
+	{
+		topic: "overview",
+		description: "Start here",
+		text: "# Handbook\n\nChoose a topic.\n",
+	},
+	{
+		topic: "authoring",
+		description: "Saved writes",
+		text: "# Saved writes\n\n## Revision guards\n\nHint: CAS, freshness\n\nPreserve fields when replacing a value.\n",
+	},
+	{
+		topic: "gameplay",
+		description: "Engine semantics",
+		text: [
+			"# Engine",
+			"",
+			"## Portable containers",
+			"",
+			"Hint: bag, inventory transport",
+			"",
+			"The receiver transports the incoming Item.",
+			"",
+			"````js",
+			"const destination = { type: 'inventory', spaceUid: bagUid };",
+			"# Example heading inside fenced code",
+			"```",
+			"const stillInside = true;",
+			"````",
+			"",
+			"**Pitfall:** destroying the owner destroys its contents.",
+			"",
+			"## Motion",
+			"",
+			"Wolves can wander to eligible cells.",
+			"",
+		].join("\n"),
+	},
+	{
+		topic: "patterns",
+		description: "Economy",
+		text: "# Economy\n\n## Resource chains\n\nConnect a mine to a foundry.\n",
+	},
+	{
+		topic: "board",
+		description: "Live Board",
+		text: "# Live Board\n\n## Dispatch\n\nA queued request needs Tick before completion.\n",
+	},
+];
 
 const searchInputFn = (queries: string[], limit = 6) =>
 	KnowledgeSearchInputSchema.parse({
@@ -43,6 +62,19 @@ const searchInputFn = (queries: string[], limit = 6) =>
 	});
 
 describe("pinned knowledge discovery and reads", () => {
+	it("reads every advertised bundled topic completely within the tool response budget", async () => {
+		const knowledge = await Effect.runPromise(createKnowledgeFx());
+		for (const topic of KnowledgeTopicSchema.options) {
+			const text = await Effect.runPromise(
+				knowledge.readFx({
+					topic,
+				}),
+			);
+			expect(Buffer.byteLength(text, "utf8")).toBeGreaterThan(0);
+			expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(32 * 1024);
+		}
+	});
+
 	it("combines exact inclusive ranges, interactions overlaps and preserves caller data", async () => {
 		const knowledge = await Effect.runPromise(createKnowledgeFx(sources));
 		const input = KnowledgeInputSchema.parse({
@@ -98,10 +130,16 @@ describe("pinned knowledge discovery and reads", () => {
 
 	it("rejects invalid later ranges and oversized combined UTF-8 output without partial content", async () => {
 		const knowledge = await Effect.runPromise(
-			createKnowledgeFx({
-				...sources,
-				patterns: `# Unicode\n${"🐺".repeat(9000)}\n`,
-			}),
+			createKnowledgeFx(
+				sources.map((source) =>
+					source.topic === "patterns"
+						? {
+								...source,
+								text: `# Unicode\n${"🐺".repeat(9000)}\n`,
+							}
+						: source,
+				),
+			),
 		);
 		await expect(
 			Effect.runPromise(
@@ -146,7 +184,17 @@ describe("pinned knowledge discovery and reads", () => {
 	});
 
 	it("retrieves complete recipe boundaries and fairly interleaves independent fuzzy queries", async () => {
-		const knowledge = await Effect.runPromise(createKnowledgeFx(sources));
+		const knowledge = await Effect.runPromise(
+			createKnowledgeFx([
+				...sources,
+				{
+					topic: "authoring-spaces",
+					parent: "authoring",
+					description: "Space geometry",
+					text: "# Space layout\n\n## Geometry\n\nHint: edit_space, mask, board dimensions, initial placements\n\nResize a Space and preserve its initial Items.\n",
+				},
+			]),
+		);
 		const text = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn(
@@ -160,8 +208,10 @@ describe("pinned knowledge discovery and reads", () => {
 			),
 		);
 		expect(text).toContain("showing 2");
-		expect(text).toContain("gameplay — Engine > Portable containers\nLines: 3–16");
-		expect(text).toContain("patterns — Economy > Resource chains\nLines: 3–5");
+		expect(text).toContain("gameplay — Engine > Portable containers");
+		expect(text).toContain("Lines: 3–16");
+		expect(text).toContain("patterns — Economy > Resource chains");
+		expect(text).toContain("Lines: 3–5");
 		expect(text).not.toContain("## gameplay — Engine > Example heading");
 		const recipe = await Effect.runPromise(
 			knowledge.readFx(
@@ -188,6 +238,27 @@ describe("pinned knowledge discovery and reads", () => {
 		);
 		expect(aliases).toContain("Portable containers");
 		expect(aliases).toContain("Motion");
+		const typo = await Effect.runPromise(
+			knowledge.searchFx(
+				searchInputFn([
+					"contaners",
+				]),
+			),
+		);
+		expect(typo).toContain("Portable containers");
+		const task = await Effect.runPromise(
+			knowledge.searchFx(
+				searchInputFn(
+					[
+						"Space layout mask board dimensions edit_space",
+						"Space initial placements player spawn origin",
+					],
+					4,
+				),
+			),
+		);
+		expect(task).toContain("authoring-spaces — Space layout > Geometry");
+		expect(task).toContain('Read: knowledge({ topic: "authoring-spaces" })');
 	});
 
 	it("omits whole search hits at the byte budget and reports omitted matches", async () => {
@@ -199,10 +270,16 @@ describe("pinned knowledge discovery and reads", () => {
 				`## Container ${index} ${"🐺".repeat(150)}\n\nA portable container with a room.\n`,
 		).join("\n");
 		const knowledge = await Effect.runPromise(
-			createKnowledgeFx({
-				...sources,
-				gameplay: topic,
-			}),
+			createKnowledgeFx(
+				sources.map((source) =>
+					source.topic === "gameplay"
+						? {
+								...source,
+								text: topic,
+							}
+						: source,
+				),
+			),
 		);
 		const text = await Effect.runPromise(
 			knowledge.searchFx(
@@ -217,6 +294,6 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(Buffer.byteLength(text, "utf8")).toBeLessThanOrEqual(8 * 1024);
 		expect(text).toMatch(/[1-9]\d* omitted by result\/8 KiB limits/);
 		expect(text.match(/## gameplay/g)?.length).toBeLessThan(12);
-		expect(text).toContain("Fetch exact ranges");
+		expect(text).toContain("knowledge({ excerpts:");
 	});
 });

@@ -1,12 +1,7 @@
 import { z } from "zod";
+import { KnowledgeCatalog } from "~/authoring-mcp/constant/KnowledgeCatalog";
 
-export const KnowledgeTopicSchema = z.enum([
-	"overview",
-	"authoring",
-	"gameplay",
-	"patterns",
-	"board",
-]);
+export const KnowledgeTopicSchema = z.enum(KnowledgeCatalog.map(({ topic }) => topic));
 
 export type KnowledgeTopicSchema = typeof KnowledgeTopicSchema;
 

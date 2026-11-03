@@ -7,7 +7,7 @@ export const KnowledgeSearchInputSchema = z
 			.min(1)
 			.max(6)
 			.describe(
-				"1–6 alternative fuzzy queries across all topics. Each runs independently; results are interleaved by rank and deduplicated. Prefer short English phrases matching handbook terminology.",
+				"1–6 alternative English queries across all topics. Each runs independently; shared terms rank headings, Hint terms and content without requiring every word. Results interleave by rank and deduplicate. Queries without lexical matches use fuzzy fallback.",
 			),
 		limit: z
 			.number()
@@ -24,7 +24,7 @@ export const KnowledgeSearchInputSchema = z
 		$id: "urn:serakki:schema:mcp:knowledge-search-input",
 		title: "Knowledge section discovery input",
 		description:
-			"Find handbook sections by headings, Hint terms and content. Returns topic, exact inclusive line ranges, matched query numbers and short source previews for knowledge excerpt reads.",
+			"Find handbook sections by headings, Hint terms and content. Returns direct complete-topic read calls, exact inclusive line ranges, matched query numbers and short source previews.",
 	});
 export type KnowledgeSearchInputSchema = typeof KnowledgeSearchInputSchema;
 export namespace KnowledgeSearchInputSchema {

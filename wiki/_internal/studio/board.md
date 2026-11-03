@@ -72,7 +72,7 @@ Schemas: `BoardCommandStepSchema` (per-step result), `BoardCommandRequestFailure
 
 ## Activate a container's Default Production and observe completion
 
-Read `knowledge({ topic: 'gameplay' })` for the container authoring values. This helper requires a fully successful batch; when it throws, inspect the original structured response before deciding what to retry.
+Read `knowledge({ topic: 'gameplay-spaces' })` for the container authoring values. This helper requires a fully successful batch; when it throws, inspect the original structured response before deciding what to retry.
 
 ```js
 function settled(response) {

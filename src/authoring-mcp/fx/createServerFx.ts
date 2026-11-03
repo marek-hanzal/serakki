@@ -24,11 +24,6 @@ import { z } from "zod";
 import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
-import knowledgeOverview from "../../../wiki/_internal/studio/overview.md?raw";
-import knowledgeAuthoring from "../../../wiki/_internal/studio/authoring.md?raw";
-import knowledgeGameplay from "../../../wiki/_internal/studio/gameplay.md?raw";
-import knowledgePatterns from "../../../wiki/_internal/studio/patterns.md?raw";
-import knowledgeBoard from "../../../wiki/_internal/studio/board.md?raw";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
@@ -665,13 +660,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				);
 			const executeSqlFx = (command: ProjectSql.Command) =>
 				readSqlSourceFx().pipe(Effect.flatMap((source) => sql.executeFx(source, command)));
-			const knowledge = yield* createKnowledgeFx({
-				overview: knowledgeOverview,
-				authoring: knowledgeAuthoring,
-				gameplay: knowledgeGameplay,
-				patterns: knowledgePatterns,
-				board: knowledgeBoard,
-			});
+			const knowledge = yield* createKnowledgeFx();
 			const admission = yield* Semaphore.make(1);
 			let accepted:
 				| {
@@ -1134,7 +1123,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read the handbook overview, a topic (authoring/gameplay/patterns/board), or excerpts [{topic,startLine,endLine}] using 1-based inclusive bounds. Choose topic or excerpts. Use knowledge_search for section addresses; repeat discovery after a new server build. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+										"Read the overview, authoring/gameplay topic indexes, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes and knowledge_search return topic read calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(KnowledgeInputSchema),
 								},
@@ -1145,7 +1134,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Find handbook sections across topics with 1–6 short English fuzzy queries. Returns topic, heading path, inclusive line bounds and source previews; fetch those ranges with knowledge({excerpts}). Lexical search does not translate queries. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
+										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Returns direct topic read calls, heading paths, exact line bounds and previews. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										KnowledgeSearchInputSchema,
 									),
