@@ -14,12 +14,13 @@ interface AdvanceDeliveriesRuntimeResult {
 	readonly runtime: RuntimeSchema.Type;
 }
 
-const indexItemsFn = (items: readonly RuntimeItemSchema.Type[]) => {
-	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
-	for (const item of items) {
-		if (!itemsById.has(item.id)) itemsById.set(item.id, item);
+const indexItemSlotsFn = (items: readonly RuntimeItemSchema.Type[]) => {
+	const firstSlotById = new Map<IdSchema.Type, number>();
+	for (let ordinal = 0; ordinal < items.length; ordinal += 1) {
+		const id = items[ordinal].id;
+		if (!firstSlotById.has(id)) firstSlotById.set(id, ordinal);
 	}
-	return itemsById;
+	return firstSlotById;
 };
 
 /** Advances and settles the step-start delivery identities in stable id order. */
@@ -67,11 +68,12 @@ export const advanceDeliveriesRuntimeFx = Effect.fnUntraced(function* (
 				items,
 			}
 		: runtime;
-	let itemsById = indexItemsFn(draft.items);
+	let itemSlots = indexItemSlotsFn(draft.items);
 
 	const events: GameEventSchema.Type[] = [];
 	for (const itemId of deliveryIds) {
-		const liveItem = itemsById.get(itemId);
+		const ordinal = itemSlots.get(itemId);
+		const liveItem = ordinal === undefined ? undefined : draft.items[ordinal];
 		if (
 			liveItem?.location.scope !== LocationScopeEnumSchema.enum.Delivery ||
 			liveItem.location.remainingDurationMs !== 0
@@ -82,8 +84,13 @@ export const advanceDeliveriesRuntimeFx = Effect.fnUntraced(function* (
 			generation: liveItem.location.generation,
 			runtime: draft,
 		});
-		// Settlement may revise or remove other identities; re-index its exact current population.
-		if (settledRuntime.items !== draft.items) itemsById = indexItemsFn(settledRuntime.items);
+		// Slots remain valid across value changes; a changed identity layout must rebuild them.
+		if (
+			settledRuntime.items !== draft.items &&
+			(settledRuntime.items.length !== draft.items.length ||
+				!draft.items.every((item, index) => item.id === settledRuntime.items[index].id))
+		)
+			itemSlots = indexItemSlotsFn(settledRuntime.items);
 		draft = settledRuntime;
 		events.push(...settledEvents);
 	}
