@@ -13,7 +13,7 @@ import { ConditionFields } from "~/condition/ui/ConditionFields";
 import { ReactionFields } from "~/reaction/ui/ReactionFields";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { Button } from "~/ui/ui/Button";
 import { readConstantConditionUidFn } from "~/condition/fn/readConstantConditionUidFn";
@@ -255,21 +255,21 @@ export const SpaceExecutionFields = ({
 			return (
 				<div className="grid gap-4">
 					<StudioFormCard>
-						<StudioNumberControl
-							label="Duration (seconds)"
-							min={0.1}
-							step={0.1}
+						<StudioDurationControl
+							label="Duration (mm:ss)"
+							min={100}
+							step={100}
 							value={
-								(lifetime
+								lifetime
 									? (value.lifetime?.durationMs ?? 0)
-									: (value.interval?.intervalMs ?? 0)) / 1000
+									: (value.interval?.intervalMs ?? 0)
 							}
 							description={
 								lifetime
 									? "Attempt once at zero. Missing inputs or blocked Outcomes consume the event; reaching zero does not destroy the Space."
 									: "Each pulse attempts once. Missing inputs or blocked Outcomes skip the pulse without spending inputs."
 							}
-							onChangeFn={(seconds) =>
+							onChangeFn={(milliseconds) =>
 								onChangeFn(
 									lifetime
 										? {
@@ -277,7 +277,7 @@ export const SpaceExecutionFields = ({
 												lifetime: {
 													...value.lifetime,
 													lines: timer.lines,
-													durationMs: Math.round(seconds * 1000),
+													durationMs: milliseconds,
 												},
 											}
 										: {
@@ -285,7 +285,7 @@ export const SpaceExecutionFields = ({
 												interval: {
 													...value.interval,
 													lines: timer.lines,
-													intervalMs: Math.round(seconds * 1000),
+													intervalMs: milliseconds,
 												},
 											},
 								)

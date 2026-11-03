@@ -73,9 +73,9 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				<div className="grid grid-cols-2 items-start gap-4">
 					<group.AppField name="runtimeMs">
 						{(field) => (
-							<field.SecondsField
-								label="Duration (seconds)"
-								step={0.1}
+							<field.DurationField
+								label="Duration (mm:ss)"
+								step={100}
 								description={
 									<Markdown>
 										{

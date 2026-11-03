@@ -4,7 +4,7 @@ import { StudioFormContexts } from "~/studio-control/ui/StudioFormContexts";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import type { useStudioSelectController } from "~/studio-control/ui/useStudioSelectController";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
+import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
 import { StudioTextAreaControl } from "~/studio-control/ui/StudioTextAreaControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
@@ -134,28 +134,25 @@ const StudioNumberField = ({
 	);
 };
 
-interface StudioSecondsFieldProps {
+interface StudioDurationFieldProps {
 	readonly clearLabel?: string;
 	readonly description?: ReactNode;
 	readonly label: string;
 	readonly min?: number;
-	readonly optional?: boolean;
 	readonly step?: number;
 }
 
-const StudioSecondsField = ({
+const StudioDurationField = ({
 	clearLabel,
 	description,
 	label,
 	min = 0,
-	optional = false,
 	step,
-}: StudioSecondsFieldProps) => {
-	const field = StudioFormContexts.useFieldContext<number | undefined>();
+}: StudioDurationFieldProps) => {
+	const field = StudioFormContexts.useFieldContext<number>();
 	const error = readStudioFieldErrorFn(field.state.meta.errors);
-	const seconds = (field.state.value ?? Number.NaN) / 1_000;
 	return (
-		<StudioSecondsControl
+		<StudioDurationControl
 			clearLabel={clearLabel}
 			description={description}
 			error={error}
@@ -163,16 +160,9 @@ const StudioSecondsField = ({
 			min={min}
 			name={field.name}
 			onBlurFn={field.handleBlur}
-			onChangeFn={(nextSeconds) =>
-				field.handleChange(
-					optional && Number.isNaN(nextSeconds)
-						? undefined
-						: Math.round(nextSeconds * 1_000),
-				)
-			}
+			onChangeFn={field.handleChange}
 			step={step}
-			required={!optional}
-			value={seconds}
+			value={field.state.value}
 		/>
 	);
 };
@@ -206,7 +196,7 @@ export const StudioForm = createFormHook({
 		ChoiceField: StudioChoiceField,
 		ItemField: StudioItemAutocompleteField,
 		NumberField: StudioNumberField,
-		SecondsField: StudioSecondsField,
+		DurationField: StudioDurationField,
 		TextAreaField: StudioTextAreaField,
 		TextField: StudioTextField,
 	},

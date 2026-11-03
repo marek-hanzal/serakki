@@ -36,10 +36,10 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 								{lifetime ? (
 									<form.AppField name="lifetime.durationMs">
 										{(field) => (
-											<field.SecondsField
-												label="Duration (seconds)"
-												min={0.1}
-												step={0.1}
+											<field.DurationField
+												label="Duration (mm:ss)"
+												min={100}
+												step={100}
 												description={
 													<Markdown>
 														Time until one available Line is attempted
@@ -54,10 +54,10 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 								) : (
 									<form.AppField name="interval.intervalMs">
 										{(field) => (
-											<field.SecondsField
-												label="Duration (seconds)"
-												min={0.1}
-												step={0.1}
+											<field.DurationField
+												label="Duration (mm:ss)"
+												min={100}
+												step={100}
 												description={
 													<Markdown>
 														Time between automatic attempts. Time away

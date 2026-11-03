@@ -6,7 +6,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
+import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
 /** One consumer-owned change; its Condition is read from the surrounding Item draft. */
@@ -151,9 +151,9 @@ export const InfluenceFields = ({
 							type: "duration-adjustment",
 						},
 						(current) => (
-							<StudioSecondsControl
+							<StudioDurationControl
 								name="influence-adjustment"
-								label="Time adjustment (seconds)"
+								label="Time adjustment (mm:ss)"
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"modifier",
@@ -161,13 +161,13 @@ export const InfluenceFields = ({
 								)}
 								clearLabel="Clear"
 								description="A negative value shortens duration; a positive value lengthens it."
-								value={current.adjustMs / 1000}
-								onChangeFn={(seconds) =>
+								value={current.adjustMs}
+								onChangeFn={(adjustMs) =>
 									onChangeFn({
 										...value,
 										modifier: {
 											...current,
-											adjustMs: Math.round(seconds * 1000),
+											adjustMs,
 										},
 									})
 								}
