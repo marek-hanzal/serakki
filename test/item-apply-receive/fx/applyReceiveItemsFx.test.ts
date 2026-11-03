@@ -206,7 +206,6 @@ describe("applyReceiveItemsFx", () => {
 						rule: {
 							uid: "interaction:dac2ad9b42c12522c5ab29ea",
 							on: "apply" as const,
-							first: "target",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -306,7 +305,6 @@ describe("applyReceiveItemsFx", () => {
 						rule: {
 							uid: "interaction:6beca7a7b4476860b4d03b3b",
 							on: "apply" as const,
-							first: "target",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -398,7 +396,6 @@ describe("applyReceiveItemsFx", () => {
 						rule: {
 							uid: "interaction:2613b79e1b72d04c76f61410",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -525,7 +522,6 @@ describe("applyReceiveItemsFx", () => {
 				{
 					uid: "interaction:f6b0b7ee3ce8cfa29a1987f3",
 					on: "apply" as const,
-					first: "target",
 					selector: {
 						type: "any",
 					},
@@ -539,7 +535,6 @@ describe("applyReceiveItemsFx", () => {
 				{
 					uid: "interaction:f76292976ab463d098d32fb4",
 					on: "apply" as const,
-					first: "target",
 					selector: {
 						type: "item",
 						itemUid: "target",
@@ -566,7 +561,6 @@ describe("applyReceiveItemsFx", () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 			},
 		];
 		const result = Effect.runSync(
@@ -649,7 +643,6 @@ describe("applyReceiveItemsFx", () => {
 			rule: {
 				uid: "interaction:51335f50d0255b2bc1c7294f",
 				on: "apply" as const,
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: "target",

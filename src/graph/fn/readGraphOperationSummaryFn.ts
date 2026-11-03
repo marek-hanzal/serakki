@@ -105,7 +105,6 @@ export const readGraphOperationSummaryFn = (
 				kind: "interaction",
 				title: `${ownerTitle} · ${data.on === "apply" ? "Apply" : "Receive"}`,
 				on: data.on,
-				first: data.first,
 				draggedLineCount: data.dragged?.length ?? 0,
 				targetLineCount: data.receiver?.length ?? 0,
 				ownership: data.on === "receive" ? "receiver" : "source",

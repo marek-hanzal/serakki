@@ -40,7 +40,6 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "expiry:clock",
@@ -64,7 +63,6 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					first: "target",
 					dragged: [
 						{
 							lineUid: "safe:clock",
@@ -155,7 +153,6 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: undefined,
 					receiver: [
 						{
@@ -170,7 +167,6 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					first: "target",
 					dragged: [
 						{
 							lineUid: "safe:clock",
@@ -234,7 +230,6 @@ describe("forceDeleteFx", () => {
 						{
 							uid: "interaction:78a679b599fa757fcb45726c",
 							on: "apply" as const,
-							first: "target",
 							selector: {
 								type: "item",
 								itemUid: "water",

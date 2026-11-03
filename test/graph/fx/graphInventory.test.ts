@@ -46,7 +46,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
@@ -137,7 +136,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:b98c46884837e6d111a44184:dragged",

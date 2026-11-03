@@ -12,7 +12,6 @@ describe("readDeleteBlockersFn", () => {
 			rule: {
 				uid: "interaction:dc60d1824c68f8f5f153ea1c",
 				on: "apply" as const,
-				first: "target",
 				selector: {
 					type: "item" as const,
 					itemUid: "water",

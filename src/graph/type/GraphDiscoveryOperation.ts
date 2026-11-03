@@ -32,7 +32,6 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "interaction";
 			readonly on: InteractionSchema.Type["on"];
-			readonly first: InteractionSchema.Type["first"];
 			readonly draggedLineCount: number;
 			readonly targetLineCount: number;
 			readonly ownership: "source" | "receiver";

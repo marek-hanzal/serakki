@@ -256,7 +256,6 @@ it("removing a container releases its passive input but destroys the room after 
 		{
 			uid: "interaction:06388f2c16350ac2ea534baf",
 			on: "apply" as const,
-			first: "dragged",
 			selector: {
 				type: "item",
 				itemUid: "warehouse",

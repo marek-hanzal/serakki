@@ -215,7 +215,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 				{
 					uid: "interaction:045b153df4c09550c2f23ad4",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "unlit",
@@ -320,7 +319,6 @@ it("follows interaction replacement and expiry through exact operations", async 
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",

@@ -23,7 +23,6 @@ it("replays nested Move interaction randomness against two fresh participants ac
 				rule: {
 					uid: "interaction:aa4b34fdd0c037cbbbed43c1",
 					on: "apply" as const,
-					first: "target",
 					selector: replaceRule.rule.selector,
 					dragged: [
 						{
@@ -144,6 +143,31 @@ it("replays nested Move interaction randomness against two fresh participants ac
 		],
 		2,
 	);
+	const [initial, nested, ...remaining] = config.items.source.interactions ?? [];
+	if (initial === undefined || nested === undefined) throw new Error("Missing nested contacts.");
+	config.items.target.interactions = [
+		{
+			...initial,
+			on: "receive",
+			selector: {
+				type: "item",
+				itemUid: "source",
+			},
+		},
+	];
+	const lineUids = new Set(
+		[
+			...(initial.dragged ?? []),
+			...(initial.receiver ?? []),
+		].map(({ lineUid }) => lineUid),
+	);
+	config.items.target.lines = config.items.source.lines.filter(({ uid }) => lineUids.has(uid));
+	config.items.source.lines = config.items.source.lines.filter(({ uid }) => !lineUids.has(uid));
+	config.items.source.interactions = [
+		nested,
+		...remaining,
+	];
+
 	for (const uid of [
 		"room-7",
 		"room-8",

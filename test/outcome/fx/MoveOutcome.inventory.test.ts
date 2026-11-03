@@ -20,8 +20,8 @@ it.each([
 	"does not emit into an Inventory born and destroyed during nested Move (separate rolls: %s)",
 	(separateRolls) => {
 		const current = structuredClone(config);
-		const set = current.items.source.lines.find(
-			(line) => line.uid === current.items.source.interactions![0].dragged?.[0].lineUid,
+		const set = current.items.target.lines.find(
+			(line) => line.uid === current.items.target.interactions![0].dragged?.[0].lineUid,
 		)!.outcome![0];
 		if (separateRolls) {
 			const [reset, drop] = set.roll[0].outcome;
@@ -96,7 +96,7 @@ it.each([
 it("uses live ownership without changing the pinned snapshot for nested outcome conditions", () => {
 	const current = structuredClone(config);
 
-	current.items.source.conditions.push({
+	current.items.target.conditions.push({
 		uid: "condition:target-close",
 		title: "Target one tile away",
 		ruleSets: [
@@ -133,8 +133,8 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			},
 		],
 	});
-	current.items.source.lines.find(
-		(line) => line.uid === current.items.source.interactions![0].dragged?.[0].lineUid,
+	current.items.target.lines.find(
+		(line) => line.uid === current.items.target.interactions![0].dragged?.[0].lineUid,
 	)!.outcome = tableFn([
 		{
 			...output,

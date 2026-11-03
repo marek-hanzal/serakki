@@ -20,7 +20,6 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
    | Field | Choose |
    | --- | --- |
    | Apply to | Item → Foundation |
-   | Run first | Target Item |
    | Lines | Target Item |
 
 5. Use **+** to add Line **Build house**, Weight **1**. Leave **Dragged Item** unconfigured. Save.
@@ -33,6 +32,6 @@ Place a Foundation, two Wood, and one Stone. Keep the materials in the Foundatio
 
 The three materials disappear, the House appears, and the Hammer survives. Try with one Wood missing: nothing is spent. Add it and drag again.
 
-> **Pitfall:** Direction matters: drag Hammer onto Foundation. If you configured an empty Dragged Item pool, remove its configuration with the trash beside the **Lines** participant selector; an empty configured pool blocks the interaction.
+> **Pitfall:** Direction matters: drag Hammer onto Foundation. If you configured an empty Dragged Item pool, clear it with the ordinary Lines collection trash; an empty configured pool blocks the interaction.
 
 Next: [Outcomes](../outcomes.md) · [Lines and actions](../gameplay.md)

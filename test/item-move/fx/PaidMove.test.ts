@@ -34,7 +34,6 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 				type: "item",
 				itemUid: "target",
 			},
-			first: "dragged",
 		},
 	});
 	delete config.items.source.interactions;

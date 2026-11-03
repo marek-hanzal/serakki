@@ -114,7 +114,6 @@ describe("interaction random stream lifecycle", () => {
 						{
 							uid: "interaction:aa1da81bdba7cfc10d356ab9",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "source",

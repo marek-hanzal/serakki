@@ -142,7 +142,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					{
 						uid: "interaction:4551bc04345cdc344e262198",
 						on: "apply" as const,
-						first: "target",
 						selector: {
 							type: "item",
 							itemUid: "water",

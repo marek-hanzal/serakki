@@ -4,7 +4,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import { InteractionRandomSeedFx } from "~/item-apply-receive/context/InteractionRandomSeedFx";
 
 /** Version of the deterministic Apply/Receive random stream. */
-const InteractionRandomVersion = 8;
+const InteractionRandomVersion = 9;
 
 export const makeInteractionRandomFx = Effect.fnUntraced(function* <Result, Error, Requirements>({
 	program,
@@ -39,7 +39,6 @@ export const makeInteractionRandomFx = Effect.fnUntraced(function* <Result, Erro
 				ruleIndex,
 				rule.uid,
 				rule.on,
-				rule.first,
 			].join(":"),
 		),
 	);

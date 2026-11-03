@@ -86,7 +86,6 @@ CREATE INDEX line_inputs_line ON line_inputs(line_uid);
 CREATE INDEX line_inputs_item ON line_inputs(item_uid);
 CREATE TABLE interactions AS SELECT i.uid AS item_uid, m.key AS interaction_index,
  json_extract(m.value,'$.uid') AS uid, json_extract(m.value,'$.on') AS interaction_on,
- json_extract(m.value,'$.first') AS first_branch,
  json_extract(m.value,'$.selector.type') AS selector_type,
  json_extract(m.value,'$.selector.itemUid') AS selector_item_uid,
  json_extract(m.value,'$.selector.group') AS selector_group_name,
@@ -201,7 +200,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		line_inputs:
 			"owner_id qualifies the exact authored Item or Space; owner_item_uid and owner_space_uid are mutually exclusive. One authored input per Line definition, keyed by (line_uid,input_index). line_uid -> lines.uid; owner_id is the exact authored Line owner. type distinguishes materials and counter. Material selector_type='item' uses item_uid -> items.uid; selector_type='group' uses group_name -> item_groups.group_name and leaves item_uid NULL. selector_type='any' leaves both item_uid and group_name NULL. This row is not multiplied by selector expansion; graph_edges line-material expands concrete members with the original selector provenance. Materials retain distance, mode and exact positive quantity. Queried Counter costs use BOTH counter_owner_item_uid + counter_uid to join counters. Self leaves counter_owner_item_uid NULL because its namespace binds through each Line use and Interaction subject; with counter_target_type, optional counter_distance and counter_cost. Counter queries remain exact-Item only. One queried payer supplies the entire cost when the Line starts; this is not Item delivery or an inferred runtime payment. Production owns buffers/delivery; Reaction reads direct Board candidates. Repeated inputs stay separate. Join line_uses explicitly to count uses.",
 		interactions:
-			"One atomic Apply/Receive header keyed by (item_uid,uid), with interaction_index retaining authored priority. interaction_on is apply or receive. First matching Apply on the source precedes first matching Receive on the target; selected rejection never retries. first_branch owns deterministic allocation/application order. selector_type is item, group or any; selector_item_uid and selector_group_name are NULL for any. Outcomes belong to referenced branch Lines, never the header.",
+			"One atomic Apply/Receive header keyed by (item_uid,uid), with interaction_index retaining authored priority. interaction_on is apply or receive. First matching Apply on the source precedes first matching Receive on the target; selected rejection never retries. The definition owner claims inputs and applies Outcomes first: dragged for Apply, target for Receive. selector_type is item, group or any; selector_item_uid and selector_group_name are NULL for any. Outcomes belong to referenced branch Lines, never the header.",
 		interaction_lines:
 			"One weighted Line candidate per exact (owner_item_uid,interaction_uid,branch,line_uid). branch is dragged or receiver; line_uses encodes the corresponding runtime Self branch as dragged or target and source_uid is interaction_uid. No Job, timer or duration is implied.",
 		outcome_sets:

@@ -145,7 +145,6 @@ export const createConfigFn = (
 					{
 						uid: "interaction:26f92694327e9efd3d6b81cd",
 						on: "apply" as const,
-						first: "dragged",
 						selector: {
 							type: "item",
 							itemUid: "old",

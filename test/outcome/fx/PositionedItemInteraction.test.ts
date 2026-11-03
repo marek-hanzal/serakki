@@ -122,7 +122,6 @@ it("never interactions a newly placed identity with itself even when its selecto
 		rule: {
 			uid: "interaction:bfa400232821d9b3c8606357",
 			on: "apply" as const,
-			first: "dragged",
 			selector: {
 				type: "item",
 				itemUid: "source",
@@ -321,7 +320,6 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:9c2f0be9b4933f3bc477578d:dragged",

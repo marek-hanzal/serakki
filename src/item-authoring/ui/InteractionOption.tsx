@@ -22,8 +22,7 @@ export const InteractionOption = ({
 				· Target:{" "}
 				{interaction.receiver === undefined
 					? "Not configured"
-					: `${interaction.receiver.length} Lines`}{" "}
-				· {interaction.first === "dragged" ? "Dragged first" : "Target first"}
+					: `${interaction.receiver.length} Lines`}
 			</span>
 		}
 	>

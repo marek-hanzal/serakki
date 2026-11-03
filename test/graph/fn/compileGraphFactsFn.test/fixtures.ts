@@ -437,7 +437,6 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interaction:e04830cc1ea727fee02771a5",
 						on: "apply" as const,
-						first: "target",
 						selector: {
 							type: "item",
 							itemUid: "B",
@@ -452,7 +451,6 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interaction:fc8c05994609f0ea31c2e446",
 						on: "apply" as const,
-						first: "dragged",
 						selector: {
 							type: "item",
 							itemUid: "B",
@@ -476,7 +474,6 @@ export const adversarialConfigFn = () => {
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:3e705c72bfe4f3ce3cea30d0:dragged",

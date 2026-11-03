@@ -268,7 +268,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			selector: {
 				type: "any",
 			},
-			first: "dragged",
 			dragged: [
 				{
 					lineUid: "interaction-line:fe9ecfb61b77412944702800:dragged",

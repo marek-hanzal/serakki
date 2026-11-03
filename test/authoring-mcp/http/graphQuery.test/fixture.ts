@@ -27,7 +27,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction:e8896fdb1d309f0310c18d43",
 						on: "apply" as const,
-						first: "dragged",
 						selector: {
 							type: "item",
 							itemUid: "fawn",
@@ -48,7 +47,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction:c6f9e7c6530937203d10bac3",
 						on: "apply" as const,
-						first: "target",
 						selector: {
 							type: "item",
 							itemUid: "paired",
@@ -189,7 +187,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					{
 						uid: "interaction:205d72f83b98f9f5ba712be4",
 						on: "apply" as const,
-						first: "target",
 						selector: {
 							type: "item",
 							itemUid: "puppy",

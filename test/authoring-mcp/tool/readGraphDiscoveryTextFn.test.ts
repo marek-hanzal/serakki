@@ -62,7 +62,6 @@ const resultFn = (): GraphDiscoveryResult => ({
 			ownership: "source",
 			hasOutcomes: true,
 			on: "apply" as const,
-			first: "dragged",
 			draggedLineCount: 1,
 			targetLineCount: 1,
 		},
@@ -182,7 +181,7 @@ it("keeps reverse paths in traversal order while displaying authored edge direct
 	expect(text).toContain(
 		`Fawn [${target}] <--interaction-selector-- Puppy [${JSON.stringify(owner)}]`,
 	);
-	expect(text).toContain("on=apply; first=dragged");
+	expect(text).toContain("on=apply; draggedLines=");
 	expect(text).not.toContain("edgeId=");
 	expect(text).not.toContain(JSON.stringify(edgeId));
 	expect(readTokenFn(text, "operationId")).toBe(operationId);

@@ -56,7 +56,6 @@ export const replaceRule = {
 	rule: {
 		uid: "interaction:e209771915300fefa928c18f",
 		on: "apply" as const,
-		first: "dragged",
 		selector: {
 			type: "item",
 			itemUid: "target",
@@ -159,7 +158,6 @@ export const draggedOutcomeBindingFn = (
 		...replaceRule.rule,
 		on: "apply",
 		selector: target,
-		first: "target",
 		dragged: [
 			{
 				lineUid: "custom-dragged",

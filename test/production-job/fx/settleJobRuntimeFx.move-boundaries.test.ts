@@ -13,7 +13,8 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
-	delete current.items.portal.interactions![0].receiver;
+	const transport = current.items.portal.lines[0].outcome![0].roll[0];
+	transport.outcome = [transport.outcome[0]];
 	current.items.forbidden.lines = [
 		{
 			uid: "remove",
@@ -141,7 +142,6 @@ it("rejects a self-contained saved owner before its detached reservations can se
 		{
 			uid: "interaction:90558a03544c8f1a78560992",
 			on: "apply" as const,
-			first: "dragged",
 			selector: {
 				type: "item",
 				itemUid: "portal",

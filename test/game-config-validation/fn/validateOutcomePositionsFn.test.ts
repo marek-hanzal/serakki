@@ -50,7 +50,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			{
 				uid: "interaction:position",
 				on: "apply",
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: "producer",

@@ -168,7 +168,6 @@ const factsFn = (count: number) =>
 						{
 							uid: "interaction:412b3e33699ab0e2d1dcaba2",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "B",
@@ -281,7 +280,6 @@ describe("compact graph discovery", () => {
 								selector: {
 									type: "any",
 								},
-								first: "dragged",
 								dragged: [
 									{
 										lineUid:
@@ -314,7 +312,6 @@ describe("compact graph discovery", () => {
 			ownership: "receiver",
 			on: "receive",
 			selectorType: "any",
-			first: "dragged",
 			draggedLineCount: 1,
 			targetLineCount: 1,
 		});

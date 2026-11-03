@@ -126,7 +126,6 @@ export const createReactionConfigFn = ({
 		rule: {
 			uid: "interaction:1910a1f251d920c999ff143a",
 			on: "apply" as const,
-			first: "target",
 			selector: {
 				type: "item",
 				itemUid: "target",
@@ -354,7 +353,6 @@ export const createReactionChanceConfigFn = () => {
 					{
 						uid: "interaction:afeaeaa6d49eb1e34a40c33f",
 						on: "apply" as const,
-						first: "dragged",
 						selector: {
 							type: "item",
 							itemUid: "source",

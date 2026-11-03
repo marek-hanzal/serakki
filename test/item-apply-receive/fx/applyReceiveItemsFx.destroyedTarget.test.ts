@@ -13,19 +13,19 @@ import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it.each([
-	"dragged",
-	"target",
+	"apply",
+	"receive",
 ] as const)(
-	"rolls back when the %s branch consumes the other mandatory subject before application",
-	(first) => {
+	"rolls back when the %s owner consumes the other mandatory subject before application",
+	(on) => {
+		const first = on === "apply" ? "dragged" : "target";
 		const config = createInteractionTestConfig({
 			rule: {
 				uid: "required-subjects",
-				on: "apply",
-				first,
+				on,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: on === "apply" ? "target" : "source",
 				},
 				dragged: [
 					{
@@ -70,6 +70,12 @@ it.each([
 				}),
 			),
 		});
+		if (on === "receive") {
+			config.items.target.interactions = config.items.source.interactions;
+			config.items.target.lines = config.items.source.lines;
+			delete config.items.source.interactions;
+			config.items.source.lines = [];
+		}
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				for (const [id, x] of [

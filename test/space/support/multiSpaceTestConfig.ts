@@ -107,7 +107,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction:d7d0caee3bc39f74b1222d8c",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "interactionTarget",

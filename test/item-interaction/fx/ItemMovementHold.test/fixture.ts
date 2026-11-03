@@ -103,7 +103,6 @@ export const configFn = () =>
 		rule: {
 			uid: "interaction:64cfe5d0e36554fe9044258f",
 			on: "apply" as const,
-			first: "dragged",
 			selector: {
 				type: "item",
 				itemUid: "target",

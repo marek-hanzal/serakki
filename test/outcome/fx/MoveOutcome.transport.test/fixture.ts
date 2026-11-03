@@ -84,7 +84,6 @@ export const createConfigFn = (
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",

@@ -225,7 +225,7 @@ export const readGraphFlowEvidenceFn = (
 				kind: "interaction",
 			},
 			({ data }) => [
-				`${data.on === "apply" ? "Apply" : "Receive"}; first=${data.first}; two exact Self branches settle atomically`,
+				`${data.on === "apply" ? "Apply" : "Receive"}; owner branch runs first; two exact Self branches settle atomically`,
 				`${data.on === "apply" ? "Target" : "Incoming"}: ${selectorFn(data.selector, nodes)}`,
 				`Dragged Lines=${data.dragged?.length ?? 0}; Target Lines=${data.receiver?.length ?? 0}; effects belong to the referenced Lines`,
 			],

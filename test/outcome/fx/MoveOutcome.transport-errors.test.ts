@@ -25,37 +25,30 @@ import {
 	applyFx,
 } from "./MoveOutcome.transport.test/fixture";
 
-it("still blocks on receiver output overflow, rolls back its room and cursor, then retries when capacity returns", () => {
+it("blocks on output overflow after transport, rolls back its room and cursor, then retries when capacity returns", () => {
 	const config = createConfigFn({
 		type: "inventory",
 		spaceUid: "room",
 	});
-	const receiverLine = LineSchema.parse({
-		...constantLineConditions,
-		uid: "receiver-output",
-		title: "Receiver output",
-		input: [],
-	});
-	config.items.portal.lines.push(receiverLine);
-	config.items.portal.interactions![0].receiver = [
-		{
-			lineUid: receiverLine.uid,
-			weight: 1,
-		},
-	];
-	receiverLine.outcome = tableFn([
-		{
-			subject: "item" as const,
-			type: "item",
-			itemUid: "reward",
-			quantity: {
-				min: 2,
-				max: 2,
+	const incomingLine = config.items.portal.lines.find(
+		(line) => line.uid === config.items.portal.interactions![0].dragged?.[0].lineUid,
+	);
+	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
+	incomingLine.outcome[0].roll.push(
+		...tableFn([
+			{
+				subject: "item" as const,
+				type: "item",
+				itemUid: "reward",
+				quantity: {
+					min: 2,
+					max: 2,
+				},
+				placement: "drop",
+				...constantOutcomeConditions,
 			},
-			placement: "drop",
-			...constantOutcomeConditions,
-		},
-	]);
+		])[0].roll,
+	);
 	config.items.blocker = {
 		...config.items.reward,
 		uid: "blocker",

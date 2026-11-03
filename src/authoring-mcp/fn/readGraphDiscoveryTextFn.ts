@@ -155,7 +155,6 @@ const operationDetailsFn = (
 			},
 			(interaction) => [
 				`on=${interaction.on}`,
-				`first=${interaction.first}`,
 				`draggedLines=${interaction.draggedLineCount}`,
 				`targetLines=${interaction.targetLineCount}`,
 				`ownership=${interaction.ownership}`,

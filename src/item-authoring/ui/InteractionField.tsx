@@ -36,6 +36,10 @@ export const InteractionField = ({
 		submissionAttempts,
 	]);
 	const references = interaction[participant];
+	const removeParticipantFn = () => {
+		const { [participant]: _, ...next } = interaction;
+		onChangeFn(next);
+	};
 	return (
 		<div
 			className="grid gap-4"
@@ -50,26 +54,6 @@ export const InteractionField = ({
 						onChangeFn({
 							...interaction,
 							selector,
-						})
-					}
-				/>
-				<StudioChoiceControl
-					label="Run first"
-					value={interaction.first}
-					options={[
-						{
-							value: "dragged",
-							label: "Dragged Item",
-						},
-						{
-							value: "target",
-							label: "Target Item",
-						},
-					]}
-					onChangeFn={(first) =>
-						onChangeFn({
-							...interaction,
-							first,
 						})
 					}
 				/>
@@ -96,10 +80,10 @@ export const InteractionField = ({
 				value={references ?? []}
 				lines={lines ?? []}
 				error={readStudioFormValidationErrorFn(issues, participant)}
+				onRemoveEmptyFn={references?.length === 0 ? removeParticipantFn : undefined}
 				onChangeFn={(value) => {
 					if (value.length === 0) {
-						const { [participant]: _, ...next } = interaction;
-						onChangeFn(next);
+						removeParticipantFn();
 						return;
 					}
 					onChangeFn({

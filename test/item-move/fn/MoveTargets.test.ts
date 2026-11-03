@@ -55,7 +55,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 							type: "item",
 							itemUid: "B",
 						},
-						first: "target",
 						receiver: [
 							{
 								lineUid: "L",

@@ -30,7 +30,6 @@ it("autonomous transport uses the actual destination center independently of the
 			selector: {
 				type: "any",
 			},
-			first: "dragged",
 			dragged: [
 				{
 					lineUid: "interaction-line:d4fb1bfd81219f79ece313a8:dragged",

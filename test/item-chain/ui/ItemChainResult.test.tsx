@@ -340,7 +340,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 				data: {
 					uid: "interaction",
 					on: "apply",
-					first: "target",
 					selector: {
 						type: "item",
 						itemUid: "B",
@@ -388,7 +387,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	expect(sets[0].textContent).toContain("0% chance");
 	expect(sets[1].textContent).toContain("50% chance");
 	expect(sources[1].textContent).toContain("Apply");
-	expect(sources[1].textContent).toContain("Target first");
 	expect(sources[1].querySelector('[data-operation-id="interaction"]')).not.toBeNull();
 	expect(
 		[

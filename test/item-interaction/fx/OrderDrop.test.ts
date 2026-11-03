@@ -17,7 +17,6 @@ it("returns a blocked public Apply/Receive drop when no Order target accepts, wi
 		{
 			uid: "interaction:order-drop",
 			on: "apply",
-			first: "dragged",
 			selector: {
 				type: "item",
 				itemUid: "tool",

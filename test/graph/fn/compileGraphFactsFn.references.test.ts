@@ -764,7 +764,6 @@ it("retains unresolved authoring references and self output without importing ru
 							{
 								uid: "interaction:d062b6d6b5e0b2b30f3ea793",
 								on: "apply" as const,
-								first: "target",
 								selector: {
 									type: "item",
 									itemUid: "A",

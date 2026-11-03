@@ -112,7 +112,6 @@ describe("held item drop", () => {
 			rule: {
 				uid: "interaction:50c5ff215b8b77397c186fc3",
 				on: "apply" as const,
-				first: "target",
 				selector: {
 					type: "item",
 					itemUid: "target",

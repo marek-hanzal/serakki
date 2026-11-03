@@ -39,7 +39,6 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 							type: "item",
 							itemUid: "stone",
 						},
-						first: "dragged",
 					},
 					{
 						uid: "selected-group",
@@ -48,7 +47,6 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 							type: "group",
 							group: "incoming",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "receive-line",
@@ -62,7 +60,6 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 					},
 				],
 			},

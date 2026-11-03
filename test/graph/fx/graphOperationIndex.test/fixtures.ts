@@ -76,6 +76,5 @@ export const searchProjectFn = () => {
 		durationMs: 5000,
 		lines: [],
 	};
-	requireConfigItem(project.config, "A").interactions![0].first = "target";
 	return project;
 };

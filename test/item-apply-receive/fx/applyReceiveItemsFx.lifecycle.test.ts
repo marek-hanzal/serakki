@@ -117,7 +117,6 @@ const createLifecycleConfig = ({
 	const interactions: InteractionSchema.Type = {
 		uid: "lifecycle-interactions",
 		on: "apply",
-		first: action === "consume" ? "dragged" : "target",
 		selector: targetSelector,
 		dragged: [
 			{

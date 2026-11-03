@@ -51,7 +51,6 @@ const configFn = (width: number) => {
 				type: "item",
 				itemUid: "target",
 			},
-			first: "dragged",
 		},
 	});
 	delete config.items.source.interactions;

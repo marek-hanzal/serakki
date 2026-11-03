@@ -210,7 +210,6 @@ it("combines scalar filters without treating missing fields as false and applies
 					kind: "operations",
 					filter: {
 						on: "apply",
-						first: "target",
 						ownership: "source",
 						hasOutcomes: false,
 					},

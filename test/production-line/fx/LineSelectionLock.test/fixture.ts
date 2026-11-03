@@ -102,7 +102,6 @@ export const configFn = ({
 				type: "item",
 				itemUid: "target",
 			},
-			first: "dragged",
 			dragged: [
 				{
 					lineUid: "a",

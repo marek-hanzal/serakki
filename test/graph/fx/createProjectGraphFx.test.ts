@@ -75,7 +75,6 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	requireConfigItem(changed.config, "A").interactions![0] = {
 		uid: "interaction:dfa87ef221d36f683c0585d5",
 		on: "apply" as const,
-		first: "target",
 		selector: {
 			type: "item",
 			itemUid: "C",

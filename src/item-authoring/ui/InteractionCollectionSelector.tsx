@@ -55,7 +55,6 @@ export const InteractionCollectionSelector = ({
 			)}
 			itemSearchTermsFn={(index) => [
 				entries[index].interaction.uid,
-				entries[index].interaction.first,
 			]}
 			itemRelatedSearchTermsFn={(index) =>
 				readCapabilityRelatedTermsFn(entries[index].interaction, project.config, item)

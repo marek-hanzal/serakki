@@ -182,7 +182,6 @@ describe("completed config reference validation", () => {
 			{
 				uid: "interaction:3185109c54ec656e48b6e923",
 				on: "apply" as const,
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: producer.uid,
@@ -631,7 +630,6 @@ describe("completed config reference validation", () => {
 			{
 				uid: "interaction:2907f5d19b5e0ef06bea24dd",
 				on: "apply" as const,
-				first: "target",
 				selector: {
 					type: "item",
 					itemUid: producer.uid,

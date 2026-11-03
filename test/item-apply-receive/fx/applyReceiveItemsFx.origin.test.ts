@@ -67,13 +67,12 @@ const runInteractionFx = (
 	);
 
 describe("interaction interaction origin", () => {
-	it("emits a removed receiver's burst at its captured cell and returns the same tool beside it", () => {
+	it("emits around the occupied receiver before removing it and returns the same tool beside its captured cell", () => {
 		const runtime = Effect.runSync(
 			runInteractionFx({
 				rule: {
 					uid: "interaction:699d61617eb609a046e2ddf5",
 					on: "apply" as const,
-					first: "target",
 					selector: {
 						type: "item",
 						itemUid: "target",
@@ -159,7 +158,7 @@ describe("interaction interaction origin", () => {
 					item.location.position.x === 7 &&
 					item.location.position.y === 1,
 			),
-		).toBe(true);
+		).toBe(false);
 		for (const item of output) {
 			expect(item.location.scope).toBe("board");
 			if (item.location.scope !== "board") throw new Error("Expected Board output.");
@@ -182,7 +181,6 @@ describe("interaction interaction origin", () => {
 				rule: {
 					uid: "interaction:5ec78399d07dbea380a721ae",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "target",
@@ -278,7 +276,6 @@ describe("interaction interaction origin", () => {
 			rule: {
 				uid: "interaction:8304509f9a82f34ed913489a",
 				on: "apply" as const,
-				first: "target",
 				selector: {
 					type: "item",
 					itemUid: "target",

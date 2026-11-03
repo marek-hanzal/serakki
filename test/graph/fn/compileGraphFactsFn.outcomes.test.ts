@@ -523,7 +523,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",

@@ -23,7 +23,6 @@ const makeConfig = (
 			selector: {
 				type: "any",
 			},
-			first: "dragged",
 			dragged: [
 				{
 					lineUid: "interaction-line:9df6d262deba3c104b91096e:dragged",
@@ -99,7 +98,6 @@ const makeConfig = (
 		rule: {
 			uid: "interaction:8b7094a5340c2ff01d84ffc2",
 			on: "apply" as const,
-			first: "dragged",
 			selector: {
 				type: "item",
 				itemUid: "target",
@@ -235,7 +233,6 @@ describe("receiver-owned Space interaction", () => {
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:865fd0c32d64feffe9c7e251:dragged",
@@ -280,7 +277,6 @@ describe("receiver-owned Space interaction", () => {
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:8d4a328ab12b0a2034747e84:dragged",
@@ -386,7 +382,6 @@ describe("receiver-owned Space interaction", () => {
 							selector: {
 								type: "any",
 							},
-							first: "dragged",
 							dragged: [
 								{
 									lineUid: "interaction-line:329baa2d2d75fa929bc6c954:dragged",
@@ -486,7 +481,6 @@ describe("receiver-owned Space interaction", () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "interaction-line:eb88d67dde2a6fa5959d0904:dragged",
@@ -596,7 +590,6 @@ describe("receiver-owned Space interaction", () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "interaction-line:fa6ba5c300e80f5710443b93:dragged",
@@ -723,7 +716,6 @@ describe("receiver-owned Space interaction", () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "interaction-line:965c3f1d98158adfc7502ee3:dragged",
@@ -915,7 +907,6 @@ describe("receiver-owned Space interaction", () => {
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:57132342adc0ed50fac6e74a:dragged",
@@ -1019,7 +1010,6 @@ describe("receiver-owned Space interaction", () => {
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:a6e4aa7593c8351af0a63fbe:dragged",
@@ -1129,7 +1119,6 @@ describe("receiver-owned Space interaction", () => {
 			{
 				uid: "interaction:870f74f02a90cccd8c370097",
 				on: "apply" as const,
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: "target",
@@ -1186,7 +1175,6 @@ describe("receiver-owned Space interaction", () => {
 			{
 				uid: "interaction:d5b8da35c6400ddea70ab460",
 				on: "apply" as const,
-				first: "target",
 				selector: {
 					type: "item",
 					itemUid: "target",

@@ -151,21 +151,6 @@ export const config = GameConfigSchema.parse({
 		portal: itemFn("portal", {
 			lines: [
 				{
-					uid: "interaction-line:69b7e306616b7af114d99da2:target",
-					title: "target Apply/Receive",
-					enable: "condition:always",
-					disable: "condition:never",
-					input: [],
-					outcome: tableFn([
-						{
-							type: "space-reset",
-							targetSpaceUid: "initial",
-							spaceUid: "cleared",
-							...constantOutcomeConditions,
-						},
-					]),
-				},
-				{
 					uid: "interaction-line:69b7e306616b7af114d99da2:dragged",
 					title: "dragged Apply/Receive",
 					enable: "condition:always",
@@ -191,6 +176,12 @@ export const config = GameConfigSchema.parse({
 											enable: "condition:always",
 											disable: "condition:never",
 										},
+										{
+											type: "space-reset",
+											targetSpaceUid: "initial",
+											spaceUid: "cleared",
+											...constantOutcomeConditions,
+										},
 									],
 								},
 							],
@@ -205,16 +196,9 @@ export const config = GameConfigSchema.parse({
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:69b7e306616b7af114d99da2:dragged",
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							lineUid: "interaction-line:69b7e306616b7af114d99da2:target",
 							weight: 1,
 						},
 					],

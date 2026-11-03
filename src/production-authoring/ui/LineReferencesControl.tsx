@@ -16,6 +16,7 @@ interface LineReferencesControlProps {
 	readonly error?: string;
 	readonly initialLineUid?: string;
 	readonly onChangeFn: (value: LineReferenceSchema.Type[]) => void;
+	readonly onRemoveEmptyFn?: () => void;
 }
 
 /** Each immediate consumer owns the relative chance of its local Line references. */
@@ -25,6 +26,7 @@ export const LineReferencesControl = ({
 	error,
 	initialLineUid,
 	onChangeFn,
+	onRemoveEmptyFn,
 }: LineReferencesControlProps) => {
 	const issues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
@@ -40,6 +42,7 @@ export const LineReferencesControl = ({
 			)}
 			error={error}
 			focusRequest={focusRequest}
+			onRemoveEmptyFn={onRemoveEmptyFn}
 			itemLabelFn={(index) =>
 				lines.find(({ uid }) => uid === value[index]?.lineUid)?.title || `Line ${index + 1}`
 			}

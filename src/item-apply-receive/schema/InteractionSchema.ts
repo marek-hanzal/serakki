@@ -5,14 +5,6 @@ import { LineReferencesSchema } from "~/production-line/schema/LineReferencesSch
 
 const BranchesSchema = z.object({
 	uid: IdSchema,
-	first: z
-		.enum([
-			"dragged",
-			"target",
-		])
-		.describe(
-			"Selection, shared input allocation and Outcome application order. Both branches commit together.",
-		),
 	dragged: LineReferencesSchema.optional().describe(
 		"Lines executed with the exact dragged identity as Self. Omission is a neutral success.",
 	),
@@ -27,7 +19,7 @@ export const InteractionSchema = BranchesSchema.extend({
 			"receive",
 		])
 		.describe(
-			"Apply selects the target from the dragged Item; Receive selects the incoming Item from the target. First matching Apply wins before Receive; selected rejection never falls through.",
+			"Apply selects the target from the dragged Item and runs dragged first; Receive selects the incoming Item from the target and runs target first. First matching Apply wins before Receive; selected rejection never falls through. Both branches commit together.",
 		),
 	selector: SelectorSchema.describe(
 		"The opposite participant. Apply Any intentionally shadows every Receive rule on the target.",

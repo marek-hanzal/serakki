@@ -203,7 +203,6 @@ describe("Move outcome", () => {
 						rule: {
 							uid: "interaction:ff0dd005b78f3c92d0812611",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -328,7 +327,6 @@ describe("Move outcome", () => {
 						rule: {
 							uid: "interaction:771412ce39e58419fcf6ad0a",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -410,7 +408,6 @@ describe("Move outcome", () => {
 			rule: {
 				uid: "interaction:de3fb8add23d88cff104fa32",
 				on: "apply" as const,
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: "target",
@@ -430,7 +427,6 @@ describe("Move outcome", () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
@@ -547,7 +543,6 @@ describe("Move outcome", () => {
 			rule: {
 				uid: "interaction:7c6f06e3bf99e2602fbf50fa",
 				on: "apply" as const,
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: "result",
@@ -567,7 +562,6 @@ describe("Move outcome", () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
@@ -696,11 +690,10 @@ describe("Move outcome", () => {
 			},
 			rule: {
 				uid: "interaction:dab0fe8e7bf15bc96abf85dd",
-				on: "apply" as const,
-				first: "target",
+				on: "receive" as const,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: "source",
 				},
 				dragged: [
 					{
@@ -716,6 +709,10 @@ describe("Move outcome", () => {
 				],
 			},
 		});
+		config.items.target.interactions = config.items.source.interactions;
+		config.items.target.lines = config.items.source.lines;
+		delete config.items.source.interactions;
+		config.items.source.lines = [];
 		config.items.result.interactions = [
 			{
 				uid: "interaction:f0d742404f098741c987776b",
@@ -723,7 +720,6 @@ describe("Move outcome", () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "interaction-line:f0d742404f098741c987776b:dragged",
@@ -875,7 +871,6 @@ describe("Move outcome", () => {
 						rule: {
 							uid: "interaction:d411c50ad94ff03290516df8",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -965,7 +960,6 @@ describe("Move outcome", () => {
 						rule: {
 							uid: "interaction:3e5259138379966f51bca538",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -1050,7 +1044,6 @@ describe("Move outcome", () => {
 						rule: {
 							uid: "interaction:5c85757919787e1ac31f58a2",
 							on: "apply" as const,
-							first: "target",
 							selector: {
 								type: "item",
 								itemUid: "target",

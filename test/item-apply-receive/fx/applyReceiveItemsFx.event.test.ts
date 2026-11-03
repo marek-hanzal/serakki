@@ -101,7 +101,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 				rule: {
 					uid: "interaction:3e4a732d11cff60b2a95b366",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "target",
@@ -286,7 +285,6 @@ it("publishes exact interaction output placement facts after the interaction out
 				rule: {
 					uid: "interaction:6c051d41a3a46353fd13bc15",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "target",

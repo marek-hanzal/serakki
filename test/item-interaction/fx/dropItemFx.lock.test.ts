@@ -102,7 +102,6 @@ describe("interaction Line selection locks", () => {
 						type: "item",
 						itemUid: on === "apply" ? "target" : "source",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "a",

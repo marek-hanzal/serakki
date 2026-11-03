@@ -24,7 +24,22 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 		...constantLineConditions,
 		uid: "cascade-dragged",
 		title: "Dragged cascade",
-		input: [],
+		input: renewTarget
+			? [
+					{
+						type: "materials",
+						mode: "consume",
+						quantity: 1,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "target",
+							},
+							distance: "close",
+						},
+					},
+				]
+			: [],
 		outcome: tableFn([
 			...(renewTarget
 				? [
@@ -57,18 +72,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 			},
 		]),
 	});
-	const target = LineSchema.parse({
-		...constantLineConditions,
-		uid: "cascade-target",
-		title: "Target remove",
-		input: [],
-		outcome: tableFn([
-			{
-				type: "remove",
-				...constantOutcomeConditions,
-			},
-		]),
-	});
 	const base = createInteractionTestConfig({
 		board: {
 			width: 2,
@@ -77,7 +80,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 		rule: {
 			uid: "cascade",
 			on: "apply",
-			first: "target",
 			selector: {
 				type: "item",
 				itemUid: "target",
@@ -88,20 +90,9 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 					weight: 1,
 				},
 			],
-			...(renewTarget
-				? {
-						receiver: [
-							{
-								lineUid: target.uid,
-								weight: 1,
-							},
-						],
-					}
-				: {}),
 		},
 		lines: [
 			branch,
-			target,
 		],
 	});
 	return GameConfigSchema.parse({

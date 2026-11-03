@@ -21,7 +21,6 @@ const cascadeConfigFn = (moves = false) =>
 			rule: {
 				uid: "interaction:8886305aeb84afdc45140888",
 				on: "apply" as const,
-				first: "dragged",
 				selector: replaceRule.rule.selector,
 				dragged: [
 					{

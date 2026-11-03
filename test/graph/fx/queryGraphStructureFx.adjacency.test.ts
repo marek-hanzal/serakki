@@ -213,7 +213,6 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 		{
 			uid: "interaction:6fb5a4bf70c4523f4fe8f210",
 			on: "apply" as const,
-			first: "target",
 			selector: {
 				type: "item",
 				itemUid: "D",

@@ -22,7 +22,6 @@ it("remote output drops around the destination center while navigation and rules
 			selector: {
 				type: "any",
 			},
-			first: "dragged",
 			dragged: [
 				{
 					lineUid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",

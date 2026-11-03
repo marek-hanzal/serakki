@@ -32,7 +32,6 @@ it.each([
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "interaction-line:7633afc1a10d59d458ec1123:dragged",

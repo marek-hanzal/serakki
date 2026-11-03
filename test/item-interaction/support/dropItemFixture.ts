@@ -110,7 +110,6 @@ export const interactionConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction:4950228fe57ef3e319710f09",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "stone",

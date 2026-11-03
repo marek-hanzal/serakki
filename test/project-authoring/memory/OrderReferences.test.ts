@@ -90,7 +90,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 					{
 						uid: "interaction",
 						on: "receive",
-						first: "target",
 						selector: {
 							type: "item",
 							itemUid: "bakery",

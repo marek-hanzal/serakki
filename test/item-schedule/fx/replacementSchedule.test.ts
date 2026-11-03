@@ -220,7 +220,6 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			selector: {
 				type: "any",
 			},
-			first: "dragged",
 			dragged: [
 				{
 					lineUid: "interaction-line:179e7a6c0425e27175ab3ee7:dragged",

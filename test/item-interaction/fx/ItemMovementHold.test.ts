@@ -244,7 +244,6 @@ describe("player movement hold", () => {
 			rule: {
 				uid: "interaction:a651187b1dc52798f0747d50",
 				on: "apply" as const,
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: "target",

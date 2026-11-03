@@ -40,7 +40,6 @@ it("returns locally admitted deliveries after their transported owner is erased 
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:291e95d2f39943773e5c5664:dragged",

@@ -59,10 +59,6 @@ export const InteractionDetail = ({
 						/>
 					}
 				/>
-				<DetailFact
-					label="Run first"
-					value={interaction.first === "dragged" ? "Dragged Item" : "Target Item"}
-				/>
 			</DetailFacts>
 			<StudioChoiceControl
 				label="Lines"

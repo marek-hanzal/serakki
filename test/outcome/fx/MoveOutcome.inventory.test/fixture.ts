@@ -98,11 +98,10 @@ const base = createInteractionTestConfig({
 	},
 	rule: {
 		uid: "interaction:51abcb9704d700cd711e5d49",
-		on: "apply" as const,
-		first: "target",
+		on: "receive" as const,
 		selector: {
 			type: "item",
-			itemUid: "target",
+			itemUid: "source",
 		},
 		dragged: [
 			{
@@ -118,6 +117,10 @@ const base = createInteractionTestConfig({
 		],
 	},
 });
+base.items.target.interactions = base.items.source.interactions;
+base.items.target.lines = base.items.source.lines;
+delete base.items.source.interactions;
+base.items.source.lines = [];
 export const config = GameConfigSchema.parse({
 	...base,
 	start: {
@@ -201,7 +204,6 @@ export const config = GameConfigSchema.parse({
 					selector: {
 						type: "any",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",

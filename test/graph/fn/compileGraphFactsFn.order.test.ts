@@ -15,7 +15,6 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 						{
 							uid: "interaction",
 							on: "apply",
-							first: "target",
 							selector: {
 								type: "item",
 								itemUid: "B",

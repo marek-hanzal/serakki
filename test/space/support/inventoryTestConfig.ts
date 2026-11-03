@@ -142,7 +142,6 @@ export const inventoryTestConfigFn = () =>
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
@@ -239,7 +238,6 @@ export const inventoryTestConfigFn = () =>
 					{
 						uid: "interaction:82f1b99b32b4adbe37b2ef2a",
 						on: "apply" as const,
-						first: "dragged",
 						selector: {
 							type: "item",
 							itemUid: "warehouse",

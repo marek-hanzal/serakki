@@ -150,7 +150,6 @@ const items = {
 			{
 				uid: "interaction:cb70162a8ae3194597d9d417",
 				on: "apply",
-				first: "target",
 				selector: {
 					type: "item",
 					itemUid: ItemUid.log,
@@ -245,7 +244,6 @@ const items = {
 			{
 				uid: "interaction:11f39633032b9647763d383b",
 				on: "apply",
-				first: "target",
 				selector: {
 					type: "item",
 					itemUid: ItemUid.camp,
@@ -416,7 +414,6 @@ const items = {
 			{
 				uid: "interaction:c03080739c523d3eaea168ba",
 				on: "apply",
-				first: "dragged",
 				selector: {
 					type: "item",
 					itemUid: ItemUid.puppy,

@@ -66,7 +66,6 @@ it("blocks deleting a generated-room space referenced by a Line, interaction out
 						selector: {
 							type: "any",
 						},
-						first: "dragged",
 						dragged: [
 							{
 								lineUid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",

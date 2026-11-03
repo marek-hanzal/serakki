@@ -88,7 +88,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 					{
 						uid: "interaction:f96006943641dcb92b3ca990",
 						on: "apply" as const,
-						first: "dragged",
 						selector: {
 							type: "item",
 							itemUid: "B",

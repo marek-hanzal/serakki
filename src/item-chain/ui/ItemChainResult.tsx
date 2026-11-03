@@ -300,9 +300,8 @@ const OperationSummary = ({
 					</h4>
 					<SelectorDetail selector={data.selector} />
 					<p className="text-xs text-muted">
-						{data.first === "dragged" ? "Dragged" : "Target"} first · Dragged:{" "}
-						{data.dragged?.length ?? 0} Lines · Target: {data.receiver?.length ?? 0}{" "}
-						Lines
+						Dragged: {data.dragged?.length ?? 0} Lines · Target:{" "}
+						{data.receiver?.length ?? 0} Lines
 					</p>
 				</>
 			),

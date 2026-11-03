@@ -2,7 +2,6 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 export const InteractionDraftDefault = {
 	uid: "",
 	on: "apply",
-	first: "dragged",
 	selector: {
 		type: "item",
 		itemUid: "",

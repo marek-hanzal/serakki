@@ -57,7 +57,6 @@ export const projectFn = (
 					.map(([, to], index) => ({
 						uid: `interaction:${uid}:${index}`,
 						on: "apply",
-						first: "dragged",
 						selector: {
 							type: "item",
 							itemUid: to,

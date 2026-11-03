@@ -91,7 +91,6 @@ it("retains authored group selectors separately from expanded definition members
 					{
 						uid: "interaction:f80e11681e372cb23b14dcc7",
 						on: "apply" as const,
-						first: "dragged",
 						selector: selector,
 						dragged: [
 							{
@@ -140,7 +139,7 @@ it("retains authored group selectors separately from expanded definition members
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.selector_type AS interaction_selector_type,m.selector_item_uid,m.selector_group_name,m.interaction_on,m.first_branch,
+				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.selector_type AS interaction_selector_type,m.selector_item_uid,m.selector_group_name,m.interaction_on,
 			(SELECT count(*) FROM item_groups) AS memberships,
 			(SELECT count(*) FROM line_inputs) AS inputs,
 			(SELECT count(*) FROM interactions) AS interactions,
@@ -159,7 +158,6 @@ it("retains authored group selectors separately from expanded definition members
 			selector_item_uid: null,
 			selector_group_name: "Pigments",
 			interaction_on: "apply",
-			first_branch: "dragged",
 			memberships: 2,
 			inputs: 1,
 			interactions: 1,

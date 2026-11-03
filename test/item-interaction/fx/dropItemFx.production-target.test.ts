@@ -34,7 +34,6 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction:fe280111f340a5fd15656924",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "workshop",

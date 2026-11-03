@@ -264,7 +264,6 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "interaction:6f94c3f46e9cf1747a900628",
 							on: "apply" as const,
-							first: "target",
 							selector: {
 								type: "item",
 								itemUid: "interactionTarget",
@@ -322,7 +321,6 @@ export const factualAuditProjectFn = () => ({
 								type: "item",
 								itemUid: "interactionSource",
 							},
-							first: "dragged",
 							dragged: [
 								{
 									lineUid: "interaction-line:d4255aaced5772b59784e2ce:dragged",

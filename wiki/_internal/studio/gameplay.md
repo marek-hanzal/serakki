@@ -94,13 +94,13 @@ Use `consume` for ingredients: completion or abort destroys them without automat
 
 Hint: Apply, Receive, Item, Group, Any, Dragged Item, Target Item, weighted Lines, Drop Self
 
-Item `interactions` contains ordered `{ uid, on: "apply" | "receive", selector, first, dragged?, receiver? }` rules. Apply belongs to the dragged Item and selects the target; Receive belongs to the target and selects the incoming Item. Both use the same explicit Item / Group / Any selector. First matching Apply precedes first matching Receive; **Apply Any shadows all Receive rules**. Multiple rules in either direction retain authored order. A selected rejection never tries another rule, direction or Swap; no match keeps caller policy.
+Item `interactions` contains ordered `{ uid, on: "apply" | "receive", selector, dragged?, receiver? }` rules. Apply belongs to the dragged Item and selects the target; Receive belongs to the target and selects the incoming Item. Both use the same explicit Item / Group / Any selector. First matching Apply precedes first matching Receive; **Apply Any shadows all Receive rules**. Multiple rules in either direction retain authored order. A selected rejection never tries another rule, direction or Swap; no match keeps caller policy.
 
 Both pools belong to the Apply/Receive author. Dragged Self is the incoming Item; Target Self is the receiver. Conditions/RuleSets remain local to the author, but Self Counter UIDs resolve on each actual participant definition. Canonical validation checks every consuming use and every Group member. Each branch's Condition origin is its own captured physical cell. Both observe one pinned world; placement separately anchors at the captured Target location.
 
-An absent branch succeeds neutrally; a configured branch without a ready Line rejects. In explicit `first: "dragged" | "target"` order, ordinary immediate-Line readiness and weighted selection claim complete disjoint input plans. The other branch sees those claims; there is no backtracking or reroll. All Counter costs are paid before Material cleanup, then Outcomes apply in that same order. Reserve checks presence; Consume removes selected identities. Chance with no results can be paid success. Both branches, placement, cleanup, facts and validation commit atomically, with no Job, delivery or waiting activation. Destruction or definition replacement of a mandatory later Self rejects the whole attempt.
+An absent branch succeeds neutrally; a configured branch without a ready Line rejects. In fixed owner-first order (Apply: Dragged then Target; Receive: Target then Dragged), ordinary immediate-Line readiness and weighted selection claim complete disjoint input plans. The other branch sees those claims; there is no backtracking or reroll. All Counter costs are paid before Material cleanup, then Outcomes apply in that same order. Reserve checks presence; Consume removes selected identities. Chance with no results can be paid success. Both branches, placement, cleanup, facts and validation commit atomically, with no Job, delivery or waiting activation. Destruction or definition replacement of a mandatory later Self rejects the whole attempt.
 
-Apply/Receive has no hidden Keep/Use/Consume or target mutation. Put Remove, Replace, Move or Drop in the relevant Line. For tool use, run Target effects/results first, then Dragged Drop Self. For source consumption, run Dragged Remove first. Without an explicit move, surviving identities stay in their original cells. Drop Self preserves identity and state; receiver transport is an incoming-branch Drop Self with an explicit global, previous or receiver-owned Inventory destination. Transport does not navigate the player.
+Apply/Receive has no hidden Keep/Use/Consume or target mutation. Put Remove, Replace, Move or Drop in the relevant Line. For tool use, leave Dragged unconfigured unless explicit Self relocation is needed; Apply always runs Dragged before Target. For source consumption, run Dragged Remove first. Without an explicit move, surviving identities stay in their original cells. Drop Self preserves identity and state; receiver transport is an incoming-branch Drop Self with an explicit global, previous or receiver-owned Inventory destination. Transport does not navigate the player.
 
 ## Outcomes
 
@@ -236,14 +236,14 @@ const washAtWater = {
     ] }] }]
 };
 const washBrush = {
-  uid: washBrushInteractionUid, on: 'apply', first: 'dragged',
+  uid: washBrushInteractionUid, on: 'apply',
   selector: { type: 'item', itemUid: waterUid },
   dragged: [{ lineUid: removeBrush.uid, weight: 1 }],
   receiver: [{ lineUid: washAtWater.uid, weight: 1 }]
 };
 ```
 
-**Pitfall:** Dragged Remove spends the brush; Target Replace retires Water and creates a fresh identity at its exact cell. The clean brush is a new identity around the captured receiver and needs capacity. Reverse dragging requires its own source binding. For a surviving tool instead, run Target first and author Dragged Drop Self last.
+**Pitfall:** Dragged Remove spends the brush; Target Replace retires Water and creates a fresh identity at its exact cell. The clean brush is a new identity around the captured receiver and needs capacity. Reverse dragging requires its own source binding. For a surviving tool, omit its Dragged branch unless an explicit Self relocation is needed; Apply always runs Dragged before Target.
 
 ## A portable container with separate Item and player routes
 
@@ -258,7 +258,7 @@ const carryIntoBag = {
     type: 'guaranteed', outcome: [{ type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' }, enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
-const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, first: 'dragged', dragged: [{ lineUid: carryIntoBag.uid, weight: 1 }] };
+const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryIntoBag.uid, weight: 1 }] };
 const enterBag = {
   uid: 'line:open-bag', title: 'Open bag',
   enable: alwaysConditionUid, disable: neverConditionUid,
@@ -273,7 +273,7 @@ const carryOutside = {
     type: 'guaranteed', outcome: [{ type: 'item', subject: 'self', placement: 'drop', destination: 'previous', enable: alwaysConditionUid, disable: neverConditionUid }]
   }] }]
 };
-const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, first: 'dragged', dragged: [{ lineUid: carryOutside.uid, weight: 1 }] };
+const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ lineUid: carryOutside.uid, weight: 1 }] };
 const leaveBag = {
   uid: 'line:look-outside', title: 'Look outside',
   enable: alwaysConditionUid, disable: neverConditionUid,

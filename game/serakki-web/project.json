@@ -1133,7 +1133,6 @@
 					{
 						"uid": "ebed1785928848f4e3df7f61",
 						"on": "apply",
-						"first": "target",
 						"selector": {
 							"type": "item",
 							"itemUid": "ft14zypl6q6f7j8knx9hdwel"
@@ -1154,7 +1153,6 @@
 					{
 						"uid": "7a9500cfa1840945c8dd5d97",
 						"on": "apply",
-						"first": "target",
 						"selector": {
 							"type": "item",
 							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
@@ -1373,7 +1371,6 @@
 					{
 						"uid": "643edbe7a71881b2946a84e9",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "trimmed-dirty-brush"
@@ -1862,7 +1859,6 @@
 					{
 						"uid": "86734feaea2a018197a59e08",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
@@ -2333,7 +2329,6 @@
 					{
 						"uid": "9035ac9c301e67db7b351ff4",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "wcvyartk4ovnb7jnle6mr76h"
@@ -2797,7 +2792,6 @@
 					{
 						"uid": "3a91dbfc69dc1cea9aa9248c",
 						"on": "apply",
-						"first": "target",
 						"selector": {
 							"type": "item",
 							"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
@@ -2928,7 +2922,6 @@
 					{
 						"uid": "420d0922a442c79d539dd60c",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "bkfdzuejije3s3w2zebli81g"
@@ -3110,7 +3103,6 @@
 					{
 						"uid": "5cffb6dd1cc8463d6b7759de",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "embers"
@@ -3303,7 +3295,6 @@
 						"selector": {
 							"type": "any"
 						},
-						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "b8e17a230daff652da5d62ee",
@@ -3616,7 +3607,6 @@
 					{
 						"uid": "9be5ecca569134475feac481",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "ow8akld4d75sswi5wgkbcl25"
@@ -3745,7 +3735,6 @@
 					{
 						"uid": "b9b2b75c7850cda8d0d0ab68",
 						"on": "apply",
-						"first": "target",
 						"selector": {
 							"type": "item",
 							"itemUid": "lypnthu2englrpiffxrq97zw"
@@ -3876,7 +3865,6 @@
 					{
 						"uid": "e34e71d156fa4e7a8015bbcf",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "iz7ee22yfrvuv7r4eaay4p6r"
@@ -4008,7 +3996,6 @@
 						"selector": {
 							"type": "any"
 						},
-						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "7e6526b1fd99fe01d33f78fb",
@@ -4155,7 +4142,6 @@
 						"selector": {
 							"type": "any"
 						},
-						"first": "dragged",
 						"dragged": [
 							{
 								"lineUid": "2eb1fe74ed042caaedf42cec",
@@ -4298,7 +4284,6 @@
 					{
 						"uid": "b59a0946c8205d8beb37aae0",
 						"on": "apply",
-						"first": "target",
 						"selector": {
 							"type": "item",
 							"itemUid": "kmptk68shmkkgcm0f05jblls"
@@ -4444,7 +4429,6 @@
 					{
 						"uid": "d07e55573f33f681d14be09e",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "prcez577by3m5hi6u4v7pe4m"
@@ -4627,7 +4611,6 @@
 					{
 						"uid": "823164b562b8a05e9cc9be3f",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "zoc0wtgn18a9cvfeky41caz0"
@@ -5092,7 +5075,6 @@
 					{
 						"uid": "42e38b3f6c018aa7af881225",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
@@ -5521,7 +5503,6 @@
 					{
 						"uid": "f4e63514011881ddc61b53d0",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "qbv2klas87hu7auweh5evbf9"
@@ -5664,7 +5645,6 @@
 					{
 						"uid": "c4c3740de75a516687a99366",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "burning-campfire"
@@ -5937,7 +5917,6 @@
 					{
 						"uid": "fd882948f9d7c1d8f999ed51",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "fawn"
@@ -6066,7 +6045,6 @@
 					{
 						"uid": "a32c878299e53d73acad509b",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
@@ -6087,7 +6065,6 @@
 					{
 						"uid": "e8d314346fe7f2491c1a09ab",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "cmuyqd2cceboajekqutu9t2c"
@@ -6325,7 +6302,6 @@
 					{
 						"uid": "f5f00bda8a838cc338e3952f",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "qo5hsoqmfmud38gjgqnproro"
@@ -6706,7 +6682,6 @@
 					{
 						"uid": "a0887e6343ead02b189edc39",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
@@ -6840,7 +6815,6 @@
 					{
 						"uid": "4b2a71e8cf4b445bf4cfdb21",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "dirty-brush"
@@ -7318,7 +7292,6 @@
 					{
 						"uid": "c827b38932d9fc54f49957d6",
 						"on": "apply",
-						"first": "target",
 						"selector": {
 							"type": "item",
 							"itemUid": "x6eunzy161cvuvpfgzlyigku"
@@ -7588,7 +7561,6 @@
 					{
 						"uid": "73e82299b73cb7db449ea51c",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "empty-well"
@@ -8126,7 +8098,6 @@
 					{
 						"uid": "2e439c9fb8afb6e5d06c479a",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
@@ -8147,7 +8118,6 @@
 					{
 						"uid": "0fc8712ffabff4a7f1d1bad1",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "ryajbc1rounp4t93arnnljo3"
@@ -8338,7 +8308,6 @@
 					{
 						"uid": "c280601341ac958bb1d05c4a",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "toe7sz9rc0eetf2gn2x196zc"
@@ -8482,7 +8451,6 @@
 					{
 						"uid": "104ec783385cd7d9e8d0785b",
 						"on": "apply",
-						"first": "target",
 						"selector": {
 							"type": "item",
 							"itemUid": "n31j5lvwmiwct63x5ce2c54n"
@@ -8613,7 +8581,6 @@
 					{
 						"uid": "47f389970594480a43e146d9",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
@@ -8910,7 +8877,6 @@
 					{
 						"uid": "790e620a04c325fced371445",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "tmh5e9x414mts48wb9xbt29u"
@@ -8931,7 +8897,6 @@
 					{
 						"uid": "bec641901c752e0c2771c157",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "vv8x88ahiux2uq0mvkhd1chz"
@@ -9225,7 +9190,6 @@
 					{
 						"uid": "348bb36b8eb15b1d4b643f1b",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "aegjbjttr0h2gylp6l52lowu"
@@ -9517,7 +9481,6 @@
 					{
 						"uid": "5782c3deea485851b6496e11",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
@@ -9645,7 +9608,6 @@
 					{
 						"uid": "011442bf9d76f9a4729a3133",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "rhgop3z9we0xkflhclq9jmig"
@@ -9937,7 +9899,6 @@
 					{
 						"uid": "92bc85685b246d53839b363e",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
@@ -10343,7 +10304,6 @@
 					{
 						"uid": "f75965cb9ce21cfa1a6d4bbe",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "g18kbci7lcixpzoe42rmczxf"
@@ -10513,7 +10473,6 @@
 					{
 						"uid": "7a49819528e32a397ba985d1",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "hcv9m0kr675npgyrtoi71yl0"
@@ -10835,7 +10794,6 @@
 					{
 						"uid": "e3848590ed2191eec1fedf15",
 						"on": "apply",
-						"first": "dragged",
 						"selector": {
 							"type": "item",
 							"itemUid": "p33k2uyh7x18nnc9z876ofys"

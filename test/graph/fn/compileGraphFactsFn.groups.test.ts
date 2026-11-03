@@ -149,7 +149,6 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				{
 					uid: "interaction:d3e8856d50dba86feb7e4110",
 					on: "apply" as const,
-					first: "dragged",
 					selector: selector,
 					dragged: [
 						{

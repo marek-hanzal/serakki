@@ -53,8 +53,9 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 		const owner = rule.on === "receive" ? target : source;
 		const conditionRuntime = yield* readRuntimeFx();
 		const prepared: PreparedBranch[] = [];
+		// The rule owner claims inputs and applies Outcomes before its counterparty.
 		const order =
-			rule.first === "dragged"
+			rule.on === "apply"
 				? ([
 						"dragged",
 						"target",

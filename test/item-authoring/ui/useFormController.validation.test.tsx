@@ -143,7 +143,6 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 			},
 			{
 				uid: "receive",
@@ -152,7 +151,6 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 					type: "item",
 					itemUid: "",
 				},
-				first: "target",
 				dragged: [],
 			},
 		]),
@@ -185,7 +183,6 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 			selector: {
 				type: "any",
 			},
-			first: "dragged",
 		},
 		{
 			uid: "receive",
@@ -193,7 +190,6 @@ it("keeps nested draft errors live through unregistered collection edits and sav
 			selector: {
 				type: "any",
 			},
-			first: "target",
 			dragged: [],
 		},
 	]);

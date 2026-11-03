@@ -39,7 +39,6 @@ const portalConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction:0f21604a7703c7654e8dd9fd",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "portal",
@@ -91,7 +90,6 @@ const portalConfig = GameConfigSchema.parse({
 				{
 					uid: "interaction:0e75e83eaf3629c34ae65138",
 					on: "apply" as const,
-					first: "dragged",
 					selector: {
 						type: "item",
 						itemUid: "stone",

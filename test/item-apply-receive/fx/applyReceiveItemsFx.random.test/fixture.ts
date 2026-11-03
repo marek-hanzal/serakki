@@ -49,7 +49,6 @@ export const createConfigFn = (small = false) =>
 		rule: {
 			uid: "interaction:337f30eda5f621d5b8ef5fce",
 			on: "apply" as const,
-			first: "target",
 			selector: {
 				type: "item",
 				itemUid: "target",

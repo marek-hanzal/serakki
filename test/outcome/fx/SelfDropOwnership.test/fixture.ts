@@ -110,7 +110,6 @@ export const configFn = () => {
 				selector: {
 					type: "any",
 				},
-				first: "dragged",
 				dragged: [
 					{
 						lineUid: "receiver-previous",

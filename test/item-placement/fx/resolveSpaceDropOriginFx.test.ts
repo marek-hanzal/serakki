@@ -16,7 +16,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 			selector: {
 				type: "any",
 			},
-			first: "dragged",
 			dragged: [
 				{
 					lineUid: "transport",

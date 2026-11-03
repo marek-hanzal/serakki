@@ -230,7 +230,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 	const original = structuredClone(hydrated.operations[0]);
 	const selected = hydrated.operations[0];
 	if (selected.kind !== "interaction") throw new Error("Expected a hydrated interaction.");
-	selected.data.first = "target";
+	selected.data.uid = "mutated-return-value";
 	const reread = await Effect.runPromise(
 		graph
 			.publishFx(structuredClone(project))
@@ -299,7 +299,6 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 	requireConfigItem(next.config, "A").interactions![0] = {
 		uid: "interaction:97ea18da8ce40e440a15acab",
 		on: "apply" as const,
-		first: "target",
 		selector: {
 			type: "item",
 			itemUid: "C",

@@ -53,7 +53,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 						"kind",
 						"owner",
 						"on",
-						"first",
 						"ownership",
 						"lineTitle",
 					]),
@@ -115,12 +114,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				.enum([
 					"apply",
 					"receive",
-				])
-				.optional(),
-			first: z
-				.enum([
-					"dragged",
-					"target",
 				])
 				.optional(),
 			interactionBranch: z

@@ -54,7 +54,6 @@ describe("atomic Line selection locks", () => {
 						type: "item",
 						itemUid: "target",
 					},
-					first: "dragged",
 					dragged: [
 						{
 							lineUid: "contact",

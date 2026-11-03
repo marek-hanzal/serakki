@@ -40,6 +40,7 @@ export const StudioCollectionSelector = ({
 	addChoiceTitle,
 	onDuplicateFn,
 	onRemoveFn,
+	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
 	removeDisabled = false,
@@ -58,6 +59,7 @@ export const StudioCollectionSelector = ({
 		addFn,
 		duplicateFn,
 		removeFn,
+		removeAvailable,
 		appendOptions,
 	} = useStudioCollectionSelectorController({
 		count,
@@ -71,6 +73,7 @@ export const StudioCollectionSelector = ({
 		addOptions,
 		onDuplicateFn,
 		onRemoveFn,
+		onRemoveEmptyFn,
 		onMoveFn,
 		onSelectedIndexChangeFn,
 		removeDisabled,
@@ -142,12 +145,12 @@ export const StudioCollectionSelector = ({
 							<CopyPlus className="size-4" />
 						</StudioIconButton>
 					)}
-					{onRemoveFn === undefined ? null : (
+					{onRemoveFn === undefined && onRemoveEmptyFn === undefined ? null : (
 						<StudioIconButton
 							data-action="remove collection entry"
 							data-ui="StudioCollectionRemove"
 							tabIndex={-1}
-							disabled={removeDisabled || activeIndex === undefined}
+							disabled={!removeAvailable}
 							onClick={removeFn}
 						>
 							<Trash2 className="size-4" />

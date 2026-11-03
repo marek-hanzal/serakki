@@ -121,7 +121,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						{
 							uid: "interaction:ea8a83bb65401990e94b62f9",
 							on: "apply" as const,
-							first: "dragged",
 							selector: {
 								type: "item",
 								itemUid: "target",
@@ -145,7 +144,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							selector: {
 								type: "any",
 							},
-							first: "dragged",
 							dragged: [
 								{
 									lineUid: "interaction-line:ec705bf9ed7049193eed318b:dragged",

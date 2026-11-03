@@ -130,7 +130,6 @@ export const createCounterSettlementConfigFn = () => {
 		rule: {
 			uid: "interaction:143cd2ad8aa535dcbb4bd3fe",
 			on: "apply" as const,
-			first: "target",
 			selector: {
 				type: "item",
 				itemUid: "target",

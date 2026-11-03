@@ -245,10 +245,6 @@ const GraphOperationDetails = ({
 						/>
 					}
 					<DetailFact
-						label="Run first"
-						value={data.first === "dragged" ? "Dragged Item" : "Target Item"}
-					/>
-					<DetailFact
 						label="Dragged Lines"
 						value={data.dragged?.length ?? 0}
 					/>
