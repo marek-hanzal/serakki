@@ -9,7 +9,7 @@ import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGam
 /** Prints canonical saved-project semantic and resource-reference diagnostics. */
 export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	includeWarnings = true,
+	includeWarnings = false,
 ) {
 	const source = `studio:${project.projectId}`;
 	const provenance = {

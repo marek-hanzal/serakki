@@ -41,14 +41,17 @@ const ValidateProjectInputSchema = z
 	.object({
 		includeWarnings: z
 			.boolean()
-			.default(true)
-			.describe("Whether warning diagnostics should be included in the result."),
+			.default(false)
+			.describe(
+				"Include advisory warning details. Error details and both counts are always returned; true can produce a large response.",
+			),
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:validate-project-input",
 		title: "Validate project tool input",
-		description: "Controls whether project validation includes warning diagnostics.",
+		description:
+			"Defaults to error details and error/warning counts. Opt into advisory warning details only for a targeted review.",
 	});
 
 const RenameItemInputSchema = z
@@ -398,7 +401,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Validate saved gameplay semantics and resource references; returns text diagnostics. Does not re-decode AVIF bytes.",
+				"Validate accepted gameplay semantics and resource references. Defaults to includeWarnings:false: returns project/revision, error and warning counts, and all error details. Warnings are non-blocking advisories, not failed validation or a request to fix unrelated content. Set includeWarnings:true for a targeted warning review; lists every warning and can be large. Does not re-decode AVIF bytes.",
 			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
 		async ({ includeWarnings }) =>
