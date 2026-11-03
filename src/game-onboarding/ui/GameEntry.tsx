@@ -15,6 +15,8 @@ import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
 import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
 import type { GameEntry as PreparedGameEntry } from "~/game-onboarding/type/GameEntry";
 import "./onboarding.css";
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 const Letter = ({ entry }: { readonly entry: PreparedGameEntry }) => {
 	const { translateGameFn } = useGamePackTranslation();
@@ -50,19 +52,23 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 	const copy = match(page)
 		.with(0, () => ({
 			title: "Things have a lot to say.",
-			step: "1 of 4 · Interaction",
+			step: "1 of 5 · Interaction",
 		}))
 		.with(1, () => ({
 			title: "Someone can't sit still.",
-			step: "2 of 4 · A living world",
+			step: "2 of 5 · A living world",
 		}))
 		.with(2, () => ({
 			title: "Try making something.",
-			step: "3 of 4 · Production",
+			step: "3 of 5 · Production",
 		}))
 		.with(3, () => ({
 			title: "It doesn't end at the campfire.",
-			step: "4 of 4 · Portals",
+			step: "4 of 5 · Portals",
+		}))
+		.with(4, () => ({
+			title: "Drop by now and then.",
+			step: "5 of 5 · While you're away",
 		}))
 		.with("letter", () => ({
 			title: entry.config.meta.title,
@@ -83,14 +89,14 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 		)
 		.with(
 			{
-				page: 3,
+				page: 4,
 				hasLetter: false,
 			},
 			() => "Enter the world",
 		)
 		.with(
 			{
-				page: 3,
+				page: 4,
 			},
 			() => "To the letter",
 		)
@@ -150,10 +156,12 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 								<>
 									<TutorialPage page={page} />
 
-									<TutorialControls
-										dense={page === 2}
-										portal={page === 3}
-									/>
+									{page !== 4 && (
+										<TutorialControls
+											dense={page === 2}
+											portal={page === 3}
+										/>
+									)}
 								</>
 							)}
 						</div>
@@ -198,7 +206,7 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 							)}
 							<PrimaryButton
 								data-action={
-									letter || (page === 3 && !hasLetter)
+									letter || (page === 4 && !hasLetter)
 										? "enter world"
 										: "next tutorial screen"
 								}
@@ -226,7 +234,11 @@ const PackTitle = ({ title }: { readonly title: string }) => {
 	return translateGameFn("title", title);
 };
 
-const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
+const TutorialPage = ({
+	page,
+}: {
+	readonly page: Exclude<useGameEntryController.Page, "letter">;
+}) => {
 	const { translate } = useGameTranslation();
 	return (
 		<>
@@ -304,7 +316,56 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 						<TutorialExample spaceUid="portal-camp-example" />
 					</>
 				))
+				.with(4, () => <SpaceCadencePage />)
 				.exhaustive()}
 		</>
+	);
+};
+
+const SpaceCadencePage = () => {
+	const { translate, language } = useGameTranslation();
+	const format = new Intl.NumberFormat(language);
+	const steps = Math.max(1, Math.ceil(BackgroundSimulationWindowMs / SimulationStepMs));
+	return (
+		<div
+			className="mt-3 space-y-6 text-base leading-7 text-muted"
+			data-ui="TutorialSpaceCadence"
+		>
+			<p className="max-w-[760px]">
+				{translate(
+					"Go exploring. The places you leave behind keep going, just at a much gentler pace.",
+				)}
+			</p>
+			<div className="grid grid-cols-2 gap-5">
+				<div className="rounded-xl border border-line bg-surface-raised p-5">
+					<h2 className="font-semibold text-foreground">{translate("Here with you")}</h2>
+					<p className="mt-3">{translate("Everything carries on at its usual pace.")}</p>
+				</div>
+				<div className="rounded-xl border border-line bg-surface-raised p-5">
+					<h2 className="font-semibold text-foreground">
+						{translate("While you're away")}
+					</h2>
+					<p className="mt-3 font-semibold text-accent">
+						{translate("About {factor}× slower").replace(
+							"{factor}",
+							format.format(steps),
+						)}
+					</p>
+					<p className="mt-1">
+						{translate(
+							"Things move along in little steps, roughly every {seconds} seconds.",
+						).replace("{seconds}", format.format((steps * SimulationStepMs) / 1_000))}
+					</p>
+				</div>
+			</div>
+			<p>
+				{translate(
+					"Come back and things pick up speed again, without catching up on the time you spent elsewhere.",
+				)}
+			</p>
+			<p className="text-sm text-subtle">
+				{translate("Day and night carry on as usual, wherever you are.")}
+			</p>
+		</div>
 	);
 };

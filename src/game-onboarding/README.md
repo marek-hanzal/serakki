@@ -4,6 +4,15 @@ This domain owns the shared Serakki/Mini tutorial and selected Serapack's letter
 before installed Game acquisition. [GAME.MD](../../wiki/_internal/engine/game.md#game-entry-and-tutorial)
 owns player behavior; [CONFIG.md](../../wiki/_internal/engine/config.md) owns authored letter content.
 
+The first four pages own interactive practice; the fifth explains current-Space
+versus background cadence, return without catch-up and the shared day/night clock.
+Its translated numbers derive from the immutable
+[`BackgroundSimulationWindowMs`](../game-tick/constant/BackgroundSimulationWindowMs.ts)
+and [`SimulationStepMs`](../simulation-time/constant/SimulationStepMs.ts) value
+contracts. This presentation edge invokes no Tick behavior or Runtime read. The
+fifth page acquires no practice Worker; the existing letter, Skip and entry
+acknowledgement owners remain unchanged.
+
 ## Public owners
 
 | Owner | Responsibility |

@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -17,7 +18,7 @@ it("destroys reservations and their nested rooms rather than rescuing them after
 		Effect.gen(function* () {
 			const prepared = yield* prepareFx;
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 1 * BackgroundSimulationWindowMs,
 			});
 			return {
 				prepared,
@@ -97,7 +98,7 @@ it("returns reservations across Spaces to a surviving owner while Item outcomes 
 		Effect.gen(function* () {
 			const prepared = yield* prepareFx;
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 1 * BackgroundSimulationWindowMs,
 			});
 			return {
 				prepared,
@@ -166,7 +167,7 @@ it("does not save a detached reservation or its contents after destructive Move 
 	try {
 		await session.runFn(
 			advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 1 * BackgroundSimulationWindowMs,
 			}),
 		);
 		const expected = await session.runFn(savedStateFx);

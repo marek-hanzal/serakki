@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -134,7 +135,7 @@ it("uses the combined ungraded light for paid Production continuation and save/r
 				},
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 300,
+				elapsedMs: 3 * BackgroundSimulationWindowMs,
 			});
 			runtime = yield* readRuntimeFx();
 			expect(runtime.jobs).toHaveLength(0);

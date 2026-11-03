@@ -6,7 +6,6 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -40,12 +39,18 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 				ownerItemId: "source",
 			});
 			const seed = yield* readRuntimeFx();
-			const first = yield* advanceRuntimeStepFx(seed);
-			const reversed = yield* advanceRuntimeStepFx({
-				...seed,
-				items: [
-					...seed.items,
-				].reverse(),
+			const first = yield* replayRuntimeStepsFx({
+				runtime: seed,
+				elapsedMs: 100,
+			});
+			const reversed = yield* replayRuntimeStepsFx({
+				runtime: {
+					...seed,
+					items: [
+						...seed.items,
+					].reverse(),
+				},
+				elapsedMs: 100,
 			});
 			// Equal Influence UIDs belong to separate Counters, never to an Item-wide cache.
 			const capacity = {
@@ -108,8 +113,14 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 				}),
 			).toEqual(saved);
 
-			const next = yield* advanceRuntimeStepFx(first.runtime);
-			const resumed = yield* advanceRuntimeStepFx(hydrated);
+			const next = yield* replayRuntimeStepsFx({
+				runtime: first.runtime,
+				elapsedMs: 100,
+			});
+			const resumed = yield* replayRuntimeStepsFx({
+				runtime: hydrated,
+				elapsedMs: 100,
+			});
 			const grouped = yield* replayRuntimeStepsFx({
 				runtime: seed,
 				elapsedMs: 200,

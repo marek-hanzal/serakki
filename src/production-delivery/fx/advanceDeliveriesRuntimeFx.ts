@@ -26,9 +26,14 @@ const indexItemSlotsFn = (items: readonly RuntimeItemSchema.Type[]) => {
 /** Advances and settles the step-start delivery identities in stable id order. */
 export const advanceDeliveriesRuntimeFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
+	spaces?: ReadonlySet<IdSchema.Type>,
 ) {
 	const deliveryIds = runtime.items
-		.filter((item) => item.location.scope === LocationScopeEnumSchema.enum.Delivery)
+		.filter(
+			(item) =>
+				item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
+				(spaces === undefined || spaces.has(item.location.origin.space)),
+		)
 		.map((item) => item.id)
 		.sort((first, second) => first.localeCompare(second));
 	if (deliveryIds.length === 0)
@@ -41,6 +46,7 @@ export const advanceDeliveriesRuntimeFx = Effect.fnUntraced(function* (
 	const items = runtime.items.map((item) => {
 		if (
 			item.location.scope !== LocationScopeEnumSchema.enum.Delivery ||
+			(spaces !== undefined && !spaces.has(item.location.origin.space)) ||
 			item.location.remainingDurationMs === 0
 		)
 			return item;

@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -289,7 +290,7 @@ it("transport still ages the preserved schedule using its step-start physical ru
 				remainingIntervalMs: 100,
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			const second = yield* readCheckedFx;
 			expect(

@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
@@ -433,7 +434,7 @@ export const prepareFx = Effect.gen(function* () {
 		}),
 	});
 	yield* advanceRuntimeElapsedFx({
-		elapsedMs: 100,
+		elapsedMs: 1 * BackgroundSimulationWindowMs,
 	});
 	const opened = (yield* readFx).runtime;
 	const room = opened.items.find((item) => item.id === bag.id)!.inventories!.room;
@@ -447,7 +448,7 @@ export const prepareFx = Effect.gen(function* () {
 		}),
 	});
 	yield* advanceRuntimeElapsedFx({
-		elapsedMs: 100,
+		elapsedMs: 1 * BackgroundSimulationWindowMs,
 	});
 	const inner = (yield* readFx).runtime.items.find((item) => item.item.uid === "inner")!;
 	yield* enqueueLineFx({
@@ -458,7 +459,7 @@ export const prepareFx = Effect.gen(function* () {
 		}),
 	});
 	yield* advanceRuntimeElapsedFx({
-		elapsedMs: 100,
+		elapsedMs: 1 * BackgroundSimulationWindowMs,
 	});
 	const kept = (yield* readFx).runtime.items.find((item) => item.item.uid === "kept")!;
 	yield* enqueueLineFx({
@@ -480,7 +481,7 @@ export const prepareFx = Effect.gen(function* () {
 		if (runtime.jobs.some((job) => job.ownerItemId === walker.id)) {
 			// End-step admission earns its first work quantum at the following boundary.
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 1 * BackgroundSimulationWindowMs,
 			});
 			expect(
 				(yield* readFx).runtime.jobs.find((job) => job.ownerItemId === walker.id)
@@ -497,7 +498,7 @@ export const prepareFx = Effect.gen(function* () {
 			};
 		}
 		yield* advanceRuntimeElapsedFx({
-			elapsedMs: 100,
+			elapsedMs: 1 * BackgroundSimulationWindowMs,
 		});
 	}
 	throw new Error("Escape job did not start");

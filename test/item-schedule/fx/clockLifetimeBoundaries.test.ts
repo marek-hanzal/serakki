@@ -34,6 +34,10 @@ describe("Clock lifetime boundaries", () => {
 		const base = createTemporaryMaterialLifecycleTestConfig();
 		const config = GameConfigSchema.parse({
 			...base,
+			start: {
+				...base.start,
+				currentSpaceUid: "initial",
+			},
 			items: {
 				...base.items,
 				temporary: {
@@ -78,7 +82,20 @@ describe("Clock lifetime boundaries", () => {
 				const aging = yield* advanceItemSchedulesFx({
 					stepStart: stored,
 					runtime: stored,
+					spaces: new Set([
+						board(0).space,
+					]),
 				});
+				const sleeping = yield* advanceItemSchedulesFx({
+					stepStart: stored,
+					runtime: stored,
+					spaces: new Set([
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+					]),
+				});
+				expect(sleeping.runtime).toBe(stored);
 				const returned = {
 					...stored,
 					items: stored.items.map((item) =>
@@ -121,6 +138,10 @@ describe("Clock lifetime boundaries", () => {
 		const base = createTemporaryMaterialLifecycleTestConfig();
 		const config = GameConfigSchema.parse({
 			...base,
+			start: {
+				...base.start,
+				currentSpaceUid: "initial",
+			},
 			items: {
 				...base.items,
 				temporary: {
@@ -258,6 +279,10 @@ describe("Clock lifetime boundaries", () => {
 		const owner = base.items.owner;
 		const config = GameConfigSchema.parse({
 			...base,
+			start: {
+				...base.start,
+				currentSpaceUid: "initial",
+			},
 			items: {
 				...base.items,
 				owner: {

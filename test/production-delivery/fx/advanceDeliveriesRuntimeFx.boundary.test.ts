@@ -159,3 +159,45 @@ it("resolves later step-start IDs and generations from each settled population, 
 		a,
 	]);
 });
+
+// A ready delivery must wait for its leased origin's cadence, including on the return leg.
+it("scopes travel and zero-time settlement by origin rather than the historical return point", () => {
+	const sleeping = returningFn(150, 0);
+	const current = returningFn(0, 100);
+	const crossing = {
+		...sleeping,
+		location: {
+			...sleeping.location,
+			returnFrom: current.location.origin,
+		},
+	};
+	const runtime = runtimeFn([
+		crossing,
+		current,
+	]);
+	settleMock.mockClear();
+	settleMock.mockImplementation(({ runtime: draft }) =>
+		Effect.succeed([
+			{
+				status: "ignored",
+			},
+			draft,
+		] as const),
+	);
+	const result = Effect.runSync(
+		advanceDeliveriesRuntimeFx(
+			runtime,
+			new Set([
+				current.location.origin.space,
+			]),
+		),
+	);
+	const calls = settleMock.mock.calls.map(([props]) => props.itemId);
+	expect(calls).toEqual([
+		current.id,
+	]);
+	expect(result.runtime.items[0]).toBe(crossing);
+	expect(result.runtime.items[1]?.location).toMatchObject({
+		remainingDurationMs: 0,
+	});
+});

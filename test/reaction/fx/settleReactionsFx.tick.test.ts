@@ -9,7 +9,6 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -72,7 +71,10 @@ it("closes Production and Reaction cascades in one Tick publication while final 
 					runtime: first.runtime,
 				}),
 			});
-			const resumed = yield* advanceRuntimeStepFx(hydrated);
+			const resumed = yield* replayRuntimeStepsFx({
+				runtime: hydrated,
+				elapsedMs: 100,
+			});
 			expect(first.runtime.jobs).toEqual([]);
 			expect(
 				first.events.filter((event) => event.type === "counter:changed").length,

@@ -1,3 +1,4 @@
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
@@ -143,11 +144,14 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 				}),
 			);
 			yield* spawnFx("target", "target", 1);
+			yield* startLineFx({
+				ownerItemId: "target",
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "work",
+				}),
+			});
 			for (const [ownerItemId, lineUid] of [
-				[
-					"target",
-					"work",
-				],
 				[
 					"sender",
 					"send",

@@ -3,6 +3,7 @@ import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStat
 import { SpaceUidByInstanceSchema } from "~/game-runtime/schema/SpaceUidByInstanceSchema";
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationCursorSchema";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
@@ -12,6 +13,7 @@ import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 export const StateSchema = z
 	.object({
 		time: GameTimeSchema,
+		spaceSimulationCursor: SpaceSimulationCursorSchema.optional(),
 		atmosphereBySpace: AtmosphereStateBySpaceSchema.optional(),
 		entrySeen: z
 			.boolean()

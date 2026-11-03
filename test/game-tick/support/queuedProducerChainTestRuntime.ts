@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
@@ -258,7 +259,7 @@ export const runChain = (
 			let settledSteps = 0;
 			for (; settledSteps < 100; settledSteps += 1) {
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+					elapsedMs: space === queued.currentSpace ? 100 : BackgroundSimulationWindowMs,
 				});
 				const settled = yield* readRuntimeFx();
 				if (

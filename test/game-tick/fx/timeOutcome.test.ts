@@ -8,7 +8,6 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
@@ -83,17 +82,26 @@ it.each<TimeOutcomePath>([
 					},
 				});
 				const seed = yield* readRuntimeFx();
-				const first = yield* advanceRuntimeStepFx(seed);
+				const first = yield* replayRuntimeStepsFx({
+					runtime: seed,
+					elapsedMs: 100,
+				});
 				expect(first.runtime.time).toBe(720.0375);
 				if (path === "job") {
 					const sameStart = {
 						...first.runtime,
 						time: seed.time,
 					};
-					const reassigned = yield* advanceRuntimeStepFx(sameStart);
+					const reassigned = yield* replayRuntimeStepsFx({
+						runtime: sameStart,
+						elapsedMs: 100,
+					});
 					expect(reassigned.runtime.time).toBe(sameStart.time);
 				}
-				const assigned = yield* advanceRuntimeStepFx(first.runtime);
+				const assigned = yield* replayRuntimeStepsFx({
+					runtime: first.runtime,
+					elapsedMs: 100,
+				});
 				expect(assigned.runtime.time).toBe(720);
 				expect(assigned.runtime.cheats).toEqual({
 					enabled: false,
@@ -117,9 +125,7 @@ it.each<TimeOutcomePath>([
 					remainingDurationMs: 9800,
 					remainingIntervalMs: 9800,
 				});
-				expect(assigned.runtime.atmosphereBySpace?.[remote]?.transition?.elapsed).toBe(
-					0.075,
-				);
+				expect(assigned.runtime.atmosphereBySpace?.[remote]?.transition?.elapsed).toBe(0);
 
 				const state = fromRuntimeFn({
 					runtime: assigned.runtime,
@@ -138,8 +144,14 @@ it.each<TimeOutcomePath>([
 						runtime: hydrated,
 					}),
 				).toEqual(state);
-				const resumed = yield* advanceRuntimeStepFx(hydrated);
-				const next = yield* advanceRuntimeStepFx(assigned.runtime);
+				const resumed = yield* replayRuntimeStepsFx({
+					runtime: hydrated,
+					elapsedMs: 100,
+				});
+				const next = yield* replayRuntimeStepsFx({
+					runtime: assigned.runtime,
+					elapsedMs: 100,
+				});
 				const grouped = yield* replayRuntimeStepsFx({
 					runtime: seed,
 					elapsedMs: 300,

@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { Effect } from "effect";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -135,7 +136,7 @@ export const navigateOwnerFx = Effect.gen(function* () {
 			}),
 		});
 		yield* advanceRuntimeElapsedFx({
-			elapsedMs: 100,
+			elapsedMs: BackgroundSimulationWindowMs,
 		});
 	}
 });

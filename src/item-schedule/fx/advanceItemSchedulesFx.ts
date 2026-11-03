@@ -6,14 +6,17 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
+import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
+	spaces,
 }: {
 	readonly stepStart: RuntimeSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
+	readonly spaces?: ReadonlySet<string>;
 }) {
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	let draft = runtime;
@@ -22,7 +25,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 	// Outcomes keep them valid, while every read verifies its ID before using the slot.
 	let itemIndexes = readItemIndexesFn(items);
 	const facts: EngineFact[] = [];
-	const owners = stepStart.items
+	const owners = (yield* readRuntimeSpaceItemsFx(stepStart, spaces))
 		.filter((item) => item.schedule !== undefined)
 		.sort((first, second) => first.id.localeCompare(second.id));
 	for (const snapshot of owners) {

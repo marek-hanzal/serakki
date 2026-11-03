@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
@@ -234,14 +235,13 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 it("settles Previous Space between navigation steps sharing one publication", () => {
 	const split = runFn([
 		100,
-		100,
-		100,
+		BackgroundSimulationWindowMs * 2,
 	]);
 	const grouped = runFn([
-		300,
+		100 + BackgroundSimulationWindowMs * 2,
 	]);
 	expect(grouped).toMatchObject({
-		time: 720.1125,
+		time: 720 + (1 + (BackgroundSimulationWindowMs * 2) / 100) * 0.0375,
 		currentSpace: readSpaceInstanceIdFn({
 			spaceUid: "start",
 		}),
@@ -261,8 +261,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 	const split = runFn(
 		[
 			100,
-			100,
-			100,
+			BackgroundSimulationWindowMs * 2,
 		],
 		{
 			type: "space",
@@ -271,7 +270,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 	);
 	const grouped = runFn(
 		[
-			300,
+			100 + BackgroundSimulationWindowMs * 2,
 		],
 		{
 			type: "space",
@@ -279,7 +278,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 		},
 	);
 	expect(grouped).toMatchObject({
-		time: 720.1125,
+		time: 720 + (1 + (BackgroundSimulationWindowMs * 2) / 100) * 0.0375,
 		currentSpace: readSpaceInstanceIdFn({
 			spaceUid: "room-2",
 		}),

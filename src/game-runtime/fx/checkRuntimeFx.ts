@@ -1,4 +1,5 @@
 import { checkLineSelectionStatesFn } from "~/production-line/fn/checkLineSelectionStatesFn";
+import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationCursorSchema";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionStatesFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -177,6 +178,14 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRun
 
 	return {
 		issues: [
+			...(runtime.spaceSimulationCursor === undefined ||
+			SpaceSimulationCursorSchema.safeParse(runtime.spaceSimulationCursor).success
+				? []
+				: [
+						{
+							type: RuntimeCheckIssueEnumSchema.enum.SpaceSimulationCursor,
+						},
+					]),
 			...checkCounterStatesFn(runtime),
 			...checkReactionStatesFn(runtime),
 			...checkLineSelectionStatesFn({

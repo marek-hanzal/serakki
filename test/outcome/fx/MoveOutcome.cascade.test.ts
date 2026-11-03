@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -38,7 +39,7 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 				}),
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			const second = yield* store.read;
 			yield* assertRuntimeFx({

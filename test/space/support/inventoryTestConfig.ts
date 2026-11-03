@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import {
 	constantConditions,
 	constantLineConditions,
@@ -373,7 +374,7 @@ export const enterInventoryFx = (ownerItemId: string) =>
 			ownerItemId,
 		});
 		yield* advanceRuntimeElapsedFx({
-			elapsedMs: 100,
+			elapsedMs: BackgroundSimulationWindowMs,
 		});
 		return yield* readRuntimeFx();
 	});

@@ -22,6 +22,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
+import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 
 interface RuntimeStepResult {
 	readonly facts: readonly EngineFact[];
@@ -122,7 +123,15 @@ const dispatchQueueRequestFx = Effect.fnUntraced(function* (
 });
 
 /** One ordered pass per step; a start or useful delivery claims its owner for this boundary. */
-const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
+const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (
+	runtime: RuntimeSchema.Type,
+	spaces?: ReadonlySet<string>,
+) {
+	if (runtime.jobQueue.length === 0)
+		return {
+			runtime,
+			facts: [],
+		} satisfies RuntimeStepResult;
 	const handledOwnerItemIds = new Set(runtime.jobs.map((job) => job.ownerItemId));
 	const queueSnapshot = runtime.jobQueue;
 
@@ -130,6 +139,23 @@ const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (runtime: Runtim
 	const facts: EngineFact[] = [];
 	for (const request of queueSnapshot) {
 		if (handledOwnerItemIds.has(request.ownerItemId)) continue;
+		if (spaces !== undefined) {
+			// Earlier instant work can move this owner across the selected Space boundary.
+			const owner = yield* readRuntimeItemByIdFx({
+				itemId: request.ownerItemId,
+				runtime: draft,
+			}).pipe(Effect.catchTag("ItemNotFoundError", () => Effect.succeed(undefined)));
+			if (
+				owner === undefined ||
+				!spaces.has(
+					(yield* readItemPhysicalContextFx({
+						item: owner,
+						runtime: draft,
+					})).origin.space,
+				)
+			)
+				continue;
+		}
 
 		const dispatched = yield* dispatchQueueRequestFx(request.id, draft);
 		if (
@@ -166,14 +192,25 @@ const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (runtime: Runtim
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
 	stepStart: RuntimeSchema.Type,
+	spaces?: ReadonlySet<string>,
 ) {
+	// Credit belongs to physical ownership at step start, before arrivals or Outcomes move it.
+	const timedOwners =
+		spaces === undefined || stepStart.jobs.length === 0
+			? undefined
+			: new Set((yield* readRuntimeSpaceItemsFx(stepStart, spaces)).map((item) => item.id));
 	const deliveryStart = yield* advanceDeliveriesRuntimeFx(
 		setRuntimeGameTimeFn({
 			runtime: stepStart,
 			time: advanceGameTimeFn(stepStart.time),
 		}),
+		spaces,
 	);
-	const jobs = sortJobsFn(deliveryStart.runtime.jobs);
+	const jobs = sortJobsFn(
+		timedOwners === undefined
+			? deliveryStart.runtime.jobs
+			: deliveryStart.runtime.jobs.filter((job) => timedOwners.has(job.ownerItemId)),
+	);
 	const runnableByJobId = yield* resolveJobsStepRunnableFx({
 		jobs,
 		runtime: deliveryStart.runtime,
@@ -213,30 +250,36 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	const scheduled = yield* advanceItemSchedulesFx({
 		stepStart,
 		runtime: draft,
+		spaces,
 	});
 	const spaceScheduled = yield* advanceSpaceSchedulesFx({
 		stepStart,
 		runtime: scheduled.runtime,
+		spaces,
 	});
 	draft = spaceScheduled.runtime;
 	facts.push(...scheduled.facts, ...spaceScheduled.facts);
-	const dispatched = yield* dispatchIdleQueueRequestsFx(draft);
+	const dispatched = yield* dispatchIdleQueueRequestsFx(draft, spaces);
 	draft = dispatched.runtime;
 	facts.push(...dispatched.facts);
 
-	const reacted = yield* settleReactionsFx({
-		...draft,
-		...(draft.atmosphereBySpace === undefined
-			? {}
-			: {
-					atmosphereBySpace: advanceAtmosphereTransitionsFn(
-						draft.atmosphereBySpace,
-						advanceGameTimeFn(0),
-					),
-				}),
-	});
+	const reacted = yield* settleReactionsFx(
+		{
+			...draft,
+			...(draft.atmosphereBySpace === undefined
+				? {}
+				: {
+						atmosphereBySpace: advanceAtmosphereTransitionsFn(
+							draft.atmosphereBySpace,
+							advanceGameTimeFn(0),
+							spaces,
+						),
+					}),
+		},
+		spaces,
+	);
 	facts.push(...reacted.facts);
-	const completed = yield* settleCountersFx(reacted.runtime);
+	const completed = yield* settleCountersFx(reacted.runtime, spaces);
 	facts.push(...completed.facts);
 	return {
 		facts,

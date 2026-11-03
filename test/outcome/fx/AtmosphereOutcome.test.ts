@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -88,7 +89,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 					ownerItemId: actor.id,
 				});
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+					elapsedMs: 1 * BackgroundSimulationWindowMs,
 				});
 			}
 			const assigned = yield* readRuntimeFx();
@@ -211,7 +212,7 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 				},
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 1000,
+				elapsedMs: 10 * BackgroundSimulationWindowMs,
 			});
 			const midway = yield* readRuntimeFx();
 			const store = yield* RuntimeStoreFx;
@@ -292,7 +293,7 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 
 			for (let index = 0; index < 40; index++) {
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+					elapsedMs: 1 * BackgroundSimulationWindowMs,
 				});
 				const prior = yield* readRuntimeFx();
 				yield* settleFx([
@@ -328,7 +329,7 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 			expect(yield* store.read).toBe(stable);
 			// A spatial command may already be active when the ordinary Outcome retargets it.
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 3000,
+				elapsedMs: 30 * BackgroundSimulationWindowMs,
 			});
 			yield* transitionAtmosphereFx({
 				space: room,
@@ -341,7 +342,7 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 				},
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 1000,
+				elapsedMs: 10 * BackgroundSimulationWindowMs,
 			});
 			const spatial = yield* readRuntimeFx();
 			yield* settleFx([

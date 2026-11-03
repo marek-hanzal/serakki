@@ -15,6 +15,12 @@ Items can also act on their own: grow fruit, wander, change form, or react to li
 
 If the container owning your current room is destroyed, its room and contents disappear immediately. You return to the world’s home, with a short message naming the lost room and where you arrived. Home keeps its current state. If your room is rebuilt while its identity survives, you stay in the rebuilt room and see a brief explanation.
 
+## Places you leave behind
+
+Go exploring. Work and activity carry on in places you leave behind, just much more slowly. That includes rooms inside containers. The starting tutorial shows how much slower they run in your version of the game.
+
+Come back and things pick up speed again. Returning does not make up for time spent elsewhere, so a long trip will not instantly finish a workshop's queue. Day and night carry on as usual; a brief opportunity in another place can pass while you are away.
+
 ## When an action will not run
 
 1. Read its hint: a requirement may be missing.

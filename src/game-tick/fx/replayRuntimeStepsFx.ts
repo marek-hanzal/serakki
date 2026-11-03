@@ -5,6 +5,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
+import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
 
 interface ReplayRuntimeStepsProps {
 	readonly elapsedMs: number;
@@ -37,8 +38,12 @@ export const replayRuntimeStepsFx = Effect.fnUntraced(function* ({
 		rejections = 0;
 
 	for (let stepIndex = 0; stepIndex < totalSteps; stepIndex += 1) {
-		const step = yield* advanceRuntimeStepFx(draft);
-		draft = step.runtime;
+		const { spaces, nextCursor } = selectSimulationSpacesFn(draft);
+		const step = yield* advanceRuntimeStepFx(draft, spaces);
+		draft = {
+			...step.runtime,
+			spaceSimulationCursor: nextCursor,
+		};
 		facts.push(...step.facts);
 		evaluations += step.reactions.evaluations;
 		attempts += step.reactions.attempts;

@@ -191,7 +191,7 @@ describe("enqueueLineFx", () => {
 						location: {
 							scope: "board",
 							space: readSpaceInstanceIdFn({
-								spaceUid: "initial",
+								spaceUid: "home",
 							}),
 							position: {
 								x,
@@ -251,7 +251,7 @@ describe("enqueueLineFx", () => {
 					location: {
 						scope: "board",
 						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
+							spaceUid: "home",
 						}),
 						position: {
 							x: 0,
@@ -267,7 +267,7 @@ describe("enqueueLineFx", () => {
 						location: {
 							scope: "board",
 							space: readSpaceInstanceIdFn({
-								spaceUid: "initial",
+								spaceUid: "home",
 							}),
 							position: {
 								x: index + 1,
@@ -281,7 +281,7 @@ describe("enqueueLineFx", () => {
 					location: {
 						scope: "board",
 						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
+							spaceUid: "home",
 						}),
 						position: {
 							x: 1,
@@ -416,7 +416,7 @@ describe("enqueueLineFx", () => {
 					location: {
 						scope: "board",
 						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
+							spaceUid: "home",
 						}),
 						position: {
 							x: 0,

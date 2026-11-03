@@ -14,7 +14,7 @@ export namespace useGameEntryController {
 		readonly onEnterFn: () => Promise<void>;
 		readonly onReturnFn: () => Promise<void>;
 	}
-	export type Page = 0 | 1 | 2 | 3 | "letter";
+	export type Page = 0 | 1 | 2 | 3 | 4 | "letter";
 	export type State =
 		| {
 				readonly kind: "ready";
@@ -213,7 +213,8 @@ export const useGameEntryController = ({
 			if (state.kind !== "ready" || pendingRef.current) return;
 			changePageFn(
 				match(state.page)
-					.with("letter", () => 3 as const)
+					.with("letter", () => 4 as const)
+					.with(4, () => 3 as const)
 					.with(3, () => 2 as const)
 					.with(2, () => 1 as const)
 					.with(0, 1, () => 0 as const)
@@ -222,7 +223,7 @@ export const useGameEntryController = ({
 		},
 		nextFn: () => {
 			if (state.kind !== "ready" || pendingRef.current) return;
-			if (state.page === "letter" || state.page === 3)
+			if (state.page === "letter" || state.page === 4)
 				finishFn(
 					state.page === "letter" ||
 						(state.entry.config.meta.introduction?.trim().length ?? 0) === 0,
@@ -233,6 +234,7 @@ export const useGameEntryController = ({
 						.with(0, () => 1 as const)
 						.with(1, () => 2 as const)
 						.with(2, () => 3 as const)
+						.with(3, () => 4 as const)
 						.exhaustive(),
 				);
 		},

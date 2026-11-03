@@ -64,6 +64,11 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 	return {
 		entrySeen: runtime.entrySeen ?? false,
 		time: runtime.time,
+		...(runtime.spaceSimulationCursor === undefined
+			? {}
+			: {
+					spaceSimulationCursor: runtime.spaceSimulationCursor,
+				}),
 		...(runtime.atmosphereBySpace === undefined
 			? {}
 			: {

@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -275,7 +276,7 @@ describe("Previous Space", () => {
 					]),
 				);
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 300,
+					elapsedMs: 3 * BackgroundSimulationWindowMs,
 				});
 				return {
 					started,

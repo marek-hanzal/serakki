@@ -18,9 +18,11 @@ import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelecti
 export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
+	spaces,
 }: {
 	readonly stepStart: RuntimeSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
+	readonly spaces?: ReadonlySet<string>;
 }) {
 	const config = yield* GameConfigFx;
 	let draft = runtime;
@@ -28,6 +30,7 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 	for (const [space, snapshot] of Object.entries(stepStart.spaceExecutionByInstance ?? {}).sort(
 		([a], [b]) => a.localeCompare(b),
 	)) {
+		if (spaces !== undefined && !spaces.has(space)) continue;
 		const state = draft.spaceExecutionByInstance?.[space];
 		if (
 			state === undefined ||

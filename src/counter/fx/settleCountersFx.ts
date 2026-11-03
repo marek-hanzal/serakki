@@ -16,9 +16,13 @@ import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalConte
 import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
+import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 
 /** All limit decisions read one post-step snapshot. Applying them never re-enters evaluation. */
-const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
+const settleSnapshotCountersFx = Effect.fnUntraced(function* (
+	runtime: RuntimeSchema.Type,
+	spaces?: ReadonlySet<string>,
+) {
 	const replacements = new Map<
 		string,
 		{
@@ -26,7 +30,7 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 			readonly facts: readonly EngineFact[];
 		}
 	>();
-	for (const item of runtime.items) {
+	for (const item of yield* readRuntimeSpaceItemsFx(runtime, spaces)) {
 		const counters = item.item.counters ?? [];
 		if (counters.length === 0) continue;
 		const states = new Map(Object.entries(item.counters ?? {}));
@@ -118,11 +122,14 @@ const settleSnapshotCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 });
 
 /** Fresh preparations belong to this post-Reaction snapshot, not to the preceding wave or next Tick. */
-export const settleCountersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
+export const settleCountersFx = Effect.fnUntraced(function* (
+	runtime: RuntimeSchema.Type,
+	spaces?: ReadonlySet<string>,
+) {
 	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
 	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
 	const lightingSources = yield* createLightingSourcesFx(runtime);
-	return yield* settleSnapshotCountersFx(runtime).pipe(
+	return yield* settleSnapshotCountersFx(runtime, spaces).pipe(
 		Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
 		Effect.provideService(ItemPhysicalContextFx, physicalContext),
 		Effect.provideService(LightingSourcesFx, lightingSources),

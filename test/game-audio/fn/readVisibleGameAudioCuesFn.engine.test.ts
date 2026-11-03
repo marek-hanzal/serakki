@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	constantConditions,
@@ -111,7 +112,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 			const before = yield* readFx;
 			// One publication spans instant transport, timed admission and timed completion.
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 300,
+				elapsedMs: 3 * BackgroundSimulationWindowMs,
 			});
 			return {
 				before,

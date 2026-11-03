@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { configFn, drop, navigateOwnerFx } from "./SelfDropOwnership.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -43,7 +44,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 				ownerItemId: "owner-live",
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			const blocked = yield* readRuntimeFx();
 			expect(blocked.items.find(({ id }) => id === "owner-live")).toEqual(ownerBefore);
@@ -74,7 +75,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 			).toEqual(snapshot);
 			expect(yield* transitions.read).toBe(committed);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			const retried = yield* readRuntimeFx();
 			expect(retried.items.find(({ id }) => id === "owner-live")).toEqual(ownerBefore);
@@ -83,7 +84,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 				ownerItemId: "guest-live",
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			const legal = yield* readRuntimeFx();
 			expect(legal.items.find(({ id }) => id === "guest-live")?.location).toMatchObject({
@@ -218,7 +219,7 @@ it("retains a reservation when a busy producer reaches the reserved owner's room
 				ticks++
 			) {
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+					elapsedMs: BackgroundSimulationWindowMs,
 				});
 				ready = yield* readRuntimeFx();
 			}
@@ -239,7 +240,7 @@ it("retains a reservation when a busy producer reaches the reserved owner's room
 			});
 			expect(completion.runtime).toBe(ready);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			const retried = yield* readRuntimeFx();
 			expect(retried.jobs).toEqual(ready.jobs);

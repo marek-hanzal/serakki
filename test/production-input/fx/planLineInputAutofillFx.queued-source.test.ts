@@ -97,6 +97,7 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 			const blocked = yield* readRuntimeFx();
 			expect(blocked).toEqual({
 				...before,
+				spaceSimulationCursor: blocked.spaceSimulationCursor,
 				time: expect.closeTo(before.time + 0.0375, 4),
 			});
 

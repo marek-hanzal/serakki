@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
@@ -69,7 +70,7 @@ it("runs one shared definition in three offscreen instances, pays Board inputs, 
 			const store = yield* RuntimeStoreFx;
 			const before = yield* store.read;
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			const first = yield* store.read;
 			expect(first.sequence).toBe(before.sequence + 1);
@@ -191,7 +192,7 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 				ownerItemId: "producer",
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			let runtime = yield* readRuntimeFx();
 			expect(countsFn(runtime, globalRoom)).toEqual({

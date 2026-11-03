@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -32,7 +33,7 @@ describe("multi-space simulation", () => {
 					}),
 				});
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
+					elapsedMs: 2 * BackgroundSimulationWindowMs,
 				});
 				return yield* readRuntimeFx();
 			}).pipe(
@@ -86,7 +87,7 @@ describe("multi-space simulation", () => {
 					),
 				});
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 700,
+					elapsedMs: 6 * BackgroundSimulationWindowMs,
 				});
 				return yield* readRuntimeFx();
 			}).pipe(

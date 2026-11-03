@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import {
 	constantLineConditions,
 	constantOutcomeConditions,
@@ -14,7 +15,9 @@ import { config, prepareFx, readFx, savedStateFx } from "./settleJobRuntimeFx.mo
 it("retains a strict completed job when the live moved destination cannot return its reservation", () => {
 	const current = structuredClone(config);
 	const transport = current.items.portal.lines[0].outcome![0].roll[0];
-	transport.outcome = [transport.outcome[0]];
+	transport.outcome = [
+		transport.outcome[0],
+	];
 	current.items.forbidden.lines = [
 		{
 			uid: "remove",
@@ -73,15 +76,15 @@ it("retains a strict completed job when the live moved destination cannot return
 					},
 				});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 1 * BackgroundSimulationWindowMs,
 			});
 			const blocked = yield* readFx;
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 200,
+				elapsedMs: 2 * BackgroundSimulationWindowMs,
 			});
 			const retried = yield* readFx;
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 300,
+				elapsedMs: 3 * BackgroundSimulationWindowMs,
 			});
 			return {
 				prepared,
@@ -123,7 +126,7 @@ it("retains a strict completed job when the live moved destination cannot return
 			job.ownerItemId === prepared.keptId
 				? {
 						...job,
-						remainingMs: job.remainingMs - 200,
+						remainingMs: job.remainingMs - 2 * BackgroundSimulationWindowMs,
 					}
 				: job,
 		),
@@ -237,7 +240,7 @@ it("rejects a self-contained saved owner before its detached reservations can se
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+				elapsedMs: 1 * BackgroundSimulationWindowMs,
 			});
 			return yield* savedStateFx;
 		}).pipe(

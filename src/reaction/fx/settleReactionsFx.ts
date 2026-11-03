@@ -31,6 +31,7 @@ import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationErro
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
 import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
 import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
+import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 
 type Identity =
 	| {
@@ -217,9 +218,12 @@ const markActivationFx = Effect.fnUntraced(function* (
 });
 
 /** Cohort assembly is separate from activation observation; both use the same pinned world. */
-const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
+const readOwnersFx = Effect.fnUntraced(function* (
+	runtime: RuntimeSchema.Type,
+	spaces?: ReadonlySet<string>,
+) {
 	const owners: Owner[] = [];
-	for (const item of runtime.items
+	for (const item of (yield* readRuntimeSpaceItemsFx(runtime, spaces))
 		.filter((item) => (item.item.reactions?.length ?? 0) > 0)
 		.sort((a, b) => a.id.localeCompare(b.id))) {
 		owners.push({
@@ -243,6 +247,7 @@ const readOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
 	for (const [space, state] of Object.entries(runtime.spaceExecutionByInstance ?? {}).sort(
 		([a], [b]) => a.localeCompare(b),
 	)) {
+		if (spaces !== undefined && !spaces.has(space)) continue;
 		const definition = config.spaces.find(
 			({ uid }) => uid === runtime.spaceUidByInstance[space],
 		);
@@ -440,6 +445,7 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 const observeReactionsFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	attempted: ReadonlySet<string>,
+	spaces?: ReadonlySet<string>,
 ) {
 	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
 	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
@@ -447,7 +453,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 	// Bind once per observation wave, not per Condition. This scope ends before
 	// sequential Line attempts; their live drafts and later waves need fresh reads.
 	return yield* Effect.gen(function* () {
-		const owners = yield* readOwnersFx(runtime);
+		const owners = yield* readOwnersFx(runtime, spaces);
 		return yield* observeOwnersFx(runtime, attempted, owners);
 	}).pipe(
 		Effect.provideService(ItemPhysicalContextFx, physicalContext),
@@ -469,9 +475,12 @@ export namespace settleReactionsFx {
 }
 
 /** All Item/Space waves share the one Tick budget and unpublished draft before final Counter limits. */
-export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
+export const settleReactionsFx = Effect.fnUntraced(function* (
+	runtime: RuntimeSchema.Type,
+	spaces?: ReadonlySet<string>,
+) {
 	const attempted = new Set<string>();
-	let observed = yield* observeReactionsFx(runtime, attempted);
+	let observed = yield* observeReactionsFx(runtime, attempted, spaces);
 	const baseline = observed.runtime;
 	const entry = observed.activations;
 	const entryKeys = new Set(entry.map(activationKeyFn));
@@ -488,6 +497,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 			const state = owner?.states?.[activation.reactionUid];
 			if (
 				owner === undefined ||
+				(spaces !== undefined && !spaces.has(owner.origin.space)) ||
 				state?.status !== "waiting" ||
 				state.sequence !== activation.sequence
 			)
@@ -673,7 +683,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (runtime: RuntimeSc
 			facts.push(...applied.facts);
 		}
 		if (!changed) break;
-		observed = yield* observeReactionsFx(draft, attempted);
+		observed = yield* observeReactionsFx(draft, attempted, spaces);
 		draft = observed.runtime;
 		evaluations += observed.evaluations;
 		waves += 1;

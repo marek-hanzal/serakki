@@ -1,3 +1,4 @@
+import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { constantOutcomeConditions } from "~test/condition/support/constantConditions";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
@@ -358,7 +359,7 @@ describe("Outcome settlement", () => {
 					}),
 				);
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+					elapsedMs: BackgroundSimulationWindowMs,
 				});
 				return {
 					queued,
@@ -477,7 +478,7 @@ describe("Outcome settlement", () => {
 					ownerItemId: "owner-live",
 				});
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+					elapsedMs: BackgroundSimulationWindowMs,
 				});
 				const transitions = yield* CommittedTransitionsFx;
 				const before = yield* transitions.read;
@@ -520,7 +521,7 @@ describe("Outcome settlement", () => {
 					revision: blocker.revision,
 				});
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+					elapsedMs: BackgroundSimulationWindowMs,
 				});
 				return yield* transitions.read;
 			}).pipe(
