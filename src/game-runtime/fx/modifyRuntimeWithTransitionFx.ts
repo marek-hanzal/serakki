@@ -76,6 +76,7 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 			if (nextRuntime !== transition.runtime)
 				yield* assertRuntimeFx({
 					runtime: nextRuntime,
+					previousRuntime: transition.runtime,
 				});
 			const facts = Result.isSuccess(attempted) ? (attempted.success[2] ?? []) : [];
 			const events = projectCommittedEngineFactsFn({

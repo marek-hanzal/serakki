@@ -1,3 +1,4 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import type { CounterStateIssueSchema } from "~/counter/schema/CounterStateIssueSchema";
@@ -5,9 +6,10 @@ import type { CounterStateIssueSchema } from "~/counter/schema/CounterStateIssue
 /** Validate applied state without re-evaluating last-step decisions during commit or hydration. */
 export const checkCounterStatesFn = (
 	runtime: RuntimeSchema.Type,
+	items: readonly RuntimeItemSchema.Type[] = runtime.items,
 ): CounterStateIssueSchema.Type[] => {
 	const issues: CounterStateIssueSchema.Type[] = [];
-	for (const item of runtime.items) {
+	for (const item of items) {
 		const definitions = item.item.counters ?? [];
 		for (const definition of definitions) {
 			const state = item.counters?.[definition.uid];

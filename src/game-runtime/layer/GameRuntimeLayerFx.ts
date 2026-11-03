@@ -7,6 +7,8 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
+import { RuntimeValidationFx } from "~/game-runtime/context/RuntimeValidationFx";
+import { createRuntimeValidationFx } from "~/game-runtime/fx/createRuntimeValidationFx";
 import { fromConfigFx } from "~/game-runtime/fx/fromConfigFx";
 import { makeRuntimeStoreFx } from "~/game-runtime/fx/makeRuntimeStoreFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
@@ -24,6 +26,7 @@ interface GameRuntimeLayerProps {
 export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerProps) => {
 	const configLayer = Layer.succeed(GameConfigFx, config);
 	const itemIndexLayer = Layer.effect(RuntimeItemIndexFx, createRuntimeItemIndexFx());
+	const validationLayer = Layer.effect(RuntimeValidationFx, createRuntimeValidationFx());
 	const runtimeStoreLayer = Layer.effect(
 		RuntimeStoreFx,
 		(initialRuntime === undefined
@@ -41,9 +44,8 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 				}),
 			),
 			Effect.flatMap(makeRuntimeStoreFx),
-			Effect.provide(configLayer),
 		),
-	);
+	).pipe(Layer.provide(Layer.mergeAll(configLayer, validationLayer)));
 	const runtimeReadLayer = Layer.effect(
 		RuntimeFx,
 		RuntimeStoreFx.pipe(
@@ -71,6 +73,7 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 	return Layer.mergeAll(
 		configLayer,
 		itemIndexLayer,
+		validationLayer,
 		interactionLayer,
 		runtimeStoreLayer,
 		runtimeReadLayer,

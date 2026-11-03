@@ -1,4 +1,5 @@
 import { readScheduleStateIssueFn } from "~/item-schedule/fn/readScheduleStateIssueFn";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readReactionStateIssuesFn } from "~/reaction/fn/readReactionStateIssuesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -12,15 +13,18 @@ import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecution
 export const checkSpaceExecutionStatesFn = ({
 	runtime,
 	config,
+	spaces,
 }: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly config: GameConfig;
+	readonly spaces?: ReadonlySet<IdSchema.Type>;
 }): SpaceExecutionIssueSchema.Type[] => {
 	const issues: SpaceExecutionIssueSchema.Type[] = [];
 	for (const space of new Set([
 		...Object.keys(runtime.spaceUidByInstance),
 		...Object.keys(runtime.spaceExecutionByInstance ?? {}),
 	])) {
+		if (spaces !== undefined && !spaces.has(space)) continue;
 		const definition = config.spaces.find(
 			({ uid }) => uid === runtime.spaceUidByInstance[space],
 		);

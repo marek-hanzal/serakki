@@ -30,10 +30,191 @@ import { checkRuntimeDeliveriesFn } from "~/production-delivery/fn/checkRuntimeD
 import { checkRuntimeInputLocationsFn } from "~/production-input/fn/checkRuntimeInputLocationsFn";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+
+export namespace checkRuntimeFx {
+	/** Internal evidence supplied only by the session's successful validation owner. */
+	export interface Baseline {
+		readonly runtime: RuntimeSchema.Type;
+		readonly config: GameConfig;
+		readonly validatedItems: Pick<WeakSet<RuntimeItemSchema.Type>, "has">;
+	}
+}
 
 interface CheckRuntimeProps {
 	runtime: RuntimeSchema.Type;
+	baseline?: checkRuntimeFx.Baseline;
 }
+
+const hasSameOwnershipFn = (before: LocationSchema.Type, after: LocationSchema.Type) =>
+	match(before)
+		.with(
+			{
+				scope: P.union("board", "delivery"),
+			},
+			() => after.scope === "board" || after.scope === "delivery",
+		)
+		.with(
+			{
+				scope: "input",
+			},
+			(location) => after.scope === "input" && location.ownerItemId === after.ownerItemId,
+		)
+		.with(
+			{
+				scope: P.union("job", "reserved"),
+			},
+			(location) =>
+				(after.scope === "job" || after.scope === "reserved") &&
+				location.jobId === after.jobId,
+		)
+		.exhaustive();
+
+/** Inventory validity reads reference Spaces and scope, never grid coordinates or travel progress. */
+const hasSameInventoryLocationFn = (before: LocationSchema.Type, after: LocationSchema.Type) =>
+	match([
+		before,
+		after,
+	] as const)
+		.with(
+			[
+				{
+					scope: "board",
+				},
+				{
+					scope: "board",
+				},
+			],
+			([left, right]) => left.space === right.space,
+		)
+		.with(
+			[
+				{
+					scope: "delivery",
+					phase: "outbound",
+				},
+				{
+					scope: "delivery",
+					phase: "outbound",
+				},
+			],
+			([left, right]) => left.origin.space === right.origin.space,
+		)
+		.with(
+			[
+				{
+					scope: "delivery",
+					phase: "returning",
+				},
+				{
+					scope: "delivery",
+					phase: "returning",
+				},
+			],
+			([left, right]) =>
+				left.origin.space === right.origin.space &&
+				left.returnFrom.space === right.returnFrom.space,
+		)
+		.with(
+			[
+				{
+					scope: P.union("input", "job", "reserved"),
+				},
+				{
+					scope: P.union("input", "job", "reserved"),
+				},
+			],
+			() => true,
+		)
+		.otherwise(() => false);
+
+/** Reuse only proven immutable inputs; a changed global relationship still checks the whole candidate. */
+const readCheckScopeFx = (
+	runtime: RuntimeSchema.Type,
+	baseline: checkRuntimeFx.Baseline | undefined,
+) =>
+	Effect.sync(() => {
+		if (baseline === undefined)
+			return {
+				items: runtime.items,
+				sameIds: false,
+				sameDefinitions: false,
+				sameOwnership: false,
+				sameLocations: false,
+				sameInventories: false,
+				spaces: undefined,
+			};
+		const previous = baseline.runtime;
+		let sameIds = previous.items.length === runtime.items.length;
+		let sameDefinitions = sameIds;
+		let sameOwnership = sameIds;
+		let sameLocations = sameIds && previous.spaceUidByInstance === runtime.spaceUidByInstance;
+		let sameInventories =
+			sameLocations &&
+			previous.currentSpace === runtime.currentSpace &&
+			previous.previousSpace === runtime.previousSpace;
+		const items: RuntimeItemSchema.Type[] = [];
+		for (const [index, item] of runtime.items.entries()) {
+			if (!baseline.validatedItems.has(item)) items.push(item);
+			const before = previous.items[index];
+			if (before === undefined || before.id !== item.id) {
+				sameIds = false;
+				sameDefinitions = false;
+				sameOwnership = false;
+				sameLocations = false;
+				sameInventories = false;
+				continue;
+			}
+			if (before === item) continue;
+			if (before.item !== item.item) sameDefinitions = false;
+			if (before.inventories !== item.inventories) sameInventories = false;
+			if (before.location === item.location) continue;
+			if (sameInventories && !hasSameInventoryLocationFn(before.location, item.location))
+				sameInventories = false;
+			if (sameOwnership && !hasSameOwnershipFn(before.location, item.location))
+				sameOwnership = false;
+			if (
+				readPhysicalRootOriginFn(before.location) !==
+				readPhysicalRootOriginFn(item.location)
+			)
+				sameLocations = false;
+		}
+		if (sameOwnership && previous.jobs !== runtime.jobs) {
+			sameOwnership =
+				previous.jobs.length === runtime.jobs.length &&
+				runtime.jobs.every(
+					(job, index) =>
+						job.id === previous.jobs[index]?.id &&
+						job.ownerItemId === previous.jobs[index]?.ownerItemId,
+				);
+		}
+		// Registry identity covers both definition rebinding and instance removal. Presence matters even for malformed undefined values.
+		let spaces: Set<IdSchema.Type> | undefined;
+		if (previous.spaceUidByInstance === runtime.spaceUidByInstance) {
+			spaces = new Set<IdSchema.Type>();
+			const before = previous.spaceExecutionByInstance ?? {};
+			const after = runtime.spaceExecutionByInstance ?? {};
+			for (const space of new Set([
+				...Object.keys(runtime.spaceUidByInstance),
+				...Object.keys(after),
+			])) {
+				if (
+					Object.hasOwn(before, space) !== Object.hasOwn(after, space) ||
+					before[space] !== after[space]
+				)
+					spaces.add(space);
+			}
+		}
+		return {
+			items,
+			sameIds,
+			sameDefinitions,
+			sameOwnership,
+			sameLocations,
+			sameInventories,
+			spaces,
+		};
+	});
 
 const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
 	const occurrences = new Map<IdSchema.Type, number>();
@@ -166,13 +347,24 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig
 	];
 };
 
-/** Runs every explicit invariant checker against one candidate runtime. */
-export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRuntimeProps) {
+/** Direct checks are complete; a session-issued receipt permits reuse of unchanged valid inputs. */
+export const checkRuntimeFx = Effect.fnUntraced(function* ({
+	runtime,
+	baseline,
+}: CheckRuntimeProps) {
 	const config = yield* GameConfigFx;
-	const itemIdIssues = checkRuntimeItemIdsFn(runtime);
-	const defaultLineIssues = checkRuntimeDefaultLinesFn({
+	const scope = yield* readCheckScopeFx(
 		runtime,
-	});
+		baseline?.config === config ? baseline : undefined,
+	);
+	const itemIdIssues = scope.sameIds ? [] : checkRuntimeItemIdsFn(runtime);
+	const defaultLineIssues =
+		scope.sameDefinitions &&
+		baseline?.runtime.defaultProductionByOwnerItemId === runtime.defaultProductionByOwnerItemId
+			? []
+			: checkRuntimeDefaultLinesFn({
+					runtime,
+				});
 	const inputLocationIssues = checkRuntimeInputLocationsFn({
 		runtime,
 	});
@@ -182,7 +374,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRun
 	const jobIssues = checkRuntimeJobsFn({
 		runtime,
 	});
-	const locationIssues = checkRuntimeLocationsFn(runtime, config);
+	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
 
 	return {
 		issues: [
@@ -194,15 +386,18 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRun
 							type: RuntimeCheckIssueEnumSchema.enum.SpaceSimulationCursor,
 						},
 					]),
-			...checkCounterStatesFn(runtime),
-			...checkReactionStatesFn(runtime),
+			...checkCounterStatesFn(runtime, scope.items),
+			...checkReactionStatesFn(runtime, scope.items),
 			...checkLineSelectionStatesFn({
 				runtime,
 				config,
+				items: scope.items,
+				spaces: scope.spaces,
 			}),
 			...checkSpaceExecutionStatesFn({
 				runtime,
 				config,
+				spaces: scope.spaces,
 			}),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(([space, state]) => {
@@ -252,13 +447,15 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({ runtime }: CheckRun
 						},
 					]
 				: []),
-			...checkInventoriesFn({
-				runtime,
-				config,
-			}),
+			...(scope.sameInventories
+				? []
+				: checkInventoriesFn({
+						runtime,
+						config,
+					})),
 			...itemIdIssues,
-			...checkRuntimeOwnershipCyclesFn(runtime),
-			...checkRuntimeItemSchedulesFn(runtime),
+			...(scope.sameOwnership ? [] : checkRuntimeOwnershipCyclesFn(runtime)),
+			...checkRuntimeItemSchedulesFn(runtime, scope.items),
 			...defaultLineIssues,
 			...inputLocationIssues,
 			...deliveryIssues,

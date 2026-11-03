@@ -1,3 +1,5 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -10,9 +12,13 @@ import type { LineSelectionStateIssueSchema } from "~/production-line/schema/Lin
 export const checkLineSelectionStatesFn = ({
 	runtime,
 	config,
+	items = runtime.items,
+	spaces,
 }: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly config: GameConfig;
+	readonly items?: readonly RuntimeItemSchema.Type[];
+	readonly spaces?: ReadonlySet<IdSchema.Type>;
 }): LineSelectionStateIssueSchema.Type[] => {
 	const issues: LineSelectionStateIssueSchema.Type[] = [];
 	const inspectFn = (
@@ -87,7 +93,7 @@ export const checkLineSelectionStatesFn = ({
 				});
 		}
 	};
-	for (const item of runtime.items)
+	for (const item of items)
 		inspectFn(
 			{
 				type: "item",
@@ -97,6 +103,7 @@ export const checkLineSelectionStatesFn = ({
 			item.lineSelectionLocks,
 		);
 	for (const [space, state] of Object.entries(runtime.spaceExecutionByInstance ?? {})) {
+		if (spaces !== undefined && !spaces.has(space)) continue;
 		if (state.lineSelectionLocks === undefined) continue;
 		const definition = config.spaces.find(
 			({ uid }) => uid === runtime.spaceUidByInstance[space],

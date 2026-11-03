@@ -44,6 +44,7 @@ export const checkInventoriesFn = ({
 		});
 	};
 	for (const [index, item] of runtime.items.entries()) {
+		if (item.inventories === undefined) continue;
 		for (const [spaceUid, space] of Object.entries(item.inventories ?? {})) {
 			const path = [
 				"items",
