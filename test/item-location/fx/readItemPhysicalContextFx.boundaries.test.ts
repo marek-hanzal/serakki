@@ -1,5 +1,8 @@
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
@@ -14,7 +17,19 @@ import {
 	runtimeFn,
 } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 
-describe("physical ancestry failure boundaries", () => {
+describe.each([
+	false,
+	true,
+])("physical ancestry failure boundaries (prepared=%s)", (prepared) => {
+	const createReaderFx = (runtime: RuntimeSchema.Type) =>
+		Effect.gen(function* () {
+			if (!prepared) return yield* createItemPhysicalContextReaderFx(runtime);
+			const index = yield* createRuntimeItemIndexFx();
+			index.readPopulationFn(runtime.items);
+			return yield* createItemPhysicalContextReaderFx(runtime).pipe(
+				Effect.provideService(RuntimeItemIndexFx, index),
+			);
+		});
 	it("keeps missing owners as typed rejection for single and snapshot readers", () => {
 		const { child, runtime, error } = malformedCaseFn("missing-owner");
 		const jobChild = itemFn("job-child", {
@@ -40,7 +55,7 @@ describe("physical ancestry failure boundaries", () => {
 			},
 		];
 		for (const { child, runtime } of cases) {
-			const reader = Effect.runSync(createItemPhysicalContextReaderFx(runtime));
+			const reader = Effect.runSync(createReaderFx(runtime));
 			expect(
 				Effect.runSync(
 					Effect.flip(
@@ -60,7 +75,7 @@ describe("physical ancestry failure boundaries", () => {
 		"cycle",
 	] as const)("keeps %s as a defect with exact current/original identity", (kind) => {
 		const { child, runtime, error } = malformedCaseFn(kind);
-		const reader = Effect.runSync(createItemPhysicalContextReaderFx(runtime));
+		const reader = Effect.runSync(createReaderFx(runtime));
 		for (const effect of [
 			readItemPhysicalContextFx({
 				item: child,
@@ -99,7 +114,7 @@ describe("physical ancestry failure boundaries", () => {
 			...children,
 			delivery,
 		]);
-		const reader = Effect.runSync(createItemPhysicalContextReaderFx(runtime));
+		const reader = Effect.runSync(createReaderFx(runtime));
 		for (const child of children) {
 			expect(
 				Effect.runSync(

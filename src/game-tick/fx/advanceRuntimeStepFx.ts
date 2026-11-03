@@ -195,10 +195,12 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	spaces?: ReadonlySet<string>,
 ) {
 	// Credit belongs to physical ownership at step start, before arrivals or Outcomes move it.
-	const timedOwners =
+	const stepStartItems =
 		spaces === undefined || stepStart.jobs.length === 0
 			? undefined
-			: new Set((yield* readRuntimeSpaceItemsFx(stepStart, spaces)).map((item) => item.id));
+			: yield* readRuntimeSpaceItemsFx(stepStart, spaces);
+	const timedOwners =
+		stepStartItems === undefined ? undefined : new Set(stepStartItems.map((item) => item.id));
 	const deliveryStart = yield* advanceDeliveriesRuntimeFx(
 		setRuntimeGameTimeFn({
 			runtime: stepStart,
@@ -251,6 +253,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		stepStart,
 		runtime: draft,
 		spaces,
+		stepStartItems,
 	});
 	const spaceScheduled = yield* advanceSpaceSchedulesFx({
 		stepStart,

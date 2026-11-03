@@ -3,6 +3,7 @@ import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
@@ -13,27 +14,58 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
 	spaces,
+	stepStartItems,
 }: {
 	readonly stepStart: RuntimeSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly spaces?: ReadonlySet<string>;
+	/** Already selected from this exact stepStart and scope before lifecycle work. */
+	readonly stepStartItems?: ReadonlyArray<RuntimeSchema.Type["items"][number]>;
 }) {
+	const owners = (stepStartItems ?? (yield* readRuntimeSpaceItemsFx(stepStart, spaces)))
+		.filter((item) => item.schedule !== undefined)
+		.sort((first, second) => first.id.localeCompare(second.id));
+	const facts: EngineFact[] = [];
+	if (owners.length === 0)
+		return {
+			runtime,
+			facts,
+		};
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const indexed =
+		runtimeItemIndex?.readPopulationFn(runtime.items).hasDuplicateIds === false
+			? runtimeItemIndex
+			: undefined;
 	let draft = runtime;
 	let items = runtime.items;
 	// Positions are hints for this fixed cohort; removed IDs never return. Value-only
 	// Outcomes keep them valid, while every read verifies its ID before using the slot.
-	let itemIndexes = readItemIndexesFn(items);
-	const facts: EngineFact[] = [];
-	const owners = (yield* readRuntimeSpaceItemsFx(stepStart, spaces))
-		.filter((item) => item.schedule !== undefined)
-		.sort((first, second) => first.id.localeCompare(second.id));
+	let itemIndexes =
+		indexed === undefined
+			? readItemIndexesFn(items)
+			: new Map(
+					owners.map((item) => [
+						item.id,
+						indexed.findSlotFn(draft.items, item.id),
+					]),
+				);
+	const readSlotFx = (itemId: IdSchema.Type) =>
+		Effect.sync(() => {
+			const hint = itemIndexes.get(itemId);
+			if (hint === undefined || hint < 0) return undefined;
+			if (items[hint]?.id === itemId) return hint;
+			if (indexed === undefined) {
+				itemIndexes = readItemIndexesFn(items);
+				return itemIndexes.get(itemId);
+			}
+			// Clock scratch can change values only. Resolve layout changes from the last
+			// pinned draft, never prepare the still-mutable scratch as a snapshot key.
+			const ordinal = indexed.findSlotFn(draft.items, itemId);
+			itemIndexes.set(itemId, ordinal);
+			return ordinal < 0 ? undefined : ordinal;
+		});
 	for (const snapshot of owners) {
-		let itemIndex = itemIndexes.get(snapshot.id);
-		if (itemIndex !== undefined && items[itemIndex]?.id !== snapshot.id) {
-			itemIndexes = readItemIndexesFn(items);
-			itemIndex = itemIndexes.get(snapshot.id);
-		}
+		const itemIndex = yield* readSlotFx(snapshot.id);
 		if (itemIndex === undefined) continue;
 		const item = items[itemIndex];
 		if (item === undefined) continue;
@@ -83,11 +115,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				: []),
 		];
 		for (const type of due) {
-			let currentIndex = itemIndexes.get(item.id);
-			if (currentIndex !== undefined && items[currentIndex]?.id !== item.id) {
-				itemIndexes = readItemIndexesFn(items);
-				currentIndex = itemIndexes.get(item.id);
-			}
+			const currentIndex = yield* readSlotFx(item.id);
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
 			if (current.item[type]?.lines.length === 0) continue;

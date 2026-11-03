@@ -113,3 +113,46 @@ it("reports each duplicated identity once in first-occurrence order, without sor
 	]);
 	expect(runtime).toEqual(before);
 });
+
+it("checks each cell and refreshes geometry when the same instance switches definition", () => {
+	const loaded = {
+		...config,
+		spaces: config.spaces.map((space) =>
+			space.uid === "remote"
+				? {
+						...space,
+						width: 1,
+						height: 1,
+					}
+				: space,
+		),
+	};
+	const runtime = runtimeWithIdsFn([
+		"inside",
+		"outside",
+	]);
+	const rebound = {
+		...runtime,
+		spaceUidByInstance: {
+			...runtime.spaceUidByInstance,
+			[runtime.currentSpace]: "remote",
+		},
+	};
+	const checkFx = (snapshot: RuntimeSchema.Type) =>
+		checkRuntimeFx({
+			runtime: snapshot,
+		}).pipe(Effect.provideService(GameConfigFx, loaded));
+	Effect.runSync(
+		Effect.gen(function* () {
+			expect((yield* checkFx(runtime)).issues).toEqual([]);
+			expect((yield* checkFx(rebound)).issues).toEqual([
+				{
+					type: "location:unavailable",
+					itemId: "outside",
+					location: runtime.items[1].location,
+				},
+			]);
+			expect((yield* checkFx(runtime)).issues).toEqual([]);
+		}),
+	);
+});

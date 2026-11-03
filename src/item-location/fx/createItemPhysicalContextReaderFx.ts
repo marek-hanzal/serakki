@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -27,14 +28,19 @@ const indexFirstIdentityFn = <
 
 /** One immutable snapshot owns lazy identity lookups; physical origins are never cached. */
 export const createItemPhysicalContextReaderFx = (runtime: RuntimeSchema.Type) =>
-	Effect.sync((): ItemPhysicalContextFx.Service => {
+	Effect.gen(function* () {
+		const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 		let itemsById: ReadonlyMap<IdSchema.Type, RuntimeItemSchema.Type> | undefined;
 		let jobsById: ReadonlyMap<IdSchema.Type, JobSchema.Type> | undefined;
 		const lookup: RuntimeOwnershipLookup = {
 			readItemFx: (itemId) =>
 				Effect.suspend(() => {
-					itemsById ??= indexFirstIdentityFn(runtime.items);
-					const item = itemsById.get(itemId);
+					// Reuse exact prepared ordinals; standalone ancestry keeps its lazy map.
+					let item: RuntimeItemSchema.Type | undefined;
+					if (index?.peekPopulationFn(runtime.items) === undefined) {
+						itemsById ??= indexFirstIdentityFn(runtime.items);
+						item = itemsById.get(itemId);
+					} else item = runtime.items[index.findSlotFn(runtime.items, itemId)];
 					// Canonical lookup still owns the typed missing-item rejection.
 					return item === undefined
 						? readRuntimeItemByIdFx({
@@ -57,5 +63,5 @@ export const createItemPhysicalContextReaderFx = (runtime: RuntimeSchema.Type) =
 					runtime,
 					lookup,
 				}),
-		};
+		} satisfies ItemPhysicalContextFx.Service;
 	});

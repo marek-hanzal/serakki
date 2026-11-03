@@ -28,57 +28,88 @@ export const advanceDeliveriesRuntimeFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	spaces?: ReadonlySet<IdSchema.Type>,
 ) {
-	const deliveryIds = runtime.items
-		.filter(
-			(item) =>
-				item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
-				(spaces === undefined || spaces.has(item.location.origin.space)),
+	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
+	const indexed = population?.hasDuplicateIds === false ? runtimeItemIndex : undefined;
+	const candidates = population?.deliveries ?? runtime.items.keys();
+	const deliveryOrdinals: number[] = [];
+	for (const ordinal of candidates) {
+		const item = runtime.items[ordinal];
+		if (
+			item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
+			(spaces === undefined || spaces.has(item.location.origin.space))
 		)
-		.map((item) => item.id)
-		.sort((first, second) => first.localeCompare(second));
-	if (deliveryIds.length === 0)
+			deliveryOrdinals.push(ordinal);
+	}
+	if (deliveryOrdinals.length === 0)
 		return {
 			events: [],
 			runtime,
 		} satisfies AdvanceDeliveriesRuntimeResult;
-	let timersAdvanced = false;
+	let items = runtime.items;
+	let ready = false;
 	// All step-start travel earns time before any contact can revise another delivery.
-	const items = runtime.items.map((item) => {
-		if (
-			item.location.scope !== LocationScopeEnumSchema.enum.Delivery ||
-			(spaces !== undefined && !spaces.has(item.location.origin.space)) ||
-			item.location.remainingDurationMs === 0
-		)
-			return item;
-		timersAdvanced = true;
-		return {
+	for (const ordinal of deliveryOrdinals) {
+		const item = runtime.items[ordinal];
+		if (item.location.scope !== LocationScopeEnumSchema.enum.Delivery) continue;
+		const remainingDurationMs = Math.max(
+			0,
+			item.location.remainingDurationMs - SimulationStepMs,
+		);
+		ready ||= remainingDurationMs === 0;
+		if (item.location.remainingDurationMs === 0) continue;
+		if (items === runtime.items)
+			items = [
+				...items,
+			];
+		items[ordinal] = {
 			...item,
 			location: {
 				...item.location,
-				remainingDurationMs: Math.max(
-					0,
-					item.location.remainingDurationMs - SimulationStepMs,
-				),
+				remainingDurationMs,
 			},
 		};
-	});
-	if (timersAdvanced) {
-		const runtimeItemIndex = Option.getOrUndefined(
-			yield* Effect.serviceOption(RuntimeItemIndexFx),
-		);
-		runtimeItemIndex?.shareTopologyFn(runtime.items, items);
 	}
-	let draft = timersAdvanced
-		? {
-				...runtime,
-				items,
-			}
-		: runtime;
-	let itemSlots = indexItemSlotsFn(draft.items);
-
+	if (items !== runtime.items) runtimeItemIndex?.shareTopologyFn(runtime.items, items);
+	let draft =
+		items !== runtime.items
+			? {
+					...runtime,
+					items,
+				}
+			: runtime;
 	const events: GameEventSchema.Type[] = [];
+	// Unique IDs prove no first contact can revise another delivery's readiness.
+	// Malformed fallback still resolves frozen IDs to their first occurrence.
+	if (!ready && indexed !== undefined)
+		return {
+			events,
+			runtime: draft,
+		} satisfies AdvanceDeliveriesRuntimeResult;
+	const deliveryIds = deliveryOrdinals
+		.map((ordinal) => runtime.items[ordinal].id)
+		.sort((first, second) => first.localeCompare(second));
+	let itemSlots =
+		indexed === undefined
+			? indexItemSlotsFn(draft.items)
+			: new Map(
+					deliveryOrdinals.map((ordinal) => [
+						runtime.items[ordinal].id,
+						ordinal,
+					]),
+				);
 	for (const itemId of deliveryIds) {
-		const ordinal = itemSlots.get(itemId);
+		let ordinal = itemSlots.get(itemId);
+		if (ordinal !== undefined && draft.items[ordinal]?.id !== itemId) {
+			if (indexed === undefined) {
+				itemSlots = indexItemSlotsFn(draft.items);
+				ordinal = itemSlots.get(itemId);
+			} else {
+				const resolved = indexed.findSlotFn(draft.items, itemId);
+				itemSlots.set(itemId, resolved);
+				ordinal = resolved < 0 ? undefined : resolved;
+			}
+		}
 		const liveItem = ordinal === undefined ? undefined : draft.items[ordinal];
 		if (
 			liveItem?.location.scope !== LocationScopeEnumSchema.enum.Delivery ||
@@ -90,13 +121,13 @@ export const advanceDeliveriesRuntimeFx = Effect.fnUntraced(function* (
 			generation: liveItem.location.generation,
 			runtime: draft,
 		});
-		// Slots remain valid across value changes; a changed identity layout must rebuild them.
-		if (
-			settledRuntime.items !== draft.items &&
-			(settledRuntime.items.length !== draft.items.length ||
-				!draft.items.every((item, index) => item.id === settledRuntime.items[index].id))
-		)
-			itemSlots = indexItemSlotsFn(settledRuntime.items);
+		if (indexed === undefined && settledRuntime.items !== draft.items) {
+			const layoutChanged =
+				settledRuntime.items.length !== draft.items.length ||
+				!draft.items.every((item, index) => item.id === settledRuntime.items[index].id);
+			if (layoutChanged) itemSlots = indexItemSlotsFn(settledRuntime.items);
+		}
+		// A later identity verifies its own hint against this exact settled snapshot.
 		draft = settledRuntime;
 		events.push(...settledEvents);
 	}

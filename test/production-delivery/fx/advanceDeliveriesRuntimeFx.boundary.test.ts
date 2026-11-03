@@ -2,6 +2,8 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import { advanceDeliveriesRuntimeFx } from "~/production-delivery/fx/advanceDeliveriesRuntimeFx";
 import type { settleItemDeliveryRuntimeFx } from "~/production-delivery/fx/settleItemDeliveryRuntimeFx";
 import { returningFn, runtimeFn } from "./advanceDeliveriesRuntimeFx.test/fixtures";
@@ -19,7 +21,10 @@ vi.mock("~/production-delivery/fx/settleItemDeliveryRuntimeFx", () => ({
 	settleItemDeliveryRuntimeFx: settleMock,
 }));
 
-it("resolves later step-start IDs and generations from each settled population, excluding new identities", () => {
+it.each([
+	false,
+	true,
+])("keeps live IDs and generations (index=%s)", (prepared) => {
 	const a = {
 		...returningFn(0, 100),
 		id: "a",
@@ -97,11 +102,11 @@ it("resolves later step-start IDs and generations from each settled population, 
 							},
 						},
 						created,
-						revised,
 						{
 							...e,
 							location: e.location.origin,
 						},
+						revised,
 						{
 							...a,
 							location: a.location.origin,
@@ -135,7 +140,12 @@ it("resolves later step-start IDs and generations from each settled population, 
 			] as const;
 		}),
 	);
-	const result = Effect.runSync(advanceDeliveriesRuntimeFx(runtime));
+	const index = Effect.runSync(createRuntimeItemIndexFx());
+	if (prepared) index.readPopulationFn(runtime.items);
+	const advancement = advanceDeliveriesRuntimeFx(runtime);
+	const result = Effect.runSync(
+		prepared ? advancement.pipe(Effect.provideService(RuntimeItemIndexFx, index)) : advancement,
+	);
 	expect(settleMock.mock.calls.map(([props]) => props.itemId)).toEqual([
 		"a",
 		"c",
@@ -161,7 +171,10 @@ it("resolves later step-start IDs and generations from each settled population, 
 });
 
 // A ready delivery must wait for its leased origin's cadence, including on the return leg.
-it("scopes travel and zero-time settlement by origin rather than the historical return point", () => {
+it.each([
+	false,
+	true,
+])("uses the origin cadence (index=%s)", (prepared) => {
 	const sleeping = returningFn(150, 0);
 	const current = returningFn(0, 100);
 	const crossing = {
@@ -184,13 +197,16 @@ it("scopes travel and zero-time settlement by origin rather than the historical 
 			draft,
 		] as const),
 	);
+	const index = Effect.runSync(createRuntimeItemIndexFx());
+	if (prepared) index.readPopulationFn(runtime.items);
+	const advancement = advanceDeliveriesRuntimeFx(
+		runtime,
+		new Set([
+			current.location.origin.space,
+		]),
+	);
 	const result = Effect.runSync(
-		advanceDeliveriesRuntimeFx(
-			runtime,
-			new Set([
-				current.location.origin.space,
-			]),
-		),
+		prepared ? advancement.pipe(Effect.provideService(RuntimeItemIndexFx, index)) : advancement,
 	);
 	const calls = settleMock.mock.calls.map(([props]) => props.itemId);
 	expect(calls).toEqual([

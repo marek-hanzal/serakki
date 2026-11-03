@@ -8,6 +8,7 @@ import { checkReactionStatesFn } from "~/reaction/fn/checkReactionStatesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/LocationUnavailableIssueSchema";
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
@@ -128,14 +129,21 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig
 			type: RuntimeCheckIssueEnumSchema.enum.LocationOccupied,
 		});
 	}
+	const geometryBySpace = new Map<IdSchema.Type, SpaceGeometry | undefined>();
 	for (const item of runtime.items) {
 		const location = readPhysicalRootOriginFn(item.location);
 		if (location === undefined) continue;
-		const geometry = readBoardGeometryFn({
-			config,
-			runtime,
-			space: location.space,
-		});
+		// One immutable validation pass shares definition lookup, never cell checks.
+		if (!geometryBySpace.has(location.space))
+			geometryBySpace.set(
+				location.space,
+				readBoardGeometryFn({
+					config,
+					runtime,
+					space: location.space,
+				}),
+			);
+		const geometry = geometryBySpace.get(location.space);
 		// Missing instance ownership has its own issue. Delivery.returnFrom is a historical point, not a cell lease.
 		if (
 			geometry === undefined ||

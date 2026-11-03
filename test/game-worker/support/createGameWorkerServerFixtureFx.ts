@@ -55,9 +55,11 @@ export const createGameWorkerServerFixtureFx = Effect.fnUntraced(function* ({
 		});
 	server = yield* createGameWorkerServerFx({
 		postMessageFn: (outgoing) => {
+			// Measure send admission; receiver decoding must not shift cadence evidence.
+			const sentAtMs = Number(clock.monotonicTimeNanosUnsafe()) / 1_000_000;
 			const message = GameWorkerProtocolSchema.parse(structuredClone(outgoing));
 			messages.push(message);
-			sentAt.push(Number(clock.monotonicTimeNanosUnsafe()) / 1_000_000);
+			sentAt.push(sentAtMs);
 			for (const listenerFn of listeners) listenerFn(message);
 			if (autoAck && message.kind === "view")
 				queueMicrotask(() =>

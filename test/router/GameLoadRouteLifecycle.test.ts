@@ -122,7 +122,7 @@ describe("game load action lifecycle", () => {
 			});
 			expect(navigating).not.toHaveBeenCalled();
 			expect(router.state.location.pathname).toBe("/desktop/main-menu");
-			expect(container.textContent).toContain("1 of 4");
+			expect(container.querySelector('[data-action="previous tutorial screen"]')).toBeNull();
 			expect(createGameFxMock).not.toHaveBeenCalled();
 			expect(clearSaveMock).not.toHaveBeenCalled();
 			await act(async () => router.history.forward());
@@ -135,7 +135,7 @@ describe("game load action lifecycle", () => {
 					.querySelector<HTMLButtonElement>('[data-action="next tutorial screen"]')
 					?.click(),
 			);
-			expect(container.textContent).toContain("2 of 4");
+			expect(container.querySelector('[data-action="previous tutorial screen"]')).not.toBeNull();
 			backGate.resolve();
 			await act(async () =>
 				container
