@@ -423,6 +423,11 @@ utils() {
 	run_repo_utils "$@"
 }
 
+# @cmd Run the fixed engine benchmark matrix and replace benchmark/engine.md
+benchmark() {
+	run_repo_utils repository engine-benchmark --repository .
+}
+
 # @cmd Regenerate the portable game-project JSON Schema
 # @option --project! <PATH> Portable project directory
 game-schema() {

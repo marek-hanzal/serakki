@@ -43,6 +43,7 @@ module.exports = {
 					"^electron/builder/(?:beforeBuild|afterPack)[.]mjs$",
 					"^infra/(?:build|downloads|app/(?:stripe-catalog|game-catalog))[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
+					"^src/serakki-utils/engineBenchmark[.]node[.]ts$",
 					"^src/database-migration/script/migrate[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",

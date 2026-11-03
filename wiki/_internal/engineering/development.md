@@ -484,6 +484,43 @@ separate; application identity and data-directory ownership are unchanged.
 
 ## Checks and packaging
 
+### Engine benchmark
+
+Run `argc benchmark` without arguments. This source-only utility builds its own
+minified Node runner under `.out/engine-benchmark/`, runs the fixed named scenario
+matrix sequentially in fresh processes, and atomically replaces
+[`benchmark/engine.md`](../../../benchmark/engine.md) only after every case passes.
+Commit that one report with relevant changes; Git is its history. Keep raw inputs,
+results, per-rotation blocks, source hashes and logs in `.out/engine-benchmark/`.
+The report is the explicit tracked-diagnostics exception requested for engine
+regression comparisons; it is not added to application builds or `argc check`.
+
+The matrix covers dense 64/192-room references, five/eight main hubs with sparse
+dungeons/areas, and a few 17×15 rooms among 13×11, 11×9, 9×7 and 7×5 rooms. Paired hub/away
+cases share the same world and seed, changing only the current Space. Occupancy,
+active owners, dimensions and actual activity accompany timings. An adversarial
+eight-hub case concentrates all heavy background hubs in one hash slot. Batch
+histograms and timings grouped by hub count distinguish collisions from ordinary
+room work; P99 accompanies P95. Its fixed colliding IDs are verified against the
+real scheduler and must be refreshed if the cadence policy changes. Source content
+is synthetic and independent of authored games or test fixtures.
+
+Every measured call advances one real serialized engine quantum with commit,
+validation and public event projection. Startup and whole-process times remain
+visible; there is no overhead subtraction. Seven warmup and fourteen measured
+complete background rotations cover two measured renewal cycles of the longest
+repeating Lifetime. The runner uses the
+production MessageChannel scheduler, but executes in Node without Worker/client
+transport, UI or Pixi: its absolute timings start a new comparison series.
+Run on AC with other CPU work stopped. Compare matching workload hashes and
+hardware/toolchain conditions, not numbers from different hosts or the older
+browser probes. Per-block population and per-renewal-cycle activity checks reject
+a fast run whose work has stopped. Engine input bytes and the actual admitted
+workload bind the report to the measured state. An interruption or failed case
+preserves the previous MD.
+
+### Local validation
+
 Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
 for source, test, Electron and repository-entrypoint types, and
 `argc check --project game/serakki --project game/serakki-mini` for

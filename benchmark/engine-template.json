@@ -1,0 +1,2358 @@
+{
+	"meta": {
+		"id": "engine-stress",
+		"title": "Engine stress",
+		"board": {
+			"width": 17,
+			"height": 13
+		}
+	},
+	"resources": {
+		"hero": "stress:hero"
+	},
+	"cursors": {},
+	"materials": [
+		{
+			"uid": "stress:material",
+			"title": "Stress material",
+			"artworkUid": "stress:artwork"
+		}
+	],
+	"atmospheres": [
+		{
+			"uid": "stress:atmosphere:a",
+			"title": "Atmosphere 0",
+			"lighting": {
+				"type": "off",
+				"maxBrightness": 0.9,
+				"shadowCapacity": 1
+			}
+		},
+		{
+			"uid": "stress:atmosphere:b",
+			"title": "Atmosphere 1",
+			"lighting": {
+				"type": "off",
+				"maxBrightness": 0.55,
+				"shadowCapacity": 1
+			}
+		}
+	],
+	"spaces": [
+		{
+			"width": 17,
+			"height": 13,
+			"mask": [],
+			"board": [],
+			"uid": "stress:space:0",
+			"title": "stress:space:0",
+			"atmosphereUid": "stress:atmosphere:a",
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "phase-off",
+					"title": "phase-off",
+					"ruleSets": [
+						{
+							"uid": "phase-off",
+							"title": "phase-off",
+							"not": false,
+							"rules": [
+								{
+									"min": 0,
+									"max": 0,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "phase",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "phase-on",
+					"title": "phase-on",
+					"ruleSets": [
+						{
+							"uid": "phase-on",
+							"title": "phase-on",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"max": 1,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "phase",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "space-ready",
+					"title": "space-ready",
+					"ruleSets": [
+						{
+							"uid": "space-ready",
+							"title": "space-ready",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "spaceGate",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "extra-ready:0",
+					"title": "phase-on",
+					"ruleSets": [
+						{
+							"uid": "extra-ready:0:rules:0",
+							"title": "phase-on",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"max": 1,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "phase",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "extra-ready:1",
+					"title": "phase-on",
+					"ruleSets": [
+						{
+							"uid": "extra-ready:1:rules:0",
+							"title": "phase-on",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"max": 1,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "phase",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "extra-ready:2",
+					"title": "phase-on",
+					"ruleSets": [
+						{
+							"uid": "extra-ready:2:rules:0",
+							"title": "phase-on",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"max": 1,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "phase",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "extra-ready:3",
+					"title": "phase-on",
+					"ruleSets": [
+						{
+							"uid": "extra-ready:3:rules:0",
+							"title": "phase-on",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"max": 1,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "phase",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"lines": [
+				{
+					"uid": "stress:space:0:on",
+					"title": "stress:space:0:on",
+					"enable": "phase-off",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "phase",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceGate",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "atmosphere",
+											"atmosphereUid": "stress:atmosphere:b",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:off",
+					"title": "stress:space:0:off",
+					"enable": "phase-on",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "phase",
+											"operation": "subtract",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceGate",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "atmosphere",
+											"atmosphereUid": "stress:atmosphere:a",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:react",
+					"title": "stress:space:0:react",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceGate",
+											"operation": "subtract",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceHits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:extra-interval:0",
+					"title": "stress:space:0:on",
+					"enable": "phase-off",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "phase",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceGate",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "atmosphere",
+											"atmosphereUid": "stress:atmosphere:b",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:extra-interval:1",
+					"title": "stress:space:0:off",
+					"enable": "phase-on",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "phase",
+											"operation": "subtract",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceGate",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "atmosphere",
+											"atmosphereUid": "stress:atmosphere:a",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:extra-interval:2",
+					"title": "stress:space:0:on",
+					"enable": "phase-off",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "phase",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceGate",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "atmosphere",
+											"atmosphereUid": "stress:atmosphere:b",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:extra-reaction:0",
+					"title": "Space extra Reaction 0",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceHits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:extra-reaction:1",
+					"title": "Space extra Reaction 1",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceHits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:extra-reaction:2",
+					"title": "Space extra Reaction 2",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceHits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:space:0:extra-reaction:3",
+					"title": "Space extra Reaction 3",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "query",
+												"query": {
+													"selector": {
+														"type": "item",
+														"itemUid": "stress:clock"
+													},
+													"distance": "far"
+												}
+											},
+											"counterUid": "spaceHits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			],
+			"reactions": [
+				{
+					"uid": "watch",
+					"title": "Space watch",
+					"conditionUid": "space-ready",
+					"lines": [
+						{
+							"lineUid": "stress:space:0:react",
+							"weight": 1
+						}
+					]
+				},
+				{
+					"uid": "extra-watch:0",
+					"title": "Space extra watch 0",
+					"conditionUid": "extra-ready:0",
+					"lines": [
+						{
+							"lineUid": "stress:space:0:extra-reaction:0",
+							"weight": 1
+						}
+					]
+				},
+				{
+					"uid": "extra-watch:1",
+					"title": "Space extra watch 1",
+					"conditionUid": "extra-ready:1",
+					"lines": [
+						{
+							"lineUid": "stress:space:0:extra-reaction:1",
+							"weight": 1
+						}
+					]
+				},
+				{
+					"uid": "extra-watch:2",
+					"title": "Space extra watch 2",
+					"conditionUid": "extra-ready:2",
+					"lines": [
+						{
+							"lineUid": "stress:space:0:extra-reaction:2",
+							"weight": 1
+						}
+					]
+				},
+				{
+					"uid": "extra-watch:3",
+					"title": "Space extra watch 3",
+					"conditionUid": "extra-ready:3",
+					"lines": [
+						{
+							"lineUid": "stress:space:0:extra-reaction:3",
+							"weight": 1
+						}
+					]
+				}
+			],
+			"interval": {
+				"intervalMs": 400,
+				"lines": [
+					{
+						"lineUid": "stress:space:0:on",
+						"weight": 1
+					},
+					{
+						"lineUid": "stress:space:0:off",
+						"weight": 1
+					},
+					{
+						"lineUid": "stress:space:0:extra-interval:0",
+						"weight": 1
+					},
+					{
+						"lineUid": "stress:space:0:extra-interval:1",
+						"weight": 1
+					},
+					{
+						"lineUid": "stress:space:0:extra-interval:2",
+						"weight": 1
+					}
+				]
+			}
+		}
+	],
+	"start": {
+		"time": 720,
+		"currentSpaceUid": "stress:space:0",
+		"initialSpaceUids": [
+			"stress:space:0"
+		]
+	},
+	"items": {
+		"stress:anchor:0:a": {
+			"uid": "stress:anchor:0:a",
+			"title": "stress:anchor:0:a",
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"lines": []
+		},
+		"stress:anchor:0:b": {
+			"uid": "stress:anchor:0:b",
+			"title": "stress:anchor:0:b",
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"lines": []
+		},
+		"stress:clock": {
+			"uid": "stress:clock",
+			"title": "stress:clock",
+			"groups": [
+				"stress-active",
+				"stress-reactions"
+			],
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"lighting": {
+				"shadow": true,
+				"shadowOffset": {
+					"x": 0,
+					"y": 0
+				},
+				"occlusionColor": "#FFFFFF",
+				"source": {
+					"color": "#FFE0A0",
+					"intensity": 1,
+					"saturation": 1,
+					"itemTint": {
+						"color": "#FFFFFF",
+						"strength": 1
+					},
+					"radius": 6
+				}
+			},
+			"counters": [
+				{
+					"min": 0,
+					"max": 1,
+					"uid": "gate",
+					"title": "gate",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"uid": "hits",
+					"title": "hits",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"max": 10,
+					"uid": "energy",
+					"title": "energy",
+					"initial": 5
+				},
+				{
+					"min": 0,
+					"max": 1,
+					"uid": "phase",
+					"title": "phase",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"max": 1,
+					"uid": "spaceGate",
+					"title": "spaceGate",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"uid": "spaceHits",
+					"title": "spaceHits",
+					"initial": 0
+				}
+			],
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "gate",
+					"title": "gate",
+					"ruleSets": [
+						{
+							"uid": "gate",
+							"title": "gate",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "gate",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"interval": {
+				"intervalMs": 200,
+				"lines": [
+					{
+						"lineUid": "stress:clock:pulse",
+						"weight": 1
+					}
+				]
+			},
+			"reactions": [
+				{
+					"uid": "watch",
+					"title": "Watch",
+					"conditionUid": "gate",
+					"lines": [
+						{
+							"lineUid": "stress:clock:react",
+							"weight": 1
+						}
+					]
+				}
+			],
+			"lines": [
+				{
+					"uid": "stress:clock:pulse",
+					"title": "stress:clock:pulse",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "gate",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:clock:react",
+					"title": "stress:clock:react",
+					"enable": "always",
+					"disable": "never",
+					"input": [
+						{
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "energy",
+							"cost": 1
+						}
+					],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "gate",
+											"operation": "subtract",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "hits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "energy",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"stress:courier:0": {
+			"uid": "stress:courier:0",
+			"title": "stress:courier:0",
+			"groups": [
+				"stress-active",
+				"stress-delivery"
+			],
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"counters": [
+				{
+					"min": 0,
+					"uid": "hits",
+					"title": "hits",
+					"initial": 0
+				}
+			],
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"production": {
+				"maxQueueSize": 2,
+				"lines": [
+					{
+						"uid": "stress:courier:0:use",
+						"lineUid": "stress:courier:0:work",
+						"runtimeMs": 0,
+						"default": true,
+						"ui": "default",
+						"show": "always",
+						"hide": "never"
+					}
+				]
+			},
+			"lines": [
+				{
+					"uid": "stress:courier:0:work",
+					"title": "stress:courier:0:work",
+					"enable": "always",
+					"disable": "never",
+					"input": [
+						{
+							"type": "materials",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "stress:fuel"
+								},
+								"distance": "far"
+							},
+							"mode": "consume",
+							"quantity": 1
+						}
+					],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "item",
+											"placement": "drop",
+											"destination": {
+												"type": "space",
+												"spaceUid": "stress:space:0"
+											},
+											"enable": "always",
+											"disable": "never",
+											"subject": "item",
+											"itemUid": "stress:fuel",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"position": {
+												"x": 1,
+												"y": 12
+											}
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "hits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "order",
+											"target": {
+												"type": "self"
+											},
+											"productionUid": "stress:courier:0:use",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"stress:fuel": {
+			"uid": "stress:fuel",
+			"title": "stress:fuel",
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"lines": []
+		},
+		"stress:job:0": {
+			"uid": "stress:job:0",
+			"title": "stress:job:0",
+			"groups": [
+				"stress-active",
+				"stress-jobs"
+			],
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"counters": [
+				{
+					"min": 0,
+					"uid": "hits",
+					"title": "hits",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"max": 10,
+					"uid": "energy",
+					"title": "energy",
+					"initial": 5,
+					"influences": [
+						{
+							"uid": "capacity",
+							"title": "Capacity",
+							"conditionUid": "phase",
+							"modifier": {
+								"type": "counter-adjustment",
+								"bound": "max",
+								"adjust": 5
+							}
+						}
+					]
+				}
+			],
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "phase",
+					"title": "phase",
+					"ruleSets": [
+						{
+							"uid": "phase",
+							"title": "phase",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"type": "counter",
+									"target": {
+										"type": "query",
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "stress:clock"
+											},
+											"distance": "far"
+										}
+									},
+									"counterUid": "phase",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"production": {
+				"maxQueueSize": 2,
+				"lines": [
+					{
+						"uid": "stress:job:0:use",
+						"lineUid": "stress:job:0:work",
+						"runtimeMs": 300,
+						"default": true,
+						"ui": "default",
+						"show": "always",
+						"hide": "never",
+						"influences": [
+							{
+								"uid": "duration",
+								"title": "Duration",
+								"conditionUid": "phase",
+								"modifier": {
+									"type": "duration-adjustment",
+									"adjustMs": 100
+								}
+							}
+						]
+					}
+				]
+			},
+			"lines": [
+				{
+					"uid": "stress:job:0:work",
+					"title": "stress:job:0:work",
+					"enable": "always",
+					"disable": "never",
+					"input": [
+						{
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "energy",
+							"cost": 1
+						}
+					],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "energy",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "hits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "order",
+											"target": {
+												"type": "self"
+											},
+											"productionUid": "stress:job:0:use",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"stress:lifetime:0": {
+			"uid": "stress:lifetime:0",
+			"title": "stress:lifetime:0",
+			"groups": [
+				"stress-active",
+				"stress-lifetime"
+			],
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"lifetime": {
+				"durationMs": 700,
+				"lines": [
+					{
+						"lineUid": "stress:lifetime:0:renew",
+						"weight": 1
+					}
+				]
+			},
+			"lines": [
+				{
+					"uid": "stress:lifetime:0:renew",
+					"title": "stress:lifetime:0:renew",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "replace",
+											"itemUid": "stress:lifetime:0",
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"stress:move:0": {
+			"uid": "stress:move:0",
+			"title": "stress:move:0",
+			"groups": [
+				"stress-active",
+				"stress-moves"
+			],
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"counters": [
+				{
+					"min": 0,
+					"max": 1,
+					"uid": "direction",
+					"title": "direction",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"uid": "contacts",
+					"title": "contacts",
+					"initial": 0
+				}
+			],
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "left",
+					"title": "left",
+					"ruleSets": [
+						{
+							"uid": "left",
+							"title": "left",
+							"not": false,
+							"rules": [
+								{
+									"min": 0,
+									"max": 0,
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "direction",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "right",
+					"title": "right",
+					"ruleSets": [
+						{
+							"uid": "right",
+							"title": "right",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"max": 1,
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "direction",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"interactions": [
+				{
+					"uid": "left-end",
+					"dragged": [
+						{
+							"lineUid": "stress:move:0:turn-right",
+							"weight": 1
+						}
+					],
+					"on": "apply",
+					"selector": {
+						"type": "item",
+						"itemUid": "stress:anchor:0:a"
+					}
+				},
+				{
+					"uid": "right-end",
+					"dragged": [
+						{
+							"lineUid": "stress:move:0:turn-left",
+							"weight": 1
+						}
+					],
+					"on": "apply",
+					"selector": {
+						"type": "item",
+						"itemUid": "stress:anchor:0:b"
+					}
+				}
+			],
+			"interval": {
+				"intervalMs": 100,
+				"lines": [
+					{
+						"lineUid": "stress:move:0:left",
+						"weight": 1
+					},
+					{
+						"lineUid": "stress:move:0:right",
+						"weight": 1
+					}
+				]
+			},
+			"lines": [
+				{
+					"uid": "stress:move:0:left",
+					"title": "stress:move:0:left",
+					"enable": "left",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "move",
+											"target": {
+												"type": "item",
+												"itemUid": "stress:anchor:0:a"
+											},
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:move:0:right",
+					"title": "stress:move:0:right",
+					"enable": "right",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "move",
+											"target": {
+												"type": "item",
+												"itemUid": "stress:anchor:0:b"
+											},
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:move:0:turn-right",
+					"title": "stress:move:0:turn-right",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "direction",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "contacts",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:move:0:turn-left",
+					"title": "stress:move:0:turn-left",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "direction",
+											"operation": "subtract",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "contacts",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"stress:passive": {
+			"uid": "stress:passive",
+			"title": "stress:passive",
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"lines": []
+		},
+		"stress:reaction:0": {
+			"uid": "stress:reaction:0",
+			"title": "stress:reaction:0",
+			"groups": [
+				"stress-active",
+				"stress-reactions"
+			],
+			"ui": "detail",
+			"trigger": "open",
+			"progress": "default",
+			"artwork": {
+				"scale": 1,
+				"materialUid": "stress:material"
+			},
+			"counters": [
+				{
+					"min": 0,
+					"max": 1,
+					"uid": "gate",
+					"title": "gate",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"uid": "hits",
+					"title": "hits",
+					"initial": 0
+				},
+				{
+					"min": 0,
+					"max": 10,
+					"uid": "energy",
+					"title": "energy",
+					"initial": 5
+				}
+			],
+			"conditions": [
+				{
+					"uid": "always",
+					"title": "always",
+					"ruleSets": [
+						{
+							"uid": "always",
+							"title": "Always",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": true,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "never",
+					"title": "never",
+					"ruleSets": [
+						{
+							"uid": "never",
+							"title": "Never",
+							"not": false,
+							"rules": [
+								{
+									"type": "constant",
+									"value": false,
+									"not": false
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "gate",
+					"title": "gate",
+					"ruleSets": [
+						{
+							"uid": "gate",
+							"title": "gate",
+							"not": false,
+							"rules": [
+								{
+									"min": 1,
+									"type": "counter",
+									"target": {
+										"type": "self"
+									},
+									"counterUid": "gate",
+									"minInclusive": true,
+									"maxInclusive": true,
+									"not": false
+								}
+							]
+						}
+					]
+				}
+			],
+			"interval": {
+				"intervalMs": 200,
+				"lines": [
+					{
+						"lineUid": "stress:reaction:0:pulse",
+						"weight": 1
+					}
+				]
+			},
+			"reactions": [
+				{
+					"uid": "watch",
+					"title": "Watch",
+					"conditionUid": "gate",
+					"lines": [
+						{
+							"lineUid": "stress:reaction:0:react",
+							"weight": 1
+						}
+					]
+				}
+			],
+			"lines": [
+				{
+					"uid": "stress:reaction:0:pulse",
+					"title": "stress:reaction:0:pulse",
+					"enable": "always",
+					"disable": "never",
+					"input": [],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "gate",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"uid": "stress:reaction:0:react",
+					"title": "stress:reaction:0:react",
+					"enable": "always",
+					"disable": "never",
+					"input": [
+						{
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "energy",
+							"cost": 1
+						}
+					],
+					"outcome": [
+						{
+							"weight": 1,
+							"enable": "always",
+							"disable": "never",
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "gate",
+											"operation": "subtract",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "hits",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										},
+										{
+											"type": "counter",
+											"target": {
+												"type": "self"
+											},
+											"counterUid": "energy",
+											"operation": "add",
+											"amount": 1,
+											"enable": "always",
+											"disable": "never"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	}
+}
