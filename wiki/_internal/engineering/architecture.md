@@ -344,6 +344,8 @@ The local listener binds `127.0.0.1`, default port `32310`. MCP is explicitly en
 
 Studio page forms use `StudioFormLayout` to divide the available desktop workspace into two equal columns. It owns the same medium vertical padding above and below both panes. Fields fill the left column; existing previews or related saved content may fill the right, which otherwise remains empty. Item, Space, Project, Atmosphere, Material, media, Cursor, Playlist and Notes editors share this geometry without changing draft, validation, Save/Discard or engine ownership. Custom two-pane editors reuse the same layout rather than applying another width or nesting two half-width forms. Modal dialogs and library/Board workspaces keep their own presentation.
 
+The Item detail and Artwork edit pages currently prototype independent pane scrolling: their existing headings and fields stay left, while the right pane holds either `StudioFormGuide` using the shared `Status` or the live Artwork preview from the same Item draft. `StudioFormLayout` owns the divider and each native pane scroll; the enclosing page stays fixed. Other sections retain their existing scroll ownership until the prototype is approved.
+
 Serakki-owned data is resolved independently from Electron. By default it lives below the effective system user's home:
 
 ```text

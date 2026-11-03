@@ -64,6 +64,7 @@ const StudioFormActions = ({
 type Props = PropsWithChildren<
 	{
 		readonly contentMode?: "scroll" | "viewport";
+		readonly detail?: ReactNode;
 		readonly layout?: "form" | "workspace";
 		readonly help?: StudioPageHelp.Content;
 		readonly leading?: ReactNode;
@@ -100,7 +101,7 @@ type Props = PropsWithChildren<
 export const StudioFormSectionPage = (props: Props) => {
 	const {
 		children,
-		contentMode = "scroll",
+		detail,
 		layout = "form",
 		help,
 		leading,
@@ -109,6 +110,8 @@ export const StudioFormSectionPage = (props: Props) => {
 		tabs,
 		title,
 	} = props;
+	const scrollPanes = layout === "form" && detail !== undefined;
+	const contentMode = scrollPanes ? "viewport" : (props.contentMode ?? "scroll");
 	const confirmation = props.draft === undefined ? props.confirmation : props.draft.confirmation;
 	const error = props.draft === undefined ? props.error : props.draft.error;
 	const saving = props.draft === undefined ? props.saving : props.draft.pending;
@@ -169,7 +172,7 @@ export const StudioFormSectionPage = (props: Props) => {
 	);
 	return (
 		<StudioSectionPage
-			contentClassName="data-[ui-content-mode=scroll]:py-0"
+			contentClassName="data-[ui-content-mode=scroll]:px-6 data-[ui-content-mode=scroll]:py-0"
 			contentMode={contentMode}
 			secondaryNavigation={secondaryNavigation}
 			header={
@@ -199,8 +202,12 @@ export const StudioFormSectionPage = (props: Props) => {
 			{/* This decision settles the pending Save, so it must stay outside the locked body. */}
 			<StudioDraftConflictDialog confirmation={confirmation} />
 			<Scrollable
-				axis={contentMode === "viewport" && layout === "form" ? "vertical" : "none"}
-				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:px-3 data-[ui-layout=workspace]:overflow-hidden data-[ui-layout=workspace]:[scrollbar-gutter:stable]"
+				axis={
+					contentMode === "viewport" && layout === "form" && !scrollPanes
+						? "vertical"
+						: "none"
+				}
+				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:px-6 data-[ui-layout=workspace]:overflow-hidden data-[ui-layout=workspace]:[scrollbar-gutter:stable]"
 				{...readDataUiFn({
 					dataUi: "StudioFormViewport",
 					state: {
@@ -210,7 +217,13 @@ export const StudioFormSectionPage = (props: Props) => {
 				})}
 			>
 				{layout === "form" ? (
-					<StudioFormLayout fill={contentMode === "viewport"}>{content}</StudioFormLayout>
+					<StudioFormLayout
+						detail={detail}
+						fill={contentMode === "viewport"}
+						scrollPanes={scrollPanes}
+					>
+						{content}
+					</StudioFormLayout>
 				) : (
 					<div
 						className="grid w-full min-w-0 gap-3 data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:min-h-0 data-[ui-content-mode=viewport]:flex-col"

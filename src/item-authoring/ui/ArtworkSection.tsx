@@ -1,11 +1,11 @@
 import { MaterialSelector } from "~/material-authoring/ui/MaterialSelector";
 import { Layers3, Paintbrush } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
-import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
@@ -63,6 +63,14 @@ const ArtworkFields = StudioForm.withFieldGroup({
 								value={field.state.value}
 								onBlurFn={field.handleBlur}
 								onChangeFn={field.handleChange}
+								trailing={
+									<StudioClearButton
+										data-action="reset scale to 1"
+										title="Reset to 1"
+										disabled={field.state.value === defaultArtwork.scale}
+										onClick={() => field.handleChange(defaultArtwork.scale)}
+									/>
+								}
 							/>
 						)}
 					</group.AppField>
@@ -171,7 +179,7 @@ export const ArtworkSection = () => {
 
 	return (
 		<section
-			className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-3"
+			className="grid min-w-0 gap-3"
 			data-ui="StudioArtworkForm"
 		>
 			<StudioFormCard>
@@ -181,33 +189,6 @@ export const ArtworkSection = () => {
 				/>
 				<ArtworkAlternatives />
 			</StudioFormCard>
-			<div
-				className="grid min-h-0 min-w-0 [container-type:size]"
-				data-ui="StudioArtworkPreviewArea"
-			>
-				<form.Subscribe
-					selector={(state) =>
-						[
-							state.values.artwork,
-							state.values.lighting,
-						] as const
-					}
-				>
-					{([artwork, lighting]) => (
-						<div
-							className="grid min-h-0 min-w-0 place-items-center"
-							data-ui="StudioArtworkPreviews"
-						>
-							<ArtworkTilePreview
-								className="aspect-square size-[min(72cqh,90cqw)] rounded-2xl border-2 border-accent"
-								materialUid={artwork.materialUid}
-								scale={artwork.scale}
-								lighting={lighting}
-							/>
-						</div>
-					)}
-				</form.Subscribe>
-			</div>
 		</section>
 	);
 };

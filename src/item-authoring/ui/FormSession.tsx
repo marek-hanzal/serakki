@@ -13,6 +13,7 @@ import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { StudioFormGuide } from "~/studio-control/ui/StudioFormGuide";
 import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
@@ -24,6 +25,7 @@ import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { NotFound } from "~/item-authoring/ui/NotFound";
+import { ArtworkFormPreview } from "~/item-authoring/ui/ArtworkFormPreview";
 
 interface FormSessionProps extends PropsWithChildren, FormSelection {
 	readonly defaultTitle?: string;
@@ -166,7 +168,19 @@ export const FormSession = ({
 			>
 				<StudioFormSectionPage
 					confirmation={controller.confirmation}
-					contentMode={sectionId === "artwork" ? "viewport" : "scroll"}
+					detail={match(sectionId)
+						.with("identity", () => (
+							<StudioFormGuide
+								icon={ItemSectionIcons.identity}
+								title="Item detail"
+							>
+								Set this Item's name, description and player controls. Choose its
+								music, how progress appears on the Board, and keywords to help you
+								find it in Studio.
+							</StudioFormGuide>
+						))
+						.with("artwork", () => <ArtworkFormPreview />)
+						.otherwise(() => undefined)}
 					discardFn={discardChangesFn}
 					error={controller.error}
 					notice={

@@ -177,7 +177,7 @@ export const StudioVisualDetail = ({
 			}
 		>
 			<div
-				className="grid min-h-0 gap-[var(--ak-viewport-gap)] data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:grid-rows-[auto_minmax(0,1fr)] data-[ui-content-mode=viewport]:px-3 data-[ui-content-mode=viewport]:pt-6"
+				className="grid min-h-0 gap-[var(--ak-viewport-gap)] data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:grid-rows-[auto_minmax(0,1fr)] data-[ui-content-mode=viewport]:px-6 data-[ui-content-mode=viewport]:pt-6"
 				{...readDataUiFn({
 					dataUi: "StudioVisualDetailContent",
 					state: {

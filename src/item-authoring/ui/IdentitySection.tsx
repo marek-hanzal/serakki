@@ -14,7 +14,7 @@ export const IdentitySection = () => {
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ItemIdentitySection"
 		>
-			<div className="grid grid-cols-2 items-stretch gap-4">
+			<div className="grid min-w-0 gap-4">
 				<div className="grid min-w-0 items-start gap-3">
 					<form.AppField name="title">
 						{(field) => (
@@ -26,17 +26,6 @@ export const IdentitySection = () => {
 								error={readStudioFieldErrorFn(field.state.meta.errors)}
 								onBlurFn={field.handleBlur}
 								onChangeFn={field.handleChange}
-							/>
-						)}
-					</form.AppField>
-				</div>
-				<div className="row-span-4 min-w-0">
-					<form.AppField name="description">
-						{(field) => (
-							<field.TextAreaField
-								fill
-								label="Description"
-								optional
 							/>
 						)}
 					</form.AppField>
@@ -84,6 +73,15 @@ export const IdentitySection = () => {
 							optional
 							resizable={false}
 							rows={2}
+						/>
+					)}
+				</form.AppField>
+				<form.AppField name="description">
+					{(field) => (
+						<field.TextAreaField
+							label="Description"
+							optional
+							rows={10}
 						/>
 					)}
 				</form.AppField>

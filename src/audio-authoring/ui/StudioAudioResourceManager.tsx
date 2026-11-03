@@ -283,7 +283,7 @@ export const StudioAudioResourceManager = ({
 			}
 		>
 			{formLayout ? (
-				<div className="h-full min-h-0 min-w-0 overflow-hidden px-3 [scrollbar-gutter:stable]">
+				<div className="h-full min-h-0 min-w-0 overflow-hidden px-6 [scrollbar-gutter:stable]">
 					<StudioFormLayout fill>{content}</StudioFormLayout>
 				</div>
 			) : (

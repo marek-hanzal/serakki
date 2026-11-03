@@ -16,7 +16,7 @@ export const StudioProjectIdNotesView = createClientOnlyFn(() => {
 	return (
 		<StudioSectionPage
 			contentMode="viewport"
-			contentClassName="px-3"
+			contentClassName="px-6"
 			header={
 				<StudioSectionNavigation
 					action={
