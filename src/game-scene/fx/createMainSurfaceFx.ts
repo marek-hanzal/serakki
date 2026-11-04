@@ -1,5 +1,6 @@
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import {
 	BufferAttribute,
 	BufferGeometry,
@@ -304,15 +305,22 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 							}),
 						);
 						const location = hit?.item.location;
-						const target =
-							location?.scope === "board" && location.space === board.space
-								? {
-										kind: "slot" as const,
-										layout,
-										x: location.position.x,
-										y: location.position.y,
-									}
-								: readDropTargetFn(x, y);
+						const target = match(location)
+							.returnType<SceneDropTarget | null>()
+							.with(
+								{
+									scope: "board",
+									space: board.space,
+									position: P.select(),
+								},
+								(position) => ({
+									kind: "slot",
+									layout,
+									x: position.x,
+									y: position.y,
+								}),
+							)
+							.otherwise(() => readDropTargetFn(x, y));
 						return yield* readTargetFactsFromTargetFx(target);
 					}),
 				),
