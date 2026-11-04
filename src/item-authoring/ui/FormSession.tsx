@@ -167,6 +167,7 @@ export const FormSession = ({
 				ref={controller.rootRef}
 			>
 				<StudioFormSectionPage
+					alignment={sectionId === "lighting" ? "center" : undefined}
 					confirmation={controller.confirmation}
 					detail={match(sectionId)
 						.with("identity", () => (

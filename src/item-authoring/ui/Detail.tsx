@@ -92,7 +92,7 @@ export const Detail = ({
 	return (
 		<StudioSectionPage
 			contentClassName={sectionId === "notes" ? undefined : "mx-auto w-3/4"}
-			contentMode={sectionId === "notes" ? "viewport" : "scroll"}
+			contentMode={sectionId === "notes" || sectionId === "artwork" ? "viewport" : "scroll"}
 			fillContent={sectionId === "connections"}
 			header={
 				<StudioSectionNavigation
@@ -154,6 +154,15 @@ export const Detail = ({
 			}
 		>
 			{match(sectionId)
+				.with("artwork", () => (
+					<div
+						className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-[var(--ak-viewport-gap)] p-3"
+						data-ui="StudioItemDetailPageContent"
+					>
+						{sectionHeading}
+						{children}
+					</div>
+				))
 				.with("notes", () => (
 					<div
 						className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-[var(--ak-viewport-gap)] px-6 pt-6"

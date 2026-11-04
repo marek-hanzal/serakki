@@ -63,6 +63,7 @@ const StudioFormActions = ({
 
 type Props = PropsWithChildren<
 	{
+		readonly alignment?: "left" | "center";
 		readonly contentMode?: "scroll" | "viewport";
 		readonly detail?: ReactNode;
 		readonly layout?: "form" | "workspace";
@@ -100,6 +101,7 @@ type Props = PropsWithChildren<
 /** Keeps routed form chrome mounted while only the active form section changes. */
 export const StudioFormSectionPage = (props: Props) => {
 	const {
+		alignment,
 		children,
 		detail,
 		layout = "form",
@@ -218,6 +220,7 @@ export const StudioFormSectionPage = (props: Props) => {
 			>
 				{layout === "form" ? (
 					<StudioFormLayout
+						alignment={alignment}
 						detail={detail}
 						fill={contentMode === "viewport"}
 						scrollPanes={scrollPanes}

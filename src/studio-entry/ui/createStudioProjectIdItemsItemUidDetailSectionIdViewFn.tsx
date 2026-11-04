@@ -86,7 +86,10 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					})
 					.with("artwork", () => {
 						return (
-							<StudioRootCard dataUi="StudioItemArtworkDetailCard">
+							<StudioRootCard
+								className="min-h-0"
+								dataUi="StudioItemArtworkDetailCard"
+							>
 								<ArtworkDetail
 									item={item}
 									layout="detail"

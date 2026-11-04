@@ -6,8 +6,8 @@ import { CopyButton } from "~/ui/ui/CopyButton";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
-import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHeader";
+import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
+import { MaterialDetailReference } from "~/material-authoring/ui/MaterialDetailReference";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 
 import { match } from "ts-pattern";
@@ -17,37 +17,25 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 	return (
 		<div className="grid grid-cols-2 gap-[var(--ak-viewport-gap)]">
 			<section
-				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
+				className="grid min-w-0 content-start"
 				data-ui="StudioItemArtworkDetail"
 			>
-				<ItemDetailSectionHeader
-					itemUid={item.uid}
-					sectionId="artwork"
-					title="Artwork"
-					description={
-						<Markdown>
-							{
-								"Assigns one Material at the selected tile scale.\n\nArtwork changes only appearance, never placement or gameplay.\n"
-							}
-						</Markdown>
-					}
-				/>
 				<StudioRootCard
 					className="content-start"
 					dataUi="StudioItemArtworkDetailCard"
 				>
-					<ArtworkDetail item={item} />
+					<ArtworkTilePreview
+						className="aspect-square size-auto w-full"
+						materialUid={item.artwork.materialUid}
+						scale={item.artwork.scale}
+						lighting={item.lighting}
+					/>
 				</StudioRootCard>
 			</section>
 			<section
-				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
+				className="grid min-w-0 content-start"
 				data-ui="StudioItemUidentityDetail"
 			>
-				<ItemDetailSectionHeader
-					itemUid={item.uid}
-					sectionId="identity"
-					title="Item"
-				/>
 				<StudioRootCard dataUi="StudioItemDetailCard">
 					<div className="grid content-start gap-5">
 						<FactList>
@@ -101,7 +89,22 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 								}
 							/>
 						</FactList>
-						<StudioMusicSelection resourceUid={item.music} />
+						<StudioMusicSelection
+							resourceUid={item.music}
+							summaryAside={
+								<DetailFact
+									label="Appearance"
+									value={
+										<span className="inline-flex flex-wrap items-baseline gap-x-1">
+											<MaterialDetailReference
+												materialUid={item.artwork.materialUid}
+											/>
+											<span>· ×{Number(item.artwork.scale.toFixed(2))}</span>
+										</span>
+									}
+								/>
+							}
+						/>
 						{item.description === undefined ? null : (
 							<FactList columns={1}>
 								<Fact

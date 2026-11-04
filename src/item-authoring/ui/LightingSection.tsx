@@ -25,34 +25,36 @@ export const LightingSection = () => {
 					>
 						<StudioFormCard>
 							<StudioFormSectionDivider title="Shadows" />
-							<StudioChoiceControl
-								label="Cast shadows"
-								description="Nearby lights can cast this Item's shadow. The Item can receive and emit light with either setting."
-								value={lighting.shadow ? "yes" : "no"}
-								onChangeFn={(choice) =>
-									form.setFieldValue("lighting", {
-										...lighting,
-										shadow: choice === "yes",
-									})
-								}
-								options={[
-									{
-										value: "yes",
-										label: "Yes",
-										icon: Check,
-										description:
-											"Cast shadows when nearby lights shine on this Item.",
-									},
-									{
-										value: "no",
-										label: "No",
-										icon: X,
-										description:
-											"Skip this Item's shadows for flat decorations or a simpler scene.",
-									},
-								]}
-							/>
-							<div className="grid grid-cols-2 gap-4">
+							<div className="grid grid-cols-4 gap-4">
+								<div className="col-span-2">
+									<StudioChoiceControl
+										label="Cast shadows"
+										description="Nearby lights can cast this Item's shadow. The Item can receive and emit light with either setting."
+										value={lighting.shadow ? "yes" : "no"}
+										onChangeFn={(choice) =>
+											form.setFieldValue("lighting", {
+												...lighting,
+												shadow: choice === "yes",
+											})
+										}
+										options={[
+											{
+												value: "yes",
+												label: "Yes",
+												icon: Check,
+												description:
+													"Cast shadows when nearby lights shine on this Item.",
+											},
+											{
+												value: "no",
+												label: "No",
+												icon: X,
+												description:
+													"Skip this Item's shadows for flat decorations or a simpler scene.",
+											},
+										]}
+									/>
+								</div>
 								<form.AppField name="lighting.shadowOffset.x">
 									{(field) => (
 										<StudioNumberControl
@@ -164,7 +166,7 @@ export const LightingSection = () => {
 								]}
 							/>
 							{lighting.source === undefined ? null : (
-								<div className="grid grid-cols-3 gap-4">
+								<div className="grid grid-cols-2 gap-4">
 									<form.AppField name="lighting.source.color">
 										{(field) => (
 											<StudioValueField

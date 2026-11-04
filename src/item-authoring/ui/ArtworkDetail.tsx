@@ -13,7 +13,7 @@ export const ArtworkDetail = ({
 	readonly layout?: "summary" | "detail";
 }) => (
 	<div
-		className="group/artwork grid min-w-0 gap-5 data-[ui-layout=detail]:justify-items-center"
+		className="group/artwork grid min-h-0 min-w-0 gap-5 data-[ui-layout=detail]:h-full data-[ui-layout=detail]:grid-rows-[auto_minmax(0,1fr)] data-[ui-layout=detail]:justify-items-center"
 		{...readDataUiFn({
 			dataUi: "StudioArtworkDetail",
 			state: {
@@ -22,11 +22,11 @@ export const ArtworkDetail = ({
 		})}
 	>
 		<div
-			className="grid w-full min-w-0 gap-4 group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
+			className="grid min-h-0 w-full min-w-0 gap-4 group-data-[ui-layout=detail]/artwork:max-w-[80dvh] group-data-[ui-layout=detail]/artwork:place-items-center group-data-[ui-layout=detail]/artwork:[container-type:size]"
 			data-ui="StudioSavedArtworkPreviews"
 		>
 			<ArtworkTilePreview
-				className="aspect-square size-auto w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
+				className="aspect-square size-auto w-full group-data-[ui-layout=detail]/artwork:size-[min(100cqh,100cqw)] group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
 				materialUid={item.artwork.materialUid}
 				scale={item.artwork.scale}
 				lighting={item.lighting}
