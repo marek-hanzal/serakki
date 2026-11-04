@@ -53,6 +53,29 @@ interface NavigationTransform extends CameraTransform {
 	readonly keyboardVelocity?: KeyboardVelocity;
 }
 
+const readCameraEnvelopeFn = (
+	firstSurface: SurfaceLayout,
+	projectedBounds: ReadonlyArray<Pick<SurfaceLayout, "x" | "y" | "width" | "height">>,
+) => {
+	const left = Math.min(...projectedBounds.map(({ x }) => x));
+	const top = Math.min(...projectedBounds.map(({ y }) => y));
+	const right = Math.max(...projectedBounds.map(({ x, width }) => x + width));
+	const bottom = Math.max(...projectedBounds.map(({ y, height }) => y + height));
+	return {
+		left,
+		top,
+		right,
+		bottom,
+		cameraSurface: {
+			...firstSurface,
+			x: left,
+			y: top,
+			width: right - left,
+			height: bottom - top,
+		},
+	};
+};
+
 const readBoundedAxisFn = (
 	position: number,
 	start: number,
@@ -219,30 +242,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		x: number;
 		y: number;
 	} | null = null;
-	let left = Math.min(...surfaces.map((surface) => application.readProjectedBoundsFn(surface).x));
-	let top = Math.min(...surfaces.map((surface) => application.readProjectedBoundsFn(surface).y));
-	let right = Math.max(
-		...surfaces.map(
-			(surface) =>
-				application.readProjectedBoundsFn(surface).x +
-				application.readProjectedBoundsFn(surface).width,
-		),
+	let { left, top, right, bottom, cameraSurface } = readCameraEnvelopeFn(
+		surfaces[0],
+		surfaces.map((surface) => application.readProjectedBoundsFn(surface)),
 	);
-	let bottom = Math.max(
-		...surfaces.map(
-			(surface) =>
-				application.readProjectedBoundsFn(surface).y +
-				application.readProjectedBoundsFn(surface).height,
-		),
-	);
-
-	let cameraSurface: SurfaceLayout = {
-		...surfaces[0],
-		x: left,
-		y: top,
-		width: right - left,
-		height: bottom - top,
-	};
 
 	const invalidateFn = () => {
 		runSyncFn(application.updateViewFx);
@@ -922,33 +925,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			Effect.sync(() => {
 				cancelFn();
 				surfaces = nextSurfaces;
-				left = Math.min(
-					...nextSurfaces.map((surface) => application.readProjectedBoundsFn(surface).x),
-				);
-				top = Math.min(
-					...nextSurfaces.map((surface) => application.readProjectedBoundsFn(surface).y),
-				);
-				right = Math.max(
-					...nextSurfaces.map(
-						(surface) =>
-							application.readProjectedBoundsFn(surface).x +
-							application.readProjectedBoundsFn(surface).width,
-					),
-				);
-				bottom = Math.max(
-					...nextSurfaces.map(
-						(surface) =>
-							application.readProjectedBoundsFn(surface).y +
-							application.readProjectedBoundsFn(surface).height,
-					),
-				);
-				cameraSurface = {
-					...nextSurfaces[0],
-					x: left,
-					y: top,
-					width: right - left,
-					height: bottom - top,
-				};
+				({ left, top, right, bottom, cameraSurface } = readCameraEnvelopeFn(
+					nextSurfaces[0],
+					nextSurfaces.map((surface) => application.readProjectedBoundsFn(surface)),
+				));
 				runSyncFn(
 					applyTransformFx({
 						x: stage.x,

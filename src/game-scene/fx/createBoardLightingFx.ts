@@ -18,7 +18,7 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
 import type { PointLight } from "~/lighting/type/PointLight";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import { updateActorOcclusionFx } from "~/tile-rendering/fx/updateActorOcclusionFx";
+import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFrameFx";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
@@ -214,11 +214,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						sampledHandoff.fromTime,
 						position,
 					),
-					sampleAtmosphereEnvironmentFn(
-						sampledHandoff.to,
-						sampledHandoff.toTime,
-						position,
-					),
+					targetSample,
 					sampledHandoff.progress,
 				);
 			};
@@ -326,13 +322,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				...store.exitingActors,
 			]) {
 				if (actor.closed || !actor.container.visible || actor.size <= 0) continue;
-				yield* updateActorOcclusionFx(actor);
+				yield* prepareTileActorFrameFx({
+					actor,
+					billboardQuaternion: application.billboardQuaternion,
+					shadows: graphics.shadows,
+				});
 				const scale = actor.container.scale.x * actor.lifecycleLayer.scale.x;
-				actor.lifecycleLayer.position.set(
-					actor.size * tileArtworkGroundAnchor - actor.grabOffset.x,
-					actor.size * tileArtworkGroundAnchor - actor.grabOffset.y,
-					0,
-				);
 				const x =
 					(actor.container.position.x +
 						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.x) *
@@ -343,31 +338,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.y) *
 							actor.container.scale.y) /
 					layout.cellSize;
-				actor.progressBar.quaternion.copy(application.billboardQuaternion);
-				actor.progressBar.scale.y = -Math.abs(actor.progressBar.scale.y);
-				actor.progressBar.renderOrder = actor.dragging ? 20005 : 10000;
-				actor.progressBar.material.opacity =
-					actor.opacity * actor.assistanceOpacity * actor.feedbackOpacity;
-
 				let index = 0;
 				for (const visual of actor.visuals) {
 					index += 1;
-					visual.container.quaternion.copy(application.billboardQuaternion);
-					visual.container.scale.y = -1;
-					visual.primaryOcclusion.visible &&= graphics.shadows;
-					visual.primary.visible = visual.textureState === "ready";
-					// The existing foreground pass lifts a held image above all other Items without another target.
-					visual.primary.layers.set(actor.dragging ? 1 : 0);
-					visual.primary.renderOrder = actor.dragging ? 20000 : 0;
-					visual.primary.material.depthTest = !actor.dragging;
-					visual.primary.material.depthWrite = !actor.dragging;
-					visual.badge.renderOrder = actor.dragging ? 20004 : 10000;
-					visual.primary.material.opacity =
-						actor.opacity *
-						actor.assistanceOpacity *
-						actor.feedbackOpacity *
-						visual.opacity;
-					visual.badge.material.opacity = visual.primary.material.opacity;
 					if (visual.textureState !== "ready" || !visual.container.visible) continue;
 					// Lifecycle and face replacement are physical; assistance/drop dimming is cosmetic.
 					const alpha = actor.opacity * visual.opacity;
@@ -758,14 +731,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const ownGeneration = ++generation;
 			if (animation !== undefined) yield* animation.stopFx;
 			animation = undefined;
-			if (
-				!crossfade &&
-				offsets.size === 0 &&
-				unchanged &&
-				settings.lighting?.type !== "cycle" &&
-				settings.transition === undefined &&
-				profile.transition === undefined
-			) {
+			if (driftOnly && offsets.size === 0) {
 				visible = next;
 				return;
 			}

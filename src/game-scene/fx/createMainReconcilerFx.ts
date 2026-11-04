@@ -1,5 +1,3 @@
-import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
-import { Vector3 } from "three/webgpu";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Effect } from "effect";
 
@@ -23,8 +21,8 @@ import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
-import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
-import { isMatching, P } from "ts-pattern";
+import { locateBoardItemFx } from "~/game-scene/fx/locateBoardItemFx";
+import { isMatching, match, P } from "ts-pattern";
 
 interface CreateMainReconcilerProps {
 	readonly application: SceneApplication;
@@ -97,13 +95,26 @@ const readContactPoseFn = ({
 	readonly moving: TileActor | null;
 	readonly target: TileActor | ActorPose;
 }): PresentationRuntime.Target => {
-	// Travel reads this every frame; a native guard avoids matcher allocations in the pose hot path.
-	const actorTarget = "container" in target;
-	const scale = actorTarget ? target.container.scale.x : 1;
-	const targetX = actorTarget ? target.container.position.x : target.x;
-	const targetY = actorTarget ? target.container.position.y : target.y;
-	const targetPivotX = actorTarget ? target.grabOffset.x : 0;
-	const targetPivotY = actorTarget ? target.grabOffset.y : 0;
+	const { scale, targetX, targetY, targetPivotX, targetPivotY } = match(target)
+		.with(
+			P.select({
+				container: P._,
+			}),
+			(actor) => ({
+				scale: actor.container.scale.x,
+				targetX: actor.container.position.x,
+				targetY: actor.container.position.y,
+				targetPivotX: actor.grabOffset.x,
+				targetPivotY: actor.grabOffset.y,
+			}),
+		)
+		.otherwise((pose) => ({
+			scale: 1,
+			targetX: pose.x,
+			targetY: pose.y,
+			targetPivotX: 0,
+			targetPivotY: 0,
+		}));
 	const size = target.size * scale;
 
 	return {
@@ -131,7 +142,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const animator = yield* ActorAnimator;
 	const presentation = yield* PresentationRuntime;
 	const surface = yield* MainSurface;
-	const context = yield* Effect.context();
+	const context = yield* Effect.context<MainActorStore | ActorAnimator | PresentationRuntime>();
 	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;
 	let latestItems: readonly TileActorItem[] = [];
@@ -565,6 +576,117 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			yield* destroyReleasedActorFx(actor);
 	});
 
+	const finishMoveSourceFx = Effect.fn("MainReconciler.finishMoveSourceFx")(function* (
+		actor: TileActor,
+	) {
+		const source = pendingMoveContactsBySource.get(actor.item.id);
+		if (source?.actor !== actor) return;
+		pendingMoveContactsBySource.delete(actor.item.id);
+		source.startFx = undefined;
+		if (closed || actor.closed) return;
+		const delivery = pendingDeliveries.get(actor.item.id);
+		if (delivery?.actor === actor) {
+			yield* startDeliveryFx(delivery);
+			return;
+		}
+		const latestSource = latestItems.find((item) => item.id === actor.item.id);
+		if (actorStore.actors.get(actor.item.id) === actor && latestSource !== undefined) {
+			const pose = yield* surface.readActorPoseFx(latestSource);
+			if (pose !== null) {
+				yield* updateActorFx({
+					actor,
+					item: latestSource,
+					pose,
+				});
+				yield* drag.clearHoverFx(actor);
+				surface.transientActorLayer.add(actor.container);
+				yield* presentation.travelFx({
+					actor,
+					target: readContactPoseFn({
+						moving: actor,
+						target: pose,
+					}),
+					readTargetFn: () => {
+						if (actorStore.actors.get(actor.item.id) !== actor) return null;
+						const current = latestItems.find((item) => item.id === actor.item.id);
+						const latestPose =
+							current === undefined
+								? null
+								: runSyncFn(surface.readActorPoseFx(current));
+						return latestPose === null
+							? null
+							: readContactPoseFn({
+									moving: actor,
+									target: latestPose,
+								});
+					},
+					onCompleteFn: () => {
+						if (actorStore.actors.get(actor.item.id) !== actor) return;
+						const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
+						if (latestPose !== null) latestPose.layer.add(actor.container);
+						runSyncFn(drag.settleOriginGhostFx(actor));
+						runSyncFn(drag.refreshHoverFx);
+					},
+				});
+				return;
+			}
+		}
+		yield* releaseActorFx(actor);
+		yield* presentation.disappearFx({
+			actor,
+			onCompleteFn: () => destroyReleasedActorFn(actor),
+		});
+	});
+	const startMoveContactFx: (
+		actor: TileActor,
+		contacts: readonly MoveContact[],
+	) => Effect.Effect<void, never, never> = (actor, contacts) =>
+		Effect.gen(function* () {
+			const source = pendingMoveContactsBySource.get(actor.item.id);
+			if (source?.contacts !== contacts || source.active !== undefined) return;
+			const contact = contacts[0];
+			if (contact === undefined) return;
+			source.active = contact;
+			surface.transientActorLayer.add(actor.container);
+			yield* presentation.travelFx({
+				actor,
+				target: readContactPoseFn({
+					moving: actor,
+					target: contact.pose,
+				}),
+				readTargetFn: () => {
+					const current = actorStore.actors.get(contact.targetId);
+					return readContactPoseFn({
+						moving: actor,
+						target:
+							current === undefined ||
+							current !== contact.impactActor ||
+							current.closed ||
+							contact.heldAtContact ||
+							current.dragging
+								? contact.pose
+								: current,
+					});
+				},
+				onCompleteFn: () => {
+					if (
+						pendingMoveContactsBySource.get(actor.item.id) !== source ||
+						source.active !== contact
+					)
+						return;
+					source.active = undefined;
+					source.contacts.shift();
+					runSyncFn(
+						Effect.gen(function* () {
+							yield* settleMoveContactFx(contact);
+							if (contacts.length > 0) yield* startMoveContactFx(actor, contacts);
+							else yield* finishMoveSourceFx(actor);
+						}),
+					);
+				},
+			});
+		});
+
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Reconciliation orders canonical replacement, event origins, move contacts, departures, and arrivals in one temporal scene transaction.
 	const reconcileTransitionFx = Effect.fn("MainReconciler.reconcileTransitionFx")(function* ({
 		present,
@@ -879,7 +1001,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				const incoming = pendingMoveIncomingByTarget.get(targetId) ?? new Map();
 				incoming.set(order, contact);
 				pendingMoveIncomingByTarget.set(targetId, incoming);
-				if (contacts.length === 0) continue;
 				contactsBySource.set(sourceId, contacts);
 				const source: PendingMoveSource = existing ?? {
 					actor: sourceActor,
@@ -897,116 +1018,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				}
 			}
 		}
-		const finishMoveSourceFx = Effect.fn("MainReconciler.finishMoveSourceFx")(function* (
-			actor: TileActor,
-		) {
-			const source = pendingMoveContactsBySource.get(actor.item.id);
-			if (source?.actor !== actor) return;
-			pendingMoveContactsBySource.delete(actor.item.id);
-			source.startFx = undefined;
-			if (closed || actor.closed) return;
-			const delivery = pendingDeliveries.get(actor.item.id);
-			if (delivery?.actor === actor) {
-				yield* startDeliveryFx(delivery);
-				return;
-			}
-			const latestSource = latestItems.find((item) => item.id === actor.item.id);
-			if (actorStore.actors.get(actor.item.id) === actor && latestSource !== undefined) {
-				const pose = yield* surface.readActorPoseFx(latestSource);
-				if (pose !== null) {
-					yield* updateActorFx({
-						actor,
-						item: latestSource,
-						pose,
-					});
-					yield* drag.clearHoverFx(actor);
-					surface.transientActorLayer.add(actor.container);
-					yield* presentation.travelFx({
-						actor,
-						target: readContactPoseFn({
-							moving: actor,
-							target: pose,
-						}),
-						readTargetFn: () => {
-							if (actorStore.actors.get(actor.item.id) !== actor) return null;
-							const current = latestItems.find((item) => item.id === actor.item.id);
-							const latestPose =
-								current === undefined
-									? null
-									: runSyncFn(surface.readActorPoseFx(current));
-							return latestPose === null
-								? null
-								: readContactPoseFn({
-										moving: actor,
-										target: latestPose,
-									});
-						},
-						onCompleteFn: () => {
-							if (actorStore.actors.get(actor.item.id) !== actor) return;
-							const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
-							if (latestPose !== null) latestPose.layer.add(actor.container);
-							runSyncFn(drag.settleOriginGhostFx(actor));
-							runSyncFn(drag.refreshHoverFx);
-						},
-					});
-					return;
-				}
-			}
-			yield* releaseActorFx(actor);
-			yield* presentation.disappearFx({
-				actor,
-				onCompleteFn: () => destroyReleasedActorFn(actor),
-			});
-		});
-		const startMoveContactFx: (
-			actor: TileActor,
-			contacts: readonly MoveContact[],
-		) => Effect.Effect<void, never, never> = (actor, contacts) =>
-			Effect.gen(function* () {
-				const source = pendingMoveContactsBySource.get(actor.item.id);
-				if (source?.contacts !== contacts || source.active !== undefined) return;
-				const contact = contacts[0];
-				if (contact === undefined) return;
-				source.active = contact;
-				surface.transientActorLayer.add(actor.container);
-				yield* presentation.travelFx({
-					actor,
-					target: readContactPoseFn({
-						moving: actor,
-						target: contact.pose,
-					}),
-					readTargetFn: () => {
-						const current = actorStore.actors.get(contact.targetId);
-						return readContactPoseFn({
-							moving: actor,
-							target:
-								current === undefined ||
-								current !== contact.impactActor ||
-								current.closed ||
-								contact.heldAtContact ||
-								current.dragging
-									? contact.pose
-									: current,
-						});
-					},
-					onCompleteFn: () => {
-						if (
-							pendingMoveContactsBySource.get(actor.item.id) !== source ||
-							source.active !== contact
-						)
-							return;
-						source.active = undefined;
-						source.contacts.shift();
-						runSyncFn(
-							Effect.gen(function* () {
-								yield* settleMoveContactFx(contact);
-								if (contacts.length > 0) yield* startMoveContactFx(actor, contacts);
-								else yield* finishMoveSourceFx(actor);
-							}),
-						);
-					},
-				});
-			});
 		const startedMoveSources = new Set<string>();
 		const departureActors = new Set(departures);
 		const startPendingSourceFx = Effect.fn("MainReconciler.startPendingSourceFx")(function* (
@@ -1216,104 +1227,30 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		for (const actor of actorStore.actors.values()) {
 			const pose = yield* surface.readActorPoseFx(actor.item);
 			if (pose === null) continue;
-			yield* updateTileActorFx({
+			yield* updateActorFx({
 				actor,
-				crossfadeArtworkFx: presentation.crossfadeArtworkFx,
-				frames: application.frames,
 				item: actor.item,
-				palette: readPaletteFn(),
-				size: pose.size,
-				textures,
+				pose,
 			});
 		}
 	});
 
-	const locateFx = Effect.fn("MainReconciler.locateFx")(function* (
-		query: LocateRequestSchema.Type,
-	) {
-		const canvas = application.canvas;
-		if (closed || !canvas.isConnected) return null;
-		const board = latestTransition?.board;
-		if (board?.space !== query.space || board.spaceUid !== query.spaceUid) return null;
-		let selected:
-			| {
-					readonly actor: TileActor;
-					readonly item: TileActorItem;
-			  }
-			| undefined;
-		let nearest = Number.POSITIVE_INFINITY;
-		for (const item of actorStore.canonicalItems.values()) {
-			if (
-				item.itemUid !== query.itemUid ||
-				item.location.space !== query.space ||
-				(query.itemId !== undefined && item.id !== query.itemId)
-			)
-				continue;
-			const actor = actorStore.actors.get(item.id);
-			if (
-				actor === undefined ||
-				actor.closed ||
-				!actor.container.visible ||
-				actor.opacity <= 0 ||
-				actor.item.itemUid !== item.itemUid ||
-				actor.currentVisual.item.itemUid !== item.itemUid ||
-				actor.currentVisual.textureState !== "ready"
-			)
-				continue;
-			const distance =
-				(item.location.position.x + 0.5 - query.near.x) ** 2 +
-				(item.location.position.y + 0.5 - query.near.y) ** 2;
-			if (distance < nearest) {
-				selected = {
-					actor,
-					item,
-				};
-				nearest = distance;
-			}
-		}
-		if (selected === undefined) return null;
-		const { actor, item } = selected;
-		actor.lifecycleLayer.position.set(
-			actor.size * tileArtworkGroundAnchor - actor.grabOffset.x,
-			actor.size * tileArtworkGroundAnchor - actor.grabOffset.y,
-			0,
-		);
-		const primary = actor.currentVisual.primary;
-		primary.updateWorldMatrix(true, false);
-		if (primary.geometry.boundingBox === null) primary.geometry.computeBoundingBox();
-		const center = new Vector3();
-		const bounds = actor.currentVisual.alphaBounds;
-		if (bounds === undefined) primary.geometry.boundingBox?.getCenter(center);
-		else
-			center.set(
-				(bounds.left + bounds.right) / 2 - 0.5,
-				1 - (bounds.top + bounds.bottom) / 2,
-				0,
-			);
-		center.applyMatrix4(primary.matrixWorld);
-		const point = application.projectFn({
-			x: center.x,
-			y: -center.y,
-			z: center.z,
-		});
-		return {
-			itemId: item.id,
-			itemUid: item.itemUid,
-			x: point.x / application.screen.width,
-			y: point.y / application.screen.height,
-			cell: {
-				...item.location.position,
-			},
-			moving:
-				(yield* presentation.isTravelingFx(actor)) ||
-				(yield* animator.isChannelActiveFx(actor, "pose")),
-		} satisfies LocatedItemSchema.Type;
-	});
 	const locateFn = (event: Event) => {
 		if (!(event instanceof CustomEvent)) return;
 		const detail: unknown = event.detail;
 		const query = LocateRequestSchema.safeParse(detail);
-		if (query.success) query.data.replyFn(runSyncFn(locateFx(query.data)));
+		if (query.success)
+			query.data.replyFn(
+				closed
+					? null
+					: runSyncFn(
+							locateBoardItemFx({
+								application,
+								board: latestTransition?.board,
+								query: query.data,
+							}),
+						),
+			);
 	};
 	application.canvas.addEventListener(LocateEvent, locateFn);
 

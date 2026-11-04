@@ -99,7 +99,6 @@ export const createDragActor = (actorItem: TileActorItem): TileActor => {
 		assistanceOpacity: 1,
 		feedbackOpacity: 1,
 		grabOffset: new Vector2(),
-		cursor: "grab",
 		interactive: true,
 		closed: false,
 	};

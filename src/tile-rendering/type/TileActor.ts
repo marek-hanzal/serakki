@@ -22,7 +22,6 @@ export interface TileActor {
 	feedbackOpacity: number;
 	closed: boolean;
 	interactive: boolean;
-	cursor: string;
 	progressLayout?: {
 		readonly x: number;
 		readonly y: number;
@@ -37,5 +36,13 @@ export interface TileActor {
 	dragOcclusion: number;
 	dragOffsetX: number;
 	dragOffsetY: number;
-	onPointerDownFn: ((event: PointerEvent) => void) | null;
+	onPointerDownFn:
+		| ((
+				event: PointerEvent,
+				pointer: {
+					readonly x: number;
+					readonly y: number;
+				},
+		  ) => void)
+		| null;
 }

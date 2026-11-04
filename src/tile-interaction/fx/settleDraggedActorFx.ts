@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
 import type { TileActor } from "~/tile-rendering/type/TileActor";
-import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { animateRetargetablePoseFx } from "~/tile-rendering/fx/animateRetargetablePoseFx";
 import { readSettleDurationMsFn } from "~/tile-interaction/fn/readSettleDurationMsFn";
@@ -31,10 +30,6 @@ export const settleDraggedActorFx = Effect.fn("settleDraggedActorFx")(function* 
 	}
 	surface.transientActorLayer.add(actor.container);
 	actor.container.renderOrder = 0;
-	actor.cursor = readActorCursorFn({
-		phase: "idle",
-		item: actor.item,
-	});
 	const durationMs = readSettleDurationMsFn({
 		fromX: actor.container.position.x,
 		fromY: actor.container.position.y,

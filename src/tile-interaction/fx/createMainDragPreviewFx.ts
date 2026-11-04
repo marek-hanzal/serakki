@@ -8,7 +8,6 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
-import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 
@@ -19,7 +18,6 @@ export namespace createMainDragPreviewFx {
 		previewKind: GameViewSchema.InteractionPreview["kind"] | null;
 		interactionId: number | null;
 		targetRevision: number;
-		target: NonNullable<MainInteractionSurface.TargetFacts["target"]> | null;
 		targetKey: string;
 		targetItem: TileActorItem | null;
 	}
@@ -136,7 +134,6 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 	}) {
 		const sourceItem = yield* readCurrentSourceFx(drag);
 		if (sourceItem === null) {
-			drag.target = targetFacts.target;
 			drag.targetKey = targetFacts.stableKey;
 			drag.targetItem = null;
 			drag.previewKind = null;
@@ -153,7 +150,6 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 				target: targetFacts.commandTarget,
 			});
 		}
-		drag.target = targetFacts.target;
 		drag.targetKey = semanticKey;
 		drag.targetItem = targetFacts.occupant;
 		const view = game.getViewFn().view.interaction;
@@ -164,11 +160,6 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 				? (view.preview?.kind ?? null)
 				: null;
 		drag.previewKind = kind;
-		drag.actor.cursor = readActorCursorFn({
-			hasDropTarget: targetFacts.target !== null,
-			phase: "dragging",
-			item: sourceItem,
-		});
 		yield* projectTargetFx(drag);
 		yield* surface.renderDropFeedbackFx(targetFacts.target, kind);
 		return sourceItem;

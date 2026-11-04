@@ -1,0 +1,165 @@
+import { Effect } from "effect";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
+import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
+import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
+import type { GameEngine } from "~/playable-game/type/GameEngine";
+import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
+
+interface Props {
+	readonly application: SceneApplication;
+	readonly actorStore: MainActorStore;
+	readonly presentation: Pick<PresentationRuntime, "isSettledFx">;
+	readonly transitionSettledFx: Effect.Effect<boolean>;
+	readonly game: Pick<GameEngine, "getFatalErrorFn" | "diagnosticSessionId">;
+	readonly readAppliedFrameFn: () => GameSceneFrame;
+	readonly onDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
+}
+
+export namespace createBoardCaptureFx {
+	export interface Owner {
+		readonly capturePngFx: Effect.Effect<string, Error>;
+		/** Synchronously retires requests before the parent begins native scene disposal. */
+		readonly closeFx: Effect.Effect<void>;
+	}
+}
+
+/** Owns settled PNG requests while borrowing the one live scene and its applied frame. */
+export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* ({
+	application,
+	actorStore,
+	presentation,
+	transitionSettledFx,
+	game,
+	readAppliedFrameFn,
+	onDiagnosticFn,
+}: Props) {
+	const context = yield* Effect.context<never>();
+	const runSyncFn = Effect.runSyncWith(context);
+	const runPromiseFn = Effect.runPromiseWith(context);
+	let closed = false;
+	const pendingCaptures = new Set<() => void>();
+
+	// Observe the visible frame only; diagnostics never participate in capture settlement.
+	const recordDiagnosticFx = Effect.sync(() => {
+		if (onDiagnosticFn === undefined) return;
+		const frame = readAppliedFrameFn();
+		onDiagnosticFn({
+			category: [
+				"game",
+				"presentation",
+			],
+			event: "board-screenshot-frame",
+			level: "info",
+			sessionId: game.diagnosticSessionId,
+			data: {
+				sequence: frame.throughSequence,
+				space: frame.board.space,
+				expectedItemIds: frame.board.actors.map((item) => item.id),
+				actors: Array.from(actorStore.actors.values(), (actor) => ({
+					itemId: actor.item.id,
+					instanceId: actor.instanceId,
+					parent: actor.container.parent?.name ?? null,
+					alpha: actor.opacity,
+					scaleX: actor.container.scale.x,
+					scaleY: actor.container.scale.y,
+					visible: actor.container.visible,
+					visualAlpha: actor.currentVisual.primary.material.opacity,
+					visualX: actor.currentVisual.primary.matrixWorld.elements[12],
+					visualY: actor.currentVisual.primary.matrixWorld.elements[13],
+					textureState: actor.currentVisual.textureState,
+					textureUid: actor.currentVisual.primary.material.map?.uuid ?? null,
+				})),
+			},
+		});
+	}).pipe(Effect.catchCause(() => Effect.void));
+
+	return {
+		capturePngFx: Effect.callback<string, Error>((resumeFn) => {
+			if (closed || document.hidden) {
+				resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
+				return;
+			}
+			let settled = false;
+			let cancelFrameFn: () => void = () => undefined;
+			const retireFn = () => {
+				if (settled) return false;
+				settled = true;
+				pendingCaptures.delete(unavailableFn);
+				cancelFrameFn();
+				return true;
+			};
+			const settleFn = (resultFx: Effect.Effect<string, Error>) => {
+				if (retireFn()) resumeFn(resultFx);
+			};
+			const unavailableFn = () =>
+				settleFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
+			const failFn = (cause: unknown) =>
+				settleFn(
+					Effect.fail(
+						new Error("The Board canvas could not be captured.", {
+							cause,
+						}),
+					),
+				);
+			pendingCaptures.add(unavailableFn);
+			const captureAfterRenderFn = () => {
+				if (settled) return;
+				if (closed || document.hidden) {
+					unavailableFn();
+					return;
+				}
+				try {
+					const fatalError = game.getFatalErrorFn();
+					if (fatalError !== null)
+						throw new Error("The Board scene failed before capture.", {
+							cause: fatalError,
+						});
+					let visualsReady = true;
+					for (const actor of actorStore.actors.values()) {
+						const visual = actor.pendingVisual ?? actor.currentVisual;
+						if (visual.textureState === "failed" || visual.textureState === "destroyed")
+							throw new Error("The Board artwork is unavailable.");
+						if (actor.pendingVisual !== null || visual.textureState !== "ready")
+							visualsReady = false;
+					}
+					// Recheck the exact finite feedback, native transition and artwork owners after each render.
+					if (
+						!visualsReady ||
+						!runSyncFn(presentation.isSettledFx) ||
+						!runSyncFn(transitionSettledFx)
+					) {
+						cancelFrameFn = runSyncFn(
+							application.frames.scheduleAfterRenderFx(captureAfterRenderFn),
+						);
+						return;
+					}
+					const { width, height } = application.screen;
+					runSyncFn(recordDiagnosticFx);
+					void runPromiseFn(
+						copyRenderedCanvasPngFx({
+							canvas: application.canvas,
+							width,
+							height,
+						}),
+					).then((dataUrl) => settleFn(Effect.succeed(dataUrl)), failFn);
+				} catch (cause) {
+					failFn(cause);
+				}
+			};
+			cancelFrameFn = runSyncFn(
+				application.frames.scheduleAfterRenderFx(captureAfterRenderFn),
+			);
+			runSyncFn(application.frames.invalidateFx);
+			return Effect.sync(() => {
+				retireFn();
+			});
+		}),
+		closeFx: Effect.sync(() => {
+			if (closed) return;
+			closed = true;
+			for (const retireCaptureFn of pendingCaptures) retireCaptureFn();
+		}),
+	} satisfies createBoardCaptureFx.Owner;
+});

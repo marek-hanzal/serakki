@@ -73,7 +73,6 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 							actor.onPointerDownFn = null;
 						}
 						actor.interactive = false;
-						actor.cursor = "default";
 						actor.dragging = false;
 						exitingActors.add(actor);
 					}

@@ -11,7 +11,6 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
-import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
@@ -101,10 +100,6 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					}
 					runSyncFn(cursorGrab.finishFx(actor));
 					runSyncFn(surface.renderDropFeedbackFx(null, null));
-					actor.cursor = readActorCursorFn({
-						phase: "pending",
-						item: sourceItem,
-					});
 					const generation = runSyncFn(dropPresentation.beginFx(sourceItem.id));
 
 					const finalizeResultFn = (result: DropItemResult) => {
@@ -118,10 +113,6 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 							if (retainedSource !== null) {
 								retainedSource.dragging = false;
 								retainedSource.container.renderOrder = 0;
-								retainedSource.cursor = readActorCursorFn({
-									phase: "idle",
-									item: retainedSource.item,
-								});
 							}
 							const returnsToSource = match(result)
 								.with(

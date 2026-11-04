@@ -13,7 +13,7 @@ import { expect, it, vi } from "vitest";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { createHarnessFn, createItemFn } from "./TileActorUpdates.test/fixture";
 
-it("preserves pending artwork and live action cursor feedback through actor updates", async () => {
+it("preserves pending artwork and retires replaced visual resources through actor updates", async () => {
 	const item = createItemFn(0.8);
 	const ready = Effect.runSync(Deferred.make<Texture>());
 	const completions: Array<() => void> = [];
@@ -82,41 +82,6 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		true,
 	]);
 	observeReleaseFn(incoming);
-	const direct = {
-		...latest,
-		running: false,
-		shortcutAvailable: true,
-	};
-	updateFn(direct, 300);
-	expect(actor.cursor).toBe("pointer");
-	updateFn(
-		{
-			...direct,
-			shortcutAvailable: false,
-		},
-		300,
-	);
-	expect(actor.cursor).toBe("grab");
-	updateFn(
-		{
-			...direct,
-			shortcutAvailable: false,
-		},
-		300,
-	);
-	expect(actor.cursor).toBe("grab");
-	updateFn(
-		{
-			...direct,
-			running: true,
-		},
-		300,
-	);
-	expect(actor.cursor).toBe("progress");
-	actor.dragging = true;
-	actor.cursor = "grabbing";
-	updateFn(direct, 300);
-	expect(actor.cursor).toBe("grabbing");
 	Effect.runSync(destroyTileActorFx(actor));
 	expect(masksRetiredAtRelease).toEqual([
 		true,

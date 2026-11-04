@@ -9,14 +9,12 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
-import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
 import type { DropSubmission } from "~/tile-interaction/type/DropSubmission";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import { createMainDragPreviewFx } from "~/tile-interaction/fx/createMainDragPreviewFx";
 import { createPointerFrameSamplerFx } from "~/tile-interaction/fx/createPointerFrameSamplerFx";
-import { readPointerOffsetFn } from "~/tile-interaction/fn/readPointerOffsetFn";
 import { setDraggedActorPoseFx } from "~/tile-interaction/fx/setDraggedActorPoseFx";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
@@ -341,27 +339,19 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		runSyncFn(surface.renderDropFeedbackFx(null, null));
 		runSyncFn(cursorGrab.finishFx(actor));
 		actor.dragging = false;
-		actor.cursor = "default";
 		runSyncFn(dragOriginGhosts.settleFx(actor));
 	};
 
 	const applyPointerMoveFn = (sample: createPointerFrameSamplerFx.Sample) => {
-		const event = {
-			global: {
-				x: sample.x,
-				y: sample.y,
-			},
-			pointerId: sample.pointerId,
-		};
-		const pointer = readPointerOffsetFn(event, activeDrag);
-		if (pointer === null) return;
-		const { drag } = pointer;
+		const drag = activeDrag;
+		if (drag === null || sample.pointerId !== drag.pointerId) return;
 		// Keep the latest pixel sample while Worker admission and semantic preview settle.
 		drag.lastPointerX = sample.x;
 		drag.lastPointerY = sample.y;
 		const previousPhase = drag.phase;
 		const previousKind = drag.previewKind;
-		const { offsetX, offsetY } = pointer;
+		const offsetX = sample.x - drag.pressX;
+		const offsetY = sample.y - drag.pressY;
 		const cursorGrabPointer = {
 			x: drag.pressX,
 			y: drag.pressY,
@@ -412,7 +402,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					},
 				);
 			runSyncFn(dragOriginGhosts.beginFx(drag.actor));
-			drag.actor.cursor = "grabbing";
 			surface.transientActorLayer.add(drag.actor.container);
 			drag.actor.container.renderOrder = 10_000;
 			runSyncFn(animator.cancelChannelFx(drag.actor, "pose"));
@@ -456,22 +445,26 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		if (previousPhase === "pressed") setHoveredActorFn(null);
 	};
 
-	const recordThresholdCrossingFn = (event: PointerEvent) => {
+	const recordThresholdCrossingFn = (
+		pointerId: number,
+		pointer: {
+			readonly x: number;
+			readonly y: number;
+		},
+	) => {
 		const drag = activeDrag;
 		if (
 			thresholdCrossed ||
 			drag === null ||
-			drag.pointerId !== event.pointerId ||
+			drag.pointerId !== pointerId ||
 			drag.phase !== "pressed"
 		)
 			return;
 		// Keep admission in original screen coordinates: a world round-trip can round an exact
 		// threshold below the drag threshold and mistake a held left gesture for a click.
 		thresholdCrossed =
-			Math.hypot(
-				readPointerPointFn(event).x - drag.pressScreenX,
-				readPointerPointFn(event).y - drag.pressScreenY,
-			) >= dragThreshold;
+			Math.hypot(pointer.x - drag.pressScreenX, pointer.y - drag.pressScreenY) >=
+			dragThreshold;
 	};
 
 	const recoverPointerFailureFn = (cause: unknown, fallbackDrag?: ActiveDrag) => {
@@ -485,7 +478,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				runSyncFn(pointerSampler.cancelFx);
 				runSyncFn(clearActiveDragFx);
 				drag.actor.dragging = false;
-				drag.actor.cursor = "default";
 			}
 		} else {
 			runSyncFn(pointerSampler.cancelFx);
@@ -503,9 +495,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 
 	const onPointerMoveFn = (event: PointerEvent) => {
 		hoverIntent = readActivationIntentFn(event);
+		const pointer = readPointerPointFn(event);
 		hoverPointer = {
-			x: readPointerPointFn(event).x,
-			y: readPointerPointFn(event).y,
+			x: pointer.x,
+			y: pointer.y,
 		};
 		const drag = activeDrag;
 		if (drag === null) {
@@ -513,33 +506,34 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			return;
 		}
 		if (event.pointerId !== drag.pointerId) return;
-		const point = application.unprojectFn(readPointerPointFn(event));
+		const point = application.unprojectFn(pointer);
 		const sample = {
 			pointerId: event.pointerId,
 			x: point.x,
 			y: point.y,
 		};
-		recordThresholdCrossingFn(event);
+		recordThresholdCrossingFn(event.pointerId, pointer);
 		runSyncFn(pointerSampler.scheduleFx(sample));
 	};
 
 	const finishPointerFn = (event: PointerEvent) => {
 		hoverIntent = readActivationIntentFn(event);
+		const pointer = readPointerPointFn(event);
 		hoverPointer = {
-			x: readPointerPointFn(event).x,
-			y: readPointerPointFn(event).y,
+			x: pointer.x,
+			y: pointer.y,
 		};
 		const pendingDrag = activeDrag;
 		if (pendingDrag === null || event.pointerId !== pendingDrag.pointerId) {
 			return;
 		}
-		const point = application.unprojectFn(readPointerPointFn(event));
+		const point = application.unprojectFn(pointer);
 		const releaseSample = {
 			pointerId: event.pointerId,
 			x: point.x,
 			y: point.y,
 		};
-		recordThresholdCrossingFn(event);
+		recordThresholdCrossingFn(event.pointerId, pointer);
 		runSyncFn(pointerSampler.flushFx(releaseSample));
 		const drag = activeDrag;
 		if (drag === null || event.pointerId !== drag.pointerId) return;
@@ -674,7 +668,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				return;
 			}
 		}
-		actor?.onPointerDownFn?.(event);
+		actor?.onPointerDownFn?.(event, pointer);
 	};
 
 	application.canvas.addEventListener("pointerdown", pointerDownFn);
@@ -751,7 +745,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						Effect.ensuring(
 							Effect.sync(() => {
 								actor.dragging = false;
-								actor.cursor = "default";
 							}),
 						),
 						Effect.ensuring(dragPreview.detachTargetFx(actor)),
@@ -774,11 +767,13 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			Effect.gen(function* () {
 				yield* detachActorListenersFx(actor);
 				actor.interactive = true;
-				actor.cursor = readActorCursorFn({
-					phase: "idle",
-					item: actor.item,
-				});
-				const onPointerDownFn = (event: PointerEvent) => {
+				const onPointerDownFn = (
+					event: PointerEvent,
+					pointer: {
+						readonly x: number;
+						readonly y: number;
+					},
+				) => {
 					if (
 						closed ||
 						actor.closed ||
@@ -797,14 +792,14 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					} catch {
 						// Three.js still receives in-canvas pointer events without DOM capture.
 					}
-					const point = application.unprojectFn(readPointerPointFn(event));
+					const point = application.unprojectFn(pointer);
 					hoverIntent = readActivationIntentFn(event);
 					activeDrag = {
 						activationIntent: readActivationIntentFn(event, event.button),
 						actor,
 						pointerId: event.pointerId,
-						pressScreenX: readPointerPointFn(event).x,
-						pressScreenY: readPointerPointFn(event).y,
+						pressScreenX: pointer.x,
+						pressScreenY: pointer.y,
 						pressX: point.x,
 						pressY: point.y,
 						lastPointerX: point.x,
@@ -816,7 +811,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						sourceItem: actor.item,
 						startX: actor.container.position.x,
 						startY: actor.container.position.y,
-						target: null,
 						targetKey: "unresolved",
 						targetItem: null,
 					};

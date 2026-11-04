@@ -265,7 +265,6 @@ describe("main reconciliation / drop settlement", () => {
 				if (replacement !== undefined) {
 					replacement.dragging = true;
 					replacement.container.renderOrder = 43;
-					replacement.cursor = "grabbing";
 					replacement.container.position.set(311, 127, 0);
 				}
 			} else {
@@ -310,7 +309,6 @@ describe("main reconciliation / drop settlement", () => {
 			if (replacement !== undefined) {
 				expect(replacement.dragging).toBe(true);
 				expect(replacement.container.renderOrder).toBe(43);
-				expect(replacement.cursor).toBe("grabbing");
 				expect(replacement.container.position).toMatchObject({
 					x: 311,
 					y: 127,

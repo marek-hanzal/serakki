@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { Effect, Exit, Fiber } from "effect";
+import { Deferred, Effect, Exit, Fiber } from "effect";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	captureControl,
+	closeControl,
 	createFx,
 	resetSceneMocksFn,
 	state,
@@ -61,22 +62,36 @@ describe("settled Board capture", () => {
 		expect(diagnostics).toHaveBeenCalledOnce();
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("settles a capture discarded by real frame-loop closure without delivering its frame", async () => {
+	it("settles a capture before blocked scene cleanup can discard its real frame callback", async () => {
 		const scheduled = useCaptureFramesFn();
+		const entered = Effect.runSync(Deferred.make<void>());
+		const release = Effect.runSync(Deferred.make<void>());
+		closeControl.barrierFx = Deferred.succeed(entered, undefined).pipe(
+			Effect.andThen(Deferred.await(release)),
+		);
 		const runtime = await Effect.runPromise(createFx());
 		const pending = Effect.runFork(runtime.capturePngFx);
 		expect(scheduled.callbacks.size).toBe(1);
-		await Effect.runPromise(runtime.closeFx);
-		expect(scheduled.callbacks.size).toBe(0);
-		expect(pending.pollUnsafe()).toBeDefined();
-		const result = await Effect.runPromise(Fiber.await(pending));
-		if (!Exit.isFailure(result)) throw new Error("A closed capture succeeded.");
-		expect(result.cause.reasons[0]).toMatchObject({
-			error: {
-				message: "The visible Board canvas is unavailable.",
-			},
-		});
-		expect(state.captureExtract).not.toHaveBeenCalled();
+		const closer = Effect.runFork(runtime.closeFx);
+		try {
+			await Effect.runPromise(Deferred.await(entered));
+			expect(closer.pollUnsafe()).toBeUndefined();
+			expect(state.closed).not.toContain("application");
+			expect(pending.pollUnsafe()).toBeDefined();
+			const result = await Effect.runPromise(Fiber.await(pending));
+			if (!Exit.isFailure(result)) throw new Error("A closed capture succeeded.");
+			expect(result.cause.reasons[0]).toMatchObject({
+				error: {
+					message: "The visible Board canvas is unavailable.",
+				},
+			});
+			scheduled.runNextFn();
+			expect(scheduled.callbacks.size).toBe(0);
+			expect(state.captureExtract).not.toHaveBeenCalled();
+		} finally {
+			Effect.runSync(Deferred.succeed(release, undefined));
+			await Effect.runPromise(Fiber.join(closer));
+		}
 	});
 	it("interrupts only its exact pending capture while a sibling still captures the rendered frame", async () => {
 		const scheduled = useCaptureFramesFn();
