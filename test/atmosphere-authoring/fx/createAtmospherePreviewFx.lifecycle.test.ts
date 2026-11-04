@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Scheduler, Scope } from "effect";
+import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { Group, Texture } from "three/webgpu";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { boardCellSize } from "~/game-scene/constant/boardCellSize";
@@ -20,6 +21,8 @@ const state = vi.hoisted<{
 	frame: number;
 	stage: Group | undefined;
 	layout: SurfaceLayout | undefined;
+	store: MainActorStore | undefined;
+	onReleaseFn: (() => void) | undefined;
 }>(() => ({
 	events: [],
 	load: undefined,
@@ -31,7 +34,24 @@ const state = vi.hoisted<{
 	frame: 0,
 	stage: undefined,
 	layout: undefined,
+	store: undefined,
+	onReleaseFn: undefined,
 }));
+
+vi.mock("~/tile-rendering/fx/createMainActorStoreFx", async (importOriginal) => {
+	const actual =
+		await importOriginal<typeof import("~/tile-rendering/fx/createMainActorStoreFx")>();
+	return {
+		createMainActorStoreFx: () =>
+			actual.createMainActorStoreFx().pipe(
+				Effect.tap((store) =>
+					Effect.sync(() => {
+						state.store = store;
+					}),
+				),
+			),
+	};
+});
 
 vi.mock("~/game-scene/fx/createBoardOcclusionFx", () => ({
 	createBoardOcclusionFx: () =>
@@ -135,6 +155,7 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 						glowBloomTextureFx: Deferred.await(glowBloom),
 						releaseFn: () => {
 							state.released++;
+							state.onReleaseFn?.();
 						},
 					};
 				},
@@ -211,6 +232,155 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", async (importOriginal) => {
 import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
 
 import { createArtworkPreviewFx } from "~/tile-rendering/fx/createArtworkPreviewFx";
+
+it("keeps the newest Space when synchronous retirement yields while an aborted publication is replaced", async () => {
+	state.events = [];
+	state.acquired = 0;
+	state.released = 0;
+	for (const channel of [
+		"load",
+		"bloom",
+		"glow",
+		"glowBloom",
+	] as const) {
+		const ready = Effect.runSync(Deferred.make<Texture>());
+		Effect.runSync(Deferred.succeed(ready, whiteTexture));
+		state[channel] = ready;
+	}
+	expect(
+		Effect.runSync(
+			Effect.gen(function* () {
+				return yield* Scheduler.MaxOpsBeforeYield;
+			}),
+		),
+	).toBe(2048);
+	const preview = await Effect.runPromise(
+		createAtmospherePreviewFx({
+			host: document.createElement("div"),
+			reportFailureFn: () => {},
+		}),
+	);
+	const material = createTestArtworkMaterial("artwork:retirement");
+	const controller = new AbortController();
+	let newest: Promise<Exit.Exit<void, unknown>> | undefined;
+	let releasedAtReplacement = 0;
+	try {
+		await Effect.runPromise(
+			preview.updateFx({
+				lighting: DefaultAtmosphereLighting,
+				time: 719,
+				space: {
+					width: 16,
+					height: 16,
+					mask: [],
+				},
+				items: Array.from(
+					{
+						length: 256,
+					},
+					(_, index) => ({
+						itemUid: "old",
+						artworkScale: 1,
+						material,
+						position: {
+							x: index % 16,
+							y: Math.floor(index / 16),
+						},
+					}),
+				),
+			}),
+		);
+		state.onReleaseFn = () => {
+			state.onReleaseFn = undefined;
+			queueMicrotask(() => {
+				releasedAtReplacement = state.released;
+				controller.abort();
+				newest = Effect.runPromiseExit(
+					preview.updateFx({
+						lighting: DefaultAtmosphereLighting,
+						time: 721,
+						space: {
+							width: 3,
+							height: 2,
+							mask: [],
+						},
+						items: [
+							{
+								itemUid: "newest",
+								artworkScale: 1,
+								material,
+								position: {
+									x: 2,
+									y: 0,
+								},
+							},
+						],
+					}),
+				);
+			});
+		};
+		const stale = Effect.runPromiseExit(
+			preview.updateFx({
+				lighting: DefaultAtmosphereLighting,
+				time: 720,
+				space: {
+					width: 7,
+					height: 5,
+					mask: [],
+				},
+				items: [
+					{
+						itemUid: "stale",
+						artworkScale: 1,
+						material,
+						position: {
+							x: 6,
+							y: 4,
+						},
+					},
+				],
+			}),
+			{
+				signal: controller.signal,
+			},
+		);
+		await stale;
+		if (newest === undefined)
+			throw new Error("The scheduler never dispatched the replacement during retirement.");
+		expect(Exit.isSuccess(await newest)).toBe(true);
+		expect(releasedAtReplacement).toBeGreaterThan(0);
+		expect(releasedAtReplacement).toBeLessThan(256);
+		expect({
+			columns: state.layout?.columns,
+			rows: state.layout?.rows,
+			time: state.frame,
+			actors: [
+				...(state.store?.actors.values() ?? []),
+			].map((actor) => ({
+				uid: actor.item.itemUid,
+				closed: actor.closed,
+			})),
+			faces: state.stage?.children[0]?.children[1]?.children.length,
+		}).toEqual({
+			columns: 3,
+			rows: 2,
+			time: 721,
+			actors: [
+				{
+					uid: "newest",
+					closed: false,
+				},
+			],
+			faces: 1,
+		});
+	} finally {
+		state.onReleaseFn = undefined;
+		controller.abort();
+		if (newest !== undefined) await newest;
+		await Effect.runPromise(preview.closeFx);
+	}
+	expect(state.released).toBe(state.acquired);
+});
 
 it("publishes only the newest authored Space after overlapping material loads and restores the sample on omission", async () => {
 	state.events = [];

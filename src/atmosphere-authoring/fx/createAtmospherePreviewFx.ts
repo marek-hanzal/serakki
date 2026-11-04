@@ -308,6 +308,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		yield* application.addResizeListenerFx(() => runSyncFn(fitFx));
 		yield* fitFx;
 		let facesScope: Scope.Closeable | undefined;
+		const publications = yield* Semaphore.make(1);
 		yield* Effect.addFinalizer(() =>
 			Effect.suspend(() =>
 				facesScope === undefined ? Effect.void : Scope.close(facesScope, Exit.void),
@@ -380,7 +381,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			Effect.gen(function* () {
 				if (closed) return;
 				const ownGeneration = ++generation;
-				const changedLighting = environment.lighting !== frame.lighting;
 				const nextGeometry = frame.space ?? sampleGeometry;
 				const nextLayout =
 					frame.space === undefined
@@ -412,12 +412,14 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							? Effect.succeed(undefined)
 							: createFaceFx(item, index, ownGeneration, nextLayout),
 					).pipe(Scope.provide(incoming));
-					if (closed || ownGeneration !== generation) return;
 					yield* Effect.gen(function* () {
+						if (closed || ownGeneration !== generation) return;
 						const previous = facesScope;
+						if (previous !== undefined) yield* Scope.close(previous, Exit.void);
+						facesScope = undefined;
+						if (closed || ownGeneration !== generation) return;
 						facesScope = incoming;
 						adopted = true;
-						if (previous !== undefined) yield* Scope.close(previous, Exit.void);
 						if (
 							geometry.width !== nextGeometry.width ||
 							geometry.height !== nextGeometry.height ||
@@ -436,6 +438,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							artwork.add(actor.container);
 							yield* store.setActorFx(actor);
 						}
+						const changedLighting = environment.lighting !== frame.lighting;
 						environment = {
 							lighting: frame.lighting,
 						};
@@ -445,7 +448,11 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							? lighting.setStaticTimeFx(frame.time)
 							: lighting.setTimeFx(frame.time);
 						yield* application.frames.invalidateFx;
-					}).pipe(Effect.uninterruptible);
+					}).pipe(
+						// Masked cleanup still yields cooperatively; retire and publish under one permit.
+						Effect.uninterruptible,
+						publications.withPermits(1),
+					);
 				}).pipe(
 					Effect.ensuring(
 						Effect.suspend(() =>
