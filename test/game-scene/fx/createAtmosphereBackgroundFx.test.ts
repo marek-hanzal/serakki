@@ -1,69 +1,20 @@
 // @vitest-environment jsdom
 import { Deferred, Effect, Exit, Fiber } from "effect";
-import { Group, Scene, Mesh, RenderTarget, type Texture, type Object3D } from "three/webgpu";
+import { Mesh, type Texture } from "three/webgpu";
 import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
 const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
-import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
+import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
+import { createBackgroundHarnessFn } from "~test/game-scene/fx/createAtmosphereBackgroundFx.test/createBackgroundHarnessFn";
 
 it("refreshes changed Material bytes, bounds edited palettes and retires a cold lease before late completion", async () => {
-	const backgroundScene = new Scene(),
-		stage = new Group();
-	let currentTarget: RenderTarget | null = null;
-	const captures = new Set<RenderTarget>(),
-		disposed = new Set<RenderTarget>();
-	const renderFn = vi.fn((object: Object3D) => {
-		if (object instanceof Mesh && currentTarget !== null) captures.add(currentTarget);
-	});
-	const renderer = {
-		autoClear: true,
-		getPixelRatio: () => 1,
-		getRenderTarget: () => currentTarget,
-		setRenderTarget: (target: RenderTarget | null) => {
-			currentTarget = target;
-			if (target !== null) target.addEventListener("dispose", () => disposed.add(target));
-		},
-		render: renderFn,
-	};
-	let beforeRenderFn: () => void = () => undefined;
-	const application = {
-		renderer,
-		backgroundScene,
-		stage,
-		screen: {
-			width: 800,
-			height: 600,
-		},
-		view: {
-			x: 0,
-			y: 0,
-			scale: 1,
-		},
-		readCanvasPointFn: () => null,
-		addResizeListenerFx: () => Effect.succeed(() => undefined),
-		closeFx: Effect.void,
-		frames: {
-			closeFx: Effect.void,
-			flushFx: Effect.void,
-			invalidateFx: Effect.void,
-			reportCriticalFailureFn: () => undefined,
-			addBeforeRenderListenerFx: (listenerFn: () => void) =>
-				Effect.sync(() => {
-					beforeRenderFn = listenerFn;
-					return () => {
-						beforeRenderFn = () => undefined;
-					};
-				}),
-			scheduleFx: () => Effect.succeed(() => undefined),
-			scheduleAfterRenderFx: () => Effect.succeed(() => undefined),
-		},
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This native-resource proof replaces renderer submission while exercising actual Three textures, materials and scene ownership.
-	} as unknown as SceneApplication;
+	const { application, beforeRenderFn, captures, disposed, renderFn } =
+		createBackgroundHarnessFn();
 	const cold = Effect.runSync(Deferred.make<Texture>());
 	let block = false;
 	const releaseFn = vi.fn();
@@ -119,7 +70,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 		},
 	];
 	beforeRenderFn();
-	const root = backgroundScene;
+	const root = application.backgroundScene;
 	const firstSprite = root.children[0];
 	if (!(firstSprite instanceof Mesh)) throw new Error("Missing background pose");
 	// Repeated visible UV blends flatten into the same two periodic targets, never more display poses.
@@ -214,4 +165,256 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	await Effect.runPromise(owner.closeFx);
 	beforeRenderFn();
 	expect(root.children).toHaveLength(0);
+});
+
+it("preserves repeated retarget weights through clock handoff display and capture without merging distinct UV or capture slots", async () => {
+	const { application, beforeRenderFn, rendered, readPoseFn } = createBackgroundHarnessFn();
+	const a: AtmosphereBackgroundSchema.Type = {
+		visible: true,
+		bloom: 1,
+		scale: 2,
+		color: "#112233",
+		illumination: {
+			color: "#FFFFFF",
+			intensity: 0.5,
+		},
+		maxBrightness: 1,
+		saturation: 1,
+	};
+	// Equal authored values still have separate appearance identities.
+	const b = {
+		...a,
+	};
+	const lightingA = {
+		type: "off" as const,
+		background: a,
+		backgroundPeriod: 1,
+		maxBrightness: 0,
+		shadowCapacity: 1,
+	};
+	const lightingB = {
+		...lightingA,
+		background: b,
+	};
+	const sampled = sampleAtmosphereBackgroundFn(
+		{
+			lighting: lightingA,
+			transition: {
+				progress: 0.5,
+				sweep: {
+					angle: null,
+					irregularity: 0,
+					softness: 0.2,
+				},
+				blend: {
+					source: {
+						atmospheres: [
+							{
+								atmosphereUid: "A",
+								weight: 0.5,
+							},
+							{
+								atmosphereUid: "B",
+								weight: 0.5,
+							},
+						],
+					},
+					atmospheres: [
+						{
+							lighting: lightingA,
+							weight: 0.5,
+						},
+						{
+							lighting: lightingB,
+							weight: 0.5,
+						},
+					],
+				},
+			},
+		},
+		360,
+	);
+	expect(sampled.map(({ weight }) => weight)).toEqual([
+		0.25,
+		0.25,
+		0.5,
+	]);
+	expect(sampled[0]?.background).toBe(sampled[2]?.background);
+	// The accepted-clock handoff blends the same canonical retarget at two drift offsets.
+	let samples: readonly AtmosphereBackgroundSample[] = [
+		...sampled.map((sample) => ({
+			...sample,
+			weight: sample.weight * 0.5,
+			offset: 0.1,
+		})),
+		...sampled.map((sample) => ({
+			...sample,
+			weight: sample.weight * 0.5,
+			offset: 0.7,
+		})),
+	];
+	expect(samples.filter(({ background }) => background === a)).toHaveLength(4);
+	const unexpectedAcquireFn = (): TextureStore.Lease => {
+		throw new Error("Color-only Background acquired a Material");
+	};
+	const textures: TextureStore = {
+		acquireFn: unexpectedAcquireFn,
+		acquireMaterialFn: unexpectedAcquireFn,
+		closeFx: Effect.void,
+	};
+	const owner = Effect.runSync(
+		createAtmosphereBackgroundFx({
+			application,
+			textures,
+			readSamplesFn: () => samples,
+		}),
+	);
+	try {
+		await Effect.runPromise(
+			owner.prepareFx(
+				[
+					lightingA,
+					lightingB,
+				],
+				() => Effect.fail(new Error("Color-only Material resolved")),
+			),
+		);
+		beforeRenderFn();
+		expect(application.backgroundScene.children).toHaveLength(4);
+		const aPoses = application.backgroundScene.children.slice(0, 2);
+		expect.soft(aPoses.map((pose) => readPoseFn(pose).weights)).toEqual([
+			[
+				0.375,
+			],
+			[
+				0.375,
+			],
+		]);
+		expect.soft(aPoses.map((pose) => readPoseFn(pose).offsets)).toEqual([
+			[
+				0.1,
+			],
+			[
+				0.7,
+			],
+		]);
+		expect
+			.soft(
+				application.backgroundScene.children
+					.slice(2)
+					.map((pose) => readPoseFn(pose).weights),
+			)
+			.toEqual([
+				[
+					0.125,
+				],
+				[
+					0.125,
+				],
+			]);
+		const firstCapture = rendered.length;
+		const captured = Effect.runSync(owner.captureFx(samples));
+		expect(captured.map(({ weight }) => weight)).toEqual([
+			0.75,
+			0.25,
+		]);
+		expect.soft(rendered[firstCapture]?.weights).toEqual([
+			0.5,
+			0.5,
+		]);
+		expect.soft(rendered[firstCapture + 1]?.weights).toEqual([
+			0.5,
+			0.5,
+		]);
+
+		// Omitted offset and explicit zero are one base pose; a captured tile is a separate source.
+		samples = [
+			{
+				background: a,
+				weight: 0.2,
+			},
+			{
+				background: a,
+				weight: 0.3,
+				offset: 0,
+			},
+		];
+		beforeRenderFn();
+		expect(aPoses.map((pose) => pose.visible)).toEqual([
+			true,
+			false,
+		]);
+		expect(readPoseFn(aPoses[0]).weights).toEqual([
+			0.5,
+		]);
+		for (const capture of [
+			0,
+			1,
+		] as const) {
+			samples = [
+				{
+					background: a,
+					weight: 0.2,
+				},
+				{
+					background: a,
+					weight: 0.3,
+					offset: 0,
+					capture,
+				},
+			];
+			beforeRenderFn();
+			const poses = aPoses.map(readPoseFn);
+			expect(aPoses.map((pose) => pose.visible)).toEqual([
+				true,
+				true,
+			]);
+			expect(poses.map(({ weights }) => weights)).toEqual([
+				[
+					0.2,
+				],
+				[
+					0.3,
+				],
+			]);
+			expect(poses[0]?.images[0]).not.toBe(poses[1]?.images[0]);
+			const nextCapture = rendered.length;
+			expect(Effect.runSync(owner.captureFx(samples))[0]?.weight).toBe(0.5);
+			expect(rendered[nextCapture]?.weights).toEqual([
+				0.4,
+				0.6,
+			]);
+		}
+		// Both ping-pong identities remain distinct even at the same effective offset.
+		samples = [
+			{
+				background: a,
+				weight: 0.2,
+				capture: 0,
+			},
+			{
+				background: a,
+				weight: 0.3,
+				capture: 1,
+			},
+		];
+		beforeRenderFn();
+		const poses = aPoses.map(readPoseFn);
+		expect(aPoses.map((pose) => pose.visible)).toEqual([
+			true,
+			true,
+		]);
+		expect(poses.map(({ weights }) => weights)).toEqual([
+			[
+				0.2,
+			],
+			[
+				0.3,
+			],
+		]);
+		expect(poses[0]?.images[0]).not.toBe(poses[1]?.images[0]);
+		expect(application.backgroundScene.children).toHaveLength(4);
+	} finally {
+		await Effect.runPromise(owner.closeFx);
+	}
 });

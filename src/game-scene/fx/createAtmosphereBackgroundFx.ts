@@ -1,4 +1,5 @@
 import { Effect, Exit, Fiber, Scope } from "effect";
+import { match, P } from "ts-pattern";
 import {
 	AdditiveBlending,
 	Color,
@@ -40,6 +41,28 @@ export namespace createAtmosphereBackgroundFx {
 	}
 }
 
+const readBackgroundPosesFn = (
+	samples: readonly AtmosphereBackgroundSample[],
+	background: AtmosphereBackgroundSchema.Type,
+): AtmosphereBackgroundSample[] => {
+	const poses: AtmosphereBackgroundSample[] = [];
+	for (const sample of samples) {
+		if (sample.background !== background || !(sample.weight > 0)) continue;
+		const index = poses.findIndex(
+			(pose) =>
+				pose.capture === sample.capture && (pose.offset ?? 0) === (sample.offset ?? 0),
+		);
+		const previous = poses[index];
+		if (previous === undefined) poses.push(sample);
+		else
+			poses[index] = {
+				...previous,
+				weight: previous.weight + sample.weight,
+			};
+	}
+	return poses;
+};
+
 const bakeAppearanceFx = Effect.fnUntraced(function* (
 	background: AtmosphereBackgroundSchema.Type,
 	target: RenderTarget,
@@ -71,26 +94,34 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 	const definition = artwork.definition;
 	const opticalMaterial = {
 		...definition,
-		emissive:
-			definition.emissive === undefined
-				? undefined
-				: {
-						...definition.emissive,
-						bloom: {
-							...definition.emissive.bloom,
-							intensity: definition.emissive.bloom.intensity * background.bloom,
-						},
+		emissive: match(definition)
+			.with(
+				{
+					emissive: P.select(P.nonNullable),
+				},
+				(emissive) => ({
+					...emissive,
+					bloom: {
+						...emissive.bloom,
+						intensity: emissive.bloom.intensity * background.bloom,
 					},
-		glow:
-			definition.glow === undefined
-				? undefined
-				: {
-						...definition.glow,
-						bloom: {
-							...definition.glow.bloom,
-							intensity: definition.glow.bloom.intensity * background.bloom,
-						},
+				}),
+			)
+			.otherwise(() => undefined),
+		glow: match(definition)
+			.with(
+				{
+					glow: P.select(P.nonNullable),
+				},
+				(glow) => ({
+					...glow,
+					bloom: {
+						...glow.bloom,
+						intensity: glow.bloom.intensity * background.bloom,
 					},
+				}),
+			)
+			.otherwise(() => undefined),
 	};
 	const lease = yield* Effect.acquireRelease(
 		Effect.sync(() =>
@@ -303,9 +334,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 		});
 		const samples = readSamplesFn();
 		for (const [background, entry] of palette) {
-			const poses = samples.filter(
-				(sample) => sample.background === background && sample.weight > 0,
-			);
+			const poses = readBackgroundPosesFn(samples, background);
 			if (!latest.has(background) && poses.length === 0) {
 				runSyncFn(Scope.close(entry.scope, Exit.void));
 				palette.delete(background);
@@ -337,9 +366,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 			if (closed || !enabled) return [];
 			const result: AtmosphereBackgroundSample[] = [];
 			for (const [background, entry] of palette) {
-				const poses = samples.filter(
-					(sample) => sample.background === background && sample.weight > 0,
-				);
+				const poses = readBackgroundPosesFn(samples, background);
 				const weight = poses.reduce((sum, sample) => sum + sample.weight, 0);
 				if (weight === 0) continue;
 				if (entry.captures === undefined)
@@ -436,10 +463,15 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 					let adopted = false;
 					yield* Effect.gen(function* () {
 						for (const background of appearances) {
-							const artwork =
-								!background.visible || background.materialUid === undefined
-									? undefined
-									: yield* resolveMaterialFx(background.materialUid);
+							const artwork = yield* match(background)
+								.with(
+									{
+										visible: true,
+										materialUid: P.select(P.string),
+									},
+									(uid) => resolveMaterialFx(uid),
+								)
+								.otherwise(() => Effect.succeed(undefined));
 							const key = JSON.stringify([
 								artwork?.definition,
 								...(
