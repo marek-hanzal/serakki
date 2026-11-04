@@ -27,6 +27,7 @@ export namespace useItemFormNavigation {
 		readonly onInvalidSectionFn: (
 			sectionId: SectionId,
 			path: ReadonlyArray<PropertyKey>,
+			conditionUid?: string,
 		) => Promise<void>;
 		readonly onSavedFn: (saved: ItemSchema.Type) => Promise<void>;
 		readonly discardFn: (interactionUid?: string) => Promise<void>;
@@ -60,7 +61,11 @@ export const useItemFormNavigation = ({
 		identity: `item:${itemUid}:${sectionId}`,
 	});
 	const onInvalidSectionFn = useCallback(
-		(nextSectionId: SectionId, path: ReadonlyArray<PropertyKey>) =>
+		(
+			nextSectionId: SectionId,
+			path: ReadonlyArray<PropertyKey>,
+			invalidConditionUid?: string,
+		) =>
 			navigation.navigateFn(
 				router.buildLocation({
 					from: studioEntry,
@@ -71,6 +76,7 @@ export const useItemFormNavigation = ({
 						sectionId: nextSectionId,
 					},
 					search: {
+						conditionUid: invalidConditionUid,
 						...(defaultTitle === undefined
 							? {}
 							: {

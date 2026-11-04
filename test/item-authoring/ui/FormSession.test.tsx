@@ -1007,14 +1007,57 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
 	await act(async () => session?.form.setFieldValue("lines[1].title", "Draft action"));
 
-	await renderSection(<Probe section="conditions" />, "conditions");
-	const addCondition = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioItemConditionsCollection"] [data-ui="StudioCollectionAdd"]',
+	const openEnable = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition enable"]',
 	);
-	if (addCondition === null) throw new Error("Missing Add Condition.");
-	await act(async () => addCondition.click());
+	if (openEnable === null) throw new Error("Missing Line Enable editor.");
+	await act(async () => openEnable.click());
+	expect(
+		container.querySelector('[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"]'),
+	).not.toBeNull();
+	expect(
+		container.querySelector(
+			'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="ConditionFields"]',
+		),
+	).toBeNull();
+	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-ui-index="0"] [data-action^="edit"]',
+			)!
+			.click(),
+	);
+	const sharedName = container.querySelector<HTMLInputElement>(
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="ConditionFields"] input',
+	);
+	if (sharedName === null) throw new Error("Missing shared Condition.");
+	await changeInput(sharedName, "Shared permission");
+	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	expect(session?.form.state.values.lines?.map((line) => line.enable)).toEqual([
+		constantLineConditions.enable,
+		constantLineConditions.enable,
+	]);
+	expect(session?.form.state.values.conditions[0].uid).toBe(configured.conditions[0].uid);
+	const addCondition = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-ui="StudioCollectionAdd"]',
+	);
+	if (addCondition === null) throw new Error("Missing Create Condition.");
+	const staleSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+	if (staleSetter === undefined) throw new Error("Missing native input setter.");
+	await act(async () => {
+		addCondition.click();
+		staleSetter.call(sharedName, "Retired edit");
+		sharedName.dispatchEvent(
+			new Event("input", {
+				bubbles: true,
+			}),
+		);
+	});
+	expect(session?.form.state.values.conditions[0].title).toBe("Shared permission");
+	expect(session?.form.state.values.conditions.at(-1)?.title).toBe("");
 	const conditionName = container.querySelector<HTMLInputElement>(
-		'[data-ui="ConditionFields"] input',
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="ConditionFields"] input',
 	);
 	if (conditionName === null) throw new Error("Missing Condition name.");
 	await changeInput(conditionName, "Draft permission");
@@ -1034,6 +1077,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		]),
 	);
 	expect(state.saveItem).not.toHaveBeenCalled();
+	expect(session?.form.state.values.lines?.[1].enable).toBe(conditionUid);
+	expect(session?.form.state.values.lines?.[0].enable).toBe(constantLineConditions.enable);
 	await renderSection(<Probe />, "lines");
 	await act(async () =>
 		container
@@ -1042,20 +1087,20 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			)!
 			.click(),
 	);
-	const enable = container.querySelector<HTMLInputElement>(
-		'[data-ui="LineFields"] input[placeholder="Choose a Condition…"]',
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="LineFields"] [data-action="edit condition enable"]',
+			)!
+			.click(),
 	);
-	if (enable === null) throw new Error("Missing Line Enable picker.");
-	await act(async () => enable.focus());
-	const option = document.querySelector<HTMLButtonElement>(
-		'[data-action="select draft permission"]',
+	const option = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-action="edit draft permission"]',
 	);
-	if (option === null) throw new Error("Missing unsaved local Condition option.");
+	if (option === null) throw new Error("Missing unsaved local Condition row.");
 	await act(async () => option.click());
 	expect(session?.form.state.values.lines?.[0].enable).toBe(conditionUid);
-	expect(enable.value).toBe("Draft permission");
 	expect(state.saveItem).not.toHaveBeenCalled();
-
 	await renderSection(<Probe section="counters" />, "counters");
 	const addCounter = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioItemCountersCollection"] [data-ui="StudioCollectionAdd"]',
@@ -1108,6 +1153,27 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		]),
 	);
 	await renderSection(<Probe section="conditions" />, "conditions");
+	for (const [action, title] of [
+		[
+			"open condition rule groups",
+			"Rule groups",
+		],
+		[
+			"open group rules",
+			"Rules",
+		],
+	]) {
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)!.click(),
+		);
+		await act(async () =>
+			container
+				.querySelector<HTMLButtonElement>(
+					`[data-ui="StudioCollectionPanel"][data-ui-title="${title}"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"] button[data-action^="edit "]`,
+				)!
+				.click(),
+		);
+	}
 	const counterPicker = container.querySelector<HTMLInputElement>(
 		'[data-ui="CounterTargetControl"] input[placeholder="Choose a Counter…"]',
 	);
@@ -1145,11 +1211,19 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 	if (addReactionLine === null) throw new Error("Missing Add Reaction Line.");
 	await act(async () => addReactionLine.click());
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ReactionFields"] [data-action="edit condition condition"]',
+			)!
+			.click(),
+	);
+	const reactionCondition = container.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Conditions"] > fieldset[data-ui-present="true"] [data-action="edit draft permission"]',
+	);
+	if (reactionCondition === null) throw new Error("Missing Reaction Condition row.");
+	await act(async () => reactionCondition.click());
 	for (const [placeholder, action] of [
-		[
-			"Choose a Condition…",
-			"select draft permission",
-		],
 		[
 			"Choose a Line…",
 			"select draft action",

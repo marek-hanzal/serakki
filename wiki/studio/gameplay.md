@@ -16,7 +16,7 @@ On **Items** and **Spaces**, Interval and Lifetime can use Lines with Inputs. Th
 
 ## Let the Space act
 
-A Space has its own **Lines, Conditions, Reactions, Interval, and Lifetime**. Open them directly in the Space editor. Use these for wildlife, room-wide puzzles, or events without a helper Item.
+A Space has its own **Lines, Reactions, Interval, and Lifetime**, with its own Conditions. Open a Condition from the field where it is used; there is no separate Conditions catalogue. Use these for wildlife, room-wide puzzles, or events without a helper Item.
 
 | Trigger | Space behavior |
 | --- | --- |

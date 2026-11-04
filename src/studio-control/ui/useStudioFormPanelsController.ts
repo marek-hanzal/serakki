@@ -73,8 +73,8 @@ export const useStudioFormPanelsController = ({
 				next.push({
 					panelId,
 					depth: listDepth,
-					kind: "list",
-					label: labels.list,
+					kind: destination === "detail" ? "entry" : "list",
+					label: destination === "detail" ? labels.entry : labels.list,
 				});
 			if (destination === "entry")
 				next.push({

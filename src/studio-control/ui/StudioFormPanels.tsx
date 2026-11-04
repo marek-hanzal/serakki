@@ -42,7 +42,7 @@ const PanelSlot = ({
 		>
 			<div
 				ref={attachFn}
-				className="relative grid min-w-0 data-[ui-kind=list]:min-h-0 data-[ui-kind=list]:flex-1"
+				className="relative grid min-w-0 flex-1 data-[ui-kind=list]:min-h-0"
 				data-ui="StudioFormPanelTarget"
 				data-ui-kind={kind}
 			/>
@@ -54,8 +54,10 @@ const PanelSlot = ({
 export const StudioFormPanels = ({
 	children,
 	title = "Line",
+	rootList = true,
 }: PropsWithChildren<{
 	readonly title?: string;
+	readonly rootList?: boolean;
 }>) => {
 	const { context, railRef, deepestDepth, retainedDepth, setTargetFn } =
 		useStudioFormPanelsController({
@@ -78,7 +80,7 @@ export const StudioFormPanels = ({
 				})}
 			>
 				<Scrollable
-					axis="none"
+					axis={rootList ? "none" : "vertical"}
 					className="relative z-10 flex h-full w-1/2 shrink-0 flex-col bg-[var(--ak-studio-background)] px-6 py-6 transition-transform duration-300 ease-out data-[ui-open=false]:translate-x-1/2"
 					{...readDataUiFn({
 						dataUi: "StudioFormRootPanel",
@@ -87,7 +89,12 @@ export const StudioFormPanels = ({
 						},
 					})}
 				>
-					<div className="flex min-h-0 flex-1 flex-col gap-3">{children}</div>
+					<div
+						className="flex shrink-0 flex-col gap-3 data-[ui-list=true]:min-h-0 data-[ui-list=true]:flex-1"
+						data-ui-list={rootList}
+					>
+						{children}
+					</div>
 				</Scrollable>
 				{Array.from(
 					{

@@ -106,4 +106,5 @@ const DetailSections = [
 /** Detail and authoring share capability order; analysis and project tools extend detail. */
 export const readSectionsFn = (
 	mode: "detail" | "form" = "detail",
-): ReadonlyArray<SectionDescriptor> => (mode === "form" ? FormSections : DetailSections);
+): ReadonlyArray<SectionDescriptor> =>
+	(mode === "form" ? FormSections : DetailSections).filter(({ id }) => id !== "conditions");

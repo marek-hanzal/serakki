@@ -13,7 +13,9 @@ import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { StudioFormGuide } from "~/studio-control/ui/StudioFormGuide";
+import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
+import { Image, ArrowRight } from "lucide-react";
+import { Button } from "~/ui/ui/Button";
 import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
@@ -151,8 +153,10 @@ export const FormSession = ({
 	);
 	const sections = readSectionsFn("form");
 	const section = sections.find(({ id }) => id === sectionId);
-	const sectionTitle =
-		sectionId === "identity" ? "Item detail" : (section?.label ?? "Item detail");
+	const sectionTitle = match(sectionId)
+		.with("identity", () => "Item detail")
+		.with("conditions", () => "Condition")
+		.otherwise(() => section?.label ?? "Item detail");
 	const help = ItemSectionHelp[sectionId];
 	const params = {
 		projectId: project.projectId,
@@ -174,23 +178,9 @@ export const FormSession = ({
 				ref={controller.rootRef}
 			>
 				<StudioFormSectionPage
-					layout={sectionId === "lines" ? "workspace" : "form"}
-					contentMode={sectionId === "lines" ? "viewport" : undefined}
-					alignment={sectionId === "lighting" ? "center" : undefined}
+					layout="workspace"
+					contentMode="viewport"
 					confirmation={controller.confirmation}
-					detail={match(sectionId)
-						.with("identity", () => (
-							<StudioFormGuide
-								icon={ItemSectionIcons.identity}
-								title="Item detail"
-							>
-								Set this Item's name, description and player controls. Choose its
-								music, how progress appears on the Board, and keywords to help you
-								find it in Studio.
-							</StudioFormGuide>
-						))
-						.with("artwork", () => <ArtworkFormPreview />)
-						.otherwise(() => undefined)}
 					discardFn={discardChangesFn}
 					error={controller.error}
 					notice={
@@ -198,7 +188,7 @@ export const FormSession = ({
 							<StudioDraftUnavailableNotice dataUi="StudioItemDeletedNotice" />
 						) : undefined
 					}
-					rootCard={sectionId === "identity"}
+					rootCard={false}
 					saveEnabled={!controller.missing && (isNew || controller.isDirty)}
 					saveFn={controller.saveFn}
 					saving={controller.isSaving}
@@ -273,14 +263,35 @@ export const FormSession = ({
 						</StudioSectionBar>
 					}
 				>
-					{sectionId === "lines" ? (
-						<StudioFormPanels title={sectionTitle}>{children}</StudioFormPanels>
-					) : (
-						<>
-							{sectionHeading}
-							{children}
-						</>
-					)}
+					<StudioFormPanels
+						key={sectionId}
+						title={sectionTitle}
+						rootList={sectionId === "lines"}
+					>
+						{sectionId === "lines" ? null : sectionHeading}
+						{children}
+						{sectionId === "artwork" ? (
+							<StudioFormDetailPanel
+								title="Artwork preview"
+								fill
+								icon={Image}
+								selectionKey="artwork-preview"
+								triggerFn={(openFn) => (
+									<Button
+										data-action="open artwork preview"
+										onClick={openFn}
+										className="w-full justify-start gap-3"
+									>
+										<Image className="size-4 text-accent" />
+										View artwork
+										<ArrowRight className="ml-auto size-4 text-accent" />
+									</Button>
+								)}
+							>
+								{() => <ArtworkFormPreview />}
+							</StudioFormDetailPanel>
+						) : null}
+					</StudioFormPanels>
 				</StudioFormSectionPage>
 			</section>
 		</FormProvider>

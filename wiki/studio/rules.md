@@ -4,15 +4,15 @@
 
 ## Build a requirement
 
-1. Open the Item’s **Logic → Conditions**, use **+**, and name the Condition.
-2. Under **Rule groups**, use **+** and name one alternative.
-3. Add Rules directly inside the group. With **This group… → Must be met**, **every Rule** must pass: this is **AND**.
+1. Open a Condition where it is used, such as a Line’s **Enable**. Choose **Create condition** and name it.
+2. Open **View rule groups**, choose **Create rule group**, and name one alternative.
+3. Open **View rules** and choose **Create rule**. With **This group… → Must be met**, **every Rule** must pass: this is **AND**.
 4. Add more groups when **any one complete alternative** may pass: this is **OR**.
-5. Select the Condition where you need it, then **Save** the Item.
+5. The new Condition is already assigned to that field. **Save** the Item.
 
 Choose **Must not be met** to require the opposite. Use **Hint for true / Hint for false** to explain what the check found to the player.
 
-For a Space, create **Conditions** and their groups directly in its editor. Each Condition owns its groups; there is no standalone RuleSet catalogue. Duplicating copies the whole group and its hints. Editing one Condition leaves other Conditions independent.
+Space fields use the same panel flow. Conditions stay in the owning Item or Space’s central registry; editing a Condition updates every place that uses it. Each Condition owns its groups; there is no standalone RuleSet catalogue. Duplicating copies the whole group and its hints. Editing one Condition leaves other Conditions independent.
 
 ## Negate a group
 

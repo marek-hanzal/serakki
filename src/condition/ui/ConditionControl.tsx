@@ -1,11 +1,17 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { GitBranch } from "lucide-react";
+import { Effect } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import { ConditionFields } from "~/condition/ui/ConditionFields";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
-import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
-import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { GitBranch } from "lucide-react";
-import { ItemFormSectionLink } from "~/item-authoring/ui/ItemFormSectionLink";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 
 interface ConditionControlProps {
 	readonly label: string;
@@ -14,9 +20,26 @@ interface ConditionControlProps {
 	readonly error?: string;
 	readonly onBlurFn?: () => void;
 	readonly onChangeFn: (conditionUid: IdSchema.Type) => void;
+	readonly initialOpen?: boolean;
+	readonly triggerHidden?: boolean;
 }
 
-/** Selects from the current owner draft; its compiled tooltip describes requirements without editing them. */
+/** The selected definition remains controlled by its owner's central registry. */
+const ConditionEditor = ({ value }: { readonly value: ConditionSchema.Type }) => {
+	const { selfItem, onConditionChangeFn, selection } = useLineAuthoring();
+	const issues = useFormValidationIssues(value);
+	return (
+		<ConditionFields
+			value={value}
+			ownerItem={selfItem}
+			ruleSetUid={selection.ruleSetUid}
+			validationIssues={issues}
+			onChangeFn={(next) => onConditionChangeFn?.(next)}
+		/>
+	);
+};
+
+/** A consumer opens the shared Conditions list, then the chosen definition one pane further. */
 export const ConditionControl = ({
 	label,
 	description,
@@ -24,74 +47,91 @@ export const ConditionControl = ({
 	error,
 	onBlurFn,
 	onChangeFn,
+	initialOpen,
+	triggerHidden = false,
 }: ConditionControlProps) => {
+	const panels = useContext(StudioFormPanelsContext);
 	const {
-		selfItem: ownerItem,
 		definitions: { conditions },
+		selfItem,
+		onConditionChangeFn,
 	} = useLineAuthoring();
-	const options = useMemo(
-		() =>
-			conditions.map((condition) => ({
-				id: condition.uid,
-				label: condition.title,
-				terms: [
-					condition.uid,
-					condition.title,
-				],
-			})),
-		[
-			conditions,
-		],
-	);
-	const renderConditionHintFn = useCallback(
-		(option: StudioSearchOption) => {
-			const condition = conditions.find(({ uid }) => uid === option.id);
-			if (condition === undefined) return null;
-			return (
-				<div
-					className="grid gap-2"
-					data-ui="ConditionOptionPreview"
-				>
-					<p className="text-sm font-semibold text-foreground">{condition.title}</p>
-					<RuleSummary
-						ownerItem={ownerItem}
-						condition={condition}
-						wrap
-					/>
-				</div>
-			);
-		},
-		[
-			conditions,
-			ownerItem,
-		],
-	);
+	const selectedIndex = conditions.findIndex(({ uid }) => uid === value);
+	const selected = conditions[selectedIndex];
 	return (
-		<StudioSearchCombobox
-			label={label}
-			description={description}
-			value={value}
-			error={error}
-			options={options}
-			displaySelectedLabel
-			required
-			clearLabel="Clear"
-			emptyLabel="No Conditions yet"
-			emptyIcon={GitBranch}
-			emptyDescription="Create a Condition in the Conditions section, then return here to choose it."
-			emptyAction={
-				<ItemFormSectionLink
-					itemUid={ownerItem?.uid}
-					sectionId="conditions"
+		<div
+			hidden={triggerHidden}
+			onBlur={onBlurFn}
+			data-ui="ConditionControl"
+		>
+			<StudioValueField
+				as="fieldset"
+				label={label}
+				description={description}
+				error={error}
+				required
+			>
+				<StudioCollectionSelector
+					label="Conditions"
+					dataUi="ConditionCollection"
+					panel={
+						panels === undefined
+							? undefined
+							: {
+									title: "Conditions",
+									entryTitle: "Condition",
+									openLabel: selected?.title || "Choose a Condition",
+									openAction: `edit condition ${label.toLowerCase()}`,
+									createLabel: "Create condition",
+									icon: GitBranch,
+									initialOpen,
+								}
+					}
+					count={conditions.length}
+					selectedIndex={selectedIndex < 0 ? undefined : selectedIndex}
+					itemLabelFn={(index) => conditions[index].title || "Unnamed Condition"}
+					itemSearchTermsFn={(index) => [
+						conditions[index].uid,
+					]}
+					renderItemContentFn={(index, title) => (
+						<div className="grid min-w-0 flex-1 gap-2">
+							<span className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
+								<GitBranch className="size-4 shrink-0 text-accent" />
+								{title}
+							</span>
+							<RuleSummary
+								ownerItem={selfItem}
+								condition={conditions[index]}
+								wrap
+							/>
+						</div>
+					)}
+					onAddFn={
+						onConditionChangeFn === undefined
+							? undefined
+							: () => {
+									const uid = RendererRuntime.runSync(
+										Effect.flatMap(
+											RuntimeIdentityFx,
+											(identityFx) => identityFx,
+										),
+									);
+									onConditionChangeFn({
+										uid,
+										title: "",
+										ruleSets: [],
+									});
+									onChangeFn(uid);
+								}
+					}
+					onSelectedIndexChangeFn={(index) => {
+						const condition = conditions[index];
+						if (condition !== undefined) onChangeFn(condition.uid);
+					}}
 				>
-					Open Conditions
-				</ItemFormSectionLink>
-			}
-			placeholder="Choose a Condition…"
-			renderPreviewFn={() => null}
-			renderOptionHintFn={renderConditionHintFn}
-			onBlurFn={onBlurFn}
-			onChangeFn={onChangeFn}
-		/>
+					{(index) => <ConditionEditor value={conditions[index]} />}
+				</StudioCollectionSelector>
+			</StudioValueField>
+		</div>
 	);
 };

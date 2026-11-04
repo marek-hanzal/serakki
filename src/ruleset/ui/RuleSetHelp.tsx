@@ -24,7 +24,7 @@ export const RuleSetHelp = {
 			<Markdown>{`
 ## One group of requirements
 
-Rule groups are embedded in one Condition. Open **Logic → Conditions** for an Item, or **Conditions** for a Space, then add and edit groups directly. They share the owning definition’s **Save** and **Discard** with every other section.
+Rule groups are embedded in one Condition. Open the Condition from its field on an Item or Space, then use **View rule groups** and **View rules** to edit its checks in adjacent panels. They share the owning definition’s **Save** and **Discard** with every other section.
 
 A RuleSet answers one question: **does every Rule in this group pass?** Give the group a name that explains this alternative. **This group… → Must not be met** reverses the complete AND result: at least one Rule must fail after its own negation. **Must be met** requires every Rule to pass.
 

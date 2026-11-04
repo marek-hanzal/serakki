@@ -1,6 +1,6 @@
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { Effect } from "effect";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { match } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -9,7 +9,7 @@ import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { LineFields } from "~/production-authoring/ui/LineFields";
 import { LineReferencesControl } from "~/production-authoring/ui/LineReferencesControl";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
-import { ConditionFields } from "~/condition/ui/ConditionFields";
+import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { ReactionFields } from "~/reaction/ui/ReactionFields";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -107,6 +107,9 @@ export const SpaceExecutionFields = ({
 }) => {
 	const issues = useFormValidationIssues(value);
 	const { selection } = useLineAuthoring();
+	const [selectedConditionUid, setSelectedConditionUidFn] = useState(
+		selection.conditionUid ?? value.conditions[0]?.uid ?? "",
+	);
 	return match(section)
 		.with("lines", () => (
 			<DefinitionsCollection
@@ -139,50 +142,12 @@ export const SpaceExecutionFields = ({
 			</DefinitionsCollection>
 		))
 		.with("conditions", () => (
-			<DefinitionsCollection
-				label="Conditions"
-				values={value.conditions}
-				duplicateFn={(condition) => ({
-					...structuredClone(condition),
-					ruleSets: condition.ruleSets.map((group) => ({
-						...structuredClone(group),
-						uid: RendererRuntime.runSync(
-							Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-						),
-					})),
-				})}
-				initialUid={selection.conditionUid}
-				createFn={(uid) => ({
-					uid,
-					title: "",
-					ruleSets: [],
-				})}
-				onChangeFn={(conditions) =>
-					onChangeFn({
-						...value,
-						conditions,
-					})
-				}
-			>
-				{(condition, index) => (
-					<ConditionFields
-						value={condition}
-						ruleSetUid={selection.ruleSetUid}
-						validationIssues={readStudioFormValidationIssuesFn(issues, [
-							"conditions",
-							index,
-						])}
-						onChangeFn={(next) =>
-							onChangeFn({
-								...value,
-								conditions: value.conditions.map((condition, position) =>
-									position === index ? next : condition,
-								),
-							})
-						}
-					/>
-				)}
-			</DefinitionsCollection>
+			<ConditionControl
+				label="Condition"
+				value={selectedConditionUid}
+				initialOpen
+				onChangeFn={setSelectedConditionUidFn}
+			/>
 		))
 		.with("reactions", () => (
 			<DefinitionsCollection

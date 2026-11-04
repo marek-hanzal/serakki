@@ -1,3 +1,4 @@
+import { useSearch } from "@tanstack/react-router";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { SpaceExecutionDetail } from "~/space-authoring/ui/SpaceExecutionDetail";
 import { SpacePreview } from "~/space-authoring/ui/SpacePreview";
@@ -159,6 +160,9 @@ export const SpaceDetail = ({
 	readonly section: SpaceSection | "delete";
 }) => {
 	const studioEntry = useStudioEntry();
+	const search = useSearch({
+		strict: false,
+	});
 
 	const project = useStudioProject();
 	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);
@@ -220,6 +224,10 @@ export const SpaceDetail = ({
 							<div className="flex gap-2">
 								<PrimaryButtonLink
 									data-action={`edit space ${space.uid}`}
+									search={{
+										conditionUid: search.conditionUid,
+										ruleSetUid: search.ruleSetUid,
+									}}
 									from={studioEntry}
 									ref={editActionRef}
 									className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
@@ -348,6 +356,7 @@ export const SpaceDetail = ({
 					))
 					.with("lines", "conditions", "reactions", "interval", "lifetime", (section) => (
 						<SpaceExecutionDetail
+							conditionUid={search.conditionUid}
 							space={space}
 							section={section}
 						/>

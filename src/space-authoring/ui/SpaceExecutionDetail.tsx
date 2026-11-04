@@ -13,9 +13,11 @@ import type { LineReferenceSchema } from "~/production-line/schema/LineReference
 export const SpaceExecutionDetail = ({
 	space,
 	section,
+	conditionUid,
 }: {
 	readonly space: SpaceSchema.Type;
 	readonly section: SpaceSection;
+	readonly conditionUid?: string;
 }) => {
 	const { config } = useStudioProject();
 	const linesFn = (lines: readonly LineReferenceSchema.Type[]) =>
@@ -114,15 +116,17 @@ export const SpaceExecutionDetail = ({
 			)),
 		)
 		.with("conditions", () =>
-			space.conditions.map((condition) => (
-				<StudioRootCard
-					key={condition.uid}
-					dataUi="SpaceConditionDetail"
-				>
-					<h2 className="font-semibold">{condition.title}</h2>
-					<RuleSummary condition={condition} />
-				</StudioRootCard>
-			)),
+			space.conditions
+				.filter(({ uid }) => uid === conditionUid)
+				.map((condition) => (
+					<StudioRootCard
+						key={condition.uid}
+						dataUi="SpaceConditionDetail"
+					>
+						<h2 className="font-semibold">{condition.title}</h2>
+						<RuleSummary condition={condition} />
+					</StudioRootCard>
+				)),
 		)
 		.with("reactions", () =>
 			(space.reactions ?? []).map((reaction) => (

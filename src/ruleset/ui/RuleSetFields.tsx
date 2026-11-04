@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -37,6 +39,7 @@ export const RuleSetFields = ({
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: RuleSetSchema.Type) => void;
 }) => {
+	const panels = useContext(StudioFormPanelsContext);
 	const project = useStudioProject();
 	const rules = value.rules;
 	// Draft references retain presentation across sibling edits without storing another Rule kind.
@@ -89,6 +92,18 @@ export const RuleSetFields = ({
 				/>
 			</StudioFormCard>
 			<StudioCollectionSelector
+				panel={
+					panels === undefined
+						? undefined
+						: {
+								title: "Rules",
+								entryTitle: "Rule",
+								openLabel: "View rules",
+								openAction: "open group rules",
+								createLabel: "Create rule",
+								icon: ListChecks,
+							}
+				}
 				label="Rules"
 				addChoiceTitle="Add a Rule"
 				dataUi="RuleSetRules"
@@ -207,7 +222,7 @@ export const RuleSetFields = ({
 					);
 				}}
 			</StudioCollectionSelector>
-			{rules.length === 0 ? (
+			{panels === undefined && rules.length === 0 ? (
 				<Status
 					icon={ListChecks}
 					size="large"

@@ -9,7 +9,7 @@ export namespace StudioFormPanelsContext {
 		readonly label: string;
 	}
 
-	export type Destination = "closed" | "list" | "entry";
+	export type Destination = "closed" | "list" | "entry" | "detail";
 
 	export interface Value {
 		readonly title: string;

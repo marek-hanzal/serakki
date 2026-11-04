@@ -1,11 +1,6 @@
+import { StudioPanelControls } from "~/studio-control/ui/StudioPanelControls";
 import { ArrowRight, List, Plus, type LucideIcon } from "lucide-react";
-import {
-	useContext,
-	type ComponentPropsWithoutRef,
-	type PropsWithChildren,
-	type ReactNode,
-	type SyntheticEvent,
-} from "react";
+import { type PropsWithChildren, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import "./studio-form-panels.css";
 import { createPortal } from "react-dom";
@@ -60,38 +55,6 @@ interface StudioCollectionPanelProps
 
 const MotionScrollable = motion.create(Scrollable<"div">);
 
-/** Exiting controls retain their visual snapshot, but cannot mutate a shifted draft index. */
-const PresentControls = ({
-	children,
-	scope,
-	...props
-}: ComponentPropsWithoutRef<"fieldset"> & {
-	readonly scope?: StudioFormPanelsContext.Slot;
-}) => {
-	const present = useIsPresent();
-	const panels = useContext(StudioFormPanelsContext);
-	const guardFn = (event: SyntheticEvent) => {
-		if (present && (scope === undefined || panels?.isCurrentFn(scope))) return;
-		event.preventDefault();
-		event.stopPropagation();
-	};
-	return (
-		<fieldset
-			{...props}
-			disabled={!present}
-			inert={!present}
-			data-ui-present={present}
-			onClickCapture={guardFn}
-			onPointerDownCapture={guardFn}
-			onKeyDownCapture={guardFn}
-			onInputCapture={guardFn}
-			onChangeCapture={guardFn}
-		>
-			{children}
-		</fieldset>
-	);
-};
-
 /** Retired form content may fade, but its controls and portalled events cannot mutate the draft. */
 const EntryFrame = ({
 	children,
@@ -122,12 +85,12 @@ const EntryFrame = ({
 				},
 			})}
 		>
-			<PresentControls
+			<StudioPanelControls
 				scope={scope}
 				className="grid min-w-0 content-start gap-4 border-0 p-0"
 			>
 				{children}
-			</PresentControls>
+			</StudioPanelControls>
 		</motion.div>
 	);
 };
@@ -166,7 +129,7 @@ const CollectionList = ({
 	const Icon = content.icon ?? List;
 	return (
 		<AnimatePresence
-			initial={false}
+			initial={content.root !== true}
 			onExitComplete={controller.completeListExitFn}
 		>
 			{controller.open ? (
@@ -187,7 +150,7 @@ const CollectionList = ({
 					data-ui="StudioCollectionPanel"
 					data-ui-title={content.title}
 				>
-					<PresentControls
+					<StudioPanelControls
 						scope={controller.listScope}
 						className="flex h-full min-h-0 min-w-0 flex-col gap-4 border-0 p-0"
 					>
@@ -261,7 +224,7 @@ const CollectionList = ({
 												}}
 												className="min-w-0"
 											>
-												<PresentControls
+												<StudioPanelControls
 													scope={controller.listScope}
 													className="relative grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] rounded-lg border border-line p-0 transition-colors hover:border-line-strong hover:bg-surface-raised active:bg-surface-raised data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
 													{...readDataUiFn({
@@ -313,7 +276,7 @@ const CollectionList = ({
 															removeAvailable={!removeDisabled}
 														/>
 													</div>
-												</PresentControls>
+												</StudioPanelControls>
 											</motion.div>
 										);
 									})}
@@ -362,7 +325,7 @@ const CollectionList = ({
 								</motion.div>
 							)}
 						</MotionScrollable>
-					</PresentControls>
+					</StudioPanelControls>
 				</motion.section>
 			) : null}
 		</AnimatePresence>

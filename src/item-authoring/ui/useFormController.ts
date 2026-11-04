@@ -50,6 +50,7 @@ export namespace useFormController {
 		readonly onInvalidSectionFn: (
 			section: SectionId,
 			path: ReadonlyArray<PropertyKey>,
+			conditionUid?: string,
 		) => void | Promise<void>;
 		readonly onSavedFn?: (item: ItemSchema.Type) => void | Promise<void>;
 	}
@@ -406,7 +407,12 @@ export const useFormController = ({
 			if (issue === undefined) return false;
 
 			const section = readSectionForPathFn(issue.path, values);
-			await onInvalidSectionFn(section, issue.path);
+			const invalidConditionUid =
+				issue.path[0] === "conditions" && typeof issue.path[1] === "number"
+					? values.conditions[issue.path[1]]?.uid
+					: undefined;
+			if (invalidConditionUid === undefined) await onInvalidSectionFn(section, issue.path);
+			else await onInvalidSectionFn(section, issue.path, invalidConditionUid);
 			if (!isValidationCurrentFn()) return false;
 			const root = rootRef.current;
 			if (root === null || root.dataset.uiItemSection !== section) return false;

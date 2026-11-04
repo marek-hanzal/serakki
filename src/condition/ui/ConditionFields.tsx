@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { Effect } from "effect";
 import { GitBranch } from "lucide-react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -30,6 +32,7 @@ export const ConditionFields = ({
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: ConditionSchema.Type) => void;
 }) => {
+	const panels = useContext(StudioFormPanelsContext);
 	const groups = value.ruleSets;
 	const focusRequest = useFormValidationFocus(value, "ruleSets");
 	const freshUidFn = () =>
@@ -59,6 +62,19 @@ export const ConditionFields = ({
 				/>
 			</StudioFormCard>
 			<StudioCollectionSelector
+				panel={
+					panels === undefined
+						? undefined
+						: {
+								title: "Rule groups",
+								entryTitle: "Rule group",
+								openLabel: "View rule groups",
+								openAction: "open condition rule groups",
+								createLabel: "Create rule group",
+								icon: GitBranch,
+								initialOpen: ruleSetUid !== undefined,
+							}
+				}
 				key={`${value.uid}:${ruleSetUid ?? ""}`}
 				initialSelectedIndex={Math.max(
 					0,
@@ -145,7 +161,7 @@ export const ConditionFields = ({
 					);
 				}}
 			</StudioCollectionSelector>
-			{groups.length === 0 ? (
+			{panels === undefined && groups.length === 0 ? (
 				<Status
 					icon={GitBranch}
 					size="large"

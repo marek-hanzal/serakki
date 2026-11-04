@@ -8,7 +8,7 @@ export const ConditionHelp = {
 			<Markdown>{`
 ## Offer alternative ways to pass
 
-Conditions belong to this Item. Open **Logic → Conditions** to create and edit them. A Condition contains its own named rule groups. Add and edit each group's Rules directly here; the Item or Space has no separate RuleSets section.
+Conditions belong to this Item. Open a Condition where it is used, such as a Line’s **Enable**, then edit it in the next panel or choose **Create condition**. A Condition contains its own named rule groups. Add and edit each group's Rules directly here; the Item or Space has no separate RuleSets section.
 
 A Condition passes when **at least one** of its RuleSets passes. This is what **OR** means. Name the Condition after the requirement it represents, such as **Enough light**.
 
@@ -27,7 +27,7 @@ The sentence below the name follows your edits, including every NOT and the Rule
 
 ## Choose and arrange rule groups
 
-Use **+** to add a group, name it, and add its Rules directly below. Use the arrows to arrange groups. Duplicate copies the complete group, including Rules, hints and its NOT setting. Keep at least one group before saving the Item or Space.
+Open **View rule groups**, choose **Create rule group**, name it, then open **View rules** to add its checks. Use the arrows to arrange groups. Duplicate copies the complete group, including Rules, hints and its NOT setting. Keep at least one group before saving the Item or Space.
 
 Each group belongs to this Condition. Editing it changes this Condition and every behavior that selects it. Other Conditions keep their own independent groups.
 
