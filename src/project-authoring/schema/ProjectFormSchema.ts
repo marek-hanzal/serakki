@@ -26,9 +26,13 @@ export const ProjectFormSchema = z
 			.strict(),
 		board: SizeSchema,
 		spaces: z.array(
-			SpaceSchema.safeExtend({
-				mask: SpaceMaskSchema,
-			}),
+			// Draft guides may occupy masked cells; createProjectFormSchema validates the saved config.
+			z
+				.object({
+					...SpaceSchema.shape,
+					mask: SpaceMaskSchema,
+				})
+				.strict(),
 		),
 		start: StartSchema,
 	})

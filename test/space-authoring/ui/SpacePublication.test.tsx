@@ -123,6 +123,53 @@ const expectDraftFn = () => {
 	]);
 };
 
+it("marks the invalid saved placement after an earlier masked draft guide", async () => {
+	fixture = await mountFormFn();
+	await fixture.sectionFn("board");
+	const board = controls.board;
+	if (board?.mode !== "edit") throw new Error("Missing editable Board.");
+	const invalid = {
+		itemUid: "missing",
+		x: 1,
+		y: 0,
+	};
+	await act(async () =>
+		board.onCellsChangeFn([
+			...space.board,
+			invalid,
+		]),
+	);
+	const current = controls.board;
+	if (current?.mode !== "edit" || current.onMaskPaintFn === undefined)
+		throw new Error("Missing editable mask.");
+	const paintFn = current.onMaskPaintFn;
+	await act(async () =>
+		paintFn(
+			[
+				{
+					x: 0,
+					y: 0,
+				},
+			],
+			false,
+		),
+	);
+	const projected = controls.board;
+	if (projected?.mode !== "edit") throw new Error("Missing projected Board.");
+	expect(projected.mask).toEqual([
+		{
+			x: 0,
+			y: 0,
+		},
+	]);
+	expect(projected.invalidCells).toEqual([
+		invalid,
+	]);
+	expect(projected.cells).toHaveLength(2);
+	expect(pageFn().saveEnabled).toBe(false);
+	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
+});
+
 it("confirms a space write against fresh config while preserving an externally added peer", async () => {
 	fixture = await mountFormFn();
 	await editTitleFn("Local title");

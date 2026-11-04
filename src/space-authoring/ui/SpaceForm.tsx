@@ -2,6 +2,8 @@ import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringCon
 import { SpaceExecutionFields } from "~/space-authoring/ui/SpaceExecutionFields";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { paintSpaceMaskFn } from "~/space-authoring/fn/paintSpaceMaskFn";
+import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
+import { SpacePreview } from "~/space-authoring/ui/SpacePreview";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { SpaceAtmosphereSection } from "~/atmosphere-authoring/ui/SpaceAtmosphereSection";
@@ -45,13 +47,16 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 		error,
 		issues,
 	} = controller;
+	const saveBoard = readSpaceSaveBoardFn(value);
 	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
 	const sectionTitle =
 		SpaceSectionOptions.find((candidate) => candidate.value === section)?.label ?? section;
 	if (controller.missing && !controller.retainDraft) return <p>Space not found.</p>;
 	return (
 		<StudioFormSectionPage
+			detail={section === "general" ? <SpacePreview space={value} /> : undefined}
 			contentMode={section === "board" ? "viewport" : "scroll"}
+			layout={section === "board" ? "workspace" : "form"}
 			confirmation={controller.confirmation}
 			secondaryNavigation={
 				<SpaceSectionBar
@@ -111,7 +116,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 				}}
 			>
 				<div
-					className="grid w-full min-h-0 gap-6 data-[ui-board=true]:h-full data-[ui-board=true]:grid-rows-[auto_minmax(0,1fr)]"
+					className="grid w-full min-h-0 gap-6 data-[ui-board=true]:h-full data-[ui-board=true]:py-6 data-[ui-board=true]:grid-rows-[auto_minmax(0,1fr)]"
 					{...readDataUiFn({
 						dataUi: "SpaceForm",
 						state: {
@@ -252,6 +257,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 									)}
 									{dimensions === undefined ? null : (
 										<BoardGrid
+											fit
 											mode="edit"
 											cells={value.board}
 											mask={value.mask}
@@ -265,7 +271,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 															...P.array(P._),
 														],
 														(index) => {
-															const cell = value.board[index];
+															const cell = saveBoard[index];
 															return cell === undefined
 																? []
 																: [

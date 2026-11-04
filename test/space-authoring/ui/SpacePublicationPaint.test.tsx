@@ -22,14 +22,22 @@ afterEach(async () => {
 	fixture = undefined;
 });
 
-it("keeps occupied cells recoverable in the shared mask draft, then saves and reopens shape at the latest project revision", async () => {
+it("keeps masked Items recoverable in the draft and removes them only on Save", async () => {
 	fixture = await mountFormFn();
 	const mounted = fixture;
 	await mounted.publishFn(
 		projectFn(2, [
 			{
 				...space,
-				width: 2,
+				width: 3,
+				board: [
+					...space.board,
+					{
+						itemUid: "water",
+						x: 2,
+						y: 1,
+					},
+				],
 			},
 		]),
 	);
@@ -69,12 +77,20 @@ it("keeps occupied cells recoverable in the shared mask draft, then saves and re
 	};
 	await toolFn("disable");
 	await paintFn(0);
-	expect(buttonFn("save changes").disabled).toBe(true);
-	expect(mounted.host.textContent).toContain("disabled");
+	expect(buttonFn("save changes").disabled).toBe(false);
+	expect(mounted.replaceConfigFn).not.toHaveBeenCalled();
+	expect(
+		mounted.host.querySelector('[data-x="0"][data-y="0"] [data-ui="StudioBoardGridItem"]'),
+	).not.toBeNull();
 	await toolFn("enable");
 	await paintFn(0);
+	expect(
+		mounted.host.querySelector('[data-x="0"][data-y="0"] [data-ui="StudioBoardGridItem"]'),
+	).not.toBeNull();
 	await toolFn("disable");
+	await paintFn(0);
 	await paintFn(1);
+	await paintFn(2);
 	await mounted.sectionFn("general");
 	await mounted.sectionFn("board");
 	await act(async () => buttonFn("save changes").click());
@@ -85,18 +101,26 @@ it("keeps occupied cells recoverable in the shared mask draft, then saves and re
 		config: {
 			spaces: [
 				{
-					width: 2,
+					width: 3,
 					mask: [
 						{
+							x: 0,
+							y: 0,
+						},
+						{
 							x: 1,
+							y: 0,
+						},
+						{
+							x: 2,
 							y: 0,
 						},
 					],
 					board: [
 						{
 							itemUid: "water",
-							x: 0,
-							y: 0,
+							x: 2,
+							y: 1,
 						},
 					],
 				},
@@ -109,5 +133,8 @@ it("keeps occupied cells recoverable in the shared mask draft, then saves and re
 			.querySelector('[data-board-grid-cell][data-x="1"][data-y="0"]')
 			?.getAttribute("data-ui-enabled"),
 	).toBe("false");
+	expect(
+		mounted.host.querySelector('[data-x="0"][data-y="0"] [data-ui="StudioBoardGridItem"]'),
+	).toBeNull();
 	expect(buttonFn("save changes").disabled).toBe(true);
 });

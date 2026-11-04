@@ -52,7 +52,7 @@ it("cleans a failed accepted drop before propagating its exact exception and per
 	}
 });
 
-it("retires a blurred gesture through its eventual release", async () => {
+it("retires blurred and reflowed gestures through release without reviving them", async () => {
 	const fixture = await mountBoardFn();
 	await fixture.beginFn(true);
 	await act(async () => window.dispatchEvent(new Event("blur")));
@@ -62,6 +62,24 @@ it("retires a blurred gesture through its eventual release", async () => {
 	await fixture.beginFn(true);
 	await fixture.finishFn();
 	expect(fixture.onCellsChangeFn).toHaveBeenCalledOnce();
+	const grid = fixture.host.querySelector<HTMLElement>('[data-ui="StudioBoardGridSurface"]');
+	if (grid === null) throw new Error("Missing Board surface.");
+	const bounds = new DOMRect(0, 0, 300, 200);
+	const rectangle = vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(bounds);
+	await fixture.beginFn(true);
+	rectangle.mockReturnValue(new DOMRect(20, 0, 300, 200));
+	await act(async () => pointerFn(fixture.cellFn(1), "pointermove", 30));
+	expect(document.querySelector('[data-ui="StudioBoardGridDragPreview"]')).toBeNull();
+	rectangle.mockReturnValue(bounds);
+	await fixture.finishFn();
+	expect(fixture.onCellsChangeFn).toHaveBeenCalledOnce();
+	await fixture.beginFn(true);
+	rectangle.mockReturnValue(new DOMRect(0, 0, 420, 280));
+	await fixture.finishFn();
+	expect(fixture.onCellsChangeFn).toHaveBeenCalledOnce();
+	await fixture.beginFn(true);
+	await fixture.finishFn();
+	expect(fixture.onCellsChangeFn).toHaveBeenCalledTimes(2);
 });
 
 it("moves with an ordinary primary drag and removes through the explicit authored context action", async () => {

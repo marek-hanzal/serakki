@@ -36,6 +36,16 @@ describe("applyProjectFormDraftFn", () => {
 				: {
 						...template,
 						title: "Local template",
+						mask: [
+							{
+								x: 1,
+								y: 0,
+							},
+							{
+								x: 1,
+								y: 1,
+							},
+						],
 					},
 		);
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
@@ -79,6 +89,15 @@ describe("applyProjectFormDraftFn", () => {
 						x: 0,
 						y: 1,
 					},
+					...(template.uid === "second"
+						? [
+								{
+									itemUid: "water",
+									x: 1,
+									y: 1,
+								},
+							]
+						: []),
 				],
 			})),
 			{
@@ -155,6 +174,10 @@ describe("applyProjectFormDraftFn", () => {
 					{
 						x: 1,
 						y: 0,
+					},
+					{
+						x: 1,
+						y: 1,
 					},
 				],
 				uid: "second",

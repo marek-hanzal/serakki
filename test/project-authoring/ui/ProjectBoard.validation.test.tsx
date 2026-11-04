@@ -2,6 +2,76 @@
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { mountProjectFormFn } from "./ProjectFormCommands.lifecycle.test/fixture";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+
+it("prunes masked draft Items on Project Save and still rejects out-of-bounds placements", async () => {
+	const f = await mountProjectFormFn();
+	try {
+		const original = f.readFn().board.space;
+		if (original === undefined) throw new Error("Missing initial Space.");
+		await act(async () =>
+			f.readFn().board.paintMaskFn(
+				[
+					{
+						x: 0,
+						y: 0,
+					},
+				],
+				false,
+			),
+		);
+		expect(f.readFn().board.space?.board).toEqual(original.board);
+		expect(original.board).toHaveLength(1);
+		expect(f.replaceConfigFn).not.toHaveBeenCalled();
+		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(true));
+		const saved = GameConfigSchema.parse(f.replaceConfigFn.mock.lastCall?.[0].config);
+		expect(saved.spaces[0]).toMatchObject({
+			mask: [
+				{
+					x: 0,
+					y: 0,
+				},
+			],
+			board: [],
+		});
+		await act(async () =>
+			f.router.navigate({
+				href: "/desktop/studio/project-one/project/form/board",
+			}),
+		);
+		expect(f.readFn().board.space?.board).toEqual([]);
+		const form = f.readFn().controller.form;
+		await act(async () =>
+			form.setFieldValue("spaces", (spaces) =>
+				spaces.map((space) =>
+					space.uid === original.uid
+						? {
+								...space,
+								board: [
+									{
+										itemUid: "water",
+										x: space.width,
+										y: 0,
+									},
+								],
+							}
+						: space,
+				),
+			),
+		);
+		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
+		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
+		expect(form.state.values.spaces[0]?.board).toEqual([
+			{
+				itemUid: "water",
+				x: original.width,
+				y: 0,
+			},
+		]);
+	} finally {
+		await f.unmountFn();
+	}
+});
 
 it("reveals the same invalid Space on each Save without replacing the draft or pinning user selection", async () => {
 	const f = await mountProjectFormFn();

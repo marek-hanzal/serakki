@@ -145,6 +145,7 @@ const mountFn = async () => {
 	};
 	return {
 		host,
+		grid,
 		cellFn,
 		clickFn,
 		paintedFn,
@@ -252,7 +253,7 @@ it("retains the selected Item brush across strokes and stops painting after rele
 	});
 });
 
-it("retires strokes on source publication, tool changes, cancellation, blur and unmount", async () => {
+it("retires strokes on source publication, tool changes, cancellation, reflow, blur and unmount", async () => {
 	const f = await mountFn();
 	const keyFn = (key: string, target: EventTarget = document, props: KeyboardEventInit = {}) =>
 		act(async () =>
@@ -329,6 +330,29 @@ it("retires strokes on source publication, tool changes, cancellation, blur and 
 	await act(async () => window.dispatchEvent(new Event("blur")));
 	await act(async () => pointerFn(window, "pointermove", 3));
 	expect(f.readFn().mask).toEqual([]);
+	const previousBounds = f.grid.getBoundingClientRect();
+	await f.clickFn("select board tool disable");
+	await act(async () => pointerFn(f.cellFn(0), "pointerdown", 0));
+	vi.mocked(f.grid.getBoundingClientRect).mockReturnValue({
+		...previousBounds,
+		bottom: 100,
+		height: 100,
+	});
+	await act(async () => pointerFn(window, "pointerup", 0));
+	expect(f.readFn().mask).toEqual([
+		{
+			x: 0,
+			y: 0,
+		},
+	]);
+	vi.mocked(f.grid.getBoundingClientRect).mockReturnValue(previousBounds);
+	await act(async () => pointerFn(window, "pointermove", 3));
+	expect(f.readFn().mask).toEqual([
+		{
+			x: 0,
+			y: 0,
+		},
+	]);
 	await act(async () => pointerFn(f.cellFn(3), "pointerdown", 3));
 	const count = f.paintedFn.mock.calls.length;
 	await f.unmountFn();

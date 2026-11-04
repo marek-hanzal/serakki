@@ -12,6 +12,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
+import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import { createConstantConditionDefinitionsFn } from "~/condition/fn/createConstantConditionDefinitionsFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -137,7 +138,10 @@ export const useSpaceFormController = ({
 		missing,
 	});
 	const renderCurrentFn = session.captureFn();
-	const validation = SpaceSchema.safeParse(value);
+	const validation = SpaceSchema.safeParse({
+		...value,
+		board: readSpaceSaveBoardFn(value),
+	});
 	const validationIssues = validation.success
 		? readSpaceAuthoringIssuesFn(validation.data, project.config)
 		: validation.error.issues;
@@ -179,7 +183,10 @@ export const useSpaceFormController = ({
 				readActiveFn() !== null
 			)
 				return false;
-			const parsed = SpaceSchema.safeParse(value);
+			const parsed = SpaceSchema.safeParse({
+				...value,
+				board: readSpaceSaveBoardFn(value),
+			});
 			if (!parsed.success) {
 				setAttemptedSaveFn(true);
 				setErrorFn(parsed.error.issues[0]?.message);

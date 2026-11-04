@@ -2,7 +2,6 @@ import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
-import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
 export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 	const {
@@ -61,13 +60,6 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 					height={space.height}
 					width={space.width}
 					mask={space.mask}
-					invalidCells={space.board.filter(
-						(position) =>
-							!isSpaceCellFn({
-								geometry: space,
-								position,
-							}),
-					)}
 					sourceRevision={sourceRevision}
 					mode="edit"
 					onCellsChangeFn={changeCellsFn}

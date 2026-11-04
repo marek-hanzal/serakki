@@ -261,7 +261,8 @@ MSAA, temporal AA and GI are disabled. Production retains its existing DPR cap o
 
 [createAtmospherePreviewFx](../atmosphere-authoring/fx/createAtmospherePreviewFx.ts) shares these exact
 actors, material/light owners, floor and output pipeline for Board, Material and Item previews.
-The Board composition remains 6×4; Item composition centers one face on a 3×3 floor and expands
+The default Board sample remains 6×4; Space General previews use their authored dimensions,
+mask and placements at noon without simulation or interaction. Item composition centers one face on a 3×3 floor and expands
 framing for authored optical bounds. The Material laboratory alone supplies its adjustable test
 light. Static captures serialize complete map readiness, frame flush and pixel copy without a
 live clock handoff. Retiring a preview interrupts queued/preparing work before disposing its GPU

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
-import type { Texture } from "three/webgpu";
+import type { Group, Texture } from "three/webgpu";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
+import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
 const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
@@ -16,6 +18,8 @@ const state = vi.hoisted<{
 	acquired: number;
 	released: number;
 	frame: number;
+	stage: Group | undefined;
+	layout: SurfaceLayout | undefined;
 }>(() => ({
 	events: [],
 	load: undefined,
@@ -25,6 +29,8 @@ const state = vi.hoisted<{
 	acquired: 0,
 	released: 0,
 	frame: 0,
+	stage: undefined,
+	layout: undefined,
 }));
 
 vi.mock("~/game-scene/fx/createBoardOcclusionFx", () => ({
@@ -47,6 +53,7 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 		createApplicationOwnerFx: () =>
 			Effect.sync(() => {
 				const stage = new Group();
+				state.stage = stage;
 				const canvas = document.createElement("canvas");
 				canvas.width = 1200;
 				canvas.height = 800;
@@ -64,12 +71,10 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 					},
 					billboardQuaternion: new Quaternion(),
 					updateViewFx: Effect.void,
-					readProjectedBoundsFn: (bounds: {
-						x: number;
-						y: number;
-						width: number;
-						height: number;
-					}) => bounds,
+					readProjectedBoundsFn: (bounds: SurfaceLayout) => {
+						state.layout = bounds;
+						return bounds;
+					},
 					atmosphereFog: {
 						updateFx: () => Effect.void,
 						closeFx: Effect.void,
@@ -206,6 +211,124 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", async (importOriginal) => {
 import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
 
 import { createArtworkPreviewFx } from "~/tile-rendering/fx/createArtworkPreviewFx";
+
+it("publishes only the newest authored Space after overlapping material loads and restores the sample on omission", async () => {
+	state.events = [];
+	state.acquired = 0;
+	state.released = 0;
+	const staleLoad = Effect.runSync(Deferred.make<Texture>());
+	state.load = staleLoad;
+	for (const channel of [
+		"bloom",
+		"glow",
+		"glowBloom",
+	] as const) {
+		const ready = Effect.runSync(Deferred.make<Texture>());
+		Effect.runSync(Deferred.succeed(ready, whiteTexture));
+		state[channel] = ready;
+	}
+	const preview = await Effect.runPromise(
+		createAtmospherePreviewFx({
+			host: document.createElement("div"),
+			reportFailureFn: () => {},
+		}),
+	);
+	const stale = Effect.runFork(
+		preview.updateFx({
+			lighting: DefaultAtmosphereLighting,
+			time: 720,
+			space: {
+				width: 11,
+				height: 7,
+				mask: [],
+			},
+			items: [
+				{
+					itemUid: "stale",
+					artworkScale: 1,
+					material: createTestArtworkMaterial("artwork:stale"),
+					position: {
+						x: 10,
+						y: 6,
+					},
+				},
+			],
+		}),
+	);
+	try {
+		await vi.waitFor(() => expect(state.acquired).toBe(1));
+		expect(state.layout).toMatchObject({
+			columns: 6,
+			rows: 4,
+		});
+		const ready = Effect.runSync(Deferred.make<Texture>());
+		Effect.runSync(Deferred.succeed(ready, whiteTexture));
+		state.load = ready;
+		await Effect.runPromise(
+			preview.updateFx({
+				lighting: DefaultAtmosphereLighting,
+				time: 720,
+				space: {
+					width: 3,
+					height: 2,
+					mask: [
+						{
+							x: 1,
+							y: 1,
+						},
+					],
+				},
+				items: [
+					{
+						itemUid: "current",
+						artworkScale: 1,
+						material: createTestArtworkMaterial("artwork:current"),
+						position: {
+							x: 2,
+							y: 0,
+						},
+					},
+				],
+			}),
+		);
+		const artwork = state.stage?.children[0]?.children[1];
+		expect(state.layout).toMatchObject({
+			columns: 3,
+			rows: 2,
+		});
+		expect(artwork?.children).toHaveLength(1);
+		expect(artwork?.children[0]?.position.toArray()).toEqual([
+			2 * boardCellSize,
+			0,
+			0,
+		]);
+		expect(state.events).not.toContain("live-tween");
+		await Effect.runPromise(Deferred.succeed(staleLoad, whiteTexture));
+		await Effect.runPromise(Fiber.join(stale));
+		expect(state.layout).toMatchObject({
+			columns: 3,
+			rows: 2,
+		});
+		expect(artwork?.children).toHaveLength(1);
+		expect(state.released).toBe(1);
+		await Effect.runPromise(
+			preview.updateFx({
+				lighting: DefaultAtmosphereLighting,
+				time: 720,
+				items: [],
+			}),
+		);
+		expect(state.layout).toMatchObject({
+			columns: 6,
+			rows: 4,
+		});
+		expect(artwork?.children).toHaveLength(0);
+	} finally {
+		await Effect.runPromise(Fiber.interrupt(stale));
+		await Effect.runPromise(preview.closeFx);
+	}
+	expect(state.released).toBe(2);
+});
 
 it("retires Board, Item and queued thumbnail previews before pending material maps can publish", async () => {
 	for (const composition of [

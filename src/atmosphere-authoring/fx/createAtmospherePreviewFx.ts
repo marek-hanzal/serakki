@@ -10,6 +10,8 @@ import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
+import type { PositionSchema } from "~/item-location/schema/PositionSchema";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
@@ -30,10 +32,15 @@ import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 
 export namespace createAtmospherePreviewFx {
+	export interface Item extends TileActorVisual {
+		readonly position?: PositionSchema.Type;
+	}
 	export interface Frame {
 		readonly lighting: AtmosphereLightingSchema.Type;
 		readonly time: number;
-		readonly items: readonly (TileActorVisual | undefined)[];
+		readonly items: readonly (Item | undefined)[];
+		/** Omission uses the fixed sample; authored Spaces retain their actual floor and cells. */
+		readonly space?: SpaceGeometry;
 		readonly lights?: readonly PointLight[];
 		readonly backgroundMaterials?: readonly ArtworkMaterial[];
 	}
@@ -171,10 +178,11 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			(owner) => owner.closeFx,
 		);
 		const palette = yield* readScenePaletteFx(host);
-		const layout = readMainLayoutFn({
+		const sampleLayout = readMainLayoutFn({
 			boardWidth: composition === "item" ? 3 : 6,
 			boardHeight: composition === "item" ? 3 : 4,
 		});
+		let layout = sampleLayout;
 		const root = new Group();
 		const artwork = new Group();
 		const ground = new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial());
@@ -188,7 +196,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			),
 		);
 
-		const geometry: SpaceGeometry = {
+		const sampleGeometry: SpaceGeometry = {
 			width: layout.columns,
 			height: layout.rows,
 			mask:
@@ -201,6 +209,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						]
 					: [],
 		};
+		let geometry = sampleGeometry;
 		yield* drawMaskFx({
 			mesh: ground,
 			surface: layout,
@@ -307,7 +316,12 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		// Stop drawing before actors, their borrowed light targets and texture leases retire.
 		yield* Effect.addFinalizer(() => application.frames.closeFx);
 
-		const createFaceFx = (visual: TileActorVisual, index: number, generation: number) =>
+		const createFaceFx = (
+			visual: createAtmospherePreviewFx.Item,
+			index: number,
+			generation: number,
+			layout: SurfaceLayout,
+		) =>
 			Effect.gen(function* () {
 				const item: TileActorItem = {
 					...visual,
@@ -315,7 +329,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					location: {
 						scope: "board",
 						space: "atmosphere-preview",
-						position: {
+						position: visual.position ?? {
 							x: composition === "item" ? 1 : 1 + (index % 3) * 2,
 							y: composition === "item" ? 1 : 1 + Math.floor(index / 3) * 2,
 						},
@@ -367,6 +381,14 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				if (closed) return;
 				const ownGeneration = ++generation;
 				const changedLighting = environment.lighting !== frame.lighting;
+				const nextGeometry = frame.space ?? sampleGeometry;
+				const nextLayout =
+					frame.space === undefined
+						? sampleLayout
+						: readMainLayoutFn({
+								boardWidth: nextGeometry.width,
+								boardHeight: nextGeometry.height,
+							});
 				const incoming = yield* Scope.make();
 				let adopted = false;
 				yield* Effect.gen(function* () {
@@ -388,7 +410,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					const actors = yield* Effect.forEach(frame.items, (item, index) =>
 						item === undefined
 							? Effect.succeed(undefined)
-							: createFaceFx(item, index, ownGeneration),
+							: createFaceFx(item, index, ownGeneration, nextLayout),
 					).pipe(Scope.provide(incoming));
 					if (closed || ownGeneration !== generation) return;
 					yield* Effect.gen(function* () {
@@ -396,6 +418,19 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						facesScope = incoming;
 						adopted = true;
 						if (previous !== undefined) yield* Scope.close(previous, Exit.void);
+						if (
+							geometry.width !== nextGeometry.width ||
+							geometry.height !== nextGeometry.height ||
+							geometry.mask !== nextGeometry.mask
+						) {
+							layout = nextLayout;
+							geometry = nextGeometry;
+							yield* drawMaskFx({
+								mesh: ground,
+								surface: layout,
+								geometry,
+							});
+						}
 						for (const actor of actors) {
 							if (actor === undefined) continue;
 							artwork.add(actor.container);
@@ -406,7 +441,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						};
 						lights = frame.lights ?? [];
 						yield* fitFx;
-						yield* settled || changedLighting
+						yield* settled || changedLighting || frame.space !== undefined
 							? lighting.setStaticTimeFx(frame.time)
 							: lighting.setTimeFx(frame.time);
 						yield* application.frames.invalidateFx;

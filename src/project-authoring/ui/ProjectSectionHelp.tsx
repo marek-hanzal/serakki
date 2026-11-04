@@ -54,7 +54,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 				</Markdown>
 				<Markdown>
 					{
-						"### Editing the starting layout\n\nUse the tool panel beside the Board. **Move** drags Items without modifiers and swaps occupied cells. **Paint Item** keeps the selected Item as a brush for repeated click-and-drag placement; **Erase Items** removes placements. **Disable cells** and **Enable cells** draw the usable shape with the same brush gesture.\n\nMask painting keeps dimmed Item guides. Move or erase an Item left on a disabled cell before saving. Width, height, mask and content remain one draft.\n"
+						"### Editing the starting layout\n\nUse the tool panel beside the Board. **Move** drags Items without modifiers and swaps occupied cells. **Paint Item** keeps the selected Item as a brush for repeated click-and-drag placement; **Erase Items** removes placements. **Disable cells** and **Enable cells** draw the usable shape with the same brush gesture.\n\nMask painting keeps dimmed Item guides. Save removes Items left on disabled cells. Enable a cell again before saving to keep its Item. Width, height, mask and content remain one draft.\n"
 					}
 				</Markdown>
 			</>

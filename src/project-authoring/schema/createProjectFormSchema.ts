@@ -5,6 +5,8 @@ import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectCon
 import { applyProjectFormDraftFn } from "~/project-authoring/fn/applyProjectFormDraftFn";
 import { ProjectFormSchema } from "./ProjectFormSchema";
 import { match } from "ts-pattern";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
 
 /** Gives project form controls the same authoring issues as the persisted config. */
 export const createProjectFormSchema = (
@@ -24,6 +26,22 @@ export const createProjectFormSchema = (
 			return z.NEVER;
 		}
 		const value = parsed.data;
+		for (const [index, space] of value.spaces.entries()) {
+			const saved = SpaceSchema.safeParse({
+				...space,
+				board: readSpaceSaveBoardFn(space),
+			});
+			if (saved.success) continue;
+			for (const issue of saved.error.issues)
+				context.addIssue({
+					...issue,
+					path: [
+						"spaces",
+						index,
+						...issue.path,
+					],
+				});
+		}
 		const draft = applyProjectFormDraftFn(project, value, baseline);
 		for (const uid of draft.missingSpaceUids)
 			context.addIssue({
